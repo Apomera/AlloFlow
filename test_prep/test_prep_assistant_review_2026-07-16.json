@@ -6,8 +6,8 @@
   "status": "reviewed-target-not-met",
   "snapshot": {
     "algorithm": "sha256",
-    "generatedAt": "2026-12-10T01:50:57.139Z",
-    "hash": "a95916bac7a7c194db6a02fefde4fe26205105d2b8536ab4c82b59792ed4519c"
+    "generatedAt": "2026-12-20T22:46:56.785Z",
+    "hash": "0b925223046cdc55722efa5017e5183620ccc128a291dad7f54b6da9a81e2337"
   },
   "standard": {
     "target": "500 genuinely distinct exam-style questions per non-EPPP pack",
@@ -224,8 +224,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 300,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "a0807df280a0e3f6ef7c1ccac6ba090d49fb1ac235c5fc6eaea88e4ba7e79adf",
-      "itemsSha256": "c8540498e55e9d5902445dd6f08d9539b89ae643fe10bedaaf842acee83a664b"
+      "packSha256": "02944da2cf0c227a9f16527b7d8a584205e1b325097fb23dfa33ff93ff588cdb",
+      "itemsSha256": "0c2e90aa7383cfd2d75d3232ece4d94ba6c679b5c232ffee173edd79c173bd3f"
     },
     {
       "stem": "plt_7_12_5624",
@@ -471,8 +471,8 @@
       "independentQuestionTarget": 500,
       "newIndependentItemsNeeded": 305,
       "verdict": "reviewed-target-not-met",
-      "packSha256": "1ba72eb71120a0357ae16196ecaad662597f7afbadae9c26edbf73a5e3815775",
-      "itemsSha256": "fbae066ba061a32adefbe23398eb134c8436c20d290b7e55b820e8cafc205124"
+      "packSha256": "4b3d05b26e09c059a10dff90cfd40ad5ba2e46beab7d0001eebe6f11020b1c49",
+      "itemsSha256": "e1827e761c05781bbc013610e1c3a2e43e7a94159cdc33d9ff376066c2d89d21"
     },
     {
       "stem": "special_education_severe_profound_5547",

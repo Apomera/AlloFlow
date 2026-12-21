@@ -2733,10 +2733,13 @@
             ta.setAttribute('readonly', '');
             ta.style.position = 'fixed';
             ta.style.opacity = '0';
+            var prevFocus = document.activeElement;
             document.body.appendChild(ta);
+            if (typeof ta.focus === 'function') ta.focus();
             ta.select();
             var ok = document.execCommand && document.execCommand('copy');
             document.body.removeChild(ta);
+            if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
             if (ok) done();
           } catch (_) {}
         };
@@ -3161,6 +3164,9 @@
       add(gmdSec, el('p', 'hint', groupMathDi.disclaimer));
       if (groupMathDi.summaryLine) add(gmdSec, el('p', 'hint', groupMathDi.summaryLine));
       var gmdRows = [];
+      (groupMathDi.routineRows || []).slice(0, 8).forEach(function (r) {
+        gmdRows.push(['Visual Math Lesson', r.title, String(r.studentCount), String(r.totalProblems), r.students.join(', ')]);
+      });
       groupMathDi.factRows.slice(0, 8).forEach(function (r) {
         gmdRows.push(['Math Fact', r.fact, String(r.studentCount), String(r.totalTaught), r.students.join(', ')]);
       });
@@ -3196,6 +3202,13 @@
         gmdActions.appendChild(gmdCsvBtn);
       }
       var seenGmdHref = Object.create(null);
+      (groupMathDi.routineRows || []).slice(0, 4).forEach(function (r) {
+        if (!r.href || seenGmdHref[r.href]) return;
+        seenGmdHref[r.href] = true;
+        var gRtBtn = navButton('Reteach: ' + r.title, r.href);
+        gRtBtn.setAttribute('data-group-routine-reteach', '1');
+        gmdActions.appendChild(gRtBtn);
+      });
       if (groupMathDi.factsToReteach.length) {
         var gmdFactsHref = 'packets-math-practice.html#rehearse=' + encodeURIComponent(groupMathDi.factsToReteach.join(',')) + '&script=1';
         seenGmdHref[gmdFactsHref] = true;
@@ -7040,11 +7053,12 @@
         add(mtSec, responses, el('p', 'hint', 'Each problem counts once per session. Corrected means a successful retry. Retained means an unaided first answer on a later day. Transferred means an unaided first answer to a new example.'));
         var reviews = mathTeach.reviewLessons || [];
         function lessonLink(lesson, problem) {
-          var link = el('a', 'btn btn-small no-print', lesson ? 'Revisit “' + lesson.title + '” · ' + problem.number : 'Teach a short visual math lesson');
+          var link = el('a', 'btn btn-small no-print nav-new-tab', lesson ? 'Revisit “' + lesson.title + '” · ' + problem.number : 'Teach a short visual math lesson');
           link.href = 'packets-math-routines.html' + (lesson ? '#routine=' + encodeURIComponent(lesson.id) + '&problem=' + problem.slot +
             (lesson.mixId ? '&mix=' + encodeURIComponent(lesson.mixId) : '') : '');
           link.target = '_blank';
           link.rel = 'noopener';
+          add(link, el('span', 'sr-only', NEW_TAB));
           return link;
         }
         if (reviews.length) add(mtSec, el('h5', 'learner-sub', 'Steps to revisit from the latest practice'));
@@ -8915,10 +8929,13 @@
           ta.setAttribute('readonly', '');
           ta.style.position = 'fixed';
           ta.style.opacity = '0';
+          var prevFocus = document.activeElement;
           document.body.appendChild(ta);
+          if (typeof ta.focus === 'function') ta.focus();
           ta.select();
           var ok = document.execCommand && document.execCommand('copy');
           document.body.removeChild(ta);
+          if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
           if (ok) done();
         } catch (_) {}
       };

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Request an Accessible Copy — Federal &amp; Multilingual Public Corpus (Pilot)</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1.25rem;line-height:1.6;color:#0f172a;background:#f8fafc}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#0f2942;color:#fff;padding:0.6rem 1rem;font-weight:700}
+  .skip-link:focus{left:0.5rem;top:0.5rem}
+  main{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:1.5rem}
+  label{display:block;font-weight:700;margin:0.85rem 0 0.25rem}
+  input,select,textarea{width:100%;padding:0.5rem;border:1px solid #64748b;border-radius:6px;font-size:0.95rem;font-family:inherit;color:#0f172a;background:#fff}
+  textarea{min-height:140px;margin-top:0.5rem;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  button,.action-link{display:inline-block;margin-top:0.9rem;margin-right:0.5rem;padding:0.6rem 1.1rem;background:#0f2942;color:#fff;border:0;border-radius:8px;font-weight:700;font-size:0.92rem;cursor:pointer;text-decoration:none}
+  .secondary{background:#fff;color:#0f2942;border:1px solid #0f2942}
+  .summary-box{margin-top:1.25rem;padding-top:1rem;border-top:1px solid #cbd5e1}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){button,.action-link{border:2px solid ButtonText}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid Highlight}}
+  @media print{body{background:#fff;margin:0}.skip-link,button,.action-link{display:none!important}main{border:0;padding:0}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content">
+  <p><a href="index.html">&larr; Back to Federal &amp; Multilingual Public Corpus (Pilot) Pilot Hub</a></p>
+  <h1>Request an Accessible Copy (28 CFR &sect; 35.160)</h1>
+  <p>Generate a self-contained request summary for any Federal &amp; Multilingual Public Corpus (Pilot) document in Braille (.brf), PDF/UA-2, EPUB 3, Large Print, Audio, or translated HTML. Everything stays in your browser; nothing is transmitted by this page.</p>
+  <noscript><p style="padding:0.75rem 1rem;border:1px solid #b45309;background:#fffbeb;color:#78350f;border-radius:8px"><strong>JavaScript required for local ticket generation:</strong> This offline page blocks form network submission (<code>form-action 'none'</code>). Enable JavaScript or send your request directly to your organization&rsquo;s accessibility office.</p></noscript>
+  <form id="reqForm">
+    <label for="docTitle">Document Title or URL</label>
+    <input id="docTitle" type="text" autocomplete="off" required>
+    <label for="reqFmt">Preferred Format</label>
+    <select id="reqFmt">
+      <option>Accessible Semantic HTML</option>
+      <option>Tagged PDF/UA-2</option>
+      <option>UEB Braille (.brf)</option>
+      <option>EPUB 3 e-Book</option>
+      <option>Audio Read-Along (MP3)</option>
+      <option>Large Print</option>
+    </select>
+    <label for="reqContact">Email or Phone</label>
+    <span id="reqContactHint" style="display:block;font-size:0.84rem;color:#475569;margin-bottom:0.2rem">Enter an email address (e.g., name@example.org) or phone number where we can send your copy.</span>
+    <input id="reqContact" type="text" autocomplete="email" aria-describedby="reqContactHint" required>
+    <label for="reqNotes">Additional Needs or Language (optional)</label>
+    <input id="reqNotes" type="text" autocomplete="off" placeholder="e.g., Spanish, Grade 2 Braille, fillable form">
+    <button type="submit">Generate Request Summary</button>
+  </form>
+  <section id="summaryBox" class="summary-box" hidden aria-labelledby="summaryHeading">
+    <h2 id="summaryHeading" style="margin:0 0 0.35rem;font-size:1.1rem">Ready-to-Send Request Summary</h2>
+    <p id="confirm" role="status" aria-live="polite" style="margin:0 0 0.5rem;color:#475569;font-size:0.9rem"></p>
+    <label for="reqSummary">Copy or download this ticket text</label>
+    <textarea id="reqSummary" readonly></textarea>
+    <div>
+      <button type="button" id="copyReqBtn" class="secondary">Copy Summary</button>
+      <button type="button" id="dlReqBtn" class="secondary">Download (.txt)</button>
+      
+    </div>
+  </section>
+</main>
+<script>
+(function () {
+  var orgName = "Federal \u0026 Multilingual Public Corpus (Pilot)";
+  var contactEmail = "";
+  var form = document.getElementById('reqForm');
+  var box = document.getElementById('summaryBox');
+  var out = document.getElementById('reqSummary');
+  var confirm = document.getElementById('confirm');
+  var copyBtn = document.getElementById('copyReqBtn');
+  var dlBtn = document.getElementById('dlReqBtn');
+  var mailLink = document.getElementById('mailtoReqLink');
+  if (form && box && out && confirm) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var docTitle = (document.getElementById('docTitle').value || '').trim();
+      var fmt = document.getElementById('reqFmt').value || '';
+      var contact = (document.getElementById('reqContact').value || '').trim();
+      var notes = (document.getElementById('reqNotes').value || '').trim();
+      var lines = [
+        'Accessible Format Request (ADA Title II — 28 CFR § 35.160)',
+        'Organization: ' + orgName,
+        'Document: ' + docTitle,
+        'Preferred Format: ' + fmt,
+        'Requester Contact: ' + contact,
+      ];
+      if (notes) lines.push('Additional Notes / Language: ' + notes);
+      lines.push('Generated: ' + new Date().toISOString());
+      var text = lines.join('\n') + '\n';
+      out.value = text;
+      box.hidden = false;
+      confirm.textContent = contactEmail
+        ? 'Request summary generated locally. Copy, download, or open an email draft to ' + contactEmail + '.'
+        : 'Request summary generated locally. Copy or download this summary and send it to your organization\'s accessibility inbox.';
+      if (mailLink && contactEmail) {
+        mailLink.href = 'mailto:' + encodeURIComponent(contactEmail)
+          + '?subject=' + encodeURIComponent('Accessible Format Request: ' + docTitle)
+          + '&body=' + encodeURIComponent(text);
+      }
+      out.focus();
+    });
+  }
+  if (copyBtn && out && confirm) {
+    copyBtn.addEventListener('click', function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(out.value).then(function () {
+          confirm.textContent = 'Request summary copied to clipboard.';
+        }).catch(function () {
+          out.select();
+          confirm.textContent = 'Select and copy the summary text above.';
+        });
+      } else {
+        out.select();
+        confirm.textContent = 'Select and copy the summary text above.';
+      }
+    });
+  }
+  if (dlBtn && out && confirm) {
+    dlBtn.addEventListener('click', function () {
+      var blob = new Blob([out.value], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'accessible-copy-request.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      confirm.textContent = 'Downloaded accessible-copy-request.txt.';
+    });
+  }
+})();
+</script>
+</body>
+</html>

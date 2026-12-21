@@ -1066,6 +1066,29 @@
       phonemeBank: phonemeBank, resolveEntry: resolveEntry, searchSymbols: searchSymbols, ensurePptx: ensurePptx,
       hideInlineSheetButtons: true, onToast: function (msg) { say(msg); },
     });
+    function syncAwpShellTheme() {
+      var de = doc && doc.documentElement;
+      if (!de || !host) return;
+      var dt = String(de.getAttribute('data-theme') || '').toLowerCase();
+      var rt = String(de.getAttribute('data-reading-theme') || '').toLowerCase();
+      var cls = de.classList;
+      var shell = '';
+      if (dt === 'contrast' || rt === 'highcontrast' || (cls && cls.contains('theme-contrast'))) shell = 'highContrast';
+      else if (dt === 'dark' || rt === 'dark' || (cls && (cls.contains('dark') || cls.contains('theme-dark')))) shell = 'dark';
+      var nodes = host.querySelectorAll('.awp');
+      for (var i = 0; i < nodes.length; i++) {
+        if (shell) nodes[i].setAttribute('data-awp-shell-theme', shell);
+        else nodes[i].removeAttribute('data-awp-shell-theme');
+      }
+    }
+    syncAwpShellTheme();
+    if (doc && doc.documentElement && typeof root.MutationObserver === 'function') {
+      var themeObs = new root.MutationObserver(syncAwpShellTheme);
+      themeObs.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-reading-theme', 'class'] });
+      if (typeof root.addEventListener === 'function') {
+        root.addEventListener('pagehide', function () { themeObs.disconnect(); });
+      }
+    }
     lastPack = { title: initialTitle, language: 'en', words: startWords, options: { mode: 'vocabulary', includePictures: true } };
     startWords.forEach(function (it) { if (it && it.word) lastPackItemsByWord[String(it.word).toLowerCase()] = it; });
     syncFindOnlineAndMore(lastPack);

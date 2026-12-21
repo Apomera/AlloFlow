@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Before &amp; After Screen-Reader Comparison — UDHR — Universal Declaration of Human Rights (English)</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.7rem;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-left:auto}
+  ul.transcript li[hidden]{display:none}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-link,.chip-bar{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:#fef3c7;color:#78350f;border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#comparison-main">Skip to comparison</a>
+<header>
+  <h1>Before &amp; After Screen-Reader Comparison</h1>
+  <p style="margin:0;opacity:0.9">UDHR — Universal Declaration of Human Rights (English)</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">32 Headings</span>
+    <span class="stat-pill">0 Tables</span>
+    <span class="stat-pill">0 Described Graphics</span>
+    <span class="stat-pill">1 Landmarks</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">What NVDA / VoiceOver Hears Before Remediation</h2>
+      <ul class="transcript">
+        <li>[Document Warning] Baseline source PDF awaits direct check-count capture; portable PDF/UA-1 run verified rule count only.</li>
+        <li>[Blank / Image-Only Page] Screen reader announces: &quot;Empty page&quot; or &quot;Graphic, unlabelled&quot;.</li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge unverified">PDF/UA-2: PDF/UA-1: 0 failed rules (passed-check count unrecorded; human AT review required)</span>
+      <h2 id="after-h">What NVDA / VoiceOver Hears After AlloFlow</h2>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (92)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (32)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (1)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 92 of 92</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="heading">[Heading Level 1] Universal Declaration of Human Rights</li>
+        <li data-kind="heading">[Heading Level 2] Preamble</li>
+        <li data-kind="text">[Paragraph] Whereas recognition of the inherent dignity and of the equal and inalienable rights of all members of the human family is the foundation of freedom, j</li>
+        <li data-kind="text">[Paragraph] Whereas disregard and contempt for human rights have resulted in barbarous acts which have outraged the conscience of mankind, and the advent of a wor</li>
+        <li data-kind="text">[Paragraph] Whereas it is essential, if man is not to be compelled to have recourse, as a last resort, to rebellion against tyranny and oppression, that human rig</li>
+        <li data-kind="text">[Paragraph] Whereas it is essential to promote the development of friendly relations between nations,</li>
+        <li data-kind="text">[Paragraph] Whereas the peoples of the United Nations have in the Charter reaffirmed their faith in fundamental human rights, in the dignity and worth of the huma</li>
+        <li data-kind="text">[Paragraph] Whereas Member States have pledged themselves to achieve, in cooperation with the United Nations, the promotion of universal respect for and observanc</li>
+        <li data-kind="text">[Paragraph] Whereas a common understanding of these rights and freedoms is of the greatest importance for the full realization of this pledge,</li>
+        <li data-kind="text">[Paragraph] Now, therefore,</li>
+        <li data-kind="text">[Paragraph] The General Assembly,</li>
+        <li data-kind="text">[Paragraph] Proclaims this Universal Declaration of Human Rights as a common standard of achievement for all peoples and all nations, to the end that every indivi</li>
+        <li data-kind="heading">[Heading Level 2] Article I</li>
+        <li data-kind="text">[Paragraph] All human beings are born free and equal in dignity and rights. They are endowed with reason and conscience and should act towards one another in a sp</li>
+        <li data-kind="heading">[Heading Level 2] Article 2</li>
+        <li data-kind="text">[Paragraph] Everyone is entitled to all the rights and freedoms set forth in this Declaration, without distinction of any kind, such as race, colour, sex, languag</li>
+        <li data-kind="heading">[Heading Level 2] Article 3</li>
+        <li data-kind="text">[Paragraph] Everyone has the right to life, liberty and the security of person.</li>
+        <li data-kind="heading">[Heading Level 2] Article 4</li>
+        <li data-kind="text">[Paragraph] No one shall be held in slavery or servitude; slavery and the slave trade shall be prohibited in all their forms.</li>
+        <li data-kind="heading">[Heading Level 2] Article 5</li>
+        <li data-kind="text">[Paragraph] No one shall be subjected to torture or to cruel, inhuman or degrading treatment or punishment.</li>
+        <li data-kind="heading">[Heading Level 2] Article 6</li>
+        <li data-kind="text">[Paragraph] Everyone has the right to recognition everywhere as a person before the law.</li>
+        <li data-kind="heading">[Heading Level 2] Article 7</li>
+        <li data-kind="text">[Paragraph] All are equal before the law and are entitled without any discrimination to equal protection of the law. All are entitled to equal protection against </li>
+        <li data-kind="heading">[Heading Level 2] Article 8</li>
+        <li data-kind="text">[Paragraph] Everyone has the right to an effective remedy by the competent national tribunals for acts violating the fundamental rights granted him by the constit</li>
+        <li data-kind="heading">[Heading Level 2] Article 9</li>
+        <li data-kind="text">[Paragraph] No one shall be subjected to arbitrary arrest, detention or exile.</li>
+        <li data-kind="heading">[Heading Level 2] Article 10</li>
+        <li data-kind="text">[Paragraph] Everyone is entitled in full equality to a fair and public hearing by an independent and impartial tribunal, in the determination of his rights and ob</li>
+        <li data-kind="heading">[Heading Level 2] Article 11</li>
+        <li data-kind="list">[List item] Everyone charged with a penal offence has the right to be presumed innocent until proved guilty according to law in a public trial</li>
+        <li data-kind="list">[List item] No one shall be held guilty of any penal offence on account of any act or omission which did not constitute a penal offence, under</li>
+        <li data-kind="heading">[Heading Level 2] Article 12</li>
+        <li data-kind="text">[Paragraph] No one shall be subjected to arbitrary interference with his privacy, family, home or correspondence, nor to attacks upon his honour and reputation. E</li>
+        <li data-kind="heading">[Heading Level 2] Article 13</li>
+        <li data-kind="list">[List item] Everyone has the right to freedom of movement and residence within the borders of each State.</li>
+        <li data-kind="list">[List item] Everyone has the right to leave any country, including his own, and to return to his country.</li>
+        <li data-kind="heading">[Heading Level 2] Article 14</li>
+        <li data-kind="list">[List item] Everyone has the right to seek and to enjoy in other countries asylum from persecution.</li>
+        <li data-kind="list">[List item] This right may not be invoked in the case of prosecutions genuinely arising from non-political crimes or from acts contrary to the</li>
+        <li data-kind="heading">[Heading Level 2] Article 15</li>
+        <li data-kind="list">[List item] Everyone has the right to a nationality.</li>
+        <li data-kind="list">[List item] No one shall be arbitrarily deprived of his nationality nor denied the right to change his nationality.</li>
+        <li data-kind="heading">[Heading Level 2] Article 16</li>
+        <li data-kind="list">[List item] Men and women of full age, without any limitation due to race, nationality or religion, have the right to marry and to found a fam</li>
+        <li data-kind="list">[List item] Marriage shall be entered into only with the free and full consent of the intending spouses.</li>
+        <li data-kind="list">[List item] The family is the natural and fundamental group unit of society and is entitled to protection by society and the State.</li>
+        <li data-kind="heading">[Heading Level 2] Article 17</li>
+        <li data-kind="list">[List item] Everyone has the right to own property alone as well as in association with others.</li>
+        <li data-kind="list">[List item] No one shall be arbitrarily deprived of his property.</li>
+        <li data-kind="heading">[Heading Level 2] Article 18</li>
+        <li data-kind="text">[Paragraph] Everyone has the right to freedom of thought, conscience and religion; this right includes freedom to change his religion or belief, and freedom, eith</li>
+        <li data-kind="heading">[Heading Level 2] Article 19</li>
+        <li data-kind="text">[Paragraph] Everyone has the right to freedom of opinion and expression; this right includes freedom to hold opinions without interference and to seek, receive an</li>
+        <li data-kind="heading">[Heading Level 2] Article 20</li>
+        <li data-kind="list">[List item] Everyone has the right to freedom of peaceful assembly and association.</li>
+        <li data-kind="list">[List item] No one may be compelled to belong to an association.</li>
+        <li data-kind="heading">[Heading Level 2] Article 21</li>
+        <li data-kind="list">[List item] Everyone has the right to take part in the government of his country, directly or through freely chosen representatives.</li>
+        <li data-kind="list">[List item] Everyone has the right of equal access to public service in his country.</li>
+        <li data-kind="list">[List item] The will of the people shall be the basis of the authority of government; this will shall be expressed in periodic and genuine ele</li>
+        <li data-kind="heading">[Heading Level 2] Article 22</li>
+        <li data-kind="text">[Paragraph] Everyone, as a member of society, has the right to social security and is entitled to realization, through national effort and international co-operat</li>
+        <li data-kind="heading">[Heading Level 2] Article 23</li>
+        <li data-kind="list">[List item] Everyone has the right to work, to free choice of employment, to just and favourable conditions of work and to protection against </li>
+        <li data-kind="list">[List item] Everyone, without any discrimination, has the right to equal pay for equal work.</li>
+        <li data-kind="list">[List item] Everyone who works has the right to just and favourable remuneration ensuring for himself and his family an existence worthy of hu</li>
+        <li data-kind="list">[List item] Everyone has the right to form and to join trade unions for the protection of his interests.</li>
+        <li data-kind="heading">[Heading Level 2] Article 24</li>
+        <li data-kind="text">[Paragraph] Everyone has the right to rest and leisure, including reasonable limitation of working hours and periodic holidays with pay.</li>
+        <li data-kind="heading">[Heading Level 2] Article 25</li>
+        <li data-kind="list">[List item] Everyone has the right to a standard of living adequate for the health and well-being of himself and of his family, including food</li>
+        <li data-kind="list">[List item] Motherhood and childhood are entitled to special care and assistance. All children, whether born in or out of wedlock, shall enjoy</li>
+        <li data-kind="heading">[Heading Level 2] Article 26</li>
+        <li data-kind="list">[List item] Everyone has the right to education. Education shall be free, at least in the elementary and fundamental stages. Elementary educat</li>
+        <li data-kind="list">[List item] Education shall be directed to the full development of the human personality and to the strengthening of respect for human rights </li>
+        <li data-kind="list">[List item] Parents have a prior right to choose the kind of education that shall be given to their children.</li>
+        <li data-kind="heading">[Heading Level 2] Article 27</li>
+        <li data-kind="list">[List item] Everyone has the right freely to participate in the cultural life of the community, to enjoy the arts and to share in scientific a</li>
+        <li data-kind="list">[List item] Everyone has the right to the protection of the moral and material interests resulting from any scientific, literary or artistic p</li>
+        <li data-kind="heading">[Heading Level 2] Article 28</li>
+        <li data-kind="text">[Paragraph] Everyone is entitled to a social and international order in which the rights and freedoms set forth in this Declaration can be fully realized.</li>
+        <li data-kind="heading">[Heading Level 2] Article 29</li>
+        <li data-kind="list">[List item] Everyone has duties to the community in which alone the free and full development of his personality is possible.</li>
+        <li data-kind="list">[List item] In the exercise of his rights and freedoms, everyone shall be subject only to such limitations as are determined by law solely for</li>
+        <li data-kind="list">[List item] These rights and freedoms may in no case be exercised contrary to the purposes and principles of the United Nations.</li>
+        <li data-kind="heading">[Heading Level 2] Article 30</li>
+        <li data-kind="text">[Paragraph] Nothing in this Declaration may be interpreted as implying for any State, group or person any right to engage in any activity or to perform any act ai</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var status = document.getElementById('after-filter-status');
+  if (!btns.length || !items.length) return;
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var kind = btn.getAttribute('data-kind') || 'all';
+      var kindLabel = (btn.textContent || kind).replace(/s*(d+)s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      var shown = 0;
+      items.forEach(function (li) {
+        var vis = kind === 'all' || li.getAttribute('data-kind') === kind;
+        li.hidden = !vis;
+        if (vis) shown += 1;
+      });
+      if (status) status.textContent = 'Showing ' + shown + ' ' + (kind === 'all' ? 'total' : kindLabel.toLowerCase()) + ' of ' + items.length + ' announcements';
+    });
+  });
+})();
+</script>
+</body>
+</html>

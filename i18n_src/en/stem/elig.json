@@ -1,5 +1,13 @@
 {
   "elig": {
+    "study_2d": "2D diagram",
+    "study_3d": "3D pathway hub",
+    "study_compare": "Compare",
+    "study_views": "Pathway diagram views",
+    "study_leg_clin": "Clinical diagnosis",
+    "study_leg_mtss": "Gen Ed & MTSS",
+    "study_leg_504": "Section 504",
+    "study_leg_idea": "IDEA & IEP",
     "a11y_close_diagnosis_evaluation_and_school_eligibili": "Close Diagnosis, Evaluation and School Eligibility",
     "sr_opening_the_print_dialog": "Opening the print dialog.",
     "a11y_guide_reading_mode": "Guide reading mode",

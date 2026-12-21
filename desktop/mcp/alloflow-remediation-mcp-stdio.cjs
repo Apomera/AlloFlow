@@ -102,6 +102,7 @@ const ShowcaseBuilder = require('./remediation_showcase_builder.cjs');
 const ActiveContentSanitizer = require('./remediation_active_content_sanitizer.cjs');
 const GoogleIntake = require('./remediation_google_intake.cjs');
 const ChromiumPdf = require('./remediation_chromium_pdf.cjs');
+const ComplianceExports = require('./remediation_compliance_exports.cjs');
 const { BoundedOutput } = require('./agent_core_stdio_security.cjs');
 
 // Treat uninterpolated MCPB ${user_config.*} placeholders as unset before any
@@ -821,7 +822,7 @@ function atomicWriteJson(finalPath, value, mode = 0o600, documentPath = false) {
 }
 
 function checkpointEngineFiles() {
-  const files = [__filename, path.join(__dirname, 'agent_core_stdio_security.cjs'), path.join(__dirname, 'zip_writer.cjs'), path.join(__dirname, 'connector_version.cjs'), path.join(__dirname, 'remediation_headless_driver.cjs'), path.join(__dirname, 'remediation_chromium_pdf.cjs'), path.join(__dirname, 'remediation_acroform_overlay.cjs'), path.join(__dirname, 'remediation_batch_index.cjs'), path.join(__dirname, 'remediation_pdf_core.cjs'), path.join(__dirname, 'offline_export_shims.cjs'), path.join(__dirname, 'remediation_narration.cjs'), path.join(__dirname,'remediation_narration_plan.cjs'), path.join(__dirname,'remediation_gemini_tts.cjs'), path.join(__dirname,'remediation_comprehensive_qa.cjs'), path.join(__dirname,'multilingual_translation_kit.cjs'), path.join(__dirname,'accessibility_tree_speech_dryrun.cjs'), path.join(__dirname,'remediation_before_after.cjs'), path.join(__dirname,'remediation_bundle_export.cjs'), path.join(__dirname,'remediation_showcase_builder.cjs'), path.join(__dirname,'remediation_google_intake.cjs'), path.join(__dirname,'remediation_active_content_sanitizer.cjs'), path.join(__dirname,'accessible_html_edit.cjs'), path.join(__dirname,'fact_review_core.cjs'), path.join(__dirname,'scan_reading_corrections.cjs'), path.join(__dirname,'pdf_annotations.cjs'), path.join(__dirname,'remediation_verification.cjs'), path.join(__dirname,'remediation_epub_validation.cjs'), path.join(__dirname,'remediation_ace_worker.cjs'), path.join(__dirname,'remediation_epub_archive.cjs'), path.join(__dirname,'remediation_ace_browser.cjs')];
+  const files = [__filename, path.join(__dirname, 'agent_core_stdio_security.cjs'), path.join(__dirname, 'zip_writer.cjs'), path.join(__dirname, 'connector_version.cjs'), path.join(__dirname, 'remediation_headless_driver.cjs'), path.join(__dirname, 'remediation_chromium_pdf.cjs'), path.join(__dirname, 'remediation_acroform_overlay.cjs'), path.join(__dirname, 'remediation_batch_index.cjs'), path.join(__dirname, 'remediation_pdf_core.cjs'), path.join(__dirname, 'offline_export_shims.cjs'), path.join(__dirname, 'remediation_narration.cjs'), path.join(__dirname,'remediation_narration_plan.cjs'), path.join(__dirname,'remediation_gemini_tts.cjs'), path.join(__dirname,'remediation_comprehensive_qa.cjs'), path.join(__dirname,'multilingual_translation_kit.cjs'), path.join(__dirname,'accessibility_tree_speech_dryrun.cjs'), path.join(__dirname,'remediation_before_after.cjs'), path.join(__dirname,'remediation_bundle_export.cjs'), path.join(__dirname,'remediation_showcase_builder.cjs'), path.join(__dirname,'remediation_google_intake.cjs'), path.join(__dirname,'remediation_active_content_sanitizer.cjs'), path.join(__dirname,'accessible_html_edit.cjs'), path.join(__dirname,'fact_review_core.cjs'), path.join(__dirname,'scan_reading_corrections.cjs'), path.join(__dirname,'pdf_annotations.cjs'), path.join(__dirname,'remediation_verification.cjs'), path.join(__dirname,'remediation_epub_validation.cjs'), path.join(__dirname,'remediation_ace_worker.cjs'), path.join(__dirname,'remediation_epub_archive.cjs'), path.join(__dirname,'remediation_ace_browser.cjs'), path.join(__dirname,'remediation_ace_playwright_runner.cjs'), path.join(__dirname,'source_masthead_extractor.cjs')];
   const nodeExportersFile = path.join(__dirname, 'remediation_node_exporters.cjs');
   if (fs.existsSync(nodeExportersFile)) files.push(nodeExportersFile);
   for (const name of Driver.MODULE_FILES) files.push(path.join(Driver.ASSETS_ROOT, name));
@@ -4021,29 +4022,29 @@ async function runnerForStoredJob(job) {
 const TOOLS = [
   {
     name: 'remediation_capabilities',
-    title: 'Check remediation environment',
-    description: 'Report keyless and full-AI readiness, Playwright/Chromium, Java, modules, dataHandling, active toolsets, and client capabilities. Call first; read-only.',
+    title: 'Check environment',
+    description: 'Report keyless/AI readiness, Chromium, Java, modules, dataHandling, toolsets, and client capabilities. Call first; read-only.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { title: 'Check remediation environment', readOnlyHint: true, destructiveHint: false, openWorldHint: false },
   },
   {
     name: 'remediation_verify_key',
     title: 'Test Gemini key',
-    description: 'Verify configured Gemini key via model list (no doc content/quota). Reports no-key, valid, quota-exhausted, invalid, or unreachable.',
+    description: 'Test Gemini key via model list (no doc content/quota).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { title: 'Test whether the Gemini key actually works', readOnlyHint: true, destructiveHint: false, openWorldHint: true },
   },
   {
     name: 'remediation_selftest',
-    title: 'Prove this install can actually remediate',
-    description: 'Run the real remediation pipeline end-to-end in headless Chromium against a loopback scripted model and generated PDF. Needs NO Gemini key and spends no quota; reports the exact failing stage if broken (~20-60s).',
+    title: 'Self-test install',
+    description: 'Run full pipeline in headless Chromium with a scripted loopback model; NO Gemini key, no quota (~20-60s).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { title: 'Prove this install can actually remediate', readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
   {
     name: 'generate_resource_pack',
-    title: 'Generate an AlloFlow resource pack (no API key)',
-    description: 'Render an AlloFlow resource pack JSON ({items, topic?, isWorksheet?, responses?, config?}) into standalone HTML via generateFullPackHTML. Offline, deterministic, no API key.',
+    title: 'Generate resource pack',
+    description: 'Render resource pack JSON to standalone HTML offline (no key).',
     inputSchema: {
       type: 'object', required: ['resource_pack_json', 'output_path'],
       properties: {
@@ -4120,6 +4121,7 @@ const TOOLS = [
         document_name: { type: 'string' },
         source_pdf: { type: 'string' },
         source_verapdf_json: { type: 'string' },
+        format: { type: 'string', enum: ['html', 'earl', 'sarif', 'openacr'] },
       },
       additionalProperties: false,
     },
@@ -4305,18 +4307,18 @@ const TOOLS = [
   },
   {
     name: 'pdf_validate_ua',
-    title: 'Validate PDF/UA conformance',
-    description: 'Offline PDF/UA-1/2 byte check via veraPDF + Java (NO Gemini key).',
+    title: 'Validate PDF/UA or WTPDF conformance',
+    description: 'Offline PDF/UA-1/2 or WTPDF 1.0 (wt1a/wt1r) byte check via veraPDF + Java (NO Gemini key).',
     inputSchema: {
       type: 'object',
       required: ['file_path'],
       properties: {
         file_path: { type: 'string' },
-        profile: { type: 'string', enum: ['ua1', 'ua2'] },
+        profile: { type: 'string', enum: ['ua1', 'ua2', 'wt1a', 'wt1r'] },
       },
       additionalProperties: false,
     },
-    annotations: { title: 'Validate PDF/UA conformance', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { title: 'Validate PDF/UA or WTPDF conformance', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: 'pdf_release_held_tagged_pdf',
@@ -4355,7 +4357,7 @@ const TOOLS = [
   {
     name: 'edit_accessible_html',
     title: 'Edit accessible HTML',
-    description: 'Atomic structural HTML edits (headings/alt/tables/lists/lang/title/move/delete) offline; never rewords; writes -edited.html.',
+    description: 'Atomic structural HTML edits offline; never rewords; writes -edited.html.',
     inputSchema: {
       type: 'object',
       required: ['file_path', 'operations'],
@@ -4375,6 +4377,14 @@ const TOOLS = [
               first_row: { type: 'boolean' },
               first_column: { type: 'boolean' },
               lang: { type: 'string', maxLength: 20 },
+              dir: { type: 'string', enum: ['ltr', 'rtl', 'auto', 'none'] },
+              landmark: { type: 'string', enum: ['main', 'nav', 'header', 'footer', 'aside', 'section'] },
+              semantic: { type: 'string', enum: ['blockquote', 'callout', 'footnote', 'endnote', 'div', 'p'] },
+              label: { type: 'string', maxLength: 160 },
+              aria_label: { type: 'string', maxLength: 200 },
+              href: { type: 'string', maxLength: 1000 },
+              start: { type: 'integer', minimum: 1, maximum: 10000 },
+              list_type: { type: 'string', enum: ['1', 'a', 'A', 'i', 'I'] },
               before_id: { type: 'string', pattern: '^e\\d+$' },
               after_id: { type: 'string', pattern: '^e\\d+$' },
               allow_large: { type: 'boolean' },
@@ -4522,7 +4532,7 @@ const TOOLS = [
       {
         name: 'pdf_batch_audit_start',
         title: 'Triage a folder (audit only)',
-        description: 'Cheap triage (1-3 minutes vs 5-30 minutes) for up to ' + BATCH_LIMIT_AUDIT + ' files into scanned/needs-work/review/likely-ok bands; writes ' + SCOREBOARD_STEM + '.json/.csv.',
+        description: 'Triage up to ' + BATCH_LIMIT_AUDIT + ' files (1-3 minutes vs 5-30 minutes remediation) into scanned/needs-work/review/likely-ok; writes ' + SCOREBOARD_STEM + '.json/.csv.',
         inputSchema: {
           type: 'object', required: ['dir_path'],
           properties: {
@@ -4538,7 +4548,7 @@ const TOOLS = [
       {
         name: 'pdf_remediate_from_scoreboard_start',
         title: 'Remediate what the triage flagged',
-        description: 'Start a background remediation job for files flagged by pdf_batch_audit_start in selected triage bands (default: needs-work). Pass scoreboard_path or dir_path.',
+        description: 'Remediate files flagged by pdf_batch_audit_start in selected bands (default: needs-work).',
         inputSchema: {
           type: 'object',
           properties: Object.assign({
@@ -4582,7 +4592,7 @@ const TOOLS = [
       {
         name: 'pdf_remediate_agent_start',
         title: 'Start client-model run',
-        description: 'Keyless AI remediation or edited-HTML semantic review: YOU answer model/audit requests via polling or sampling (no Gemini key). Pass file_path or dir_path (+ optional edited_html_path).',
+        description: 'Keyless AI remediation/review via client model (polling or sampling, no Gemini key). Pass file_path/dir_path (+ edited_html_path).',
         inputSchema: {
           type: 'object',
           properties: Object.assign(
@@ -4944,22 +4954,12 @@ const S_REMEDIATE = obj({
   taggedPdfReadingNotes: { type: 'array', items: S_STR },
   activeContentScanVerified: S_NULLABLE_BOOL,
   activeContentDetected: S_NULLABLE_BOOL,
-  auditCoverage: strictObj({
-    configuredAuditorCap: S_NULLABLE_NUM,
-    requestedAuditors: S_NULLABLE_NUM,
-    completedAuditors: S_NULLABLE_NUM,
-    sliced: S_NULLABLE_BOOL,
-  }, ['configuredAuditorCap', 'requestedAuditors', 'completedAuditors', 'sliced'], true),
+  auditCoverage: { type: ['object', 'null'] },
   autoContinue: {}, taggedPdfError: {}, runId: {}, stats: {},
   pdfUa: {}, verificationChecks: {}, verification: {}, reviewTriage: {}, deliveryReviewReasons: { type: 'array', items: S_STR }, reviewRequired: S_BOOL, deliveryStatus: S_STR, htmlVerificationState: {},
-  deliveryExplanation: obj({
-    headline: S_STR,
-    items: { type: 'array', items: obj({ code: S_STR, meaning: S_STR, nextStep: S_STR, detail: S_STR }) },
-    needsAPerson: { type: 'array', items: S_STR }, worthAGlance: { type: 'array', items: S_STR },
-    quickChecks: { type: 'array', items: S_STR }, checkedAutomatically: { type: 'array', items: S_STR },
-  }),
-  colourMeaningCues: { type: 'array', items: obj({ match: S_STR, quote: S_STR }) },
-  verdictReasons: obj({ review: { type: 'array', items: S_STR }, cautions: { type: 'array', items: S_STR } }),
+  deliveryExplanation: obj({}),
+  colourMeaningCues: { type: 'array' },
+  verdictReasons: obj({}),
   note: S_STR,
 }, ['input', 'files']);
 const S_JOB_VIEW = obj({
@@ -4981,31 +4981,19 @@ const OUTPUT_SCHEMAS = {
     readyMeans: S_STR,
     fullAiPipelineReady: S_BOOL,
     keylessModeAvailable: S_BOOL,
-    transports: obj({ stdio: S_BOOL, http: obj({ enabled: S_BOOL, listening: S_BOOL, endpoint: { type: ['string', 'null'] }, host: { type: ['string', 'null'] }, port: { type: ['number', 'null'] } }) }),
+    transports: obj({}),
     keylessModeMeans: S_STR,
     keylessToolNames: { type: 'array', items: S_STR },
     geminiRequiredToolNames: { type: 'array', items: S_STR },
     geminiOptionalToolNames: { type: 'array', items: S_STR },
-    dataHandling: strictObj({
-      offlineToolNames: { type: 'array', items: S_STR },
-      publicDependencyDownloadToolNames: { type: 'array', items: S_STR },
-      credentialCheckToolNames: { type: 'array', items: S_STR },
-      geminiDocumentEgressToolNames: { type: 'array', items: S_STR },
-      dependencyDownloadsSendDocumentContent: S_BOOL,
-      note: S_STR,
-    }, ['offlineToolNames', 'publicDependencyDownloadToolNames', 'credentialCheckToolNames', 'geminiDocumentEgressToolNames', 'dependencyDownloadsSendDocumentContent', 'note']),
-    onboarding: strictObj({
-      state: { type: 'string', enum: ['busy', 'setup-required', 'reinstall-required', 'restart-required', 'keyless-ready', 'key-present-untested', 'key-invalid', 'key-unreachable', 'key-quota-exhausted', 'full-ai-ready', 'backend-configured', 'backend-misconfigured'] },
-      nextTool: { type: ['string', 'null'] },
-      actionRequired: S_BOOL,
-      message: S_STR,
-    }, ['state', 'nextTool', 'actionRequired', 'message']),
+    dataHandling: obj({}),
+    onboarding: obj({}),
     alloflowAccountRequired: S_BOOL,
     paidWorkerRequired: S_BOOL,
     institutionAccountRequired: S_BOOL,
     geminiKeyPresent: S_BOOL, geminiKeySource: S_STR,
     keyVerified: S_BOOL,
-    keyVerificationState: { type: 'string', enum: ['not-checked', 'valid', 'valid-but-quota-exhausted', 'invalid', 'unreachable'] },
+    keyVerificationState: S_STR,
     keyVerificationCheckedAt: { type: ['string', 'null'] },
     connectorVersion: S_STR,
     javaHint: { type: ['string', 'null'] },
@@ -5013,14 +5001,14 @@ const OUTPUT_SCHEMAS = {
     javaVersion: { type: ['string', 'null'] },
     javaError: { type: ['string', 'null'] },
     playwrightAvailable: S_BOOL, chromiumInstalled: S_BOOL, setupHint: S_STR,
-    vendorAssets: obj({ present: S_BOOL, hashVerified: S_BOOL, root: {}, files: S_NUM, error: S_STR }, ['present', 'hashVerified', 'files']),
-    runtimeBuild: strictObj({ fingerprintSha256: S_STR, current: S_BOOL, checkedAt: S_STR, error: S_STR }, ['fingerprintSha256', 'current', 'checkedAt']),
+    vendorAssets: obj({}),
+    runtimeBuild: obj({}),
     pipelineModulesPresent: obj({}), model: S_STR, fallbackModel: S_STR,
     maxRunMinutes: S_NUM, maxPdfMB: S_NUM, singleFlight: S_BOOL, busy: {},
-    jobs: obj({ stored: S_NUM, unfinished: S_NUM, interrupted: S_NUM, stateDir: S_STR, durable: S_BOOL, retentionDays: S_NUM }),
+    jobs: obj({}),
     allowedRoots: { type: ['array', 'null'], items: S_STR },
     allowedRootsSource: S_STR,
-    clientCapabilities: obj({ sampling: S_BOOL, roots: S_BOOL, elicitation: S_BOOL }),
+    clientCapabilities: obj({}),
     activeToolsets: { type: 'array', items: S_STR },
     availableToolsets: { type: 'array', items: S_STR },
     networkEgress: { type: 'array', items: S_STR },
@@ -5097,7 +5085,7 @@ const OUTPUT_SCHEMAS = {
     evidence: S_STR,
   }, ['input', 'output']),
   generate_conformance_report: obj({
-    output: S_STR, bytes: S_NUM, generator: S_STR, pdfUaIncluded: S_BOOL, pdfUaProfile: S_STR, note: S_STR,
+    output: S_STR, bytes: S_NUM, format: S_STR, generator: S_STR, pdfUaIncluded: S_BOOL, pdfUaProfile: S_STR, disclaimer: S_STR, note: S_STR,
   }, ['output']),
   generate_resource_pack: obj({
     input: S_STR, output: S_STR, bytes: S_NUM, resourcesRequested: S_NUM,
@@ -5455,6 +5443,7 @@ const TOOL_HANDLERS = {
       keyVerificationCheckedAt: keyVerification ? keyVerification.checkedAt : null,
       connectorVersion: SERVER_INFO.version,
       pdfUaProfiles: ['ua1', 'ua2'],
+      wtpdfProfiles: ['wt1a', 'wt1r'],
       exportModes: ['original_layout', 'clean_rebuild'],
       substituteFonts,
       resourceTemplates: ['alloflow://jobs/{job_id}/status', 'alloflow://jobs/{job_id}/events', 'alloflow://jobs/{job_id}/result'],
@@ -5697,14 +5686,32 @@ const TOOL_HANDLERS = {
               });
               authorizedWriteFileSync(meta.dest, rendered.bytes);
               let verification = null;
+              let verificationError = null;
               try {
                 verification = await withPdfUaSlot(ctx && ctx.signal, ctx && ctx.onProgress, () => validatePdfUaLocally(meta.dest, ctx && ctx.onProgress, ctx && ctx.signal, 'ua2'));
-              } catch (_) { verification = null; }
-              return { bytes: rendered.bytes, verification };
+              } catch (err) {
+                verification = null;
+                verificationError = String((err && err.message) || err).slice(0, 400);
+              }
+              return { bytes: rendered.bytes, verification, ...(verificationError ? { verificationError } : {}) };
             }
           : undefined,
       });
-      const totalBytes = Object.values(bundleRes.manifest.artifacts || {}).reduce((sum, a) => sum + (Number(a && a.bytes) || 0), 0);
+      const artifacts = bundleRes.manifest.artifacts || {};
+      const skippedFormats = Array.isArray(bundleRes.manifest.skippedFormats) ? bundleRes.manifest.skippedFormats : [];
+      const bundleWarnings = [];
+      if (artifacts.brf && Array.isArray(artifacts.brf.warnings)) {
+        for (const w of artifacts.brf.warnings) if (w) bundleWarnings.push(String(w));
+      }
+      for (const sk of skippedFormats) {
+        if (sk && sk.format) {
+          bundleWarnings.push('Skipped ' + sk.format + (sk.reason ? ' (' + sk.reason + ')' : '') + '.');
+        }
+      }
+      if (artifacts.pdfua2 && artifacts.pdfua2.verificationError) {
+        bundleWarnings.push('PDF/UA-2 verification failed to run: ' + artifacts.pdfua2.verificationError);
+      }
+      const totalBytes = Object.values(artifacts).reduce((sum, a) => sum + (Number(a && a.bytes) || 0), 0);
       return {
         input: htmlPath,
         output: bundleRes.manifestPath,
@@ -5712,10 +5719,12 @@ const TOOL_HANDLERS = {
         format: 'bundle',
         bytes: totalBytes,
         modelFree: true,
-        artifacts: bundleRes.manifest.artifacts,
-        skippedFormats: bundleRes.manifest.skippedFormats || [],
-        warnings: [],
-        note: 'Exported multi-format accessible bundle (' + Object.keys(bundleRes.manifest.artifacts || {}).join(', ') + ') with SHA-256 manifest at ' + bundleRes.manifestPath + '.',
+        artifacts,
+        skippedFormats,
+        warnings: bundleWarnings,
+        note: 'Exported multi-format accessible bundle (' + Object.keys(artifacts).join(', ') + ')'
+          + (skippedFormats.length ? '; skipped: ' + skippedFormats.map((s) => s.format + (s.reason ? ' (' + s.reason + ')' : '')).join(', ') : '')
+          + ' with SHA-256 manifest at ' + bundleRes.manifestPath + '.',
       };
     }
     if (dryRun && format === 'brf' && Driver.NodeExporters && typeof Driver.NodeExporters.inspectBrailleExportNode === 'function' && process.env.ALLOFLOW_MCP_DISABLE_NODE_EXPORTERS !== '1') {
@@ -5828,7 +5837,11 @@ const TOOL_HANDLERS = {
   },
 
   async generate_conformance_report(args) {
-    assertAllowedKeys(args, ['audit_json', 'verapdf_json', 'tagged_pdf', 'accessible_html', 'output_path', 'document_name', 'source_pdf', 'source_verapdf_json'], 'arguments');
+    assertAllowedKeys(args, ['audit_json', 'verapdf_json', 'tagged_pdf', 'accessible_html', 'output_path', 'document_name', 'source_pdf', 'source_verapdf_json', 'format'], 'arguments');
+    const reportFormat = args.format === undefined ? 'html' : String(args.format).trim().toLowerCase();
+    if (!['html', 'earl', 'sarif', 'openacr'].includes(reportFormat)) {
+      throw invalidParams('arguments.format must be one of: html, earl, sarif, openacr');
+    }
     const auditPath = enforceAllowedRoot(path.resolve(String(args.audit_json || '')), 'arguments.audit_json');
     if (!fs.existsSync(auditPath)) throw invalidParams('arguments.audit_json does not exist: ' + auditPath);
     if (typeof args.output_path !== 'string' || !args.output_path.trim()) throw invalidParams('arguments.output_path is required');
@@ -6083,6 +6096,85 @@ const TOOL_HANDLERS = {
         || (audit.documentSafety && audit.documentSafety.blocked ? { held: true, reason: audit.documentSafety.reason || 'Document Safety gate held tagged PDF export pending human review.', findings: Array.isArray(audit.documentSafety.findings) ? audit.documentSafety.findings : [] } : null)
         || (typeof audit.taggedPdfError === 'string' && /safety|active content|local-file|file:\/\//i.test(audit.taggedPdfError) ? { held: true, reason: audit.taggedPdfError, findings: [] } : null))
       : null;
+
+    if (reportFormat !== 'html') {
+      const pillars = [];
+      if (audit && audit.stage1 && typeof audit.stage1 === 'object' && audit.stage1.pillars) {
+        const srcPillars = Array.isArray(audit.stage1.pillars) ? audit.stage1.pillars : Object.values(audit.stage1.pillars);
+        for (const p of srcPillars) if (p && typeof p === 'object') pillars.push(p);
+      } else if (audit && Array.isArray(audit.pillars)) {
+        for (const p of audit.pillars) if (p && typeof p === 'object') pillars.push(p);
+      }
+      if (axeAudit.violations.length) {
+        pillars.push({
+          pillar: 'axe_core',
+          findings: axeAudit.violations.map((v) => ({
+            code: String((v && (v.id || v.code)) || 'axe.violation'),
+            severity: (v && (v.impact === 'critical' || v.impact === 'serious')) ? 'error' : 'warning',
+            detail: String((v && (v.help || v.description || v.message || v.id)) || 'axe-core violation'),
+          })),
+        });
+      }
+      if (equalAccessAudit && Array.isArray(equalAccessAudit.fails) && equalAccessAudit.fails.length) {
+        pillars.push({
+          pillar: 'equal_access',
+          findings: equalAccessAudit.fails.map((f) => ({
+            code: String((f && (f.ruleId || f.code || f.id)) || 'equal_access.fail'),
+            severity: 'error',
+            detail: String((f && (f.message || f.detail || f.ruleId)) || 'IBM Equal Access failure'),
+          })),
+        });
+      }
+      if (vera && Array.isArray(vera.failedRules) && vera.failedRules.length) {
+        pillars.push({
+          pillar: 'verapdf',
+          findings: vera.failedRules.map((r) => ({
+            code: String((r && (r.rule || r.id || r.clause)) || 'verapdf.rule'),
+            severity: 'error',
+            detail: String((r && (r.description || r.message || r.rule)) || 'veraPDF PDF/UA rule failure'),
+          })),
+        });
+      }
+      const qaPayload = {
+        overallStatus: vera ? (vera.compliant ? 'pass' : 'fail') : String((audit && audit.overallStatus) || 'advisory'),
+        incompleteStages: !_aiComplete ? ['ai_semantic_review'] : [],
+        stage1: { pillars },
+        ...(audit && audit.pdfMatterhornAudit ? { pdfMatterhornAudit: audit.pdfMatterhornAudit } : {}),
+        ...(audit && audit.stage2 ? { stage2: audit.stage2 } : {}),
+        ...(audit && audit.stage3 ? { stage3: audit.stage3 } : {}),
+      };
+      const effVeraProfile = vera
+        ? ((vera.profile === 'ua2' || /ua-?2|14289-2/i.test(String(vera.profile || vera.standard || ''))) ? 'ua2' : 'ua1')
+        : null;
+      const meta = {
+        title: args.document_name || path.basename(auditPath),
+        productName: args.document_name || path.basename(auditPath),
+        artifactUri: args.accessible_html ? path.basename(String(args.accessible_html)) : (args.tagged_pdf ? path.basename(String(args.tagged_pdf)) : path.basename(auditPath)),
+        documentUri: 'urn:alloflow:document:' + encodeURIComponent(args.document_name || path.basename(auditPath)),
+      };
+      const payload = reportFormat === 'earl'
+        ? ComplianceExports.buildEarlJsonLdReport(qaPayload, meta)
+        : (reportFormat === 'sarif'
+          ? ComplianceExports.buildSarifReport(qaPayload, meta)
+          : ComplianceExports.buildOpenAcrDraft(qaPayload, meta));
+      const jsonText = JSON.stringify(payload, null, 2) + '\n';
+      authorizedWriteFileSync(outPath, jsonText, 'utf8');
+      const generatorMap = {
+        earl: 'AlloFlow ComplianceExports.buildEarlJsonLdReport (W3C EARL 1.0 JSON-LD)',
+        sarif: 'AlloFlow ComplianceExports.buildSarifReport (OASIS SARIF 2.1.0)',
+        openacr: 'AlloFlow ComplianceExports.buildOpenAcrDraft (OpenACR v1 Draft JSON)',
+      };
+      return {
+        output: outPath,
+        bytes: Buffer.byteLength(jsonText, 'utf8'),
+        format: reportFormat,
+        generator: generatorMap[reportFormat],
+        pdfUaIncluded: !!vera,
+        ...(effVeraProfile ? { pdfUaProfile: effVeraProfile } : {}),
+        disclaimer: ComplianceExports.ADVISORY_DISCLAIMER,
+        note: ComplianceExports.ADVISORY_DISCLAIMER,
+      };
+    }
 
     const html = await withSingleFlight('generate_conformance_report', () => getDriver().buildConformanceReport({
       fixResult: Object.assign({
@@ -6617,10 +6709,14 @@ const TOOL_HANDLERS = {
   async pdf_validate_ua(args, ctx) {
     assertAllowedKeys(args, ['file_path', 'profile'], 'arguments');
     const filePath = requirePdfPath(args);
+    const allowedFlavours = Verification.VERAPDF_VALIDATION_FLAVOURS || ['ua1', 'ua2', 'wt1a', 'wt1r'];
     const profile = args.profile === undefined ? 'ua1' : args.profile;
-    if (profile !== 'ua1' && profile !== 'ua2') {
-      throw invalidParams('arguments.profile must be "ua1" or "ua2"');
+    if (!allowedFlavours.includes(profile)) {
+      throw invalidParams('arguments.profile must be one of "ua1", "ua2", "wt1a", or "wt1r"');
     }
+    const isWtpdf = profile === 'wt1a' || profile === 'wt1r';
+    const standard = (Verification.VERAPDF_FLAVOUR_META && Verification.VERAPDF_FLAVOUR_META[profile] && Verification.VERAPDF_FLAVOUR_META[profile].standard)
+      || (profile === 'ua2' ? 'PDF/UA-2 (ISO 14289-2)' : 'PDF/UA-1 (ISO 14289-1)');
     // No Gemini key and no remote service. The CLI path is intentionally
     // fail-closed: the browser validator fetches CDN dependencies and is not an
     // honest fallback for a tool advertised in offlineToolNames.
@@ -6631,8 +6727,10 @@ const TOOL_HANDLERS = {
     );
     return Object.assign({
       input: filePath,
-      standard: profile === 'ua2' ? 'PDF/UA-2 (ISO 14289-2)' : 'PDF/UA-1 (ISO 14289-1)',
-      note: 'Byte-level ISO conformance of THIS file. A remediation score judges the accessible-HTML content instead — the two are complementary, never interchangeable.',
+      standard,
+      note: isWtpdf
+        ? 'Byte-level WTPDF 1.0 check via veraPDF. WTPDF 1.0 Accessibility (wt1a) and Reuse (wt1r) are distinct from ISO 14289-1/2 PDF/UA conformance and never substitute for PDF/UA.'
+        : 'Byte-level ISO conformance of THIS file. A remediation score judges the accessible-HTML content instead — the two are complementary, never interchangeable.',
     }, result);
   },
 

@@ -2391,6 +2391,83 @@ window.StemLab = window.StemLab || {
     }
   };
 
+  var PHYS_ENERGY_STUDY_CFG = {
+    attr: 'data-physics-energy-3d', rot: { x: 20, y: -18 }, fov: 32, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.62); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var rows = m.rows || [];
+      if (!rows.length) return;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x0e2a3c);
+      shade(0, -0.55, 0, 5.4, 3.2, 0.5);
+      var maxE = Math.max(1, m.eMax || m.e0 || 1), maxH = 2.3;
+      var scale = maxH / maxE;
+      var baseMat = new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 });
+      var vacPad = new T.Mesh(new T.BoxGeometry(2.25, 0.14, 1.3), baseMat);
+      vacPad.position.set(-1.32, -0.07, 0); S.model.add(vacPad);
+      var drgPad = new T.Mesh(new T.BoxGeometry(2.25, 0.14, 1.3), baseMat);
+      drgPad.position.set(1.32, -0.07, 0); S.model.add(drgPad);
+      var div = new T.Mesh(new T.BoxGeometry(0.03, maxH + 0.35, 1.25), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x475569, transparent: true, opacity: hc ? 0.8 : 0.35, roughness: 0.4 }));
+      div.position.set(0, (maxH + 0.15) / 2, 0); S.model.add(div);
+      var cKe = hc ? 0x00ffff : 0x38bdf8;
+      var cPe = hc ? 0x00ff00 : 0x34d399;
+      var cDr = hc ? 0xffff00 : 0xfbbf24;
+      var cE0 = hc ? 0xff4dff : 0x94a3b8;
+      var mKe = new T.MeshStandardMaterial({ color: cKe, emissive: cKe, emissiveIntensity: hc ? 0.16 : 0.08, roughness: 0.48 });
+      var mPe = new T.MeshStandardMaterial({ color: cPe, emissive: cPe, emissiveIntensity: hc ? 0.16 : 0.08, roughness: 0.48 });
+      var mDr = new T.MeshStandardMaterial({ color: cDr, emissive: cDr, emissiveIntensity: hc ? 0.18 : 0.1, roughness: 0.44 });
+      var eLine = new T.LineBasicMaterial({ color: hc ? 0x000000 : 0x0f172a });
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var xs = [-2.02, -1.32, -0.62, 0.62, 1.32, 2.02];
+      var bw = 0.48, bd = 0.56;
+      rows.forEach(function (r, idx) {
+        var x = xs[idx];
+        var y = 0;
+        var segs = [
+          { h: r.ke * scale, m: mKe, w: bw },
+          { h: r.pe * scale, m: mPe, w: bw },
+          { h: r.wDrag * scale, m: mDr, w: bw * 0.9 }
+        ];
+        segs.forEach(function (s) {
+          if (s.h > 0.008) {
+            var geo = new T.BoxGeometry(s.w, s.h, s.w === bw ? bd : bd * 0.9);
+            var mesh = new T.Mesh(geo, s.m);
+            mesh.position.set(x, y + s.h / 2, 0);
+            S.model.add(mesh);
+            var ed = new T.LineSegments(new T.EdgesGeometry(geo), eLine);
+            ed.position.copy(mesh.position); S.model.add(ed);
+            y += s.h;
+          }
+        });
+        if (mkLbl) {
+          var stL = mkLbl(T, r.lbl, { pos: [x, -0.02, 0.76], color: '#f8fafc', border: hc ? '#ffff00' : '#475569', height: 0.165, hc: hc });
+          if (stL) S.model.add(stL);
+          var jL = mkLbl(T, r.jTxt, { pos: [x, y + 0.24, 0.08], color: '#fef9c3', border: idx < 3 ? (hc ? '#00ffff' : '#38bdf8') : (hc ? '#ffff00' : '#fbbf24'), height: 0.175, hc: hc });
+          if (jL) S.model.add(jL);
+        }
+      });
+      var e0Y = Math.max(0.05, (m.e0 || 0) * scale);
+      var plane = new T.Mesh(new T.BoxGeometry(5.05, 0.02, 1.18), new T.MeshStandardMaterial({ color: cE0, emissive: cE0, emissiveIntensity: hc ? 0.45 : 0.18, transparent: true, opacity: hc ? 0.55 : 0.26, roughness: 0.2 }));
+      plane.position.set(0, e0Y, 0); S.model.add(plane);
+      var pEdge = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(5.05, 0.025, 1.18)), new T.LineBasicMaterial({ color: cE0 }));
+      pEdge.position.set(0, e0Y, 0); S.model.add(pEdge);
+      if (mkLbl) {
+        var eLbl = mkLbl(T, m.e0Lbl, { pos: [0, e0Y + 0.62, -0.4], color: '#f8fafc', border: hc ? '#ff4dff' : '#94a3b8', height: 0.22, hc: hc });
+        if (eLbl) S.model.add(eLbl);
+        var vLbl = mkLbl(T, m.vacLbl, { pos: [-1.32, -0.48, 1.05], color: '#e0f2fe', border: hc ? '#00ffff' : '#38bdf8', height: 0.21, hc: hc });
+        if (vLbl) S.model.add(vLbl);
+        var dLbl = mkLbl(T, m.drgLbl, { pos: [1.32, -0.48, 1.05], color: '#fef3c7', border: hc ? '#ffff00' : '#fbbf24', height: 0.21, hc: hc });
+        if (dLbl) S.model.add(dLbl);
+      }
+      S.target.set(0, 1.0, 0.12);
+      S.fitPts = [
+        new T.Vector3(-2.78, -0.68, -0.78),
+        new T.Vector3(2.78, -0.68, 1.24),
+        new T.Vector3(-2.72, maxH + 0.86, 0.85),
+        new T.Vector3(2.72, maxH + 0.86, -0.78)
+      ];
+    }
+  };
   // ═══ 🔬 physics (physics) ═══
   window.StemLab.registerTool('physics', {
     darkRemap: true, // paints its own dark panels; keeps the hub's dark text remap (WCAG 1.4.3)
@@ -10696,44 +10773,76 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                 // Forecast first: the bars show apex KE, so they wait for a choice.
                 !(elab.revealed && pickedEnergy) ? h('p', { 'data-physics-energy-chart-locked': 'true', style: { margin: 0, padding: 14, borderRadius: 10, border: '1px dashed ' + pal.border, background: pal.card, color: pal.muted, fontSize: 13, lineHeight: 1.5 } },
                   t('stem.physics.energy_chart_locked', 'Choose a forecast above to see the energy bars.'))
-                : auditBars && h('figure', { 'data-physics-energy-figure': 'true', style: { margin: 0 } },
-                  h('ul', { 'aria-hidden': 'true', style: { listStyle: 'none', margin: '0 0 6px', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 16px', fontSize: 12, color: pal.ink } },
-                    [['ke', pal.ke, t('stem.physics.energy_key_ke', 'KE: energy of motion (solid)')],
-                      ['pe', 'repeating-linear-gradient(0deg,' + pal.pe + ',' + pal.pe + ' 3px,' + pal.card + ' 3px,' + pal.card + ' 6px)', t('stem.physics.energy_key_pe', 'PE: energy of height (stripes)')],
-                      ['wDrag', 'repeating-linear-gradient(135deg,' + pal.drag + ',' + pal.drag + ' 3px,' + pal.card + ' 3px,' + pal.card + ' 6px)', t('stem.physics.energy_key_drag', 'Given to the air by drag (slanted stripes)')]
-                    ].map(function (k) { return h('li', { key: k[0], style: { display: 'flex', alignItems: 'center', gap: 6 } }, h('span', { style: { width: 16, height: 12, display: 'inline-block', background: k[1], border: '1px solid ' + pal.ink } }), k[2]); })),
-                  h('svg', {
-                  viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'data-physics-energy-svg': 'true',
-                  'aria-label': t('stem.physics.energy_svg_aria', 'Stacked mechanical energy conservation bars comparing vacuum and drag at launch, apex, and landing. Initial energy {e0} J, vacuum apex KE {ke} J, total drag work {wd} J.')
-                    .replace('{e0}', audit.initialEnergy.toFixed(1)).replace('{ke}', audit.vacuum.apex.ke.toFixed(1)).replace('{wd}', audit.dragWorkTotal.toFixed(1)),
-                  style: { width: '100%', maxWidth: 520, height: 'auto', display: 'block', borderRadius: 10, background: pal.card, border: '1px solid ' + pal.border }
-                },
-                  h('title', null, t('stem.physics.energy_svg_title', 'Mechanical energy and aerodynamic drag work conservation bars')),
-                  h('defs', null,
-                    h('pattern', { id: 'phys-ea-pe-stripes', width: 6, height: 6, patternUnits: 'userSpaceOnUse' },
-                      h('rect', { width: 6, height: 6, fill: pal.card }), h('rect', { width: 6, height: 3, fill: pal.pe })),
-                    h('pattern', { id: 'phys-ea-drag-stripes', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
-                      h('rect', { width: 6, height: 6, fill: pal.card }), h('rect', { width: 3, height: 6, fill: pal.drag }))),
-                  h('line', { 'data-physics-energy-e0-line': auditBars.e0Y, x1: padL, x2: W - padR, y1: auditBars.e0Y, y2: auditBars.e0Y, stroke: pal.ink, strokeWidth: 1.2, strokeDasharray: '5 4' }),
-                  h('text', { x: padL, y: auditBars.e0Y - 8, fill: pal.ink, fontSize: 13, fontWeight: 700 }, t('stem.physics.energy_e0_label', 'Launch energy E₀ = {e0} J').replace('{e0}', audit.initialEnergy.toFixed(0))),
-                  h('line', { x1: padL, x2: W - padR, y1: auditBars.base, y2: auditBars.base, stroke: pal.ink, strokeWidth: 1.5 }),
-                  h('line', { x1: W / 2, x2: W / 2, y1: padT + 4, y2: H - 6, stroke: pal.border, strokeWidth: 1 }),
-                  auditBars.rows.map(function (row, idx) {
-                    var group = idx < 3 ? 0 : 1, slot = idx % 3;
-                    var xCenter = padL + group * plotW / 2 + (slot + 0.5) * plotW / 6;
-                    return h('g', { key: row.group + '-' + row.stage, 'data-physics-energy-bar': row.group + '-' + row.stage, 'data-total': row.total },
-                      row.segments.map(function (seg) {
-                        return seg.height > 0.5 && h('rect', { key: seg.key, 'data-physics-energy-seg': seg.key, 'data-value': seg.value, x: xCenter - barW / 2, y: seg.y, width: barW, height: seg.height, fill: segPaint[seg.key], stroke: pal.ink, strokeWidth: 0.8 });
-                      }),
-                      h('text', { x: xCenter, y: auditBars.base + 17, textAnchor: 'middle', fill: pal.ink, fontSize: 13, fontWeight: 700 }, stageLabels[row.stage]),
-                      h('text', { x: xCenter, y: auditBars.base + 34, textAnchor: 'middle', fill: pal.muted, fontSize: 13 }, (row.ke + row.pe).toFixed(0) + ' J'));
-                  }),
-                  ['vacuum', 'drag'].map(function (g, i) {
-                    return h('text', { key: g, x: padL + (i + 0.5) * plotW / 2, y: H - 8, textAnchor: 'middle', fill: pal.ink, fontSize: 13, fontWeight: 800 }, groupLabels[g]);
-                  })
-                ),
-                  h('figcaption', { style: { margin: '6px 0 0', fontSize: 12, lineHeight: 1.5, color: pal.muted } },
-                    t('stem.physics.energy_bars_caption', 'Numbers under each bar are KE + PE. Every bar reaches the dashed line: energy only changes form or goes to the air.'))),
+                : auditBars && (function () {
+                  var energySvg = h('svg', {
+                    viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'data-physics-energy-svg': 'true',
+                    'aria-label': t('stem.physics.energy_svg_aria', 'Stacked mechanical energy conservation bars comparing vacuum and drag at launch, apex, and landing. Initial energy {e0} J, vacuum apex KE {ke} J, total drag work {wd} J.')
+                      .replace('{e0}', audit.initialEnergy.toFixed(1)).replace('{ke}', audit.vacuum.apex.ke.toFixed(1)).replace('{wd}', audit.dragWorkTotal.toFixed(1)),
+                    style: { width: '100%', maxWidth: 520, height: 'auto', display: 'block', borderRadius: 10, background: pal.card, border: '1px solid ' + pal.border }
+                  },
+                    h('title', null, t('stem.physics.energy_svg_title', 'Mechanical energy and aerodynamic drag work conservation bars')),
+                    h('defs', null,
+                      h('pattern', { id: 'phys-ea-pe-stripes', width: 6, height: 6, patternUnits: 'userSpaceOnUse' },
+                        h('rect', { width: 6, height: 6, fill: pal.card }), h('rect', { width: 6, height: 3, fill: pal.pe })),
+                      h('pattern', { id: 'phys-ea-drag-stripes', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+                        h('rect', { width: 6, height: 6, fill: pal.card }), h('rect', { width: 3, height: 6, fill: pal.drag }))),
+                    h('line', { 'data-physics-energy-e0-line': auditBars.e0Y, x1: padL, x2: W - padR, y1: auditBars.e0Y, y2: auditBars.e0Y, stroke: pal.ink, strokeWidth: 1.2, strokeDasharray: '5 4' }),
+                    h('text', { x: padL, y: auditBars.e0Y - 8, fill: pal.ink, fontSize: 13, fontWeight: 700 }, t('stem.physics.energy_e0_label', 'Launch energy E₀ = {e0} J').replace('{e0}', audit.initialEnergy.toFixed(0))),
+                    h('line', { x1: padL, x2: W - padR, y1: auditBars.base, y2: auditBars.base, stroke: pal.ink, strokeWidth: 1.5 }),
+                    h('line', { x1: W / 2, x2: W / 2, y1: padT + 4, y2: H - 6, stroke: pal.border, strokeWidth: 1 }),
+                    auditBars.rows.map(function (row, idx) {
+                      var group = idx < 3 ? 0 : 1, slot = idx % 3;
+                      var xCenter = padL + group * plotW / 2 + (slot + 0.5) * plotW / 6;
+                      return h('g', { key: row.group + '-' + row.stage, 'data-physics-energy-bar': row.group + '-' + row.stage, 'data-total': row.total },
+                        row.segments.map(function (seg) {
+                          return seg.height > 0.5 && h('rect', { key: seg.key, 'data-physics-energy-seg': seg.key, 'data-value': seg.value, x: xCenter - barW / 2, y: seg.y, width: barW, height: seg.height, fill: segPaint[seg.key], stroke: pal.ink, strokeWidth: 0.8 });
+                        }),
+                        h('text', { x: xCenter, y: auditBars.base + 17, textAnchor: 'middle', fill: pal.ink, fontSize: 13, fontWeight: 700 }, stageLabels[row.stage]),
+                        h('text', { x: xCenter, y: auditBars.base + 34, textAnchor: 'middle', fill: pal.muted, fontSize: 13 }, (row.ke + row.pe).toFixed(0) + ' J'));
+                    }),
+                    ['vacuum', 'drag'].map(function (g, i) {
+                      return h('text', { key: g, x: padL + (i + 0.5) * plotW / 2, y: H - 8, textAnchor: 'middle', fill: pal.ink, fontSize: 13, fontWeight: 800 }, groupLabels[g]);
+                    })
+                  );
+                  var energyVisual = energySvg;
+                  if (window.StemLab && window.StemLab.StudyStage) {
+                    var e0Lbl = t('stem.physics.energy_e0_label', 'Launch energy E₀ = {e0} J').replace('{e0}', audit.initialEnergy.toFixed(0));
+                    var eSig = [auditBars.rows.map(function (r) { return [r.ke.toFixed(1), r.pe.toFixed(1), r.wDrag.toFixed(1)].join(':'); }).join(','), audit.initialEnergy.toFixed(1), isContrast ? 1 : 0].join('|');
+                    var eModel = {
+                      sig: eSig, hc: isContrast, e0: audit.initialEnergy, eMax: auditBars.eMax,
+                      e0Lbl: e0Lbl, vacLbl: groupLabels.vacuum, drgLbl: groupLabels.drag,
+                      rows: auditBars.rows.map(function (r) { return { ke: r.ke, pe: r.pe, wDrag: r.wDrag, lbl: stageLabels[r.stage], jTxt: (r.ke + r.pe).toFixed(0) + ' J' }; })
+                    };
+                    var eCap = '3D stacked energy towers · ' + e0Lbl + ', W_drag = ' + audit.dragWorkTotal.toFixed(1) + ' J (drag to orbit).';
+                    var eLeg = [
+                      { color: isContrast ? '#00ffff' : '#38bdf8', label: t('stem.physics.energy_study_leg_ke', 'KE (motion)') },
+                      { color: isContrast ? '#00ff00' : '#34d399', label: t('stem.physics.energy_study_leg_pe', 'PE (height)') },
+                      { color: isContrast ? '#ffff00' : '#fbbf24', label: t('stem.physics.energy_study_leg_drag', 'Drag work (air)') },
+                      { color: isContrast ? '#ff4dff' : '#94a3b8', label: t('stem.physics.energy_study_leg_e0', 'Initial energy E₀'), line: true }
+                    ];
+                    energyVisual = h('div', { style: { width: '100%', minWidth: 0 } },
+                      h(window.StemLab.StudyStage, {
+                        React: React, t: t, name: 'physicsenergy', compareColumns: 400,
+                        cfg: PHYS_ENERGY_STUDY_CFG, height: 'clamp(230px,30vw,320px)', contrast: isContrast,
+                        editorLabel: t('stem.physics.energy_study_2d', '2D bars'),
+                        title: t('stem.physics.energy_study_views', 'Energy conservation views'),
+                        views: [
+                          { label: t('stem.physics.energy_study_3d', '3D energy towers'), description: eCap, caption: eCap, legend: eLeg, model: eModel },
+                          { label: t('stem.physics.energy_study_compare', 'Compare'), paired: true, description: eCap, caption: eCap, legend: eLeg, model: eModel }
+                        ]
+                      }, energySvg)
+                    );
+                  }
+                  return h('figure', { 'data-physics-energy-figure': 'true', style: { margin: 0 } },
+                    h('ul', { 'aria-hidden': 'true', style: { listStyle: 'none', margin: '0 0 6px', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 16px', fontSize: 12, color: pal.ink } },
+                      [['ke', pal.ke, t('stem.physics.energy_key_ke', 'KE: energy of motion (solid)')],
+                        ['pe', 'repeating-linear-gradient(0deg,' + pal.pe + ',' + pal.pe + ' 3px,' + pal.card + ' 3px,' + pal.card + ' 6px)', t('stem.physics.energy_key_pe', 'PE: energy of height (stripes)')],
+                        ['wDrag', 'repeating-linear-gradient(135deg,' + pal.drag + ',' + pal.drag + ' 3px,' + pal.card + ' 3px,' + pal.card + ' 6px)', t('stem.physics.energy_key_drag', 'Given to the air by drag (slanted stripes)')]
+                      ].map(function (k) { return h('li', { key: k[0], style: { display: 'flex', alignItems: 'center', gap: 6 } }, h('span', { style: { width: 16, height: 12, display: 'inline-block', background: k[1], border: '1px solid ' + pal.ink } }), k[2]); })),
+                    energyVisual,
+                    h('figcaption', { style: { margin: '6px 0 0', fontSize: 12, lineHeight: 1.5, color: pal.muted } },
+                      t('stem.physics.energy_bars_caption', 'Numbers under each bar are KE + PE. Every bar reaches the dashed line: energy only changes form or goes to the air.')));
+                })(),
                 elab.revealed && pickedEnergy && h('div', { className: 'sr-only' },
                   h('table', null,
                     h('caption', null, t('stem.physics.energy_table_caption', 'Mechanical energy and aerodynamic drag work breakdown across launch, apex, and landing')),

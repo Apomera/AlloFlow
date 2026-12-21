@@ -20,7 +20,7 @@
   padding: 0.9rem 1.1rem;
   background: var(--note);
   border: 1px solid var(--line-strong);
-  border-left: 4px solid var(--accent);
+  border-inline-start: 4px solid var(--accent);
   border-radius: var(--radius);
   font-size: 0.95rem;
 }

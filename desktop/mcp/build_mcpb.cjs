@@ -52,11 +52,31 @@ const STAGING = path.join(OUT_DIR, 'staging');
 const BUNDLE = path.join(OUT_DIR, 'alloflow-remediation.mcpb');
 const LEAN = process.argv.includes('--lean');
 const ALLOW_UNVALIDATED = process.argv.includes('--allow-unvalidated');
+const REQUIRE_OPTIONAL_ASSETS = process.argv.includes('--require-optional-assets');
 const MCPB_CLI_VERSION = '2.1.2';
+const VERAPDF_CLI_REL = 'verapdf/verapdf-cli.jar';
+const VERAPDF_CLI_BYTES = 16038834;
+const VERAPDF_CLI_SHA256 = '287cc9c9757f99dcff4a2d39b68268245b48103fb6af443162d5a29df2afa332';
+
+function assertVerapdfCliIntegrity(assetsRoot) {
+  const jarPath = path.join(path.resolve(assetsRoot), 'verapdf', 'verapdf-cli.jar');
+  if (!fs.existsSync(jarPath)) {
+    throw new Error('Missing bundled veraPDF CLI JAR: ' + jarPath);
+  }
+  const st = fs.lstatSync(jarPath);
+  if (st.isSymbolicLink() || !st.isFile() || st.size !== VERAPDF_CLI_BYTES) {
+    throw new Error('Bundled veraPDF CLI JAR size mismatch or unsafe file: ' + jarPath);
+  }
+  const actual = crypto.createHash('sha256').update(fs.readFileSync(jarPath)).digest('hex');
+  if (actual !== VERAPDF_CLI_SHA256) {
+    throw new Error('Bundled veraPDF CLI JAR SHA-256 mismatch: expected ' + VERAPDF_CLI_SHA256 + ', got ' + actual);
+  }
+  return { path: jarPath, bytes: st.size, sha256: actual };
+}
 
 // zip_writer.cjs is required by the driver at load time — omitting it makes the packaged server
 // fail to start, not merely lose a feature.
-const SERVER_FILES = ['alloflow-remediation-mcp-stdio.cjs', 'agent_core_stdio_security.cjs', 'remediation_headless_driver.cjs', 'remediation_node_exporters.cjs', 'offline_export_shims.cjs', 'remediation_pdf_core.cjs', 'remediation_chromium_pdf.cjs', 'remediation_acroform_overlay.cjs', 'remediation_batch_index.cjs', 'remediation_comprehensive_qa.cjs', 'multilingual_translation_kit.cjs', 'accessibility_tree_speech_dryrun.cjs', 'remediation_before_after.cjs', 'remediation_bundle_export.cjs', 'remediation_showcase_builder.cjs', 'remediation_google_intake.cjs', 'remediation_gemini_tts.cjs', 'remediation_active_content_sanitizer.cjs', 'zip_writer.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_worker.cjs', 'remediation_ace_browser.cjs', 'connector_version.cjs', 'README_REMEDIATION.md'];
+const SERVER_FILES = ['alloflow-remediation-mcp-stdio.cjs', 'agent_core_stdio_security.cjs', 'remediation_headless_driver.cjs', 'remediation_node_exporters.cjs', 'offline_export_shims.cjs', 'remediation_pdf_core.cjs', 'remediation_chromium_pdf.cjs', 'remediation_acroform_overlay.cjs', 'remediation_batch_index.cjs', 'remediation_comprehensive_qa.cjs', 'remediation_compliance_exports.cjs', 'multilingual_translation_kit.cjs', 'accessibility_tree_speech_dryrun.cjs', 'remediation_before_after.cjs', 'remediation_bundle_export.cjs', 'remediation_showcase_builder.cjs', 'remediation_google_intake.cjs', 'remediation_gemini_tts.cjs', 'remediation_active_content_sanitizer.cjs', 'zip_writer.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_worker.cjs', 'remediation_ace_browser.cjs', 'remediation_ace_playwright_runner.cjs', 'source_masthead_extractor.cjs', 'connector_version.cjs', 'README_REMEDIATION.md'];
 // The driver resolves this beside itself and verifies every byte against vendor/manifest.json.
 // Omitting it produces a bundle that starts but fails as soon as a browser-backed tool runs.
 const SERVER_DIRS = ['vendor'];
@@ -279,11 +299,15 @@ function stageBundle(stagingDir) {
   for (const d of ASSET_DIRS) copyRecursive(path.join(REPO_ROOT, d), path.join(dest, 'assets', d));
   for (const d of OPTIONAL_ASSET_DIRS) {
     const srcDir = path.join(REPO_ROOT, d);
-    if (!fs.existsSync(srcDir)) continue;
+    if (!fs.existsSync(srcDir)) {
+      if (REQUIRE_OPTIONAL_ASSETS) throw new Error('MISSING required release optional asset directory: ' + d);
+      continue;
+    }
     const dstDir = path.join(dest, 'assets', d);
     fs.mkdirSync(path.dirname(dstDir), { recursive: true });
     copyRecursive(srcDir, dstDir);
   }
+  assertVerapdfCliIntegrity(path.join(dest, 'assets'));
   for (const f of documentRuntime.sourceFiles) {
     const target = path.join(dest, 'assets', f);
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -293,8 +317,12 @@ function stageBundle(stagingDir) {
   for (const d of SKILL_DIRS) copyRecursive(path.join(REPO_ROOT, 'agent_skills', d), path.join(dest, 'skills', d));
   copyRecursive(path.join(MCP_DIR, 'PRIVACY.md'), path.join(dest, 'PRIVACY.md'));
   copyRecursive(path.join(REPO_ROOT, 'LICENSE'), path.join(dest, 'LICENSE'));
-  if (fs.existsSync(path.join(MCP_DIR, 'vendor', 'THIRD_PARTY_NOTICES.md'))) {
-    copyRecursive(path.join(MCP_DIR, 'vendor', 'THIRD_PARTY_NOTICES.md'), path.join(dest, 'THIRD_PARTY_NOTICES.md'));
+  const bundleNotices = path.join(MCP_DIR, 'THIRD_PARTY_NOTICES_BUNDLE.md');
+  const vendorNotices = path.join(MCP_DIR, 'vendor', 'THIRD_PARTY_NOTICES.md');
+  if (fs.existsSync(bundleNotices)) {
+    copyRecursive(bundleNotices, path.join(dest, 'THIRD_PARTY_NOTICES.md'));
+  } else if (fs.existsSync(vendorNotices)) {
+    copyRecursive(vendorNotices, path.join(dest, 'THIRD_PARTY_NOTICES.md'));
   }
   fs.writeFileSync(path.join(dest, 'manifest.json'), JSON.stringify(buildManifest(), null, 2), 'utf8');
   return dest;
@@ -309,6 +337,7 @@ async function main() {
     log('installing pinned Playwright and Ace runtimes (browser downloads disabled)…');
     const runtimeManifest = JSON.parse(fs.readFileSync(path.join(MCP_DIR,'runtime','package.json'),'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     copyRecursive(path.join(MCP_DIR,'runtime','disabled-extract-zip'),path.join(STAGING,'disabled-extract-zip'));
+    copyRecursive(path.join(MCP_DIR,'runtime','disabled-puppeteer'),path.join(STAGING,'disabled-puppeteer'));
     fs.writeFileSync(path.join(STAGING, 'package.json'), JSON.stringify({
       name: 'alloflow-remediation-mcpb', private: true, version: require('./connector_version.cjs'),
       engines: {node: '>=22.12.0'},
@@ -379,6 +408,19 @@ async function main() {
 function getBundleSourceFiles({ includeRuntime = true } = {}) {
   const files = {};
   for (const file of SERVER_FILES) files['server/' + file] = path.join(MCP_DIR, file);
+  const vendorManifestPath = path.join(MCP_DIR, 'vendor', 'manifest.json');
+  if (fs.existsSync(vendorManifestPath)) {
+    const vManifest = JSON.parse(fs.readFileSync(vendorManifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    if (vManifest && vManifest.schema === 1 && Array.isArray(vManifest.files)) {
+      files['server/vendor/manifest.json'] = vendorManifestPath;
+      for (const entry of vManifest.files) {
+        if (!entry || typeof entry.path !== 'string' || entry.normalization === 'lf') continue;
+        if (entry.path.startsWith('/') || entry.path.includes('..') || !/^[A-Za-z0-9._/-]+$/.test(entry.path)) continue;
+        const abs = path.join(MCP_DIR, 'vendor', ...entry.path.split('/'));
+        if (fs.existsSync(abs)) files['server/vendor/' + entry.path] = abs;
+      }
+    }
+  }
   for (const file of ASSET_FILES) files['assets/' + file.replace(/\\/g, '/')] = path.join(REPO_ROOT, file);
   const walkOptionalDir = (absDir, relPrefix) => {
     for (const entry of fs.readdirSync(absDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
@@ -400,15 +442,31 @@ function getBundleSourceFiles({ includeRuntime = true } = {}) {
   for (const file of require('./remediation_headless_driver.cjs').readDocumentRuntime(REPO_ROOT).sourceFiles) {
     files['assets/' + file] = path.join(REPO_ROOT, file);
   }
+  files['PRIVACY.md'] = path.join(MCP_DIR, 'PRIVACY.md');
+  files['LICENSE'] = path.join(REPO_ROOT, 'LICENSE');
+  const bundleNoticesSrc = path.join(MCP_DIR, 'THIRD_PARTY_NOTICES_BUNDLE.md');
+  const noticesSrc = fs.existsSync(bundleNoticesSrc)
+    ? bundleNoticesSrc
+    : path.join(MCP_DIR, 'vendor', 'THIRD_PARTY_NOTICES.md');
+  if (fs.existsSync(noticesSrc)) files['THIRD_PARTY_NOTICES.md'] = noticesSrc;
+  for (const d of SKILL_DIRS) {
+    const skillSrc = path.join(REPO_ROOT, 'agent_skills', d, 'SKILL.md');
+    if (fs.existsSync(skillSrc)) files['skills/' + d + '/SKILL.md'] = skillSrc;
+  }
+  const verapdfSrc = path.join(REPO_ROOT, 'verapdf', 'verapdf-cli.jar');
+  if (fs.existsSync(verapdfSrc)) files['assets/' + VERAPDF_CLI_REL] = verapdfSrc;
   if (includeRuntime) {
     for (const file of ['index.cjs', 'package.json', 'README.md']) {
       const source = path.join(MCP_DIR, 'runtime', 'disabled-extract-zip', file);
       files['disabled-extract-zip/' + file] = source;
       files['node_modules/extract-zip/' + file] = source;
+      const puppSource = path.join(MCP_DIR, 'runtime', 'disabled-puppeteer', file);
+      files['disabled-puppeteer/' + file] = puppSource;
+      files['node_modules/puppeteer/' + file] = puppSource;
     }
     files['runtime-dependencies.lock.json'] = path.join(MCP_DIR, 'runtime', 'package-lock.json');
   }
   return files;
 }
-module.exports = { SERVER_FILES, assertServerFilesClosure, buildManifest, stageBundle, materializeAndVerifyVendorBundle, writeSha256Sums, getBundleSourceFiles };
+module.exports = { SERVER_FILES, VERAPDF_CLI_BYTES, VERAPDF_CLI_SHA256, assertServerFilesClosure, assertVerapdfCliIntegrity, buildManifest, stageBundle, materializeAndVerifyVendorBundle, writeSha256Sums, getBundleSourceFiles };
 if (require.main === module) main().catch((error) => { console.error('[build-mcpb] ERROR: ' + (error && error.stack || error)); process.exitCode = 1; });

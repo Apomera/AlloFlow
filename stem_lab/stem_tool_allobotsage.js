@@ -2895,6 +2895,59 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     slot.impl = impl;
     return slot.Type;
   }
+  var ABS_WORK_STUDY_CFG = {
+    attr: 'data-allobotsage-3d', rot: { x: 26, y: -18 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x050916, hc ? 0 : 0x1e1b4b);
+      shade(0, -0.5, 0, 5.8, 3.6, 0.5);
+      // Four quadrant deck plates (Top-Left = High Learning + Safe emerald; Bottom-Right = Low Learning + Risky rose)
+      var quads = [
+        { x: -1.0, z: -0.78, col: hc ? 0x00ff00 : 0x22c55e, op: hc ? 0.34 : 0.28 },
+        { x: 1.0, z: -0.78, col: hc ? 0x00ffff : 0x334155, op: hc ? 0.16 : 0.24 },
+        { x: -1.0, z: 0.78, col: hc ? 0xffff00 : 0x334155, op: hc ? 0.16 : 0.24 },
+        { x: 1.0, z: 0.78, col: hc ? 0xff4dff : 0xef4444, op: hc ? 0.34 : 0.28 }
+      ];
+      quads.forEach(function (q) {
+        var tile = new T.Mesh(new T.BoxGeometry(1.94, 0.12, 1.50), new T.MeshStandardMaterial({ color: q.col, emissive: q.col, emissiveIntensity: 0.18, transparent: true, opacity: q.op, roughness: 0.55 }));
+        tile.position.set(q.x, -0.06, q.z); S.model.add(tile);
+      });
+      var axCol = hc ? 0xffff00 : 0x94a3b8;
+      var axMat = new T.MeshStandardMaterial({ color: axCol, emissive: axCol, emissiveIntensity: hc ? 0.35 : 0.15 });
+      var xDiv = new T.Mesh(new T.BoxGeometry(4.0, 0.04, 0.04), axMat); xDiv.position.set(0, 0.02, 0); S.model.add(xDiv);
+      var zDiv = new T.Mesh(new T.BoxGeometry(0.04, 0.04, 3.12), axMat); zDiv.position.set(0, 0.02, 0); S.model.add(zDiv);
+      // Operating point glowing beacon tower (X = risk, Z = -learnGain)
+      var bx = Math.max(-1.82, Math.min(1.82, (Number(m.risk) || 0) * 0.26));
+      var bz = -Math.max(-1.38, Math.min(1.38, (Number(m.learn) || 0) * 0.15));
+      var bh = 0.42 + Math.max(0, Math.min(10, Number(m.learn) || 0)) * 0.095;
+      var bCol = parseInt(String(m.col || '#22d3ee').replace('#', ''), 16) || 0x22d3ee;
+      if (hc) bCol = 0xffff00;
+      var stalk = new T.Mesh(new T.CylinderGeometry(0.045, 0.06, bh, 12), new T.MeshStandardMaterial({ color: bCol, emissive: bCol, emissiveIntensity: 0.3 }));
+      stalk.position.set(bx, bh / 2, bz); S.model.add(stalk);
+      var orb = new T.Mesh(new T.SphereGeometry(0.18, 16, 14), new T.MeshStandardMaterial({ color: bCol, emissive: bCol, emissiveIntensity: 0.55, roughness: 0.2 }));
+      orb.position.set(bx, bh, bz); S.model.add(orb);
+      var ring = new T.Mesh(new T.TorusGeometry(0.28, 0.024, 10, 28), new T.MeshStandardMaterial({ color: bCol, emissive: bCol, emissiveIntensity: 0.45 }));
+      ring.rotation.x = Math.PI / 2; ring.position.set(bx, 0.05, bz); S.model.add(ring);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        var topL = mkLbl(T, 'High learning · Safe', { pos: [-1.05, 0.24, -1.68], color: '#bbf7d0', border: hc ? '#00ff00' : '#4ade80', height: 0.145, hc: hc });
+        var botL = mkLbl(T, 'Low learning · Risky', { pos: [1.05, 0.24, 1.68], color: '#fecdd3', border: hc ? '#ff4dff' : '#f87171', height: 0.145, hc: hc });
+        var curL = mkLbl(T, String(m.label || 'State'), { pos: [bx, bh + 0.36, bz], color: '#fef3c7', border: hc ? '#ffff00' : (m.col || '#22d3ee'), height: 0.17, hc: hc });
+        if (topL) S.model.add(topL);
+        if (botL) S.model.add(botL);
+        if (curL) S.model.add(curL);
+      }
+      S.target.set(0, 0.36, 0);
+      S.fitPts = [
+        new T.Vector3(-2.35, -0.22, -1.92),
+        new T.Vector3(2.35, -0.22, 1.92),
+        new T.Vector3(-2.35, 1.85, 1.92),
+        new T.Vector3(2.35, 1.85, -1.92)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('alloBotSage', {
     _engine: ALLOBOTSAGE_ENGINE,
     icon: '\uD83E\uDDD9\u200D\u2642\uFE0F',
@@ -4129,7 +4182,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         return h('div', { className: 'abs-workbench', 'data-abs-hc': isContrast ? '1' : '0', 'data-abs-dark': isDark ? '1' : '0', 'data-abs-rm': reduceMotion ? '1' : '0', style: { padding: 14, borderRadius: 12, background: isContrast ? '#000000' : sm.bg, border: '1px solid ' + (isContrast ? '#ffffff' : sm.border), color: '#e8f0f5', maxWidth: 720, margin: '0 auto' } },
           h('h3', { style: { margin: '0 0 4px', fontSize: 15, fontWeight: 800, color: sm.color, textTransform: 'uppercase', letterSpacing: 1 } }, t('stem.allobotsage.ai_workload_inquiry_who_is_doing_the_t', '🔬 AI Workload Inquiry — Who Is Doing The Thinking?')),
           h('p', { style: { margin: '0 0 8px', fontSize: 11, opacity: 0.85, lineHeight: 1.4 } }, t('stem.allobotsage.set_ai_assistance_level_learner_effort', 'Set AI assistance level, learner effort, task novelty, and error cost, then observe how the modeled learning state changes. The result updates live; record a hypothesis or pattern you notice.')),
-          h('div', { style: { display: 'inline-block', padding: '4px 10px', borderRadius: 999, background: sm.color, color: '#000', fontSize: 11, fontWeight: 800, marginBottom: 6 } }, sm.label + ' · learn ' + learnGain.toFixed(1) + ' · risk ' + risk.toFixed(1)),
+          h('div', { style: { display: 'inline-block', padding: '4px 10px', borderRadius: 999, background: isContrast ? '#000000' : sm.color, color: isContrast ? '#ffff00' : '#000000', border: isContrast ? '1.5px solid #ffff00' : 'none', fontSize: 11, fontWeight: 800, marginBottom: 6 } }, sm.label + ' · learn ' + learnGain.toFixed(1) + ' · risk ' + risk.toFixed(1)),
           h('p', { style: { margin: '0 0 10px', fontSize: 11, opacity: 0.8 } }, sm.desc),
           h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }, role: 'group', 'aria-label': t('stem.allobotsage.inquiry_presets_group', 'Workload inquiry scenario presets') },
             h('button', { type: 'button', className: 'abs-inquiry-preset', onClick: function() { setIQ({ aiAssist: 25, learnerEffort: 75, novelty: 8, errorCost: 4 }); } }, t('stem.allobotsage.preset_balanced_copilot', 'Balanced Co-Pilot')),
@@ -4140,7 +4193,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             var dotX = 24 + Math.min(312, Math.max(0, risk * 24 + 156));
             var dotY = 72 - Math.min(46, Math.max(-46, learnGain * 5));
             var pillY = dotY > 72 ? 32 : 98;
-            return h('svg', { width: '100%', height: 144, viewBox: '0 0 360 144', role: 'img', 'aria-label': t('stem.allobotsage.workload_learning_risk_chart', 'Workload, learning, and risk chart'), style: { background: isContrast ? '#000000' : '#060a18', borderRadius: 10, marginBottom: 10, border: isContrast ? '2px solid #ffffff' : '1px solid rgba(148,163,184,0.30)' } },
+            var abs2d = h('svg', { width: '100%', height: 144, viewBox: '0 0 360 144', role: 'img', 'aria-label': t('stem.allobotsage.workload_learning_risk_chart', 'Workload, learning, and risk chart'), style: { background: isContrast ? '#000000' : '#060a18', borderRadius: 10, marginBottom: 10, border: isContrast ? '2px solid #ffffff' : '1px solid rgba(148,163,184,0.30)' } },
               !isContrast && h('defs', null,
                 h('radialGradient', { id: 'abs-iq-well', cx: '50%', cy: '50%', r: '62%' },
                   h('stop', { offset: '0%', stopColor: '#131d36' }),
@@ -4180,6 +4233,28 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('rect', { x: 102, y: pillY - 12, width: 156, height: 18, rx: 9, fill: isContrast ? '#000000' : 'rgba(15,23,42,0.88)', stroke: isContrast ? '#facc15' : sm.color, strokeWidth: 1 }),
               h('text', { x: 180, y: pillY, fill: isContrast ? '#facc15' : sm.color, fontSize: 10.5, textAnchor: 'middle', fontWeight: 800 }, sm.label)
             );
+            if (!(window.StemLab && window.StemLab.StudyStage)) return abs2d;
+            var absModel = {
+              sig: [Math.round(risk * 10), Math.round(learnGain * 10), state, isContrast ? 1 : 0].join('|'),
+              hc: isContrast, risk: risk, learn: learnGain, label: sm.label, col: sm.color
+            };
+            var absCap = '3D workload balance deck · ' + sm.label + ' (learn ' + learnGain.toFixed(1) + ', risk ' + risk.toFixed(1) + ', drag to orbit).';
+            var absLeg = [
+              { color: isContrast ? '#00ff00' : '#4ade80', label: t('stem.allobotsage.study_leg_good', 'High learning / safe') },
+              { color: isContrast ? '#ff4dff' : '#f87171', label: t('stem.allobotsage.study_leg_risk', 'Low learning / risky') },
+              { color: isContrast ? '#ffff00' : sm.color, label: t('stem.allobotsage.study_leg_cur', 'Current setting') }
+            ];
+            return h('div', { style: { width: '100%', minWidth: 0, marginBottom: 10 } },
+              h(window.StemLab.StudyStage, {
+                React: React, t: t, name: 'allobotsage', compareColumns: 420,
+                cfg: ABS_WORK_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+                editorLabel: t('stem.allobotsage.study_2d', '2D quadrant'),
+                title: t('stem.allobotsage.study_views', 'Workload balance views'),
+                views: [
+                  { label: t('stem.allobotsage.study_3d', '3D balance deck'), description: absCap, caption: absCap, legend: absLeg, model: absModel },
+                  { label: t('stem.allobotsage.study_compare', 'Compare'), paired: true, description: absCap, caption: absCap, legend: absLeg, model: absModel }
+                ]
+              }, abs2d));
           })(),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px 12px', marginBottom: 10 } },
             h('label', { style: { fontSize: 11 } },

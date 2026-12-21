@@ -2780,7 +2780,16 @@
         "your_friend_mentioned_wanting_to_die": "ذكر صديقك رغبته في الموت أو إيذاء نفسه أو إنهاء حياته — حتى بشكل عابر",
         "your_job_ended_when_you_connected": "انتهى دورك عندما وصلتَ صديقك بشخص بالغ. ومن هنا يعود دورك إلى حجمه الصحيح وهو أن تكون صديقًا. العلاج وخطط السلامة والمتابعة المستمرة مهام للمختصين المدرَّبين؛ أما دورك فهو الحضور والصداقة وألا تختفي.",
         "your_pattern": "📊 نمطك",
-        "to": " إلى "
+        "to": " إلى ",
+        "safety_plan_text_title": "خطتي للأمان (Stanley-Brown)",
+        "safety_plan_downloaded": "تم تنزيل نسخة نصية من خطة الأمان.",
+        "safety_plan_download_failed": "فشل تنزيل خطة الأمان. يُرجى نسخ النص أو المحاولة مرة أخرى.",
+        "print_downloaded_fallback": "تم حظر النافذة المنبثقة — تم تنزيل خطة الأمان بصيغة HTML قابلة للطباعة بدلًا من ذلك.",
+        "shared_device_tab_only_notice": "خصوصية الأجهزة المشتركة: يحتفظ الوضع الفردي بخطة الأمان وأدوات التكيّف في علامة التبويب هذه فقط ويمحوها عند إغلاقها. نزّل نسخة نصية أدناه إذا كنت ترغب في الاحتفاظ بها.",
+        "download_text_copy": "تنزيل نسخة نصية",
+        "crisis_hotlines_aria": "خطوط المساعدة والدعم في الأزمات",
+        "intensity_aria": "شدّة علامة التحذير من 1 إلى 10",
+        "remove_entry": "إزالة"
       },
       "value": {
         "cognitive": "معرفي",
@@ -7840,7 +7849,22 @@
     "voice_engine_off_desc": "يبقى الإدخال الصوتي والاستماع بدون يدين متوقفين. تظل القراءة الصوتية متاحة.",
     "voice_manage_piper": "إدارة تنزيلات Piper",
     "voice_piper_ready_group": "Piper · محفوظ على هذا الجهاز",
-    "voice_piper_fast_hint": "سريع، بزمن استجابة أقل"
+    "voice_piper_fast_hint": "سريع، بزمن استجابة أقل",
+    "voice_diagnostics_title": "تشخيص الصوت",
+    "voice_diagnostics_copied": "تم نسخ تشخيص الصوت.",
+    "voice_diagnostics_copy_failed": "تعذّر نسخ التشخيص.",
+    "voice_diagnostics_copy": "نسخ التشخيص",
+    "start_fresh": "البدء من جديد",
+    "piper_fail_loader": "تعذّر تحميل أداة الصوت دون اتصال في هذه الصفحة.",
+    "piper_fail_muted": "القراءة الصوتية مكتومة أو متوقفة، لذلك لم يتم تنزيل أي شيء.",
+    "piper_fail_offline": "هذا الجهاز غير متصل بالإنترنت أو تم إيقاف التنزيلات هنا.",
+    "piper_fail_unsupported": "لا يتوفر صوت دون اتصال لهذه اللغة.",
+    "piper_fail_voice_missing": "ملف الصوت لم يعد موجودًا في عنوان التنزيل.",
+    "piper_fail_unreachable": "تعذّر الوصول إلى موقع تنزيل الصوت من هذه الصفحة.",
+    "piper_fail_engine": "تعذّر تحميل محرّك الصوت في هذه الصفحة.",
+    "piper_fail_download": "توقّف التنزيل قبل اكتماله.",
+    "personal_ai_available": "الذكاء الاصطناعي الشخصي متاح",
+    "ai_tools_off": "أدوات الذكاء الاصطناعي متوقفة"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "مرحبًا! أنا AlloBot. سأشاركك نصائح أثناء عملك.",
@@ -13254,7 +13278,20 @@
     "storybooks_title": "اختر من دليل القراءة",
     "summary_label": "ملخص الإعداد:",
     "topic_find_placeholder": "مثل: البناء الضوئي للصف {grade}...",
-    "words_unit": "كلمة ملصقة"
+    "words_unit": "كلمة ملصقة",
+    "article_or_video_url_label": "رابط مقال أو فيديو YouTube",
+    "fetch_note_with_youtube": "ملاحظة: يعمل بشكل أفضل مع المقالات العامة وتدوينات الويب وفيديوهات YouTube.",
+    "fetch_help_toggle": "ما الروابط التي تعمل؟",
+    "fetch_help_works_title": "يعمل بشكل أفضل مع",
+    "fetch_help_works_articles": "المقالات الإخبارية العامة، والتدوينات، وويكيبيديا، والصفحات التعليمية المفتوحة.",
+    "fetch_help_works_youtube": "فيديوهات YouTube العامة (youtube.com وyoutu.be وShorts) — يتم استخراج النص المنطوق تلقائيًا.",
+    "fetch_help_blockers_title": "أبرز العوائق والنصائح",
+    "fetch_help_blocker_auth": "لا يمكن جلب الروابط المدفوعة أو التي تتطلب تسجيل دخول أو الخاصة (Google Docs وClassroom وCanvas LMS والروابط المحلية أو الداخلية).",
+    "fetch_help_blocker_bot": "قد تمنع فحوصات الروبوتات (Cloudflare وCAPTCHA وأخطاء 403) أو تطبيقات الويب المعتمدة بكثافة على JavaScript الاستيراد التلقائي.",
+    "fetch_help_blocker_redirect": "روابط إعادة التوجيه من بحث Google (google.com/url) محظورة — افتح الصفحة أولًا ثم انسخ الرابط النهائي من شريط العنوان.",
+    "fetch_help_blocker_pdf": "لملفات PDF أو الملفات الموجودة على جهازك، استخدم «رفع» أو «فتح مشروع PDF» بدلًا من ذلك.",
+    "fetch_help_youtube_requires_gemini": "تتطلب نصوص فيديوهات YouTube استخدام Gemini Canvas أو مفتاح Gemini API متصل.",
+    "fetch_help_fallback": "هل الرابط محظور؟ انسخ النص من الصفحة واستخدم «لصق» أو اكتب نصك الخاص."
   },
   "analysis": {
     "passage_versions_not_needed": "غير ضروري",
@@ -28677,7 +28714,7 @@
     "homework_qr": "الواجب المنزلي QR",
     "pdf_slash_print": "PDF / {print}",
     "section_digital": "التنسيقات الرقمية",
-    "section_lms": "تكامل نظام إدارة التعلم (LMS).",
+    "section_lms": "تكامل نظام إدارة التعلم (LMS)",
     "section_print": "طباعة وPDF",
     "section_student_qr": "QR للطالب",
     "setup_activity": "قم بإعداد استطلاع رأي أو ورقة تسجيل أو نشاط الفصل الدراسي",
@@ -40349,7 +40386,8 @@
       "left_out_add_teacher_copy": "إضافة نسخة المعلم",
       "left_out_interactive": "(تفاعلي، يُصدَّر من أداته)",
       "left_out_details": "التفاصيل",
-      "left_out_dismiss": "إخفاء هذا الإشعار"
+      "left_out_dismiss": "إخفاء هذا الإشعار",
+      "visual_organizers": "منظمات بصرية"
     },
     "audience_filter_label": "تصفية الجمهور في المعاينة",
     "cloze_frequency_label": "تكرار الفراغات",

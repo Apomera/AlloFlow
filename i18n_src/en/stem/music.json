@@ -1,5 +1,13 @@
 {
   "music": {
+    "leg_sum": "Summed wave",
+    "leg_centroid": "Spectral centroid",
+    "leg_lpf": "LPF cutoff wall",
+    "leg_attenuated": "Attenuated raw partial",
+    "leg_adsr": "ADSR curtain",
+    "leg_mod_wave": "Modulated wave",
+    "leg_env_guide": "Amplitude guide",
+    "jump_3d_harmonics": "View 3D harmonics ↑",
     "change_preset_engine": "Change preset or synth engine ▾",
     "expand_chords": "Chord buttons & inversions ▾",
     "aria_roll_grid": "Piano roll. Arrow keys move between steps and notes; Enter or Space places or removes a note.",

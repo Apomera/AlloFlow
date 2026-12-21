@@ -167,4 +167,31 @@ describe('responsive More section labels are registered and localized', () => {
       }
     }
   });
+
+  it('covers every literal header.* key in view_header_source.jsx and every literal key in view_misc_panels_source.jsx across English and all 5 language packs', () => {
+    const flatten = (o, p = '', m = new Map()) => {
+      if (!o || typeof o !== 'object' || Array.isArray(o)) return m;
+      for (const [k, v] of Object.entries(o)) {
+        const nk = p ? `${p}.${k}` : k;
+        if (typeof v === 'string') m.set(nk, v);
+        else flatten(v, nk, m);
+      }
+      return m;
+    };
+    const enFlat = flatten(ui);
+    const hdrKeys = new Set();
+    for (const m of source.matchAll(/(?:\bt|\btr)\(\s*['"](header\.[a-z0-9_]+)['"]/g)) hdrKeys.add(m[1]);
+    for (const m of source.matchAll(/(?:\bvoiceText|\bvDesc)\(\s*['"]([a-z0-9_]+)['"]/g)) hdrKeys.add(`header.${m[1]}`);
+    const mpSource = readFileSync(resolve(process.cwd(), 'view_misc_panels_source.jsx'), 'utf8');
+    const mpKeys = new Set();
+    for (const m of mpSource.matchAll(/(?:\bt|\btr|\b_alloS2T)\(\s*['"]([a-z0-9_.-]+)['"]/g)) {
+      if (!m[1].endsWith('.') && !m[1].endsWith('_')) mpKeys.add(m[1]);
+    }
+    expect([...hdrKeys].filter((k) => !enFlat.has(k)), 'EN missing header.* keys').toEqual([]);
+    for (const slug of LANG_PACKS) {
+      const packFlat = flatten(JSON.parse(readFileSync(resolve(process.cwd(), `lang/${slug}.js`), 'utf8')));
+      expect([...hdrKeys].filter((k) => !packFlat.has(k)), `${slug} missing header.* keys`).toEqual([]);
+      expect([...mpKeys].filter((k) => enFlat.has(k) && !packFlat.has(k)), `${slug} missing view_misc_panels keys`).toEqual([]);
+    }
+  });
 });

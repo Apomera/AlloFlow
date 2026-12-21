@@ -1999,6 +1999,13 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           spine.name = 'Revolved profile';
           S.model.add(spine);
         }
+        var mkRevLbl = window.StemLab.makeStudyLabel;
+        if (mkRevLbl) {
+          var rL1 = mkRevLbl(T, 'a=' + lo, { pos: [-3.65, -0.35, 0.35], color: '#fef08a', border: '#fbbf24', height: 0.32, hc: m.hc });
+          var rL2 = mkRevLbl(T, 'b=' + hi, { pos: [3.65, -0.35, 0.35], color: '#fef08a', border: '#fbbf24', height: 0.32, hc: m.hc });
+          var rL3 = mkRevLbl(T, 'x-axis', { pos: [0, -0.36, 0.45], color: '#fef08a', border: '#fbbf24', height: 0.28, hc: m.hc });
+          if (rL1) S.model.add(rL1); if (rL2) S.model.add(rL2); if (rL3) S.model.add(rL3);
+        }
         solids.mesh(S.model, 'Axis and frame');
         S.target.set(0, 0.05, 0);
         S.fitPts = [
@@ -2061,6 +2068,13 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
         var cTube = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(cVecs), 64, 0.055, 8, false), new T.MeshBasicMaterial({ color: gold }));
         cTube.name = 'Function curve';
         S.model.add(cTube);
+      }
+      var mkSlabLbl = window.StemLab.makeStudyLabel;
+      if (mkSlabLbl) {
+        var sL1 = mkSlabLbl(T, 'a=' + lo, { pos: [-3.55, 0.06, 1.25], color: '#fef08a', border: '#fbbf24', height: 0.30, hc: m.hc });
+        var sL2 = mkSlabLbl(T, 'b=' + hi, { pos: [3.55, 0.06, 1.25], color: '#fef08a', border: '#fbbf24', height: 0.30, hc: m.hc });
+        var sL3 = mkSlabLbl(T, 'y = 0', { pos: [0, -0.22, 1.32], color: '#e2e8f0', border: '#60a5fa', height: 0.27, hc: m.hc });
+        if (sL1) S.model.add(sL1); if (sL2) S.model.add(sL2); if (sL3) S.model.add(sL3);
       }
       solids.mesh(S.model, 'Reference plane');
       var topY = Math.max(0.8, actualMaxY * sy + 0.3);
@@ -2127,6 +2141,13 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
         var p2 = new T.Vector3(px(xR), py(yR), 0.55);
         solids.rod([p1.x, p1.y, p1.z], [p2.x, p2.y, p2.z], 0.042, 0.042, gold);
         fitPts.push(p1, p2);
+        var mkTanLbl = window.StemLab.makeStudyLabel;
+        if (mkTanLbl) {
+          var tL1 = mkTanLbl(T, 'x\u2080=' + m.x0, { pos: [ax, ay + 0.38, 0.65], color: '#fef08a', border: '#fbbf24', height: 0.30, hc: m.hc });
+          var tL2 = mkTanLbl(T, "f'(x)", { pos: [-3.4, 0.32, -0.68], color: '#6ee7b7', border: '#10b981', height: 0.28, hc: m.hc });
+          var tL3 = mkTanLbl(T, 'f(x)', { pos: [3.4, 0.32, 0.72], color: '#7dd3fc', border: '#38bdf8', height: 0.28, hc: m.hc });
+          if (tL1) S.model.add(tL1); if (tL2) S.model.add(tL2); if (tL3) S.model.add(tL3);
+        }
       }
       solids.mesh(S.model, 'Derivative stage');
       S.target.set(0, (minY + maxY) * sy * 0.25, 0);
@@ -6338,15 +6359,20 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           var rSig = [fStr, xMin, xMax2, nRects, mode, isContrast, predictOpen].join('/');
           var rModel = { sig: rSig + '/slabs', lo: xMin, hi: xMax2, fn: evalF, pieces: rects, revolve: false, hc: isContrast };
           var vModel = { sig: rSig + '/rev', lo: xMin, hi: xMax2, fn: evalF, pieces: rects, revolve: true, hc: isContrast };
+          var rLegend = [
+            { color: isContrast ? '#00ffff' : '#2563eb', label: __alloT('stem.calculus.leg_pos_area', 'f(x) ≥ 0 (+)') },
+            { color: isContrast ? '#ff8800' : '#ea580c', label: __alloT('stem.calculus.leg_neg_area', 'f(x) < 0 (−)') },
+            { color: isContrast ? '#ffff00' : '#fbbf24', label: 'f(x)', line: true }
+          ];
           return h(window.StemLab.StudyStage, {
             React: React, t: ctx.t, name: 'riemann', keepWidth: true, compareColumns: 440, cfg: riemannStudy,
             height: 'clamp(250px,33vw,360px)', contrast: isContrast,
             editorLabel: __alloT('stem.calculus.study_diagram', 'Diagram'),
             title: __alloT('stem.calculus.study_int_views', 'Integral views'),
             views: [
-              { label: __alloT('stem.calculus.study_slabs', '3D slabs'), description: fStr + ' · ' + slabCap, caption: slabCap, model: rModel },
-              { label: __alloT('stem.calculus.study_revolve', 'Revolve 3D'), description: fStr + ' · ' + revCap, caption: revCap, model: vModel },
-              { label: __alloT('stem.calculus.study_compare', 'Compare'), paired: true, description: fStr + ' · ' + slabCap, caption: slabCap, model: rModel }
+              { label: __alloT('stem.calculus.study_slabs', '3D slabs'), description: fStr + ' · ' + slabCap, caption: slabCap, legend: rLegend, model: rModel },
+              { label: __alloT('stem.calculus.study_revolve', 'Revolve 3D'), description: fStr + ' · ' + revCap, caption: revCap, legend: rLegend, model: vModel },
+              { label: __alloT('stem.calculus.study_compare', 'Compare'), paired: true, description: fStr + ' · ' + slabCap, caption: slabCap, legend: rLegend, model: rModel }
             ]
           }, intEditor);
         }
@@ -6992,14 +7018,20 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 lo: Math.min(xMin, x0 - 0.5), hi: Math.max(xMax2, x0 + 0.5),
                 fn: evalF, df: evalDeriv, x0: x0, fy0: fy0, slope: slope, hc: isContrast
               };
+              var dLegend = [
+                { color: isContrast ? '#00ffff' : '#38bdf8', label: 'f(x)', line: true },
+                { color: isContrast ? '#ffff00' : '#fbbf24', label: __alloT('stem.calculus.leg_tangent', 'Tangent at x₀'), line: true },
+                { color: isContrast ? '#00ff00' : '#10b981', label: "f'(x) > 0" },
+                { color: isContrast ? '#ff4444' : '#f43f5e', label: "f'(x) < 0" }
+              ];
               return h(window.StemLab.StudyStage, {
                 React: React, t: ctx.t, name: 'derivative', keepWidth: true, compareColumns: 440, cfg: tangentStudy,
                 height: 'clamp(240px,31vw,340px)', contrast: isContrast,
                 editorLabel: __alloT('stem.calculus.study_diagram', 'Diagram'),
                 title: __alloT('stem.calculus.study_deriv_views', 'Derivative views'),
                 views: [
-                  { label: __alloT('stem.calculus.study_slope_3d', '3D slope'), description: fStr + ' · ' + drvTip, caption: drvTip, model: drvModel },
-                  { label: __alloT('stem.calculus.study_compare', 'Compare'), paired: true, description: fStr + ' · ' + drvTip, caption: drvTip, model: drvModel }
+                  { label: __alloT('stem.calculus.study_slope_3d', '3D slope'), description: fStr + ' · ' + drvTip, caption: drvTip, legend: dLegend, model: drvModel },
+                  { label: __alloT('stem.calculus.study_compare', 'Compare'), paired: true, description: fStr + ' · ' + drvTip, caption: drvTip, legend: dLegend, model: drvModel }
                 ]
               }, drvEditor);
             })(),

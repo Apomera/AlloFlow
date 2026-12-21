@@ -2,10 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync('host_handlers_source.jsx', 'utf8');
+const helperStart = source.indexOf('const _writeHistoryCopy =');
+const helperEnd = source.indexOf('const _revisionLive =', helperStart);
 const start = source.indexOf('const handleQuizChange =');
 const end = source.indexOf('const handleFactCheck =', start);
-if (start < 0 || end <= start) throw new Error('Quiz edit handler boundaries are missing.');
-const create = new Function('__d', source.slice(start, end) + '\nreturn { handleQuizChange, handleQuizQuestionAction };');
+if (helperStart < 0 || helperEnd <= helperStart || start < 0 || end <= start) throw new Error('Quiz edit handler boundaries are missing.');
+const create = new Function('__d', source.slice(helperStart, helperEnd) + '\n' + source.slice(start, end) + '\nreturn { handleQuizChange, handleQuizQuestionAction };');
 
 function harness() {
   const original = { type: 'mcq', question: 'Which is living?', options: ['Tree', 'Rock'], correctAnswer: 'Tree', optionFeedback: ['A tree grows.', 'A rock is nonliving.'] };

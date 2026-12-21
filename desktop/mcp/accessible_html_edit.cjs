@@ -106,6 +106,11 @@ function accessibleHtmlTool(html, mode, payload, DOMParserCtor) {
         item = { kind: 'paragraph', text: clip(textOf(el), 200) };
       } else if (t === 'LI') {
         item = { kind: 'list-item', text: clip(textOf(el), 200) };
+      } else if (t === 'UL' || t === 'OL') {
+        item = { kind: 'list', ordered: t === 'OL', items: el.children ? Array.from(el.children).filter((c) => tag(c) === 'LI').length : 0, text: clip(textOf(el), 160) };
+        if (t === 'OL' && el.hasAttribute('start')) item.start = Number(el.getAttribute('start')) || 1;
+      } else if (t === 'A' && el.hasAttribute('href')) {
+        item = { kind: 'link', href: clip(el.getAttribute('href'), 120), text: clip(el.getAttribute('aria-label') || textOf(el), 140) };
       } else if (el.hasAttribute('lang')) {
         item = { kind: 'language', tag: t.toLowerCase(), text: clip(textOf(el), 120) };
       }
@@ -408,6 +413,228 @@ function accessibleHtmlTool(html, mode, payload, DOMParserCtor) {
         lis.forEach((li) => { el.before(retag(li, 'p')); });
         el.remove();
         summary = 'Changed a list of ' + lis.length + ' item' + (lis.length === 1 ? '' : 's') + ' into ' + (lis.length === 1 ? 'a paragraph' : 'paragraphs') + ', starting "' + firstText + '"';
+      } else if (op.op === 'set_landmark') {
+        const allowedLandmarks = new Set(['main', 'nav', 'header', 'footer', 'aside', 'section']);
+        const lm = typeof op.landmark === 'string' ? op.landmark.trim().toLowerCase() : '';
+        if (!allowedLandmarks.has(lm)) throw new Error('"landmark" must be one of: main, nav, header, footer, aside, section');
+        const el = target(op.id);
+        if (!/^(?:DIV|SECTION|ARTICLE|ASIDE|NAV|HEADER|FOOTER|MAIN)$/.test(tag(el))) throw new Error('that is a ' + kindName(el) + ', not a container block that can become a landmark');
+        if (tag(el) === 'MAIN' && lm !== 'main') throw new Error('the main landmark cannot be demoted away from main');
+        if (lm === 'main' && tag(el) !== 'MAIN' && body.querySelector('main')) throw new Error('this document already has a <main> landmark');
+        if (lm === 'main' && el.parentElement && el.parentElement.closest('nav,aside,header,footer,form,article,section')) throw new Error('a <main> landmark cannot be nested inside nav, aside, header, footer, form, article, or section');
+        const hasLabelArg = typeof op.label === 'string';
+        const trimmedLabel = hasLabelArg ? op.label.replace(/\s+/g, ' ').trim() : '';
+        if (hasLabelArg && trimmedLabel.length > 160) throw new Error('"label" must be 160 characters or fewer');
+        const effectiveLabel = hasLabelArg ? trimmedLabel : (el.getAttribute('aria-label') || '').trim();
+        if (lm === 'section' && !effectiveLabel && !el.getAttribute('aria-labelledby')) throw new Error('a "section" landmark requires a non-empty "label" (or existing aria-labelledby) so screen readers announce it as a region');
+        const prevTag = tag(el).toLowerCase();
+        const n = prevTag === lm ? el : retag(el, lm);
+        if (/^(?:presentation|none|region|navigation|banner|contentinfo|complementary|main)$/i.test(String(n.getAttribute('role') || '').trim())) n.removeAttribute('role');
+        if (hasLabelArg) {
+          if (trimmedLabel) n.setAttribute('aria-label', trimmedLabel);
+          else n.removeAttribute('aria-label');
+        }
+        if ((lm === 'header' || lm === 'footer') && n.parentElement && n.parentElement.closest('main,article,section,aside,nav')) {
+          warnings.push('Operation ' + (i + 1) + ': <' + lm + '> sits inside a sectioning/main container, so screen readers treat it as section-scoped rather than a top-level banner/contentinfo landmark.');
+        }
+        summary = (prevTag === lm ? 'Updated <' + lm + '> landmark' : 'Changed <' + prevTag + '> to <' + lm + '> landmark') + (trimmedLabel ? ' labeled "' + clip(trimmedLabel, 60) + '"' : '');
+      } else if (op.op === 'set_dir') {
+        const d = typeof op.dir === 'string' ? op.dir.trim().toLowerCase() : '';
+        if (!/^(?:ltr|rtl|auto|none)$/.test(d)) throw new Error('"dir" must be one of: ltr, rtl, auto, none');
+        const el = op.id === undefined ? root : target(op.id);
+        const before = (el.getAttribute('dir') || '').trim().toLowerCase() || 'none';
+        if (before === d) { changed = false; summary = 'Direction was already ' + d + ' (no change)'; }
+        else {
+          if (d === 'none') el.removeAttribute('dir');
+          else el.setAttribute('dir', d);
+          summary = (op.id === undefined ? 'Set document direction' : 'Set direction of the ' + label(el)) + ' to ' + (d === 'none' ? 'inherited (removed dir)' : '"' + d + '"');
+        }
+      } else if (op.op === 'set_list_start') {
+        const el = target(op.id);
+        if (tag(el) !== 'OL') throw new Error('that is a ' + kindName(el) + ', not an ordered list (<ol>)');
+        const hasStart = op.start !== undefined;
+        const hasType = op.list_type !== undefined;
+        if (!hasStart && !hasType) throw new Error('give "start" (integer >= 1) and/or "list_type" (1, a, A, i, I)');
+        const parts = [];
+        if (hasStart) {
+          if (!Number.isInteger(op.start) || op.start < 1 || op.start > 10000) throw new Error('"start" must be a whole number from 1 to 10000');
+          if (op.start === 1) el.removeAttribute('start');
+          else el.setAttribute('start', String(op.start));
+          parts.push('start=' + op.start);
+        }
+        if (hasType) {
+          if (typeof op.list_type !== 'string' || !/^[1aAiI]$/.test(op.list_type)) throw new Error('"list_type" must be one of: 1, a, A, i, I');
+          el.setAttribute('type', op.list_type);
+          parts.push('type="' + op.list_type + '"');
+        }
+        summary = 'Updated ordered list (' + parts.join(', ') + ')';
+      } else if (op.op === 'set_link_attributes') {
+        const el = target(op.id);
+        if (tag(el) !== 'A') throw new Error('that is a ' + kindName(el) + ', not a link (<a>)');
+        const hasLabel = typeof op.aria_label === 'string';
+        const hasHref = typeof op.href === 'string';
+        if (!hasLabel && !hasHref) throw new Error('give "aria_label" and/or "href"');
+        const parts = [];
+        if (hasLabel) {
+          const al = op.aria_label.replace(/\s+/g, ' ').trim();
+          if (al.length > 200) throw new Error('"aria_label" must be 200 characters or fewer');
+          if (al) {
+            el.setAttribute('aria-label', al);
+            parts.push('aria-label="' + clip(al, 60) + '"');
+          } else {
+            el.removeAttribute('aria-label');
+            parts.push('removed aria-label');
+          }
+        }
+        if (hasHref) {
+          const rawHref = op.href.trim();
+          if (!rawHref || rawHref.length > 1000 || /[\x00-\x1f\x7f]/.test(rawHref)) throw new Error('"href" must be a non-empty valid URL');
+          const compact = rawHref.replace(/\s+/g, '');
+          if (!/^(?:https?:|mailto:|tel:|#|\/(?![/\\])|\.)/i.test(compact)) throw new Error('"href" uses a disallowed scheme; allow only https:, http:, mailto:, tel:, #anchor, or relative paths');
+          el.setAttribute('href', rawHref);
+          parts.push('href updated');
+        }
+        summary = 'Updated link "' + clip(textOf(el), 50) + '" (' + parts.join(', ') + ')';
+      } else if (op.op === 'build_table_headers_ids') {
+        const el = target(op.id);
+        if (tag(el) !== 'TABLE') throw new Error('that is a ' + kindName(el) + ', not a table');
+        const ownRows = Array.from(el.querySelectorAll('tr')).filter((r) => r.closest('table') === el);
+        if (!ownRows.length) throw new Error('the table has no rows');
+        const usedIds = new Set(Array.from(body.querySelectorAll('[id]')).map((n) => n.getAttribute('id')).filter(Boolean));
+        const grid = [];
+        const basePrefix = (el.getAttribute('id') || idByEl.get(el) || 'tbl').replace(/[^a-zA-Z0-9_-]/g, '');
+        const colHeaders = new Map();
+        const rowHeaders = new Map();
+        let headersNamed = 0;
+        let cellsWired = 0;
+        for (let r = 0; r < ownRows.length; r += 1) {
+          if (!grid[r]) grid[r] = [];
+          let c = 0;
+          const cells = Array.from(ownRows[r].children).filter((ch) => /^(?:TH|TD)$/.test(tag(ch)));
+          const rowHasTd = cells.some((ch) => tag(ch) === 'TD');
+          for (const cell of cells) {
+            while (grid[r][c]) c += 1;
+            const cs = Math.max(1, Math.min(40, parseInt(cell.getAttribute('colspan') || '1', 10) || 1));
+            const rs = Math.max(1, Math.min(500, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1));
+            const inHead = Boolean(cell.parentElement && cell.parentElement.parentElement && tag(cell.parentElement.parentElement) === 'THEAD');
+            const isTh = tag(cell) === 'TH';
+            if (isTh) {
+              let hid = (cell.getAttribute('id') || '').trim();
+              if (!hid) {
+                hid = basePrefix + '_h_' + r + '_' + c;
+                let seq = 2;
+                while (usedIds.has(hid)) hid = basePrefix + '_h_' + r + '_' + c + '_' + (seq++);
+                cell.setAttribute('id', hid);
+                usedIds.add(hid);
+                headersNamed += 1;
+              }
+              const rawScope = String(cell.getAttribute('scope') || '').trim().toLowerCase();
+              const isRowHdr = !inHead && c === 0 && (rawScope === 'row' || rawScope === 'rowgroup' || (rawScope !== 'col' && rawScope !== 'colgroup' && (cs === 1 || rowHasTd)));
+              if (!cell.getAttribute('scope')) {
+                if (isRowHdr) cell.setAttribute('scope', rs > 1 ? 'rowgroup' : 'row');
+                else cell.setAttribute('scope', cs > 1 ? 'colgroup' : 'col');
+              }
+              for (let dc = 0; dc < cs; dc += 1) {
+                if (!isRowHdr) {
+                  if (!colHeaders.has(c + dc)) colHeaders.set(c + dc, []);
+                  colHeaders.get(c + dc).push({ row: r, id: hid });
+                }
+              }
+              for (let dr = 0; dr < rs; dr += 1) {
+                if (isRowHdr) {
+                  if (!rowHeaders.has(r + dr)) rowHeaders.set(r + dr, []);
+                  rowHeaders.get(r + dr).push({ col: c, id: hid });
+                }
+              }
+            }
+            for (let dr = 0; dr < rs; dr += 1) {
+              if (!grid[r + dr]) grid[r + dr] = [];
+              for (let dc = 0; dc < cs; dc += 1) grid[r + dr][c + dc] = { cell, r, c, cs, rs, isTh };
+            }
+            c += cs;
+          }
+        }
+        // Second pass: wire explicit headers="id1 id2 ..." on every TD cell (WCAG 1.3.1 H43)
+        const seenTd = new Set();
+        for (let r = 0; r < grid.length; r += 1) {
+          const rowArr = grid[r] || [];
+          for (let c = 0; c < rowArr.length; c += 1) {
+            const slot = rowArr[c];
+            if (!slot || slot.isTh || seenTd.has(slot.cell)) continue;
+            seenTd.add(slot.cell);
+            const refs = [];
+            for (let dc = 0; dc < slot.cs; dc += 1) {
+              const chList = colHeaders.get(slot.c + dc) || [];
+              for (const h of chList) {
+                if (h.row < slot.r && refs.indexOf(h.id) === -1) refs.push(h.id);
+              }
+            }
+            for (let dr = 0; dr < slot.rs; dr += 1) {
+              const rhList = rowHeaders.get(slot.r + dr) || [];
+              for (const h of rhList) {
+                if (h.col < slot.c && refs.indexOf(h.id) === -1) refs.push(h.id);
+              }
+            }
+            if (refs.length) {
+              slot.cell.setAttribute('headers', refs.join(' '));
+              cellsWired += 1;
+            }
+          }
+        }
+        summary = 'Wired WCAG H43 table header associations (' + headersNamed + ' header id(s) assigned, ' + cellsWired + ' data cell(s) linked)';
+      } else if (op.op === 'wrap_wide_table') {
+        const el = target(op.id);
+        if (tag(el) !== 'TABLE') throw new Error('that is a ' + kindName(el) + ', not a table');
+        const cap = Array.from(el.children || []).find((c) => tag(c) === 'CAPTION');
+        const rawLabel = typeof op.label === 'string' && op.label.trim()
+          ? op.label.replace(/\s+/g, ' ').trim()
+          : (cap ? textOf(cap) : 'Scrollable table');
+        if (rawLabel.length > 160) throw new Error('"label" must be 160 characters or fewer');
+        const parent = el.parentElement;
+        if (parent && tag(parent) === 'DIV' && parent.getAttribute('role') === 'region' && parent.hasAttribute('tabindex')) {
+          if (typeof op.label === 'string' && op.label.trim()) {
+            parent.setAttribute('aria-label', rawLabel);
+            summary = 'Updated scrollable table region label to "' + clip(rawLabel, 60) + '"';
+          } else {
+            changed = false;
+            summary = 'Table is already inside a keyboard-focusable scroll region (no change)';
+          }
+        } else {
+          const wrap = doc.createElement('div');
+          wrap.setAttribute('role', 'region');
+          wrap.setAttribute('tabindex', '0');
+          wrap.setAttribute('aria-label', rawLabel);
+          wrap.setAttribute('style', 'overflow-x:auto;max-width:100%');
+          el.before(wrap);
+          wrap.appendChild(el);
+          summary = 'Wrapped table in a keyboard-focusable scroll region labeled "' + clip(rawLabel, 60) + '"';
+        }
+      } else if (op.op === 'set_semantic_role') {
+        const sem = typeof op.semantic === 'string' ? op.semantic.trim().toLowerCase() : '';
+        if (!/^(?:blockquote|callout|footnote|endnote|div|p)$/.test(sem)) throw new Error('"semantic" must be one of: blockquote, callout, footnote, endnote, div, p');
+        const el = target(op.id);
+        if (!/^(?:P|DIV|ASIDE|BLOCKQUOTE|SECTION)$/.test(tag(el))) throw new Error('that is a ' + kindName(el) + '; only p, div, aside, blockquote, or section can change semantic block type');
+        if (sem === 'p' && el.querySelector('ul,ol,table,p,h1,h2,h3,h4,h5,h6,div,figure,blockquote,section,article,aside,main,header,footer,nav,details,fieldset,address,pre,dl,hr,form')) {
+          throw new Error('cannot convert to <p> because it contains block-level elements');
+        }
+        const targetTag = sem === 'blockquote' ? 'blockquote' : ((sem === 'callout' || sem === 'footnote' || sem === 'endnote') ? 'aside' : sem);
+        const n = tag(el).toLowerCase() === targetTag ? el : retag(el, targetTag);
+        if (sem === 'footnote') {
+          n.setAttribute('role', 'doc-footnote');
+        } else if (sem === 'endnote') {
+          n.setAttribute('role', 'doc-endnote');
+        } else {
+          if (/^doc-(?:footnote|endnote)$/i.test(String(n.getAttribute('role') || '').trim())) n.removeAttribute('role');
+          if (sem === 'callout') {
+            const lbl = typeof op.label === 'string' && op.label.trim() ? op.label.replace(/\s+/g, ' ').trim() : '';
+            if (lbl.length > 160) throw new Error('"label" must be 160 characters or fewer');
+            if (lbl) n.setAttribute('aria-label', lbl);
+            else if (!n.getAttribute('aria-label') && !n.getAttribute('aria-labelledby')) n.setAttribute('aria-label', 'Note');
+          } else if ((sem === 'div' || sem === 'p') && String(n.getAttribute('aria-label') || '').trim() === 'Note') {
+            n.removeAttribute('aria-label');
+          }
+        }
+        summary = 'Changed block to semantic ' + sem + (n.getAttribute('aria-label') ? ' labeled "' + clip(n.getAttribute('aria-label'), 50) + '"' : '');
       } else {
         throw new Error('unknown operation "' + String(op.op) + '"');
       }
@@ -1157,11 +1384,453 @@ function polishAccessibleHtml(html, opts, DOMParserCtor) {
   };
 }
 
+/**
+ * Pure, self-contained HTML -> DocBuilderRenderer structured-block bridge.
+ * Converts accessible HTML into canonical DocBuilderRenderer JSON blocks while keeping
+ * unsupported or span-heavy subtrees intact as lossless `rawhtml` fallbacks so no
+ * semantic attribute, inline `<span lang>`, or MathML subtree is ever silently dropped.
+ */
+function extractDocumentBuilderBlocks(html, DOMParserCtor) {
+  const Parser = DOMParserCtor || (typeof DOMParser !== 'undefined' ? DOMParser : null);
+  if (!Parser) throw new Error('docbuilder_dom_parser_unavailable');
+  const doc = new Parser().parseFromString(String(html || ''), 'text/html');
+  const root = doc.documentElement;
+  const body = doc.body;
+  if (!root || !body) throw new Error('docbuilder_html_unreadable');
+  const container = body.querySelector('main') || body;
+  const tag = (el) => String((el && el.tagName) || '').toUpperCase();
+  const txt = (el) => String((el && el.textContent) || '').replace(/\s+/g, ' ').trim();
+  const blocks = [];
+  let rawFallbackBlocks = 0;
+
+  const pushFallback = (el) => {
+    rawFallbackBlocks += 1;
+    blocks.push({ type: 'rawhtml', html: el.outerHTML });
+  };
+  const MAX_WRAPPER_DEPTH = 12;
+  const isPlainWrapper = (el) => {
+    const attrs = Array.from(el.attributes || []);
+    for (const attr of attrs) {
+      const name = String(attr.name || '').toLowerCase();
+      if (name.startsWith('data-allo-')) return false;
+      if (name === 'dir' || name === 'lang' || name === 'role' || name === 'hidden' || name === 'tabindex' || name === 'itemscope' || name === 'itemtype' || name === 'contenteditable') return false;
+      if (name.startsWith('aria-')) return false;
+    }
+    const children = Array.from(el.childNodes || []);
+    let hasElementChild = false;
+    for (const node of children) {
+      if (node.nodeType === 3) {
+        if (String(node.textContent || '').trim()) return false;
+      } else if (node.nodeType === 1) {
+        hasElementChild = true;
+      }
+    }
+    if (!hasElementChild) return false;
+    const inlineOnlyTags = new Set(['SPAN', 'A', 'STRONG', 'EM', 'B', 'I', 'U', 'S', 'SUB', 'SUP', 'SMALL', 'MARK', 'CODE', 'ABBR', 'CITE', 'Q', 'TIME', 'BR', 'IMG', 'SVG', 'MATH']);
+    const elChildren = Array.from(el.children || []);
+    if (elChildren.every((c) => inlineOnlyTags.has(tag(c)))) return false;
+    return true;
+  };
+
+  const visitChildren = (parentEl, depth) => {
+    for (const el of Array.from(parentEl.children || [])) {
+      const t = tag(el);
+      if (!t || el.getAttribute('aria-hidden') === 'true') continue;
+      if (el.classList && el.classList.contains('skip-link')) continue;
+      const id = el.getAttribute('id') || undefined;
+      const withId = (obj) => (id ? Object.assign({ id }, obj) : obj);
+
+      if ((t === 'SECTION' || t === 'ARTICLE' || t === 'DIV') && depth < MAX_WRAPPER_DEPTH && isPlainWrapper(el)) {
+        visitChildren(el, depth + 1);
+      } else if (/^H[1-6]$/.test(t)) {
+        if (el.querySelector('img,svg,math')) { pushFallback(el); continue; }
+        blocks.push(withId({ type: t.toLowerCase(), text: el.innerHTML.trim() }));
+      } else if (t === 'P') {
+        if (el.querySelector('img,svg,math,input,select,textarea,button')) { pushFallback(el); continue; }
+        const content = el.innerHTML.trim();
+        if (content) blocks.push(withId({ type: 'p', text: content }));
+      } else if (t === 'UL' || t === 'OL') {
+        const lis = Array.from(el.children || []);
+        const hasComplex = lis.some((li) => tag(li) !== 'LI' || li.querySelector('ul,ol,table,p,div,figure,img,svg,math'));
+        if (!lis.length || hasComplex) { pushFallback(el); continue; }
+        const b = withId({ type: t.toLowerCase(), items: lis.map((li) => li.innerHTML.trim()) });
+        if (t === 'OL') {
+          if (el.hasAttribute('start')) {
+            const st = parseInt(el.getAttribute('start') || '1', 10);
+            if (Number.isInteger(st) && st > 1) b.start = st;
+          }
+          const ltype = String(el.getAttribute('type') || '').trim();
+          if (/^[1aAiI]$/.test(ltype)) b.listType = ltype;
+          if (el.hasAttribute('reversed')) b.reversed = true;
+        }
+        blocks.push(b);
+      } else if (t === 'TABLE') {
+        const hasSpans = Boolean(el.querySelector('[colspan],[rowspan],[headers]'));
+        const hasNested = Boolean(el.querySelector('table'));
+        if (hasSpans || hasNested) { pushFallback(el); continue; }
+        const capEl = Array.from(el.children || []).find((c) => tag(c) === 'CAPTION');
+        const allRows = Array.from(el.querySelectorAll('tr')).filter((r) => r.closest('table') === el);
+        if (!allRows.length) continue;
+        const firstCells = Array.from(allRows[0].children || []).filter((c) => /^(?:TH|TD)$/.test(tag(c)));
+        const firstAllTh = firstCells.length > 0 && firstCells.every((c) => tag(c) === 'TH');
+        const headers = firstAllTh ? firstCells.map((c) => c.innerHTML.trim()) : [];
+        const bodyRows = allRows.slice(firstAllTh ? 1 : 0);
+        const rowHeaders = bodyRows.length > 0 && bodyRows.every((r) => {
+          const fc = Array.from(r.children || []).find((c) => /^(?:TH|TD)$/.test(tag(c)));
+          return fc && tag(fc) === 'TH';
+        });
+        const rows = bodyRows.map((r) => Array.from(r.children || []).filter((c) => /^(?:TH|TD)$/.test(tag(c))).map((c) => c.innerHTML.trim()));
+        const b = withId({ type: 'table', ...(capEl ? { caption: txt(capEl) } : {}), ...(headers.length ? { headers } : {}), rows, ...(rowHeaders ? { rowHeaders: true } : {}) });
+        blocks.push(b);
+      } else if (t === 'BLOCKQUOTE') {
+        if (el.querySelector('table,ul,ol,img,svg,math,figure')) { pushFallback(el); continue; }
+        blocks.push(withId({ type: 'blockquote', text: txt(el) }));
+      } else if (t === 'HR') {
+        blocks.push(withId({ type: 'hr' }));
+      } else if (t === 'PRE') {
+        blocks.push(withId({ type: 'code', code: txt(el.querySelector('code') || el) }));
+      } else if (t === 'ASIDE') {
+        const role = String(el.getAttribute('role') || '').trim().toLowerCase();
+        if (role === 'doc-footnote' || role === 'doc-endnote') {
+          blocks.push(withId({ type: role === 'doc-endnote' ? 'endnote' : 'footnote', text: txt(el) }));
+        } else if (!el.querySelector('table,ul,ol,img,svg,math')) {
+          const lbl = el.getAttribute('aria-label') || undefined;
+          blocks.push(withId({ type: 'callout', ...(lbl ? { title: lbl } : {}), text: txt(el) }));
+        } else {
+          pushFallback(el);
+        }
+      } else if (t === 'FIGURE') {
+        const mathEl = el.querySelector('math');
+        const latex = el.getAttribute('data-allo-latex') || (mathEl && mathEl.getAttribute('data-allo-latex'));
+        if (latex) {
+          const spoken = (mathEl && (mathEl.getAttribute('aria-label') || mathEl.getAttribute('alttext'))) || latex;
+          blocks.push(withId({
+            type: 'math',
+            latex,
+            display: el.getAttribute('data-allo-display') === 'inline' ? 'inline' : 'block',
+            alt: spoken,
+          }));
+        } else {
+          pushFallback(el);
+        }
+      } else if (t === 'DL') {
+        const entries = [];
+        let pendingTerm = null;
+        for (const ch of Array.from(el.children || [])) {
+          if (tag(ch) === 'DT') pendingTerm = txt(ch);
+          else if (tag(ch) === 'DD') {
+            entries.push({ marker: pendingTerm || '', label: txt(ch) });
+            pendingTerm = null;
+          }
+        }
+        if (entries.length) blocks.push(withId({ type: 'definition_list', sections: [{ entries }] }));
+        else pushFallback(el);
+      } else {
+        pushFallback(el);
+      }
+    }
+  };
+  visitChildren(container, 0);
+
+  return {
+    schema: 'alloflow.docbuilder_blocks.v1',
+    document: {
+      title: txt(doc.head && doc.head.querySelector('title')),
+      lang: root.getAttribute('lang') || null,
+      dir: root.getAttribute('dir') || null,
+    },
+    blocks,
+    stats: {
+      totalBlocks: blocks.length,
+      semanticBlocks: blocks.length - rawFallbackBlocks,
+      rawFallbackBlocks,
+      roundTripSafe: rawFallbackBlocks === 0,
+    },
+  };
+}
+
+/**
+ * Pure, deterministic table-grid extractor matching DocBuilderRenderer's neutral grid shape.
+ * Lets callers inspect a complex spanning table as structured JSON, adjust header flags/spans/
+ * caption/colors, and pass it to rebuildTableFromGrid() without touching surrounding prose.
+ */
+function extractTableGridFromHtml(html, selectorOrIndex = 0, DOMParserCtor) {
+  const Parser = DOMParserCtor || (typeof DOMParser !== 'undefined' ? DOMParser : null);
+  if (!Parser) throw new Error('docbuilder_dom_parser_unavailable');
+  const doc = new Parser().parseFromString(String(html || ''), 'text/html');
+  const tables = Array.from(doc.querySelectorAll('table'));
+  let table = null;
+  if (typeof selectorOrIndex === 'number') {
+    table = tables[selectorOrIndex] || null;
+  } else if (typeof selectorOrIndex === 'string' && selectorOrIndex.trim()) {
+    const key = selectorOrIndex.trim();
+    const byId = doc.getElementById(key);
+    if (byId) table = byId;
+    else {
+      try { table = doc.querySelector(key) || null; }
+      catch (_) { return { ok: false, error: 'invalid_selector' }; }
+    }
+  }
+  if (!table) return { ok: false, error: 'table_not_found' };
+  const capEl = Array.from(table.children || []).find((c) => String(c.tagName || '').toUpperCase() === 'CAPTION');
+  const allRows = Array.from(table.querySelectorAll('tr')).filter((r) => r.closest('table') === table);
+  if (!allRows.length) return { ok: false, error: 'empty_table' };
+  const rows = allRows.map((tr) => {
+    const rowGroup = tr.parentElement;
+    const rowGroupTag = rowGroup ? String(rowGroup.tagName || '').toUpperCase() : '';
+    const inHead = rowGroupTag === 'THEAD';
+    const inFoot = rowGroupTag === 'TFOOT';
+    const cells = Array.from(tr.children || [])
+      .filter((c) => /^(?:TH|TD)$/i.test(String(c.tagName || '')))
+      .map((c) => {
+        const csRaw = parseInt(c.getAttribute('colspan') || '1', 10);
+        const rsRaw = parseInt(c.getAttribute('rowspan') || '1', 10);
+        const isHeader = String(c.tagName || '').toUpperCase() === 'TH';
+        const scope = c.getAttribute('scope') || (isHeader ? (inHead ? 'col' : undefined) : undefined);
+        return {
+          text: String(c.innerHTML || '').trim(),
+          isHeader,
+          colspan: Number.isInteger(csRaw) && csRaw >= 1 ? Math.min(40, csRaw) : 1,
+          rowspan: Number.isInteger(rsRaw) && rsRaw >= 1 ? Math.min(500, rsRaw) : 1,
+          ...(scope ? { scope } : {}),
+          ...(inHead ? { inHeaderRow: true } : {}),
+        };
+      });
+    return { cells, ...(inHead ? { section: 'head' } : (inFoot ? { section: 'foot' } : {})) };
+  });
+  return {
+    ok: true,
+    id: table.getAttribute('id') || null,
+    grid: {
+      ...(capEl ? { caption: String(capEl.textContent || '').replace(/\s+/g, ' ').trim() } : {}),
+      rows,
+    },
+  };
+}
+
+/**
+ * Validate a neutral table grid (colspan/rowspan 2D occupancy) and render WCAG 2.2 AA
+ * table HTML matching DocBuilderRenderer's safety guarantees:
+ *   - Rejects ragged, overlapping, or out-of-bounds span grids (never emits malformed markup).
+ *   - Enforces AA >=4.5:1 text contrast on custom hex headerBg fills.
+ *   - Emits <caption>, <thead>/<tbody>, explicit scope, AND WCAG H43 id/headers when spans exist.
+ *   - Wraps wide tables (8+ effective columns) in a keyboard-focusable labeled scroll region.
+ *   - Strict XSS escaping with safe inline allow-list matching DocBuilderRenderer.
+ */
+function rebuildTableFromGrid(grid, opts = {}) {
+  if (!grid || typeof grid !== 'object' || !Array.isArray(grid.rows) || !grid.rows.length) {
+    return { ok: false, reason: 'grid_empty' };
+  }
+  const MAX_ROWS = 500;
+  const MAX_COLS = 40;
+  if (grid.rows.length > MAX_ROWS) return { ok: false, reason: 'too_many_rows' };
+
+  const occupied = new Map();
+  const placements = [];
+  let maxCol = 0;
+  let hasAnySpan = false;
+
+  for (let r = 0; r < grid.rows.length; r += 1) {
+    const rowObj = grid.rows[r];
+    const cells = rowObj && Array.isArray(rowObj.cells) ? rowObj.cells : null;
+    if (!cells || !cells.length) return { ok: false, reason: `empty_row_${r}` };
+    const rowOcc = occupied.get(r) || new Map();
+    occupied.set(r, rowOcc);
+    let c = 0;
+    const placedRow = [];
+    for (let i = 0; i < cells.length; i += 1) {
+      const cell = cells[i];
+      if (!cell || typeof cell !== 'object') return { ok: false, reason: `invalid_cell_${r}_${i}` };
+      while (rowOcc.has(c)) c += 1;
+      const cs = cell.colspan === undefined ? 1 : Number(cell.colspan);
+      const rs = cell.rowspan === undefined ? 1 : Number(cell.rowspan);
+      if (!Number.isInteger(cs) || cs < 1 || cs > MAX_COLS || !Number.isInteger(rs) || rs < 1 || rs > MAX_ROWS) {
+        return { ok: false, reason: `invalid_span_${r}_${i}` };
+      }
+      if (r + rs > grid.rows.length) return { ok: false, reason: `rowspan_overflow_${r}_${i}` };
+      if (cs > 1 || rs > 1) hasAnySpan = true;
+      for (let dr = 0; dr < rs; dr += 1) {
+        let occ = occupied.get(r + dr);
+        if (!occ) { occ = new Map(); occupied.set(r + dr, occ); }
+        for (let dc = 0; dc < cs; dc += 1) {
+          if (occ.has(c + dc)) return { ok: false, reason: `overlapping_span_${r}_${c + dc}` };
+          occ.set(c + dc, { r, c, cs, rs });
+        }
+      }
+      placedRow.push({ cell, r, c, cs, rs });
+      c += cs;
+    }
+    const rowWidth = Math.max(c, rowOcc.size ? Math.max(...rowOcc.keys()) + 1 : 0);
+    if (rowWidth > MAX_COLS) return { ok: false, reason: 'too_many_cols' };
+    if (r === 0) maxCol = rowWidth;
+    else if (rowWidth !== maxCol) return { ok: false, reason: `ragged_row_${r}_${rowWidth}_vs_${maxCol}` };
+    placements.push({ section: rowObj.section || null, cells: placedRow });
+  }
+
+  const escAttr = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const safeHref = (u) => {
+    const v = String(u || '').trim();
+    return /^(?:https?:|mailto:|tel:|#|\/(?![/\\])|\.)/i.test(v) ? escAttr(v) : '#';
+  };
+  const escapeInline = (val) => {
+    const s = String(val == null ? '' : val)
+      .replace(/&(?!(?:[a-zA-Z][a-zA-Z0-9]{1,31}|#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6});)/g, '&amp;')
+      .replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    return s
+      .replace(/&lt;(span|em|strong|i|b)\s+lang=(&quot;|&#39;)([a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8}){0,3})\2(?:\s+dir=(&quot;|&#39;)(rtl|ltr)\4)?&gt;([\s\S]*?)&lt;\/\1&gt;/gi,
+        (_m, tag, _q, lang, _dq, dir, inner) => '<' + tag.toLowerCase() + ' lang="' + lang + '"' + (dir ? ' dir="' + dir.toLowerCase() + '"' : '') + '>' + inner + '</' + tag.toLowerCase() + '>')
+      .replace(/&lt;(\/?(?:strong|em|b|i|u|sub|sup|mark|code|s|small))&gt;/gi, '<$1>')
+      .replace(/&lt;br\s*\/?&gt;/gi, '<br>')
+      .replace(/&lt;a\s+href=(?:&quot;|&#39;)((?:(?!&quot;|&#39;|&gt;).)*?)(?:&quot;|&#39;)\s*&gt;([\s\S]*?)&lt;\/a&gt;/gi,
+        (_m, rawHref, inner) => '<a href="' + safeHref(String(rawHref).replace(/&amp;/g, '&')) + '">' + inner + '</a>');
+  };
+  const safeHex = (raw, fallback) => {
+    const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(raw || '').trim());
+    if (!m) return fallback;
+    const h = m[1].length === 3 ? m[1].split('').map((ch) => ch + ch).join('') : m[1];
+    return '#' + h.toLowerCase();
+  };
+  const contrastFgForBg = (hexBg) => {
+    const h = hexBg.slice(1);
+    const ch = [0, 2, 4].map((idx) => {
+      const v = parseInt(h.slice(idx, idx + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    const lum = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+    const whiteCr = 1.05 / (lum + 0.05);
+    const darkCr = (lum + 0.05) / 0.05;
+    if (whiteCr >= 4.5 && whiteCr >= darkCr) return '#ffffff';
+    return '#111827';
+  };
+
+  const border = safeHex(opts.tableBorder, '#cbd5e1');
+  const headerBg = safeHex(opts.headerBg || grid.headerBg, '#1e293b');
+  const headerFg = contrastFgForBg(headerBg);
+  const idPrefix = String(opts.idPrefix || opts.tableId || 'tbl').replace(/[^a-zA-Z0-9_-]/g, '') || 'tbl';
+  const tableId = opts.tableId ? String(opts.tableId).replace(/[^a-zA-Z0-9_-]/g, '') : '';
+
+  // Partition leading header rows (explicit section==='head' or all isHeader cells before first data row),
+  // body rows, and footer/summary rows (explicit section==='foot').
+  const headRows = [];
+  const bodyRows = [];
+  const footRows = [];
+  let inHead = true;
+  for (let r = 0; r < placements.length; r += 1) {
+    const row = placements[r];
+    if (row.section === 'foot') {
+      inHead = false;
+      footRows.push(row);
+      continue;
+    }
+    const allHeader = row.cells.every((p) => Boolean(p.cell.isHeader));
+    if (inHead && (row.section === 'head' || allHeader)) {
+      headRows.push(row);
+    } else {
+      inHead = false;
+      bodyRows.push(row);
+    }
+  }
+  const useHeadersIds = hasAnySpan || headRows.length > 1;
+  const colHdrIds = Array.from({ length: maxCol }, () => []);
+  const rowHdrIds = new Map();
+  const headerIdByCoord = new Map();
+  let hSeq = 0;
+  for (const row of headRows) {
+    for (const p of row.cells) {
+      if (!p.cell.isHeader) continue;
+      const hid = `${idPrefix}-h-${++hSeq}`;
+      headerIdByCoord.set(`${p.r}:${p.c}`, hid);
+      for (let dc = 0; dc < p.cs; dc += 1) colHdrIds[p.c + dc].push(hid);
+    }
+  }
+  for (const row of bodyRows.concat(footRows)) {
+    for (const p of row.cells) {
+      if (!p.cell.isHeader) continue;
+      const hid = `${idPrefix}-h-${++hSeq}`;
+      headerIdByCoord.set(`${p.r}:${p.c}`, hid);
+      for (let dr = 0; dr < p.rs; dr += 1) {
+        const list = rowHdrIds.get(p.r + dr) || [];
+        list.push(hid);
+        rowHdrIds.set(p.r + dr, list);
+      }
+    }
+  }
+
+  const renderCell = (p, isHeadRow, isFootRow = false) => {
+    const isTh = Boolean(p.cell.isHeader);
+    const tagName = isTh ? 'th' : 'td';
+    const attrs = [];
+    const spanAttrs = [];
+    if (p.cs > 1) spanAttrs.push(`colspan="${p.cs}"`);
+    if (p.rs > 1) spanAttrs.push(`rowspan="${p.rs}"`);
+    if (isTh) {
+      const hid = headerIdByCoord.get(`${p.r}:${p.c}`);
+      if (useHeadersIds && hid) attrs.push(`id="${hid}"`);
+      const VALID_SCOPES = { col: 1, row: 1, colgroup: 1, rowgroup: 1 };
+      const rawScope = typeof p.cell.scope === 'string' ? p.cell.scope.trim().toLowerCase() : '';
+      const scope = VALID_SCOPES[rawScope] ? rawScope : (isHeadRow ? (p.cs > 1 ? 'colgroup' : 'col') : (p.rs > 1 ? 'rowgroup' : 'row'));
+      attrs.push(`scope="${escAttr(scope)}"`);
+    } else if (useHeadersIds) {
+      const refs = [];
+      for (let dc = 0; dc < p.cs; dc += 1) {
+        for (const id of colHdrIds[p.c + dc] || []) if (!refs.includes(id)) refs.push(id);
+      }
+      for (let dr = 0; dr < p.rs; dr += 1) {
+        for (const id of rowHdrIds.get(p.r + dr) || []) if (!refs.includes(id)) refs.push(id);
+      }
+      if (refs.length) attrs.push(`headers="${refs.join(' ')}"`);
+    }
+    const baseStyle = isTh && isHeadRow
+      ? `background:${headerBg};color:${headerFg};border:1px solid ${border};padding:8px 12px;font-weight:700;text-align:start`
+      : (isTh
+        ? `border:1px solid ${border};padding:8px 12px;font-weight:700;text-align:start`
+        : `border:1px solid ${border};padding:8px 12px`);
+    const style = isFootRow ? `${baseStyle};border-top:2px solid ${border}${isTh ? '' : ';font-weight:700'}` : baseStyle;
+    return `<${tagName}${attrs.length ? ' ' + attrs.join(' ') : ''}${spanAttrs.length ? ' ' + spanAttrs.join(' ') : ''} style="${style}">${escapeInline(p.cell.text)}</${tagName}>`;
+  };
+
+  const capText = grid.caption ? String(grid.caption).replace(/\s+/g, ' ').trim() : '';
+  const capHtml = capText ? `<caption style="font-weight:700;text-align:start;margin-bottom:0.5rem">${escapeInline(capText)}</caption>` : '';
+  const theadHtml = headRows.length ? `<thead>${headRows.map((row) => `<tr>${row.cells.map((p) => renderCell(p, true, false)).join('')}</tr>`).join('')}</thead>` : '';
+  const tbodyHtml = bodyRows.length ? `<tbody>${bodyRows.map((row) => `<tr>${row.cells.map((p) => renderCell(p, false, false)).join('')}</tr>`).join('')}</tbody>` : '';
+  const tfootHtml = footRows.length ? `<tfoot>${footRows.map((row) => `<tr>${row.cells.map((p) => renderCell(p, false, true)).join('')}</tr>`).join('')}</tfoot>` : '';
+  const reconAttr = opts.reconstructed ? ' data-allo-reconstructed="image"' : '';
+  const tableHtml = `<table${tableId ? ` id="${tableId}"` : ''}${reconAttr} style="width:100%;border-collapse:collapse;margin:1em 0">${capHtml}${theadHtml}${tbodyHtml}${tfootHtml}</table>`;
+  const wrapped = maxCol >= 8;
+  const html = wrapped
+    ? `<div role="region" aria-label="${escAttr(capText || 'Wide table')}" tabindex="0" style="overflow-x:auto;max-width:100%">${tableHtml}</div>`
+    : tableHtml;
+  return {
+    ok: true,
+    html,
+    meta: {
+      rows: grid.rows.length,
+      cols: maxCol,
+      headRows: headRows.length,
+      bodyRows: bodyRows.length,
+      ...(footRows.length ? { footRows: footRows.length } : {}),
+      usedHeadersIds: useHeadersIds,
+      wrappedWideTable: wrapped,
+      headerBg,
+      headerFg,
+    },
+  };
+}
+
 module.exports = {
   accessibleHtmlTool,
   stitchRemediatedHtmlSections,
   polishAccessibleHtml,
-  OPERATION_NAMES: Object.freeze(['set_heading_level', 'make_paragraph', 'set_alt_text', 'set_table_header', 'set_table_caption', 'set_title', 'set_language', 'make_list', 'list_to_paragraphs', 'move_element', 'delete_element']),
+  extractDocumentBuilderBlocks,
+  extractTableGridFromHtml,
+  rebuildTableFromGrid,
+  OPERATION_NAMES: Object.freeze([
+    'set_heading_level', 'make_paragraph', 'set_alt_text', 'set_table_header', 'set_table_caption',
+    'set_title', 'set_language', 'set_dir', 'set_landmark', 'set_list_start', 'set_link_attributes',
+    'set_semantic_role', 'build_table_headers_ids', 'wrap_wide_table', 'make_list', 'list_to_paragraphs',
+    'move_element', 'delete_element',
+  ]),
   OPERATION_KEYS: Object.freeze({
     set_heading_level: ['op', 'id', 'level'],
     make_paragraph: ['op', 'id'],
@@ -1169,11 +1838,18 @@ module.exports = {
     set_table_header: ['op', 'id', 'first_row', 'first_column'],
     set_table_caption: ['op', 'id', 'text', 'visible'],
     set_title: ['op', 'text'],
+    set_dir: ['op', 'id', 'dir'],
+    set_landmark: ['op', 'id', 'landmark', 'label'],
+    set_list_start: ['op', 'id', 'start', 'list_type'],
+    set_link_attributes: ['op', 'id', 'aria_label', 'href'],
+    set_semantic_role: ['op', 'id', 'semantic', 'label'],
+    build_table_headers_ids: ['op', 'id'],
+    wrap_wide_table: ['op', 'id', 'label'],
     make_list: ['op', 'ids', 'ordered', 'strip_markers'],
     list_to_paragraphs: ['op', 'id'],
     set_language: ['op', 'id', 'lang'],
     move_element: ['op', 'id', 'before_id', 'after_id'],
     delete_element: ['op', 'id', 'allow_large'],
   }),
-  OUTLINE_KINDS: Object.freeze(['heading', 'image', 'table', 'landmark', 'paragraph', 'list-item', 'language', 'math', 'svg']),
+  OUTLINE_KINDS: Object.freeze(['heading', 'image', 'table', 'landmark', 'paragraph', 'list-item', 'list', 'link', 'language', 'math', 'svg']),
 };

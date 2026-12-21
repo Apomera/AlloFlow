@@ -2416,7 +2416,7 @@ function renderPhonicsDictRow(phonicsData, t, playDictionaryAudio) {
     onClick: function () {
       playDictionaryAudio(d.audio);
     },
-    className: 'inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-emerald-700 bg-white hover:bg-emerald-50 border border-emerald-300 rounded px-2 py-0.5 transition-colors',
+    className: 'inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-emerald-700 bg-white hover:bg-emerald-50 border border-emerald-300 rounded px-2.5 py-1 transition-colors',
     'aria-label': t('glossary.popups.hear_real') || 'Hear a real recording',
     title: t('glossary.popups.hear_real') || 'Hear a real recording'
   }, React.createElement(Volume2, {
@@ -2786,7 +2786,7 @@ function renderFlashcardDictBack(item, t, flashcardDictAudioKey, playDictionaryA
     key: 'def',
     className: 'text-sm text-white leading-relaxed'
   }, pos ? React.createElement('span', {
-    className: 'font-semibold text-white mr-1'
+    className: 'font-semibold text-white me-1'
   }, pos) : null, btDict(verifiedDef)));
   if (verifiedDef && !senseMatched) body.push(React.createElement('p', {
     key: 'unmatched',
@@ -2842,7 +2842,7 @@ function renderFlashcardDictBack(item, t, flashcardDictAudioKey, playDictionaryA
   body.push(React.createElement('details', {
     key: 'src',
     'data-dict-source-fold': 'true',
-    className: 'pt-2 mt-2 border-t border-blue-300/40 text-[0.6875rem] leading-snug text-blue-50',
+    className: 'pt-2 mt-2 border-t border-blue-300/40 text-xs leading-snug text-blue-50',
     onClick: stopCardControlEvent,
     onMouseDown: stopCardControlEvent,
     onKeyDown: stopCardControlEvent
@@ -2868,7 +2868,7 @@ function renderFlashcardDictBack(item, t, flashcardDictAudioKey, playDictionaryA
       if (e.currentTarget.open && typeof onFoldOpen === 'function') onFoldOpen();
     },
     open: senseMatched || !verifiedDef,
-    className: 'mt-3 rounded-xl bg-white/10 border border-blue-300/40 px-4 py-3 w-full text-left shadow-inner ring-1 ring-white/10',
+    className: 'mt-3 rounded-xl bg-white/10 border border-blue-300/40 px-4 py-3 w-full text-start shadow-inner ring-1 ring-white/10',
     onClick: stopCardControlEvent,
     onMouseDown: stopCardControlEvent,
     onKeyDown: stopCardControlEvent
@@ -5769,7 +5769,7 @@ function GlossaryView(props) {
             stressedSyllable: nextStress
           });else handleGlossaryChange(idx, 'stressedSyllable', nextStress);
         },
-        className: 'min-h-8 rounded-md border px-2 py-1 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (isStressed ? 'border-emerald-700 bg-emerald-700 text-white font-black shadow-sm' : 'border-slate-300 bg-white text-slate-700 font-medium hover:border-emerald-400 hover:bg-emerald-50')
+        className: 'min-h-11 rounded-md border px-2.5 py-1 text-xs transition-colors focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (isStressed ? 'border-emerald-700 bg-emerald-700 text-white font-black shadow-sm' : 'border-slate-300 bg-white text-slate-700 font-medium hover:border-emerald-400 hover:bg-emerald-50')
       }, part);
     }))), /*#__PURE__*/React.createElement("div", {
       className: "grid grid-cols-1 sm:grid-cols-2 gap-1.5"
@@ -5816,7 +5816,7 @@ function GlossaryView(props) {
           ipa: undefined
         });
       },
-      className: "min-h-8 inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600"
+      className: "min-h-11 inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600"
     }, glossaryText('glossary.reset_pronunciation', 'Reset to automatic'))));
   }
   var glossaryHasDictionaryEntries = (Array.isArray(generatedContent?.data) ? generatedContent.data : []).some(glossaryIsDictionaryEntry);
@@ -6857,7 +6857,7 @@ function GlossaryView(props) {
     return /*#__PURE__*/React.createElement("div", {
       role: "group",
       "data-flashcard-progress-dots": "true",
-      className: "mt-1.5 flex items-center gap-1.5 overflow-x-auto pb-1 pr-1",
+      className: "mt-1.5 flex items-center gap-1.5 overflow-x-auto pb-1 pe-1",
       "aria-label": t('common.progress'),
       onKeyDown: onDotsKeyDown
     }, flashcardRoundIndices.map(function (idx, pos) {
@@ -7005,7 +7005,7 @@ function GlossaryView(props) {
       "aria-modal": "true",
       "aria-labelledby": "flashcard-edit-title",
       onKeyDown: handleFlashcardEditDrawerKeyDown,
-      className: "allo-docsuite absolute right-0 top-0 h-full w-full max-w-md bg-white text-slate-800 shadow-2xl pointer-events-auto p-5 overflow-y-auto animate-in slide-in-from-right-8 duration-200 motion-reduce:animate-none motion-reduce:transition-none",
+      className: "allo-docsuite absolute end-0 top-0 h-full w-full max-w-md bg-white text-slate-800 shadow-2xl pointer-events-auto p-5 overflow-y-auto animate-in slide-in-from-right-8 duration-200 motion-reduce:animate-none motion-reduce:transition-none",
       onClick: e => e.stopPropagation(),
       onMouseDown: e => e.stopPropagation()
     }, /*#__PURE__*/React.createElement("div", {
@@ -8034,7 +8034,7 @@ function GlossaryView(props) {
       "data-glossary-audio-empty": "true",
       className: "rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"
     }, glossaryText('glossary.audio_review_no_matches', 'No words match the current search and filters. Clear or adjust them to review audio.')), /*#__PURE__*/React.createElement("div", {
-      className: "max-h-[34rem] space-y-2 overflow-y-auto pr-1 custom-scrollbar"
+      className: "max-h-[34rem] space-y-2 overflow-y-auto pe-1 custom-scrollbar"
     }, reviewWords.map(function (item) {
       if (!item || typeof item !== 'object') return null;
       var idx = item._originalIdx;
@@ -9222,7 +9222,7 @@ function GlossaryView(props) {
   }, flashcardFeedback === 'correct' ? t('flashcards.correct_msg') : flashcardFeedback === 'incorrect' ? glossaryText('glossary.quiz_answer_was', 'Not quite. The answer is: {answer}', {
     answer: typeof flashcardCorrectAnswer === 'function' ? flashcardCorrectAnswer(generatedContent?.data[flashcardIndex], flashcardMode, flashcardLang) : generatedContent?.data[flashcardIndex]?.def
   }) : t('flashcards.select_match')), /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-col gap-3 w-full  pr-1"
+    className: "flex flex-col gap-3 w-full  pe-1"
   }, effectiveFlashcardOptions.map((opt, idx) => {
     const effectiveQuizChoice = quizSelectedOption || (currentFlashcardKey && Object.prototype.hasOwnProperty.call(quizAnsweredMap, currentFlashcardKey) ? quizAnsweredMap[currentFlashcardKey] : null);
     const isSelected = effectiveQuizChoice === opt;
@@ -9255,7 +9255,7 @@ function GlossaryView(props) {
       "aria-keyshortcuts": idx < 4 ? String(idx + 1) : undefined,
       onClick: e => handleReviewedQuizOption(e, opt),
       disabled: !!effectiveQuizChoice,
-      className: `p-3 rounded-xl text-xs sm:text-sm font-medium transition-all text-left shadow-sm flex items-center gap-3 ${btnClass}`
+      className: `p-3 rounded-xl text-xs sm:text-sm font-medium transition-all text-start shadow-sm flex items-center gap-3 ${btnClass}`
     }, icon && /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
     }, icon), /*#__PURE__*/React.createElement("span", _extends({
@@ -9300,18 +9300,18 @@ function GlossaryView(props) {
     size: 18,
     className: "shrink-0 opacity-65",
     "aria-hidden": "true"
-  }))), renderGlossaryExampleSentence(generatedContent?.data[flashcardIndex], flashcardIndex, currentFlashcardKey, 'mt-3 border-t border-blue-300/40 pt-2.5 text-sm md:text-base leading-relaxed text-white text-start', 'text-[0.6875rem] font-bold uppercase tracking-wider text-blue-100', {
+  }))), renderGlossaryExampleSentence(generatedContent?.data[flashcardIndex], flashcardIndex, currentFlashcardKey, 'mt-3 border-t border-blue-300/40 pt-2.5 text-sm md:text-base leading-relaxed text-white text-start', 'text-xs font-bold uppercase tracking-wider text-blue-100', {
     onCard: true
-  }), renderGlossaryContextSentence(generatedContent?.data[flashcardIndex], 'mt-3 border-t border-blue-300/40 pt-2.5 text-sm md:text-base leading-relaxed text-white text-start', 'text-[0.6875rem] font-bold uppercase tracking-wider text-blue-100', glossaryFieldLanguage(generatedContent, generatedContent?.data[flashcardIndex], 'definition'), {
+  }), renderGlossaryContextSentence(generatedContent?.data[flashcardIndex], 'mt-3 border-t border-blue-300/40 pt-2.5 text-sm md:text-base leading-relaxed text-white text-start', 'text-xs font-bold uppercase tracking-wider text-blue-100', glossaryFieldLanguage(generatedContent, generatedContent?.data[flashcardIndex], 'definition'), {
     eyebrow: true
   }), /*#__PURE__*/React.createElement("p", {
-    className: "mt-2 text-[0.6875rem] leading-snug text-blue-50"
-  }, glossaryStartProvenance(generatedContent, glossaryText)), glossaryIsDictionaryEntry(generatedContent?.data[flashcardIndex]) && renderGlossaryDictionaryCredit(t, 'mt-1 text-[0.6875rem] leading-snug text-blue-50', 'font-bold text-white underline decoration-blue-200 underline-offset-2', generatedContent)), standardDeckLang !== 'English Only' && /*#__PURE__*/React.createElement("div", {
+    className: "mt-2 text-xs leading-snug text-blue-50"
+  }, glossaryStartProvenance(generatedContent, glossaryText)), glossaryIsDictionaryEntry(generatedContent?.data[flashcardIndex]) && renderGlossaryDictionaryCredit(t, 'mt-1 text-xs leading-snug text-blue-50', 'font-bold text-white underline decoration-blue-200 underline-offset-2', generatedContent)), standardDeckLang !== 'English Only' && /*#__PURE__*/React.createElement("div", {
     "data-flashcard-panel": "true",
     className: "rounded-xl bg-white/10 border border-blue-300/30 px-4 py-2.5 w-full animate-in fade-in slide-in-from-bottom-2 motion-reduce:animate-none"
   }, /*#__PURE__*/React.createElement("p", {
     "data-flashcard-translation-language": true,
-    className: "max-w-full break-words text-[0.6875rem] font-bold tracking-wider text-blue-100 uppercase mb-1"
+    className: "max-w-full break-words text-xs font-bold tracking-wider text-blue-100 uppercase mb-1"
   }, glossaryLanguageLabel(standardDeckLang)), (() => {
     const rawTrans = glossaryTranslationText(generatedContent?.data[flashcardIndex].translations?.[standardDeckLang]) || "";
     const splitIdx = rawTrans.search(/[:：]/);
@@ -9341,7 +9341,7 @@ function GlossaryView(props) {
       className: "shrink-0 opacity-65",
       "aria-hidden": "true"
     }))));
-  })(), !glossarySameLanguage(standardDeckLang, glossaryFieldLanguage(generatedContent, currentFlashcardItem, 'definition')) && renderGlossaryContextSentence(currentFlashcardItem, 'mt-3 border-t border-blue-300/40 pt-2.5 text-sm md:text-base leading-relaxed text-white text-start', 'text-[0.6875rem] font-bold uppercase tracking-wider text-blue-100', standardDeckLang, {
+  })(), !glossarySameLanguage(standardDeckLang, glossaryFieldLanguage(generatedContent, currentFlashcardItem, 'definition')) && renderGlossaryContextSentence(currentFlashcardItem, 'mt-3 border-t border-blue-300/40 pt-2.5 text-sm md:text-base leading-relaxed text-white text-start', 'text-xs font-bold uppercase tracking-wider text-blue-100', standardDeckLang, {
     eyebrow: true
   })), currentFlashcardOrigin.text && /*#__PURE__*/React.createElement("div", {
     "data-flashcard-panel": "true",
@@ -9788,7 +9788,7 @@ function GlossaryView(props) {
     onClick: handleToggleShowHealthCheckPanel,
     "aria-expanded": showHealthCheckPanel,
     "aria-controls": "glossary-health-check-details",
-    className: "min-h-11 min-w-0 flex flex-1 items-center justify-between gap-2 rounded-md bg-transparent px-2 text-left hover:bg-amber-100/50 transition-colors  focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2"
+    className: "min-h-11 min-w-0 flex flex-1 items-center justify-between gap-2 rounded-md bg-transparent px-2 text-start hover:bg-amber-100/50 transition-colors  focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-2"
   }, /*#__PURE__*/React.createElement("span", {
     className: "flex min-w-0 flex-wrap items-center gap-2"
   }, /*#__PURE__*/React.createElement("span", {
@@ -10717,7 +10717,7 @@ function GlossaryView(props) {
         "data-glossary-remove-root": ri,
         "aria-label": glossaryText('glossary.remove_root_aria', 'Remove root'),
         onClick: () => removeRoot(ri),
-        className: "min-h-8 min-w-8 inline-flex items-center justify-center rounded bg-red-50 text-red-700 hover:bg-red-100"
+        className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded bg-red-50 text-red-700 hover:bg-red-100"
       }, /*#__PURE__*/React.createElement(Trash2, {
         size: 12,
         "aria-hidden": "true"
@@ -10828,7 +10828,7 @@ function GlossaryView(props) {
           if (allRelated.length === 0) return null;
           return /*#__PURE__*/React.createElement("div", {
             "data-glossary-related-words": "true",
-            className: "text-xs text-slate-600 leading-snug pl-1"
+            className: "text-xs text-slate-600 leading-snug ps-1"
           }, /*#__PURE__*/React.createElement("span", {
             className: "font-semibold text-slate-700"
           }, t('glossary.related_words_label') || 'Related words:'), " ", allRelated.slice(0, 6).map((w, wi) => /*#__PURE__*/React.createElement("span", {
@@ -11470,7 +11470,7 @@ function GlossaryView(props) {
             if (allRelL.length === 0) return null;
             return /*#__PURE__*/React.createElement("div", {
               "data-glossary-related-words": "true",
-              className: "text-xs text-slate-600 leading-snug pl-1"
+              className: "text-xs text-slate-600 leading-snug ps-1"
             }, /*#__PURE__*/React.createElement("span", {
               className: "font-semibold text-slate-700"
             }, relatedLabel), " ", allRelL.slice(0, 6).map((w, wi) => /*#__PURE__*/React.createElement("span", {

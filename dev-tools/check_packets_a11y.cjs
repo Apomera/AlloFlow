@@ -1054,9 +1054,23 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
   site('pilot quiz export: main', '/packets-quiz-export.html', async (p) => { await p.waitForSelector('#main h1', { timeout: 15000 }); }, true);
   site('pilot week planner: main', '/packets-week-planner.html', async (p) => { await p.waitForSelector('#main h1', { timeout: 15000 }); }, true);
   site('pilot week planner: add group open', '/packets-week-planner.html', async (p) => {
-    await p.waitForSelector('#wk-setup details > summary', { timeout: 15000 });
-    await p.click('#wk-setup details > summary');
+    await p.waitForSelector('#wk-add-fold > summary', { timeout: 15000 });
+    await p.click('#wk-add-fold > summary');
     await p.waitForSelector('#wk-add-btn', { state: 'visible', timeout: 8000 });
+  }, true);
+  site('math routines: main', '/packets-math-routines.html', async (p) => {
+    await p.waitForSelector('#mr-start', { timeout: 15000 });
+  }, true);
+  site('math routines: mix open', '/packets-math-routines.html', async (p) => {
+    await p.waitForSelector('#mr-mix > summary', { timeout: 15000 });
+    await p.click('#mr-mix > summary');
+    await p.waitForSelector('#mr-mix-start', { state: 'visible', timeout: 8000 });
+  }, true);
+  site('math routines: live lesson', '/packets-math-routines.html', async (p) => {
+    await p.waitForSelector('#mr-start', { timeout: 15000 });
+    await p.click('#mr-start');
+    await p.waitForSelector('#mr-board:not([hidden])', { timeout: 8000 });
+    await wait(p, 150);
   }, true);
   return S;
 }

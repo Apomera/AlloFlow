@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Before &amp; After Screen-Reader Comparison — UDHR — Declaración Universal de Derechos Humanos (Spanish)</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.7rem;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-left:auto}
+  ul.transcript li[hidden]{display:none}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-link,.chip-bar{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:#fef3c7;color:#78350f;border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#comparison-main">Skip to comparison</a>
+<header>
+  <h1>Before &amp; After Screen-Reader Comparison</h1>
+  <p style="margin:0;opacity:0.9">UDHR — Declaración Universal de Derechos Humanos (Spanish)</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">32 Headings</span>
+    <span class="stat-pill">0 Tables</span>
+    <span class="stat-pill">0 Described Graphics</span>
+    <span class="stat-pill">1 Landmarks</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">What NVDA / VoiceOver Hears Before Remediation</h2>
+      <ul class="transcript">
+        <li>[Document Warning] Baseline source PDF awaits direct check-count capture; portable PDF/UA-1 run verified rule count only.</li>
+        <li>[Blank / Image-Only Page] Screen reader announces: &quot;Empty page&quot; or &quot;Graphic, unlabelled&quot;.</li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge unverified">PDF/UA-2: PDF/UA-1: 0 failed rules (passed-check count unrecorded; human AT review required)</span>
+      <h2 id="after-h">What NVDA / VoiceOver Hears After AlloFlow</h2>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (93)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (32)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (1)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 93 of 93</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="heading">[Heading Level 1] Declaración Universal de Derechos Humanos</li>
+        <li data-kind="text">[Paragraph] Adoptada y proclamada por la Asamblea General en su resolución 217 A (III), de 10 de diciembre de 1948</li>
+        <li data-kind="heading">[Heading Level 2] Preámbulo</li>
+        <li data-kind="text">[Paragraph] Considerando que la libertad, la justicia y la paz en el mundo tienen por base el reconocimiento de la dignidad intrínseca y de los derechos iguales e</li>
+        <li data-kind="text">[Paragraph] Considerando que el desconocimiento y el menosprecio de los derechos humanos han originado actos de barbarie ultrajantes para la conciencia de la huma</li>
+        <li data-kind="text">[Paragraph] Considerando esencial que los derechos humanos sean protegidos por un régimen de Derecho, a fin de que el hombre no se vea compelido al supremo recurs</li>
+        <li data-kind="text">[Paragraph] Considerando también esencial promover el desarrollo de relaciones amistosas entre las naciones,</li>
+        <li data-kind="text">[Paragraph] Considerando que los pueblos de las Naciones Unidas han reafirmado en la Carta su fe en los derechos fundamentales del hombre, en la dignidad y el val</li>
+        <li data-kind="text">[Paragraph] Considerando que los Estados Miembros se han comprometido a asegurar, en cooperación con la Organización de las Naciones Unidas, el respeto universal </li>
+        <li data-kind="text">[Paragraph] Considerando que una concepción común de estos derechos y libertades es de la mayor importancia para el pleno cumplimiento de dicho compromiso,</li>
+        <li data-kind="text">[Paragraph] La Asamblea General</li>
+        <li data-kind="text">[Paragraph] Proclama la presente Declaración Universal de Derechos Humanos como ideal común por el que todos los pueblos y naciones deben esforzarse, a fin de que</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 1</li>
+        <li data-kind="text">[Paragraph] Todos los seres humanos nacen libres e iguales en dignidad y derechos y, dotados como están de razón y conciencia, deben comportarse fraternalmente lo</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 2</li>
+        <li data-kind="text">[Paragraph] Toda persona tiene los derechos y libertades proclamados en esta Declaración, sin distinción alguna de raza, color, sexo, idioma, religión, opinión po</li>
+        <li data-kind="text">[Paragraph] Además, no se hará distinción alguna fundada en la condición política, jurídica o internacional del país o territorio de cuya jurisdicción dependa una</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 3</li>
+        <li data-kind="text">[Paragraph] Todo individuo tiene derecho a la vida, a la libertad y a la seguridad de su persona.</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 4</li>
+        <li data-kind="text">[Paragraph] Nadie estará sometido a esclavitud ni a servidumbre; la esclavitud y la trata de esclavos están prohibidas en todas sus formas.</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 5</li>
+        <li data-kind="text">[Paragraph] Nadie será sometido a torturas ni a penas o tratos crueles, inhumanos o degradantes.</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 6</li>
+        <li data-kind="text">[Paragraph] Todo ser humano tiene derecho, en todas partes, al reconocimiento de su personalidad jurídica.</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 7</li>
+        <li data-kind="text">[Paragraph] Todos son iguales ante la ley y tienen, sin distinción, derecho a igual protección de la ley. Todos tienen derecho a igual protección contra toda disc</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 8</li>
+        <li data-kind="text">[Paragraph] Toda persona tiene derecho a un recurso efectivo, ante los tribunales nacionales competentes, que la ampare contra actos que violen sus derechos funda</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 9</li>
+        <li data-kind="text">[Paragraph] Nadie podrá ser arbitrariamente detenido, preso ni desterrado.</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 10</li>
+        <li data-kind="text">[Paragraph] Toda persona tiene derecho, en condiciones de plena igualdad, a ser oída públicamente y con justicia por un tribunal independiente e imparcial, para l</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 11</li>
+        <li data-kind="list">[List item] Toda persona acusada de delito tiene derecho a que se presuma su inocencia mientras no se pruebe su culpabilidad, conforme a la le</li>
+        <li data-kind="list">[List item] Nadie será condenado por actos u omisiones que en el momento de cometerse no fueron delictivos según el Derecho nacional o interna</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 12</li>
+        <li data-kind="text">[Paragraph] Nadie será objeto de injerencias arbitrarias en su vida privada, su familia, su domicilio o su correspondencia, ni de ataques a su honra o a su reputa</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 13</li>
+        <li data-kind="list">[List item] Toda persona tiene derecho a circular libremente y a elegir su residencia en el territorio de un Estado.</li>
+        <li data-kind="list">[List item] Toda persona tiene derecho a salir de cualquier país, incluso el propio, y a regresar a su país.</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 14</li>
+        <li data-kind="list">[List item] En caso de persecución, toda persona tiene derecho a buscar asilo, y a disfrutar de él, en cualquier país.</li>
+        <li data-kind="list">[List item] Este derecho no podrá ser invocado contra una acción judicial realmente originada por delitos comunes o por actos opuestos a los p</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 15</li>
+        <li data-kind="list">[List item] Toda persona tiene derecho a una nacionalidad.</li>
+        <li data-kind="list">[List item] A nadie se privará arbitrariamente de su nacionalidad ni del derecho a cambiar de nacionalidad.</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 16</li>
+        <li data-kind="list">[List item] Los hombres y las mujeres, a partir de la edad núbil, tienen derecho, sin restricción alguna por motivos de raza, nacionalidad o r</li>
+        <li data-kind="list">[List item] Sólo mediante libre y pleno consentimiento de los futuros esposos podrá contraerse el matrimonio.</li>
+        <li data-kind="list">[List item] La familia es el elemento natural y fundamental de la sociedad y tiene derecho a la protección de la sociedad y del Estado.</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 17</li>
+        <li data-kind="list">[List item] Toda persona tiene derecho a la propiedad, individual y colectivamente.</li>
+        <li data-kind="list">[List item] Nadie será privado arbitrariamente de su propiedad.</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 18</li>
+        <li data-kind="text">[Paragraph] Toda persona tiene derecho a la libertad de pensamiento, de conciencia y de religión; este derecho incluye la libertad de cambiar de religión o de cre</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 19</li>
+        <li data-kind="text">[Paragraph] Todo individuo tiene derecho a la libertad de opinión y de expresión; este derecho incluye el no ser molestado a causa de sus opiniones, el de investi</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 20</li>
+        <li data-kind="list">[List item] Toda persona tiene derecho a la libertad de reunión y de asociación pacíficas.</li>
+        <li data-kind="list">[List item] Nadie podrá ser obligado a pertenecer a una asociación.</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 21</li>
+        <li data-kind="list">[List item] Toda persona tiene derecho a participar en el gobierno de su país, directamente o por medio de representantes libremente escogidos</li>
+        <li data-kind="list">[List item] Toda persona tiene el derecho de acceso, en condiciones de igualdad, a las funciones públicas de su país.</li>
+        <li data-kind="list">[List item] La voluntad del pueblo es la base de la autoridad del poder público; esta voluntad se expresará mediante elecciones auténticas que</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 22</li>
+        <li data-kind="text">[Paragraph] Toda persona, como miembro de la sociedad, tiene derecho a la seguridad social, y a obtener, mediante el esfuerzo nacional y la cooperación internacio</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 23</li>
+        <li data-kind="list">[List item] Toda persona tiene derecho al trabajo, a la libre elección de su trabajo, a condiciones equitativas y satisfactorias de trabajo y </li>
+        <li data-kind="list">[List item] Toda persona tiene derecho, sin discriminación alguna, a igual salario por trabajo igual.</li>
+        <li data-kind="list">[List item] Toda persona que trabaja tiene derecho a una remuneración equitativa y satisfactoria, que le asegure, así como a su familia, una e</li>
+        <li data-kind="list">[List item] Toda persona tiene derecho a fundar sindicatos y a sindicarse para la defensa de sus intereses.</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 24</li>
+        <li data-kind="text">[Paragraph] Toda persona tiene derecho al descanso, al disfrute del tiempo libre, a una limitación razonable de la duración del trabajo y a vacaciones periódicas </li>
+        <li data-kind="heading">[Heading Level 2] Artículo 25</li>
+        <li data-kind="list">[List item] Toda persona tiene derecho a un nivel de vida adecuado que le asegure, así como a su familia, la salud y el bienestar, y en especi</li>
+        <li data-kind="list">[List item] La maternidad y la infancia tienen derecho a cuidados y asistencia especiales. Todos los niños, nacidos de matrimonio o fuera de m</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 26</li>
+        <li data-kind="list">[List item] Toda persona tiene derecho a la educación. La educación debe ser gratuita, al menos en lo concerniente a la instrucción elemental </li>
+        <li data-kind="list">[List item] La educación tendrá por objeto el pleno desarrollo de la personalidad humana y el fortalecimiento del respeto a los derechos human</li>
+        <li data-kind="list">[List item] Los padres tendrán derecho preferente a escoger el tipo de educación que habrá de darse a sus hijos.</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 27</li>
+        <li data-kind="list">[List item] Toda persona tiene derecho a tomar parte libremente en la vida cultural de la comunidad, a gozar de las artes y a participar en el</li>
+        <li data-kind="list">[List item] Toda persona tiene derecho a la protección de los intereses morales y materiales que le correspondan por razón de las producciones</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 28</li>
+        <li data-kind="text">[Paragraph] Toda persona tiene derecho a que se establezca un orden social e internacional en el que los derechos y libertades proclamados en esta Declaración se </li>
+        <li data-kind="heading">[Heading Level 2] Artículo 29</li>
+        <li data-kind="list">[List item] Toda persona tiene deberes respecto a la comunidad, puesto que sólo en ella puede desarrollar libre y plenamente su personalidad.</li>
+        <li data-kind="list">[List item] En el ejercicio de sus derechos y en el disfrute de sus libertades, toda persona estará solamente sujeta a las limitaciones establ</li>
+        <li data-kind="list">[List item] Estos derechos y libertades no podrán en ningún caso ser ejercidos en oposición a los propósitos y principios de las Naciones Unid</li>
+        <li data-kind="heading">[Heading Level 2] Artículo 30</li>
+        <li data-kind="text">[Paragraph] Nada en la presente Declaración podrá interpretarse en el sentido de que confiere derecho alguno al Estado, a un grupo o a una persona, para emprender</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var status = document.getElementById('after-filter-status');
+  if (!btns.length || !items.length) return;
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var kind = btn.getAttribute('data-kind') || 'all';
+      var kindLabel = (btn.textContent || kind).replace(/s*(d+)s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      var shown = 0;
+      items.forEach(function (li) {
+        var vis = kind === 'all' || li.getAttribute('data-kind') === kind;
+        li.hidden = !vis;
+        if (vis) shown += 1;
+      });
+      if (status) status.textContent = 'Showing ' + shown + ' ' + (kind === 'all' ? 'total' : kindLabel.toLowerCase()) + ' of ' + items.length + ' announcements';
+    });
+  });
+})();
+</script>
+</body>
+</html>

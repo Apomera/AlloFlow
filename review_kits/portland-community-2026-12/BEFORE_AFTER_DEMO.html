@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src 'self' https:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Side-by-Side Viewer — Portland Community (Multi-Format Dual-0/0 Showcase)</title>
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;padding:1.5rem;background:#f8fafc;color:#0f172a;line-height:1.55}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#0f2942;color:#fff;padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem}
+  a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;margin:1rem 0}
+  select,button{padding:0.45rem 0.7rem;border:1px solid #64748b;border-radius:7px;background:#fff;color:#0f172a;font-size:0.9rem;cursor:pointer}
+  button[aria-pressed="true"]{background:#0f2942;color:#fff;border-color:#0f2942}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;min-height:560px}
+  .pane-head{display:flex;justify-content:space-between;align-items:center;font-size:0.86rem;margin-bottom:0.35rem}
+  @media(max-width:900px){.split{grid-template-columns:1fr}}
+  iframe{width:100%;height:560px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.82rem;font-weight:700}
+  .badge.pass{background:#dcfce7;color:#166534}
+  .badge.fail{background:#fee2e2;color:#991b1b}
+  .badge.unverified{background:#fef3c7;color:#78350f;border:1px solid #d97706}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.badge,iframe{border:1px solid CanvasText}a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid Highlight}}
+  @media print{.skip-link,.toolbar button{display:none!important}body{background:#fff;padding:0}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content">
+  <p><a href="index.html">&larr; Back to Portland Community (Multi-Format Dual-0/0 Showcase) Pilot Hub</a></p>
+  <h1>Side-by-Side &amp; Full Screen-Reader Viewer — Portland Community (Multi-Format Dual-0/0 Showcase)</h1>
+  <div class="toolbar">
+    <label for="docSel"><strong>Document:</strong></label>
+    <select id="docSel"></select>
+    <button type="button" id="modeHtml" aria-pressed="true">Accessible HTML</button>
+    <button type="button" id="modePdf" aria-pressed="false">Tagged PDF/UA</button>
+    <button type="button" id="modeSr" aria-pressed="false" hidden>Screen-Reader Transcript</button>
+    <span id="scoreBadge" class="badge unverified" hidden></span>
+    <span id="status" role="status" aria-live="polite">Loading showcase_summary.json...</span>
+  </div>
+  <p style="margin:0 0 0.75rem;font-size:0.86rem;color:#475569">Note: Preview frames intentionally disable embedded scripts for security; use <strong>Open directly</strong> to test interactive controls such as low-vision reading toolbars.</p>
+  <div class="split">
+    <div>
+      <div class="pane-head"><strong>Original Document</strong><a id="leftOpen" href="#" hidden target="_blank" rel="noopener">Open directly</a></div>
+      <iframe id="leftFrame" title="Original document preview" sandbox="allow-same-origin allow-downloads"></iframe>
+    </div>
+    <div>
+      <div class="pane-head"><strong>Remediated Preview</strong><a id="rightOpen" href="#" hidden target="_blank" rel="noopener">Open directly</a></div>
+      <iframe id="rightFrame" title="Remediated accessible document preview" sandbox="allow-same-origin allow-downloads"></iframe>
+    </div>
+  </div>
+</main>
+<script id="showcase-data" type="application/json">{"schema":"alloflow.showcase_portal.v1","generatedAt":"2026-12-20T23:40:15.317Z","orgName":"Portland Community (Multi-Format Dual-0/0 Showcase)","totalDocs":5,"verifiedAfterCount":4,"unverifiedAfterCount":1,"totalOrigFailed":303,"totalPassed":244898,"totalFailed":0,"results":[{"id":"02_pwd_water_quality_2025","title":"Portland Water District — 2025 Annual Water Quality Report","category":"Water Utility / Public Health","pages":15,"origFailedChecks":148,"newFailedChecks":0,"newPassedChecks":83234,"needsReview":true,"relHtml":"remediated_documents/02_pwd_water_quality_2025/01_ACCESSIBLE_HTML_PREFERRED.html","relPdf":"remediated_documents/02_pwd_water_quality_2025/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf","relLargePrint":"remediated_documents/02_pwd_water_quality_2025/05_LARGE_PRINT_18PT.html","relBrf":"remediated_documents/02_pwd_water_quality_2025/06_BRAILLE_GRADE1.brf","relMarkdown":"remediated_documents/02_pwd_water_quality_2025/07_MARKDOWN.md","relReport":"remediated_documents/02_pwd_water_quality_2025/03_VALIDATION_SUMMARY.html","localOriginal":"remediated_documents/02_pwd_water_quality_2025/00_ORIGINAL_SOURCE.pdf","sourceUrl":"https://www.pwd.org/wp-content/uploads/2025/05/2025_Annual_Water_Quality_Report.pdf","relEpub":"","relDocx":"","relAudio":"","relBeforeAfter":""},{"id":"03_usm_clery_security_report_2025","title":"USM — 2025 Annual Security and Fire Safety Report (Clery Act)","category":"Higher Education / Campus Safety","pages":81,"origFailedChecks":45,"newFailedChecks":null,"newPassedChecks":null,"needsReview":true,"relHtml":"","relPdf":"","relLargePrint":"","relBrf":"","relMarkdown":"","relReport":"remediated_documents/03_usm_clery_security_report_2025/03_VALIDATION_SUMMARY.html","localOriginal":"remediated_documents/03_usm_clery_security_report_2025/00_ORIGINAL_SOURCE.pdf","sourceUrl":"https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2022/07/2025-Annual-Security-and-Fire-Safety-Report-Sept-20-2026.pdf","relEpub":"","relDocx":"","relAudio":"","relBeforeAfter":""},{"id":"05_kms_calendar_2026_27_1pg","title":"King Middle School (PPS) — 2026–2027 Calendar (One-Page)","category":"K-12 School / Calendar","pages":5,"origFailedChecks":59,"newFailedChecks":0,"newPassedChecks":57212,"needsReview":true,"relHtml":"remediated_documents/05_kms_calendar_2026_27_1pg/01_ACCESSIBLE_HTML_PREFERRED.html","relPdf":"remediated_documents/05_kms_calendar_2026_27_1pg/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf","relLargePrint":"remediated_documents/05_kms_calendar_2026_27_1pg/05_LARGE_PRINT_18PT.html","relBrf":"remediated_documents/05_kms_calendar_2026_27_1pg/06_BRAILLE_GRADE1.brf","relMarkdown":"remediated_documents/05_kms_calendar_2026_27_1pg/07_MARKDOWN.md","relReport":"remediated_documents/05_kms_calendar_2026_27_1pg/03_VALIDATION_SUMMARY.html","localOriginal":"remediated_documents/05_kms_calendar_2026_27_1pg/00_ORIGINAL_SOURCE.pdf","sourceUrl":"https://king.portlandschools.org/fs/resource-manager/view/af9f5f56-fabc-4947-a33c-cd5bf51d4332","relEpub":"","relDocx":"","relAudio":"","relBeforeAfter":""},{"id":"06_kms_calendar_2026_27_2pg","title":"King Middle School (PPS) — 2026–2027 Calendar (Two-Page)","category":"K-12 School / Calendar","pages":5,"origFailedChecks":32,"newFailedChecks":0,"newPassedChecks":58021,"needsReview":true,"relHtml":"remediated_documents/06_kms_calendar_2026_27_2pg/01_ACCESSIBLE_HTML_PREFERRED.html","relPdf":"remediated_documents/06_kms_calendar_2026_27_2pg/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf","relLargePrint":"remediated_documents/06_kms_calendar_2026_27_2pg/05_LARGE_PRINT_18PT.html","relBrf":"remediated_documents/06_kms_calendar_2026_27_2pg/06_BRAILLE_GRADE1.brf","relMarkdown":"remediated_documents/06_kms_calendar_2026_27_2pg/07_MARKDOWN.md","relReport":"remediated_documents/06_kms_calendar_2026_27_2pg/03_VALIDATION_SUMMARY.html","localOriginal":"remediated_documents/06_kms_calendar_2026_27_2pg/00_ORIGINAL_SOURCE.pdf","sourceUrl":"https://king.portlandschools.org/fs/resource-manager/view/cd48fcc1-5078-4630-89ad-ab9676f4d158","relEpub":"","relDocx":"","relAudio":"","relBeforeAfter":""},{"id":"07_kms_calendar_2026_27_list","title":"King Middle School (PPS) — 2026–2027 Calendar (List Version)","category":"K-12 School / Calendar","pages":8,"origFailedChecks":19,"newFailedChecks":0,"newPassedChecks":46431,"needsReview":true,"relHtml":"remediated_documents/07_kms_calendar_2026_27_list/01_ACCESSIBLE_HTML_PREFERRED.html","relPdf":"remediated_documents/07_kms_calendar_2026_27_list/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf","relLargePrint":"remediated_documents/07_kms_calendar_2026_27_list/05_LARGE_PRINT_18PT.html","relBrf":"remediated_documents/07_kms_calendar_2026_27_list/06_BRAILLE_GRADE1.brf","relMarkdown":"remediated_documents/07_kms_calendar_2026_27_list/07_MARKDOWN.md","relReport":"remediated_documents/07_kms_calendar_2026_27_list/03_VALIDATION_SUMMARY.html","localOriginal":"remediated_documents/07_kms_calendar_2026_27_list/00_ORIGINAL_SOURCE.pdf","sourceUrl":"https://king.portlandschools.org/fs/resource-manager/view/af97bb1f-99a2-456c-b483-556bf40178aa","relEpub":"","relDocx":"","relAudio":"","relBeforeAfter":""}]}</script>
+<script>
+function safeSrc(raw) {
+  var s = String(raw || '').trim();
+  if (!s || /[\x00-\x1f\x7f]/.test(s)) return 'about:blank';
+  var d = s;
+  for (var i = 0; i < 2; i++) {
+    try { var n = decodeURIComponent(d); if (n === d) break; d = n; } catch (_) { return 'about:blank'; }
+  }
+  if (/[\x00-\x1f\x7f]/.test(d)) return 'about:blank';
+  var compact = s.replace(/\s+/g, '');
+  var compactDec = d.replace(/\s+/g, '');
+  if (/^https:\/\//i.test(compact)) {
+    return /(?:^|[/\\])\.\.(?:[/\\]|$)/.test(d) ? 'about:blank' : s;
+  }
+  if (
+    /^[a-z][a-z0-9+.-]*:/i.test(compact) ||
+    /^[a-z][a-z0-9+.-]*:/i.test(compactDec) ||
+    compact.indexOf('//') === 0 ||
+    compactDec.indexOf('//') === 0 ||
+    /^[/\\]/.test(s) ||
+    /^[/\\]/.test(d) ||
+    /(?:^|[/\\])\.\.(?:[/\\]|$)/.test(s) ||
+    /(?:^|[/\\])\.\.(?:[/\\]|$)/.test(d)
+  ) return 'about:blank';
+  return s;
+}
+function loadShowcaseSummary() {
+  var inlineEl = document.getElementById('showcase-data');
+  var fallback = null;
+  if (inlineEl && inlineEl.textContent) {
+    try { fallback = JSON.parse(inlineEl.textContent, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
+  }
+  if (window.location && window.location.protocol === 'file:' && fallback) {
+    return Promise.resolve(fallback);
+  }
+  return fetch('showcase_summary.json').then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).catch(function () {
+    if (fallback) return fallback;
+    throw new Error('Could not load showcase_summary.json');
+  });
+}
+loadShowcaseSummary().then(function (d) {
+  var docs = d.results || [];
+  var sel = document.getElementById('docSel');
+  var btnHtml = document.getElementById('modeHtml');
+  var btnPdf = document.getElementById('modePdf');
+  var btnSr = document.getElementById('modeSr');
+  var badge = document.getElementById('scoreBadge');
+  var mode = 'html';
+  document.getElementById('status').textContent = d.totalDocs + ' documents loaded for side-by-side comparison.';
+  docs.forEach(function (item) {
+    var opt = document.createElement('option');
+    opt.value = item.id;
+    opt.textContent = item.title || item.id;
+    sel.appendChild(opt);
+  });
+  function setMode(next) {
+    mode = next;
+    btnHtml.setAttribute('aria-pressed', mode === 'html' ? 'true' : 'false');
+    btnPdf.setAttribute('aria-pressed', mode === 'pdf' ? 'true' : 'false');
+    btnSr.setAttribute('aria-pressed', mode === 'sr' ? 'true' : 'false');
+    show(sel.value);
+  }
+  function syncCompareUrl(id) {
+    try {
+      if (!window.URLSearchParams || !window.history || !window.history.replaceState || window.location.protocol === 'file:') return;
+      var p = new URLSearchParams(window.location.search);
+      if (id) p.set('doc', id); else p.delete('doc');
+      if (mode && mode !== 'html') p.set('mode', mode); else p.delete('mode');
+      var qs = p.toString();
+      window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+    } catch (_) {}
+  }
+  function show(id, skipUrl) {
+    var cur = docs.find(function (x) { return x.id === id; }) || docs[0];
+    if (!cur) return;
+    sel.value = cur.id;
+    btnSr.hidden = !cur.relBeforeAfter;
+    if (mode === 'sr' && !cur.relBeforeAfter) {
+      mode = 'html';
+      btnHtml.setAttribute('aria-pressed', 'true');
+      btnPdf.setAttribute('aria-pressed', 'false');
+      btnSr.setAttribute('aria-pressed', 'false');
+    }
+    var leftTarget = safeSrc(cur.localOriginal || cur.sourceUrl);
+    var leftFrame = document.getElementById('leftFrame');
+    var leftOpen = document.getElementById('leftOpen');
+    leftFrame.src = leftTarget;
+    if (leftOpen) { leftOpen.hidden = (leftTarget === 'about:blank'); leftOpen.href = leftTarget; }
+    var rightTarget = safeSrc(mode === 'sr' ? cur.relBeforeAfter : (mode === 'pdf' ? (cur.relPdf || cur.relHtml) : (cur.relHtml || cur.relPdf)));
+    var rightFrame = document.getElementById('rightFrame');
+    var rightOpen = document.getElementById('rightOpen');
+    rightFrame.src = rightTarget;
+    if (rightOpen) { rightOpen.hidden = (rightTarget === 'about:blank'); rightOpen.href = rightTarget; }
+    if (cur.origFailedChecks != null || cur.newPassedChecks != null || cur.newFailedChecks != null) {
+      var hasFailNum = typeof cur.newFailedChecks === 'number' && isFinite(cur.newFailedChecks) && cur.newFailedChecks >= 0;
+      var hasPassNum = typeof cur.newPassedChecks === 'number' && isFinite(cur.newPassedChecks) && cur.newPassedChecks >= 0;
+      badge.className = 'badge ' + (!hasFailNum ? 'unverified' : (cur.newFailedChecks > 0 ? 'fail' : 'pass'));
+      badge.hidden = false;
+      badge.textContent = (cur.origFailedChecks != null ? (cur.origFailedChecks + ' baseline fails -> ') : '')
+        + (hasFailNum ? cur.newFailedChecks + ' failed' : 'unverified failed count')
+        + (hasPassNum ? ' / ' + cur.newPassedChecks + ' passed' : '');
+    } else {
+      badge.hidden = true;
+    }
+    if (!skipUrl) syncCompareUrl(cur.id);
+  }
+  btnHtml.addEventListener('click', function () { setMode('html'); });
+  btnPdf.addEventListener('click', function () { setMode('pdf'); });
+  btnSr.addEventListener('click', function () { setMode('sr'); });
+  sel.addEventListener('change', function () { show(sel.value); });
+  var initParams = new URLSearchParams(location.search);
+  var initMode = initParams.get('mode');
+  if (initMode === 'pdf' || initMode === 'sr') {
+    mode = initMode;
+    btnHtml.setAttribute('aria-pressed', 'false');
+    btnPdf.setAttribute('aria-pressed', mode === 'pdf' ? 'true' : 'false');
+    btnSr.setAttribute('aria-pressed', mode === 'sr' ? 'true' : 'false');
+  }
+  show(initParams.get('doc'), true);
+}).catch(function () {
+  var st = document.getElementById('status');
+  if (st) st.textContent = 'Unable to load document catalog.';
+});
+</script>
+</body>
+</html>

@@ -46,6 +46,7 @@ test('the landscape follows the world settings and keeps the chart and writing a
   await page.keyboard.press('Tab');
   await expect(panel.getByRole('button', { name: 'Reset view' })).toBeFocused();
   await page.keyboard.press('Enter');
+  await panel.locator('details[data-worldbuilder-presets] > summary').click();
   await panel.getByRole('button', { name: /Frontier Tension/ }).click();
   const sliders = panel.getByRole('slider');
   await expect(sliders).toHaveCount(4);
@@ -82,6 +83,7 @@ test('a failed graphics engine leaves the chart, presets and sliders usable', as
   const panel = page.locator('.wb-inquiry-card');
   await expect(panel.getByRole('button', { name: 'Retry 3D' })).toBeVisible();
   await expect(panel.getByRole('img', { name: 'Orbit diagram' })).toBeVisible();
+  await panel.locator('details[data-worldbuilder-presets] > summary').click();
   await panel.getByRole('button', { name: /Utopian Oasis/ }).click();
   await expect(panel.getByRole('slider').first()).toHaveValue('45');
 });

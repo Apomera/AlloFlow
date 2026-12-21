@@ -176,7 +176,7 @@ describe('Phase 3 — Lazy-Loading, Opt-In Offline Launcher SW & Optional Passph
 
   it('scopes packets-open-sw.js strictly to the 8 shell files and exposes an explicit opt-in button on packets-open.html', () => {
     const swSrc = read('packets-open-sw.js');
-    expect(swSrc).toContain("alloflow-packets-open-shell-v1");
+    expect(swSrc).toContain("alloflow-packets-open-shell-v2");
     expect(swSrc).toContain('if (u.search) return \'\'');
     expect(swSrc).toContain('CLEAR_OPEN_CACHE');
 

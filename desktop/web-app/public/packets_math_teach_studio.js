@@ -2639,6 +2639,7 @@
           var htr = doc.createElement('tr');
           ['Student', 'First try', 'Fixed on return', 'Needs firm-up', 'Next step'].forEach(function (hTxt) {
             var th = doc.createElement('th');
+            th.scope = 'col';
             th.textContent = hTxt;
             htr.appendChild(th);
           });

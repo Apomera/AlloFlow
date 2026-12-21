@@ -77,15 +77,62 @@ const NABCC_PUNCT = Object.freeze({
   ')': '">',
 });
 
+const BRF_OPEN_QUOTE = '\uE000';
+const BRF_CLOSE_QUOTE = '\uE001';
+
+// Safe typographic normalization before NABCC encoding (mirrors document_exporters_module.js
+// without inventing dot patterns or silently hiding non-Latin/symbol drops like © or Arabic).
+const BRF_TYPOGRAPHY_MAP = Object.freeze({
+  '\u00A0': ' ',
+  '\u202F': ' ',
+  '\u2009': ' ',
+  '\u2002': ' ',
+  '\u2003': ' ',
+  '\u2007': ' ',
+  '\u00AD': '',
+  '\u200B': '',
+  '\uFEFF': '',
+  '\u2018': "'",
+  '\u2019': "'",
+  '\u2032': "'",
+  '\u2033': '"',
+  '\u2013': '-',
+  '\u2212': '-',
+  '\u2014': '--',
+  '\u2026': '...',
+  '\u2022': '-',
+  '\u00BD': '1/2',
+  '\u00BC': '1/4',
+  '\u00BE': '3/4',
+});
+const BRF_TYPOGRAPHY_RE = new RegExp(
+  '[' + Object.keys(BRF_TYPOGRAPHY_MAP).join('') + ']',
+  'g'
+);
+
 function fallbackTextToBrfWithStats(text, lineWidth = 40) {
   const width = Math.max(10, Math.floor(Number(lineWidth) || 40));
   const numSign = '#';
   const capSign = ',';
   const digitMap = { '1': 'a', '2': 'b', '3': 'c', '4': 'd', '5': 'e', '6': 'f', '7': 'g', '8': 'h', '9': 'i', '0': 'j' };
+  let norm = String(text || '')
+    .replace(/[\u201C\u00AB]/g, BRF_OPEN_QUOTE)
+    .replace(/[\u201D\u00BB]/g, BRF_CLOSE_QUOTE)
+    .replace(BRF_TYPOGRAPHY_RE, (c) => BRF_TYPOGRAPHY_MAP[c]);
+  let diacriticsSimplified = 0;
+  try {
+    const nfd = norm.normalize('NFD');
+    norm = nfd
+      .replace(/([A-Za-z])([\u0300-\u036F]+)/g, (_, base, marks) => {
+        diacriticsSimplified += marks.length;
+        return base;
+      })
+      .normalize('NFC');
+  } catch (_) {}
   const lines = [];
   let droppedCharacters = 0;
   const droppedCharsSeen = new Set();
-  for (const para of String(text || '').split(/\n+/)) {
+  for (const para of norm.split(/\n+/)) {
     const words = para.trim().split(/\s+/).filter(Boolean);
     let cur = '';
     for (const w of words) {
@@ -112,6 +159,12 @@ function fallbackTextToBrfWithStats(text, lineWidth = 40) {
           } else if (ch >= 'a' && ch <= 'z') {
             if (prevInNum && ch >= 'a' && ch <= 'j') encoded += ';';
             encoded += ch;
+          } else if (ch === BRF_OPEN_QUOTE) {
+            encoded += '8';
+            quoteOpen = false;
+          } else if (ch === BRF_CLOSE_QUOTE) {
+            encoded += '0';
+            quoteOpen = true;
           } else if (ch === '"') {
             encoded += quoteOpen ? '8' : '0';
             quoteOpen = !quoteOpen;
@@ -143,6 +196,7 @@ function fallbackTextToBrfWithStats(text, lineWidth = 40) {
     brf: lines.join('\r\n').trim() + '\r\n',
     droppedCharacters,
     droppedSample: Array.from(droppedCharsSeen),
+    diacriticsSimplified,
   };
 }
 
@@ -158,11 +212,15 @@ const LOW_VISION_TOOLBAR_CSS = `
   .allo-lv-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);clip:rect(0,0,0,0);white-space:nowrap}
   body.allo-theme-yob,body.allo-theme-yob :is(main,article,section,aside,header,footer,nav,.allo-lv-bar,table,thead,tbody,tfoot,tr,th,td,blockquote,pre,code,figure,figcaption,caption,input,select,textarea,button,.allo-lv-btn,.card,.callout,.page-shell,.doc-wrap,.container){background:#000!important;background-image:none!important;color:#ffea00!important;border-color:#ffea00!important}
   body.allo-theme-yob :is(a,h1,h2,h3,h4,h5,h6,p,li,span,strong,em,label,dt,dd,summary,svg){color:#ffea00!important}
+  body.allo-theme-yob svg :is(path,circle,rect,line,polygon,polyline,ellipse):not([fill="none"]){fill:currentColor!important}
+  body.allo-theme-yob svg :is(path,circle,rect,line,polygon,polyline,ellipse)[stroke]:not([stroke="none"]){stroke:currentColor!important}
   body.allo-theme-yob .allo-lv-btn[aria-pressed="true"]{background:#ffea00!important;color:#000!important;border-color:#ffea00!important}
   body.allo-theme-yob .allo-lv-btn:focus-visible,body.allo-theme-yob :is(a,button,input,select,textarea):focus-visible{outline:3px solid #ffea00!important;outline-offset:2px!important}
   body.allo-theme-yob a{text-decoration:underline!important}
   body.allo-theme-wob,body.allo-theme-wob :is(main,article,section,aside,header,footer,nav,.allo-lv-bar,table,thead,tbody,tfoot,tr,th,td,blockquote,pre,code,figure,figcaption,caption,input,select,textarea,button,.allo-lv-btn,.card,.callout,.page-shell,.doc-wrap,.container){background:#0b0f19!important;background-image:none!important;color:#fff!important;border-color:#94a3b8!important}
   body.allo-theme-wob :is(a,h1,h2,h3,h4,h5,h6,p,li,span,strong,em,label,dt,dd,summary,svg){color:#fff!important}
+  body.allo-theme-wob svg :is(path,circle,rect,line,polygon,polyline,ellipse):not([fill="none"]){fill:currentColor!important}
+  body.allo-theme-wob svg :is(path,circle,rect,line,polygon,polyline,ellipse)[stroke]:not([stroke="none"]){stroke:currentColor!important}
   body.allo-theme-wob .allo-lv-btn[aria-pressed="true"]{background:#fff!important;color:#0b0f19!important;border-color:#fff!important}
   body.allo-theme-wob .allo-lv-btn:focus-visible,body.allo-theme-wob :is(a,button,input,select,textarea):focus-visible{outline:3px solid #93c5fd!important;outline-offset:2px!important}
   body.allo-theme-wob a{color:#93c5fd!important;text-decoration:underline!important}
@@ -178,7 +236,7 @@ function buildLargePrintHtml(html, opts = {}) {
   const lpCss = `
   /* APH/ACB Large Print Edition (${fontSizePt}pt sans-serif, high contrast, print-ready; uses system fallback if Atkinson Hyperlegible is not installed locally) */
   @page{size:letter portrait;margin:0.65in;}
-  html,body{font-family:"Atkinson Hyperlegible",Verdana,Arial,Helvetica,sans-serif!important;font-size:${fontSizePt}pt!important;line-height:1.7!important;letter-spacing:0.02em!important;background:#ffffff!important;color:#000000!important;margin:0;padding:0;}
+  html,body{font-family:"Atkinson Hyperlegible",Verdana,Arial,Helvetica,sans-serif!important;font-size:calc(${fontSizePt}pt * var(--allo-lv-scale, 1))!important;line-height:1.7!important;letter-spacing:0.02em!important;background:#ffffff!important;color:#000000!important;margin:0;padding:0;}
   body{padding:1.25rem!important;max-width:52rem!important;margin:0 auto!important;}
   main,article,section,.page-shell,.doc-wrap,.container{max-width:100%!important;width:auto!important;padding:0!important;background:#ffffff!important;color:#000000!important;}
   h1{font-size:1.55em!important;line-height:1.3!important;margin:0.8em 0 0.45em!important;color:#000000!important;}
@@ -206,8 +264,8 @@ function buildLargePrintHtml(html, opts = {}) {
 function injectLowVisionToolbar(html) {
   let out = String(html || '');
   if (out.includes('class="allo-lv-bar"')) return out;
-  const bar = `<nav class="allo-lv-bar" data-allo-low-vision-bar="1" aria-label="Low-vision reading controls"><strong>Low-Vision Controls:</strong><button type="button" class="allo-lv-btn" data-lv-size="1rem" aria-pressed="true">100%</button><button type="button" class="allo-lv-btn" data-lv-size="1.5rem" aria-pressed="false">150%</button><button type="button" class="allo-lv-btn" data-lv-size="2rem" aria-pressed="false">200% XL</button><button type="button" class="allo-lv-btn" data-lv-theme="std" aria-pressed="true">Standard</button><button type="button" class="allo-lv-btn" data-lv-theme="yob" aria-pressed="false">Yellow on Black</button><button type="button" class="allo-lv-btn" data-lv-theme="wob" aria-pressed="false">White on Black</button><button type="button" class="allo-lv-btn" data-lv-wide="1" aria-pressed="false">Wide Spacing</button><span id="allo-lv-status" class="allo-lv-status" role="status" aria-live="polite"></span></nav>`;
-  const script = `<script>(function(){var st=document.getElementById('allo-lv-status');function say(m){if(st)st.textContent=m;}document.querySelectorAll('[data-lv-size]').forEach(function(b){b.addEventListener('click',function(){document.documentElement.style.fontSize=b.dataset.lvSize;document.querySelectorAll('[data-lv-size]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});say('Text size set to '+b.textContent);});});document.querySelectorAll('[data-lv-theme]').forEach(function(b){b.addEventListener('click',function(){document.body.classList.remove('allo-theme-yob','allo-theme-wob');if(b.dataset.lvTheme!=='std')document.body.classList.add('allo-theme-'+b.dataset.lvTheme);document.querySelectorAll('[data-lv-theme]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});say('Color theme set to '+b.textContent);});});document.querySelectorAll('[data-lv-wide]').forEach(function(b){b.addEventListener('click',function(){var on=document.body.classList.toggle('allo-lv-wide');b.setAttribute('aria-pressed',on?'true':'false');say('Wide spacing '+(on?'enabled':'disabled'));});});})();</script>`;
+  const bar = `<nav class="allo-lv-bar" data-allo-low-vision-bar="1" aria-label="Low-vision reading controls"><strong>Low-Vision Controls:</strong><span role="group" aria-label="Text size" style="display:inline-flex;flex-wrap:wrap;gap:0.35rem"><button type="button" class="allo-lv-btn" data-lv-size="1rem" data-lv-scale="1" aria-pressed="true">100%</button><button type="button" class="allo-lv-btn" data-lv-size="1.5rem" data-lv-scale="1.5" aria-pressed="false">150%</button><button type="button" class="allo-lv-btn" data-lv-size="2rem" data-lv-scale="2" aria-pressed="false">200% XL</button></span><span role="group" aria-label="Color theme" style="display:inline-flex;flex-wrap:wrap;gap:0.35rem"><button type="button" class="allo-lv-btn" data-lv-theme="std" aria-pressed="true">Standard</button><button type="button" class="allo-lv-btn" data-lv-theme="yob" aria-pressed="false">Yellow on Black</button><button type="button" class="allo-lv-btn" data-lv-theme="wob" aria-pressed="false">White on Black</button></span><span role="group" aria-label="Text spacing" style="display:inline-flex;flex-wrap:wrap;gap:0.35rem"><button type="button" class="allo-lv-btn" data-lv-wide="1" aria-pressed="false">Wide Spacing</button></span><span id="allo-lv-status" class="allo-lv-status" role="status" aria-live="polite"></span></nav>`;
+  const script = `<script>(function(){var st=document.getElementById('allo-lv-status');function say(m){if(st)st.textContent=m;}document.querySelectorAll('[data-lv-size]').forEach(function(b){b.addEventListener('click',function(){document.documentElement.style.fontSize=b.dataset.lvSize;document.documentElement.style.setProperty('--allo-lv-scale',b.dataset.lvScale||'1');document.querySelectorAll('[data-lv-size]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});say('Text size set to '+b.textContent);});});document.querySelectorAll('[data-lv-theme]').forEach(function(b){b.addEventListener('click',function(){document.body.classList.remove('allo-theme-yob','allo-theme-wob');if(b.dataset.lvTheme!=='std')document.body.classList.add('allo-theme-'+b.dataset.lvTheme);document.querySelectorAll('[data-lv-theme]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});say('Color theme set to '+b.textContent);});});document.querySelectorAll('[data-lv-wide]').forEach(function(b){b.addEventListener('click',function(){var on=document.body.classList.toggle('allo-lv-wide');b.setAttribute('aria-pressed',on?'true':'false');say('Wide spacing '+(on?'enabled':'disabled'));});});})();</script>`;
   if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, `<style>${LOW_VISION_TOOLBAR_CSS}</style></head>`);
   if (/<body\b[^>]*>/i.test(out)) out = out.replace(/(<body\b[^>]*>)/i, `$1\n${bar}`);
   if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, `${script}\n</body>`);
@@ -293,20 +351,34 @@ async function exportAccessibleBundle(opts = {}) {
         fs.writeFileSync(dest, fb.brf, 'utf8');
         brfMeta.droppedCharacters = fb.droppedCharacters;
         brfMeta.droppedSample = fb.droppedSample;
+        brfMeta.diacriticsSimplified = fb.diacriticsSimplified;
+        brfMeta.warnings = [];
         if (fb.droppedCharacters > 0) {
           brfMeta.reviewRequired = true;
-          brfMeta.warnings = ['Fallback Grade 1 NABCC Braille dropped ' + fb.droppedCharacters + ' unsupported character(s) (sample: ' + fb.droppedSample.join(' ') + '). Human braille review required.'];
+          brfMeta.warnings.push('Fallback Grade 1 NABCC Braille dropped ' + fb.droppedCharacters + ' unsupported character(s) (sample: ' + fb.droppedSample.join(' ') + '). Human braille review required.');
         }
+        if (fb.diacriticsSimplified > 0) {
+          brfMeta.reviewRequired = true;
+          brfMeta.warnings.push('Fallback Grade 1 ASCII BRF simplified ' + fb.diacriticsSimplified + ' Latin diacritic mark(s) to base letters; verify accented words with a braille transcriber.');
+        }
+        brfMeta.warnings.push('Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required.');
       }
     } else {
       const fb = fallbackTextToBrfWithStats(htmlToPlainTextForBraille(html));
       fs.writeFileSync(dest, fb.brf, 'utf8');
       brfMeta.droppedCharacters = fb.droppedCharacters;
       brfMeta.droppedSample = fb.droppedSample;
+      brfMeta.diacriticsSimplified = fb.diacriticsSimplified;
+      brfMeta.warnings = [];
       if (fb.droppedCharacters > 0) {
         brfMeta.reviewRequired = true;
-        brfMeta.warnings = ['Fallback Grade 1 NABCC Braille dropped ' + fb.droppedCharacters + ' unsupported character(s) (sample: ' + fb.droppedSample.join(' ') + '). Human braille review required.'];
+        brfMeta.warnings.push('Fallback Grade 1 NABCC Braille dropped ' + fb.droppedCharacters + ' unsupported character(s) (sample: ' + fb.droppedSample.join(' ') + '). Human braille review required.');
       }
+      if (fb.diacriticsSimplified > 0) {
+        brfMeta.reviewRequired = true;
+        brfMeta.warnings.push('Fallback Grade 1 ASCII BRF simplified ' + fb.diacriticsSimplified + ' Latin diacritic mark(s) to base letters; verify accented words with a braille transcriber.');
+      }
+      brfMeta.warnings.push('Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required.');
     }
     artifacts.brf = Object.assign({ path: dest, bytes: fs.statSync(dest).size, sha256: sha256File(dest) }, brfMeta);
   }
@@ -358,14 +430,24 @@ async function exportAccessibleBundle(opts = {}) {
 
   if (requested.includes('before_after')) {
     const dest = path.join(outputDir, `${stem}_before_after.html`);
+    const v = artifacts.pdfua2 && artifacts.pdfua2.verification;
+    const hasFailNum = Boolean(v && typeof v.failedChecks === 'number' && Number.isFinite(v.failedChecks) && v.failedChecks >= 0);
+    const hasPassNum = Boolean(v && typeof v.passedChecks === 'number' && Number.isFinite(v.passedChecks) && v.passedChecks >= 0);
+    let ua2Summary = null;
+    let badgeStatus = 'unverified';
+    if (hasFailNum) {
+      ua2Summary = `${v.failedChecks} failed / ${hasPassNum ? v.passedChecks : 'unknown'} passed`;
+      badgeStatus = v.failedChecks > 0 ? 'fail' : (hasPassNum && v.passedChecks > 0 ? 'pass' : 'unverified');
+    } else if (v) {
+      ua2Summary = 'PDF/UA-2 check unavailable — manual review required';
+    }
     const reportHtml = BeforeAfter.generateBeforeAfterHtml({
       title,
       originalText: opts.originalText || '',
       originalFindings: opts.originalFindings || [],
       remediatedHtml: html,
-      ua2Summary: artifacts.pdfua2 && artifacts.pdfua2.verification
-        ? `${artifacts.pdfua2.verification.failedChecks || 0} failed / ${artifacts.pdfua2.verification.passedChecks || 0} passed`
-        : null,
+      ua2Summary,
+      badgeStatus,
     });
     fs.writeFileSync(dest, reportHtml, 'utf8');
     artifacts.before_after = { path: dest, bytes: fs.statSync(dest).size, sha256: sha256File(dest) };

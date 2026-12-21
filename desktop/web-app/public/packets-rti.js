@@ -135,8 +135,8 @@
     selecting = null;
     $('pick-file').value = '';
     if (!files.length || !callback) return;
-    if (files.length > 500 || ($('pick-file').multiple && files.some(f => f.size > 16777216)) ||
-        files.reduce((n, f) => n + f.size, 0) > 67108864) throw new Error('Use up to 500 files and 64 MiB in total. Each results file must be at most 16 MiB.');
+    if (files.length > 500 || files.some(f => f.size > 16777216) ||
+        files.reduce((n, f) => n + f.size, 0) > 67108864) throw new Error('Use up to 500 files and 64 MiB in total. Each file must be at most 16 MiB.');
     busy = true;
     $('main').setAttribute('aria-busy', 'true');
     try { await callback(files); }
@@ -723,6 +723,7 @@
       notify('The timer was interrupted. Do not use this administration for norms.', true);
     }
   });
+  window.addEventListener('pagehide', () => { if (timer) stopClock(); });
   function attest() {
     needRoster();
     if (!$('attest').checked) throw new Error('Confirm the conditions for this administration before recording.');

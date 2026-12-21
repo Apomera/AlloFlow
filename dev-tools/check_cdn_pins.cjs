@@ -38,6 +38,7 @@ const syncSet = syncFilesArg
   : null;
 
 const PIN_RE = /((?:https?:)?\/\/alloflow-cdn\.pages\.dev\/|\/)?([A-Za-z0-9_./-]+\.(?:js|css))\?v=([0-9a-f]{6,16})\b/gi;
+const COMMIT_PIN_RE = /((?:https?:)?\/\/alloflow-cdn\.pages\.dev\/|\/)?([A-Za-z0-9_./-]+\.(?:js|css))\?v=([0-9a-f]{40})\b/gi;
 
 function sha256File(absPath) {
   return crypto.createHash('sha256').update(fs.readFileSync(absPath)).digest('hex');
@@ -51,8 +52,16 @@ function scanAndCheck(content) {
   const checked = [];
   const stale = [];
   const missing = [];
+  const commitPinned = [];
   const digestCache = new Map();
   let match;
+  COMMIT_PIN_RE.lastIndex = 0;
+  while ((match = COMMIT_PIN_RE.exec(content)) !== null) {
+    const rel = normalizeRel(match[2]);
+    if (filterSet && !filterSet.has(rel)) continue;
+    if (syncSet && !syncSet.has(rel)) continue;
+    commitPinned.push({ file: rel, pin: match[3].toLowerCase() });
+  }
   PIN_RE.lastIndex = 0;
   while ((match = PIN_RE.exec(content)) !== null) {
     const rel = normalizeRel(match[2]);
@@ -76,7 +85,7 @@ function scanAndCheck(content) {
       stale.push({ file: rel, pin, expected });
     }
   }
-  return { checked, stale, missing };
+  return { checked, stale, missing, commitPinned };
 }
 
 function syncPins(content) {
@@ -132,13 +141,16 @@ if (jsonMode) {
   console.log(JSON.stringify({
     host: hostRel,
     checkedCount: report.checked.length,
+    commitPinnedCount: report.commitPinned.length,
     staleCount: report.stale.length,
     missingCount: report.missing.length,
     stale: report.stale,
     missing: report.missing,
+    commitPinned: report.commitPinned,
   }, null, 2));
 } else if (report.stale.length === 0) {
-  console.log(`[check-cdn-pins] PASS — ${report.checked.length} pin(s) verified in ${hostRel}, 0 stale.`);
+  const extra = report.commitPinned.length ? ` (${report.commitPinned.length} 40-char commit pin(s) detected — stamped by deploy.sh, not SHA-256 content pins)` : '';
+  console.log(`[check-cdn-pins] PASS — ${report.checked.length} pin(s) verified in ${hostRel}, 0 stale.${extra}`);
 } else {
   console.error(`[check-cdn-pins] FAIL — ${report.stale.length} stale pin(s) out of ${report.checked.length} checked in ${hostRel}:`);
   report.stale.slice(0, 25).forEach((entry) => {

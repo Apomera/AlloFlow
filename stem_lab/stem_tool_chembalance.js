@@ -7,6 +7,97 @@
 
 (function() {
   'use strict';
+  var cbStudy = {
+      attr: 'data-chembalance-3d', rot: { x: 18, y: -16 }, fov: 32, fitSlack: 1.2,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function(T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x071324, hc ? 0 : 0x162f4f);
+        shade(0, -1.6, 0, 4.4, 3.0, 0.52);
+        // Wooden/slate laboratory scale base & central pillar
+        var baseMat = new T.MeshStandardMaterial({ color: hc ? 0x111100 : 0x1e293b, roughness: 0.72, metalness: 0.25 });
+        var base = new T.Mesh(new T.BoxGeometry(5.6, 0.22, 2.2), baseMat);
+        base.position.set(0, -1.48, 0); S.model.add(base);
+        var brassMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfbbf24, emissive: hc ? 0x333300 : 0x92400e, emissiveIntensity: 0.25, roughness: 0.28, metalness: 0.65 });
+        var pillar = new T.Mesh(new T.CylinderGeometry(0.11, 0.16, 1.65, 16), brassMat);
+        pillar.position.set(0, -0.58, 0); S.model.add(pillar);
+        var pivotY = 0.26;
+        // Fulcrum triangle prism + balance status ring
+        var fulcrum = new T.Mesh(new T.ConeGeometry(0.24, 0.34, 4), brassMat);
+        fulcrum.position.set(0, pivotY - 0.12, 0); fulcrum.rotation.y = Math.PI / 4; S.model.add(fulcrum);
+        var lockHex = m.unknown ? (hc ? 0x00ffff : 0x64748b) : (m.balanced ? (hc ? 0x00ff00 : 0x22c55e) : (hc ? 0xffff00 : 0xf59e0b));
+        if (T.TorusGeometry) {
+          var halo = new T.Mesh(new T.TorusGeometry(0.32, 0.036, 10, 28), new T.MeshStandardMaterial({ color: lockHex, emissive: lockHex, emissiveIntensity: m.balanced ? 0.65 : 0.35 }));
+          halo.position.set(0, pivotY + 0.02, 0.04); S.model.add(halo);
+        }
+        // Tilting beam (positive leftTotal - rightTotal drops left pan down -> positive rotation.z)
+        var tilt = (m.unknown || m.balanced) ? 0 : Math.max(-0.24, Math.min(0.24, (m.leftTotal - m.rightTotal) * 0.042));
+        var beam = new T.Mesh(new T.BoxGeometry(4.6, 0.12, 0.22), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0x94a3b8, roughness: 0.3, metalness: 0.72 }));
+        beam.position.set(0, pivotY, 0); beam.rotation.z = tilt; S.model.add(beam);
+        // Pan anchor positions follow beam rotation
+        var arm = 2.08;
+        var dropLen = 0.92;
+        var mkLbl = window.StemLab.makeStudyLabel;
+        var renderPan = function(side, xSign, items, totalCount, isUnknown) {
+          var anchorX = xSign * arm * Math.cos(tilt);
+          var anchorY = pivotY + xSign * arm * Math.sin(tilt);
+          var panY = anchorY - dropLen;
+          // Hanger rod
+          var rod = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, dropLen, 8), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0xcbd5e1, metalness: 0.6, roughness: 0.3 }));
+          rod.position.set(anchorX, anchorY - dropLen / 2, 0); S.model.add(rod);
+          // Pan dish
+          var panCol = hc ? (side === 'left' ? 0x00ffff : 0x00ff00) : (side === 'left' ? 0x0284c7 : 0x16a34a);
+          var pan = new T.Mesh(new T.CylinderGeometry(0.95, 0.72, 0.12, 24), new T.MeshStandardMaterial({ color: panCol, emissive: panCol, emissiveIntensity: 0.22, roughness: 0.32, metalness: 0.4 }));
+          pan.position.set(anchorX, panY, 0); S.model.add(pan);
+          if (isUnknown) {
+            var qBox = new T.Mesh(new T.BoxGeometry(0.56, 0.56, 0.56), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x64748b, transparent: true, opacity: 0.45, roughness: 0.4 }));
+            qBox.position.set(anchorX, panY + 0.34, 0); S.model.add(qBox);
+            if (mkLbl) {
+              var qLbl = mkLbl(T, '?', { pos: [anchorX, panY + 0.96, 0], color: '#ffff00', border: '#94a3b8', height: 0.34, hc: hc });
+              if (qLbl) S.model.add(qLbl);
+            }
+          } else {
+            // Build neat color-coded element sphere towers (up to 6 columns, max 6 stacked spheres per column)
+            var active = items.filter(function(r) { return r.count > 0; }).slice(0, 6);
+            var nCol = Math.max(1, active.length);
+            var spread = Math.min(1.36, (nCol - 1) * 0.44);
+            active.forEach(function(row, idx) {
+              var cx = anchorX + (nCol === 1 ? 0 : (-spread / 2 + (idx / (nCol - 1)) * spread));
+              var shown = Math.min(6, row.count);
+              var rSph = nCol > 4 ? 0.125 : 0.15;
+              var hex = hc ? (idx % 2 === 0 ? 0xffff00 : 0x00ff00) : new T.Color(row.color || '#38bdf8').getHex();
+              var sMat = new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: hc ? 0.28 : 0.16, roughness: 0.28, metalness: 0.2 });
+              for (var k = 0; k < shown; k++) {
+                var sp = new T.Mesh(new T.SphereGeometry(rSph, 14, 12), sMat);
+                sp.position.set(cx, panY + 0.06 + rSph + k * (rSph * 1.88), (idx % 2 === 0 ? 0.12 : -0.12));
+                S.model.add(sp);
+              }
+              if (mkLbl) {
+                var topY = panY + 0.24 + shown * (rSph * 1.88) + (idx % 2) * 0.24;
+                var eLbl = mkLbl(T, row.el + ' ' + row.count, { pos: [cx, topY, 0.22], color: '#f8fafc', border: row.color || '#38bdf8', height: 0.19, hc: hc });
+                if (eLbl) S.model.add(eLbl);
+              }
+            });
+          }
+          if (mkLbl) {
+            var sLbl = mkLbl(T, (side === 'left' ? 'Reactants' : 'Products') + (isUnknown ? ' · ?' : ' · ' + totalCount), { pos: [anchorX, panY - 0.34, 0.3], color: side === 'left' ? '#bae6fd' : '#bbf7d0', border: side === 'left' ? '#38bdf8' : '#22c55e', height: 0.22, hc: hc });
+            if (sLbl) S.model.add(sLbl);
+          }
+        };
+        renderPan('left', -1, m.leftItems, m.leftTotal, false);
+        renderPan('right', 1, m.rightItems, m.rightTotal, m.unknown);
+        if (mkLbl) {
+          var stat = m.unknown ? 'Predict products (?)' : (m.balanced ? 'Balanced ✓' : (m.leftTotal > m.rightTotal ? 'Left heavier (' + m.leftTotal + ' vs ' + m.rightTotal + ')' : 'Right heavier (' + m.leftTotal + ' vs ' + m.rightTotal + ')'));
+          var topLbl = mkLbl(T, stat, { pos: [0, 1.55, 0], color: m.balanced ? '#86efac' : '#fde68a', border: m.balanced ? '#22c55e' : (m.unknown ? '#94a3b8' : '#f59e0b'), height: 0.27, hc: hc });
+          if (topLbl) S.model.add(topLbl);
+        }
+        S.target.set(0, -0.05, 0);
+        S.fitPts = [
+          new T.Vector3(-3.0, -1.65, -1.2), new T.Vector3(3.0, -1.65, 1.2),
+          new T.Vector3(-2.9, 1.75, 1.1), new T.Vector3(2.9, 1.75, -1.1)
+        ];
+      }
+    };
   // ── Reduced motion CSS (WCAG 2.3.3) — shared across all STEAM Lab tools ──
   (function() {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-stem-motion-reduce-css')) return;
@@ -5700,8 +5791,37 @@
       : phase === 'running' ? (texts.running || tr('stem.chembalance.stage_running', 'The molecules come apart. Each atom moves to a place in the products.'))
         : (props.idleHint || tr('stem.chembalance.stage_idle_hint', 'Press the button to see where each atom goes.'));
     var btnBase = 'min-h-[44px] px-4 py-2 rounded-lg text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ';
+    var cbSvg2d = h('svg', { viewBox: '0 0 ' + layout.W + ' ' + layout.H, role: 'img', 'aria-label': srNow, style: { width: '100%', maxWidth: Math.round(layout.W * (layout.narrow ? 1.15 : 1.5)) + 'px', height: 'auto', display: 'block', margin: '0 auto' } }, kids);
+    var cbMainView = cbSvg2d;
+    if (window.StemLab && window.StemLab.StudyStage && (layout.atomsL.length > 0 || layout.atomsR.length > 0 || props.rightUnknown)) {
+      var cbRows = outcome.rows || [];
+      var cbRightHidden = !!props.rightUnknown && !layout.atomsR.length;
+      var leftItems = cbRows.map(function(r) { return { el: r.el, count: r.left, color: colorOf(r.el) }; });
+      var rightItems = cbRows.map(function(r) { return { el: r.el, count: r.right, color: colorOf(r.el) }; });
+      var cbSig = [scene.key, outcome.leftTotal, outcome.rightTotal, outcome.balanced ? 1 : 0, cbRightHidden ? 1 : 0, contrast ? 1 : 0].join('|');
+      var cbCap = cbRightHidden
+        ? (outcome.leftTotal + ' reactant atoms on the left pan; predict the products on the right (drag to orbit).')
+        : (outcome.balanced ? ('Balanced scale: ' + outcome.leftTotal + ' atoms on each pan (drag to orbit).') : ('Unbalanced scale: ' + outcome.leftTotal + ' reactant atoms vs ' + outcome.rightTotal + ' product atoms (drag to orbit).'));
+      var cbLeg = [
+        { color: contrast ? '#00ffff' : '#0284c7', label: tr('stem.chembalance.study_leg_left', 'Reactants pan') },
+        { color: contrast ? '#00ff00' : '#16a34a', label: tr('stem.chembalance.study_leg_right', 'Products pan') },
+        { color: contrast ? '#00ff00' : '#22c55e', label: tr('stem.chembalance.study_leg_bal', 'Balanced fulcrum') },
+        { color: contrast ? '#ffff00' : '#f59e0b', label: tr('stem.chembalance.study_leg_unbal', 'Unbalanced tilt') }
+      ];
+      var cbModel = { sig: cbSig, hc: contrast, leftTotal: outcome.leftTotal, rightTotal: outcome.rightTotal, balanced: !!outcome.balanced, unknown: cbRightHidden, leftItems: leftItems, rightItems: rightItems };
+      cbMainView = h(window.StemLab.StudyStage, {
+        React: React, t: tr, name: 'chembalance', keepWidth: true, compareColumns: 380,
+        cfg: cbStudy, height: 'clamp(230px,30vw,320px)', contrast: contrast,
+        editorLabel: tr('stem.chembalance.study_2d', '2D molecules'),
+        title: tr('stem.chembalance.study_views', 'Equation balance views'),
+        views: [
+          { label: tr('stem.chembalance.study_3d', '3D balance scale'), description: cbCap, caption: cbCap, legend: cbLeg, model: cbModel },
+          { label: tr('stem.chembalance.study_compare', 'Compare'), paired: true, description: cbCap, caption: cbCap, legend: cbLeg, model: cbModel }
+        ]
+      }, cbSvg2d);
+    }
     return h('div', { ref: wrapRef, 'data-cb-fig': 'stage', 'data-stage-phase': phase, 'data-stage-narrow': layout.narrow ? 'true' : 'false' },
-      h('svg', { viewBox: '0 0 ' + layout.W + ' ' + layout.H, role: 'img', 'aria-label': srNow, style: { width: '100%', maxWidth: Math.round(layout.W * (layout.narrow ? 1.15 : 1.5)) + 'px', height: 'auto', display: 'block', margin: '0 auto' } }, kids),
+      cbMainView,
       scene.capped && h('p', { className: 'mt-1 text-xs font-bold text-slate-700 text-center' },
         tr('stem.chembalance.stage_capped_note', 'Too many atoms to draw every molecule. The counts still use all of them. Use smaller numbers to watch the atoms move.')),
       (canRun || phase === 'done') && h('div', { className: 'mt-2 flex flex-wrap items-center justify-center gap-2' },

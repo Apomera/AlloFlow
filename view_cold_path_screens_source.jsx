@@ -30,6 +30,9 @@ function _ensureColdPathScreensA11yCss() {
   style.textContent = [
     `${root} button,${root} a,${root} summary,${root} [role="button"],${root} input,${root} select,${root} textarea,${root} label{touch-action:manipulation}`,
     `${root} :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}`,
+    `[data-cold-close="3"]{inset-inline-end:0.75rem}`,
+    `[data-cold-close="4"]{inset-inline-end:1rem}`,
+    `[data-cold-step-badge]{inset-inline-start:-0.75rem}`,
     `@media (forced-colors: active){${root} :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-session-start-dialog="true"],${root}[role="dialog"]{border:2px solid CanvasText !important}}`,
     `@media (prefers-reduced-motion: reduce){${root},${root} *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}`,
     /* Warm / Sepia / Dim reading-theme parity across all 6 cold-path screens */
@@ -52,6 +55,8 @@ function _ensureColdPathScreensA11yCss() {
     `html${darkSel} [data-session-start-dialog="true"] button[data-session-start-card="true"]{background-color:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important}`,
     `html${darkSel} [data-session-start-dialog="true"] button[data-session-start-card="true"]:hover{background-color:#334155 !important;border-color:#818cf8 !important}`,
     `html${darkSel} [data-session-start-dialog="true"] button[data-session-start-card="true"] span:not(.bg-indigo-600):not(.bg-indigo-700):not(.bg-indigo-800):not(.bg-emerald-700):not(.bg-green-700):not(.bg-teal-700){color:#e2e8f0 !important}`,
+    `html${darkSel} ${root} button:is(:disabled,[aria-disabled="true"]){background-color:#0f172a !important;border:1px dashed #64748b !important;color:#94a3b8 !important;opacity:1 !important}`,
+    `html${darkSel} ${root} button:is(:disabled,[aria-disabled="true"]) *{color:#94a3b8 !important}`,
     `html${darkSel} ${root} :focus-visible{outline:3px solid #93c5fd !important;outline-offset:2px !important}`,
     /* High Contrast parity across all 6 cold-path screens */
     `html${hcSel} ${root}[role="dialog"],html${hcSel} ${root}.bg-white,html${hcSel} ${root}.allo-docsuite.bg-white,html${hcSel} [data-session-start-dialog="true"]{background-color:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}`,
@@ -60,13 +65,20 @@ function _ensureColdPathScreensA11yCss() {
     `html${hcSel} [data-session-start-dialog="true"] h2,html${hcSel} [data-session-start-dialog="true"] strong,html${hcSel} [data-session-start-dialog="true"] [data-session-start-section="true"]{color:#fef08a !important}`,
     `html${hcSel} [data-session-start-dialog="true"] button[data-session-start-card="true"]{background-color:#000000 !important;border:2px solid #fbbf24 !important;color:#ffffff !important}`,
     `html${hcSel} [data-session-start-dialog="true"] button[data-session-start-card="true"] span:not(.bg-indigo-600):not(.bg-indigo-700):not(.bg-indigo-800):not(.bg-emerald-700):not(.bg-green-700):not(.bg-teal-700){color:#ffffff !important}`,
-    `html${hcSel} ${root} :is(${primBg},button[aria-pressed="true"]),html${hcSel} [data-session-start-dialog="true"] button[data-session-start-card="true"] ${primBg}{background-color:#ffff00 !important;color:#000000 !important;border:2px solid #ffffff !important;opacity:1 !important}`,
-    `html${hcSel} ${root} :is(${primBg},button[aria-pressed="true"]) *{background-color:transparent !important;color:#000000 !important}`,
+    `html${hcSel} ${root} :is(${primBg},button[aria-pressed="true"]):not(:disabled):not([aria-disabled="true"]),html${hcSel} [data-session-start-dialog="true"] button[data-session-start-card="true"] ${primBg}{background-color:#ffff00 !important;color:#000000 !important;border:2px solid #ffffff !important;opacity:1 !important}`,
+    `html${hcSel} ${root} :is(${primBg},button[aria-pressed="true"]):not(:disabled):not([aria-disabled="true"]) *{background-color:transparent !important;color:#000000 !important}`,
+    `html${hcSel} ${root} button:hover:not(:disabled):not([aria-disabled="true"]){background-color:#ffff00 !important;color:#000000 !important;border-color:#ffff00 !important}`,
+    `html${hcSel} ${root} button:hover:not(:disabled):not([aria-disabled="true"]) *{background-color:transparent !important;color:#000000 !important}`,
+    `html${hcSel} ${root} :is(${primBg},button[aria-pressed="true"]):hover:not(:disabled):not([aria-disabled="true"]){background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;outline:2px solid #ffffff !important;outline-offset:1px !important}`,
+    `html${hcSel} ${root} :is(${primBg},button[aria-pressed="true"]):hover:not(:disabled):not([aria-disabled="true"]) *{background-color:transparent !important;color:#ffff00 !important}`,
+    `html${hcSel} ${root} button:is(:disabled,[aria-disabled="true"]){background-color:#000000 !important;border:2px dashed #94a3b8 !important;color:#cbd5e1 !important;opacity:1 !important}`,
+    `html${hcSel} ${root} button:is(:disabled,[aria-disabled="true"]) *{background-color:transparent !important;color:#cbd5e1 !important}`,
     `html${hcSel} ${root} :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}`,
     `@media (prefers-contrast: more){:root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(${root}[role="dialog"],${root}.bg-white,[data-session-start-dialog="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}}`,
   ].join('');
   document.head.appendChild(style);
 }
+try { _ensureColdPathScreensA11yCss(); } catch (_) {}
 
 function _useColdPathDialogLock(dialogRef, onEscape) {
   React.useEffect(() => { _ensureColdPathScreensA11yCss(); }, []);
@@ -217,7 +229,7 @@ function GeminiBridgeView(props) { if (props && typeof props.t === 'function') _
                                     <p role="status" className="text-sm text-slate-300 font-sans">{t('bridge.empty_steps') || 'No prompt steps are available yet.'}</p>
                                 ) : steps.map((promptStep, idx) => (
                                     <div key={idx} className="relative group">
-                                        <div aria-hidden="true" className="absolute -left-3 -top-3 w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold border-2 border-slate-900 shadow-sm z-10">
+                                        <div aria-hidden="true" data-cold-step-badge="" className="absolute -start-3 -top-3 w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold border-2 border-slate-900 shadow-sm z-10">
                                             {idx + 1}
                                         </div>
                                         <div className="bg-slate-800 rounded-lg p-4 border border-slate-600 hover:border-slate-500 transition-colors motion-reduce:transition-none">
@@ -229,7 +241,7 @@ function GeminiBridgeView(props) { if (props && typeof props.t === 'function') _
                                                     type="button"
                                                     data-help-key="gemini_bridge_copy_step"
                                                     onClick={() => triggerCopy(promptStep, String(idx + 1))}
-                                                    className="min-h-11 flex items-center gap-2 text-[11px] font-bold bg-slate-700 hover:bg-green-700 text-white px-3 py-1.5 rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 uppercase tracking-wider"
+                                                    className="min-h-11 flex items-center gap-2 text-xs font-bold bg-slate-700 hover:bg-green-700 text-white px-3 py-1.5 rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 uppercase tracking-wider"
                                                 >
                                                     <Copy size={12} aria-hidden="true" /> {copiedKey === String(idx + 1) ? (t('common.copied') || 'Copied!') : (t('bridge.copy_step', { step: idx + 1 }) || `Copy Step ${idx + 1}`)}
                                                 </button>
@@ -564,7 +576,7 @@ function StemArtworkHandoffView(props) { if (props && typeof props.t === 'functi
               <div className="mt-4 grid gap-5 sm:grid-cols-[180px_1fr] items-start">
                 <div className="rounded-xl border border-slate-300 bg-slate-100 p-2">
                   {safeImgSrc && <img src={safeImgSrc} alt={safeHandoff.altText || safeHandoff.title || _alloS2T("cold_path.ui.art_studio_artwork_preview", "Art Studio artwork preview")} className="w-full aspect-square object-contain rounded-lg bg-white" />}
-                  <p className="text-[11px] text-slate-700 mt-2">{_alloS2T("cold_path.ui.created_in_art_studio", "Created in Art Studio")}{safeHandoff.sourceTab ? ' · ' + safeHandoff.sourceTab : ''}</p>
+                  <p className="text-xs text-slate-700 mt-2">{_alloS2T("cold_path.ui.created_in_art_studio", "Created in Art Studio")}{safeHandoff.sourceTab ? ' · ' + safeHandoff.sourceTab : ''}</p>
                 </div>
                 <div className="space-y-4">
                   <div>
@@ -573,7 +585,7 @@ function StemArtworkHandoffView(props) { if (props && typeof props.t === 'functi
                       <span data-stem-artwork-label-count="true" className="text-xs font-semibold tabular-nums text-slate-600">{safeLabel.length} / 80</span>
                     </div>
                     <input id="stem-artwork-label" data-help-key="stem_artwork_handoff_label" type="text" value={safeLabel} maxLength={80} onChange={event => setStemArtworkLabel(event.target.value)} onKeyDown={(event) => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return; if (event.key === 'Enter' && safeLabel.trim()) { event.preventDefault(); saveStemArtworkAsVisualSupport(); } }} className="mt-1 w-full min-h-11 rounded-lg border border-slate-400 px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" placeholder={t('visuals.artwork_label_placeholder') || 'For example, My spiral pattern'} data-autofocus="true" />
-                    <p className="text-[11px] text-slate-600 mt-1">{_alloS2T("cold_path.ui.this_is_the_label_students_will", "This is the label students will see and hear.")}</p>
+                    <p className="text-xs text-slate-600 mt-1">{_alloS2T("cold_path.ui.this_is_the_label_students_will", "This is the label students will see and hear.")}</p>
                   </div>
                   <div>
                     <label htmlFor="stem-artwork-destination" className="block text-sm font-bold text-slate-800">{_alloS2T("cold_path.ui.save_to", "Save to")}</label>
@@ -766,7 +778,7 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
     : props.mailboxKind === 'full' ? tx('session.guide.saved_full', 'Full saved') : tx('session.guide.mailbox_setup', 'Google setup');
   const card = 'w-full min-h-11 text-start rounded-xl border-2 p-3 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2';
   const line = 'flex flex-wrap items-center justify-between gap-1 text-sm font-black';
-  const tag = 'rounded-full px-2 py-0.5 text-[11px] font-bold text-white';
+  const tag = 'rounded-full px-2 py-0.5 text-xs font-bold text-white';
   const detail = 'block text-xs leading-relaxed mt-1';
   // The dialog owns its focus trap: it starts when this view mounts and ends when it leaves.
   const sessionStartOptionsRef = React.useRef(null);
@@ -784,11 +796,11 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
   }}
 >
           <div ref={sessionStartOptionsRef} data-cold-path-screen="true" data-session-start-dialog="true" data-help-key="session_start_options_panel" tabIndex={-1} role="dialog" aria-modal="true" aria-label={_alloS2T('session.start_dialog_aria', 'Teach live')} aria-describedby="session-start-options-desc" className="allo-docsuite bg-white rounded-2xl shadow-2xl p-4 sm:p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto relative" onClick={e => e.stopPropagation()}>
-            <button type="button" onClick={() => setShowSessionStartOptions(false)} className="absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" aria-label={_alloS2T('common.close', 'Close')}><X size={20} aria-hidden="true"/></button>
-            <div className="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-indigo-900 mb-1">
+            <button type="button" onClick={() => setShowSessionStartOptions(false)} data-cold-close="3" className="absolute top-3 end-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" aria-label={_alloS2T('common.close', 'Close')}><X size={20} aria-hidden="true"/></button>
+            <div className="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-black uppercase tracking-wider text-indigo-900 mb-1">
               {_alloS2T('session.how_to_share_badge', 'How do you want to share?')}
             </div>
-            <h2 className="text-xl font-black text-slate-900 mb-1 pr-10">{_alloS2T('share_collect.start_live_session', 'Teach live')}</h2>
+            <h2 className="text-xl font-black text-slate-900 mb-1 pe-12">{_alloS2T('share_collect.start_live_session', 'Teach live')}</h2>
             <p id="session-start-options-desc" className="text-sm text-slate-700 mb-3">{tx('session.guide.intro', 'Choose how devices connect. A QR code and a link open the same invitation. Keep both private.')}</p>
             {typeof props.checkMailbox === 'function' && <ClassroomReadiness key={props.mailboxKind + route} checkMailbox={props.checkMailbox} mailboxKind={props.mailboxKind} route={route} />}
             <div className="space-y-3">
@@ -846,7 +858,7 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
                 </summary>
                 <div className="mt-3 space-y-3">
                   <button type="button" data-session-start-card="true" data-help-key="session_start_prepare_live_run" onClick={() => { setShowSessionStartOptions(false); setShowLiveLessonPrep(true); }} className="w-full min-h-11 text-start rounded-xl border-2 border-cyan-200 bg-cyan-50 p-3 hover:border-cyan-400 hover:bg-cyan-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-1">
-                    <span className="block text-sm font-black text-cyan-950">{_alloS2T('share_collect.prepare_live_run', 'Prepare live lesson')} <span className="text-[10px] uppercase tracking-wide text-cyan-800">{_alloS2T('share_collect.optional_badge', 'optional')}</span></span>
+                    <span className="block text-sm font-black text-cyan-950">{_alloS2T('share_collect.prepare_live_run', 'Prepare live lesson')} <span className="text-xs uppercase tracking-wide text-cyan-800">{_alloS2T('share_collect.optional_badge', 'optional')}</span></span>
                     <span className="block text-xs text-cyan-900 mt-1">{_alloS2T('share_collect.prepare_live_run_detail', 'Attach private presenter cues and quick check, Word Cloud, open-response, feedback, Sketch Response, or live-quiz checkpoints to lesson steps. Runs in Class Mailbox and Standard sessions.')}</span>
                   </button>
                   {typeof onOpenShareLater === 'function' && (
@@ -915,8 +927,8 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
             }}
         >
             <div ref={translateModalRef} data-cold-path-screen="true" data-help-key="translate_modal" tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative border-4 border-indigo-100 transition-all motion-reduce:transition-none animate-in motion-reduce:animate-none zoom-in-95 duration-200" role="dialog" aria-modal="true" aria-labelledby="header-translate-dialog-title" aria-describedby="header-translate-scope" onClick={e => e.stopPropagation()}>
-                <button type="button" onClick={handleSetIsTranslateModalOpenToFalse} className="absolute top-4 right-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
-                <h2 id="header-translate-dialog-title" className="text-lg font-black text-slate-800 mb-4 pr-10 flex items-center gap-2">
+                <button type="button" onClick={handleSetIsTranslateModalOpenToFalse} data-cold-close="4" className="absolute top-4 end-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
+                <h2 id="header-translate-dialog-title" className="text-lg font-black text-slate-800 mb-4 pe-12 flex items-center gap-2">
                     <span className="inline-flex bg-indigo-100 p-2 rounded-full text-indigo-700" aria-hidden="true"><Languages size={20} aria-hidden="true"/></span>
                     {t('header.translate_button') || 'Translate'}
                 </h2>

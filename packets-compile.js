@@ -2006,6 +2006,10 @@
 
   function loadJsonFile(file) {
     if (!file) return;
+    if (typeof file.size === 'number' && file.size > 10 * 1024 * 1024) {
+      announce('That JSON file is over 10 MB. Choose a smaller activity JSON file.');
+      return;
+    }
     var reader = new FileReader();
     reader.onload = function () {
       state.sampleId = '';
@@ -2116,6 +2120,15 @@
 
   function handleReopenFile(file) {
     if (!file) return;
+    if (typeof file.size === 'number' && file.size > 10 * 1024 * 1024) {
+      reopenPending = null;
+      if ($('reopen-line')) $('reopen-line').textContent = 'That packet file is over 10 MB. Choose a smaller compiled packet HTML file.';
+      if ($('reopen-list')) $('reopen-list').textContent = '';
+      if ($('reopen-page')) $('reopen-page').hidden = true;
+      if ($('reopen-note')) $('reopen-note').hidden = false;
+      announce('That packet file is over 10 MB. Choose a smaller compiled packet HTML file.');
+      return;
+    }
     var reader = new FileReader();
     reader.onload = function () {
       handleReopenText(String(reader.result || ''), file.name, null);

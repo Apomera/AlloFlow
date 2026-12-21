@@ -699,6 +699,7 @@
       var f = $('nl-firmup-file').files && $('nl-firmup-file').files[0];
       $('nl-firmup-file').value = '';
       if (!f) return;
+      if (typeof f.size === 'number' && f.size > 2 * 1024 * 1024) { $('nl-setup-status').textContent = 'That firm-up file is too large (max 2 MB).'; return; }
       f.text().then(function (txt) {
         var parsed = safeParseJson(txt);
         if (!parsed || parsed.kind !== FIRMUP_KIND) {
@@ -719,6 +720,7 @@
       $('nl-wait-wrap').hidden = true;
       $('nl-wait-bar').value = 0;
     }
+    if (win && typeof win.addEventListener === 'function') win.addEventListener('pagehide', stopWaitTimer);
 
     function startWaitTimer() {
       stopWaitTimer();
@@ -1044,6 +1046,7 @@
       var ph = session.phase();
       if (k === 'escape' && doc.body.classList.contains('nl-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'nl-board-toggle' }); return; }
       if (CORE.isSingleKeyDisabled(doc)) return;
+      if (k === 'a' && $('nl-text-size')) { ev.preventDefault(); $('nl-text-size').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('nl-board-toggle').click(); return; }
       if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
       if (k === 'v' && (ph === 'predict' || ph === 'jumps' || ph === 'check')) { ev.preventDefault(); session.toggleJumps(); renderLive(); return; }

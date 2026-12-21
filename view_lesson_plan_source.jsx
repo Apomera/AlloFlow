@@ -31,7 +31,7 @@ function _ensureLessonPlanA11yCss() {
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(input, textarea)::placeholder { color: #94a3b8 !important; opacity: 1 !important; }',
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) { background-color: #4338ca !important; border-color: #a5b4fc !important; color: #ffffff !important; }',
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) :where(span, svg) { color: #ffffff !important; }',
-    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled { background-color: #0f172a !important; border: 1px dashed #475569 !important; color: #94a3b8 !important; opacity: 1 !important; }',
+    '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled { background-color: #0f172a !important; border: 1px dashed #64748b !important; color: #94a3b8 !important; opacity: 1 !important; }',
     '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled :where(span, div, svg) { color: #94a3b8 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] { color-scheme: dark; color: #ffff00; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] :where(div, section, article, p, details, li, span)[class*="bg-"] { background-color: #000000 !important; background-image: none !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
@@ -41,6 +41,10 @@ function _ensureLessonPlanA11yCss() {
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) :where(span, div, strong, svg) { color: #000000 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):not(:disabled) svg { color: #000000 !important; stroke: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:hover:not(:disabled) { background-color: #ffff00 !important; border-color: #ffff00 !important; color: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:hover:not(:disabled) :where(span, div, strong, svg) { color: #000000 !important; stroke: #000000 !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):hover:not(:disabled) { background-color: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; outline: 2px solid #ffffff !important; outline-offset: 1px !important; }',
+    '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:is([aria-pressed="true"], [class~="bg-indigo-600"], [class~="bg-indigo-700"]):hover:not(:disabled) :where(span, div, strong, svg) { color: #ffff00 !important; stroke: #ffff00 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }',
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-lesson-plan="true"][data-lesson-plan="true"] button:disabled :where(span, div, svg) { color: #cbd5e1 !important; }',
     '}',
@@ -259,7 +263,7 @@ function PlanningInputsSummary(props) {
         <div className="min-w-0 flex-1 basis-48 break-words">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="font-semibold text-slate-900">{row.title}</span>
-            <span className={'inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ' + inclusionCls}>{inclusionBadge}</span>
+            <span className={'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold ' + inclusionCls}>{inclusionBadge}</span>
           </div>
           {(row.kinds.length > 0 || row.partial) && <span className="block text-xs text-slate-600 mt-0.5">{row.kinds.join(' · ')}{row.partial ? (row.kinds.length ? ' · ' : '') + label('partial', 'partial excerpt') : ''}</span>}
           {row.status && <span className={'mt-1 block text-xs font-semibold ' + statusCls}>{statusLabel(row.status)}</span>}
@@ -276,7 +280,7 @@ function PlanningInputsSummary(props) {
           <div className="space-y-2 border-t border-slate-200 px-2.5 py-2">
             {row.previews.map((pv, pIdx) => (
               <div key={pIdx}>
-                {row.previews.length > 1 && pv.heading && <p className="mb-1 text-[11px] font-bold text-slate-600">{pv.heading}</p>}
+                {row.previews.length > 1 && pv.heading && <p className="mb-1 text-xs font-bold text-slate-600">{pv.heading}</p>}
                 <pre className="m-0 max-h-48 overflow-y-auto whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-slate-800">{pv.text}</pre>
               </div>
             ))}
@@ -747,7 +751,7 @@ function LessonPlanOverview({ plan, t, BilingualFieldRenderer, normalizeMaterial
   return <details className="mb-4 rounded-xl border border-indigo-200 bg-white text-slate-900" data-lesson-overview>
     <summary className="min-h-11 cursor-pointer rounded-xl px-4 py-3 font-bold focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('overview', 'Lesson at a glance')}</summary>
     <div className="grid gap-4 p-4 pt-0 sm:grid-cols-2">
-      {sections.map(([title, items]) => <section key={title} className="min-w-0 break-words"><h3 className="mb-2 font-bold">{title}</h3>{items.length ? <><ul className="list-disc space-y-1 pl-5 text-sm">{items.map((item,index) => <li key={index}><BilingualFieldRenderer text={_lessonPlanSplitTranslation(item).source} /></li>)}</ul><LessonPlanTranslations parts={items.map(_lessonPlanSplitTranslation)} BilingualFieldRenderer={BilingualFieldRenderer} /></> : <p className="text-sm text-slate-700">{tr('overview_not_recorded', 'Not recorded in this plan.')}</p>}</section>)}
+      {sections.map(([title, items]) => <section key={title} className="min-w-0 break-words"><h3 className="mb-2 font-bold">{title}</h3>{items.length ? <><ul className="list-disc space-y-1 ps-5 text-sm">{items.map((item,index) => <li key={index}><BilingualFieldRenderer text={_lessonPlanSplitTranslation(item).source} /></li>)}</ul><LessonPlanTranslations parts={items.map(_lessonPlanSplitTranslation)} BilingualFieldRenderer={BilingualFieldRenderer} /></> : <p className="text-sm text-slate-700">{tr('overview_not_recorded', 'Not recorded in this plan.')}</p>}</section>)}
       <section className="min-w-0 break-words"><h3 className="mb-2 font-bold">{tr('overview_timing', 'Phase timing')}</h3>{timed ? <><p className="mb-2 text-sm text-slate-700">{tr('overview_timing_source', 'From the latest whole-lesson script; review against the current plan.')} {_lessonPlanText(timed.title)}</p><ol className="space-y-1 text-sm">{timed.steps.map((step,index) => <li key={index}>{_lessonPlanText(step.title)} · {step.minutes} {tr('overview_minutes', 'minutes')}</li>)}</ol><p className="mt-2 text-sm font-bold">{tr('overview_total', 'Total:')} {timed.steps.reduce((sum,step) => sum + step.minutes,0)} {tr('overview_minutes', 'minutes')}</p></> : planned.length ? <><p className="mb-2 text-sm text-slate-700">{tr('overview_timing_planned', 'Planned timing from this guide; adjust for your group.')}</p><ol className="space-y-1 text-sm" data-lesson-planned-timing>{planned.map((step,index) => <li key={index}>{_lessonPlanText(step.label)} · {step.minutes} {tr('overview_minutes', 'minutes')}</li>)}</ol><p className="mt-2 text-sm font-bold">{tr('overview_total', 'Total:')} {planned.reduce((sum,step) => sum + step.minutes,0)} {tr('overview_minutes', 'minutes')}</p></> : <p className={'text-sm ' + (latestWhole ? 'text-amber-900' : 'text-slate-700')}>{latestWhole ? tr('overview_invalid_timing', 'The latest whole-lesson script has incomplete or inconsistent timing. Review its step times before teaching.') : tr('overview_no_timing', 'No whole-lesson script timing is recorded. Segment scripts cover only part of the lesson.')}</p>}</section>
     </div>
   </details>;
@@ -1005,7 +1009,7 @@ function LessonPlanView(props) {
         aria-label={listenLabel}
         title={listenLabel}
         onClick={(e) => { e.stopPropagation(); lpAudio.playFrom(idx); }}
-        className="no-print ml-auto shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold normal-case tracking-normal text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+        className="no-print ml-auto shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold normal-case tracking-normal text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
       >
         <span aria-hidden="true">🔊</span>
         <span>{t('common.listen') || 'Listen'}</span>
@@ -1115,7 +1119,7 @@ function LessonPlanView(props) {
   return (
                     <div data-lesson-plan="true" data-help-key="lesson_plan_workspace" className="min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pr-0 sm:pr-2 pb-10">
                         {audienceView && !['study', 'family'].includes(generatedContent.config?.generationInputs?.mode) && <p role="status" className="rounded-lg border border-slate-300 p-3 text-sm">{tl('lesson_plan.learner_projection_notice', 'This learner view includes structured tasks and learning goals. Teacher narrative sections are omitted because this saved plan does not identify separate learner text.')}</p>}
-                        {audienceView && lessonList(generatedContent.data.activities).length > 0 && <section className="rounded-lg border border-slate-300 p-3"><h3 className="font-bold">{tl('lesson_plan.activities_heading', 'Activities')}</h3><ul className="list-disc pl-5">{lessonList(generatedContent.data.activities).map((activity, index) => <li key={index}>{_lessonPlanText(activity)}</li>)}</ul></section>}
+                        {audienceView && lessonList(generatedContent.data.activities).length > 0 && <section className="rounded-lg border border-slate-300 p-3"><h3 className="font-bold">{tl('lesson_plan.activities_heading', 'Activities')}</h3><ul className="list-disc ps-5">{lessonList(generatedContent.data.activities).map((activity, index) => <li key={index}>{_lessonPlanText(activity)}</li>)}</ul></section>}
                         <div className="bg-indigo-50 p-4 sm:p-6 rounded-xl border border-indigo-100 shadow-sm">
                              <div className="flex flex-wrap justify-between items-start gap-3 mb-4">
                                  <div>
@@ -1231,7 +1235,7 @@ function LessonPlanView(props) {
                                  if (jumpSections.length < 2) return null;
                                  return (
                                      <nav data-lesson-plan-jump-nav aria-label={tl('lesson_plan.jump_nav_aria', 'Jump to lesson section')} className="mb-4 flex flex-wrap items-center gap-1.5 no-print">
-                                         <span className="text-xs font-bold text-indigo-800 mr-1">{tl('lesson_plan.jump_to', 'Jump to:')}</span>
+                                         <span className="text-xs font-bold text-indigo-800 me-1">{tl('lesson_plan.jump_to', 'Jump to:')}</span>
                                          {jumpSections.map(sec => (
                                              <button
                                                  key={sec.id}

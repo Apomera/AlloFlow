@@ -34,7 +34,7 @@ for (const locale of locales) {
     await expect(page.getByRole('combobox', { name: dictionary.learning_level, exact: true })).toHaveValue('3');
     await expect(page.locator('[data-anatomy-study-controls-toggle]')).toHaveText(dictionary.more_study_controls);
     await cards.getByRole('button', { name: dictionary.flashcard_due + ' (1)', exact: true }).click();
-    const name = await card.locator('h3').innerText();
+    const name = await card.locator('h5').innerText();
     const announcement = dictionary.flashcard_announcement.replace('{current}', '1').replace('{total}', '1').replace('{name}', name) + dictionary.answer_hidden;
     await expect.poll(() => page.evaluate(() => (window as any).__localeAnnouncements.at(-1))).toBe(announcement);
     await card.getByRole('button', { name: dictionary.reveal_function, exact: true }).click();

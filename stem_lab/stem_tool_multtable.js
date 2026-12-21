@@ -1632,6 +1632,72 @@ window.StemLab = window.StemLab || {
     try { window.MultTablePure = MULT_TABLE_PURE; } catch (e) { /* read-only window */ }
   }
 
+  var mtStudy = {
+      attr: 'data-multtable-3d', rot: { x: 28, y: -36 }, fov: 34, fitSlack: 1.16,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function(T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x20183a);
+        shade(0, -0.55, 0, 4.8, 3.6, 0.5);
+        var N = m.n, step = 0.36, half = (N - 1) * step / 2, maxP = Math.max(1, N * N);
+        var base = new T.Mesh(new T.BoxGeometry(N * step + 0.3, 0.1, N * step + 0.3), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.88 }));
+        base.position.set(0, -0.06, 0); S.model.add(base);
+        var boxGeo = new T.BoxGeometry(step * 0.84, 1, step * 0.84);
+        m.cells.forEach(function(cl) {
+          var hgt = cl.hid ? 0.14 : (0.14 + (cl.v / maxP) * 2.15);
+          var tNorm = cl.v / maxP;
+          var hex;
+          if (hc) {
+            hex = cl.hid ? 0x333333 : cl.hi ? 0xffff00 : cl.sel ? 0xffff00 : cl.twin ? 0x00ff00 : cl.cross ? 0x00ffff : cl.sq ? 0xff4dff : 0x0088aa;
+          } else if (cl.hid) {
+            hex = 0x334155;
+          } else if (cl.hi) {
+            hex = 0xf59e0b;
+          } else if (cl.sel) {
+            hex = 0xdb2777;
+          } else if (cl.twin) {
+            hex = 0x10b981;
+          } else if (cl.cross) {
+            hex = 0xf472b6;
+          } else if (cl.sq) {
+            hex = 0x6366f1;
+          } else {
+            var red = Math.round(30 + tNorm * 40);
+            var grn = Math.round(105 + tNorm * 115);
+            var blu = Math.round(190 + tNorm * 58);
+            hex = (red << 16) | (grn << 8) | blu;
+          }
+          var emi = (cl.sel || cl.hi || cl.twin) ? 0.42 : (cl.cross || cl.sq ? 0.2 : 0.08);
+          var mesh = new T.Mesh(boxGeo, new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: emi, roughness: 0.3, metalness: 0.18 }));
+          mesh.scale.set(1, hgt, 1);
+          mesh.position.set((cl.c - 1) * step - half, hgt / 2 - 0.01, (cl.r - 1) * step - half);
+          S.model.add(mesh);
+        });
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          [1, Math.round(N / 2), N].forEach(function(k) {
+            var pos = (k - 1) * step - half;
+            var lc = mkLbl(T, String(k), { pos: [pos, 0.18, -half - 0.42], color: '#cbd5e1', border: '#64748b', height: 0.19, hc: hc });
+            var lr = mkLbl(T, String(k), { pos: [-half - 0.42, 0.18, pos], color: '#cbd5e1', border: '#64748b', height: 0.19, hc: hc });
+            if (lc) S.model.add(lc);
+            if (lr) S.model.add(lr);
+          });
+          if (m.sel && !m.masked) {
+            var sh = 0.14 + ((m.sel.r * m.sel.c) / maxP) * 2.15;
+            var sx = (m.sel.c - 1) * step - half, sz = (m.sel.r - 1) * step - half;
+            var ls = mkLbl(T, m.sel.r + '×' + m.sel.c + '=' + (m.sel.r * m.sel.c), { pos: [sx, sh + 0.34, sz], color: '#fdf2f8', border: '#db2777', height: 0.25, hc: hc });
+            if (ls) S.model.add(ls);
+          }
+        }
+        var spanH = half + 0.45;
+        S.target.set(0, 0.6, 0);
+        S.fitPts = [
+          new T.Vector3(-spanH, -0.1, -spanH), new T.Vector3(spanH, -0.1, -spanH),
+          new T.Vector3(-spanH, -0.1, spanH), new T.Vector3(spanH, -0.1, spanH),
+          new T.Vector3(half, 2.45, half), new T.Vector3(-half, 0.6, -half)
+        ];
+      }
+    };
   window.StemLab.registerTool('multtable', {
     icon: '🔢', label: 'Multiplication Table',
     desc: 'Times-table strategies: arrays, patterns, fact families, named-mistake feedback and smart practice.',
@@ -4106,12 +4172,50 @@ window.StemLab = window.StemLab || {
         var sel = selCell;
         var masked = challengeOpen;
         var grid = tableGrid;
+        var grid2d = h('div', { className: 'bg-white rounded-xl border-2 border-pink-200 p-3 overflow-x-auto mt-2' }, grid);
+        var gridStage = grid2d;
+        if (grid && window.StemLab && window.StemLab.StudyStage) {
+          var hcMode = mtTheme === 'hc';
+          var cells3d = [];
+          for (var rr = 1; rr <= maxNum; rr++) {
+            for (var cc = 1; cc <= maxNum; cc++) {
+              var isSelC = !!(sel && sel.r === rr && sel.c === cc);
+              var isTwinC = !!(sel && sel.r !== sel.c && sel.r === cc && sel.c === rr);
+              var inCrossC = !!(sel && (sel.r === rr || sel.c === cc));
+              var isHiC = !!(highlightCell && highlightCell.r === rr && highlightCell.c === cc);
+              var hidC = masked || (multTableHidden && !isHiC && !(multTableRevealed instanceof Set && multTableRevealed.has((rr - 1) + '-' + (cc - 1))));
+              cells3d.push({ r: rr, c: cc, v: hidC ? 0 : (rr * cc), hid: hidC ? 1 : 0, hi: isHiC ? 1 : 0, sel: isSelC ? 1 : 0, twin: isTwinC ? 1 : 0, cross: inCrossC ? 1 : 0, sq: rr === cc ? 1 : 0 });
+            }
+          }
+          var mtSig = [maxNum, masked ? 1 : 0, multTableHidden ? 1 : 0, sel ? (sel.r + 'x' + sel.c) : '', highlightCell ? (highlightCell.r + 'x' + highlightCell.c) : '', mtTheme, multTableRevealed instanceof Set ? multTableRevealed.size : 0].join('|');
+          var mtCap = masked ? 'Multiplication table cityscape (heights hidden while a question is open; drag to orbit).' : (sel ? ('Selected ' + sel.r + ' × ' + sel.c + ' = ' + (sel.r * sel.c) + ' · height shows product magnitude (drag to orbit).') : ('1–' + maxNum + ' multiplication table cityscape · tower height equals row × column (drag to orbit).'));
+          var mtLeg = [
+            { color: hcMode ? '#ffff00' : '#db2777', label: t('stem.multtable.study_leg_sel', 'Selected fact') },
+            { color: hcMode ? '#00ff00' : '#10b981', label: t('stem.multtable.study_leg_twin', 'Commutative twin') },
+            { color: hcMode ? '#00ffff' : '#f472b6', label: t('stem.multtable.study_leg_cross', 'Row & column') },
+            { color: hcMode ? '#ff4dff' : '#6366f1', label: t('stem.multtable.study_leg_sq', 'Perfect squares') },
+            { color: hcMode ? '#ffff00' : '#f59e0b', label: t('stem.multtable.study_leg_hi', 'Correct answer') }
+          ];
+          var mtModel = { sig: mtSig, hc: hcMode, n: maxNum, masked: masked, sel: sel ? { r: sel.r, c: sel.c } : null, cells: cells3d };
+          gridStage = h('div', { className: 'mt-2', style: { width: '100%', minWidth: 0 } },
+            h(window.StemLab.StudyStage, {
+              React: React, t: t, name: 'multtable', keepWidth: true, compareColumns: 440,
+              cfg: mtStudy, height: 'clamp(250px,32vw,340px)', contrast: hcMode,
+              editorLabel: t('stem.multtable.study_2d', '2D table'),
+              title: t('stem.multtable.study_views', 'Multiplication table views'),
+              views: [
+                { label: t('stem.multtable.study_3d', '3D cityscape'), description: mtCap, caption: mtCap, legend: mtLeg, model: mtModel },
+                { label: t('stem.multtable.study_compare', 'Compare'), paired: true, description: mtCap, caption: mtCap, legend: mtLeg, model: mtModel }
+              ]
+            }, grid2d)
+          );
+        }
         return h('details', { className: 'rounded-xl border border-pink-200 bg-white p-3', 'data-full-fact-table': true },
           h('summary', { style: { color: mtTheme === 'hc' ? '#ffffff' : undefined, minHeight: 32 }, className: 'cursor-pointer font-bold text-pink-900' }, t('stem.multtable.open_full_table', 'Full multiplication table')),
           h('p', { id: 'mt-table-help', className: 'text-xs text-slate-700 mt-2' }, masked
             ? t('stem.multtable.table_masked', 'Answers are hidden while a question is open. Use the arrow keys to move and Enter to select a fact.')
             : t('stem.multtable.table_help', 'Use the arrow keys to move and Enter to select a fact. The selected fact lights its row, its column and its twin.')),
-          h('div', { className: 'bg-white rounded-xl border-2 border-pink-200 p-3 overflow-x-auto mt-2' }, grid),
+          gridStage,
           sel && !masked && h('div', { className: 'mt-2 flex flex-wrap items-center gap-2', 'data-mt-selected': 'true' },
             h('p', { className: 'text-sm font-bold text-pink-900' }, sel.r + TIMES + sel.c + ' = ' + (sel.r * sel.c) + (sel.r !== sel.c ? '   ⇄   ' + sel.c + TIMES + sel.r + ' = ' + (sel.r * sel.c) : '')),
             h('button', { type: 'button', onClick: function() { openArrays({ visualA: sel.r, visualB: sel.c, visualPred: null }); },

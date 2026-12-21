@@ -51,7 +51,7 @@
 .middle-value { margin-top: 0.5rem; color: var(--ink); font-weight: 600; }
 .middle-number { font-size: 2.25rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .middle-range { margin-top: 0.35rem; color: var(--muted); font-size: 0.9375rem; }
-.honest { margin-top: 1rem; padding: 0.75rem 1rem; max-width: 46rem; background: var(--note); border-left: 4px solid var(--ink); border-radius: 0 8px 8px 0; color: var(--ink); font-weight: 600; }
+.honest { margin-top: 1rem; padding: 0.75rem 1rem; max-width: 46rem; background: var(--note); border-inline-start: 4px solid var(--ink); border-radius: 0; border-start-end-radius: 8px; border-end-end-radius: 8px; color: var(--ink); font-weight: 600; }
 .honest + .hint { margin-top: 0.5rem; max-width: 46rem; }
 
 /* Tables scroll inside their own box, so the page itself never scrolls sideways */
@@ -61,7 +61,7 @@
 .data { width: 100%; border-collapse: collapse; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 .data th, .data td { padding: 0.6rem 0.9rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 .data thead th { vertical-align: bottom; font-size: 0.875rem; color: var(--ink); background: var(--note); border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
-.data thead .data-group { padding-bottom: 0.3rem; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-bottom: 0; border-left: 1px solid var(--line); }
+.data thead .data-group { padding-bottom: 0.3rem; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-bottom: 0; border-inline-start: 1px solid var(--line); }
 .data tbody tr:last-child th, .data tbody tr:last-child td { border-bottom: 0; }
 .data tbody th { font-weight: 600; color: var(--ink); background: var(--surface); }
 .data td.num { white-space: nowrap; }
@@ -83,9 +83,9 @@
 th[aria-sort="ascending"] .sort-name::after { content: " \2191"; content: " \2191" / ""; color: var(--ink); font-weight: 700; }
 th[aria-sort="descending"] .sort-name::after { content: " \2193"; content: " \2193" / ""; color: var(--ink); font-weight: 700; }
 .name-link { min-height: 2.75rem; padding: 0; font-weight: 700; text-align: left; }
-#group-table .data tbody th { position: sticky; left: 0; min-width: 9rem; border-right: 1px solid var(--line); }
+#group-table .data tbody th { position: sticky; inset-inline-start: 0; min-width: 9rem; border-inline-end: 1px solid var(--line); }
 /* 2026-11-13: the name column stays in view while a group table scrolls sideways, its heading too */
-#group-table .data thead th:first-child { position: sticky; left: 0; z-index: 2; border-right: 1px solid var(--line); }
+#group-table .data thead th:first-child { position: sticky; inset-inline-start: 0; z-index: 2; border-inline-end: 1px solid var(--line); }
 #group-table .data tbody th { z-index: 1; }
 .group-sub { margin: 1.75rem 0 0; font-size: 1.125rem; color: var(--ink); line-height: 1.2; }
 /* The cue that a table is wider than its box: a line at its top left, and a shade at the right edge that goes when the end is reached */
@@ -171,7 +171,7 @@ th[aria-sort="descending"] .sort-name::after { content: " \2193"; content: " \21
 .next-practice-title { margin: 0; font-size: 1.0625rem; color: var(--ink); line-height: 1.25; }
 .next-practice-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .next-practice .new-tab-hint { margin-top: 0.65rem; }
-.followup-card { margin-top: 1.5rem; padding: 1.05rem 1.25rem; background: var(--note); border: 1.5px solid var(--line-strong); border-left: 4px solid var(--accent); border-radius: var(--radius); }
+.followup-card { margin-top: 1.5rem; padding: 1.05rem 1.25rem; background: var(--note); border: 1.5px solid var(--line-strong); border-inline-start: 4px solid var(--accent); border-radius: var(--radius); }
 .followup-title { margin: 0; font-size: 1.0625rem; color: var(--ink); line-height: 1.25; }
 .followup-intro { margin-top: 0.35rem; }
 .followup-summary { margin: 0.6rem 0 0; padding-left: 1.2rem; list-style: disc; font-size: 0.9375rem; color: var(--text); }
@@ -562,9 +562,9 @@ html[data-theme="contrast"] .rti-badge, html[data-reading-theme="highContrast"] 
 html[data-theme="contrast"] .rti-badge-critical, html[data-reading-theme="highContrast"] .rti-badge-critical, html[class~="theme-contrast"] .rti-badge-critical { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
 /* Dynamic practice responsiveness summary, separated parts, transfer rows & optional adult rating */
-.dynamic-summary-card { margin-top: 1.5rem; padding: clamp(1rem, 3vw, 1.4rem); background: var(--surface); border: 1.5px solid var(--line-strong); border-left: 4px solid var(--accent); border-radius: var(--radius); }
+.dynamic-summary-card { margin-top: 1.5rem; padding: clamp(1rem, 3vw, 1.4rem); background: var(--surface); border: 1.5px solid var(--line-strong); border-inline-start: 4px solid var(--accent); border-radius: var(--radius); }
 .dynamic-summary-title { margin-top: 0; }
-.dynamic-disclaimer { margin: 0.65rem 0 0; padding: 0.65rem 0.9rem; background: var(--note); border: 1px solid var(--line-strong); border-left: 4px solid var(--ink); border-radius: 0 8px 8px 0; color: var(--ink); font-size: 0.9rem; font-weight: 600; line-height: 1.45; }
+.dynamic-disclaimer { margin: 0.65rem 0 0; padding: 0.65rem 0.9rem; background: var(--note); border: 1px solid var(--line-strong); border-inline-start: 4px solid var(--ink); border-radius: 0; border-start-end-radius: 8px; border-end-end-radius: 8px; color: var(--ink); font-size: 0.9rem; font-weight: 600; line-height: 1.45; }
 .dynamic-desc { margin: 0.85rem 0 0; font-size: 1.15rem; font-weight: 700; color: var(--ink); }
 .dynamic-line { margin: 0.35rem 0 0; color: var(--ink); font-size: 0.95rem; }
 .dynamic-parts-strip { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0.75rem 0 0; }
@@ -693,14 +693,14 @@ html[data-theme="contrast"] .modifiability-row, html[data-reading-theme="highCon
   .data-wide { min-width: 0; }
   .data th, .data td { padding: 0.25rem 0.45rem; border-color: #999999; }
   .data thead th, .honest, .middle, .measure, .data tbody th, .note { background: #ffffff !important; }
-  .note { border: 1px solid #000000; border-left-width: 4px; color: #000000; }
+  .note { border: 1px solid #000000; border-inline-start-width: 4px; color: #000000; }
   .measure-body { grid-template-columns: minmax(0, 1fr); }
   .chart-value, .chart-goal-label { stroke: #ffffff; }
   .data thead { display: table-header-group; }
   .data tr, .middle, .measure, .chart { break-inside: avoid; }
   #group-table .data thead th:first-child, #group-table .data tbody th { position: static; }
   .middle, .measure { border-color: #000000; }
-  .honest { border: 1px solid #000000; border-left-width: 4px; }
+  .honest { border: 1px solid #000000; border-inline-start-width: 4px; }
   .measures { grid-template-columns: 1fr; gap: 0.75rem; }
   .chart-svg { max-width: 150mm; }
   .chart-line, .chart-goal, .chart-ring, .chart-aim, .chart-aim-end { stroke: #000000; }

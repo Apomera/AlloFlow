@@ -31,6 +31,11 @@ function _alloW2T(key, fallback, params) {
   }
   return out;
 }
+function _alloW2Plural(count, key, enBase, sgSuffix, plSuffix) {
+  var out = _alloW2T(key, enBase);
+  if (out === enBase) return enBase + (count === 1 ? sgSuffix : plSuffix);
+  return out;
+}
 function buildLiveLessonSteps(history, getStudentSafeResources) {
   if (typeof getStudentSafeResources !== "function") return [];
   const safe = getStudentSafeResources(Array.isArray(history) ? history : []);
@@ -1893,13 +1898,11 @@ function LiveLessonRunPanel(props) {
         " - ",
         liveRunReadiness.stepCount,
         " ",
-        _alloW2T("live_lesson.ui.step", "step"),
-        liveRunReadiness.stepCount === 1 ? "" : "s",
+        _alloW2Plural(liveRunReadiness.stepCount, "live_lesson.ui.step", "step", "", "s"),
         " - ",
         liveRunReadiness.preparedCount,
         " ",
-        _alloW2T("live_lesson.ui.interaction", "interaction"),
-        liveRunReadiness.preparedCount === 1 ? "" : "s"
+        _alloW2Plural(liveRunReadiness.preparedCount, "live_lesson.ui.interaction", "interaction", "", "s")
       ),
       /* @__PURE__ */ React.createElement(
         "div",
@@ -2081,7 +2084,7 @@ function LiveLessonRunPanel(props) {
           type: "button",
           disabled: !focusItem || validSelectedUids.length === 0 || attentionSending || attentionReleasing || !!attentionSendingUid,
           onClick: sendAttentionSelection,
-          "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + (attentionResourceTitle || _alloW2T("live_lesson.ui.selected_lesson_step", "selected lesson step")) + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + validSelectedUids.length + (" " + _alloW2T("live_lesson.ui.selected_student", "selected student")) + (validSelectedUids.length === 1 ? "" : "s"),
+          "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + (attentionResourceTitle || _alloW2T("live_lesson.ui.selected_lesson_step", "selected lesson step")) + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + validSelectedUids.length + (" " + _alloW2Plural(validSelectedUids.length, "live_lesson.ui.selected_student", "selected student", "", "s")),
           style: {
             ...focusItem && validSelectedUids.length > 0 && !attentionSending && !attentionReleasing && !attentionSendingUid ? buttonBase : disabledButton,
             width: "100%",
@@ -2258,7 +2261,7 @@ function LiveLessonRunPanel(props) {
           type: "button",
           disabled: !focusItem || validSelectedUids.length === 0 || attentionSending || attentionReleasing || !!attentionSendingUid,
           onClick: sendAttentionSelection,
-          "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + (attentionResourceTitle || _alloW2T("live_lesson.ui.selected_lesson_step", "selected lesson step")) + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + validSelectedUids.length + (" " + _alloW2T("live_lesson.ui.selected_student", "selected student")) + (validSelectedUids.length === 1 ? "" : "s"),
+          "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + (attentionResourceTitle || _alloW2T("live_lesson.ui.selected_lesson_step", "selected lesson step")) + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + validSelectedUids.length + (" " + _alloW2Plural(validSelectedUids.length, "live_lesson.ui.selected_student", "selected student", "", "s")),
           style: {
             ...focusItem && validSelectedUids.length > 0 && !attentionSending && !attentionReleasing && !attentionSendingUid ? buttonBase : disabledButton,
             width: "100%",
@@ -2276,7 +2279,10 @@ function LiveLessonRunPanel(props) {
           "data-live-resource-release": "acknowledged-only",
           style: { marginTop: 6, paddingTop: 6, borderTop: "1px solid #d6d3d1" }
         },
-        /* @__PURE__ */ React.createElement("p", { style: { margin: 0, color: "#57534e", fontSize: "0.59rem", lineHeight: 1.35 } }, acknowledgedResourceOverrideUids.length, " ", t("live_lesson.opened_supports_waiting") || "opened individual support", acknowledgedResourceOverrideUids.length === 1 ? "" : "s", " ", t("live_lesson.opened_supports_waiting_suffix") || "can return to group or class pacing."),
+        /* @__PURE__ */ React.createElement("p", { style: { margin: 0, color: "#57534e", fontSize: "0.59rem", lineHeight: 1.35 } }, acknowledgedResourceOverrideUids.length, " ", (() => {
+          const _s = t("live_lesson.opened_supports_waiting") || "opened individual support";
+          return _s === "opened individual support" ? _s + (acknowledgedResourceOverrideUids.length === 1 ? "" : "s") : _s;
+        })(), " ", t("live_lesson.opened_supports_waiting_suffix") || "can return to group or class pacing."),
         /* @__PURE__ */ React.createElement(
           "button",
           {
@@ -2284,7 +2290,7 @@ function LiveLessonRunPanel(props) {
             "data-help-key": "live_lesson_release_overrides",
             disabled: attentionReleasing || attentionSending || !!attentionSendingUid,
             onClick: releaseAcknowledgedResources,
-            "aria-label": _alloW2T("live_lesson.ui.release", "Release") + " " + acknowledgedResourceOverrideUids.length + (" " + _alloW2T("live_lesson.ui.opened_individual_support_override", "opened individual support override")) + (acknowledgedResourceOverrideUids.length === 1 ? "" : "s"),
+            "aria-label": _alloW2T("live_lesson.ui.release", "Release") + " " + acknowledgedResourceOverrideUids.length + (" " + _alloW2Plural(acknowledgedResourceOverrideUids.length, "live_lesson.ui.opened_individual_support_override", "opened individual support override", "", "s")),
             style: { ...buttonBase, width: "100%", minHeight: 44, marginTop: 4, borderColor: "#78716c", color: "#44403c", opacity: attentionReleasing || attentionSending || attentionSendingUid ? 0.65 : 1 }
           },
           attentionReleasing ? t("common.releasing") || "Releasing..." : (t("live_lesson.release_opened_supports") || "Release opened supports") + " (" + acknowledgedResourceOverrideUids.length + ")"
@@ -2338,7 +2344,7 @@ function LiveLessonRunPanel(props) {
             type: "button",
             disabled: anySendBusy,
             onClick: () => sendDebriefFinding(finding),
-            "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + attentionResourceTitle + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + currentTargetCount + (" " + _alloW2T("live_lesson.ui.debrief_student", "debrief student")) + (currentTargetCount === 1 ? "" : "s"),
+            "aria-label": _alloW2T("live_lesson.ui.send", "Send") + " " + attentionResourceTitle + (" " + _alloW2T("live_lesson.ui.to", "to") + " ") + currentTargetCount + (" " + _alloW2Plural(currentTargetCount, "live_lesson.ui.debrief_student", "debrief student", "", "s")),
             style: { ...buttonBase, minHeight: 44, minWidth: 44, borderColor: tone.border, background: "white", color: tone.text, fontSize: "0.57rem", opacity: anySendBusy ? 0.65 : 1 }
           },
           debriefSendingId === finding.id ? t("common.sending") || "Sending..." : (t("live_lesson.send_follow_up") || "Send selected follow-up") + " (" + currentTargetCount + ")"

@@ -1,5 +1,13 @@
 {
   "decomposer": {
+    "study_leg_atoms": "Element atoms",
+    "study_leg_trace": "Broken bond trace",
+    "study_leg_bond": "Chemical bond",
+    "study_leg_well": "Containment well",
+    "study_2d": "2D schematic",
+    "study_views": "Molecular structure views",
+    "study_3d": "3D molecule",
+    "study_compare": "Compare",
     "element_tile_aria": "{name}, atomic number {num}, {count} atoms",
     "a11y_back_to_tools": "Back to tools",
     "a11y_read_aloud": "Read aloud",

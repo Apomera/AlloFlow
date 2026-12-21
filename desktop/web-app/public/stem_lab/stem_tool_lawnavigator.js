@@ -358,6 +358,71 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
     document.head.appendChild(st);
   })();
 
+  var LN_LAYERS_STUDY_CFG = {
+    attr: 'data-lawnav-3d', rot: { x: 24, y: -22 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0a1024, hc ? 0 : 0x162244);
+      shade(0, -0.5, 0, 6.2, 4.0, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var fedCol = hc ? 0xffff00 : 0x6366f1;
+      var floorTrim = hc ? 0x00ff00 : 0xf59e0b;
+      var stateCol = hc ? 0x00ffff : 0x38bdf8;
+      var fedCount = Math.max(1, Number(m.fedCount) || 2);
+      var stateTotal = Math.max(1, Math.min(8, Number(m.stateTotal) || 1));
+      var stateDone = Math.max(0, Math.min(stateTotal, Number(m.stateDone) || 0));
+      var base = new T.Mesh(new T.BoxGeometry(4.4, 0.34, 2.0), new T.MeshStandardMaterial({ color: hc ? 0x0a0a0a : 0x1e1b4b, roughness: 0.7 }));
+      base.position.set(0, 0.17, 0); S.model.add(base);
+      var trim = new T.Mesh(new T.BoxGeometry(4.46, 0.05, 2.06), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0xd97706, emissive: floorTrim, emissiveIntensity: hc ? 0.35 : 0.14, roughness: 0.58 }));
+      trim.position.set(0, 0.36, 0); S.model.add(trim);
+      var fedShown = Math.min(4, fedCount);
+      for (var fi = 0; fi < fedShown; fi++) {
+        var fx = -1.7 + fi * (fedShown > 1 ? 1.1 : 0);
+        var pil = new T.Mesh(new T.BoxGeometry(0.68, 0.44, 1.35), new T.MeshStandardMaterial({ color: fedCol, emissive: fedCol, emissiveIntensity: hc ? 0.25 : 0.14, roughness: 0.58 }));
+        pil.position.set(fx, 0.59, 0); S.model.add(pil);
+      }
+      [[-0.25, -0.68], [1.75, -0.68], [-0.25, 0.68], [1.75, 0.68]].forEach(function (pt) {
+        var riser = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 0.66, 10), new T.MeshStandardMaterial({ color: floorTrim, emissive: floorTrim, emissiveIntensity: 0.2, metalness: 0.45, roughness: 0.45 }));
+        riser.position.set(pt[0], 0.69, pt[1]); S.model.add(riser);
+      });
+      var stDeck = new T.Mesh(new T.BoxGeometry(2.35, 0.11, 1.72), new T.MeshStandardMaterial({ color: hc ? 0x070707 : 0x0f2740, transparent: !hc, opacity: hc ? 1 : 0.88, roughness: 0.55 }));
+      stDeck.position.set(0.75, 1.03, 0); S.model.add(stDeck);
+      var stRim = new T.Mesh(new T.BoxGeometry(2.41, 0.035, 1.78), new T.MeshStandardMaterial({ color: stateCol, emissive: stateCol, emissiveIntensity: hc ? 0.45 : 0.24, roughness: 0.45 }));
+      stRim.position.set(0.75, 1.095, 0); S.model.add(stRim);
+      var cols = Math.min(4, stateTotal);
+      for (var si = 0; si < stateTotal; si++) {
+        var sc = si % cols, sr = Math.floor(si / cols);
+        var sx = 0.75 + (sc - (cols - 1) / 2) * 0.48;
+        var sz = (sr - (Math.ceil(stateTotal / cols) - 1) / 2) * 0.52;
+        var ok = si < stateDone;
+        var tileCol = ok ? (hc ? 0xffff00 : 0x38bdf8) : (hc ? 0x333333 : 0x334155);
+        var tile = new T.Mesh(new T.BoxGeometry(0.36, ok ? 0.28 : 0.10, 0.36), new T.MeshStandardMaterial({
+          color: tileCol,
+          emissive: ok ? tileCol : 0x000000,
+          emissiveIntensity: ok ? (hc ? 0.45 : 0.28) : 0,
+          transparent: !ok && !hc, opacity: ok || hc ? 1 : 0.5, roughness: 0.45
+        }));
+        tile.position.set(sx, 1.11 + (ok ? 0.14 : 0.05), sz); S.model.add(tile);
+      }
+      if (mkLbl) {
+        var lFed = mkLbl(T, 'Federal Floor (' + (Number(m.fedCount) || 0) + ')', { pos: [-1.15, 0.18, 1.32], color: '#eef2ff', border: hc ? '#ffff00' : '#818cf8', height: 0.17, hc: hc });
+        if (lFed) S.model.add(lFed);
+        var lBase = mkLbl(T, 'Never less', { pos: [-1.68, 1.06, 0], color: '#fef3c7', border: hc ? '#00ff00' : '#f59e0b', height: 0.15, hc: hc });
+        if (lBase) S.model.add(lBase);
+        var lSt = mkLbl(T, 'State Layer (' + (Number(m.stateDone) || 0) + '/' + (Number(m.stateTotal) || 0) + ')', { pos: [0.75, 1.62, 0], color: '#e0f2fe', border: hc ? '#00ffff' : '#38bdf8', height: 0.17, hc: hc });
+        if (lSt) S.model.add(lSt);
+      }
+      S.target.set(0, 0.72, 0.05);
+      S.fitPts = [
+        new T.Vector3(-2.45, -0.05, -1.25),
+        new T.Vector3(2.45, -0.05, 1.65),
+        new T.Vector3(-2.45, 1.85, 1.65),
+        new T.Vector3(2.45, 1.85, -1.25)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('lawNavigator', {
     icon: '⚖️',
     label: 'Education Law Navigator',
@@ -813,17 +878,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
         var fedSecTotal = fedList.reduce(function(acc, x) { return acc + (x.sectionCount || 0); }, 0);
         var stateIngested = stateList.filter(function(x) { return x.status === 'ingested'; });
         var stateSecTotal = stateIngested.reduce(function(acc, x) { return acc + (x.sectionCount || 0); }, 0);
-        return h('div', {
-          className: 'rounded-2xl p-3.5 mb-5',
-          style: { background: pal.panel, border: '1px solid ' + pal.border, boxShadow: pal.shadow }
-        },
-          h('div', { className: 'flex items-center justify-between gap-2 flex-wrap mb-2' },
-            h('span', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: pal.accent } },
-              __alloT('stem.lawNav.arch_heading', 'How Federal & State Special-Education Rules Layer')),
-            h('span', { className: 'text-[0.6875rem] font-semibold', style: { color: pal.muted } },
-              __alloT('stem.lawNav.arch_sub', 'Primary publisher text only · zero paraphrase'))
-          ),
-          h('svg', {
+        var ln2d = h('svg', {
             viewBox: '0 0 640 124', width: '100%', role: 'img',
             'data-lawnav-contrast': isContrast ? 'true' : undefined,
             'aria-label': __alloT('stem.lawNav.arch_aria', 'Diagram showing Federal Floor regulations (IDEA Part B and Section 504) supporting State Protections that can add requirements above the federal baseline'),
@@ -901,7 +956,43 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
             h('text', { x: 416, y: 58, fontSize: 11, fontWeight: 600, fill: pal.text }, __alloT('stem.lawNav.svg_state_l1', 'Ingested: {done} of {total}').split('{done}').join(String(stateIngested.length)).split('{total}').join(String(stateList.length))),
             h('text', { x: 416, y: 76, fontSize: 11, fontWeight: 600, fill: pal.text }, __alloT('stem.lawNav.svg_state_l2', 'State additions flagged')),
             h('text', { x: 416, y: 96, fontSize: 10.5, fontWeight: 700, fill: pal.muted }, stateSecTotal + ' ' + __alloT('stem.lawNav.svg_state_stat', 'indexed sections'))
-          )
+          );
+        var lnBody = ln2d;
+        if (window.StemLab && window.StemLab.StudyStage) {
+          var lnModel = {
+            sig: [fedList.length, fedSecTotal, stateIngested.length, stateList.length, stateSecTotal, isContrast ? 1 : 0].join('|'),
+            hc: isContrast, fedCount: fedList.length, fedSec: fedSecTotal,
+            stateDone: stateIngested.length, stateTotal: stateList.length, stateSec: stateSecTotal
+          };
+          var lnCap = '3D stacked statutory view: solid Federal Floor (eCFR) supporting the State Layer strictly above it — states may add rights, never offer less (drag to orbit).';
+          var lnLeg = [
+            { color: isContrast ? '#ffff00' : '#6366f1', label: __alloT('stem.lawNav.study_leg_fed', 'Federal floor (eCFR)') },
+            { color: isContrast ? '#00ffff' : '#38bdf8', label: __alloT('stem.lawNav.study_leg_state', 'State layer (adds above)') },
+            { color: isContrast ? '#00ff00' : '#f59e0b', label: __alloT('stem.lawNav.study_leg_floor', 'Baseline: never less') }
+          ];
+          lnBody = h('div', { style: { display: 'block', width: '100%', minWidth: 0 } },
+            h(window.StemLab.StudyStage, {
+              React: React, t: __alloT, name: 'lawnav', compareColumns: 420,
+              cfg: LN_LAYERS_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+              editorLabel: __alloT('stem.lawNav.study_2d', '2D diagram'),
+              title: __alloT('stem.lawNav.study_views', 'Statutory layer views'),
+              views: [
+                { label: __alloT('stem.lawNav.study_3d', '3D rule layers'), description: lnCap, caption: lnCap, legend: lnLeg, model: lnModel },
+                { label: __alloT('stem.lawNav.study_compare', 'Compare'), paired: true, description: lnCap, caption: lnCap, legend: lnLeg, model: lnModel }
+              ]
+            }, ln2d));
+        }
+        return h('div', {
+          className: 'rounded-2xl p-3.5 mb-5',
+          style: { background: pal.panel, border: '1px solid ' + pal.border, boxShadow: pal.shadow }
+        },
+          h('div', { className: 'flex items-center justify-between gap-2 flex-wrap mb-2' },
+            h('span', { className: 'text-[0.6875rem] font-black uppercase tracking-wider', style: { color: pal.accent } },
+              __alloT('stem.lawNav.arch_heading', 'How Federal & State Special-Education Rules Layer')),
+            h('span', { className: 'text-[0.6875rem] font-semibold', style: { color: pal.muted } },
+              __alloT('stem.lawNav.arch_sub', 'Primary publisher text only · zero paraphrase'))
+          ),
+          lnBody
         );
       }
 

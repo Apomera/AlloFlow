@@ -1,0 +1,35 @@
+{
+  "schema": "alloflow.doc_validation.v1",
+  "id": "mansouri_mir_monograph",
+  "title": "Mathematical Information Retrieval: Search and Question Answering (Richard Zanibbi, Behrooz Mansouri, & Anurag Agarwal; AIIR Lab, University of Southern Maine & Rochester Institute of Technology; arXiv:2408.11646, December 2024)",
+  "profile": "PDF/UA-2",
+  "provenance": "backfilled_from_05_ACCESSIBILITY_CHECK_REPORT.html",
+  "rawSourceReport": "05_ACCESSIBILITY_CHECK_REPORT.html",
+  "before": {
+    "failedChecks": 21598,
+    "failedRules": 12,
+    "passedChecks": 57590,
+    "passedRules": 1715,
+    "compliant": false
+  },
+  "after": {
+    "failedChecks": 0,
+    "passedChecks": 342197,
+    "failedRules": 0,
+    "passedRules": 1727,
+    "compliant": true,
+    "axeViolations": 0
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 27,
+    "incomplete": 1
+  },
+  "equalAccess": null,
+  "wordCoverage": null,
+  "scopeNote": "Selected-chapters preview: Frontmatter (Abstract, Acknowledgements, Preface) + Chapters 1-2 of 7-chapter monograph (Chapters 3-7 and Appendices A-B excluded). Intentionally unsigned working draft.",
+  "aiReviewStatus": "unknown",
+  "humanReviewed": false,
+  "humanReviewRequired": true,
+  "disclaimer": "Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required."
+}

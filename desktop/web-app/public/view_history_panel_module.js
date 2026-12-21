@@ -1326,7 +1326,7 @@ function HistoryPanel(props) {
       {
         type: "button",
         onClick: onOpenDeviceRecovery,
-        className: "flex min-h-11 items-center gap-1 rounded-lg px-2 text-left transition-colors hover:bg-slate-100 " + (canvasRecoverySaveStatus === "error" ? "text-red-700" : canvasRecoverySaveStatus === "locked" ? "text-amber-700" : canvasRecoverySaveStatus === "saved" ? "text-emerald-700" : "text-slate-500"),
+        className: "flex min-h-11 items-center gap-1 rounded-lg px-2 text-start transition-colors hover:bg-slate-100 " + (canvasRecoverySaveStatus === "error" ? "text-red-700" : canvasRecoverySaveStatus === "locked" ? "text-amber-700" : canvasRecoverySaveStatus === "saved" ? "text-emerald-700" : "text-slate-500"),
         title: canvasRecoverySaveStatus === "locked" ? _alloS2T("history_panel.ui.protected_recovery_workspaces_are_locked_in", "Protected recovery workspaces are locked in this tab. Open the manager to unlock.") : String(canvasRecoverySnapshotCount) + " saved " + (canvasRecoverySnapshotCount === 1 ? "workspace" : "workspaces") + (" " + _alloS2T("history_panel.ui.on_this_device_open_saved_work", "on this device. Open saved work manager.")),
         "aria-label": (canvasRecoverySaveStatus === "error" ? _alloS2T("history_panel.ui.device_save_needs_attention", "Device save needs attention") : canvasRecoverySaveStatus === "locked" ? _alloS2T("history_panel.ui.protected_recovery_workspaces_locked", "Protected recovery workspaces locked,") + " " + canvasRecoverySnapshotCount + " workspaces" : canvasRecoverySaveStatus === "idle" ? _alloS2T("history_panel.ui.current_workspace_is_not_saved_yet", "Current workspace is not saved yet") : safeLastSaved ? _alloS2T("history_panel.ui.saved_on_this_device_at", "Saved on this device at") + " " + safeLastSaved.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : _alloS2T("history_panel.ui.on_device_saved_work", "On-device saved work")) + _alloS2T("history_panel.ui.open_saved_work_manager", ". Open saved work manager."),
         "data-help-key": "history_device_storage"
@@ -1396,7 +1396,7 @@ function HistoryPanel(props) {
             closeMoreActions(false);
             onOpenDeviceRecovery();
           },
-          className: "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100",
+          className: "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-xs font-semibold text-slate-700 hover:bg-slate-100",
           "data-help-key": "history_device_storage"
         },
         /* @__PURE__ */ React.createElement(Settings, { size: 15, "aria-hidden": "true" }),
@@ -1411,7 +1411,7 @@ function HistoryPanel(props) {
             closeMoreActions(false);
             projectFileInputRef?.current?.click();
           },
-          className: "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100",
+          className: "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-xs font-semibold text-slate-700 hover:bg-slate-100",
           "data-help-key": "history_load_project"
         },
         /* @__PURE__ */ React.createElement(Upload, { size: 15, "aria-hidden": "true" }),
@@ -1426,7 +1426,7 @@ function HistoryPanel(props) {
             closeMoreActions(false);
             handleToggleIsHistoryMaximized();
           },
-          className: "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100",
+          className: "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-xs font-semibold text-slate-700 hover:bg-slate-100",
           "data-help-key": "history_max_toggle"
         },
         isHistoryMaximized ? /* @__PURE__ */ React.createElement(Minimize, { size: 15, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(Maximize, { size: 15, "aria-hidden": "true" }),
@@ -1442,7 +1442,7 @@ function HistoryPanel(props) {
             initiateSaveTeacherProject();
           },
           disabled: safeHistory.length === 0,
-          className: `flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 ${isSaveActionPulsing ? "ring-2 ring-indigo-200" : ""}`,
+          className: `flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 ${isSaveActionPulsing ? "ring-2 ring-indigo-200" : ""}`,
           "data-help-key": "history_save_teacher"
         },
         /* @__PURE__ */ React.createElement(Save, { size: 15, className: "shrink-0", "aria-hidden": "true" }),
@@ -1457,7 +1457,7 @@ function HistoryPanel(props) {
             closeMoreActions(false);
             setIsCommunityCatalogOpen(true);
           },
-          className: "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100",
+          className: "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-xs font-semibold text-slate-700 hover:bg-slate-100",
           "data-help-key": "history_community_catalog"
         },
         /* @__PURE__ */ React.createElement("svg", { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("circle", { cx: "12", cy: "12", r: "10" }), /* @__PURE__ */ React.createElement("path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" }), /* @__PURE__ */ React.createElement("path", { d: "M2 12h20" })),
@@ -1472,7 +1472,7 @@ function HistoryPanel(props) {
             shareResourcePackToCommunity();
           },
           disabled: safeHistory.length === 0,
-          className: "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50",
+          className: "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50",
           "data-help-key": "history_share_pack"
         },
         /* @__PURE__ */ React.createElement(Share2, { size: 15, "aria-hidden": "true" }),
@@ -1487,7 +1487,7 @@ function HistoryPanel(props) {
             closeMoreActions(false);
             handleSetIsProjectSettingsOpenToTrue();
           },
-          className: "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100",
+          className: "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-xs font-semibold text-slate-700 hover:bg-slate-100",
           "data-help-key": "history_settings"
         },
         /* @__PURE__ */ React.createElement(Settings, { size: 15, "aria-hidden": "true" }),
@@ -1502,7 +1502,7 @@ function HistoryPanel(props) {
             closeMoreActions(false);
             handleClearHistory();
           },
-          className: "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-red-700 hover:bg-red-50",
+          className: "flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-xs font-semibold text-red-700 hover:bg-red-50",
           "data-help-key": "history_clear_button"
         },
         /* @__PURE__ */ React.createElement(Trash2, { size: 15, "aria-hidden": "true" }),
@@ -1820,7 +1820,7 @@ function HistoryPanel(props) {
     /* @__PURE__ */ React.createElement(
       "div",
       {
-        className: "space-y-3 overflow-y-auto overflow-x-hidden pr-1 custom-scrollbar flex-grow pb-10",
+        className: "space-y-3 overflow-y-auto overflow-x-hidden pe-1 custom-scrollbar flex-grow pb-10",
         role: filteredHistory.length > 0 ? "list" : void 0,
         "aria-label": filteredHistory.length > 0 ? t("sidebar.resource_pack_history") || "Saved resources" : void 0
       },
@@ -1895,7 +1895,7 @@ function HistoryPanel(props) {
             onDragEnter: (e) => canReorderResources && handleDragEnter(e, itemInstanceId),
             onDragOver: (e) => canReorderResources && e.preventDefault(),
             onDragEnd: handleDragEnd,
-            className: `group flex flex-col rounded-xl border border-l-4 p-3 transition-[background-color,border-color,box-shadow] ${isCurrent ? "border-indigo-300 border-l-indigo-600 bg-indigo-50/70 text-slate-900 shadow-sm shadow-indigo-900/5" : `border-slate-200 ${itemPhase ? "rp-phase-row" : "border-l-transparent"} bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50/70`} ${isSyncMode ? "cursor-not-allowed opacity-60" : "cursor-default"}`
+            className: `group flex flex-col rounded-xl border border-s-4 p-3 transition-[background-color,border-color,box-shadow] ${isCurrent ? "border-indigo-300 border-l-indigo-600 bg-indigo-50/70 text-slate-900 shadow-sm shadow-indigo-900/5" : `border-slate-200 ${itemPhase ? "rp-phase-row" : "border-l-transparent"} bg-white text-slate-800 hover:border-slate-300 hover:bg-slate-50/70`} ${isSyncMode ? "cursor-not-allowed opacity-60" : "cursor-default"}`
           },
           /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-stretch gap-2 w-full" }, isOrganizing && /* @__PURE__ */ React.createElement(
             "button",
@@ -2121,7 +2121,7 @@ function HistoryPanel(props) {
                   role: "menuitem",
                   tabIndex: -1,
                   onClick: () => selectMoveUnit(itemInstanceId, "uncategorized"),
-                  className: `min-h-11 w-full truncate rounded-lg px-2 py-2 text-left text-xs text-slate-700 hover:bg-indigo-50 ${!itemUnitId ? "bg-indigo-50 font-bold text-indigo-700" : ""}`
+                  className: `min-h-11 w-full truncate rounded-lg px-2 py-2 text-start text-xs text-slate-700 hover:bg-indigo-50 ${!itemUnitId ? "bg-indigo-50 font-bold text-indigo-700" : ""}`
                 },
                 t("history.uncategorized")
               ), units.map((u) => /* @__PURE__ */ React.createElement(
@@ -2132,7 +2132,7 @@ function HistoryPanel(props) {
                   key: u.id,
                   tabIndex: -1,
                   onClick: () => selectMoveUnit(itemInstanceId, u.id),
-                  className: `min-h-11 w-full truncate rounded-lg px-2 py-2 text-left text-xs text-slate-700 hover:bg-indigo-50 ${itemUnitId === getSafeRowText(getSafeArtifactField(u, "id"), "", 160) ? "bg-indigo-50 font-bold text-indigo-700" : ""}`
+                  className: `min-h-11 w-full truncate rounded-lg px-2 py-2 text-start text-xs text-slate-700 hover:bg-indigo-50 ${itemUnitId === getSafeRowText(getSafeArtifactField(u, "id"), "", 160) ? "bg-indigo-50 font-bold text-indigo-700" : ""}`
                 },
                 u.name
               )), units.length === 0 && /* @__PURE__ */ React.createElement("div", { className: "px-2 py-2 text-xs italic text-slate-500" }, t("history.no_units")))

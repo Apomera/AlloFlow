@@ -1,5 +1,12 @@
 {
   "graphcalc": {
+    "study_2d": "2D graph",
+    "study_3d": "3D curve stage",
+    "study_compare": "Compare",
+    "study_views": "Graphing views",
+    "study_leg_curve": "Plotted curves",
+    "study_leg_area": "Area to y = 0",
+    "study_leg_trace": "Trace point",
     "challenge_already_counted": "This challenge is already counted. Try a different one.",
     "support_options": "Graphing support",
     "ai_help": "AI help",

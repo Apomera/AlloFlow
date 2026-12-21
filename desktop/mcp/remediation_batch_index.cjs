@@ -72,7 +72,18 @@ function fmtNum(n) {
 }
 
 function sha256File(filePath) {
-  return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+  const hash = crypto.createHash('sha256');
+  const fd = fs.openSync(filePath, 'r');
+  try {
+    const chunk = Buffer.allocUnsafe(65536);
+    let bytesRead;
+    while ((bytesRead = fs.readSync(fd, chunk, 0, chunk.length, null)) > 0) {
+      hash.update(chunk.subarray(0, bytesRead));
+    }
+  } finally {
+    fs.closeSync(fd);
+  }
+  return hash.digest('hex');
 }
 
 function isInsideRoot(rootReal, candidatePath) {
@@ -664,7 +675,7 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
       doc.profile.toLowerCase(),
     ].join(' ').toLowerCase().replace(/"/g, '');
 
-    return `<tr data-cats="${escHtml(cats.join(' '))}" data-search="${escHtml(searchTokens)}">
+    return `<tr data-cats="${escHtml(cats.join(' '))}" data-search="${escHtml(searchTokens)}" data-title="${escHtml(String(doc.title || '').toLowerCase())}" data-before-fails="${doc.beforeFailed !== null ? Number(doc.beforeFailed) : -1}" data-after-fails="${doc.afterFailed !== null ? Number(doc.afterFailed) : -1}" data-pages="${doc.sourcePages > 0 ? Number(doc.sourcePages) : ''}" data-needs-review="${doc.needsReview ? '1' : '0'}">
       <th scope="row">
         <div class="doc-title">${escHtml(doc.title)}</div>
         <div class="tag-row">${tagHtml}</div>${acroHtml}${reviewWarnHtml}
@@ -823,7 +834,7 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
       padding: 0.48rem 0.8rem;
       min-height: 38px;
       border-radius: 999px;
-      border: 1px solid var(--border);
+      border: 1px solid #64748b;
       background: var(--surface);
       color: var(--ink);
       font-size: 0.88rem;
@@ -861,12 +872,21 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
       color: var(--ink);
       background: #ffffff;
     }
+    .search-row select {
+      min-height: 40px;
+      padding: 0.45rem 0.7rem;
+      border: 1px solid #64748b;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--ink);
+      background: #ffffff;
+    }
     .result-status { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
     .reset-btn {
       padding: 0.42rem 0.78rem;
       min-height: 38px;
       border-radius: 8px;
-      border: 1px solid var(--border);
+      border: 1px solid #64748b;
       background: var(--surface);
       color: var(--navy);
       font-size: 0.85rem;
@@ -874,6 +894,7 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
       cursor: pointer;
     }
     .reset-btn[hidden] { display: none; }
+    .empty-cell { padding: 1.5rem 1rem; text-align: center; color: var(--muted); font-size: 0.95rem; }
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
     caption { caption-side: top; text-align: left; font-weight: 700; color: var(--navy); padding: 0.45rem 0; }
@@ -926,7 +947,7 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
       min-height: 32px;
       padding: 0.25rem 0.6rem;
       border-radius: 6px;
-      border: 1px solid #94a3b8;
+      border: 1px solid #64748b;
       background: var(--pill-bg);
       color: var(--ink);
       text-decoration: none;
@@ -937,13 +958,14 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
     .pill.primary { background: var(--navy); border-color: var(--navy); color: #ffffff; }
     .pill.accent { background: var(--accent-bg); border-color: var(--accent-border); color: #065f46; }
     .pill:hover { text-decoration: underline; }
-    a:focus-visible, button:focus-visible, input:focus-visible, .table-wrap:focus-visible {
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, .table-wrap:focus-visible {
       outline: 3px solid var(--focus);
       outline-offset: 2px;
     }
     .pill.primary:focus-visible, .filter-btn[aria-pressed="true"]:focus-visible {
-      outline: 3px solid var(--focus-dark);
+      outline: 3px solid var(--focus);
       outline-offset: 2px;
+      box-shadow: 0 0 0 2px #ffffff;
     }
     footer {
       border-top: 1px solid var(--border);
@@ -958,8 +980,25 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
     }
+    .sort-th-btn {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 0.15rem 0.25rem;
+      margin: -0.15rem -0.25rem;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      text-align: left;
+    }
+    .sort-th-btn:hover { text-decoration: underline; }
+    .sort-ind { font-size: 0.85em; color: #334155; }
     @media (forced-colors: active) {
       .filter-btn[aria-pressed="true"], .pill.primary { border: 2px solid Highlight; }
+      th[aria-sort="ascending"] .sort-th-btn, th[aria-sort="descending"] .sort-th-btn { border-color: Highlight; }
       a:focus-visible, button:focus-visible, input:focus-visible, .table-wrap:focus-visible { outline: 3px solid Highlight; }
     }
     @media print {
@@ -997,22 +1036,33 @@ ${filterButtonsHtml}
       <div class="search-row">
         <label for="doc-search">Search documents</label>
         <input id="doc-search" type="search" placeholder="Filter by title, language, form, slides, or status..." autocomplete="off">
+        <label for="doc-sort">Sort</label>
+        <select id="doc-sort">
+          <option value="default">Default order</option>
+          <option value="title">Title (A–Z)</option>
+          <option value="before_desc">Baseline fails (high → low)</option>
+          <option value="after_desc">Remaining fails (high → low)</option>
+          <option value="pages_desc">Pages (high → low)</option>
+          <option value="review_first">Needs review first</option>
+        </select>
         <button type="button" id="reset-filters-btn" class="reset-btn" hidden>Reset filters</button>
+        <button type="button" id="export-csv-btn" class="reset-btn">Export CSV</button>
         <span id="result-status" class="result-status" role="status" aria-live="polite">Showing ${fmtNum(totals.totalDocs)} of ${fmtNum(totals.totalDocs)} documents</span>
       </div>
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Remediated documents and verification artifacts">
-        <table aria-label="Remediated documents and verification artifacts">
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Scrollable remediated documents table">
+        <table>
           <caption>Remediated documents and verification artifacts (${fmtNum(totals.totalDocs)} total)</caption>
           <thead>
             <tr>
-              <th scope="col">Document</th>
-              <th scope="col">Before (Original)</th>
-              <th scope="col">After (Remediated)</th>
+              <th scope="col" aria-sort="none" data-sort-col="title"><button type="button" class="sort-th-btn" data-sort-target="title">Document <span class="sort-ind" aria-hidden="true">&#8597;</span></button></th>
+              <th scope="col" aria-sort="none" data-sort-col="before_desc"><button type="button" class="sort-th-btn" data-sort-target="before_desc">Before (Original) <span class="sort-ind" aria-hidden="true">&#8597;</span></button></th>
+              <th scope="col" aria-sort="none" data-sort-col="after_desc"><button type="button" class="sort-th-btn" data-sort-target="after_desc">After (Remediated) <span class="sort-ind" aria-hidden="true">&#8597;</span></button></th>
               <th scope="col">Review &amp; Deliverables</th>
             </tr>
           </thead>
           <tbody id="doc-tbody">
 ${rowsHtml}
+          <tr id="empty-state-row" hidden><td colspan="4" class="empty-cell">No matching documents. Clear search or <button type="button" id="empty-reset-btn" class="reset-btn">reset filters</button>.</td></tr>
           </tbody>
         </table>
       </div>
@@ -1025,12 +1075,80 @@ ${rowsHtml}
     (function () {
       var activeFilter = 'all';
       var buttons = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
-      var rows = Array.prototype.slice.call(document.querySelectorAll('#doc-tbody tr'));
+      var tbody = document.getElementById('doc-tbody');
+      var rows = Array.prototype.slice.call(document.querySelectorAll('#doc-tbody tr[data-cats]'));
+      rows.forEach(function (r, idx) { r.setAttribute('data-orig-idx', String(idx)); });
       var searchInput = document.getElementById('doc-search');
+      var sortSelect = document.getElementById('doc-sort');
+      var sortHeaders = Array.prototype.slice.call(document.querySelectorAll('th[data-sort-col]'));
+      var sortThBtns = Array.prototype.slice.call(document.querySelectorAll('.sort-th-btn'));
       var resetBtn = document.getElementById('reset-filters-btn');
+      var exportCsvBtn = document.getElementById('export-csv-btn');
+      var emptyRow = document.getElementById('empty-state-row');
+      var emptyResetBtn = document.getElementById('empty-reset-btn');
       var statusEl = document.getElementById('result-status');
-      function applyFilters() {
+      function syncAriaSort(mode) {
+        for (var h = 0; h < sortHeaders.length; h++) {
+          var th = sortHeaders[h];
+          var col = th.getAttribute('data-sort-col');
+          var ind = th.querySelector('.sort-ind');
+          if (col === mode) {
+            var dir = mode === 'title' ? 'ascending' : 'descending';
+            th.setAttribute('aria-sort', dir);
+            if (ind) ind.textContent = dir === 'ascending' ? '\\u25b2' : '\\u25bc';
+          } else {
+            th.setAttribute('aria-sort', 'none');
+            if (ind) ind.textContent = '\\u2195';
+          }
+        }
+      }
+      function numAttrOrMissing(el, attr) {
+        var v = el.getAttribute(attr);
+        if (v === null || v === '') return -1;
+        var n = Number(v);
+        return isFinite(n) && n >= 0 ? n : -1;
+      }
+      function syncUrl() {
+        try {
+          if (!window.URLSearchParams || !window.history || !window.history.replaceState || window.location.protocol === 'file:') return;
+          var p = new URLSearchParams(window.location.search);
+          var q = (searchInput && searchInput.value ? searchInput.value : '').trim();
+          var s = sortSelect ? sortSelect.value : 'default';
+          if (activeFilter && activeFilter !== 'all') p.set('cat', activeFilter); else p.delete('cat');
+          if (q) p.set('q', q); else p.delete('q');
+          if (s && s !== 'default') p.set('sort', s); else p.delete('sort');
+          var qs = p.toString();
+          window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+        } catch (_) {}
+      }
+      function sortRows() {
+        if (!tbody || !sortSelect) return;
+        var mode = sortSelect.value || 'default';
+        var sorted = rows.slice().sort(function (a, b) {
+          var cmp = 0;
+          if (mode === 'title') {
+            cmp = (a.getAttribute('data-title') || '').localeCompare(b.getAttribute('data-title') || '');
+          } else if (mode === 'before_desc') {
+            cmp = numAttrOrMissing(b, 'data-before-fails') - numAttrOrMissing(a, 'data-before-fails');
+          } else if (mode === 'after_desc') {
+            cmp = numAttrOrMissing(b, 'data-after-fails') - numAttrOrMissing(a, 'data-after-fails');
+          } else if (mode === 'pages_desc') {
+            cmp = numAttrOrMissing(b, 'data-pages') - numAttrOrMissing(a, 'data-pages');
+          } else if (mode === 'review_first') {
+            cmp = Number(b.getAttribute('data-needs-review') || 0) - Number(a.getAttribute('data-needs-review') || 0);
+          }
+          if (cmp !== 0) return cmp;
+          return Number(a.getAttribute('data-orig-idx') || 0) - Number(b.getAttribute('data-orig-idx') || 0);
+        });
+        for (var i = 0; i < sorted.length; i++) tbody.appendChild(sorted[i]);
+        if (emptyRow) tbody.appendChild(emptyRow);
+        syncAriaSort(mode);
+      }
+      function applyFilters(skipUrl) {
+        sortRows();
         var q = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+        var s = sortSelect ? sortSelect.value : 'default';
+        var sLabel = (sortSelect && sortSelect.options && sortSelect.selectedIndex >= 0) ? sortSelect.options[sortSelect.selectedIndex].text : 'Default order';
         var shown = 0;
         for (var i = 0; i < rows.length; i++) {
           var row = rows[i];
@@ -1042,11 +1160,32 @@ ${rowsHtml}
           row.hidden = !visible;
           if (visible) shown++;
         }
-        if (resetBtn) resetBtn.hidden = (activeFilter === 'all' && !q);
+        if (resetBtn) resetBtn.hidden = (activeFilter === 'all' && !q && s === 'default');
+        if (emptyRow) emptyRow.hidden = shown > 0;
         if (statusEl) {
-          statusEl.textContent = 'Showing ' + shown + ' of ' + rows.length + ' documents';
+          statusEl.textContent = 'Showing ' + shown + ' of ' + rows.length + ' documents' + (s !== 'default' ? ' (sorted by ' + sLabel + ')' : '');
         }
+        if (!skipUrl) syncUrl();
       }
+      try {
+        if (window.URLSearchParams) {
+          var initP = new URLSearchParams(window.location.search);
+          var initCat = initP.get('cat');
+          var initQ = initP.get('q');
+          var initSort = initP.get('sort');
+          if (initCat && buttons.some(function (b) { return b.getAttribute('data-filter') === initCat; })) {
+            activeFilter = initCat;
+            for (var k = 0; k < buttons.length; k++) {
+              buttons[k].setAttribute('aria-pressed', buttons[k].getAttribute('data-filter') === initCat ? 'true' : 'false');
+            }
+          }
+          if (initQ && searchInput) searchInput.value = initQ;
+          if (initSort && sortSelect && Array.prototype.some.call(sortSelect.options, function (o) { return o.value === initSort; })) {
+            sortSelect.value = initSort;
+          }
+          if (initCat || initQ || initSort) applyFilters(true);
+        }
+      } catch (_) {}
       for (var b = 0; b < buttons.length; b++) {
         buttons[b].addEventListener('click', function () {
           activeFilter = this.getAttribute('data-filter') || 'all';
@@ -1056,19 +1195,86 @@ ${rowsHtml}
           applyFilters();
         });
       }
-      if (resetBtn) {
-        resetBtn.addEventListener('click', function () {
-          activeFilter = 'all';
-          if (searchInput) searchInput.value = '';
-          for (var j = 0; j < buttons.length; j++) {
-            buttons[j].setAttribute('aria-pressed', buttons[j].getAttribute('data-filter') === 'all' ? 'true' : 'false');
-          }
+      if (sortSelect) sortSelect.addEventListener('change', function () { applyFilters(); });
+      sortThBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!sortSelect) return;
+          var target = btn.getAttribute('data-sort-target') || 'default';
+          sortSelect.value = (sortSelect.value === target) ? 'default' : target;
           applyFilters();
-          if (searchInput) searchInput.focus();
         });
+      });
+      function resetAll() {
+        activeFilter = 'all';
+        if (searchInput) searchInput.value = '';
+        if (sortSelect) sortSelect.value = 'default';
+        for (var j = 0; j < buttons.length; j++) {
+          buttons[j].setAttribute('aria-pressed', buttons[j].getAttribute('data-filter') === 'all' ? 'true' : 'false');
+        }
+        applyFilters();
+        if (searchInput) searchInput.focus();
       }
+      function csvCell(val) {
+        var raw = String(val == null ? '' : val);
+        var dangerous = /^[=+\\-@\\t\\r]/.test(raw) || /^[ \\t]*[=+\\-@\\t\\r]/.test(raw);
+        var s = raw.replace(/\\r\\n/g, '\\n').replace(/\\r/g, '\\n');
+        if (dangerous) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      function exportVisibleCsv() {
+        var vis = Array.prototype.slice.call(document.querySelectorAll('#doc-tbody tr[data-cats]')).filter(function (tr) { return !tr.hidden; });
+        if (!vis.length) {
+          if (statusEl) statusEl.textContent = 'No visible rows to export.';
+          return;
+        }
+        var header = ['Title', 'Categories', 'Pages', 'Needs Review', 'Before Failed', 'After Failed', 'Before Summary', 'After Summary', 'Links'];
+        var lines = [header.map(csvCell).join(',')];
+        for (var i = 0; i < vis.length; i++) {
+          var tr = vis[i];
+          var titleEl = tr.querySelector('.doc-title');
+          var beforeEl = tr.querySelector('.before-cell');
+          var afterEl = tr.querySelector('.after-cell');
+          var linkEls = Array.prototype.slice.call(tr.querySelectorAll('.links-cell a[href]'));
+          var links = linkEls.map(function (a) { return a.getAttribute('href') || ''; }).filter(Boolean).join('; ');
+          var bf = tr.getAttribute('data-before-fails');
+          var af = tr.getAttribute('data-after-fails');
+          lines.push([
+            titleEl ? titleEl.textContent.trim() : '',
+            tr.getAttribute('data-cats') || '',
+            tr.getAttribute('data-pages') || '',
+            tr.getAttribute('data-needs-review') === '1' ? 'yes' : 'no',
+            bf && bf !== '-1' ? bf : '',
+            af && af !== '-1' ? af : '',
+            beforeEl ? beforeEl.textContent.trim() : '',
+            afterEl ? afterEl.textContent.trim() : '',
+            links
+          ].map(csvCell).join(','));
+        }
+        var csv = lines.join('\\r\\n') + '\\r\\n';
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'alloflow-review-hub.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        if (statusEl) statusEl.textContent = 'Exported ' + vis.length + ' visible row(s) to CSV.';
+      }
+      if (resetBtn) resetBtn.addEventListener('click', resetAll);
+      if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetAll);
+      if (exportCsvBtn) exportCsvBtn.addEventListener('click', exportVisibleCsv);
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || !searchInput) return;
+        var t = ev.target;
+        var tag = t && t.tagName ? t.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+        ev.preventDefault();
+        searchInput.focus();
+      });
       if (searchInput) {
-        searchInput.addEventListener('input', applyFilters);
+        searchInput.addEventListener('input', function () { applyFilters(); });
         searchInput.addEventListener('keydown', function (ev) {
           if (ev.key === 'Escape' && !ev.isComposing && searchInput.value) {
             searchInput.value = '';

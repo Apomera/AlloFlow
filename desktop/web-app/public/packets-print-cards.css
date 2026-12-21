@@ -594,7 +594,7 @@ body.pc-on > :not(.pc) { display: none !important; }
 .pc-audio-counter { font-size: 0.92rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 .pc-audio-title { margin: 0; font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.65rem); color: var(--ink); line-height: 1.25; }
 .pc-audio-script { margin: 0; font-size: 1rem; color: var(--muted); line-height: 1.45; }
-.pc-audio-answer { margin: 0; padding: 0.55rem 0.8rem; border-radius: 8px; background: var(--note); border-left: 4px solid var(--accent); font-size: 0.95rem; font-weight: 600; color: var(--ink); }
+.pc-audio-answer { margin: 0; padding: 0.55rem 0.8rem; border-radius: 8px; background: var(--note); border-inline-start: 4px solid var(--accent); font-size: 0.95rem; font-weight: 600; color: var(--ink); }
 .pc-audio-answer[hidden] { display: none; }
 .pc-audio-playbar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .pc-audio-playbar .btn { min-height: 2.75rem; }
@@ -635,7 +635,7 @@ body.pc-on > :not(.pc) { display: none !important; }
 .pc-audio-score-pill { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--note); border: 1px solid var(--line-strong); color: var(--ink); font-size: 0.86rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pc-audio-score-btn { min-height: 2.75rem; }
 .pc-audio-score-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.pc-audio-ceiling { margin: 0; padding: 0.6rem 0.85rem; border-radius: 8px; background: var(--note, #ffffff); border: 1.5px solid var(--accent, #000000); border-left: 4px solid var(--accent, #000000); color: var(--ink, #000000); font-weight: 600; font-size: 0.92rem; }
+.pc-audio-ceiling { margin: 0; padding: 0.6rem 0.85rem; border-radius: 8px; background: var(--note, #ffffff); border: 1.5px solid var(--accent, #000000); border-inline-start: 4px solid var(--accent, #000000); color: var(--ink, #000000); font-weight: 600; font-size: 0.92rem; }
 .pc-audio-ceiling[hidden] { display: none; }
 /* 2026-12-15: off-screen textarea for the copy fallback (was inline style in packets-print-cards.js). */
 .pc-copy-buffer { position: fixed; top: -9999px; left: -9999px; opacity: 0; }
@@ -744,7 +744,7 @@ body.pc-on > :not(.pc) { display: none !important; }
 .pc-di-l1 { break-inside: avoid; page-break-inside: avoid; }
 .pc-di-sec h4 { margin: 0 0 0.35rem; font-size: 1.05rem; color: var(--ink); break-after: avoid; page-break-after: avoid; }
 .pc-di-intent { margin: 0 0 0.5rem; font-size: 0.92rem; color: var(--muted); font-style: italic; }
-.pc-di-say { border-left: 4px solid var(--accent); padding-left: 0.75rem; margin: 0.45rem 0; break-inside: avoid; page-break-inside: avoid; }
+.pc-di-say { border-inline-start: 4px solid var(--accent); padding-inline-start: 0.75rem; margin: 0.45rem 0; break-inside: avoid; page-break-inside: avoid; }
 .pc-di-do { margin: 0.45rem 0; }
 .pc-di-label { margin: 0 0 0.2rem; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .pc-di-list, .pc-di-steps { margin: 0.2rem 0 0.4rem; padding-left: 1.25rem; }

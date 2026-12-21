@@ -1,5 +1,12 @@
 {
   "gamestudio": {
+    "study_2d": "2D curve",
+    "study_3d": "3D difficulty stage",
+    "study_compare": "Compare",
+    "study_views": "Difficulty curve views",
+    "study_leg_curve": "Difficulty curve",
+    "study_leg_bands": "Tier bands",
+    "study_leg_end": "End challenge",
     "a11y_value_hp": "{value} HP",
     "a11y_value_percent_coin_abundance": "{value}% coin abundance",
     "a11y_value_percent_hazards": "{value}% hazards",

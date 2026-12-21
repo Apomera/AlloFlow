@@ -16,6 +16,48 @@ not require an AlloFlow account, institution account, Cloudflare Worker, or paid
    document-derived prompts and rendered page images pass through the MCP client conversation to
    that client's model provider. Review the provider/account boundary before using student records.
 
+## What's new in 0.14.0
+
+- **WTPDF 1.0 & compliance exports:** `pdf_validate_ua` adds opt-in veraPDF 1.30.2 WTPDF 1.0 checks
+  (`wt1a` Accessibility and `wt1r` Reuse, reported separately from ISO 14289 PDF/UA). Opt-in
+  `wtpdfDeclarations` XMP plumbing writes allow-listed `pdfd:declarations` URIs (`wtpdf#accessibility1.0`,
+  `wtpdf#reuse1.0`; default empty byte-identical). `generate_conformance_report` adds `format: "earl" | "sarif" | "openacr"`
+  alongside `html` via `remediation_compliance_exports.cjs` (`alloflow.doc_validation.v1` normalization,
+  W3C EARL 1.0 JSON-LD, OASIS SARIF 2.1.0, and conservative 10-criterion GSA OpenACR draft JSON).
+- **ISO 32005 tagging fixes & PDF core hardening:** `normalizeDefinitionListsForPdfUa` prevents Chromium
+  `<dl>` / `<dl><div>` `Document-Span` violations, and `finalizeTaggedPdfBytes` adds a deterministic
+  `/LI -> /LBody` struct-tree normalizer (with `/P` and `/ParentTree` updates) for `list-style: none`
+  lists (`LI-Span`, `LI-P`, `8.2.5.25`). Added `/ObjStm` inflate, `/RoleMap` cycle guard, balanced
+  `/ParentTree` `/Nums` traversal, compressed-xref guards, and `wtpdfDeclarations` inspection.
+- **Playwright-only DAISY Ace runtime & OCR alignment:** Replaced Puppeteer in `@daisy/ace` with
+  `remediation_ace_playwright_runner.cjs` and `disabled-puppeteer` (`-25.81 MB`, `-23` packages),
+  aligned `vendor/tesseract-core-simd-lstm.wasm.js` to `5.1.1`, enforced `veraPDF` CLI integrity and
+  `--require-optional-assets` in `build_mcpb.cjs` / `verify_mcpb_artifact.cjs`, and shipped a
+  consolidated `THIRD_PARTY_NOTICES.md` (`THIRD_PARTY_NOTICES_BUNDLE.md`) keeping `vendor/manifest.json`
+  hashes intact (`59/59`).
+- **Accessible HTML / DocBuilder & narration bridge:** Expanded `accessible_html_edit.cjs` to 18
+  zero-rewording ops (plus `extractDocumentBuilderBlocks`, recursive wrapper descent, and `<tfoot>`
+  grid round-trip), added EPUB Accessibility 1.1 metadata checks, and added single-pass SSML
+  escaping with `lexicon: "edu-stem"` in `remediation_narration_plan.cjs`.
+- **Bilingual reference alignment & scroll sync:** `injectBilingualReviewEditor` strips non-content
+  English reader/audio/download/low-vision toolbars from `#allo-bi-en-body`, adds a sticky pane header
+  with a toggleable **Sync scroll** control (`aria-pressed="true"`), aligns matching `<section>` /
+  `<article>` / slide or heading anchors by piecewise linear interpolation (with bottom-spacer room
+  and `min-width: 0` grid safety), and fixes `services/alloflow-remote-mcp` staging
+  (`source_masthead_extractor.cjs` added to `baseSourceFiles` + `123`-file runner contract refresh).
+- **Fallback BRF typography & diacritic honesty:** `remediation_bundle_export.cjs` normalizes smart
+  quotes, dashes, ellipsis, NBSP, bullets, and common fractions (`1/2`, `1/4`, `3/4`) and simplifies
+  Latin diacritics via NFD with an explicit `diacriticsSimplified` count and transcriber warning
+  (matching `document_exporters_module.js`; Spanish UDHR `208 → 0` dropped, USGS Water Cycle
+  `702 → 371`, PWD 2025 CCR `116 → 90`), while keeping `©` and non-Latin scripts honestly dropped.
+  Remote MCP `remediation_capabilities` also exposes additive `wtpdfProfiles: ["wt1a", "wt1r"]` and
+  `iso32005Normalization: true`.
+- **Showcase, launcher & WCAG 2.2 AA hardening:** Added `aria-sort` clickable headers, empty-state rows,
+  `/` search shortcut, and formula-safe RFC-4180 CSV export to `remediation_batch_index.cjs` and
+  `remediation_showcase_builder.cjs`; honest `N/A` / `unverified` badges, `file://`-safe URL guards,
+  `--allo-lv-scale` low-vision controls, YOB/WOB SVG overrides, honest Grade 1 NABCC warnings,
+  `ALLOFLOW_DISABLE_SOURCE_MASTHEAD=1`, `doctor --support-bundle`, and `cache-prune`.
+
 ## What's new in 0.13.8
 
 - **Coverage credit for headings the PDF cuts apart:** Large display headings that the PDF's text stores in
@@ -134,8 +176,9 @@ not require an AlloFlow account, institution account, Cloudflare Worker, or paid
   `resources/subscribe` (`alloflow://jobs/{job_id}/status|events|result`), `completion/complete`,
   `logging/setLevel` + `notifications/message`, `elicitation/create` confirmation prompts on
   high-impact PDF release/finalization tools, `roots/list` workspace-boundary awareness,
-  `ALLOFLOW_MCP_TOOLSETS` filtering, and live `sampling/createMessage` with automatic polling-bridge
+  `ALLOFLOW_MCP_TOOLSETS` filtering (including `fact_review` for `check_document_facts`, `apply_text_correction`, and `pdf_finalize_edited_html*`), and live `sampling/createMessage` with automatic polling-bridge
   fallback if the host rejects or times out mid-run.
+- **Playwright-only Ace runtime & aligned OCR/notices (2026-12-20):** DAISY Ace runs through the first-party Playwright runner (`remediation_ace_playwright_runner.cjs`) with `@alloflow/disabled-puppeteer` replacing Puppeteer (`-25.81 MB` / `-23` packages in `runtime/node_modules`); `vendor/tesseract-core-simd-lstm.wasm.js` is aligned to `5.1.1`; `pdf_validate_ua` adds opt-in veraPDF 1.30.2 WTPDF 1.0 profiles (`wt1a` Accessibility, `wt1r` Reuse); and the bundle ships the consolidated `THIRD_PARTY_NOTICES.md` (`THIRD_PARTY_NOTICES_BUNDLE.md`) covering fonts, Speech Rule Engine, veraPDF, and disabled stubs.
 - **Spreadsheet & HTML/alt-text hardening:** Per-sheet truncation disclosures (`truncatedSheets`),
   250-page large-table cap, and contextual button/link label repairs.
 
@@ -255,7 +298,7 @@ prompts, the human review checklist and how to record issues.
 
 - Audit this document for accessibility and explain what can be checked locally.
 - Extract the text from this document without uploading it anywhere.
-- Validate this PDF for PDF/UA-1 locally.
+- Validate this PDF for PDF/UA-1, PDF/UA-2, or WTPDF 1.0 (`wt1a`/`wt1r`) locally.
 - Redact these exact student identifiers from this accessible HTML and verify they are gone.
 - Convert this accessible HTML to EPUB, DAISY, or uncontracted Braille.
 - Remediate this document thoroughly. Before sending anything to Gemini, tell me what will leave my

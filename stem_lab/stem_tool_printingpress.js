@@ -298,14 +298,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       '@keyframes ppMoltenFlow { 0%, 100% { opacity: 0.55; transform: translateY(0px); } 50% { opacity: 1; transform: translateY(2px); } }',
       '@keyframes ppSteamDrift { 0% { transform: translateY(2px) scale(0.9); opacity: 0.3; } 50% { transform: translateY(-3px) scale(1.08); opacity: 0.78; } 100% { transform: translateY(-7px) scale(1.15); opacity: 0.12; } }',
       '@keyframes ppCandleGlow { 0%, 100% { opacity: 0.45; transform: scale(0.96); } 50% { opacity: 0.68; transform: scale(1.06); } }',
-      '.printingpress-root .pp-ink-sheen { transform-box: fill-box; transform-origin: center; animation: ppInkSheenSweep 4.2s ease-in-out infinite; }',
-      '.printingpress-root .pp-platen-ripple { transform-box: fill-box; transform-origin: center; animation: ppPlatenRipple 1.55s ease-out infinite; }',
-      '.printingpress-root .pp-brass-glint { animation: ppBrassGlint 3.2s ease-in-out infinite; }',
-      '.printingpress-root .pp-workflow-dash { animation: ppWorkflowDash 2.8s linear infinite; }',
-      '.printingpress-root .pp-pressure-pulse { transform-box: fill-box; transform-origin: center; animation: ppPressurePulse 1.4s ease-in-out infinite; }',
-      '.printingpress-root .pp-molten-flow { transform-box: fill-box; transform-origin: center; animation: ppMoltenFlow 1.8s ease-in-out infinite; }',
-      '.printingpress-root .pp-steam-drift { transform-box: fill-box; transform-origin: center; animation: ppSteamDrift 2.8s ease-in-out infinite; }',
-      '.printingpress-root .pp-candle-glow { transform-box: fill-box; transform-origin: center; animation: ppCandleGlow 3.2s ease-in-out infinite; }',
+      '.printingpress-root .pp-ink-sheen { transform-box: fill-box; transform-origin: center; animation: ppInkSheenSweep 4.2s ease-in-out 1; }',
+      '.printingpress-root .pp-platen-ripple { transform-box: fill-box; transform-origin: center; animation: ppPlatenRipple 1.55s ease-out 2; }',
+      '.printingpress-root .pp-brass-glint { animation: ppBrassGlint 2.4s ease-in-out 2; }',
+      '.printingpress-root .pp-workflow-dash { animation: ppWorkflowDash 2.4s linear 2; }',
+      '.printingpress-root .pp-pressure-pulse { transform-box: fill-box; transform-origin: center; animation: ppPressurePulse 1.4s ease-in-out 2; }',
+      '.printingpress-root .pp-molten-flow { transform-box: fill-box; transform-origin: center; animation: ppMoltenFlow 1.8s ease-in-out 2; }',
+      '.printingpress-root .pp-steam-drift { transform-box: fill-box; transform-origin: center; animation: ppSteamDrift 2.4s ease-in-out 2; }',
+      '.printingpress-root .pp-candle-glow { transform-box: fill-box; transform-origin: center; animation: ppCandleGlow 2.4s ease-in-out 2; }',
       '@media (prefers-reduced-motion: reduce) {',
       '  .printingpress-tile { animation: none !important; opacity: 1 !important; transform: none !important; transition: none !important; }',
       '  .printingpress-tile:hover { transform: none !important; }',
@@ -436,6 +436,84 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     };
   }
 
+  var ppScrewStudy = {
+      attr: 'data-pp-screw-3d', rot: { x: 20, y: -26 }, fov: 33, fitSlack: 1.18,
+      lights: function (T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function (T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x160f09, hc ? 0 : 0x302114);
+        shade(0, -1.62, 0, 3.6, 2.8, 0.58);
+        var oakMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x6b4423, roughness: 0.85, metalness: 0.06 });
+        var oakDark = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x472d16, roughness: 0.9, metalness: 0.05 });
+        var brassMat = new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xe8bd70, emissive: hc ? 0x006666 : 0x5c3c0e, emissiveIntensity: 0.28, roughness: 0.32, metalness: 0.65 });
+        // Base sills + twin cheeks + crown headbeam + winter crossbeam
+        var base = new T.Mesh(new T.BoxGeometry(3.8, 0.24, 2.0), oakDark); base.position.set(0, -1.48, 0); S.model.add(base);
+        var cheekL = new T.Mesh(new T.BoxGeometry(0.32, 3.3, 0.52), oakMat); cheekL.position.set(-1.35, 0.16, 0); S.model.add(cheekL);
+        var cheekR = new T.Mesh(new T.BoxGeometry(0.32, 3.3, 0.52), oakMat); cheekR.position.set(1.35, 0.16, 0); S.model.add(cheekR);
+        var head = new T.Mesh(new T.BoxGeometry(3.4, 0.42, 0.62), oakMat); head.position.set(0, 1.56, 0); S.model.add(head);
+        var winter = new T.Mesh(new T.BoxGeometry(2.8, 0.24, 1.45), oakMat); winter.position.set(0, -0.78, 0.05); S.model.add(winter);
+        // Sliding press bed + stone + movable lead type chase + parchment paper
+        var bed = new T.Mesh(new T.BoxGeometry(2.1, 0.14, 1.85), oakDark); bed.position.set(0, -0.59, 0.3); S.model.add(bed);
+        var chase = new T.Mesh(new T.BoxGeometry(1.48, 0.09, 1.24), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0x334155, roughness: 0.45, metalness: 0.7 }));
+        chase.position.set(0, -0.48, 0.32); S.model.add(chase);
+        var paper = new T.Mesh(new T.BoxGeometry(1.32, 0.025, 1.06), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf5e8c8, roughness: 0.9 }));
+        paper.position.set(0, -0.42, 0.32); S.model.add(paper);
+        // Rows of dark ink type impression lines on the bed
+        for (var li = -2; li <= 2; li++) {
+          var inkLine = new T.Mesh(new T.BoxGeometry(1.06, 0.012, 0.045), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x1c1917 }));
+          inkLine.position.set(0, -0.402, 0.32 + li * 0.18); S.model.add(inkLine);
+        }
+        // Screw spindle with pitch-proportional helical thread rings
+        var drop = ((m.pitchMm - 5) / 15) * 0.34;
+        var platenY = 0.06 - drop;
+        var spindle = new T.Mesh(new T.CylinderGeometry(0.20, 0.20, 1.78 + drop, 16), oakMat);
+        spindle.position.set(0, 1.05 - drop / 2, 0); S.model.add(spindle);
+        var threadStep = Math.max(0.11, (m.pitchMm / 20) * 0.28);
+        var rings = Math.floor(1.42 / threadStep);
+        for (var ri = 0; ri < rings; ri++) {
+          if (T.TorusGeometry) {
+            var th = new T.Mesh(new T.TorusGeometry(0.215, 0.024, 8, 24), brassMat);
+            th.rotation.x = Math.PI / 2 + 0.16;
+            th.position.set(0, platenY + 0.38 + ri * threadStep, 0);
+            S.model.add(th);
+          }
+        }
+        // Lever bar length scales with barCm (10-60 cm)
+        var barLen = 0.72 + ((m.barCm - 10) / 50) * 2.0;
+        var hub = new T.Mesh(new T.CylinderGeometry(0.29, 0.29, 0.26, 16), brassMat);
+        hub.position.set(0, platenY + 0.30, 0); S.model.add(hub);
+        var bar = new T.Mesh(new T.CylinderGeometry(0.055, 0.055, barLen, 12), brassMat);
+        bar.rotation.z = Math.PI / 2;
+        bar.position.set(barLen / 2, platenY + 0.30, 0); S.model.add(bar);
+        // Curved brass path arc showing hand sweep radius
+        if (T.TorusGeometry) {
+          var arc = new T.Mesh(new T.TorusGeometry(barLen, 0.018, 6, 40, Math.PI * 1.15), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0xf5d77e, emissive: hc ? 0x006600 : 0x7a5514, emissiveIntensity: 0.35, transparent: true, opacity: 0.65 }));
+          arc.rotation.x = Math.PI / 2;
+          arc.rotation.z = -0.35;
+          arc.position.set(0, platenY + 0.30, 0);
+          S.model.add(arc);
+        }
+        // Platen block + glowing force impression pad
+        var platen = new T.Mesh(new T.BoxGeometry(1.56, 0.22, 1.32), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xc6a46a, roughness: 0.62, metalness: 0.15 }));
+        platen.position.set(0, platenY, 0.12); S.model.add(platen);
+        var forceNorm = Math.max(0.15, Math.min(1, m.forceN / 6000));
+        var glowPad = new T.Mesh(new T.BoxGeometry(1.38, 0.05, 1.12), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0xf59e0b, emissive: hc ? 0x00ff00 : 0xf59e0b, emissiveIntensity: 0.25 + forceNorm * 0.75, transparent: true, opacity: 0.22 + forceNorm * 0.45 }));
+        glowPad.position.set(0, -0.39, 0.32); S.model.add(glowPad);
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lBar = mkLbl(T, 'Bar ' + m.barCm + ' cm', { pos: [barLen * 0.72, platenY + 0.68, 0.1], color: '#fef08a', border: '#e8bd70', height: 0.26, hc: hc });
+          var lPitch = mkLbl(T, 'Pitch ' + m.pitchMm + ' mm', { pos: [-0.88, 1.0, 0.45], color: '#e0f2fe', border: '#38bdf8', height: 0.24, hc: hc });
+          var lForce = mkLbl(T, Math.round(m.forceN).toLocaleString() + ' N (' + m.advantage.toFixed(0) + '×)', { pos: [0, -0.96, 1.38], color: '#fde68a', border: '#f59e0b', height: 0.28, hc: hc });
+          var lBed = mkLbl(T, 'Type bed', { pos: [1.18, -0.45, 1.12], color: '#f1f5f9', border: '#94a3b8', height: 0.22, hc: hc });
+          if (lBar) S.model.add(lBar); if (lPitch) S.model.add(lPitch); if (lForce) S.model.add(lForce); if (lBed) S.model.add(lBed);
+        }
+        S.target.set(0.25, 0.05, 0.1);
+        S.fitPts = [
+          new T.Vector3(-2.1, -1.55, -1.1), new T.Vector3(Math.max(2.1, barLen + 0.2), -1.55, 1.4),
+          new T.Vector3(-1.9, 1.85, 1.2), new T.Vector3(Math.max(2.1, barLen + 0.2), 1.85, -1.1)
+        ];
+      }
+    };
   window.StemLab.registerTool('printingPress', {
     name: 'PrintingPress',
     label: 'PrintingPress',
@@ -6284,7 +6362,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { style: { fontSize: 12, color: T.accentHi, fontWeight: 700, letterSpacing: '0.08em' } }, __alloT('stem.printingpress.screw_eyebrow', 'INVESTIGATE · FORCE AND DISTANCE')),
             h('h3', { id: 'pp-screw-title', style: { margin: '8px 0', color: T.text, font: '700 26px/1.2 Georgia,serif' } }, __alloT('stem.printingpress.screw_title', 'What makes a press easier to turn?')),
             h('p', { style: { color: T.muted, fontSize: 14, lineHeight: 1.6 } }, __alloT('stem.printingpress.screw_intro', 'Keep the push at 10 newtons (N). Predict what a longer bar or wider thread spacing will change, then move one slider at a time.')),
-            h('div', { className: 'pp-screw-diagrams' },
+            (function () {
+              var diagrams2d = h('div', { className: 'pp-screw-diagrams' },
             h('svg', { viewBox: '20 0 180 170', role: 'img', 'aria-label': __alloFill(__alloT('stem.printingpress.screw_diagram_alt', 'Screw model: bar length {bar} centimetres; thread pitch {pitch} millimetres. A full turn moves the platen by one pitch. Diagrams use different scales.'), { bar: barCm, pitch: pitchMm }), },
               h('circle', { cx: 110, cy: 77, r: barCm * 0.9, fill: 'none', stroke: '#a98249', strokeDasharray: '4 5', strokeWidth: 2, className: 'pp-workflow-dash' }),
               h('line', { x1: 110, y1: 77, x2: 110 + barCm * 0.9, y2: 77, stroke: '#e8bd70', strokeWidth: 8, strokeLinecap: 'round' }),
@@ -6303,7 +6382,28 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('rect', { x: 306, y: 114, width: 84, height: 13, rx: 3, fill: '#c6a46a' }),
               h('line', { x1: 312, y1: 116.5, x2: 384, y2: 116.5, stroke: '#fef9c3', strokeWidth: 1.2, opacity: 0.55, className: 'pp-brass-glint pp-motion-deco' }),
               h('text', { x: 348, y: 148, textAnchor: 'middle', fill: '#eee0bc', fontSize: 13 }, __alloFill(__alloT('stem.printingpress.screw_pitch_visual', 'Pitch: {value} mm'), { value: pitchMm }))
-            )),
+            ));
+              if (!window.StemLab || !window.StemLab.StudyStage) return diagrams2d;
+              var ppHC = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+              var ppSig = [barCm, pitchMm, Math.round(screwModel.forceN), ppHC ? 1 : 0].join('|');
+              var ppCap = 'Bar ' + barCm + ' cm · Pitch ' + pitchMm + ' mm · ' + screwModel.advantage.toFixed(1) + '× ideal gain → ' + Math.round(screwModel.forceN).toLocaleString() + ' N platen force (drag to orbit).';
+              var ppLegend = [
+                { color: ppHC ? '#ffff00' : '#6b4423', label: __alloT('stem.printingpress.study_leg_frame', 'Oak frame') },
+                { color: ppHC ? '#00ffff' : '#e8bd70', label: __alloT('stem.printingpress.study_leg_brass', 'Threaded screw & bar') },
+                { color: ppHC ? '#ffffff' : '#475569', label: __alloT('stem.printingpress.study_leg_bed', 'Type chase & paper') },
+                { color: ppHC ? '#00ff00' : '#f59e0b', label: __alloT('stem.printingpress.study_leg_force', 'Platen force zone') }
+              ];
+              return h(window.StemLab.StudyStage, {
+                React: React, t: ctx.t, name: 'pressscrew', keepWidth: true, compareColumns: 420,
+                cfg: ppScrewStudy, height: 'clamp(260px,34vw,360px)', contrast: ppHC,
+                editorLabel: __alloT('stem.printingpress.study_2d', '2D schematic'),
+                title: __alloT('stem.printingpress.study_views', 'Screw press views'),
+                views: [
+                  { label: __alloT('stem.printingpress.study_3d', '3D screw press'), description: ppCap, caption: ppCap, legend: ppLegend, model: { sig: ppSig, hc: ppHC, barCm: barCm, pitchMm: pitchMm, forceN: screwModel.forceN, advantage: screwModel.advantage } },
+                  { label: __alloT('stem.printingpress.study_compare', 'Compare'), paired: true, description: ppCap, caption: ppCap, legend: ppLegend, model: { sig: ppSig, hc: ppHC, barCm: barCm, pitchMm: pitchMm, forceN: screwModel.forceN, advantage: screwModel.advantage } }
+                ]
+              }, diagrams2d);
+            })(),
             h('div', { className: 'pp-screw-controls printingpress-no-print' },
               h('div', null,
                 h('label', { htmlFor: 'pp-bar-length', style: { color: T.text, fontSize: 14, fontWeight: 700 } }, __alloT('stem.printingpress.screw_bar_label', 'Bar length'), ' · ', barCm, __alloT('stem.printingpress.cm_2', ' cm')),

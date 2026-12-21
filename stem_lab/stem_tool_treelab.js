@@ -4553,18 +4553,30 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var onTick = null;
     var lastSeen = 0;
     var lastTickAt = 0;
+    var staleTicks = 0;
     function stop() {
       if (id) { clearInterval(id); id = null; }
       lastTickAt = 0;
+      staleTicks = 0;
     }
-    function beat(fn) { onTick = fn; lastSeen = Date.now(); }
+    function beat(fn) { onTick = fn; lastSeen = Date.now(); staleTicks = 0; }
     function ensure(running) {
       if (!running) { stop(); return; }
       if (id) return;
       lastTickAt = Date.now();
+      staleTicks = 0;
       id = setInterval(function () {
         var now = Date.now();
-        if (now - lastSeen > HEARTBEAT_STALE_MS) { stop(); return; }
+        // A single slow WebGL/software-rendered frame can block the main thread past
+        // HEARTBEAT_STALE_MS before the next render re-stamps beat(). Require three
+        // consecutive stale intervals so a stall recovers without killing playback,
+        // while a truly unmounted tool still stops within ~2 seconds.
+        if (now - lastSeen > HEARTBEAT_STALE_MS) {
+          staleTicks += 1;
+          if (staleTicks >= 3) { stop(); return; }
+        } else {
+          staleTicks = 0;
+        }
         if (typeof document !== 'undefined' && document.hidden) { lastTickAt = now; return; }
         if (!onTick) return;
         // setInterval is delayed by WebGL and busy school devices. Advance by real
@@ -6298,7 +6310,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             borderRadius: 999,
             background: T.card,
             border: '1px solid ' + (accentHex || T.border),
-            color: accentHex || T.text,
+            color: accentHex ? (accentHex === T.accent ? 'var(--tree-accent-text)' : accentHex) : T.text,
             fontSize: strong ? 13 : 11.5,
             fontWeight: strong ? 800 : 700,
             lineHeight: 1.25,
@@ -6331,7 +6343,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           style: { display: 'flex', justifyContent: 'space-between', gap: 8 }
         }, [
           h('span', { key: 'a', style: { color: T.dim } }, label),
-          h('span', { key: 'b', style: { fontWeight: 800, color: hex, whiteSpace: 'nowrap' } },
+          h('span', { key: 'b', style: { fontWeight: 800, color: hex === T.accent ? 'var(--tree-accent-text)' : hex, whiteSpace: 'nowrap' } },
             formatCarbon(value))
         ]);
       }

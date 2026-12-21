@@ -1126,7 +1126,66 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
     window.__swimLabPure = _swimLabEngine;
   }
 
-  window.StemLab.registerTool('swimLab', {
+  var SW_STUDY_CFG = {
+  attr: 'data-swimlab-3d', rot: { x: 28, y: -16 }, fov: 32, fitSlack: 1.2,
+  lights: function(T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+  build: function(T, S, m) {
+    var hc = !!m.hc;
+    var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x051525, hc ? 0 : 0x0e3a52);
+    shade(0, -0.55, 0, 4.8, 3.4, 0.5);
+    var bed = new T.Mesh(new T.BoxGeometry(5.6, 0.24, 3.6), new T.MeshStandardMaterial({ color: hc ? 0x0a0a0a : 0x072238, roughness: 0.92 }));
+    bed.position.set(0, -0.45, 0); S.model.add(bed);
+    var beach = new T.Mesh(new T.BoxGeometry(5.6, 0.36, 0.95), new T.MeshStandardMaterial({ color: hc ? 0x222200 : 0xc8a978, roughness: 0.88 }));
+    beach.rotation.x = -0.14; beach.position.set(0, -0.12, 1.38); S.model.add(beach);
+    var barMat = new T.MeshStandardMaterial({ color: hc ? 0x1a3333 : 0xa68b5b, roughness: 0.9 });
+    [-1.72, 1.72].forEach(function(bx) {
+      var bar = new T.Mesh(new T.BoxGeometry(2.1, 0.22, 1.75), barMat);
+      bar.position.set(bx, -0.24, 0.08); S.model.add(bar);
+    });
+    var water = new T.Mesh(new T.BoxGeometry(5.56, 0.22, 2.7), new T.MeshStandardMaterial({ color: hc ? 0x001a33 : 0x0891b2, emissive: hc ? 0x000000 : 0x083344, emissiveIntensity: 0.25, transparent: true, opacity: hc ? 0.45 : 0.46, roughness: 0.18, metalness: 0.15 }));
+    water.position.set(0, -0.06, -0.42); S.model.add(water);
+    var trough = new T.Mesh(new T.BoxGeometry(0.95, 0.08, 2.25), new T.MeshStandardMaterial({ color: hc ? 0x003344 : 0x021b33, roughness: 0.8 }));
+    trough.position.set(0, -0.32, -0.12); S.model.add(trough);
+    if (T.TubeGeometry && T.CatmullRomCurve3) {
+      var foamMat = new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0xf0f9ff, emissive: hc ? 0x222222 : 0x38bdf8, emissiveIntensity: 0.22, roughness: 0.3 });
+      [-0.4, 0.18, 0.72].forEach(function(wz, wi) {
+        [-1.65, 1.65].forEach(function(cx) {
+          var hCrest = 0.14 - wi * 0.02;
+          var wc = new T.CatmullRomCurve3([new T.Vector3(cx - 0.92, 0.05, wz), new T.Vector3(cx - 0.3, 0.05 + hCrest, wz - 0.08), new T.Vector3(cx + 0.3, 0.05 + hCrest * 0.8, wz + 0.05), new T.Vector3(cx + 0.92, 0.05, wz)]);
+          S.model.add(new T.Mesh(new T.TubeGeometry(wc, 16, 0.052 - wi * 0.008, 8, false), foamMat));
+        });
+      });
+      var ripMat = new T.MeshStandardMaterial({ color: hc ? 0xff4dff : 0xfb7185, emissive: hc ? 0x660066 : 0xbe123c, emissiveIntensity: 0.55, roughness: 0.25 });
+      var drawFlow = function(pts, r, mat, endPos, rotX) {
+        S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 20, r, 8, false), mat));
+        var cone = new T.Mesh(new T.ConeGeometry(r * 2.5, r * 5.2, 12), mat);
+        cone.rotation.x = rotX; cone.position.set(endPos[0], endPos[1], endPos[2]); S.model.add(cone);
+      };
+      drawFlow([new T.Vector3(-1.3, 0.1, 0.92), new T.Vector3(-0.35, 0.1, 0.72), new T.Vector3(-0.18, 0.1, -0.3), new T.Vector3(-0.18, 0.1, -1.25)], 0.036, ripMat, [-0.18, 0.1, -1.32], -Math.PI / 2);
+      drawFlow([new T.Vector3(1.3, 0.1, 0.92), new T.Vector3(0.35, 0.1, 0.72), new T.Vector3(0.18, 0.1, -0.3), new T.Vector3(0.18, 0.1, -1.25)], 0.036, ripMat, [0.18, 0.1, -1.32], -Math.PI / 2);
+      drawFlow([new T.Vector3(0, 0.14, 0.9), new T.Vector3(0, 0.14, -1.32)], 0.048, ripMat, [0, 0.14, -1.4], -Math.PI / 2);
+      var head = new T.Mesh(new T.CylinderGeometry(0.62, 0.42, 0.08, 22), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: hc ? 0x004444 : 0x0284c7, emissiveIntensity: 0.32, transparent: true, opacity: 0.55 }));
+      head.position.set(0, 0.07, -1.48); S.model.add(head);
+      var escMat = new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x34d399, emissive: hc ? 0x006600 : 0x059669, emissiveIntensity: 0.6, roughness: 0.22 });
+      S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(0, 0.28, 0.12), new T.Vector3(1.15, 0.28, 0.12), new T.Vector3(1.62, 0.22, 0.25), new T.Vector3(1.85, 0.16, 1.05)]), 22, 0.048, 8, false), escMat));
+      var eCone = new T.Mesh(new T.ConeGeometry(0.11, 0.26, 12), escMat);
+      eCone.rotation.x = Math.PI / 2; eCone.position.set(1.85, 0.16, 1.12); S.model.add(eCone);
+    }
+    var swm = new T.Mesh(new T.SphereGeometry(0.13, 16, 12), new T.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xca8a04, emissiveIntensity: 0.55, roughness: 0.2 }));
+    swm.position.set(0, 0.28, 0.12); S.model.add(swm);
+    var mkLbl = window.StemLab.makeStudyLabel;
+    if (mkLbl) {
+      var lHead = mkLbl(T, 'Rip head (dissipates)', { pos: [0, 0.58, -1.52], color: '#bae6fd', border: '#38bdf8', height: 0.2, hc: hc });
+      var lWave = mkLbl(T, 'Breaking waves', { pos: [-1.72, 0.52, -0.3], color: '#f8fafc', border: '#94a3b8', height: 0.2, hc: hc });
+      var lEsc = mkLbl(T, 'Swim parallel → exit', { pos: [1.55, 0.72, 0.05], color: '#a7f3d0', border: '#34d399', height: 0.21, hc: hc });
+      var lBeach = mkLbl(T, 'Shoreline / Beach', { pos: [0, 0.28, 1.62], color: '#fef3c7', border: '#f59e0b', height: 0.2, hc: hc });
+      if (lHead) S.model.add(lHead); if (lWave) S.model.add(lWave); if (lEsc) S.model.add(lEsc); if (lBeach) S.model.add(lBeach);
+    }
+    S.target.set(0, 0.05, 0);
+    S.fitPts = [new T.Vector3(-2.85, -0.5, -1.85), new T.Vector3(2.85, -0.5, -1.85), new T.Vector3(-2.85, -0.5, 1.85), new T.Vector3(2.85, -0.5, 1.85), new T.Vector3(-2.6, 0.95, 1.6), new T.Vector3(2.6, 0.95, -1.6)];
+  }
+};
+window.StemLab.registerTool('swimLab', {
     name: 'SwimLab',
     label: 'SwimLab',
     icon: '🏊',
@@ -2291,7 +2350,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
           h('ul', { style: { margin: 0, paddingLeft: 18, fontSize: 12, color: T.muted, lineHeight: 1.6 } },
             sources.map(function(src, i) {
               return h('li', { key: i },
-                src.url ? h('a', { href: src.url, target: '_blank', rel: 'noopener noreferrer', style: { color: T.link } }, src.label) : src.label,
+                src.url ? h('a', { href: src.url, target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, display: 'inline-flex', alignItems: 'center', minHeight: 28, padding: '2px 0' } }, src.label) : src.label,
                 src.note ? ' — ' + src.note : ''
               );
             })
@@ -2315,17 +2374,17 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
             style: { cursor: 'pointer', fontSize: 13, fontWeight: 700, color: '#fed7aa', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 44 },
             'aria-label': __alloT('stem.swimlab.teacher_notes_for_this_module', 'Teacher Notes for this module')
           },
-            h('span', null, __alloT('stem.swimlab.teacher_notes_click_to_expand', '🍎 Teacher Notes — click to expand')),
-            h('span', {
-              className: 'swimlab-no-print',
-              role: 'button', tabIndex: 0,
-              'aria-label': __alloT('stem.swimlab.print_this_module_page', 'Print this module page'),
-              onClick: function(e) { e.preventDefault(); e.stopPropagation(); try { window.print(); } catch (_) {} },
-              onKeyDown: function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); try { window.print(); } catch (_) {} } },
-              style: { fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 6, background: '#fef3c7', color: '#7c2d12', border: '1px solid #d97706' }
-            }, __alloT('stem.swimlab.print_2', '🖨️ Print'))
+            h('span', null, __alloT('stem.swimlab.teacher_notes_click_to_expand', '🍎 Teacher Notes — click to expand'))
           ),
           h('div', { style: { marginTop: 12, display: 'flex', flexDirection: 'column', gap: 12 } },
+            h('div', { className: 'swimlab-no-print', style: { display: 'flex', justifyContent: 'flex-end' } },
+              h('button', {
+                type: 'button',
+                'aria-label': __alloT('stem.swimlab.print_this_module_page', 'Print this module page'),
+                onClick: function(e) { e.stopPropagation(); try { window.print(); } catch (_) {} },
+                style: { fontSize: 12, fontWeight: 700, padding: '6px 12px', minHeight: 32, borderRadius: 6, cursor: 'pointer', background: isContrast ? '#000000' : '#fef3c7', color: isContrast ? '#ffff00' : '#7c2d12', border: isContrast ? '2px solid #ffff00' : '1px solid #d97706' }
+              }, __alloT('stem.swimlab.print_2', '🖨️ Print'))
+            ),
             props.standards && h('div', null,
               h('div', { style: { fontSize: 12, fontWeight: 700, color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 6 } }, __alloT('stem.swimlab.aligned_standards', 'Aligned standards')),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
@@ -3060,8 +3119,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
           ),
 
           /* Hydrodynamic Rip Current & Parallel Escape Vector Diagram */
-          h('div', { style: { background: T.card, border: '1px solid ' + T.border, borderRadius: 12, padding: 12, marginBottom: 14 } },
-            h('svg', {
+          (function() {
+            var ripSvg2d = h('svg', {
               viewBox: '0 0 560 190',
               role: 'img',
               'aria-label': __alloT('stem.swimlab.rip_hydrodynamics_diagram', 'Top-down rip current hydrodynamics diagram showing breaking surf bars on left and right, a narrow dark-blue offshore rip neck flowing out to sea, and a green parallel-to-shore escape path returning safely through the breakers.'),
@@ -3115,8 +3174,30 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
               h('text', { x: 104, y: 60, textAnchor: 'middle', fill: '#f8fafc', fontSize: 10, fontWeight: 700, fontFamily: 'system-ui, sans-serif' }, 'Breaking waves'),
               h('text', { x: 422, y: 84, textAnchor: 'middle', fill: isContrast ? '#00ff66' : '#6ee7b7', fontSize: 10.5, fontWeight: 800, fontFamily: 'system-ui, sans-serif' }, 'Swim parallel → exit'),
               h('text', { x: 280, y: 178, textAnchor: 'middle', fill: isContrast ? '#ffff00' : '#1e293b', fontSize: 11, fontWeight: 800, fontFamily: 'system-ui, sans-serif' }, 'SHORELINE / BEACH')
-            )
-          ),
+            );
+            var ripStage = ripSvg2d;
+            if (window.StemLab && window.StemLab.StudyStage) {
+              var swCap = '3D rip current channel between shallow sandbars: red arrows flow offshore, green path escapes parallel to shore (drag to orbit).';
+              var swLeg = [
+                { color: isContrast ? '#ff4dff' : '#fb7185', label: __alloT('stem.swimlab.study_leg_rip', 'Offshore rip flow'), line: true },
+                { color: isContrast ? '#00ff00' : '#34d399', label: __alloT('stem.swimlab.study_leg_escape', 'Parallel escape path'), line: true },
+                { color: isContrast ? '#ffffff' : '#f0f9ff', label: __alloT('stem.swimlab.study_leg_surf', 'Breaking waves & sandbar'), line: true },
+                { color: '#fef08a', label: __alloT('stem.swimlab.study_leg_swimmer', 'Swimmer position') }
+              ];
+              var swModel = { sig: isContrast ? 'hc' : 'std', hc: isContrast };
+              ripStage = h(window.StemLab.StudyStage, {
+                React: React, t: __alloT, name: 'swimlab', keepWidth: true, compareColumns: 420,
+                cfg: SW_STUDY_CFG, height: 'clamp(230px,30vw,320px)', contrast: isContrast,
+                editorLabel: __alloT('stem.swimlab.study_2d', '2D diagram'),
+                title: __alloT('stem.swimlab.study_views', 'Rip current views'),
+                views: [
+                  { label: __alloT('stem.swimlab.study_3d', '3D rip current'), description: swCap, caption: swCap, legend: swLeg, model: swModel },
+                  { label: __alloT('stem.swimlab.study_compare', 'Compare'), paired: true, description: swCap, caption: swCap, legend: swLeg, model: swModel }
+                ]
+              }, ripSvg2d);
+            }
+            return h('div', { style: { background: T.card, border: '1px solid ' + T.border, borderRadius: 12, padding: 12, marginBottom: 14 } }, ripStage);
+          })(),
 
           sectionHeader('👁️', 'How to spot one from shore'),
           keyPointBlock(

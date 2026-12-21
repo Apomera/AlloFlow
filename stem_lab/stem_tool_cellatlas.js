@@ -1220,6 +1220,91 @@
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
+  var cellAtlas3dStudy = {
+      attr: 'data-cellatlas-3d', rot: { x: 28, y: -24 }, fov: 34, fitSlack: 1.18,
+      lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.95); },
+      build: function (T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x04101f, hc ? 0 : 0x0f253c);
+        shade(0, -0.04, 0, 4.6, 3.2, 0.55);
+        // Translucent embedding floor slab + subtle grid
+        var floorGeo = new T.BoxGeometry(7.2, 0.08, 4.8);
+        var floorMat = new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0a1e33, roughness: 0.9, metalness: 0.1, transparent: !hc, opacity: hc ? 1 : 0.86 });
+        var floor = new T.Mesh(floorGeo, floorMat);
+        floor.position.set(0, -0.05, 0);
+        S.model.add(floor);
+        if (T.GridHelper) {
+          var grid = new T.GridHelper(6.8, 12, hc ? 0xffff00 : 0x1e4066, hc ? 0x555500 : 0x132b45);
+          grid.position.y = 0.002;
+          grid.scale.set(1, 1, 0.66);
+          S.model.add(grid);
+        }
+        var rampHex = hc ? [0x666600, 0xffff00, 0x00ffff, 0x00ff00] : [0x334155, 0x38bdf8, 0xfbbf24, 0xf43f5e];
+        var mkLbl = window.StemLab.makeStudyLabel;
+        var clusters = m.clusters || [];
+        clusters.forEach(function (cl) {
+          var cx = ((cl.cx - 340) / 310) * 3.0;
+          var cz = ((cl.cy - 215) / 185) * 1.9;
+          var val = cl.value == null ? 0 : Math.max(0, Math.min(100, cl.value));
+          var colH = cl.available ? (0.12 + (val / 100) * 2.0) : 0.05;
+          var color = cl.available ? rampHex[cl.bin || 0] : (hc ? 0xffff00 : 0x64748b);
+          var rad = Math.max(0.24, Math.min(0.58, (cl.spread || 24) / 68));
+          // Cluster expression column (height encodes active gene score)
+          var cyl = new T.Mesh(
+            new T.CylinderGeometry(rad * 0.72, rad * 0.92, colH, 20),
+            new T.MeshStandardMaterial({
+              color: color, emissive: color, emissiveIntensity: cl.selected ? 0.36 : 0.14,
+              transparent: true, opacity: cl.available ? (cl.selected ? 0.56 : 0.34) : 0.12,
+              roughness: 0.45, metalness: 0.15
+            })
+          );
+          cyl.position.set(cx, colH / 2, cz);
+          S.model.add(cyl);
+          // Selected cluster beacon rings
+          if (cl.selected && T.TorusGeometry) {
+            var ringCol = hc ? 0x00ff00 : 0x38bdf8;
+            var ringMat = new T.MeshStandardMaterial({ color: ringCol, emissive: ringCol, emissiveIntensity: 0.7, roughness: 0.3 });
+            var ring = new T.Mesh(new T.TorusGeometry(rad * 1.05, 0.032, 8, 28), ringMat);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.set(cx, 0.04, cz);
+            S.model.add(ring);
+          }
+          // Individual cells floating around cluster expression top
+          var dotGeo = new T.SphereGeometry(cl.available ? (0.045 + (val / 100) * 0.038) : 0.035, 10, 8);
+          var pts = cl.pts || [];
+          pts.forEach(function (pt, idx) {
+            var px = cx + ((pt[0] - cl.cx) / 68);
+            var pz = cz + ((pt[1] - cl.cy) / 68);
+            var py = cl.available ? (colH + 0.06 + (((idx * 37) % 11) / 11) * 0.24) : 0.08;
+            var on = !!pt[2];
+            var dm = new T.Mesh(dotGeo, new T.MeshStandardMaterial({
+              color: on ? color : (hc ? 0x333300 : 0x475569),
+              emissive: on ? color : 0x000000,
+              emissiveIntensity: on ? (cl.selected ? 0.45 : 0.22) : 0,
+              wireframe: !on,
+              roughness: 0.35
+            }));
+            dm.position.set(px, py, pz);
+            S.model.add(dm);
+          });
+          if (mkLbl) {
+            var lblText = cl.num + ' ' + cl.short + (cl.available ? (' · ' + Math.round(val)) : '*');
+            var sp = mkLbl(T, lblText, {
+              pos: [cx, colH + 0.56, cz],
+              color: cl.selected ? (hc ? '#00ff00' : '#7dd3fc') : (hc ? '#ffff00' : '#f1f5f9'),
+              border: cl.selected ? (hc ? '#00ff00' : '#38bdf8') : (hc ? '#ffff00' : '#475569'),
+              height: 0.27, hc: hc
+            });
+            if (sp) S.model.add(sp);
+          }
+        });
+        S.target.set(0, 0.72, 0);
+        S.fitPts = [
+          new T.Vector3(-3.6, 0, -2.4), new T.Vector3(3.6, 0, 2.4),
+          new T.Vector3(-3.4, 2.6, 2.2), new T.Vector3(3.4, 2.6, -2.2)
+        ];
+      }
+    };
   window.StemLab.registerTool('cellAtlasLab', {
     icon: '\u2237',
     label: 'Cell Atlas Lab',
@@ -2649,6 +2734,43 @@
           ));
       }
 
+
+      function renderAtlasMapStage() {
+        var mapEl = renderAtlasMap();
+        if (!window.StemLab || !window.StemLab.StudyStage) return mapEl;
+        var isHC = !!(ctx && ctx.isContrast);
+        var model = visMapModel(tissue.id, evidenceMode, realSnapshot, selectedGene.id, realMetric);
+        var clusters3d = model.clusters.map(function (c) {
+          var cell = localCellById(c.cellId);
+          var shortName = String(cell.label || c.cellId).split(/\s+/)[0].slice(0, 14);
+          return {
+            num: c.number, short: shortName, cx: c.center[0], cy: c.center[1],
+            spread: c.spread, value: c.value, bin: c.bin, available: !!c.available,
+            selected: cell.id === selectedCell.id,
+            pts: c.points.map(function (pt, i) { return [pt[0], pt[1], !!c.on[i]]; })
+          };
+        });
+        var sig = [tissue.id, model.mode, model.metric, selectedGene.id, selectedCell.id, isHC ? 1 : 0].join('|');
+        var cap = selectedGene.id + ' · ' + (model.mode === 'real' ? 'Muraro real snapshot' : 'Curated teaching model') + ' · height & shade show expression (drag to orbit).';
+        var legend = [
+          { color: isHC ? '#666600' : '#334155', label: '0–24' },
+          { color: isHC ? '#ffff00' : '#38bdf8', label: '25–49' },
+          { color: isHC ? '#00ffff' : '#fbbf24', label: '50–74' },
+          { color: isHC ? '#00ff00' : '#f43f5e', label: '75–100' },
+          { color: isHC ? '#00ff00' : '#38bdf8', label: __alloT('stem.cellatlas.study_selected', 'Selected cluster'), line: true }
+        ];
+        return h(window.StemLab.StudyStage, {
+          React: React, t: ctx.t, name: 'cellatlas', keepWidth: true, compareColumns: 420,
+          cfg: cellAtlas3dStudy, height: 'clamp(250px,34vw,340px)', contrast: isHC,
+          editorLabel: __alloT('stem.cellatlas.study_2d', '2D map'),
+          title: __alloT('stem.cellatlas.study_views', 'Cluster embedding views'),
+          views: [
+            { label: __alloT('stem.cellatlas.study_3d', '3D cluster cloud'), description: cap, caption: cap, legend: legend, model: { sig: sig, hc: isHC, clusters: clusters3d } },
+            { label: __alloT('stem.cellatlas.study_compare', 'Compare'), paired: true, description: cap, caption: cap, legend: legend, model: { sig: sig, hc: isHC, clusters: clusters3d } }
+          ]
+        }, mapEl);
+      }
+
       function renderMapKey() {
         var isHC = !!(ctx && ctx.isContrast);
         var model = visMapModel(tissue.id, evidenceMode, realSnapshot, selectedGene.id, realMetric);
@@ -3005,7 +3127,7 @@
                 GENES.map(function (gene) {
                   return h('button', { key: gene.id, type: 'button', className: 'cal-pill', 'aria-pressed': selectedGene.id === gene.id ? 'true' : 'false', onClick: function () { patch({ selectedGene: gene.id }); announce(gene.id + ' marker selected.'); } }, gene.id);
                 })),
-              renderAtlasMap(),
+              renderAtlasMapStage(),
               renderMapKey(),
               h('p', { className: 'cal-map-note' },
                 evidenceMode === 'real'

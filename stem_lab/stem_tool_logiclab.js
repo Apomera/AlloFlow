@@ -2129,6 +2129,108 @@ window.StemLab = window.StemLab || {
     return m && typeof m === 'object' && !Array.isArray(m) ? Object.keys(m).filter(function(k) { return m[k] === true; }).length : 0;
   }
 
+  var LL_CIRCUIT_STUDY_CFG = {
+    attr: 'data-logiclab-3d', rot: { x: 34, y: -16 }, fov: 32, fitSlack: 1.18,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var W = Math.max(200, m.w || 420), H = Math.max(140, m.h || 240);
+      var sc = 4.6 / W;
+      var px = function (x) { return (x - W / 2) * sc; };
+      var pz = function (y) { return (y - H / 2) * sc; };
+      var bw = W * sc, bd = H * sc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x07131d, hc ? 0 : 0x0f2d2e);
+      shade(0, -0.55, 0, Math.max(5.4, bw + 1.0), 3.2, 0.5);
+      // PCB board slab + metallic perimeter rim
+      var pcb = new T.Mesh(new T.BoxGeometry(bw + 0.28, 0.16, bd + 0.28), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f241f, roughness: 0.78 }));
+      pcb.position.set(0, -0.08, 0); S.model.add(pcb);
+      S.model.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(bw + 0.29, 0.17, bd + 0.29)), new T.LineBasicMaterial({ color: hc ? 0xffff00 : 0x34d399 })));
+      var cOn = hc ? 0x00ff00 : 0x22c55e;
+      var cOff = hc ? 0xff4dff : 0x64748b;
+      var cGate = hc ? 0x00ffff : 0x38bdf8;
+      var cLamp = hc ? 0xffff00 : 0xfde047;
+      var mOn = new T.MeshStandardMaterial({ color: cOn, emissive: cOn, emissiveIntensity: hc ? 0.55 : 0.35, roughness: 0.28 });
+      var mOff = new T.MeshStandardMaterial({ color: cOff, emissive: cOff, emissiveIntensity: hc ? 0.2 : 0.04, roughness: 0.55 });
+      var mGate = new T.MeshStandardMaterial({ color: hc ? 0x0b0b0b : 0x1e293b, roughness: 0.45, metalness: 0.2 });
+      var eGate = new T.LineBasicMaterial({ color: cGate });
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var addTrace = function (x1, y1, x2, y2, on) {
+        var ax = px(x1), az = pz(y1), bx = px(x2), bz = pz(y2);
+        var len = Math.hypot(bx - ax, bz - az);
+        if (len < 0.005) return;
+        var bar = new T.Mesh(new T.BoxGeometry(len + 0.036, 0.048, 0.042), on ? mOn : mOff);
+        bar.position.set((ax + bx) / 2, 0.024, (az + bz) / 2);
+        bar.rotation.y = -Math.atan2(bz - az, bx - ax);
+        S.model.add(bar);
+      };
+      // Vertical input bus rails
+      (m.rails || []).forEach(function (r) {
+        addTrace(r.x, 44, r.x, H - 14, r.val);
+        if (mkLbl) {
+          var rl = mkLbl(T, r.name + '=' + (r.val ? '1' : '0'), { pos: [px(r.x), 0.36, pz(22) - 0.14], color: r.val ? '#bbf7d0' : '#cbd5e1', border: r.val ? (hc ? '#00ff00' : '#22c55e') : (hc ? '#ff4dff' : '#64748b'), height: 0.2, hc: hc });
+          if (rl) S.model.add(rl);
+        }
+      });
+      // Manhattan SVG wire traces (M/H/V)
+      (m.wires || []).forEach(function (w) {
+        var tokens = String(w.d || '').match(/[MHV]|-?\d+(?:\.\d+)?/g) || [];
+        var cx = 0, cy = 0, cmd = '', i = 0;
+        while (i < tokens.length) {
+          if (/^[MHV]$/.test(tokens[i])) { cmd = tokens[i++]; continue; }
+          var n1 = parseFloat(tokens[i++]);
+          if (cmd === 'M' && i < tokens.length) { cx = n1; cy = parseFloat(tokens[i++]); }
+          else if (cmd === 'H') { addTrace(cx, cy, n1, cy, w.val); cx = n1; }
+          else if (cmd === 'V') { addTrace(cx, cy, cx, n1, w.val); cy = n1; }
+        }
+        if (w.tap) {
+          var dot = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.07, 12), w.val ? mOn : mOff);
+          dot.position.set(px(w.tap.x), 0.035, pz(w.tap.y)); S.model.add(dot);
+        }
+      });
+      // 3D IC gate chips
+      var gw = (m.gateW || 56) * sc, gh = (m.gateH || 40) * sc;
+      (m.gates || []).forEach(function (g) {
+        var gx = px(g.x) + gw / 2, gz = pz(g.y);
+        var chipG = new T.BoxGeometry(gw, 0.22, gh);
+        var chip = new T.Mesh(chipG, mGate);
+        chip.position.set(gx, 0.11, gz); S.model.add(chip);
+        var rim = new T.LineSegments(new T.EdgesGeometry(chipG), eGate);
+        rim.position.copy(chip.position); S.model.add(rim);
+        var led = new T.Mesh(new T.SphereGeometry(0.055, 12, 10), g.val ? mOn : mOff);
+        led.position.set(gx + gw * 0.28, 0.24, gz); S.model.add(led);
+        if (mkLbl) {
+          var gl = mkLbl(T, g.name, { pos: [gx, 0.44, gz - gh * 0.15], color: '#e0f2fe', border: hc ? '#00ffff' : '#38bdf8', height: 0.19, hc: hc });
+          if (gl) S.model.add(gl);
+        }
+      });
+      // 3D Output Lamp dome
+      if (m.lamp) {
+        var lx = px(m.lamp.x), lz = pz(m.lamp.y), lr = Math.max(0.22, (m.lamp.r || 24) * sc);
+        var sock = new T.Mesh(new T.CylinderGeometry(lr * 1.15, lr * 1.25, 0.14, 24), new T.MeshStandardMaterial({ color: hc ? 0x222222 : 0x334155, roughness: 0.4 }));
+        sock.position.set(lx, 0.07, lz); S.model.add(sock);
+        var domeM = new T.MeshStandardMaterial({
+          color: m.lamp.on ? cLamp : (hc ? 0x111111 : 0x334155),
+          emissive: m.lamp.on ? cLamp : 0x000000,
+          emissiveIntensity: m.lamp.on ? 0.78 : 0,
+          transparent: !m.lamp.on, opacity: m.lamp.on ? 1 : 0.72, roughness: 0.18
+        });
+        var dome = new T.Mesh(new T.SphereGeometry(lr, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.6), domeM);
+        dome.position.set(lx, 0.12, lz); S.model.add(dome);
+        if (mkLbl) {
+          var lLbl = mkLbl(T, m.lamp.on ? 'TRUE (1)' : 'FALSE (0)', { pos: [lx, lr + 0.48, lz], color: m.lamp.on ? '#fef9c3' : '#e2e8f0', border: m.lamp.on ? (hc ? '#ffff00' : '#f59e0b') : (hc ? '#ff4dff' : '#64748b'), height: 0.21, hc: hc });
+          if (lLbl) S.model.add(lLbl);
+        }
+      }
+      S.target.set(0, 0.12, -0.05);
+      S.fitPts = [
+        new T.Vector3(-(bw / 2 + 0.35), -0.18, -(bd / 2 + 0.45)),
+        new T.Vector3(bw / 2 + 0.38, -0.18, bd / 2 + 0.25),
+        new T.Vector3(-(bw / 2 + 0.35), 0.92, bd / 2 + 0.25),
+        new T.Vector3(bw / 2 + 0.38, 0.92, -(bd / 2 + 0.45))
+      ];
+    }
+  };
+
   window.StemLab.registerTool('logicLab', {
     icon: '\u2234',
     label: 'Logic Lab',
@@ -3290,7 +3392,7 @@ window.StemLab = window.StemLab || {
             var gw = c.gateW, gh = c.gateH;
             var railBottom = c.height - 14;
             var lampOn = !!sim.output;
-            return h('svg', { viewBox: '0 0 ' + c.width + ' ' + c.height, width: '100%', role: 'img', 'aria-label': aria, 'data-ll-fig': 'circuit', style: { display: 'block', maxWidth: Math.round(c.width * 1.2), margin: '0 auto', borderRadius: 12 } },
+            var cSvg = h('svg', { viewBox: '0 0 ' + c.width + ' ' + c.height, width: '100%', role: 'img', 'aria-label': aria, 'data-ll-fig': 'circuit', style: { display: 'block', maxWidth: Math.round(c.width * 1.2), margin: '0 auto', borderRadius: 12 } },
               h('rect', { x: 0, y: 0, width: c.width, height: c.height, rx: 12, fill: llVP.bg }),
               c.vars.map(function(v) {
                 var x = c.railX[v], val = !!(env && env[v]);
@@ -3324,6 +3426,34 @@ window.StemLab = window.StemLab || {
               h('circle', { cx: c.lamp.x, cy: c.lamp.y, r: c.lamp.r, fill: lampOn ? llVP.lampOn : llVP.lampOff, stroke: lampOn ? llVP.ray : llVP.lampOffLine, strokeWidth: 3, strokeDasharray: lampOn ? undefined : '5 4' }),
               h('text', { x: c.lamp.x, y: c.lamp.y + 6, textAnchor: 'middle', fontSize: 18, fontWeight: 900, fill: lampOn ? llVP.lampOnInk : llVP.ink }, lampOn ? '1' : '0'),
               h('text', { x: c.lamp.x, y: c.lamp.y + c.lamp.r + 34, textAnchor: 'middle', fontSize: 16, fontWeight: 900, fill: lampOn ? llVP.tLine : llVP.ink }, lampOn ? 'TRUE' : 'FALSE')
+            );
+            if (!window.StemLab || !window.StemLab.StudyStage) return cSvg;
+            var llSig = [c.vars.map(function (v) { return v + (env && env[v] ? '1' : '0'); }).join(','), c.gates.map(function (g) { return g.name + ':' + (sim.gateVals[g.id] ? 1 : 0); }).join('|'), lampOn ? 1 : 0, isContrast ? 1 : 0].join(';');
+            var llModel = {
+              sig: llSig, hc: isContrast, w: c.width, h: c.height, gateW: gw, gateH: gh,
+              rails: c.vars.map(function (v) { return { name: v, x: c.railX[v], val: !!(env && env[v]) }; }),
+              wires: c.wires.map(function (w) { return { d: w.d, val: !!sim.srcVal(w.src), tap: w.tap || null }; }),
+              gates: c.gates.map(function (g) { return { name: g.name, x: g.x, y: g.y, val: !!sim.gateVals[g.id] }; }),
+              lamp: { x: c.lamp.x, y: c.lamp.y, r: c.lamp.r, on: lampOn }
+            };
+            var llCap = '3D logic PCB · lamp ' + (lampOn ? 'TRUE (1)' : 'FALSE (0)') + ' (drag to orbit).';
+            var llLeg = [
+              { color: isContrast ? '#00ff00' : '#22c55e', label: t('stem.logiclab.study_leg_on', 'Signal 1 (TRUE)'), line: true },
+              { color: isContrast ? '#ff4dff' : '#64748b', label: t('stem.logiclab.study_leg_off', 'Signal 0 (FALSE)'), line: true },
+              { color: isContrast ? '#00ffff' : '#38bdf8', label: t('stem.logiclab.study_leg_gate', 'Logic gate IC') },
+              { color: isContrast ? '#ffff00' : '#fde047', label: t('stem.logiclab.study_leg_lamp', 'Output lamp') }
+            ];
+            return h('div', { style: { width: '100%', minWidth: 0 } },
+              h(window.StemLab.StudyStage, {
+                React: React, t: t, name: 'logiclab', compareColumns: 420,
+                cfg: LL_CIRCUIT_STUDY_CFG, height: 'clamp(220px,29vw,320px)', contrast: isContrast,
+                editorLabel: t('stem.logiclab.study_2d', '2D circuit'),
+                title: t('stem.logiclab.study_views', 'Logic circuit views'),
+                views: [
+                  { label: t('stem.logiclab.study_3d', '3D PCB board'), description: llCap, caption: llCap, legend: llLeg, model: llModel },
+                  { label: t('stem.logiclab.study_compare', 'Compare'), paired: true, description: llCap, caption: llCap, legend: llLeg, model: llModel }
+                ]
+              }, cSvg)
             );
           };
           // "Check every case" for a two-valued argument form, shown only after the student answers.

@@ -221,7 +221,12 @@ function isSafeVoiceAudio(a) {
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) button[data-allo-anno-del="true"]{background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}\n' +
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-anno-width-bar="true"]{background-color:#ffff00 !important;}\n' +
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-allo-highlight-rect="true"]{background-color:rgba(255,255,0,0.22) !important;border-bottom-color:#00ffff !important;outline:1px solid #ffff00 !important;}\n' +
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :where([data-annotation-suite],[data-allo-anno="true"]) button:is(:disabled,[aria-disabled="true"]){background-color:#1e293b !important;border:2px dashed #64748b !important;color:#cbd5e1 !important;opacity:1 !important;cursor:not-allowed !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :where([data-annotation-suite],[data-allo-anno="true"]) button:is(:disabled,[aria-disabled="true"]),:is(.theme-contrast,[data-reading-theme="highContrast"]) :where([data-annotation-suite],[data-allo-anno="true"]) button:is(:disabled,[aria-disabled="true"]):hover{background-color:#000000 !important;background-image:none !important;border:2px dashed #94a3b8 !important;color:#e2e8f0 !important;opacity:1 !important;cursor:not-allowed !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :where([data-annotation-suite],[data-allo-anno="true"]) button:hover:not(:disabled):not([aria-disabled="true"]):not([data-anno-swatch="true"]){background-color:#00ff00 !important;background-image:none !important;color:#000000 !important;}\n' +
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :where([data-annotation-suite],[data-allo-anno="true"]) button:hover:not(:disabled):not([aria-disabled="true"]):not([data-anno-swatch="true"]) :where(span,svg){color:#000000 !important;}\n' +
     '}\n' +
+    '[data-as-end="3"]{inset-inline-end:0.75rem;}\n' +
     '@media (forced-colors: active){[data-annotation-suite] button:focus-visible,[data-annotation-suite] a:focus-visible,[data-annotation-suite] input:focus-visible,[data-annotation-suite] select:focus-visible,[data-annotation-suite] textarea:focus-visible,[data-annotation-suite] summary:focus-visible,[data-annotation-suite] [role="button"]:focus-visible{outline:2px solid Highlight !important;outline-offset:2px;}[data-annotation-suite] button[aria-pressed="true"]{background:Highlight !important;color:HighlightText !important;border:2px solid Highlight !important;forced-color-adjust:none;}[data-allo-highlight-rect="true"]{border-bottom:3px solid Mark !important;outline:1px solid Mark !important;}}\n' +
     '@media (prefers-reduced-motion: reduce) { .alloflow-undo-flash { animation: none !important; } [data-annotation-suite],[data-annotation-suite] *,[data-annotation-suite] *::before,[data-annotation-suite] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;} }';
   document.head.appendChild(s);
@@ -755,7 +760,7 @@ function NoteBubble({ a, onChange, onDelete, draggable, onMove, isTeacher, onSaf
         <div
           role="alert"
           data-allo-note-safety-notice="true"
-          className="mx-2 mb-1.5 rounded border border-amber-500 bg-amber-50 px-2 py-1 text-[11px] leading-snug text-amber-950"
+          className="mx-2 mb-1.5 rounded border border-amber-500 bg-amber-50 px-2 py-1 text-xs leading-snug text-amber-950"
         >
           <strong>{tr("annotation.safety_title", "Support is available.")}</strong>{' '}
           {tr("annotation.safety_body", "If you feel unsafe or overwhelmed, talk with a trusted adult, teacher, or school counselor. In the US & Canada call or text 988 anytime.")}
@@ -2613,7 +2618,7 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
     <div
       data-annotation-suite="true"
       data-anno-sidebar="true"
-      className="fixed top-16 right-3 z-[60] bg-white border border-slate-300 rounded-xl shadow-2xl flex flex-col"
+      data-as-end="3" className="fixed top-16 end-3 z-[60] bg-white border border-slate-300 rounded-xl shadow-2xl flex flex-col"
       style={{ width: 300, maxWidth: 'calc(100vw - 1.5rem)', maxHeight: 'calc(100vh - 120px)' }}
       role="region"
       aria-labelledby="annotation-list-title"
@@ -2709,7 +2714,7 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
               }}
               placeholder={tr("annotation.ui.find_annotation", "Find annotation…")}
               aria-label={tr("annotation.ui.search_annotations", "Search annotations")}
-              className="w-full min-h-8 rounded-lg border border-slate-300 bg-white px-2.5 pr-8 text-xs text-slate-800 placeholder:text-slate-600 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+              className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 pe-8 text-xs text-slate-800 placeholder:text-slate-600 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
             />
             {searchQuery && (
               <button
@@ -2717,7 +2722,7 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
                 data-anno-sidebar-search-clear="true"
                 onClick={function (e) { var prev = e.currentTarget.previousElementSibling; setSearchQuery(''); try { prev && typeof prev.focus === 'function' && prev.focus(); } catch (_) {} }}
                 aria-label={tr("annotation.ui.clear_annotation_search", "Clear annotation search")}
-                className="absolute right-1 inline-flex min-h-6 min-w-6 items-center justify-center rounded text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                className="absolute end-1 inline-flex min-h-6 min-w-6 items-center justify-center rounded text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
               >
                 {X ? <X size={12} aria-hidden="true" /> : <span aria-hidden="true">✕</span>}
               </button>
@@ -2805,7 +2810,7 @@ function Sidebar(props) { if (props && typeof props.t === 'function') _alloW2Pro
                 type="button"
                 data-anno-sidebar-reset="true"
                 onClick={resetSidebarFilters}
-                className="mt-2 inline-flex min-h-8 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold not-italic text-indigo-700 hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                className="mt-2 inline-flex min-h-11 items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold not-italic text-indigo-700 hover:bg-indigo-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
               >{tr("annotation.ui.reset_filters", "Reset filters")}</button>
             )}
           </div>

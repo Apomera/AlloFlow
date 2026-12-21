@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">
+<title>Executive Briefing for PPS Leadership — AlloFlow Accessibility Pilot (v9 Draft)</title>
+<style>
+  :root {
+    --navy: #0f2942;
+    --teal: #0d6e6e;
+    --text: #0f172a;
+    --muted: #334155;
+    --border: #cbd5e1;
+    --bg: #f8fafc;
+    --ok: #14532d;
+    --okbg: #f0fdf4;
+    --warn: #78350f;
+    --warnbg: #fffbeb;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--navy);
+    color: #ffffff;
+    padding: 0.65rem 1rem;
+    font-weight: 700;
+  }
+  .skip-link:focus { left: 0.5rem; top: 0.5rem; outline: 3px solid #ffd166; }
+  header {
+    background: linear-gradient(135deg, #0f2942, #0d6e6e);
+    color: #ffffff;
+    padding: 1.85rem 1.25rem;
+    border-bottom: 5px solid #f4c44e;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; }
+  header h1 { margin: 0 0 0.4rem; font-size: 1.8rem; line-height: 1.2; }
+  header p { margin: 0; color: #e2e8f0; max-width: 76ch; font-size: 0.98rem; }
+  main { max-width: 1040px; margin: 1.4rem auto 3rem; padding: 0 1.25rem; }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+  }
+  .kpi {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--teal);
+    border-radius: 10px;
+    padding: 0.95rem 1.05rem;
+  }
+  .kpi strong { display: block; font-size: 1.4rem; color: var(--navy); line-height: 1.2; }
+  .kpi span { font-size: 0.84rem; color: var(--muted); }
+  section.card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.45rem;
+    margin-bottom: 1.15rem;
+  }
+  h2 { margin: 0 0 0.65rem; font-size: 1.2rem; color: var(--navy); }
+  p { margin: 0 0 0.7rem; }
+  ol, ul { margin: 0 0 0.7rem; padding-left: 1.35rem; }
+  li { margin-bottom: 0.35rem; }
+  .table-wrap { width: 100%; overflow-x: auto; margin: 0.5rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { border: 1px solid var(--border); padding: 0.55rem 0.7rem; text-align: left; vertical-align: top; }
+  thead th { background: var(--navy); color: #ffffff; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  a { color: #005082; font-weight: 600; }
+  a:focus-visible, .table-wrap:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.85rem; }
+  .btn {
+    display: inline-block;
+    padding: 0.58rem 0.95rem;
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 0.88rem;
+    background: var(--navy);
+    color: #ffffff;
+    border: 1px solid var(--navy);
+  }
+  .btn.alt { background: #ffffff; color: var(--navy); }
+  .note {
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+  .note.ok { background: var(--okbg); border: 1px solid #86efac; border-left: 5px solid #15803d; color: var(--ok); }
+  .note.warn { background: var(--warnbg); border: 1px solid #fcd34d; border-left: 5px solid #b45309; color: var(--warn); }
+  code { background: #f1f5f9; padding: 0.08rem 0.35rem; border-radius: 4px; font-size: 0.88em; color: #0f172a; }
+  @media print {
+    header { background: #0f2942 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    section.card { break-inside: avoid; }
+    .btn-row, .skip-link { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header>
+  <div class="wrap">
+    <p style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.25rem;color:#fde68a">Portland Public Schools (Maine) &middot; ADA Title II &amp; Title VI &middot; Free Donation ($0 Software)</p>
+    <h1>Executive Briefing for PPS Leadership (v9 Draft)</h1>
+    <p>An open-source, zero-student-data accessibility &amp; multilingual pilot built from public Portland Public Schools documents ahead of the <strong>April 26, 2027</strong> DOJ ADA Title II deadline (<strong>127 days / ~18 weeks</strong> from December 20, 2026).</p>
+  </div>
+</header>
+
+<main id="main-content">
+  <div class="note warn" role="note">
+    <strong>Draft Status (v9 Template):</strong> Counts below reflect the verified <strong>v8 baseline</strong> audited December 20, 2026 (990 folders, 96 multilingual folders) and <strong>must be regenerated automatically</strong> from <code>showcase_manifest.json</code> once Batches 2&ndash;4 are re-run with intact tables, images, kerning, and December 19 source-relationship checks. No document is legally certified; every file remains unsigned pending human review.
+  </div>
+
+  <div class="kpis" role="region" aria-label="Verified v8 baseline summary">
+    <div class="kpi"><strong>$0 Donation</strong><span>Open-source AGPL-3.0 drafts &amp; tooling; zero licensing fees</span></div>
+    <div class="kpi"><strong>990 Docs Triaged</strong><span>v8 baseline: 130 T1, 623 T2, 120 T3, 73 archive, 41 external, 3 FPPS*</span></div>
+    <div class="kpi"><strong>25 Core Vital Docs</strong><span>18,680 EN words recommended for Year 1 multilingual human review</span></div>
+    <div class="kpi"><strong>127 Days Left</strong><span>Dec 20, 2026 &rarr; April 26, 2027 (<code>91 FR 20902</code>)</span></div>
+  </div>
+
+  <section class="card" aria-labelledby="s1">
+    <h2 id="s1">1. April 26, 2027 Readiness &amp; Triage Snapshot</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Readiness and triage dashboard">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Content Bucket</th>
+            <th scope="col">v8 Baseline Status</th>
+            <th scope="col">Recommended Path</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Active Vital Core (<code>T1_ACTIVE_VITAL</code>)</th>
+            <td><strong>130 docs</strong> (incl. 24 interactive AcroForms, 1,013 widgets, current calendars, health, IDEA/MUSER, Title IX).</td>
+            <td>Review <strong>first</strong> (Weeks 1&ndash;6) after v9 re-extraction clears flagged docs; test forms with NVDA/JAWS/VoiceOver.</td>
+          </tr>
+          <tr>
+            <th scope="row">Active Core &amp; Long Tail (<code>T2</code> / <code>T3</code>)</th>
+            <td><strong>623 T2 + 120 T3</strong> docs (<strong>344</strong> short text PDFs flagged as native-HTML conversion candidates; <strong>409</strong> active/external docs queued for v9 re-run).</td>
+            <td>Convert short text-only policies to native Finalsite HTML; complete human QA before April 26, 2027 via <a href="FINALSITE_UPLOAD_MANIFEST.html">Finalsite Manifest</a> (146/990 URLs matched; 844 await Day-1 CMS CSV).</td>
+          </tr>
+          <tr>
+            <th scope="row">Multilingual Vital Library (Title VI)</th>
+            <td>96 folders in v8 (<strong>25 Wave 1 active vital</strong> [18,680 EN w], 55 Wave 2, 2 confirm-currency, 11 expired, 3 FPPS to remove).</td>
+            <td>Focus Year 1 review on the <strong>25 Wave 1 active docs</strong> via browser-only <em>Edit &amp; Sign Off</em>. Scale Wave 2 in FY2028. Optional Piper TTS audio (7/12 langs) regenerates <em>after</em> sign-off as a $0 bonus.</td>
+          </tr>
+          <tr>
+            <th scope="row">Historical Archives &amp; On-Request Rule</th>
+            <td><strong>73+ auto-tagged</strong> archive candidates* (plus ~4,890 legacy PDFs district-wide) and 41 external/co-authored docs.</td>
+            <td>Segregate under <strong>DOJ Archive</strong> (<code>28 CFR &sect; 35.201</code>) paired with <a href="REQUEST_ACCESSIBLE_COPY.html">Request Accessible Copy</a> (<code>&sect; 35.160</code>): any requested doc jumps to the front of the human-review queue.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:0.84rem;color:var(--muted);margin-bottom:0">*Automated heuristic floor; Day-1 CMS export + PPS legal review may move additional superseded policies/packets into <code>ARCHIVE_EXEMPT_35_201</code>. Remove the 3 FPPS docs from PPS packages.</p>
+  </section>
+
+  <section class="card" aria-labelledby="s2">
+    <h2 id="s2">2. Honest Monetary Value &amp; Human-Review Cost (Free Donation)</h2>
+    <p>Donating the drafts at <strong>$0</strong> does not mean $0 effort for PPS &mdash; <strong>human review is the real cost</strong>. Table values assume Batches 2&ndash;4 are re-run cleanly in v9 first:</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Realistic value and human-review cost table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Active PPS Scope (Excl. Archives &amp; FPPS)</th>
+            <th scope="col">Vendor Replacement Avoided*</th>
+            <th scope="col">Human Review &amp; QA Still Needed</th>
+            <th scope="col">Realistic Net Value of Gift</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Active English Only (~6,120 pp)</th>
+            <td>$25,000 &ndash; $62,000 <em>(traditional manual)</em><br><span style="font-size:0.82rem;color:var(--muted)">Hybrid AI+human vendor: ~$6K&ndash;$12K</span></td>
+            <td>&minus; $7,000 &ndash; $18,550<br><span style="font-size:0.82rem;color:var(--muted)">(or ~$5K&ndash;$10K w/ student fellows + AT)</span></td>
+            <td><strong>~$18,000 &ndash; $43,000</strong></td>
+          </tr>
+          <tr>
+            <th scope="row">English + 25-Doc Wave 1 Multilingual (18,680w &times; 11)</th>
+            <td>$52,000 &ndash; $122,000+</td>
+            <td>&minus; $26,800 &ndash; $63,700 <em>(full review)</em><br><span style="font-size:0.82rem;color:var(--muted)">Tiered/light ML: ~$13K&ndash;$32K</span></td>
+            <td><strong>~$27,000 &ndash; $60,000</strong> <em>(full)</em><br><strong>~$45,000 &ndash; $101,000</strong> <em>(tiered)</em></td>
+          </tr>
+          <tr>
+            <th scope="row">English + All 81 Active Multilingual (FY27&ndash;FY28)</th>
+            <td>$120,000 &ndash; $273,000</td>
+            <td>&minus; $50,000 &ndash; $104,000 <em>(tiered)</em></td>
+            <td><strong>~$70,000 &ndash; $169,000</strong></td>
+          </tr>
+          <tr>
+            <th scope="row">Recurring Day-2 Refresh (Post&ndash;2027)</th>
+            <td>&mdash;</td>
+            <td>~15&ndash;38 QA hrs/yr (~20&ndash;45 min/wk)</td>
+            <td><strong>~$8,000 &ndash; $25,000/yr</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:0.84rem;color:var(--muted);margin-bottom:0">*Market-grounded 2025&ndash;2026 benchmarks ($4&ndash;$10/p prose, higher for forms/OCR/slides; $0.10&ndash;$0.28/w translation + DTP). Excludes 25%&ndash;50% ADA rush fees (~$6K&ndash;$31K on active English if outsourced late). Piper TTS audio (7 of 12 langs) and raw Grade 1 Braille (<code>.brf</code>) are treated as <strong>$0 bonus outputs</strong>, not studio-narration or certified Braille equivalents.</p>
+  </section>
+
+  <section class="card" aria-labelledby="s3">
+    <h2 id="s3">3. Why Local Partnerships Unlock Feasibility (Year 1 Anchor: Up to $50K)</h2>
+    <p>Instead of writing checks to out-of-state agencies, a modest FPPS-hosted local grant pairs <strong>USM / SMCC / Northeastern Roux Institute</strong> fellows (English QA + bilingual review in high-resource languages), <strong>fairly paid native-language community reviewers</strong> (priority: Somali, Khmer, Acholi, Lingala, Kinyarwanda, Dari), and <strong>blind/low-vision assistive-tech testers</strong> for the 24 fillable forms:</p>
+    <ul>
+      <li><strong>Option A &mdash; English Core Sprint ($5K&ndash;$10K):</strong> Active English QA + AT testing on 24 forms.</li>
+      <li><strong>Option B &mdash; Vital Core Pilot ($18K&ndash;$32K tiered; up to ~$50K full-review Year 1):</strong> Option A + 25 active vital multilingual docs (18,680 EN words).</li>
+      <li><strong>Option C &mdash; Multi-Year FY27&ndash;FY28 ($55K&ndash;$110K):</strong> Scales to all 81 active multilingual docs + Day-2 continuity + open-source outcomes study.</li>
+    </ul>
+    <p><strong>MOU Guardrails:</strong> PPS retains sole authority over priorities, publication, and legal sign-off (<code>MOU &sect; 1.0</code>). Any stipends to PPS employees require prior District written approval (<code>MOU &sect; 7.0</code>).</p>
+  </section>
+
+  <section class="card" aria-labelledby="s4">
+    <h2 id="s4">4. Simple 3-Step Path to Launch</h2>
+    <ol>
+      <li><strong>Complete v9 Pre-Flight &amp; Day-1 CMS Export:</strong> Re-run Batches 2&ndash;4 cleanly, run <code>audit_pps_v9_gate.cjs</code> to confirm 0 P0 blockers, and run <code>match_finalsite_csv.cjs</code> on a 15-minute Finalsite Resource Manager CSV export to map the 844 unmatched URLs.</li>
+      <li><strong>Human QA via Browser Only (Zero Software Install):</strong> Reviewers follow the 2-page <a href="REVIEWER_CHECKLIST_AND_RUBRIC.html">Reviewer Checklist &amp; Rubric</a> and <em>Edit &amp; Sign Off</em> button, then batch-finalize reviewed HTML into verified PDF/UA-2s.</li>
+      <li><strong>Publish + Turn On Pull-Forward Queue:</strong> Replace active files in Finalsite, place historical PDFs inside a labeled <strong>DOJ Archive</strong> (<code>&sect; 35.201</code>), and wire up <a href="REQUEST_ACCESSIBLE_COPY.html">Request Accessible Copy</a> (<code>&sect; 35.160</code>).</li>
+    </ol>
+    <div class="note ok" role="note">
+      <strong>Honesty Standard:</strong> Automated checks (veraPDF PDF/UA-2, axe-core, IBM Equal Access, Dec 19 source-relationship guards) verify machine-checkable rules only. Every draft stays unsigned until an authorized human reviewer confirms reading order, tables, forms, alt text, factual accuracy, and non-English wording. Zero student data is used.
+    </div>
+    <div class="btn-row">
+      <a class="btn" href="00_START_HERE.html">&larr; Browse Main Showcase</a>
+      <a class="btn alt" href="03_TRIAGE_AND_MULTI_YEAR_ROADMAP.html">Triage &amp; 3-Year Roadmap</a>
+      <a class="btn alt" href="04_FPPS_USM_ROUX_FUNDING_BRIEF.html">1-Page Funding Brief</a>
+      <a class="btn alt" href="REVIEWER_CHECKLIST_AND_RUBRIC.html">Reviewer Checklist</a>
+      <a class="btn alt" href="REQUEST_ACCESSIBLE_COPY.html">Request Accessible Copy</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

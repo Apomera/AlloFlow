@@ -2059,6 +2059,91 @@ window.StemLab = window.StemLab || {
     st.textContent = ".theme-contrast [data-stem-tool-shell=\"inequality\"] .from-indigo-600.to-purple-600{background-image:none!important;background-color:#000!important}";
     document.head.appendChild(st);
   })();
+  var IQ_PLANE_STUDY_CFG = {
+    attr: 'data-inequality-3d', rot: { x: 26, y: -22 }, fov: 32, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var xMin = m.xMin, xMax = m.xMax, yMin = m.yMin, yMax = m.yMax;
+      var xR = xMax - xMin || 1, yR = yMax - yMin || 1;
+      var px = function (x) { return ((x - xMin) / xR - 0.5) * 3.8; };
+      var py = function (y) { return ((y - yMin) / yR - 0.5) * 3.0; };
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1021, hc ? 0 : 0x2e1065);
+      shade(0, -0.55, 0, 5.4, 3.4, 0.5);
+      // Horizontal coordinate deck lying on XZ plane (z = -py(y) so +y goes toward back edge)
+      var deck = new T.Mesh(new T.BoxGeometry(4.1, 0.12, 3.3), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.86 }));
+      deck.position.set(0, -0.06, 0); S.model.add(deck);
+      var gPts = [];
+      for (var gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+        if (gx % 2 === 0 || gx === 0) gPts.push(new T.Vector3(px(gx), 0.008, -py(yMin)), new T.Vector3(px(gx), 0.008, -py(yMax)));
+      }
+      for (var gy = Math.ceil(yMin); gy <= Math.floor(yMax); gy++) {
+        if (gy % 2 === 0 || gy === 0) gPts.push(new T.Vector3(px(xMin), 0.008, -py(gy)), new T.Vector3(px(xMax), 0.008, -py(gy)));
+      }
+      S.model.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(gPts), new T.LineBasicMaterial({ color: hc ? 0x444444 : 0x334155 })));
+      // Axes rails
+      var axMat = new T.MeshBasicMaterial({ color: hc ? 0xffff00 : 0x94a3b8 });
+      var xAx = new T.Mesh(new T.BoxGeometry(3.85, 0.025, 0.032), axMat);
+      xAx.position.set(0, 0.018, -py(0)); S.model.add(xAx);
+      var yAx = new T.Mesh(new T.BoxGeometry(0.032, 0.025, 3.05), axMat);
+      yAx.position.set(px(0), 0.018, 0); S.model.add(yAx);
+      // 3D Extruded feasible solution slab
+      var cReg = hc ? 0x00ff00 : 0xc026d3;
+      if (m.region && m.region.length >= 3) {
+        var sh = new T.Shape();
+        sh.moveTo(px(m.region[0][0]), py(m.region[0][1]));
+        for (var ri = 1; ri < m.region.length; ri++) sh.lineTo(px(m.region[ri][0]), py(m.region[ri][1]));
+        sh.closePath();
+        var slab = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 0.24, bevelEnabled: false }), new T.MeshStandardMaterial({ color: cReg, emissive: cReg, emissiveIntensity: hc ? 0.28 : 0.14, transparent: true, opacity: hc ? 0.58 : 0.42, roughness: 0.35 }));
+        slab.rotation.x = -Math.PI / 2; slab.position.y = 0.02; S.model.add(slab);
+      }
+      // Boundary line rails (solid vs dashed segments)
+      var bCols = hc ? [0x00ff00, 0xffff00, 0x00ffff] : [0xd946ef, 0x0284c7, 0xd97706];
+      (m.bounds || []).forEach(function (b, idx) {
+        var col = bCols[idx % bCols.length];
+        var bm = new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: hc ? 0.55 : 0.32, roughness: 0.25 });
+        var p0 = new T.Vector3(px(b.x1), 0.28, -py(b.y1)), p1 = new T.Vector3(px(b.x2), 0.28, -py(b.y2));
+        if (b.solid) {
+          S.model.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(p0, p1), 16, 0.036, 8, false), bm));
+        } else {
+          var segs = 9;
+          for (var si = 0; si < segs; si++) {
+            var t0 = si / segs, t1 = (si + 0.58) / segs;
+            var a = new T.Vector3().lerpVectors(p0, p1, t0), c = new T.Vector3().lerpVectors(p0, p1, t1);
+            S.model.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(a, c), 2, 0.034, 8, false), bm));
+          }
+        }
+      });
+      // Corner vertices & test points
+      (m.corners || []).forEach(function (cn) {
+        var mat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf0abfc, emissive: hc ? 0xffff00 : 0xd946ef, emissiveIntensity: 0.5 });
+        var g = cn.strict ? new T.TorusGeometry(0.085, 0.025, 10, 20) : new T.SphereGeometry(0.085, 14, 12);
+        var mesh = new T.Mesh(g, mat);
+        if (cn.strict) mesh.rotation.x = Math.PI / 2;
+        mesh.position.set(px(cn.x), 0.3, -py(cn.y)); S.model.add(mesh);
+      });
+      (m.points || []).forEach(function (pt) {
+        var col = pt.ok ? (hc ? 0x00ff00 : 0x22c55e) : (hc ? 0xff4dff : 0xef4444);
+        var pm = new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.55 });
+        var mesh = new T.Mesh(pt.ok ? new T.SphereGeometry(0.11, 16, 12) : new T.OctahedronGeometry(0.11, 0), pm);
+        mesh.position.set(px(pt.x), 0.36, -py(pt.y)); S.model.add(mesh);
+      });
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        var xl = mkLbl(T, 'x', { pos: [2.16, 0.14, -py(0)], color: '#e2e8f0', border: hc ? '#ffff00' : '#64748b', height: 0.2, hc: hc });
+        if (xl) S.model.add(xl);
+        var yl = mkLbl(T, 'y', { pos: [px(0), 0.14, -1.78], color: '#e2e8f0', border: hc ? '#ffff00' : '#64748b', height: 0.2, hc: hc });
+        if (yl) S.model.add(yl);
+      }
+      S.target.set(0, 0.16, 0);
+      S.fitPts = [
+        new T.Vector3(-2.3, -0.2, -2.0),
+        new T.Vector3(2.38, -0.2, 1.85),
+        new T.Vector3(-2.3, 0.72, 1.85),
+        new T.Vector3(2.38, 0.72, -2.0)
+      ];
+    }
+  };
   window.StemLab.registerTool('inequality', {
     icon: '\u2265', label: 'Inequality Grapher',
     desc: 'Visualize inequalities on a number line with notation, quiz, solver, badges & AI tutor.',
@@ -3823,8 +3908,38 @@ window.StemLab = window.StemLab || {
           if (px < pad2 || px > W2 - pad2 || py < pad2 || py > H2 - pad2) return;
           o.onPick(Math.round(gRange.xMin + (px - pad2) / (W2 - 2 * pad2) * (gRange.xMax - gRange.xMin)), Math.round(gRange.yMax - (py - pad2) / (H2 - 2 * pad2) * (gRange.yMax - gRange.yMin)));
         } : undefined;
-        return h('svg', { viewBox: '0 0 ' + W2 + ' ' + H2, role: 'img', 'aria-label': o.label, 'data-inequality-plane': o.id || 'single', onClick: pick, style: { maxWidth: 420, cursor: pick ? 'crosshair' : undefined },
+        var planeSvg = h('svg', { viewBox: '0 0 ' + W2 + ' ' + H2, role: 'img', 'aria-label': o.label, 'data-inequality-plane': o.id || 'single', onClick: pick, style: { maxWidth: 420, cursor: pick ? 'crosshair' : undefined },
           className: 'block mx-auto w-full rounded-xl border-2 shadow-sm ' + (isContrast ? 'bg-black border-yellow-300' : (isDark ? 'bg-slate-900 border-fuchsia-700' : 'bg-white border-fuchsia-200')) }, kids);
+        if (!window.StemLab || !window.StemLab.StudyStage || !cons.length) return planeSvg;
+        var bnd3 = [];
+        cons.forEach(function (k) {
+          var sg = iqSegment(k, gRange);
+          if (sg) bnd3.push({ x1: sg[0][0], y1: sg[0][1], x2: sg[1][0], y2: sg[1][1], solid: k.rel.indexOf('=') >= 0 });
+        });
+        var iqSig = [region.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(';'), bnd3.length, (o.points || []).length, isContrast ? 1 : 0].join('|');
+        var iqModel = {
+          sig: iqSig, hc: isContrast, xMin: gRange.xMin, xMax: gRange.xMax, yMin: gRange.yMin, yMax: gRange.yMax,
+          region: region, bounds: bnd3, corners: o.corners || [], points: o.points || []
+        };
+        var iqCap = '3D inequality feasible slab (' + cons.length + ' boundary ' + (cons.length === 1 ? 'line' : 'lines') + ', drag to orbit).';
+        var iqLeg = [
+          { color: isContrast ? '#00ff00' : '#c026d3', label: __alloT('stem.inequality.study_leg_region', 'Solution region') },
+          { color: isContrast ? '#ffff00' : '#d946ef', label: __alloT('stem.inequality.study_leg_bound', 'Boundary line'), line: true },
+          { color: isContrast ? '#00ff00' : '#22c55e', label: __alloT('stem.inequality.study_leg_ok', 'True test point') },
+          { color: isContrast ? '#ff4dff' : '#ef4444', label: __alloT('stem.inequality.study_leg_no', 'False test point') }
+        ];
+        return h('div', { style: { width: '100%', minWidth: 0 } },
+          h(window.StemLab.StudyStage, {
+            React: React, t: __alloT, name: 'inequality', compareColumns: 400,
+            cfg: IQ_PLANE_STUDY_CFG, height: 'clamp(220px,29vw,320px)', contrast: isContrast,
+            editorLabel: __alloT('stem.inequality.study_2d', '2D plane'),
+            title: __alloT('stem.inequality.study_views', 'Inequality plane views'),
+            views: [
+              { label: __alloT('stem.inequality.study_3d', '3D feasible slab'), description: iqCap, caption: iqCap, legend: iqLeg, model: iqModel },
+              { label: __alloT('stem.inequality.study_compare', 'Compare'), paired: true, description: iqCap, caption: iqCap, legend: iqLeg, model: iqModel }
+            ]
+          }, planeSvg)
+        );
       };
 
       // ── Explore, 1D ──

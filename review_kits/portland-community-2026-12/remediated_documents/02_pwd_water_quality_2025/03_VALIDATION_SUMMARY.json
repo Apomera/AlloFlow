@@ -1,0 +1,1062 @@
+{
+  "schema": "alloflow.doc_validation.v1",
+  "id": "02_pwd_water_quality_2025",
+  "title": "Portland Water District — 2025 Annual Water Quality Report",
+  "category": "Water Utility / Public Health",
+  "status": "remediated_dual_ua2_wt1a_needs_human_at",
+  "provenance": "local_visual_rebuild_wave17_dual_ua2_wt1a",
+  "auditedAt": "2026-12-20T23:33:31.651Z",
+  "sourceUrl": "https://www.pwd.org/wp-content/uploads/2025/05/2025_Annual_Water_Quality_Report.pdf",
+  "sourceBytes": 4756681,
+  "sourceSha256": "453ae076260d42f3b96830003a1b0da74299ef273ca20f2941a3a5cf885ff1e6",
+  "remediatedPdfBytes": 1375879,
+  "remediatedPdfSha256": "24bdc431cb16c4cfe032b79f7a39925e9c9c8641738aceed44109119fb5acaee",
+  "remediatedHtmlSha256": "e248131bea3a550c1c9496f9544e3b2efa638ea1a1f5e6826c1b8c0834bc11d7",
+  "wtpdfDeclarations": [
+    "accessibility"
+  ],
+  "draftAltStatus": "draft_needs_human_review",
+  "sourceUnitNotesForReviewer": [
+    "Page 7 Undetected list verbatim from source PDF: \"Methyl-t-butyl ether (MBTE)\" and \"1,2 Dichloropropane\".",
+    "Page 11 Steep Falls table verbatim from source PDF: \"Uranium (mg/L), 2023\" with MCL \"30\" — verify units (mg/L vs µg/L) with PWD before public release."
+  ],
+  "profile": "PDF/UA-2",
+  "before": {
+    "failedChecks": 148,
+    "passedChecks": 77728,
+    "failedRules": 6,
+    "passedRules": 1721
+  },
+  "after": {
+    "failedChecks": 0,
+    "passedChecks": 83234,
+    "failedRules": 0,
+    "passedRules": 1727,
+    "axeViolations": 0
+  },
+  "baselineVerapdfUa2": {
+    "status": "noncompliant",
+    "validator": "veraPDF",
+    "profile": "ua2",
+    "standard": "PDF/UA-2 (ISO 14289-2)",
+    "validatorVersion": "1.30.2",
+    "failedRules": 6,
+    "failedChecks": 148,
+    "passedRules": 1721,
+    "passedChecks": 77728,
+    "failedRuleSummaries": [
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "8.2.5.2",
+        "testNumber": 2,
+        "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace",
+        "failedChecks": 1
+      },
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "8.11.1",
+        "testNumber": 1,
+        "description": "The Metadata stream as specified in ISO 32000-2:2020, 14.3 in the document catalog dictionary shall contain a dc:title entry",
+        "failedChecks": 1
+      },
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "5",
+        "testNumber": 1,
+        "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema",
+        "failedChecks": 1
+      },
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "8.11.2",
+        "testNumber": 1,
+        "description": "The ViewerPreferences dictionary of the document catalog dictionary shall be present and shall contain at least the DisplayDocTitle key with a value of true, as described in ISO 32000-2:2020, Table 147",
+        "failedChecks": 1
+      },
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "8.2.2",
+        "testNumber": 1,
+        "description": "Content that is not considered real shall be an artifact",
+        "failedChecks": 98
+      },
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "8.2.5.28.2",
+        "testNumber": 1,
+        "description": "A Figure structure element shall have at least one of the following properties: a) an alternate description (Alt property), as specified in ISO 32000-2:2020, 14.9.3; b) a replacement text (ActualText property) that represents the content enclosed by the Figure structure element",
+        "failedChecks": 46
+      }
+    ],
+    "inputSha256": "453ae076260d42f3b96830003a1b0da74299ef273ca20f2941a3a5cf885ff1e6",
+    "inputBytes": 4756681,
+    "validatedAt": "2026-12-20T22:34:54.068Z",
+    "validationDurationMs": 7602
+  },
+  "baselineWtpdfAudit": [
+    {
+      "status": "noncompliant",
+      "validator": "veraPDF",
+      "profile": "wt1a",
+      "standard": "WTPDF 1.0 Accessibility (wt1a)",
+      "validatorVersion": "1.30.2",
+      "failedRules": 6,
+      "failedChecks": 148,
+      "passedRules": 1717,
+      "passedChecks": 77728,
+      "failedRuleSummaries": [
+        {
+          "specification": "WTPDF1.0",
+          "clause": "8.2.5.28.2",
+          "testNumber": 1,
+          "description": "A Figure structure element shall have at least one of the following properties: a) an alternate description (Alt property), as specified in ISO 32000-2:2020, 14.9.3; b) a replacement text (ActualText property) that represents the content enclosed by the Figure structure element",
+          "failedChecks": 46
+        },
+        {
+          "specification": "WTPDF1.0",
+          "clause": "6.1.3",
+          "testNumber": 1,
+          "description": "File conforming to the WTPDF 1.0 conformance level for accessibility shall include a PDF Declaration with the URI identifier \"http://pdfa.org/declarations/wtpdf#accessibility1.0\" as its pdfd:conformsTo entry",
+          "failedChecks": 1
+        },
+        {
+          "specification": "WTPDF1.0",
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "description": "Content that is not considered real shall be an artifact",
+          "failedChecks": 98
+        },
+        {
+          "specification": "WTPDF1.0",
+          "clause": "8.11.2",
+          "testNumber": 1,
+          "description": "The ViewerPreferences dictionary of the document catalog dictionary shall be present and shall contain at least the DisplayDocTitle key with a value of true, as described in ISO 32000-2:2020, Table 147",
+          "failedChecks": 1
+        },
+        {
+          "specification": "WTPDF1.0",
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace",
+          "failedChecks": 1
+        },
+        {
+          "specification": "WTPDF1.0",
+          "clause": "8.11.1",
+          "testNumber": 1,
+          "description": "The Metadata stream as specified in ISO 32000-2:2020, 14.3 in the document catalog dictionary shall contain a dc:title entry",
+          "failedChecks": 1
+        }
+      ],
+      "inputSha256": "453ae076260d42f3b96830003a1b0da74299ef273ca20f2941a3a5cf885ff1e6",
+      "inputBytes": 4756681,
+      "validatedAt": "2026-12-20T22:35:02.475Z",
+      "validationDurationMs": 8390
+    }
+  ],
+  "remediatedVerapdfUa2": {
+    "status": "compliant",
+    "validator": "veraPDF",
+    "profile": "ua2",
+    "standard": "PDF/UA-2 (ISO 14289-2)",
+    "validatorVersion": "1.30.2",
+    "failedRules": 0,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "passedChecks": 83234,
+    "failedRuleSummaries": [],
+    "inputSha256": "24bdc431cb16c4cfe032b79f7a39925e9c9c8641738aceed44109119fb5acaee",
+    "inputBytes": 1375879,
+    "validatedAt": "2026-12-20T23:33:21.906Z",
+    "validationDurationMs": 11313
+  },
+  "wtpdfAudit": [
+    {
+      "status": "compliant",
+      "validator": "veraPDF",
+      "profile": "wt1a",
+      "standard": "WTPDF 1.0 Accessibility (wt1a)",
+      "validatorVersion": "1.30.2",
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1723,
+      "passedChecks": 83230,
+      "failedRuleSummaries": [],
+      "inputSha256": "24bdc431cb16c4cfe032b79f7a39925e9c9c8641738aceed44109119fb5acaee",
+      "inputBytes": 1375879,
+      "validatedAt": "2026-12-20T23:33:31.630Z",
+      "validationDurationMs": 9715
+    }
+  ],
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 26,
+    "incomplete": 1,
+    "violationIds": []
+  },
+  "sourceCoverage": {
+    "status": "review_required",
+    "reviewRequired": true,
+    "method": "normalized-token-occurrence-check",
+    "sourceTokens": 3729,
+    "outputTokens": 3782,
+    "matchedTokens": 3521,
+    "missingTokens": 208,
+    "tokenRecall": 0.9442,
+    "missingPassages": [
+      {
+        "sourceUnit": 7,
+        "startToken": 240,
+        "expectedTokens": 40,
+        "missingTokens": 1
+      },
+      {
+        "sourceUnit": 24,
+        "startToken": 920,
+        "expectedTokens": 40,
+        "missingTokens": 1
+      },
+      {
+        "sourceUnit": 26,
+        "startToken": 1000,
+        "expectedTokens": 40,
+        "missingTokens": 1
+      },
+      {
+        "sourceUnit": 27,
+        "startToken": 1040,
+        "expectedTokens": 40,
+        "missingTokens": 1
+      },
+      {
+        "sourceUnit": 32,
+        "startToken": 1240,
+        "expectedTokens": 40,
+        "missingTokens": 3
+      },
+      {
+        "sourceUnit": 42,
+        "startToken": 1640,
+        "expectedTokens": 40,
+        "missingTokens": 2
+      },
+      {
+        "sourceUnit": 43,
+        "startToken": 1680,
+        "expectedTokens": 40,
+        "missingTokens": 2
+      },
+      {
+        "sourceUnit": 49,
+        "startToken": 1920,
+        "expectedTokens": 40,
+        "missingTokens": 1
+      },
+      {
+        "sourceUnit": 53,
+        "startToken": 2080,
+        "expectedTokens": 40,
+        "missingTokens": 1
+      },
+      {
+        "sourceUnit": 63,
+        "startToken": 2480,
+        "expectedTokens": 40,
+        "missingTokens": 1
+      },
+      {
+        "sourceUnit": 69,
+        "startToken": 2720,
+        "expectedTokens": 40,
+        "missingTokens": 1
+      },
+      {
+        "sourceUnit": 70,
+        "startToken": 2760,
+        "expectedTokens": 40,
+        "missingTokens": 1
+      },
+      {
+        "sourceUnit": 71,
+        "startToken": 2800,
+        "expectedTokens": 40,
+        "missingTokens": 3
+      },
+      {
+        "sourceUnit": 81,
+        "startToken": 3200,
+        "expectedTokens": 40,
+        "missingTokens": 16
+      },
+      {
+        "sourceUnit": 82,
+        "startToken": 3240,
+        "expectedTokens": 40,
+        "missingTokens": 3
+      },
+      {
+        "sourceUnit": 83,
+        "startToken": 3280,
+        "expectedTokens": 40,
+        "missingTokens": 3
+      },
+      {
+        "sourceUnit": 84,
+        "startToken": 3320,
+        "expectedTokens": 40,
+        "missingTokens": 21
+      },
+      {
+        "sourceUnit": 85,
+        "startToken": 3360,
+        "expectedTokens": 40,
+        "missingTokens": 27
+      },
+      {
+        "sourceUnit": 86,
+        "startToken": 3400,
+        "expectedTokens": 40,
+        "missingTokens": 1
+      },
+      {
+        "sourceUnit": 87,
+        "startToken": 3440,
+        "expectedTokens": 40,
+        "missingTokens": 32
+      },
+      {
+        "sourceUnit": 88,
+        "startToken": 3480,
+        "expectedTokens": 40,
+        "missingTokens": 37
+      },
+      {
+        "sourceUnit": 89,
+        "startToken": 3520,
+        "expectedTokens": 40,
+        "missingTokens": 32
+      },
+      {
+        "sourceUnit": 90,
+        "startToken": 3560,
+        "expectedTokens": 40,
+        "missingTokens": 8
+      },
+      {
+        "sourceUnit": 91,
+        "startToken": 3600,
+        "expectedTokens": 40,
+        "missingTokens": 2
+      },
+      {
+        "sourceUnit": 92,
+        "startToken": 3640,
+        "expectedTokens": 40,
+        "missingTokens": 2
+      },
+      {
+        "sourceUnit": 93,
+        "startToken": 3680,
+        "expectedTokens": 40,
+        "missingTokens": 5
+      }
+    ],
+    "missingPassagesTruncated": 0,
+    "missingWords": [
+      {
+        "word": "page",
+        "count": 9
+      },
+      {
+        "word": "6",
+        "count": 1
+      },
+      {
+        "word": "7",
+        "count": 1
+      },
+      {
+        "word": "3",
+        "count": 1
+      },
+      {
+        "word": "μ",
+        "count": 2
+      },
+      {
+        "word": "g",
+        "count": 4
+      },
+      {
+        "word": "5",
+        "count": 1
+      },
+      {
+        "word": "9",
+        "count": 1
+      },
+      {
+        "word": "11",
+        "count": 1
+      },
+      {
+        "word": "vi",
+        "count": 1
+      },
+      {
+        "word": "io",
+        "count": 3
+      },
+      {
+        "word": "ol",
+        "count": 1
+      },
+      {
+        "word": "la",
+        "count": 5
+      },
+      {
+        "word": "ti",
+        "count": 2
+      },
+      {
+        "word": "m",
+        "count": 3
+      },
+      {
+        "word": "mc",
+        "count": 2
+      },
+      {
+        "word": "cl",
+        "count": 2
+      },
+      {
+        "word": "lg",
+        "count": 1
+      },
+      {
+        "word": "o",
+        "count": 8
+      },
+      {
+        "word": "2",
+        "count": 2
+      },
+      {
+        "word": "10",
+        "count": 1
+      },
+      {
+        "word": "footnotes",
+        "count": 1
+      },
+      {
+        "word": "re",
+        "count": 6
+      },
+      {
+        "word": "eg",
+        "count": 4
+      },
+      {
+        "word": "gu",
+        "count": 4
+      },
+      {
+        "word": "ul",
+        "count": 4
+      },
+      {
+        "word": "te",
+        "count": 11
+      },
+      {
+        "word": "ed",
+        "count": 6
+      },
+      {
+        "word": "d",
+        "count": 7
+      },
+      {
+        "word": "t",
+        "count": 4
+      },
+      {
+        "word": "e",
+        "count": 5
+      },
+      {
+        "word": "cu",
+        "count": 1
+      },
+      {
+        "word": "st",
+        "count": 6
+      },
+      {
+        "word": "om",
+        "count": 1
+      },
+      {
+        "word": "me",
+        "count": 2
+      },
+      {
+        "word": "er",
+        "count": 2
+      },
+      {
+        "word": "r",
+        "count": 1
+      },
+      {
+        "word": "s",
+        "count": 4
+      },
+      {
+        "word": "ta",
+        "count": 3
+      },
+      {
+        "word": "ap",
+        "count": 1
+      },
+      {
+        "word": "p",
+        "count": 2
+      },
+      {
+        "word": "at",
+        "count": 6
+      },
+      {
+        "word": "di",
+        "count": 1
+      },
+      {
+        "word": "tr",
+        "count": 2
+      },
+      {
+        "word": "ri",
+        "count": 2
+      },
+      {
+        "word": "ib",
+        "count": 1
+      },
+      {
+        "word": "bu",
+        "count": 1
+      },
+      {
+        "word": "ut",
+        "count": 1
+      },
+      {
+        "word": "on",
+        "count": 2
+      },
+      {
+        "word": "sy",
+        "count": 1
+      },
+      {
+        "word": "ys",
+        "count": 1
+      },
+      {
+        "word": "em",
+        "count": 1
+      },
+      {
+        "word": "ea",
+        "count": 1
+      },
+      {
+        "word": "tm",
+        "count": 1
+      },
+      {
+        "word": "en",
+        "count": 1
+      },
+      {
+        "word": "nt",
+        "count": 2
+      },
+      {
+        "word": "fa",
+        "count": 2
+      },
+      {
+        "word": "ac",
+        "count": 1
+      },
+      {
+        "word": "ci",
+        "count": 1
+      },
+      {
+        "word": "il",
+        "count": 1
+      },
+      {
+        "word": "li",
+        "count": 1
+      },
+      {
+        "word": "it",
+        "count": 1
+      },
+      {
+        "word": "ty",
+        "count": 1
+      },
+      {
+        "word": "y",
+        "count": 1
+      },
+      {
+        "word": "su",
+        "count": 1
+      },
+      {
+        "word": "ub",
+        "count": 1
+      },
+      {
+        "word": "bs",
+        "count": 1
+      },
+      {
+        "word": "an",
+        "count": 1
+      },
+      {
+        "word": "nc",
+        "count": 1
+      },
+      {
+        "word": "ce",
+        "count": 2
+      },
+      {
+        "word": "de",
+        "count": 2
+      },
+      {
+        "word": "et",
+        "count": 2
+      },
+      {
+        "word": "ec",
+        "count": 2
+      },
+      {
+        "word": "ct",
+        "count": 2
+      },
+      {
+        "word": "n",
+        "count": 2
+      },
+      {
+        "word": "ee",
+        "count": 1
+      },
+      {
+        "word": "ep",
+        "count": 1
+      },
+      {
+        "word": "ll",
+        "count": 1
+      },
+      {
+        "word": "ls",
+        "count": 1
+      },
+      {
+        "word": "dr",
+        "count": 1
+      },
+      {
+        "word": "nk",
+        "count": 1
+      },
+      {
+        "word": "ki",
+        "count": 1
+      },
+      {
+        "word": "ng",
+        "count": 1
+      },
+      {
+        "word": "wa",
+        "count": 1
+      },
+      {
+        "word": "da",
+        "count": 1
+      },
+      {
+        "word": "ar",
+        "count": 1
+      },
+      {
+        "word": "rd",
+        "count": 1
+      },
+      {
+        "word": "so",
+        "count": 1
+      },
+      {
+        "word": "ou",
+        "count": 2
+      },
+      {
+        "word": "ur",
+        "count": 1
+      },
+      {
+        "word": "rc",
+        "count": 1
+      },
+      {
+        "word": "mo",
+        "count": 1
+      },
+      {
+        "word": "un",
+        "count": 1
+      },
+      {
+        "word": "20",
+        "count": 1
+      },
+      {
+        "word": "02",
+        "count": 1
+      },
+      {
+        "word": "24",
+        "count": 1
+      },
+      {
+        "word": "4",
+        "count": 2
+      },
+      {
+        "word": "al",
+        "count": 1
+      },
+      {
+        "word": "is",
+        "count": 1
+      },
+      {
+        "word": "in",
+        "count": 2
+      },
+      {
+        "word": "8",
+        "count": 1
+      },
+      {
+        "word": "am",
+        "count": 1
+      },
+      {
+        "word": "u",
+        "count": 1
+      }
+    ],
+    "splitWordsCredited": 10,
+    "extraction": {
+      "method": "pdfjs-text-layer",
+      "pagesExamined": null,
+      "emptyPageCandidates": null,
+      "pageErrorCount": null,
+      "lowConfidencePageCount": null,
+      "errorPages": [],
+      "lowConfidencePages": []
+    },
+    "scope": {
+      "pageRange": null,
+      "wholeDocument": true
+    },
+    "note": "Compares extracted source token occurrences with HTML. Missing tokens can reflect omissions or rewording and require review. A match does not establish reading order, semantic fidelity, correct OCR or visual coverage. Empty page candidates may be intentionally blank."
+  },
+  "numericParityCheck": {
+    "pages1To10And12MissingNumbers": [],
+    "page11RequiredValuesMissing": [],
+    "allCheckedNumbersPresent": true
+  },
+  "matterhornAuditBefore": {
+    "ok": false,
+    "passedChecks": 9,
+    "failedChecks": 2,
+    "totalChecks": 11,
+    "scorePct": 82,
+    "compressedObjectsSupported": true,
+    "objStmDecoded": 8,
+    "hasParentTree": true,
+    "hasXRefStream": true,
+    "pdfVersion": "1.4",
+    "hasPdf2Namespace": false,
+    "pdfUaPart": null,
+    "hasBookmarksForLongDoc": false,
+    "wtpdfReady": false,
+    "compressedXRefNote": "PDF uses a PDF 1.5+ compressed /XRef stream; read-only inspection succeeded, while incremental Matterhorn patching requires classic xref tables.",
+    "checkpoints": [
+      {
+        "id": "01-005",
+        "name": "Marked PDF & StructTreeRoot",
+        "pass": true,
+        "detail": "Marked=true and StructTreeRoot present"
+      },
+      {
+        "id": "07-001",
+        "name": "DisplayDocTitle & XMP dc:title",
+        "pass": false,
+        "detail": "DisplayDocTitle=false, XMPTitle=false"
+      },
+      {
+        "id": "11-001",
+        "name": "Document Language (/Lang)",
+        "pass": true,
+        "detail": "Catalog /Lang declared"
+      },
+      {
+        "id": "09-004",
+        "name": "Page Tab Order (/Tabs /S)",
+        "pass": true,
+        "detail": "All 0 annotated page(s) use /Tabs /S"
+      },
+      {
+        "id": "13-004",
+        "name": "Link Annotations (/Contents)",
+        "pass": true,
+        "detail": "All 0 link(s) carry /Contents"
+      },
+      {
+        "id": "15-003",
+        "name": "Table Header Scope (/TH /Scope)",
+        "pass": true,
+        "detail": "All 0 /TH header cell(s) carry /Scope or /Headers"
+      },
+      {
+        "id": "13-001",
+        "name": "Figure Alternative Text (/Alt)",
+        "pass": true,
+        "detail": "All 0 /Figure element(s) carry /Alt"
+      },
+      {
+        "id": "14-001",
+        "name": "Heading Hierarchy (No Skips)",
+        "pass": true,
+        "detail": "0 PDF heading(s) in sequential order"
+      },
+      {
+        "id": "16-001",
+        "name": "List Tag Nesting (/L -> /LI -> /LBody)",
+        "pass": true,
+        "detail": "0 list(s), 0 list item(s) cleanly nested"
+      },
+      {
+        "id": "01-006",
+        "name": "Standard Roles / RoleMap",
+        "pass": true,
+        "detail": "All structure roles are standard or role-mapped"
+      },
+      {
+        "id": "PDF2-Outlines",
+        "name": "PDF Bookmarks (/Outlines for 4+ pages)",
+        "pass": false,
+        "detail": "Multi-page PDF (12 pages) missing Catalog /Outlines bookmarks"
+      }
+    ],
+    "summaryCounts": {
+      "pages": 12,
+      "links": 0,
+      "figures": 0,
+      "figuresMissingBBox": 0,
+      "thCells": 0,
+      "headings": 0,
+      "lists": 0,
+      "objStmDecoded": 8,
+      "parentTreeNumsCount": 12
+    }
+  },
+  "matterhornAudit": {
+    "ok": true,
+    "passedChecks": 11,
+    "failedChecks": 0,
+    "totalChecks": 11,
+    "scorePct": 100,
+    "compressedObjectsSupported": true,
+    "objStmDecoded": 0,
+    "hasParentTree": true,
+    "hasXRefStream": false,
+    "pdfVersion": "1.4",
+    "hasPdf2Namespace": true,
+    "pdfUaPart": "2",
+    "hasBookmarksForLongDoc": true,
+    "wtpdfReady": false,
+    "checkpoints": [
+      {
+        "id": "01-005",
+        "name": "Marked PDF & StructTreeRoot",
+        "pass": true,
+        "detail": "Marked=true and StructTreeRoot present"
+      },
+      {
+        "id": "07-001",
+        "name": "DisplayDocTitle & XMP dc:title",
+        "pass": true,
+        "detail": "DisplayDocTitle=true and XMP dc:title present"
+      },
+      {
+        "id": "11-001",
+        "name": "Document Language (/Lang)",
+        "pass": true,
+        "detail": "Catalog /Lang declared"
+      },
+      {
+        "id": "09-004",
+        "name": "Page Tab Order (/Tabs /S)",
+        "pass": true,
+        "detail": "All 5 annotated page(s) use /Tabs /S"
+      },
+      {
+        "id": "13-004",
+        "name": "Link Annotations (/Contents)",
+        "pass": true,
+        "detail": "All 17 link(s) carry /Contents"
+      },
+      {
+        "id": "15-003",
+        "name": "Table Header Scope (/TH /Scope)",
+        "pass": true,
+        "detail": "All 63 /TH header cell(s) carry /Scope or /Headers"
+      },
+      {
+        "id": "13-001",
+        "name": "Figure Alternative Text (/Alt)",
+        "pass": true,
+        "detail": "All 4 /Figure element(s) carry /Alt"
+      },
+      {
+        "id": "14-001",
+        "name": "Heading Hierarchy (No Skips)",
+        "pass": true,
+        "detail": "31 PDF heading(s) in sequential order"
+      },
+      {
+        "id": "16-001",
+        "name": "List Tag Nesting (/L -> /LI -> /LBody)",
+        "pass": true,
+        "detail": "4 list(s), 18 list item(s) cleanly nested"
+      },
+      {
+        "id": "01-006",
+        "name": "Standard Roles / RoleMap",
+        "pass": true,
+        "detail": "All structure roles are standard or role-mapped"
+      },
+      {
+        "id": "PDF2-Outlines",
+        "name": "PDF Bookmarks (/Outlines for 4+ pages)",
+        "pass": true,
+        "detail": "Catalog /Outlines present across 15 pages"
+      }
+    ],
+    "summaryCounts": {
+      "pages": 15,
+      "links": 17,
+      "figures": 4,
+      "figuresMissingBBox": 4,
+      "thCells": 63,
+      "headings": 31,
+      "lists": 4,
+      "objStmDecoded": 0,
+      "parentTreeNumsCount": 32
+    }
+  },
+  "structureLimitsBefore": {
+    "pdfVersion": "1.4",
+    "hasXRefStream": true,
+    "hasObjStm": true,
+    "hasEncrypt": false,
+    "patchableIncremental": false,
+    "finalizeCompatible": false,
+    "reasons": [
+      "unreadable_trailer",
+      "xref_stream",
+      "object_stream"
+    ]
+  },
+  "structureLimits": {
+    "pdfVersion": "1.4",
+    "hasXRefStream": false,
+    "hasObjStm": false,
+    "hasEncrypt": false,
+    "patchableIncremental": true,
+    "finalizeCompatible": false,
+    "reasons": [
+      "catalog_has_existing_metadata"
+    ]
+  },
+  "humanReviewed": false,
+  "humanReviewRequired": true,
+  "verificationIncomplete": false,
+  "verified": true,
+  "disclaimer": "Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required.",
+  "altFormats": {
+    "largePrint": {
+      "file": "05_LARGE_PRINT_18PT.html",
+      "bytes": 1584009,
+      "sha256": "eac044579d334f9ec8817aa4a085ff8cb96a210563df09054a99c42df477f3eb",
+      "fontSizePt": 18,
+      "standard": "APH/ACB-Large-Print-18pt",
+      "lowVisionToolbar": true
+    },
+    "brf": {
+      "file": "06_BRAILLE_GRADE1.brf",
+      "bytes": 27319,
+      "sha256": "aa5093d336926d1ccb1a3cd0e42b907547e2c8c8fa21e9fcb93a09d9dc94ead4",
+      "standard": "UEB-Grade-1",
+      "engine": "fallback-nabcc",
+      "droppedCharacters": 90,
+      "droppedSample": [
+        "&",
+        "[",
+        "]",
+        "$",
+        "=",
+        "*",
+        "%",
+        "μ",
+        "<",
+        "@"
+      ],
+      "diacriticsSimplified": 0,
+      "reviewRequired": true,
+      "warnings": [
+        "Fallback Grade 1 NABCC Braille dropped 90 unsupported character(s) (sample: & [ ] $ = * % μ < @). Human braille review required.",
+        "Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required."
+      ]
+    },
+    "markdown": {
+      "file": "07_MARKDOWN.md",
+      "bytes": 25455,
+      "sha256": "1356e2b6d2c7d982d60cd3663777073f4309f0ebe44b67e111cffcdf6c449a3e",
+      "generator": "jsdom-semantic-html-to-gfm"
+    }
+  }
+}

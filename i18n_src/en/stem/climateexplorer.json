@@ -1,5 +1,12 @@
 {
   "climateExplorer": {
+    "study_2d": "2D chart",
+    "study_3d": "3D CO₂ & temp",
+    "study_compare": "Compare",
+    "study_views": "Keeling curve views",
+    "study_leg_co2": "Mauna Loa CO₂ (ppm)",
+    "study_leg_temp": "Temp anomaly (°C)",
+    "study_leg_ref": "400 ppm / 0 °C refs",
     "first_calculation": "First Calculation",
     "calculate_your_carbon_footprint": "Calculate your carbon footprint",
     "low_footprint": "Low Footprint",

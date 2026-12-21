@@ -1352,4 +1352,146 @@ function sanitizePiperVoiceConfigJson(configOrJson) {
   };
 }
 
-module.exports={assessSourceCoverage,LABELS,normalizeLanguage,voiceCatalog,selectVoice,planDocument,routePlan,kokoroVoiceIds,sanitizePiperVoiceConfigJson};
+function xmlEscapeSsml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+const STARTER_EDU_STEM_LEXICONS = Object.freeze({
+  en: Object.freeze({
+    IEP: 'I E P',
+    FAPE: 'F A P E',
+    LRE: 'L R E',
+    FERPA: 'FER-puh',
+    IDEA: 'I D E A',
+    MTSS: 'M T S S',
+    PBIS: 'P B I S',
+    ESSA: 'ESS-uh',
+    'PDF/UA': 'P D F U A',
+    WCAG: 'W C A G',
+    ADA: 'A D A',
+    STEM: 'stem',
+  }),
+});
+
+/**
+ * Return an opt-in starter pronunciation lexicon for common U.S. education &
+ * accessibility acronyms. Returns a fresh shallow object for supported base
+ * languages ('en') and {} for unsupported languages. Never applied automatically.
+ */
+function getStarterEduStemLexicon(lang = 'en') {
+  const base = String(lang == null ? 'en' : lang).trim().toLowerCase().split(/[-_]/)[0];
+  const preset = Object.prototype.hasOwnProperty.call(STARTER_EDU_STEM_LEXICONS, base)
+    ? STARTER_EDU_STEM_LEXICONS[base]
+    : null;
+  return preset ? { ...preset } : {};
+}
+
+/**
+ * Apply an opt-in pronunciation lexicon (plain-text alias substitutions) to narration text.
+ * Accepts either a plain object `{ "IEP": "I E P" }` or array of `{ term, alias, ipa, caseSensitive }`.
+ * Longest terms match first with word boundaries so partial words are never mangled.
+ */
+function applyPronunciationLexicon(text, lexicon, { mode = 'plain' } = {}) {
+  const raw = String(text == null ? '' : text);
+  const escapeOut = (s) => (mode === 'ssml' ? xmlEscapeSsml(s) : s);
+  if (!lexicon || typeof lexicon !== 'object') return { text: escapeOut(raw), replacements: 0 };
+  const rawEntries = Array.isArray(lexicon)
+    ? lexicon.filter((e) => e && typeof e.term === 'string' && e.term.trim())
+    : Object.entries(lexicon)
+      .filter(([k]) => typeof k === 'string' && k.trim() && k !== '__proto__' && k !== 'constructor' && k !== 'prototype')
+      .map(([term, alias]) => (
+        typeof alias === 'object' && alias !== null
+          ? { term, ...alias }
+          : { term, alias: String(alias) }
+      ));
+  if (!rawEntries.length) return { text: escapeOut(raw), replacements: 0 };
+
+  // Sort longest terms first and compile ONE single-pass regex over the raw unescaped text so
+  // previously emitted SSML tags/attributes and XML entities can never be re-matched or corrupted.
+  const entries = rawEntries.slice().sort((a, b) => b.term.length - a.term.length);
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = entries.map((e) => escRe(e.term)).join('|');
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${pattern})(?![\\p{L}\\p{N}])`, 'giu');
+  const lowerLookup = new Map();
+  for (const e of entries) {
+    const lk = e.term.toLowerCase();
+    if (!lowerLookup.has(lk)) lowerLookup.set(lk, []);
+    lowerLookup.get(lk).push(e);
+  }
+
+  let replacements = 0;
+  let result = '';
+  let lastIdx = 0;
+  let m;
+  while ((m = re.exec(raw)) !== null) {
+    if (m.index > lastIdx) result += escapeOut(raw.slice(lastIdx, m.index));
+    const matched = m[0];
+    const candidates = lowerLookup.get(matched.toLowerCase()) || [];
+    const entry = candidates.find((e) => (e.caseSensitive ? matched === e.term : true)) || null;
+    if (!entry) {
+      result += escapeOut(matched);
+    } else if (mode === 'ssml') {
+      if (typeof entry.ipa === 'string' && entry.ipa.length) {
+        replacements += 1;
+        result += `<phoneme alphabet="ipa" ph="${xmlEscapeSsml(entry.ipa)}">${xmlEscapeSsml(matched)}</phoneme>`;
+      } else if (entry.alias !== undefined && entry.alias !== null && String(entry.alias).length) {
+        replacements += 1;
+        result += `<sub alias="${xmlEscapeSsml(entry.alias)}">${xmlEscapeSsml(matched)}</sub>`;
+      } else {
+        result += xmlEscapeSsml(matched);
+      }
+    } else if (entry.alias !== undefined && entry.alias !== null) {
+      const aliasStr = String(entry.alias);
+      if (aliasStr !== matched) replacements += 1;
+      result += aliasStr;
+    } else {
+      result += matched;
+    }
+    lastIdx = m.index + matched.length;
+    if (matched.length === 0) re.lastIndex += 1;
+  }
+  if (lastIdx < raw.length) result += escapeOut(raw.slice(lastIdx));
+  return { text: result, replacements };
+}
+
+/**
+ * Build a safe W3C SSML 1.1 document fragment from narration segments with optional
+ * custom pronunciation lexicon, per-segment xml:lang tags, and configurable break pauses.
+ */
+function buildSsmlSnippet(segments, { lang = 'en-US', lexicon = null, pauseMs = 350 } = {}) {
+  let safeLang = 'en-US';
+  if (lang && lang !== 'auto') {
+    safeLang = normalizeLanguage(lang);
+  }
+  const resolvedLexicon = lexicon === 'edu-stem'
+    ? Object.entries(getStarterEduStemLexicon(safeLang)).map(([term, alias]) => ({ term, alias, caseSensitive: true }))
+    : lexicon;
+  const clampedPause = Math.max(0, Math.min(3000, Math.round(Number(pauseMs) || 0)));
+  const body = (Array.isArray(segments) ? segments : [])
+    .filter((s) => s && String(s.text || '').trim())
+    .map((s) => {
+      let segLang = safeLang;
+      if (s.language) {
+        try {
+          const parsedLang = normalizeLanguage(s.language);
+          if (parsedLang && parsedLang !== 'auto') segLang = parsedLang;
+        } catch (_) {
+          segLang = safeLang;
+        }
+      }
+      const applied = applyPronunciationLexicon(String(s.text).trim(), resolvedLexicon, { mode: 'ssml' });
+      const langOpen = segLang && segLang !== safeLang ? `<lang xml:lang="${xmlEscapeSsml(segLang)}">` : '';
+      const langClose = langOpen ? '</lang>' : '';
+      const pause = clampedPause > 0 ? `<break time="${clampedPause}ms"/>` : '';
+      return `  <s>${langOpen}${applied.text}${langClose}</s>${pause}`;
+    })
+    .join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<speak version="1.1" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${xmlEscapeSsml(safeLang)}">\n${body}\n</speak>\n`;
+}
+
+module.exports={assessSourceCoverage,LABELS,normalizeLanguage,voiceCatalog,selectVoice,planDocument,routePlan,kokoroVoiceIds,sanitizePiperVoiceConfigJson,getStarterEduStemLexicon,applyPronunciationLexicon,buildSsmlSnippet};

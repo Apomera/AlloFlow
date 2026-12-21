@@ -180,6 +180,7 @@ function _ensureExportPreviewA11yCss() {
   style.textContent =
     R + ' :where(button,a,summary,input,select,textarea,label){touch-action:manipulation}' +
     R + ' :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
+    '#builder-citation-editor{inset-inline-end:0.75rem}' +
     '@media (forced-colors:active){' + R + ' :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}}' +
     '@media (prefers-reduced-motion:reduce){' + R + ',' + R + ' *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}' +
     '@media screen{' +
@@ -212,10 +213,13 @@ function _ensureExportPreviewA11yCss() {
     DK + ' ' + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]) *{color:#ffffff!important}' +
     DK + ' ' + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#b91c1c!important;color:#ffffff!important}' +
     DK + ' ' + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#ffffff!important}' +
-    DK + ' ' + R + ' button' + SOLID_EX + ':not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-current="location"]):not([aria-controls="builder-settings-panel"][aria-expanded="true"]):not([role="tab"][aria-expanded="true"]):not(#document-builder-navigation [role="tab"][aria-selected="true"]){background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#475569!important}' +
-    DK + ' ' + R + ' :is(button:is([aria-pressed="true"],[aria-checked="true"],[aria-current="location"],[aria-controls="builder-settings-panel"][aria-expanded="true"],[role="tab"][aria-expanded="true"]),#document-builder-navigation [role="tab"][aria-selected="true"]){background-color:#312e81!important;background-image:none!important;color:#ffffff!important;border-color:#818cf8!important}' +
-    DK + ' ' + R + ' :is(button:is([aria-pressed="true"],[aria-checked="true"],[aria-current="location"],[aria-controls="builder-settings-panel"][aria-expanded="true"],[role="tab"][aria-expanded="true"]),#document-builder-navigation [role="tab"][aria-selected="true"]) *{color:#ffffff!important}' +
+    DK + ' ' + R + ' button' + SOLID_EX + ':not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-current="location"]):not([aria-controls="builder-settings-panel"][aria-expanded="true"]):not([role="tab"][aria-expanded="true"]):not(#document-builder-navigation [role="tab"][aria-selected="true"]){background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#475569!important}' +
+    DK + ' ' + R + ' :is(button:is([aria-pressed="true"],[aria-checked="true"],[aria-current="location"],[aria-controls="builder-settings-panel"][aria-expanded="true"],[role="tab"][aria-expanded="true"]),#document-builder-navigation [role="tab"][aria-selected="true"]):not(:disabled):not([aria-disabled="true"]){background-color:#312e81!important;background-image:none!important;color:#ffffff!important;border-color:#818cf8!important}' +
+    DK + ' ' + R + ' :is(button:is([aria-pressed="true"],[aria-checked="true"],[aria-current="location"],[aria-controls="builder-settings-panel"][aria-expanded="true"],[role="tab"][aria-expanded="true"]),#document-builder-navigation [role="tab"][aria-selected="true"]):not(:disabled):not([aria-disabled="true"]) *{color:#ffffff!important}' +
+    DK + ' ' + R + ' button:is(:disabled,[aria-disabled="true"]){background-color:#0f172a!important;background-image:none!important;color:#94a3b8!important;border:1px dashed #64748b!important;opacity:1!important}' +
+    DK + ' ' + R + ' button:is(:disabled,[aria-disabled="true"]) *{color:#94a3b8!important}' +
     DK + ' ' + R + ' :where(input,select,textarea){background-color:#020617!important;color:#f8fafc!important;border-color:#475569!important}' +
+    DK + ' ' + R + ' :where(input,select,textarea):disabled{background-color:#0f172a!important;color:#94a3b8!important;border:1px dashed #64748b!important;opacity:1!important}' +
     DK + ' ' + R + ' :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}' +
     DK + ' ' + R + ' a{color:#93c5fd!important}' +
     DK + ' ' + R + ' :focus-visible{outline:2px solid #93c5fd!important;outline-offset:2px!important}' +
@@ -226,10 +230,14 @@ function _ensureExportPreviewA11yCss() {
     HC + ' ' + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,form,fieldset,ul,ol,li,p,code,kbd,span,label,table,thead,tbody,tfoot,tr,th,td)[class*="bg-"]:not([class*="bg-black/"]):not([class*="bg-slate-950/"]){background-color:#000000!important;background-image:none!important;color:#ffffff!important;border-color:#ffff00!important}' +
     HC + ' ' + R + ' :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,label,legend,summary,span,strong,em,small,code,kbd,div){color:#ffffff!important}' +
     HC + ' ' + R + ' a{color:#ffff00!important;text-decoration:underline!important}' +
-    HC + ' ' + R + ' button{background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}' +
-    HC + ' ' + R + ' button *{color:#ffff00!important}' +
-    HC + ' ' + R + ' :is(button:is([aria-pressed="true"],[aria-checked="true"],[aria-current="location"],[aria-controls="builder-settings-panel"][aria-expanded="true"],[role="tab"][aria-expanded="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-cyan-7"],[class*="bg-cyan-8"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]),#document-builder-navigation [role="tab"][aria-selected="true"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' +
-    HC + ' ' + R + ' :is(button:is([aria-pressed="true"],[aria-checked="true"],[aria-current="location"],[aria-controls="builder-settings-panel"][aria-expanded="true"],[role="tab"][aria-expanded="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-cyan-7"],[class*="bg-cyan-8"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]),#document-builder-navigation [role="tab"][aria-selected="true"]) *{color:#000000!important}' +
+    HC + ' ' + R + ' button:not(:disabled):not([aria-disabled="true"]){background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}' +
+    HC + ' ' + R + ' button:not(:disabled):not([aria-disabled="true"]) *{color:#ffff00!important}' +
+    HC + ' ' + R + ' :is(button:is([aria-pressed="true"],[aria-checked="true"],[aria-current="location"],[aria-controls="builder-settings-panel"][aria-expanded="true"],[role="tab"][aria-expanded="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-cyan-7"],[class*="bg-cyan-8"],[class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]),#document-builder-navigation [role="tab"][aria-selected="true"]):not(:disabled):not([aria-disabled="true"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' +
+    HC + ' ' + R + ' :is(button:is([aria-pressed="true"],[aria-checked="true"],[aria-current="location"],[aria-controls="builder-settings-panel"][aria-expanded="true"],[role="tab"][aria-expanded="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-cyan-7"],[class*="bg-cyan-8"],[class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]),#document-builder-navigation [role="tab"][aria-selected="true"]):not(:disabled):not([aria-disabled="true"]) *{color:#000000!important}' +
+    HC + ' ' + R + ' button:hover:not(:disabled):not([aria-disabled="true"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' +
+    HC + ' ' + R + ' button:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000!important}' +
+    HC + ' ' + R + ' :is(button:is([aria-pressed="true"],[aria-checked="true"],[aria-current="location"],[aria-controls="builder-settings-panel"][aria-expanded="true"],[role="tab"][aria-expanded="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-cyan-7"],[class*="bg-cyan-8"],[class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]),#document-builder-navigation [role="tab"][aria-selected="true"]):hover:not(:disabled):not([aria-disabled="true"]){background-color:#000000!important;color:#ffff00!important;border-color:#ffff00!important;outline:2px solid #ffffff!important;outline-offset:1px!important}' +
+    HC + ' ' + R + ' :is(button:is([aria-pressed="true"],[aria-checked="true"],[aria-current="location"],[aria-controls="builder-settings-panel"][aria-expanded="true"],[role="tab"][aria-expanded="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-cyan-7"],[class*="bg-cyan-8"],[class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]),#document-builder-navigation [role="tab"][aria-selected="true"]):hover:not(:disabled):not([aria-disabled="true"]) *{color:#ffff00!important}' +
     HC + ' ' + R + ' button:is(:disabled,[aria-disabled="true"]){background-color:#000000!important;color:#cbd5e1!important;border:2px dashed #cbd5e1!important;opacity:1!important}' +
     HC + ' ' + R + ' button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1!important}' +
     HC + ' ' + R + ' details > summary:is([class*="bg-indigo-6"],[class*="bg-indigo-7"]){background-color:#ffff00!important;color:#000000!important;border:2px solid #ffff00!important}' +
@@ -11088,13 +11096,13 @@ function ExportPreviewView(props) {
               if (toolSearchOpen && !e.target.closest?.('[data-builder-tool-search]') && !toolSearchButtonRef.current?.contains(e.target)) closeBuilderToolSearch(false);
             }}>
               {editingCitationId && (
-                <form ref={citationEditorRef} id="builder-citation-editor" data-builder-citation-editor="1" tabIndex={-1} role="dialog" aria-modal="false" aria-labelledby="builder-citation-editor-title" aria-describedby="builder-citation-editor-help" onSubmit={saveCitationEdit} className="absolute right-3 top-16 z-[190] flex max-h-[calc(100%-5rem)] w-[min(32rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-xl border border-cyan-400 bg-white text-slate-800 shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700">
+                <form ref={citationEditorRef} id="builder-citation-editor" data-builder-citation-editor="1" tabIndex={-1} role="dialog" aria-modal="false" aria-labelledby="builder-citation-editor-title" aria-describedby="builder-citation-editor-help" onSubmit={saveCitationEdit} className="absolute end-3 top-16 z-[190] flex max-h-[calc(100%-5rem)] w-[min(32rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-xl border border-cyan-400 bg-white text-slate-800 shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700">
                   <div className="flex items-start justify-between gap-3 border-b border-cyan-200 bg-cyan-50 px-3 py-2">
                     <div>
                       <h3 id="builder-citation-editor-title" className="text-sm font-black text-cyan-950">{builderText("export_preview.ui.edit_citation", "Edit citation")}</h3>
                       <p id="builder-citation-editor-help" className="mt-0.5 text-[10px] leading-snug text-cyan-900">{builderText("export_preview.ui.combine_sources_adjust_locators_and_control", "Combine sources, adjust locators, and control how each source appears. Escape cancels.")}</p>
                     </div>
-                    <button type="button" onClick={() => closeCitationEditor(true)} className="rounded px-1.5 py-0.5 text-lg leading-none text-slate-500 hover:bg-white" aria-label={t("export_preview.accessibility.close_citation_editor") || "Close citation editor"}>×</button>
+                    <button type="button" onClick={() => closeCitationEditor(true)} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded text-lg leading-none text-slate-600 hover:bg-white" aria-label={t("export_preview.accessibility.close_citation_editor") || "Close citation editor"}>×</button>
                   </div>
                   <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
                     {citationItemsDraft.map((item, index) => {
@@ -11198,24 +11206,24 @@ function ExportPreviewView(props) {
                     {/* Alternative format exports — flattened directly inside the Export popover so there is no nested flyout or double Escape */}
                       <fieldset disabled={exportActionBusy || !!altExportBusy} aria-label={t("export_preview.accessibility.additional_export_formats") || "Additional export formats"} aria-busy={!!altExportBusy} className="allo-builder-export-formats border-t border-slate-200 pt-2 space-y-1">
                         <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2 pt-1">{builderText("export_preview.ui.editable_documents", "Editable documents")}</div>
-                        <button type="button" disabled={!!altExportBusy} onClick={() => runOfficeExport('docx')} className="w-full text-left px-2 py-1.5 text-[11px] font-medium text-sky-700 hover:bg-sky-50 rounded-lg disabled:opacity-50">{altExportBusy === 'docx' ? builderText("export_preview.ui.building_word", "Building Word...") : builderText("export_preview.ui.accessible_word_docx", "Accessible Word (.docx)")}</button>
-                        <button type="button" disabled={!!altExportBusy} onClick={() => runOfficeExport('odt')} className="w-full text-left px-2 py-1.5 text-[11px] font-medium text-teal-700 hover:bg-teal-50 rounded-lg disabled:opacity-50">{altExportBusy === 'odt' ? builderText("export_preview.ui.building_odt", "Building ODT...") : builderText("export_preview.ui.opendocument_odt", "OpenDocument (.odt)")}</button>
+                        <button type="button" disabled={!!altExportBusy} onClick={() => runOfficeExport('docx')} className="w-full text-start px-2 py-1.5 text-[11px] font-medium text-sky-700 hover:bg-sky-50 rounded-lg disabled:opacity-50">{altExportBusy === 'docx' ? builderText("export_preview.ui.building_word", "Building Word...") : builderText("export_preview.ui.accessible_word_docx", "Accessible Word (.docx)")}</button>
+                        <button type="button" disabled={!!altExportBusy} onClick={() => runOfficeExport('odt')} className="w-full text-start px-2 py-1.5 text-[11px] font-medium text-teal-700 hover:bg-teal-50 rounded-lg disabled:opacity-50">{altExportBusy === 'odt' ? builderText("export_preview.ui.building_odt", "Building ODT...") : builderText("export_preview.ui.opendocument_odt", "OpenDocument (.odt)")}</button>
                         <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2 pt-1">Google Drive</div>
                         {mailboxConfig ? <>
-                          <button type="button" data-help-key="doc_builder_send_to_drive" disabled={!!altExportBusy || !!driveDeliveryBusy} onClick={sendDocToDrive} className="w-full text-left px-2 py-1.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-50 rounded-lg disabled:opacity-50">{driveDeliveryBusy === 'doc' ? builderText("export_preview.ui.sending_to_drive", "Sending to Drive…") : builderText("export_preview.ui.google_doc_send_to_my_drive", "Google Doc (send to my Drive)")}</button>
+                          <button type="button" data-help-key="doc_builder_send_to_drive" disabled={!!altExportBusy || !!driveDeliveryBusy} onClick={sendDocToDrive} className="w-full text-start px-2 py-1.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-50 rounded-lg disabled:opacity-50">{driveDeliveryBusy === 'doc' ? builderText("export_preview.ui.sending_to_drive", "Sending to Drive…") : builderText("export_preview.ui.google_doc_send_to_my_drive", "Google Doc (send to my Drive)")}</button>
                           {formQuizzes.length > 0 && <>
                             {formQuizzes.length > 1 && <select aria-label={t("export_preview.accessibility.quiz_to_send_as_a_google_form") || "Quiz to send as a Google Form"} value={selectedFormQuizKey || formQuizzes[formQuizzes.length - 1].key} onChange={(event) => setSelectedFormQuizKey(event.target.value)} disabled={!!altExportBusy || !!driveDeliveryBusy} className="w-full border border-slate-300 rounded-lg px-2 py-1 text-[11px] text-slate-700 bg-white">{formQuizzes.map((quiz) => <option key={quiz.key} value={quiz.key}>{quiz.title}</option>)}</select>}
-                            <button type="button" data-help-key="doc_builder_send_quiz_to_form" disabled={!!altExportBusy || !!driveDeliveryBusy} onClick={sendQuizToForm} className="w-full text-left px-2 py-1.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-50 rounded-lg disabled:opacity-50">{driveDeliveryBusy === 'form' ? builderText("export_preview.ui.creating_the_form", "Creating the Form…") : builderText("export_preview.ui.google_form_quiz_send_to_my", "Google Form (quiz, send to my Drive)")}</button>
+                            <button type="button" data-help-key="doc_builder_send_quiz_to_form" disabled={!!altExportBusy || !!driveDeliveryBusy} onClick={sendQuizToForm} className="w-full text-start px-2 py-1.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-50 rounded-lg disabled:opacity-50">{driveDeliveryBusy === 'form' ? builderText("export_preview.ui.creating_the_form", "Creating the Form…") : builderText("export_preview.ui.google_form_quiz_send_to_my", "Google Form (quiz, send to my Drive)")}</button>
                           </>}
                           {driveDeliveryLink && <a href={driveDeliveryLink.url} target="_blank" rel="noopener noreferrer" className="block px-2 py-1 text-[11px] font-semibold text-emerald-800 underline">{builderText("export_preview.ui.open", "Open")} {driveDeliveryLink.label} {builderText("export_preview.ui.in_drive", "in Drive ↗")}</a>}
                           <p className="px-2 pb-1 text-[10px] text-slate-500">{builderText("export_preview.ui.files_land_in_your_drive_under", "Files land in your Drive under AlloFlow Class Mailbox / Delivered documents.")}</p>
-                        </> : <button type="button" data-help-key="doc_builder_connect_mailbox" onClick={openMailboxSetup} className="w-full text-left px-2 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100 rounded-lg">{builderText("export_preview.ui.connect_your_class_mailbox_to_send", "Connect your Class Mailbox to send documents to your Drive →")}</button>}
+                        </> : <button type="button" data-help-key="doc_builder_connect_mailbox" onClick={openMailboxSetup} className="w-full text-start px-2 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100 rounded-lg">{builderText("export_preview.ui.connect_your_class_mailbox_to_send", "Connect your Class Mailbox to send documents to your Drive →")}</button>}
                         {qtiAssessments.length > 0 && <>
                           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2 pt-1">{builderText("export_preview.ui.assessment_packages", "Assessment packages")}</div>
                           {qtiAssessments.length > 1 && <select aria-label={t("export_preview.accessibility.quiz_to_export_as_qti") || "Quiz to export as QTI"} value={selectedQtiKey} onChange={(event) => setSelectedQtiKey(event.target.value)} disabled={!!altExportBusy} className="w-full border border-slate-300 rounded-md px-2 py-1 text-[11px] bg-white">
                             {qtiAssessments.map(({ item, key }, index) => <option key={key} value={key}>{item.title || builderText("export_preview.ui.quiz", "Quiz {v1}", { v1: index + 1 })}</option>)}
                           </select>}
-                          <button type="button" disabled={!!altExportBusy} onClick={() => runPackageExport('qti')} className="w-full text-left px-2 py-1.5 text-[11px] font-medium text-violet-700 hover:bg-violet-50 rounded-lg disabled:opacity-50">{altExportBusy === 'qti' ? builderText("export_preview.ui.building_qti", "Building QTI...") : builderText("export_preview.ui.qti_quiz_package", "QTI quiz package")}</button>
+                          <button type="button" disabled={!!altExportBusy} onClick={() => runPackageExport('qti')} className="w-full text-start px-2 py-1.5 text-[11px] font-medium text-violet-700 hover:bg-violet-50 rounded-lg disabled:opacity-50">{altExportBusy === 'qti' ? builderText("export_preview.ui.building_qti", "Building QTI...") : builderText("export_preview.ui.qti_quiz_package", "QTI quiz package")}</button>
                           <div className="px-2 text-[10px] leading-tight text-slate-500">{builderText("export_preview.ui.qti_uses_the_selected_quizs_structured", "QTI uses the selected quiz's structured questions and answers.")}</div>
                         </>}
                         {h5pActivities.length > 0 && <>
@@ -11223,7 +11231,7 @@ function ExportPreviewView(props) {
                           {h5pActivities.length > 1 && <select aria-label={t("export_preview.accessibility.activity_to_export_as_h5p") || "Activity to export as H5P"} value={selectedH5PKey} onChange={(event) => setSelectedH5PKey(event.target.value)} disabled={!!altExportBusy} className="w-full border border-slate-300 rounded-md px-2 py-1 text-[11px] bg-white">
                             {h5pActivities.map(({ item, key }, index) => <option key={key} value={key}>{item.title || `${item.type === 'quiz' ? builderText("export_preview.ui.h5p_quiz", "Quiz") : item.type === 'simplified' ? builderText("export_preview.ui.h5p_cloze_reading", "Cloze reading") : item.type === 'note-taking' ? builderText("export_preview.ui.h5p_study_notes", "Study notes") : builderText("export_preview.ui.h5p_study_cards", "Study cards")} ${index + 1}`}</option>)}
                           </select>}
-                          <button type="button" aria-describedby="h5p-compatibility-summary" disabled={!!altExportBusy || !h5pCompatibility.ready} onClick={() => runPackageExport('h5p')} className="w-full text-left px-2 py-1.5 text-[11px] font-medium text-fuchsia-700 hover:bg-fuchsia-50 rounded-lg disabled:opacity-50">{altExportBusy === 'h5p' ? builderText("export_preview.ui.building_h5p", "Building H5P...") : builderText("export_preview.ui.h5p_interactive_activity_h5p", "H5P interactive activity (.h5p)")}</button>
+                          <button type="button" aria-describedby="h5p-compatibility-summary" disabled={!!altExportBusy || !h5pCompatibility.ready} onClick={() => runPackageExport('h5p')} className="w-full text-start px-2 py-1.5 text-[11px] font-medium text-fuchsia-700 hover:bg-fuchsia-50 rounded-lg disabled:opacity-50">{altExportBusy === 'h5p' ? builderText("export_preview.ui.building_h5p", "Building H5P...") : builderText("export_preview.ui.h5p_interactive_activity_h5p", "H5P interactive activity (.h5p)")}</button>
                           <div id="h5p-compatibility-summary" role="status" className={`px-2 text-[10px] leading-tight ${h5pCompatibility.ready ? (h5pCompatibility.omitted || h5pCompatibility.omittedMedia ? 'text-amber-700' : 'text-emerald-700') : 'text-red-700'}`}>
                             {h5pCompatibility.valid} {builderText("export_preview.ui.of", "of")} {h5pCompatibility.total} {h5pCompatibility.unit}{h5pCompatibility.total === 1 ? '' : 's'} {builderText("export_preview.ui.ready_for", "ready for")} {h5pCompatibility.library || 'H5P'}.
                             {h5pCompatibility.omitted > 0 ? (" " + builderText("export_preview.ui.incomplete_or_incompatible", "{v1} incomplete or incompatible.", { v1: h5pCompatibility.omitted })) : ''}
@@ -11235,7 +11243,7 @@ function ExportPreviewView(props) {
                           <div className="px-2 text-[10px] leading-tight text-slate-500">{builderText("export_preview.ui.mcq_only_quizzes_export_as_single", "MCQ-only quizzes export as Single Choice Set. Mixed assessments export as Question Set with Multiple Choice, Fill in the Blanks, and ungraded Essay adaptations. The destination needs the referenced H5P libraries installed.")}</div>
                         </>}
                         <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2 pt-1">{builderText("export_preview.ui.content_package", "Content package")}</div>
-                        <button type="button" disabled={!!altExportBusy} onClick={() => runPackageExport('ims')} className="w-full text-left px-2 py-1.5 text-[11px] font-medium text-violet-700 hover:bg-violet-50 rounded-lg disabled:opacity-50">{altExportBusy === 'ims' ? builderText("export_preview.ui.building_ims", "Building IMS...") : builderText("export_preview.ui.ims_content_package", "IMS content package")}</button>
+                        <button type="button" disabled={!!altExportBusy} onClick={() => runPackageExport('ims')} className="w-full text-start px-2 py-1.5 text-[11px] font-medium text-violet-700 hover:bg-violet-50 rounded-lg disabled:opacity-50">{altExportBusy === 'ims' ? builderText("export_preview.ui.building_ims", "Building IMS...") : builderText("export_preview.ui.ims_content_package", "IMS content package")}</button>
                         <div className="px-2 text-[10px] leading-tight text-slate-500">{builderText("export_preview.ui.ims_includes_the_current_editable_builder", "IMS includes the current editable Builder document.")}</div>
                         <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 px-2 pt-1">{builderText("export_preview.ui.reading_text", "Reading & text")}</div>
                         <button type="button" disabled={!!altExportBusy} onClick={() => {
@@ -11391,7 +11399,7 @@ function ExportPreviewView(props) {
                           } finally {
                             finishAlternativeExport();
                           }
-                        }} className="w-full text-left px-2 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 rounded-lg disabled:opacity-50">{builderText("export_preview.ui.plain_text_txt", "📄 Plain Text (.txt)")}</button>
+                        }} className="w-full text-start px-2 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 rounded-lg disabled:opacity-50">{builderText("export_preview.ui.plain_text_txt", "📄 Plain Text (.txt)")}</button>
                         <button type="button" onClick={async () => {
                           const doc = exportPreviewRef.current?.contentDocument;
                           if (!doc) return;
@@ -11416,7 +11424,7 @@ function ExportPreviewView(props) {
                             addToast(result.warnings.length ? result.warnings.join(' ') : builderText("export_preview.ui.markdown_prepared_from_the_current_document", "Markdown prepared from the current document."), result.warnings.length ? 'warning' : 'success');
                           } catch (error) { addToast((builderText("export_preview.ui.markdown_export_failed", "Markdown export failed:") + " ") + (error?.message || builderText("export_preview.ui.unknown_error", "unknown error")), 'error'); }
                           finally { finishAlternativeExport(); }
-                        }} className="w-full text-left px-2 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 rounded-lg">{builderText("export_preview.ui.markdown_md", "📝 Markdown (.md)")}</button>
+                        }} className="w-full text-start px-2 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 rounded-lg">{builderText("export_preview.ui.markdown_md", "📝 Markdown (.md)")}</button>
                         <button type="button" disabled={!!altExportBusy} onClick={async () => {
                           if (altExportBusy) return;
                           if (!beginAlternativeExport('notebooklm')) return;
@@ -12700,7 +12708,7 @@ function ExportPreviewView(props) {
                             addToast(copied ? builderText("export_preview.ui.copied_to_clipboard_downloaded_md_paste", "Copied to clipboard + downloaded .md — paste or upload into NotebookLM as a source") : builderText("export_preview.ui.downloaded_md_upload_it_into_notebooklm", "Downloaded .md — upload it into NotebookLM as a source"), 'success');
                           } catch (e) { if (addToast) addToast(builderText("export_preview.ui.notebooklm_export_failed", "NotebookLM export failed"), 'error'); }
                           finally { finishAlternativeExport(); }
-                        }} className="w-full text-left px-2 py-1.5 text-[11px] font-medium text-indigo-700 hover:bg-indigo-50 rounded-lg disabled:opacity-50">{altExportBusy === 'notebooklm' ? builderText("export_preview.ui.building_notebooklm_source", "Building NotebookLM source...") : builderText("export_preview.ui.send_to_notebooklm_md", "📓 Send to NotebookLM (.md)")}</button>
+                        }} className="w-full text-start px-2 py-1.5 text-[11px] font-medium text-indigo-700 hover:bg-indigo-50 rounded-lg disabled:opacity-50">{altExportBusy === 'notebooklm' ? builderText("export_preview.ui.building_notebooklm_source", "Building NotebookLM source...") : builderText("export_preview.ui.send_to_notebooklm_md", "📓 Send to NotebookLM (.md)")}</button>
                         <button type="button" disabled={!!altExportBusy} onClick={async () => {
                           const _preflight = runBuilderPreflight('epub', false);
                           if (_preflight.errors) { addToast && addToast(builderText("export_preview.ui.epub_export_stopped_fix_the_blocking", "ePub export stopped: fix the blocking preflight issues first."), 'error'); return; }
@@ -13090,7 +13098,7 @@ function ExportPreviewView(props) {
                           }
                           } catch (error) { addToast && addToast((builderText("export_preview.ui.epub_export_failed", "ePub export failed:") + " ") + (error?.message || builderText("export_preview.ui.unknown_error", "unknown error")), 'error'); }
                           finally { finishAlternativeExport(); }
-                        }} className="w-full text-left px-2 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 rounded-lg disabled:opacity-50">{altExportBusy === 'epub' ? builderText("export_preview.ui.building_epub", "Building ePub...") : builderText("export_preview.ui.epub_e_readers", "📚 ePub (e-readers)")}</button>
+                        }} className="w-full text-start px-2 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 rounded-lg disabled:opacity-50">{altExportBusy === 'epub' ? builderText("export_preview.ui.building_epub", "Building ePub...") : builderText("export_preview.ui.epub_e_readers", "📚 ePub (e-readers)")}</button>
                         <button type="button" disabled={!!altExportBusy} onClick={async () => {
                           const doc = exportPreviewRef.current?.contentDocument;
                           if (!doc) return;
@@ -13345,7 +13353,7 @@ const _downloadBRF = (brf) => {
                           });
                           } catch (error) { addToast && addToast((builderText("export_preview.ui.braille_export_failed", "Braille export failed:") + " ") + (error?.message || builderText("export_preview.ui.unknown_error", "unknown error")), 'error'); }
                           finally { finishAlternativeExport(); }
-                        }} className="w-full text-left px-2 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 rounded-lg disabled:opacity-50">{altExportBusy === 'brf' ? builderText("export_preview.ui.building_braille", "Building Braille...") : builderText("export_preview.ui.electronic_braille_brf", "⠿ Electronic Braille (.brf)")}</button>
+                        }} className="w-full text-start px-2 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 rounded-lg disabled:opacity-50">{altExportBusy === 'brf' ? builderText("export_preview.ui.building_braille", "Building Braille...") : builderText("export_preview.ui.electronic_braille_brf", "⠿ Electronic Braille (.brf)")}</button>
                       </fieldset>
                     </div>
                   </details>
@@ -13421,7 +13429,7 @@ const _downloadBRF = (brf) => {
                 {/* Resource Toggles */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <div className="text-[11px] font-bold text-slate-600 uppercase">{builderText("export_preview.ui.include_resources", "Include Resources")}{resourceItems.length > 0 && <span className="ml-1 font-semibold text-slate-500 normal-case">({includedResourceCount}/{resourceItems.length})</span>}</div>
+                    <div className="text-[11px] font-bold text-slate-600 uppercase">{builderText("export_preview.ui.include_resources", "Include Resources")}{resourceItems.length > 0 && <span className="ms-1 font-semibold text-slate-500 normal-case">({includedResourceCount}/{resourceItems.length})</span>}</div>
                     {(() => {
                       const available = _builderResourceOptions(history, t);
                       const allOn = available.length > 0 && available.every(([key]) => _builderResourceIncluded(exportConfig, key));
@@ -13507,7 +13515,7 @@ const _downloadBRF = (brf) => {
                             )}
                           </div>
                           {key === 'includeGlossary' && isIncluded && (
-                            <div className="ml-6 mb-1.5 grid grid-cols-2 gap-1" role="group" aria-label={builderText("export_preview.glossary_display_quick", "Glossary display mode")}>
+                            <div className="ms-6 mb-1.5 grid grid-cols-2 gap-1" role="group" aria-label={builderText("export_preview.glossary_display_quick", "Glossary display mode")}>
                               {[
                                 ['table', builderText('export_preview.ui.glossary_quick_table', 'Table')],
                                 ['flash-cards', builderText('export_preview.ui.glossary_quick_cards', 'Cards')],
@@ -13526,7 +13534,7 @@ const _downloadBRF = (brf) => {
                             </div>
                           )}
                           {key === 'includeTimeline' && isIncluded && (
-                            <div className="ml-6 mb-1 flex flex-wrap gap-1" role="group" aria-label={t("export_preview.timeline_display_quick") || "Timeline display mode"}>
+                            <div className="ms-6 mb-1 flex flex-wrap gap-1" role="group" aria-label={t("export_preview.timeline_display_quick") || "Timeline display mode"}>
                               {[['list', 'List'], ['cuttable-strips', 'Cuttable strips']].map(([modeVal, modeLabel]) => {
                                 const active = (exportConfig.timelineDisplayMode || 'list') === modeVal;
                                 return (
@@ -13539,7 +13547,7 @@ const _downloadBRF = (brf) => {
                             </div>
                           )}
                           {key === 'includeConceptSort' && isIncluded && (
-                            <label className="ml-6 mb-1 flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
+                            <label className="ms-6 mb-1 flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
                               <input type="checkbox" checked={exportConfig.conceptSortInteractive !== false}
                                 onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, conceptSortInteractive: e.target.checked }))}
                                 className="rounded" />
@@ -13547,13 +13555,13 @@ const _downloadBRF = (brf) => {
                             </label>
                           )}
                           {showCloze && (
-                            <div className="ml-5 mb-1">
+                            <div className="ms-5 mb-1">
                               <label className="flex items-start gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5" title={t("export_preview.accessibility.blanks_out_the_glossary_words_in_the_passage_and_adds_a_word") || "Blanks out the glossary words in the passage and adds a word bank. The answer key rides with the teacher copy."}>
                                 <input type="checkbox" checked={!!exportConfig.clozeWorksheet} onChange={(e) => setExportConfigAndRefresh(p => e.target.checked ? ({ ...p, clozeWorksheet: true, clozeInteractive: exportPreviewMode === 'html', clozeMaxPerTerm: p.clozeMaxPerTerm ?? 1, clozeWordBankPosition: p.clozeWordBankPosition || 'top' }) : ({ ...p, clozeWorksheet: false, clozeInteractive: false }))} className="rounded mt-0.5" />
                                 <span>{builderText("export_preview.ui.fill_in_the_blanks", "✏️ Fill in the blanks")} <span className="block text-[11px] text-slate-600 leading-tight">{builderText("export_preview.ui.blanks_the_glossary_words_and_adds", "Blanks the glossary words and adds a word bank.")}</span></span>
                               </label>
                               {exportConfig.clozeWorksheet && (
-                                <div className="ml-6 mt-1 flex flex-wrap gap-1" role="group" aria-label={t("export_preview.cloze_frequency_label") || "Blank frequency"}>
+                                <div className="ms-6 mt-1 flex flex-wrap gap-1" role="group" aria-label={t("export_preview.cloze_frequency_label") || "Blank frequency"}>
                                   {[[1, '1 blank per word'], [0, 'All occurrences']].map(([val, lbl]) => {
                                     const active = val === 0 ? exportConfig.clozeMaxPerTerm === 0 : (exportConfig.clozeMaxPerTerm ?? 1) === 1;
                                     return (
@@ -13769,7 +13777,7 @@ const _downloadBRF = (brf) => {
                             deleteExportPreset(key);
                           }}
                           onBlur={() => { if (confirmDeletePresetKey === key) setConfirmDeletePresetKey(''); }}
-                          className={`min-w-6 min-h-6 px-1.5 py-1 border border-l-0 rounded-r-lg text-[11px] font-bold transition-all ${confirmDeletePresetKey === key ? 'bg-red-600 border-red-600 text-white hover:bg-red-700' : 'bg-white border-violet-600 text-red-700 hover:text-red-800 hover:bg-red-50'}`}
+                          className={`min-w-11 min-h-11 inline-flex items-center justify-center px-1.5 py-1 border border-s-0 rounded-r-lg text-xs font-bold transition-all ${confirmDeletePresetKey === key ? 'bg-red-600 border-red-600 text-white hover:bg-red-700' : 'bg-white border-violet-600 text-red-700 hover:text-red-800 hover:bg-red-50'}`}
                           aria-label={confirmDeletePresetKey === key ? (`Confirm delete "${preset.name}" preset`) : (t("export_preview.accessibility.delete_value1_preset", { value1: (preset.name) }) || `Delete "${preset.name}" preset`)}
                           title={confirmDeletePresetKey === key ? 'Click again to delete preset' : (t("export_preview.accessibility.delete_value1_preset", { value1: (preset.name) }) || `Delete "${preset.name}" preset`)}
                         >{confirmDeletePresetKey === key ? builderText("export_preview.ui.delete", "Delete?") : <X size={10} />}</button>
@@ -13844,14 +13852,14 @@ const _downloadBRF = (brf) => {
                       <button
                         type="button"
                         onClick={openBrandEditor}
-                        className="flex-1 min-w-0 text-left text-[11px] px-2.5 py-1.5 rounded-l-lg hover:bg-rose-100/60 transition-colors"
+                        className="flex-1 min-w-0 text-start text-[11px] px-2.5 py-1.5 rounded-l-lg hover:bg-rose-100/60 transition-colors"
                       >🏷️ <strong>{builderText("export_preview.ui.first_time", "First time?")}</strong> {builderText("export_preview.ui.set_up_your_school_brand_colors", "Set up your school brand → colors, fonts, logo for branded exports")}</button>
                       <button
                         type="button"
                         onClick={dismissBrandTip}
                         aria-label={t("export_preview.accessibility.dismiss_brand_tip") || "Dismiss school brand tip"}
                         title={t("export_preview.accessibility.dismiss_brand_tip") || "Dismiss school brand tip"}
-                        className="shrink-0 w-8 h-8 mt-0.5 mr-0.5 inline-flex items-center justify-center rounded-md text-xs font-bold text-rose-700 hover:bg-rose-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+                        className="shrink-0 min-w-11 min-h-11 mt-0.5 me-1 inline-flex items-center justify-center rounded-md text-xs font-bold text-rose-700 hover:bg-rose-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
                       >×</button>
                     </div>
                   )}
@@ -14142,7 +14150,7 @@ const _downloadBRF = (brf) => {
                     <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5">
                       <input type="checkbox" checked={exportConfig.includeTeacherKey} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, includeTeacherKey: e.target.checked }))} className="rounded" />{builderText("export_preview.ui.teacher_answer_key", "📎 Teacher Answer Key")}</label>
                     {exportPreviewMode === 'html' && exportConfig.includeTeacherKey && exportConfig.assessmentMode !== true && (
-                      <div className="ml-5 rounded-lg border border-emerald-200 bg-emerald-50 p-2">
+                      <div className="ms-5 rounded-lg border border-emerald-200 bg-emerald-50 p-2">
                         <label className="flex items-start gap-2 text-xs font-semibold text-emerald-950 cursor-pointer">
                           <input type="checkbox" checked={exportConfig.separateTeacherStudentFiles !== false} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, separateTeacherStudentFiles: e.target.checked }))} className="mt-0.5 rounded" />
                           <span>{builderText("export_preview.ui.separate_student_teacher_files", "Separate student + teacher files")} <span className="font-normal">{builderText("export_preview.ui.recommended", "(recommended)")}</span></span>
@@ -14240,7 +14248,7 @@ const _downloadBRF = (brf) => {
                           </label>
                         </div>
                         {exportConfig.glossaryDisplayMode === 'bilingual' && glossaryLangs.length > 0 && (
-                          <fieldset className="mt-2 pl-1 border-0 p-0 m-0" data-export-glossary-languages>
+                          <fieldset className="mt-2 ps-1 border-0 p-0 m-0" data-export-glossary-languages>
                             <legend className="text-[11px] font-semibold text-slate-700 mb-1">{glText('export.glossary_bilingual_languages', 'Languages to include')}</legend>
                             {glossaryLangs.map(lang => (
                               <label key={lang} className={glOption}>
@@ -14259,7 +14267,7 @@ const _downloadBRF = (brf) => {
                           </fieldset>
                         )}
                         {exportConfig.glossaryDisplayMode === 'word-wall' && (
-                          <div className="mt-2 pl-1" data-export-glossary-word-wall>
+                          <div className="mt-2 ps-1" data-export-glossary-word-wall>
                             <label className={glOption}>
                               <input type="checkbox" className="rounded" checked={exportConfig.glossaryWordWallDefinition === true} disabled={!exportConfig.includeGlossary} onChange={(e) => { const on = e.target.checked; setExportConfigAndRefresh(p => ({ ...p, glossaryWordWallDefinition: on })); }} />
                               {glText('export.glossary_word_wall_definition', 'Add a short definition')}
@@ -14273,7 +14281,7 @@ const _downloadBRF = (brf) => {
                           </div>
                         )}
                         {exportConfig.glossaryDisplayMode === 'worksheet' && (
-                          <div className="mt-2 pl-1" data-export-glossary-worksheet>
+                          <div className="mt-2 ps-1" data-export-glossary-worksheet>
                             <div id="export-glossary-worksheet-label" className="text-[11px] font-semibold text-slate-700 mb-1">{glText('export.glossary_worksheet_type', 'Worksheet type')}</div>
                             <div role="radiogroup" aria-labelledby="export-glossary-worksheet-label">
                               <label className={glOption}>
@@ -14290,7 +14298,7 @@ const _downloadBRF = (brf) => {
                         )}
                         {/* Image size — only relevant for table mode (cards have their own sizing). */}
                         {(exportConfig.glossaryDisplayMode || 'table') === 'table' && (
-                          <div className="mt-2 pl-1">
+                          <div className="mt-2 ps-1">
                             <div className="text-[11px] font-semibold text-slate-700 mb-1">{builderText("export_preview.ui.image_size", "Image size")}</div>
                             <div className="flex flex-wrap gap-1.5">
                               {[
@@ -14323,7 +14331,7 @@ const _downloadBRF = (brf) => {
                         )}
                         {/* Glossary rich detail fields — on by default in Table, Bilingual, Flash Cards & Language Cards (tier badge is opt-in); clean by default in Worksheet & Word Wall. */}
                         {(exportConfig.glossaryDisplayMode || 'table') !== 'worksheet' && (exportConfig.glossaryDisplayMode || 'table') !== 'word-wall' && (
-                          <fieldset className="mt-2 pl-1 border-0 p-0 m-0" data-export-glossary-details>
+                          <fieldset className="mt-2 ps-1 border-0 p-0 m-0" data-export-glossary-details>
                             <legend className="text-[11px] font-semibold text-slate-700 mb-1">{glText('export.glossary_include_details', 'Word details to include')}</legend>
                             <label className={glOption}>
                               <input type="checkbox" className="rounded" checked={exportConfig.glossaryIncludePronunciation !== false} disabled={!exportConfig.includeGlossary} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, glossaryIncludePronunciation: e.target.checked }))} />
@@ -14358,7 +14366,7 @@ const _downloadBRF = (brf) => {
                             <input type="radio" name="timelineDisplayMode" checked={exportConfig.timelineDisplayMode === 'cuttable-strips'} onChange={() => setExportConfigAndRefresh(p => ({ ...p, timelineDisplayMode: 'cuttable-strips' }))} />{builderText("export_preview.ui.cuttable_chronology_strips", "✂ Cuttable chronology strips")}</label>
                         </div>
                         {/* Image size — same SMLXL pattern as glossary. Affects both list + strips modes. */}
-                        <div className="mt-2 pl-1">
+                        <div className="mt-2 ps-1">
                           <div className="text-[10px] font-semibold text-slate-500 mb-1">{builderText("export_preview.ui.image_size", "Image size")}</div>
                           <div className="flex flex-wrap gap-1">
                             {[
@@ -14428,7 +14436,7 @@ const _downloadBRF = (brf) => {
                       <div hidden={!exportConfig.includeConceptSort}>
                         <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer hover:bg-white rounded px-1 py-0.5">
                           <input type="checkbox" checked={exportConfig.conceptSortInteractive !== false} onChange={(e) => setExportConfigAndRefresh(p => ({ ...p, conceptSortInteractive: e.target.checked }))} className="rounded" />{builderText("export_preview.ui.concept_sort_interactive_tap_select_sorting", "🧩 Concept sort: interactive tap/select sorting")}</label>
-                        <div className="mt-1 pl-1">
+                        <div className="mt-1 ps-1">
                           <div className="text-[10px] font-semibold text-slate-500 mb-1">{builderText("export_preview.ui.sort_strip_image_size", "Sort strip image size")}</div>
                           <div className="flex flex-wrap gap-1">
                             {[
@@ -14679,7 +14687,7 @@ const _downloadBRF = (brf) => {
                       <div role="status" aria-live="polite" className="text-[10px] font-bold text-slate-600">{wc.items.length} {t('export_preview.writing.suggestions') || 'suggestion(s)'}{wc.capped ? (" " + builderText("export_preview.ui.first_150_shown", "(first 150 shown)")) : ''} — {t('export_preview.writing.suggestions_note') || 'nothing is changed unless you Apply it'}:</div>
                       {wc.items.map((item, ii) => (
                         <div key={ii} className="bg-white border border-slate-200 rounded-lg p-1.5 text-[11px]">
-                          <button type="button" onClick={() => _locate(item, true)} className="text-left w-full hover:underline" title={t('export_preview.writing.locate_title') || 'Scroll the preview to this spot'}>
+                          <button type="button" onClick={() => _locate(item, true)} className="text-start w-full hover:underline" title={t('export_preview.writing.locate_title') || 'Scroll the preview to this spot'}>
                             <span className="text-slate-700">{item.message}</span>
                             <span className="block text-slate-500 italic mt-0.5">{item.snippet}</span>
                           </button>
@@ -14818,7 +14826,7 @@ const _downloadBRF = (brf) => {
                       <span>{preflightResult.errors} {builderText("export_preview.ui.error", "error")}{preflightResult.errors === 1 ? '' : 's'} / {preflightResult.warnings} {builderText("export_preview.ui.warning", "warning")}{preflightResult.warnings === 1 ? '' : 's'}</span>
                       <button type="button" onClick={() => setPreflightResult(null)} className="ml-auto underline font-bold">{builderText("export_preview.ui.dismiss", "Dismiss")}</button>
                     </div>
-                    {!!preflightResult.issues.length && <details open={preflightResult.errors > 0}><summary className="cursor-pointer font-semibold">{builderText("export_preview.ui.review_findings", "Review findings")}</summary><ul className="mt-1 list-disc pl-5 space-y-0.5 max-h-40 overflow-y-auto">
+                    {!!preflightResult.issues.length && <details open={preflightResult.errors > 0}><summary className="cursor-pointer font-semibold">{builderText("export_preview.ui.review_findings", "Review findings")}</summary><ul className="mt-1 list-disc ps-5 space-y-0.5 max-h-40 overflow-y-auto">
                       {preflightResult.issues.map((issue, index) => <li key={issue.code + '-' + index}><strong>{issue.severity === 'error' ? builderText("export_preview.ui.fix", "Fix:") : builderText("export_preview.ui.review", "Review:")}</strong> {issue.message}</li>)}
                     </ul></details>}
                   </div>
@@ -14855,9 +14863,9 @@ const _downloadBRF = (brf) => {
                         event.currentTarget.open = false;
                         event.currentTarget.querySelector('summary')?.focus();
                       }}>
-                        <summary className="flex min-w-6 min-h-6 h-7 cursor-pointer list-none items-center justify-center rounded px-1.5 text-[10px] font-black text-slate-600 hover:bg-slate-200" aria-label={t("export_preview.accessibility.customize_quick_access_toolbar") || "Customize Quick Access toolbar"} title={t("export_preview.accessibility.customize_quick_access_toolbar") || "Customize Quick Access toolbar"}>+</summary>
-                        <div className="absolute left-0 top-full z-50 mt-1 w-72 max-w-[calc(100vw-1.5rem)] rounded-lg border border-slate-300 bg-white p-2 text-left shadow-xl">
-                          <div className="mb-2 flex items-center justify-between gap-2"><strong className="text-[11px] text-slate-800">{builderText("export_preview.ui.customize_quick_access", "Customize Quick Access")}</strong><span className="text-[9px] text-slate-500">{builderText("export_preview.ui.up_to_6", "Up to 6")}</span></div>
+                        <summary className="flex min-w-11 min-h-11 cursor-pointer list-none items-center justify-center rounded px-1.5 text-xs font-black text-slate-600 hover:bg-slate-200" aria-label={t("export_preview.accessibility.customize_quick_access_toolbar") || "Customize Quick Access toolbar"} title={t("export_preview.accessibility.customize_quick_access_toolbar") || "Customize Quick Access toolbar"}>+</summary>
+                        <div className="absolute start-0 top-full z-50 mt-1 w-72 max-w-[calc(100vw-1.5rem)] rounded-lg border border-slate-300 bg-white p-2 text-start shadow-xl">
+                          <div className="mb-2 flex items-center justify-between gap-2"><strong className="text-[11px] text-slate-800">{builderText("export_preview.ui.customize_quick_access", "Customize Quick Access")}</strong><span className="text-xs text-slate-500">{builderText("export_preview.ui.up_to_6", "Up to 6")}</span></div>
                           <div className="space-y-1">
                             {_BUILDER_QUICK_ACCESS_OPTIONS.map((option) => {
                               const selected = quickAccessItems.includes(option.id);
@@ -15052,7 +15060,7 @@ const _downloadBRF = (brf) => {
                     </div>
                     <nav aria-label={t("export_preview.accessibility.document_heading_outline") || "Document heading outline"} className="max-h-24 overflow-y-auto rounded border border-slate-300 bg-white p-1">
                       {headingOutline.length ? headingOutline.map((heading) => (
-                        <button key={heading.index + '-' + heading.text} type="button" onClick={() => jumpToHeading(heading)} aria-current={activeHeadingIndex === heading.index ? 'location' : undefined} className={`block w-full truncate rounded px-2 py-1 text-left text-[11px] ${activeHeadingIndex === heading.index ? 'bg-indigo-100 font-bold text-indigo-800 ring-1 ring-indigo-200' : 'text-slate-700 hover:bg-indigo-50'}`} style={{ paddingLeft: Math.min(28, 4 + (heading.level - 1) * 6) }} title={heading.text}>H{heading.level} - {heading.text}</button>
+                        <button key={heading.index + '-' + heading.text} type="button" onClick={() => jumpToHeading(heading)} aria-current={activeHeadingIndex === heading.index ? 'location' : undefined} className={`block w-full truncate rounded px-2 py-1 text-start text-[11px] ${activeHeadingIndex === heading.index ? 'bg-indigo-100 font-bold text-indigo-800 ring-1 ring-indigo-200' : 'text-slate-700 hover:bg-indigo-50'}`} style={{ paddingLeft: Math.min(28, 4 + (heading.level - 1) * 6) }} title={heading.text}>H{heading.level} - {heading.text}</button>
                       )) : <span className="block px-2 py-1 text-[11px] text-slate-500">{builderText("export_preview.ui.no_headings_yet", "No headings yet.")}</span>}
                     </nav>
                   </div>
@@ -15133,7 +15141,7 @@ const _downloadBRF = (brf) => {
                 {(toolSearchOpen || (!ribbonCollapsed && activeRibbonTab === 'home')) && (
                   <div id="builder-ribbon-panel-home" role="tabpanel" aria-labelledby="builder-ribbon-tab-home" className="shrink-0">
                 <div role="group" className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 px-2 py-1" aria-label={t("export_preview.accessibility.styles_and_format_painter") || "Styles and Format Painter"}>
-                  <span className="mr-1 text-[10px] font-black uppercase tracking-wider text-slate-500">{builderText("export_preview.ui.styles", "Styles")}</span>
+                  <span className="me-1 text-[10px] font-black uppercase tracking-wider text-slate-500">{builderText("export_preview.ui.styles", "Styles")}</span>
                   <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto py-0.5" role="toolbar" onKeyDown={_handleBuilderToolbarKeyDown} aria-label={t("export_preview.accessibility.document_styles") || "Document styles"}>
                     {builderStyleGallery.map((styleOption) => {
                       const selected = formatState.namedStyle === styleOption.id;
@@ -15155,7 +15163,7 @@ const _downloadBRF = (brf) => {
                   )}
                   <details id="builder-styles-manager" className="relative shrink-0">
                     <summary className="flex min-h-8 cursor-pointer list-none items-center rounded border border-slate-300 bg-white px-2 text-[10px] font-bold text-slate-700 hover:border-indigo-500 hover:bg-indigo-50">{builderText("export_preview.ui.manage_styles", "Manage styles")}</summary>
-                    <div className="absolute right-0 top-full z-[80] mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-slate-300 bg-white p-2 shadow-2xl">
+                    <div className="absolute end-0 top-full z-[80] mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-slate-300 bg-white p-2 shadow-2xl">
                       <div className="flex items-start justify-between gap-2">
                         <div><p className="text-[11px] font-black text-slate-800">{builderText("export_preview.ui.custom_styles", "Custom styles")}</p><p className="text-[9px] text-slate-500">{builderText("export_preview.ui.saved_on_this_device", "Saved on this device ·")} {customBuilderStyles.length}/12</p></div>
                         <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={saveSelectionAsCustomStyle} className="rounded bg-indigo-700 px-2 py-1.5 text-[10px] font-bold text-white hover:bg-indigo-800">{builderText("export_preview.ui.save_selection_as_style", "Save selection as style")}</button>
@@ -15163,7 +15171,7 @@ const _downloadBRF = (brf) => {
                       <div role="group" className="mt-2 max-h-56 space-y-1 overflow-y-auto" aria-label={t("export_preview.accessibility.saved_custom_styles") || "Saved custom styles"}>
                         {customBuilderStyles.length ? customBuilderStyles.map((styleOption) => (
                           <div key={styleOption.id} className="flex items-center gap-1 rounded border border-slate-200 bg-slate-50 p-1">
-                            <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => applyBuilderStyle(styleOption.id)} className="min-w-0 flex-1 truncate rounded px-2 py-1.5 text-left text-[10px] font-bold text-slate-700 hover:bg-indigo-100 hover:text-indigo-800" title={(builderText("export_preview.ui.apply", "Apply") + " ") + styleOption.label}>{styleOption.label}</button>
+                            <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => applyBuilderStyle(styleOption.id)} className="min-w-0 flex-1 truncate rounded px-2 py-1.5 text-start text-[10px] font-bold text-slate-700 hover:bg-indigo-100 hover:text-indigo-800" title={(builderText("export_preview.ui.apply", "Apply") + " ") + styleOption.label}>{styleOption.label}</button>
                             <button type="button" onClick={() => deleteCustomBuilderStyle(styleOption.id)} className="rounded px-1.5 py-1 text-[9px] font-bold text-rose-700 hover:bg-rose-100" aria-label={(builderText("export_preview.ui.delete_custom_style", "Delete custom style") + " ") + styleOption.label}>{builderText("export_preview.ui.delete_2", "Delete")}</button>
                           </div>
                         )) : <p className="rounded border border-dashed border-slate-300 p-2 text-[10px] text-slate-500">{builderText("export_preview.ui.place_the_caret_in_a_styled", "Place the caret in a styled paragraph or heading, then save it for reuse.")}</p>}
@@ -15185,7 +15193,7 @@ const _downloadBRF = (brf) => {
                       className={`w-8 h-8 rounded text-xs ${btn.style} transition-colors border ${active ? 'bg-indigo-700 text-white border-indigo-700 shadow-inner' : 'text-slate-700 border-transparent hover:bg-indigo-100 hover:text-indigo-700 hover:border-indigo-600'}`}
                       aria-label={btn.label} title={btn.label}>{btn.icon}</button>;
                   })}
-                  <label className="ml-0.5 inline-flex items-center">
+                  <label className="ms-1 inline-flex items-center">
                     <span className="sr-only">{builderText("export_preview.text_size", "Text size")}</span>
                     <select value={formatState.fontSize} onChange={(e) => runEditorCommand('fontSize', e.target.value)} className="h-8 rounded border border-slate-400 bg-white px-1 text-[11px] text-slate-700" aria-label={t("export_preview.accessibility.text_size") || "Text size"} title={t("export_preview.accessibility.text_size") || "Text size"}>
                       <option value="1">10 pt</option><option value="2">12 pt</option><option value="3">14 pt</option><option value="4">18 pt</option><option value="5">24 pt</option><option value="6">32 pt</option><option value="7">48 pt</option>
@@ -15359,7 +15367,7 @@ const _downloadBRF = (brf) => {
                   <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => runEditorCommand('redo')}
                     className="w-8 h-8 rounded text-[11px] text-slate-600 hover:bg-indigo-100 transition-colors" aria-label={builderText("export_preview.ui.redo", "Redo")} title={t("export_preview.accessibility.redo_ctrl_y") || "Redo (Ctrl+Y)"}>↪</button>
                   <select onChange={(e) => { if (e.target.value) runEditorCommand('foreColor', e.target.value); e.target.value = ''; }}
-                    className="h-8 text-[11px] border border-slate-400 rounded px-1 text-slate-600 ml-0.5" aria-label={t("export_preview.accessibility.text_color") || "Text color"} defaultValue="">
+                    className="h-8 text-[11px] border border-slate-400 rounded px-1 text-slate-600 ms-1" aria-label={t("export_preview.accessibility.text_color") || "Text color"} defaultValue="">
                     <option value="" disabled>{builderText("export_preview.ui.color", "Color")}</option>
                     <option value="#000000">{builderText("export_preview.ui.black", "⬛ Black")}</option>
                     <option value="#1e3a5f">{builderText("export_preview.ui.navy", "🟦 Navy")}</option>
@@ -15393,7 +15401,7 @@ const _downloadBRF = (brf) => {
                         <button type="button" onClick={() => { setNavigationPaneTab('headings'); setShowNavigationPane(true); }} aria-pressed={showNavigationPane && navigationPaneTab === 'headings'} aria-controls={showNavigationPane ? 'document-builder-navigation' : undefined} className="h-7 rounded border border-indigo-400 bg-white px-2 text-[10px] font-bold text-indigo-800 hover:bg-indigo-100">{builderText("export_preview.ui.open_outline", "Open outline")}</button>
                         <details id="builder-document-templates" className="relative">
                           <summary className="flex h-7 cursor-pointer list-none items-center rounded border border-indigo-400 bg-white px-2 text-[10px] font-bold text-indigo-800 hover:bg-indigo-100">{builderText("export_preview.ui.templates", "Templates")}</summary>
-                          <div className="absolute left-0 top-full z-[85] mt-1 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-slate-300 bg-white p-2 shadow-2xl">
+                          <div className="absolute start-0 top-full z-[85] mt-1 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-slate-300 bg-white p-2 shadow-2xl">
                             <div className="flex items-start justify-between gap-2 border-b border-slate-200 pb-2">
                               <div><p className="text-[11px] font-black text-slate-800">{builderText("export_preview.ui.document_templates", "Document templates")}</p><p className="text-[9px] text-slate-500">{builderText("export_preview.ui.applying_one_replaces_the_document_after", "Applying one replaces the document after confirmation.")}</p></div>
                               <button type="button" onClick={saveCurrentAsDocumentTemplate} className="rounded bg-indigo-700 px-2 py-1.5 text-[9px] font-bold text-white hover:bg-indigo-800">{builderText("export_preview.ui.save_current_as_template", "Save current as template")}</button>
@@ -15402,7 +15410,7 @@ const _downloadBRF = (brf) => {
                               {documentTemplateGallery.map((templateOption) => (
                                 <div key={templateOption.id} className="rounded border border-slate-200 bg-slate-50 p-2">
                                   <div className="flex items-start gap-2">
-                                    <div className="min-w-0 flex-1"><p className="truncate text-[10px] font-black text-slate-800">{templateOption.label}{templateOption.custom ? <span className="ml-1 rounded bg-indigo-100 px-1 py-0.5 text-[8px] font-bold uppercase text-indigo-700">{builderText("export_preview.ui.custom", "Custom")}</span> : null}</p><p className="mt-0.5 text-[9px] leading-snug text-slate-500">{templateOption.description}</p></div>
+                                    <div className="min-w-0 flex-1"><p className="truncate text-[10px] font-black text-slate-800">{templateOption.label}{templateOption.custom ? <span className="ms-1 rounded bg-indigo-100 px-1 py-0.5 text-[8px] font-bold uppercase text-indigo-700">{builderText("export_preview.ui.custom", "Custom")}</span> : null}</p><p className="mt-0.5 text-[9px] leading-snug text-slate-500">{templateOption.description}</p></div>
                                     <button type="button" onClick={() => applyDocumentTemplate(templateOption)} className="rounded bg-white px-2 py-1 text-[9px] font-bold text-indigo-800 ring-1 ring-indigo-300 hover:bg-indigo-100">{builderText("export_preview.ui.apply", "Apply")}</button>
                                   </div>
                                   {templateOption.custom ? <button type="button" onClick={() => deleteCustomDocumentTemplate(templateOption.id)} className="mt-1 rounded px-1 py-0.5 text-[8px] font-bold text-rose-700 hover:bg-rose-100" aria-label={(builderText("export_preview.ui.delete_template", "Delete template") + " ") + templateOption.label}>{builderText("export_preview.ui.delete_saved_template", "Delete saved template")}</button> : null}
@@ -15460,7 +15468,7 @@ const _downloadBRF = (brf) => {
                         <span id="builder-table-help" className="sr-only">{builderText("export_preview.ui.creates_semantic_table_headers_and_an", "Creates semantic table headers and an optional accessible caption.")}</span>
                       </fieldset>
                       <div className="flex flex-wrap items-center gap-1 rounded border border-slate-200 px-2 py-1" role="toolbar" onKeyDown={_handleBuilderToolbarKeyDown} aria-label={t("export_preview.accessibility.insert_document_elements") || "Insert document elements"}>
-                        <button type="button" onClick={openImagePicker} className="h-8 rounded px-2 text-[11px] font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700" aria-label={t("export_preview.accessibility.insert_image_with_alternative_text") || "Insert image with alternative text"}><ImageIcon size={13} aria-hidden="true" /> <span className="ml-1">{builderText("export_preview.ui.image", "Image")}</span></button>
+                        <button type="button" onClick={openImagePicker} className="h-8 rounded px-2 text-[11px] font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700" aria-label={t("export_preview.accessibility.insert_image_with_alternative_text") || "Insert image with alternative text"}><ImageIcon size={13} aria-hidden="true" /> <span className="ms-1">{builderText("export_preview.ui.image", "Image")}</span></button>
                         <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => runEditorCommand('insertHorizontalRule')} className="h-8 rounded px-2 text-[11px] font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700" title={t("export_preview.accessibility.insert_horizontal_rule") || "Insert horizontal rule"}>{builderText("export_preview.ui.rule", "Rule")}</button>
                         <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => { restoreEditorSelection(); insertPageBreak(); }} className="h-8 rounded px-2 text-[11px] font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700" aria-label={t("export_preview.accessibility.insert_page_break") || "Insert page break"} aria-keyshortcuts="Control+Enter" title={t("export_preview.accessibility.insert_page_break") || "Insert page break"}>{builderText("export_preview.ui.page_break", "Page break")}</button>
                         <label className="inline-flex items-center"><span className="sr-only">{builderText("export_preview.insert_symbol", "Insert symbol")}</span>
@@ -15471,7 +15479,7 @@ const _downloadBRF = (brf) => {
                       </div>
                       {tableContext.active ? (
                         <div id="builder-table-context-tools" className="flex flex-wrap items-center gap-1 rounded border border-emerald-300 bg-emerald-50 px-2 py-1" role="toolbar" onKeyDown={_handleBuilderToolbarKeyDown} aria-label={t("export_preview.accessibility.selected_table_tools") || "Selected table tools"}>
-                          <span id="builder-table-context-heading" className="mr-1 text-[10px] font-black uppercase tracking-wide text-emerald-800">{builderText("export_preview.ui.selected_table", "Selected table ·")} {tableContext.rows} {builderText("export_preview.ui.rows", "rows ×")} {tableContext.columns} {builderText("export_preview.ui.columns_2", "columns")}</span>
+                          <span id="builder-table-context-heading" className="me-1 text-[10px] font-black uppercase tracking-wide text-emerald-800">{builderText("export_preview.ui.selected_table", "Selected table ·")} {tableContext.rows} {builderText("export_preview.ui.rows", "rows ×")} {tableContext.columns} {builderText("export_preview.ui.columns_2", "columns")}</span>
                           <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => editSelectedTable('add-row')} className="h-7 rounded border border-emerald-500 bg-white px-2 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100">{builderText("export_preview.ui.add_row", "Add row")}</button>
                           <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => editSelectedTable('add-column')} className="h-7 rounded border border-emerald-500 bg-white px-2 text-[10px] font-bold text-emerald-800 hover:bg-emerald-100">{builderText("export_preview.ui.add_column", "Add column")}</button>
                           <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => editSelectedTable('remove-row')} disabled={tableContext.headerCell || tableContext.rows <= (tableContext.hasHeader ? 2 : 1)} className="h-7 rounded border border-slate-400 bg-white px-2 text-[10px] font-bold text-slate-700 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-40">{builderText("export_preview.ui.remove_row", "Remove row")}</button>
@@ -15897,9 +15905,9 @@ const _downloadBRF = (brf) => {
                                   className={`group mb-1 flex items-center gap-1 rounded-md border p-0.5 ${draggedHeadingIndex === heading.index ? 'border-indigo-500 bg-indigo-100 opacity-70' : activeHeadingIndex === heading.index ? 'border-indigo-300 bg-indigo-50' : 'border-transparent hover:border-slate-200 hover:bg-slate-50'} ${heading.movable ? 'cursor-grab active:cursor-grabbing' : ''}`}
                                   title={heading.movable ? builderText("export_preview.ui.drag_to_reorder_this_heading_section", "Drag to reorder this heading section") : builderText("export_preview.ui.the_document_title_is_pinned", "The document title is pinned")}>
                                   <button type="button" onClick={() => jumpToHeading(heading)} aria-current={activeHeadingIndex === heading.index ? 'location' : undefined}
-                                    className={`min-w-0 flex-1 truncate rounded px-1.5 py-1 text-left text-[11px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 ${activeHeadingIndex === heading.index ? 'font-bold text-indigo-800' : 'text-slate-700 hover:text-indigo-700'}`}
+                                    className={`min-w-0 flex-1 truncate rounded px-1.5 py-1 text-start text-[11px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 ${activeHeadingIndex === heading.index ? 'font-bold text-indigo-800' : 'text-slate-700 hover:text-indigo-700'}`}
                                     style={{ paddingLeft: Math.min(30, 6 + (heading.level - 1) * 8) }}>
-                                    <span className="mr-1 text-[9px] font-bold text-slate-600">H{heading.level}</span>{heading.text}
+                                    <span className="me-1 text-[9px] font-bold text-slate-600">H{heading.level}</span>{heading.text}
                                   </button>
                                   {heading.movable ? (
                                     <div className="flex shrink-0 items-center" role="group" aria-label={(builderText("export_preview.ui.reorder", "Reorder") + " ") + heading.text}>
@@ -16012,7 +16020,7 @@ const _downloadBRF = (brf) => {
                                   return (
                                     <article key={source.id} className={'rounded border p-1.5 ' + (activeDocumentReferenceKey === 'source:' + source.id ? 'border-cyan-500 bg-cyan-50 ring-1 ring-cyan-200' : 'border-slate-200 bg-white')}>
                                       <div className="flex items-start gap-1">
-                                        <button type="button" onClick={() => { setCitationSourceTarget(source.id); setActiveDocumentReferenceKey('source:' + source.id); }} aria-current={activeDocumentReferenceKey === 'source:' + source.id ? 'true' : undefined} className="min-w-0 flex-1 rounded px-1 text-left hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700"><span className="block truncate text-[10px] font-black text-cyan-900">{source.title || builderText("export_preview.ui.untitled_source", "Untitled source")}</span><span className="mt-0.5 block truncate text-[9px] text-slate-600">{_builderCitationAuthorKey(source, citationStyle)}{source.year ? ' · ' + source.year : ''}</span><span className="mt-0.5 block text-[8px] font-semibold text-slate-600">{source.type} · {usageCount} {builderText("export_preview.ui.citation", "citation")}{usageCount === 1 ? '' : 's'}</span></button>
+                                        <button type="button" onClick={() => { setCitationSourceTarget(source.id); setActiveDocumentReferenceKey('source:' + source.id); }} aria-current={activeDocumentReferenceKey === 'source:' + source.id ? 'true' : undefined} className="min-w-0 flex-1 rounded px-1 text-start hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700"><span className="block truncate text-[10px] font-black text-cyan-900">{source.title || builderText("export_preview.ui.untitled_source", "Untitled source")}</span><span className="mt-0.5 block truncate text-[9px] text-slate-600">{_builderCitationAuthorKey(source, citationStyle)}{source.year ? ' · ' + source.year : ''}</span><span className="mt-0.5 block text-[8px] font-semibold text-slate-600">{source.type} · {usageCount} {builderText("export_preview.ui.citation", "citation")}{usageCount === 1 ? '' : 's'}</span></button>
                                         <button type="button" onClick={() => openCitationSourceManager(source)} className="shrink-0 rounded px-1.5 py-1 text-[9px] font-bold text-cyan-800 hover:bg-cyan-100" aria-label={(builderText("export_preview.ui.edit_source", "Edit source") + " ") + source.title}>{builderText("export_preview.ui.edit", "Edit")}</button>
                                         <button type="button" onClick={() => removeCitationSource(source)} disabled={usageCount > 0} className="shrink-0 rounded px-1.5 py-1 text-[9px] font-bold text-red-700 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-35" aria-label={(builderText("export_preview.ui.delete_source", "Delete source") + " ") + source.title} title={usageCount ? builderText("export_preview.ui.remove_its_citation_fields_before_deleting", "Remove its citation fields before deleting this source") : builderText("export_preview.ui.delete_source", "Delete source")}>{builderText("export_preview.ui.delete_2", "Delete")}</button>
                                       </div>
@@ -16026,7 +16034,7 @@ const _downloadBRF = (brf) => {
                               <div className="space-y-1">
                                 {documentReferences.citations?.length ? documentReferences.citations.map((entry) => (
                                   <article key={entry.key} className={'flex items-start gap-1 rounded border p-1.5 ' + (activeDocumentReferenceKey === entry.key ? 'border-cyan-500 bg-cyan-50 ring-1 ring-cyan-200' : entry.broken ? 'border-red-300 bg-red-50' : 'border-slate-200 bg-white')}>
-                                    <button type="button" onClick={() => jumpToDocumentReference(entry)} aria-current={activeDocumentReferenceKey === entry.key ? 'location' : undefined} className="min-w-0 flex-1 rounded px-1 text-left hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700"><span className={'block truncate text-[10px] font-black ' + (entry.broken ? 'text-red-800' : 'text-cyan-900')}>{entry.label}</span><span className="mt-0.5 block truncate text-[9px] text-slate-600">{entry.items?.length > 1 ? entry.items.length + ' sources' : entry.source?.title || builderText("export_preview.ui.missing_source", "Missing source")}</span>{entry.broken && <span className="mt-0.5 block text-[8px] font-bold uppercase text-red-700">{builderText("export_preview.ui.source_missing", "Source missing")}</span>}</button>
+                                    <button type="button" onClick={() => jumpToDocumentReference(entry)} aria-current={activeDocumentReferenceKey === entry.key ? 'location' : undefined} className="min-w-0 flex-1 rounded px-1 text-start hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700"><span className={'block truncate text-[10px] font-black ' + (entry.broken ? 'text-red-800' : 'text-cyan-900')}>{entry.label}</span><span className="mt-0.5 block truncate text-[9px] text-slate-600">{entry.items?.length > 1 ? entry.items.length + ' sources' : entry.source?.title || builderText("export_preview.ui.missing_source", "Missing source")}</span>{entry.broken && <span className="mt-0.5 block text-[8px] font-bold uppercase text-red-700">{builderText("export_preview.ui.source_missing", "Source missing")}</span>}</button>
                                     <button type="button" onClick={(event) => openCitationEditor(entry, event.currentTarget)} className="shrink-0 rounded px-1.5 py-1 text-[9px] font-bold text-cyan-800 hover:bg-cyan-100" aria-label={(builderText("export_preview.ui.edit_citation", "Edit citation") + " ") + entry.label}>{builderText("export_preview.ui.edit", "Edit")}</button>
                                     <button type="button" onClick={() => removeDocumentCitation(entry)} className="shrink-0 rounded px-1.5 py-1 text-[9px] font-bold text-red-700 hover:bg-red-100" aria-label={(builderText("export_preview.ui.remove_citation", "Remove citation") + " ") + entry.label}>{builderText("export_preview.ui.remove", "Remove")}</button>
                                   </article>
@@ -16046,7 +16054,7 @@ const _downloadBRF = (brf) => {
                               <div className="space-y-1">
                                 {documentReferences.footnotes.length ? documentReferences.footnotes.map((entry) => (
                                   <article key={entry.key} className={'flex items-start gap-1 rounded border p-1.5 ' + (activeDocumentReferenceKey === entry.key ? 'border-cyan-500 bg-cyan-50 ring-1 ring-cyan-200' : entry.broken ? 'border-red-300 bg-red-50' : 'border-slate-200 bg-white')}>
-                                    <button type="button" onClick={() => jumpToDocumentReference(entry)} aria-current={activeDocumentReferenceKey === entry.key ? 'location' : undefined} className="min-w-0 flex-1 rounded px-1 text-left hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700"><span className={'mr-1 inline-flex min-w-5 justify-center rounded px-1 py-0.5 text-[9px] font-black ' + (entry.broken ? 'bg-red-200 text-red-900' : 'bg-cyan-100 text-cyan-900')}>{entry.number || '!'}</span><span className="line-clamp-2 break-words text-[10px] leading-snug text-slate-700">{entry.text}</span>{entry.broken && <span className="mt-0.5 block text-[8px] font-bold uppercase text-red-700">{builderText("export_preview.ui.broken_link_pair", "Broken link pair")}</span>}</button>
+                                    <button type="button" onClick={() => jumpToDocumentReference(entry)} aria-current={activeDocumentReferenceKey === entry.key ? 'location' : undefined} className="min-w-0 flex-1 rounded px-1 text-start hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700"><span className={'me-1 inline-flex min-w-5 justify-center rounded px-1 py-0.5 text-[9px] font-black ' + (entry.broken ? 'bg-red-200 text-red-900' : 'bg-cyan-100 text-cyan-900')}>{entry.number || '!'}</span><span className="line-clamp-2 break-words text-[10px] leading-snug text-slate-700">{entry.text}</span>{entry.broken && <span className="mt-0.5 block text-[8px] font-bold uppercase text-red-700">{builderText("export_preview.ui.broken_link_pair", "Broken link pair")}</span>}</button>
                                     <button type="button" onClick={() => removeDocumentFootnote(entry)} className="shrink-0 rounded px-1.5 py-1 text-[9px] font-bold text-red-700 hover:bg-red-100" aria-label={(builderText("export_preview.ui.remove_footnote", "Remove footnote") + " ") + (entry.number || entry.id)}>{builderText("export_preview.ui.remove", "Remove")}</button>
                                   </article>
                                 )) : <p className="rounded border border-dashed border-slate-300 bg-slate-50 px-2 py-3 text-center text-[10px] text-slate-600">{builderText("export_preview.ui.no_footnotes_yet", "No footnotes yet.")}</p>}
@@ -16059,7 +16067,7 @@ const _downloadBRF = (brf) => {
                                   const linkCount = documentReferences.crossReferences.filter((reference) => reference.targetId === entry.id).length;
                                   return (
                                     <article key={entry.key} className={'flex items-start gap-1 rounded border p-1.5 ' + (activeDocumentReferenceKey === entry.key ? 'border-cyan-500 bg-cyan-50 ring-1 ring-cyan-200' : 'border-slate-200 bg-white')}>
-                                      <button type="button" onClick={() => jumpToDocumentReference(entry)} aria-current={activeDocumentReferenceKey === entry.key ? 'location' : undefined} className="min-w-0 flex-1 rounded px-1 text-left hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700"><span className="block truncate text-[10px] font-black text-cyan-900">{entry.name}</span><span className="mt-0.5 block line-clamp-2 break-words text-[9px] leading-snug text-slate-600">{entry.text}</span><span className="mt-0.5 block text-[8px] font-semibold text-slate-600">{builderText(linkCount === 1 ? "export_preview.ui.cross_reference_one" : "export_preview.ui.cross_reference_other", linkCount === 1 ? "{count} cross-reference" : "{count} cross-references", { count: linkCount })}</span></button>
+                                      <button type="button" onClick={() => jumpToDocumentReference(entry)} aria-current={activeDocumentReferenceKey === entry.key ? 'location' : undefined} className="min-w-0 flex-1 rounded px-1 text-start hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700"><span className="block truncate text-[10px] font-black text-cyan-900">{entry.name}</span><span className="mt-0.5 block line-clamp-2 break-words text-[9px] leading-snug text-slate-600">{entry.text}</span><span className="mt-0.5 block text-[8px] font-semibold text-slate-600">{builderText(linkCount === 1 ? "export_preview.ui.cross_reference_one" : "export_preview.ui.cross_reference_other", linkCount === 1 ? "{count} cross-reference" : "{count} cross-references", { count: linkCount })}</span></button>
                                       <button type="button" onClick={() => removeDocumentBookmark(entry)} className="shrink-0 rounded px-1.5 py-1 text-[9px] font-bold text-red-700 hover:bg-red-100" aria-label={(builderText("export_preview.ui.remove_bookmark", "Remove bookmark") + " ") + entry.name}>{builderText("export_preview.ui.remove", "Remove")}</button>
                                     </article>
                                   );
@@ -16071,7 +16079,7 @@ const _downloadBRF = (brf) => {
                               <div className="space-y-1">
                                 {documentReferences.crossReferences.length ? documentReferences.crossReferences.map((entry) => (
                                   <article key={entry.key} className={'flex items-start gap-1 rounded border p-1.5 ' + (activeDocumentReferenceKey === entry.key ? 'border-cyan-500 bg-cyan-50 ring-1 ring-cyan-200' : entry.broken ? 'border-red-300 bg-red-50' : 'border-slate-200 bg-white')}>
-                                    <button type="button" onClick={() => jumpToDocumentReference(entry)} aria-current={activeDocumentReferenceKey === entry.key ? 'location' : undefined} className="min-w-0 flex-1 rounded px-1 text-left hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700"><span className={'block truncate text-[10px] font-black ' + (entry.broken ? 'text-red-800' : 'text-cyan-900')}>{entry.label}</span><span className="mt-0.5 block truncate text-[9px] text-slate-500">{builderText("export_preview.ui.target_2", "Target:")} {entry.targetName}</span>{entry.broken && <span className="mt-0.5 block text-[8px] font-bold uppercase text-red-700">{builderText("export_preview.ui.bookmark_missing", "Bookmark missing")}</span>}</button>
+                                    <button type="button" onClick={() => jumpToDocumentReference(entry)} aria-current={activeDocumentReferenceKey === entry.key ? 'location' : undefined} className="min-w-0 flex-1 rounded px-1 text-start hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-700"><span className={'block truncate text-[10px] font-black ' + (entry.broken ? 'text-red-800' : 'text-cyan-900')}>{entry.label}</span><span className="mt-0.5 block truncate text-[9px] text-slate-500">{builderText("export_preview.ui.target_2", "Target:")} {entry.targetName}</span>{entry.broken && <span className="mt-0.5 block text-[8px] font-bold uppercase text-red-700">{builderText("export_preview.ui.bookmark_missing", "Bookmark missing")}</span>}</button>
                                     <button type="button" onClick={() => removeDocumentCrossReference(entry)} className="shrink-0 rounded px-1.5 py-1 text-[9px] font-bold text-red-700 hover:bg-red-100" aria-label={(builderText("export_preview.ui.remove_cross_reference_to", "Remove cross-reference to") + " ") + entry.targetName}>{builderText("export_preview.ui.remove", "Remove")}</button>
                                   </article>
                                 )) : <p className="rounded border border-dashed border-slate-300 bg-slate-50 px-2 py-3 text-center text-[10px] text-slate-500">{builderText("export_preview.ui.no_cross_references_yet_add_a", "No cross-references yet. Add a bookmark, place the cursor, and insert a live link.")}</p>}
@@ -16154,7 +16162,7 @@ const _downloadBRF = (brf) => {
                                 <article key={change.id} id={'builder-change-' + change.id} aria-labelledby={'builder-change-title-' + change.id} className={'rounded-lg border p-2 shadow-sm ' + borderClass} style={{ borderLeftColor: reviewerIdentity.accent, borderLeftWidth: 4 }}>
                                   <div className="flex items-start gap-1">
                                     <input type="checkbox" checked={selected} onChange={(event) => setSelectedTrackedChangeIds((ids) => event.target.checked ? Array.from(new Set([...ids, change.id])) : ids.filter((id) => id !== change.id))} className="mt-2 accent-violet-700" aria-label={(builderText("export_preview.ui.select", "Select") + " ") + change.label} />
-                                    <button type="button" onClick={() => jumpToTrackedChange(change.id)} aria-current={active ? 'location' : undefined} aria-label={(builderText("export_preview.ui.go_to", "Go to") + " ") + category.toLowerCase() + ': ' + change.text} className="min-w-0 flex-1 rounded px-1 py-1 text-left hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600">
+                                    <button type="button" onClick={() => jumpToTrackedChange(change.id)} aria-current={active ? 'location' : undefined} aria-label={(builderText("export_preview.ui.go_to", "Go to") + " ") + category.toLowerCase() + ': ' + change.text} className="min-w-0 flex-1 rounded px-1 py-1 text-start hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600">
                                       <span className="flex items-center justify-between gap-2">
                                         <span id={'builder-change-title-' + change.id} className={'text-[9px] font-black uppercase tracking-wider ' + headingClass}>{category} {change.index + 1}</span>
                                         <time className="text-[9px] font-medium text-slate-600" dateTime={change.at || undefined}>{change.at && !Number.isNaN(Date.parse(change.at)) ? new Date(change.at).toLocaleString() : builderText("export_preview.ui.recently", "Recently")}</time>
@@ -16215,7 +16223,7 @@ const _downloadBRF = (brf) => {
                                   <article key={comment.id} id={`builder-comment-${comment.id}`} aria-labelledby={`builder-comment-title-${comment.id}`} className={`rounded-lg border p-2 shadow-sm ${active ? 'border-amber-500 bg-amber-50 ring-2 ring-amber-200' : comment.resolved ? 'border-slate-200 bg-slate-50' : 'border-amber-200 bg-white'}`} style={{ borderLeftColor: topicIdentity.accent, borderLeftWidth: 4 }}>
                                     <div className="flex items-start gap-2">
                                       <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[9px] font-black" style={{ backgroundColor: topicIdentity.soft, color: topicIdentity.ink, border: '1px solid ' + topicIdentity.accent }} aria-hidden="true">{topicIdentity.initials}</span>
-                                      <button type="button" onClick={() => jumpToReviewComment(comment.id)} aria-current={active ? 'location' : undefined} aria-label={t("export_preview.accessibility.go_to_commented_text_value1", { value1: (comment.quote) }) || `Go to commented text: ${comment.quote}`} className="min-w-0 flex-1 rounded px-1 py-1 text-left hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600">
+                                      <button type="button" onClick={() => jumpToReviewComment(comment.id)} aria-current={active ? 'location' : undefined} aria-label={t("export_preview.accessibility.go_to_commented_text_value1", { value1: (comment.quote) }) || `Go to commented text: ${comment.quote}`} className="min-w-0 flex-1 rounded px-1 py-1 text-start hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600">
                                         <span id={`builder-comment-title-${comment.id}`} className="block text-[9px] font-black uppercase tracking-wider text-amber-800">{comment.resolved ? builderText("export_preview.ui.resolved_comment", "Resolved comment") : builderText("export_preview.ui.comment", "Comment {v1}", { v1: comment.index + 1 })} · {comment.thread.length} {builderText("export_preview.ui.message", "message")}{comment.thread.length === 1 ? '' : 's'}</span>
                                         <span className="block mt-0.5 line-clamp-3 break-words text-[11px] font-semibold text-slate-700">"{comment.quote}"</span>
                                       </button>
@@ -16232,7 +16240,7 @@ const _downloadBRF = (brf) => {
                                               <span className="text-[8px] font-black uppercase tracking-wide text-slate-600">{messageIndex === 0 ? builderText("export_preview.ui.topic", "Topic") : builderText("export_preview.ui.reply", "Reply {v1}", { v1: messageIndex })}</span>
                                             </div>
                                             <p className="mt-1 whitespace-pre-wrap break-words text-[11px] leading-relaxed text-slate-700">{message.text}</p>
-                                            <time className="mt-1 block text-right text-[8px] font-medium text-slate-600" dateTime={message.at || undefined}>{message.at && !Number.isNaN(Date.parse(message.at)) ? new Date(message.at).toLocaleString() : builderText("export_preview.ui.recently", "Recently")}</time>
+                                            <time className="mt-1 block text-end text-[8px] font-medium text-slate-600" dateTime={message.at || undefined}>{message.at && !Number.isNaN(Date.parse(message.at)) ? new Date(message.at).toLocaleString() : builderText("export_preview.ui.recently", "Recently")}</time>
                                           </li>
                                         );
                                       })}
@@ -16266,7 +16274,7 @@ const _downloadBRF = (brf) => {
                           {pageMetrics.documentSections.map((section) => {
                             const active = pageMetrics.activeSection === section.index;
                             return (
-                              <button key={section.id} type="button" onClick={() => jumpToDocumentSection(section.index)} aria-current={active ? 'location' : undefined} className={`block w-full rounded-md border px-2.5 py-2 text-left transition-colors ${active ? 'border-violet-300 bg-violet-100 text-violet-900 ring-1 ring-violet-300' : 'border-slate-200 bg-white text-slate-700 hover:border-violet-200 hover:bg-violet-50'}`}>
+                              <button key={section.id} type="button" onClick={() => jumpToDocumentSection(section.index)} aria-current={active ? 'location' : undefined} className={`block w-full rounded-md border px-2.5 py-2 text-start transition-colors ${active ? 'border-violet-300 bg-violet-100 text-violet-900 ring-1 ring-violet-300' : 'border-slate-200 bg-white text-slate-700 hover:border-violet-200 hover:bg-violet-50'}`}>
                                 <span className="flex items-center justify-between gap-2 text-[9px] font-black uppercase tracking-wider"><span>{builderText("export_preview.ui.section", "Section")} {section.index + 1}</span><span>{builderText("export_preview.ui.page", "Page")} {section.page + 1}</span></span>
                                 <span className="mt-0.5 block truncate text-[11px] font-bold" title={section.name}>{section.name}</span>
                                 <span className="mt-0.5 block text-[9px] text-slate-500">{section.startType === 'document' ? builderText("export_preview.ui.document_start", "Document start") : section.startType === 'continuous' ? builderText("export_preview.ui.continues_on_same_page", "Continues on same page") : builderText("export_preview.ui.starts_on_next_page", "Starts on next page")}</span>
@@ -16281,7 +16289,7 @@ const _downloadBRF = (brf) => {
                             const pageDocumentSections = pageMetrics.documentSections.filter((section) => section.page === pageIndex);
                             const active = pageMetrics.active === pageIndex;
                             return (
-                              <button key={pageIndex} type="button" onClick={() => jumpToPage(pageIndex)} aria-current={active ? 'page' : undefined} aria-label={t("export_preview.accessibility.go_to_page_value1_value2", { value1: (pageIndex + 1), value2: (pageDocumentSections[0] ? `, ${pageDocumentSections[0].name}` : pageHeadings[0] ? `: ${pageHeadings[0].text}` : '') }) || `Go to page ${pageIndex + 1}${pageDocumentSections[0] ? `, ${pageDocumentSections[0].name}` : pageHeadings[0] ? `: ${pageHeadings[0].text}` : ''}`} className={`mx-auto block w-full max-w-28 rounded-md p-1 text-left transition-colors ${active ? 'bg-indigo-100 ring-2 ring-indigo-500' : 'bg-transparent hover:bg-slate-50 hover:shadow-sm'}`}>
+                              <button key={pageIndex} type="button" onClick={() => jumpToPage(pageIndex)} aria-current={active ? 'page' : undefined} aria-label={t("export_preview.accessibility.go_to_page_value1_value2", { value1: (pageIndex + 1), value2: (pageDocumentSections[0] ? `, ${pageDocumentSections[0].name}` : pageHeadings[0] ? `: ${pageHeadings[0].text}` : '') }) || `Go to page ${pageIndex + 1}${pageDocumentSections[0] ? `, ${pageDocumentSections[0].name}` : pageHeadings[0] ? `: ${pageHeadings[0].text}` : ''}`} className={`mx-auto block w-full max-w-28 rounded-md p-1 text-start transition-colors ${active ? 'bg-indigo-100 ring-2 ring-indigo-500' : 'bg-transparent hover:bg-slate-50 hover:shadow-sm'}`}>
                                 <span className={`block text-center text-[9px] font-bold ${active ? 'text-indigo-800' : 'text-slate-500'}`}>{builderText("export_preview.ui.page", "Page")} {pageIndex + 1}</span>
                                 <span className="relative mt-1 block overflow-hidden rounded border border-slate-300 bg-white shadow-sm" style={{ aspectRatio: `${_builderPageDimensions(pageSetup).width} / ${_builderPageDimensions(pageSetup).height}` }}>
                                   <span className="absolute inset-2 space-y-1">
@@ -16322,7 +16330,7 @@ const _downloadBRF = (brf) => {
                           window.addEventListener('pointerup', cleanup, { once: true });
                           window.addEventListener('pointercancel', cleanup, { once: true });
                         }}
-                        className="absolute inset-y-0 right-0 w-2 cursor-col-resize bg-transparent hover:bg-indigo-300 focus:bg-indigo-300 focus:outline-none" title={t("export_preview.accessibility.drag_or_use_arrow_keys_to_resize_navigation") || "Drag or use arrow keys to resize navigation"}></div>
+                        className="absolute inset-y-0 end-0 w-2 cursor-col-resize bg-transparent hover:bg-indigo-300 focus:bg-indigo-300 focus:outline-none" title={t("export_preview.accessibility.drag_or_use_arrow_keys_to_resize_navigation") || "Drag or use arrow keys to resize navigation"}></div>
                     </aside>
                   )}                  <div className="builder-preview-shell min-w-0 flex-1 overflow-hidden bg-slate-100 p-4">
                     <iframe
@@ -16573,7 +16581,7 @@ const _downloadBRF = (brf) => {
                             {advancedReviewTree.truncated && <p className="mb-2 rounded bg-amber-50 p-2 text-[9px] text-amber-900">{builderText("export_preview.ui.the_outline_is_capped_for_responsiveness", "The outline is capped for responsiveness.")}</p>}
                             <div role="tree" aria-label={t("export_preview.accessibility.document_semantic_structure") || "Document semantic structure"} className="space-y-0.5">
                               {advancedReviewOutline.map(({ node, depth }) => (
-                                <button key={node.id} type="button" role="treeitem" aria-selected={advancedReviewSelectedId === node.id} aria-level={depth + 1} onClick={() => selectAdvancedReviewNode(node.id)} onDoubleClick={() => { selectAdvancedReviewNode(node.id); setAdvancedReviewTab('properties'); }} style={{ paddingLeft: Math.min(48, 6 + depth * 12) }} className={`flex min-h-8 w-full items-center gap-1.5 rounded pr-2 text-left text-[10px] ${advancedReviewSelectedId === node.id ? 'bg-sky-100 text-sky-950 ring-1 ring-sky-400' : 'text-slate-700 hover:bg-slate-100'}`}>
+                                <button key={node.id} type="button" role="treeitem" aria-selected={advancedReviewSelectedId === node.id} aria-level={depth + 1} onClick={() => selectAdvancedReviewNode(node.id)} onDoubleClick={() => { selectAdvancedReviewNode(node.id); setAdvancedReviewTab('properties'); }} style={{ paddingLeft: Math.min(48, 6 + depth * 12) }} className={`flex min-h-8 w-full items-center gap-1.5 rounded pe-2 text-start text-[10px] ${advancedReviewSelectedId === node.id ? 'bg-sky-100 text-sky-950 ring-1 ring-sky-400' : 'text-slate-700 hover:bg-slate-100'}`}>
                                   <span className="w-9 shrink-0 rounded bg-slate-200 px-1 py-0.5 text-center font-black text-slate-700">{node.role}</span>
                                   <span className="min-w-0 flex-1 truncate">{node.text || builderText("export_preview.ui.empty", "(empty)")}</span>
                                   {node.warnings?.length > 0 && <span role="img" className="h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-label={builderText("export_preview.ui.warning_2", "{v1} warning{v2}", { v1: node.warnings.length, v2: node.warnings.length === 1 ? '' : 's' })} title={node.warnings.join('; ')}></span>}
@@ -16674,7 +16682,7 @@ const _downloadBRF = (brf) => {
                     <div className="relative">
                       <button ref={wordCountButtonRef} type="button" onClick={(event) => showWordCountDetails ? closeWordCountDetails(true) : openWordCountDetails(event)} aria-expanded={showWordCountDetails} aria-controls="builder-word-count-panel" aria-keyshortcuts="Control+Shift+G" className="rounded px-1.5 py-1 font-semibold text-slate-700 hover:bg-indigo-100 hover:text-indigo-800" title={t("export_preview.accessibility.open_detailed_word_count_ctrl_shift_g") || "Open detailed Word Count (Ctrl+Shift+G)"}>{selectionStatistics.active ? builderText("export_preview.ui.words_of", "Words: {v1} of {v2}", { v1: selectionStatistics.words.toLocaleString(), v2: wordCount.toLocaleString() }) : builderText("export_preview.ui.words_2", "Words: {v1}", { v1: wordCount.toLocaleString() })}</button>
                       {showWordCountDetails && (
-                        <section ref={wordCountPanelRef} id="builder-word-count-panel" tabIndex={-1} role="dialog" aria-modal="false" aria-labelledby="builder-word-count-title" aria-describedby="builder-word-count-description" className="absolute bottom-full left-0 z-[90] mb-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-300 bg-white p-3 text-slate-700 shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                        <section ref={wordCountPanelRef} id="builder-word-count-panel" tabIndex={-1} role="dialog" aria-modal="false" aria-labelledby="builder-word-count-title" aria-describedby="builder-word-count-description" className="absolute bottom-full start-0 z-[90] mb-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-300 bg-white p-3 text-slate-700 shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                           <div className="flex items-start justify-between gap-3">
                             <div>
                               <h4 id="builder-word-count-title" className="text-sm font-black text-slate-900">{builderText("export_preview.ui.word_count", "Word Count")}</h4>
@@ -16686,7 +16694,7 @@ const _downloadBRF = (brf) => {
                             <table className="w-full border-collapse text-[11px]">
                               <caption className="sr-only">{builderText("export_preview.ui.document_and_selection_statistics", "Document and selection statistics")}</caption>
                               <thead className="bg-slate-100 text-[9px] font-black uppercase tracking-wider text-slate-600">
-                                <tr><th scope="col" className="px-2 py-1 text-left">{builderText("export_preview.ui.statistic", "Statistic")}</th><th scope="col" className="px-2 py-1 text-right">{builderText("export_preview.ui.document", "Document")}</th>{selectionStatistics.active && <th scope="col" className="px-2 py-1 text-right">{builderText("export_preview.ui.selection", "Selection")}</th>}</tr>
+                                <tr><th scope="col" className="px-2 py-1 text-start">{builderText("export_preview.ui.statistic", "Statistic")}</th><th scope="col" className="px-2 py-1 text-end">{builderText("export_preview.ui.document", "Document")}</th>{selectionStatistics.active && <th scope="col" className="px-2 py-1 text-end">{builderText("export_preview.ui.selection", "Selection")}</th>}</tr>
                               </thead>
                               <tbody>
                                 {[
@@ -16698,9 +16706,9 @@ const _downloadBRF = (brf) => {
                                   ['Sentences', documentStatistics.sentences, selectionStatistics.sentences],
                                 ].map(([label, documentValue, selectionValue]) => (
                                   <tr key={label} className="border-t border-slate-100">
-                                    <th scope="row" className="px-2 py-1 text-left font-semibold text-slate-600">{label}</th>
-                                    <td className="px-2 py-1 text-right tabular-nums">{Number(documentValue || 0).toLocaleString()}</td>
-                                    {selectionStatistics.active && <td className="px-2 py-1 text-right tabular-nums">{selectionValue == null ? <span role="img" aria-label={t("export_preview.accessibility.not_applicable") || "Not applicable"}>&mdash;</span> : Number(selectionValue || 0).toLocaleString()}</td>}
+                                    <th scope="row" className="px-2 py-1 text-start font-semibold text-slate-600">{label}</th>
+                                    <td className="px-2 py-1 text-end tabular-nums">{Number(documentValue || 0).toLocaleString()}</td>
+                                    {selectionStatistics.active && <td className="px-2 py-1 text-end tabular-nums">{selectionValue == null ? <span role="img" aria-label={t("export_preview.accessibility.not_applicable") || "Not applicable"}>&mdash;</span> : Number(selectionValue || 0).toLocaleString()}</td>}
                                   </tr>
                                 ))}
                               </tbody>
@@ -16731,7 +16739,7 @@ const _downloadBRF = (brf) => {
                         <span className="builder-wide-label">{builderText("export_preview.ui.details_shortcuts", "Details & shortcuts")}</span>
                         <span className="builder-details-short" aria-hidden="true">{builderText("export_preview.ui.left_out_details", "Details")}</span>
                       </summary>
-                      <div className="builder-status-popover absolute bottom-full left-0 mb-2 rounded-lg border border-slate-300 bg-white p-3 shadow-xl space-y-2">
+                      <div className="builder-status-popover absolute bottom-full start-0 mb-2 rounded-lg border border-slate-300 bg-white p-3 shadow-xl space-y-2">
                         <p data-builder-document-context>{documentSourceLabel}{!isRemediationDocument && ' · ' + includedResourceCount + ' of ' + resourceItems.length + ' resources'}</p>
                         <p>{headingOutline.length} {builderText("export_preview.ui.headings_section", "headings · Section")} {pageMetrics.activeSection + 1} {builderText("export_preview.ui.of", "of")} {pageMetrics.documentSections.length}: {activeDocumentSection.name}</p>
                         <p>{builderText("export_preview.edit_text_mode_title", "Focus the preview and edit text directly")}</p>

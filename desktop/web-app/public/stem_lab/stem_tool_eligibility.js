@@ -487,6 +487,74 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
     }
   })();
 
+  var ELIG_PATHS_STUDY_CFG = {
+    attr: 'data-eligibility-3d', rot: { x: 28, y: -14 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1122, hc ? 0 : 0x1b1538);
+      shade(0, -0.5, 0, 6.2, 4.2, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      // Shared ground plinth proving all four pathways rest on one level plane
+      var deck = new T.Mesh(new T.CylinderGeometry(2.55, 2.7, 0.12, 32), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x131b30, roughness: 0.85 }));
+      deck.position.set(0, -0.06, 0); S.model.add(deck);
+      var rim = new T.Mesh(new T.TorusGeometry(2.56, 0.025, 10, 48), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x6366f1, emissive: hc ? 0xffff00 : 0x4f46e5, emissiveIntensity: hc ? 0.5 : 0.25 }));
+      rim.rotation.x = Math.PI / 2; rim.position.y = 0.01; S.model.add(rim);
+      // Central Student Need & Multi-Source Evidence hub
+      var hubCol = hc ? 0xffff00 : 0x8b5cf6;
+      var hubBase = new T.Mesh(new T.CylinderGeometry(0.68, 0.78, 0.34, 8), new T.MeshStandardMaterial({ color: hc ? 0x111111 : 0x2e1065, roughness: 0.45 }));
+      hubBase.position.set(0, 0.17, 0); S.model.add(hubBase);
+      var hubRing = new T.Mesh(new T.TorusGeometry(0.74, 0.04, 12, 32), new T.MeshStandardMaterial({ color: hubCol, emissive: hubCol, emissiveIntensity: hc ? 0.6 : 0.38 }));
+      hubRing.rotation.x = Math.PI / 2; hubRing.position.y = 0.35; S.model.add(hubRing);
+      var core = new T.Mesh(new T.OctahedronGeometry(0.26, 1), new T.MeshStandardMaterial({ color: hubCol, emissive: hubCol, emissiveIntensity: hc ? 0.7 : 0.55, roughness: 0.2 }));
+      core.position.set(0, 0.62, 0); S.model.add(core);
+      if (mkLbl) {
+        var hLbl = mkLbl(T, 'Student Need Hub', { pos: [0, 1.08, 0], color: '#f5f3ff', border: hc ? '#ffff00' : '#a78bfa', height: 0.19, hc: hc });
+        if (hLbl) S.model.add(hLbl);
+      }
+      // Four equal-height, non-gatekeeping pathway pavilions wired directly to the hub
+      var nodes = [
+        { x: -1.78, z: -0.92, col: hc ? 0xffff00 : 0x9b87f5, hex: hc ? '#ffff00' : '#c4b5fd', lbl: 'Clinical' },
+        { x: -1.78, z: 0.92, col: hc ? 0x00ff66 : 0x10b981, hex: hc ? '#00ff66' : '#34d399', lbl: 'Gen Ed / MTSS' },
+        { x: 1.78, z: -0.92, col: hc ? 0x00ffff : 0x0ea5e9, hex: hc ? '#00ffff' : '#38bdf8', lbl: 'Section 504' },
+        { x: 1.78, z: 0.92, col: hc ? 0xff80ff : 0xd97706, hex: hc ? '#ff80ff' : '#fbbf24', lbl: 'IDEA & IEP' }
+      ];
+      nodes.forEach(function (n) {
+        var ped = new T.Mesh(new T.BoxGeometry(0.92, 0.30, 0.64), new T.MeshStandardMaterial({ color: hc ? 0x0a0a0a : 0x1e293b, roughness: 0.65 }));
+        ped.position.set(n.x, 0.15, n.z); S.model.add(ped);
+        var cap = new T.Mesh(new T.BoxGeometry(0.96, 0.06, 0.68), new T.MeshStandardMaterial({ color: n.col, emissive: n.col, emissiveIntensity: hc ? 0.35 : 0.18, roughness: 0.62, metalness: 0.04 }));
+        cap.position.set(n.x, 0.32, n.z); S.model.add(cap);
+        var beacon = new T.Mesh(new T.SphereGeometry(0.11, 14, 10), new T.MeshStandardMaterial({ color: n.col, emissive: n.col, emissiveIntensity: 0.6 }));
+        beacon.position.set(n.x, 0.46, n.z); S.model.add(beacon);
+        // Direct independent arched light bridge into the central hub (zero serial gating)
+        var sx = n.x * 0.72, sz = n.z * 0.68;
+        var ex = n.x * 0.32, ez = n.z * 0.32;
+        var curve = new T.CatmullRomCurve3([
+          new T.Vector3(sx, 0.33, sz),
+          new T.Vector3((sx + ex) * 0.5, 0.48, (sz + ez) * 0.5),
+          new T.Vector3(ex, 0.36, ez)
+        ]);
+        var tube = new T.Mesh(new T.TubeGeometry(curve, 18, 0.045, 8, false), new T.MeshStandardMaterial({ color: n.col, emissive: n.col, emissiveIntensity: hc ? 0.5 : 0.35, transparent: !hc, opacity: hc ? 1 : 0.88 }));
+        S.model.add(tube);
+        if (mkLbl) {
+          var lb = mkLbl(T, n.lbl, { pos: [n.x, 0.74, n.z], color: '#f8fafc', border: n.hex, height: 0.16, hc: hc });
+          if (lb) S.model.add(lb);
+        }
+      });
+      if (mkLbl) {
+        var note = mkLbl(T, 'No path gates another', { pos: [0, 0.24, 1.85], color: '#e2e8f0', border: hc ? '#ffff00' : '#64748b', height: 0.14, hc: hc });
+        if (note) S.model.add(note);
+      }
+      S.target.set(0, 0.38, 0.05);
+      S.fitPts = [
+        new T.Vector3(-2.65, -0.15, -1.65),
+        new T.Vector3(2.65, -0.15, 2.05),
+        new T.Vector3(-2.65, 1.25, 2.05),
+        new T.Vector3(2.65, 1.25, -1.65)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('diagnosisEligibility', {
     icon: '🧩',
     label: 'Diagnosis, Evaluation & School Eligibility',
@@ -723,7 +791,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
           { d: 'M468 43 C442 43 438 64 417 68', col: pal.svgAccent2, tx: 417, ty: 68 },
           { d: 'M468 113 C442 113 438 92 417 88', col: pal.svgAccent4, tx: 417, ty: 88 }
         ];
-        return h('svg', {
+        var el2d = h('svg', {
           viewBox: '0 0 680 156', width: '100%', role: 'img',
           'aria-label': __alloT('stem.elig.paths_svg_aria', 'Diagram showing Clinical Diagnosis, General Education and MTSS, Section 504, and IDEA as four distinct overlapping pathways centered on Student Need and Multi-Source Evidence'),
           style: { display: 'block', marginBottom: 12, maxHeight: 174 }
@@ -770,6 +838,26 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
             );
           })
         );
+        if (!(window.StemLab && window.StemLab.StudyStage)) return el2d;
+        var elModel = { sig: isContrast ? 'hc' : 'std', hc: isContrast };
+        var elCap = '3D hub showing four independent pathways linked directly to Student Need & Multi-Source Data — no path gates another (drag to orbit).';
+        var elLeg = [
+          { color: pal.svgAccent1, label: __alloT('stem.elig.study_leg_clin', 'Clinical diagnosis') },
+          { color: pal.svgAccent3, label: __alloT('stem.elig.study_leg_mtss', 'Gen Ed & MTSS') },
+          { color: pal.svgAccent2, label: __alloT('stem.elig.study_leg_504', 'Section 504') },
+          { color: pal.svgAccent4, label: __alloT('stem.elig.study_leg_idea', 'IDEA & IEP') }
+        ];
+        return h('div', { style: { display: 'block', width: '100%', minWidth: 0, marginBottom: 12 } },
+          h(window.StemLab.StudyStage, {
+            React: React, t: __alloT, name: 'eligibility', compareColumns: 420,
+            cfg: ELIG_PATHS_STUDY_CFG, height: 'clamp(225px,29vw,320px)', contrast: isContrast,
+            editorLabel: __alloT('stem.elig.study_2d', '2D diagram'),
+            title: __alloT('stem.elig.study_views', 'Pathway diagram views'),
+            views: [
+              { label: __alloT('stem.elig.study_3d', '3D pathway hub'), description: elCap, caption: elCap, legend: elLeg, model: elModel },
+              { label: __alloT('stem.elig.study_compare', 'Compare'), paired: true, description: elCap, caption: elCap, legend: elLeg, model: elModel }
+            ]
+          }, el2d));
       }
 
       // ── Visual Stage 2: 6-Step Sculpted Evaluation & Review Pipeline Strip ──────────

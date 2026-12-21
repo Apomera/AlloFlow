@@ -7275,7 +7275,13 @@
     "voice_engine_off_desc": "Voice input and hands-free listening stay off. Spoken output remains available.",
     "voice_manage_piper": "Manage Piper downloads",
     "voice_piper_ready_group": "Piper · saved on this device",
-    "voice_piper_fast_hint": "fast, lower latency"
+    "voice_piper_fast_hint": "fast, lower latency",
+    "voice_diagnostics_title": "Voice diagnostics",
+    "voice_diagnostics_copied": "Voice diagnostics copied.",
+    "voice_diagnostics_copy_failed": "Could not copy diagnostics.",
+    "voice_diagnostics_copy": "Copy diagnostics",
+    "personal_ai_available": "Personal AI available",
+    "ai_tools_off": "AI tools off"
   },
   "translate": {
     "target_label": "Translate into",
@@ -27260,7 +27266,12 @@
       "study_down": "Tilt down",
       "study_minus": "Zoom out",
       "study_plus": "Zoom in",
-      "study_loading": "Loading 3D…"
+      "study_loading": "Loading 3D…",
+      "study_legend": "Model legend",
+      "study_front": "Front",
+      "study_front_aria": "Front angle",
+      "study_top": "Top",
+      "study_top_aria": "Top angle"
     },
     "companionplanting": {
       "companion_planting_lab_2": "Companion Planting Lab"

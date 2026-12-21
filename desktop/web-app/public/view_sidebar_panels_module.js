@@ -548,38 +548,46 @@ const _spAiKindUsable = (kind, fn) => {
 };
 const _SIDEBAR_PANELS_A11Y_CSS = `
 @media screen {
-  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #tour-generator-actions :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible {
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is(#tour-generator-actions,#tour-input-panel) :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible {
     outline: 3px solid #93c5fd !important;
     outline-offset: 2px !important;
   }
-  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #tour-generator-actions button:disabled {
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is(#tour-generator-actions,#tour-input-panel) button:disabled {
     background-color: #0f172a !important;
     border: 1px dashed #475569 !important;
     color: #94a3b8 !important;
     opacity: 1 !important;
   }
-  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #tour-generator-actions button:disabled * {
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is(#tour-generator-actions,#tour-input-panel) button:disabled * {
     color: #94a3b8 !important;
   }
-  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible {
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is(#tour-generator-actions,#tour-input-panel) :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible {
     outline: 3px solid #ffff00 !important;
     outline-offset: 2px !important;
   }
-  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions button[aria-pressed="true"]:not(:disabled) {
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is(#tour-generator-actions,#tour-input-panel) button[aria-pressed="true"]:not(:disabled) {
     background-color: #ffff00 !important;
     border-color: #ffff00 !important;
     color: #000000 !important;
   }
-  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions button[aria-pressed="true"]:not(:disabled) * {
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is(#tour-generator-actions,#tour-input-panel) button[aria-pressed="true"]:not(:disabled) * {
     color: #000000 !important;
   }
-  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions button:disabled {
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is(#tour-generator-actions,#tour-input-panel) button:hover:not(:disabled) {
+    background-color: #ffff00 !important;
+    border-color: #ffff00 !important;
+    color: #000000 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is(#tour-generator-actions,#tour-input-panel) button:hover:not(:disabled) * {
+    color: #000000 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is(#tour-generator-actions,#tour-input-panel) button:disabled {
     background-color: #000000 !important;
     border: 2px dashed #94a3b8 !important;
     color: #cbd5e1 !important;
     opacity: 1 !important;
   }
-  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions button:disabled * {
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is(#tour-generator-actions,#tour-input-panel) button:disabled * {
     color: #cbd5e1 !important;
   }
 }
@@ -1141,7 +1149,7 @@ function AiSetupNotice({ t }) {
         } catch (_) {
         }
       },
-      className: "w-full flex items-center gap-2 border-t border-amber-200 bg-amber-50 px-3.5 py-2 text-left text-xs font-semibold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+      className: "w-full flex items-center gap-2 border-t border-amber-200 bg-amber-50 px-3.5 py-2 text-start text-xs font-semibold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
     },
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2728"),
     /* @__PURE__ */ React.createElement("span", null, t("sidebar.needs_ai_setup") || "Needs AI setup", " \xB7 ", t("sidebar.needs_ai_setup_cta") || "Tap to connect an AI, or use AlloFlow inside Gemini Canvas")
@@ -1185,8 +1193,8 @@ const SIDEBAR_PANEL_UI = Object.freeze({
   textarea: "w-full min-h-20 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm leading-relaxed text-slate-800 shadow-sm transition-colors transition-shadow motion-reduce:transition-none duration-200 placeholder:text-slate-500 hover:border-slate-400 focus-visible:border-indigo-500 focus-visible:ring-4 focus-visible:ring-indigo-500/20 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500 disabled:shadow-none",
   help: "mt-1.5 text-xs leading-relaxed text-slate-600",
   checkbox: "h-4 w-4 rounded border-slate-300 text-indigo-600 focus-visible:ring-4 focus-visible:ring-indigo-500/25 disabled:cursor-not-allowed disabled:opacity-50",
-  disclosure: "flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 disabled:opacity-70",
-  primaryAction: "group flex min-h-12 w-full items-center justify-between border-t border-slate-200/80 bg-white px-3.5 py-3 text-left transition-colors motion-reduce:transition-none hover:bg-indigo-50/60 focus-visible:z-10 focus-visible:bg-indigo-50/60 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-indigo-500/25 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-50",
+  disclosure: "flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-start text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 disabled:opacity-70",
+  primaryAction: "group flex min-h-12 w-full items-center justify-between border-t border-slate-200/80 bg-white px-3.5 py-3 text-start transition-colors motion-reduce:transition-none hover:bg-indigo-50/60 focus-visible:z-10 focus-visible:bg-indigo-50/60 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-indigo-500/25 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-50",
   secondaryButton: "inline-flex min-h-11 items-center justify-center rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 shadow-sm transition-colors transition-shadow motion-reduce:transition-none hover:border-indigo-300 hover:bg-indigo-50 focus-visible:ring-4 focus-visible:ring-indigo-500/20 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500 disabled:shadow-none",
   iconButton: "inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 transition-colors motion-reduce:transition-none hover:border-indigo-300 hover:bg-indigo-100 focus-visible:ring-4 focus-visible:ring-indigo-500/20 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:opacity-70"
 });
@@ -1292,7 +1300,7 @@ function ResourceCustomInstructions({ value, onChange, t, helpKey, ariaFallback,
       onClick: () => setIsOpen(!isOpen),
       "aria-expanded": isOpen,
       disabled,
-      className: premium ? `${SIDEBAR_PANEL_UI.disclosure} ${hasValue ? "border-indigo-200 bg-indigo-50/70 text-indigo-800" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"}` : `w-full flex items-center justify-between gap-2 text-left text-xs font-medium rounded-md px-2 py-1.5 border transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed ${hasValue ? "border-indigo-200 bg-indigo-50/60 text-indigo-800" : "border-transparent text-slate-600 hover:bg-slate-50"}`
+      className: premium ? `${SIDEBAR_PANEL_UI.disclosure} ${hasValue ? "border-indigo-200 bg-indigo-50/70 text-indigo-800" : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"}` : `w-full flex items-center justify-between gap-2 text-start text-xs font-medium rounded-md px-2 py-1.5 border transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed ${hasValue ? "border-indigo-200 bg-indigo-50/60 text-indigo-800" : "border-transparent text-slate-600 hover:bg-slate-50"}`
     },
     /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1.5 min-w-0" }, hasValue ? /* @__PURE__ */ React.createElement(CheckCircle2, { size: 12, className: "text-indigo-600 shrink-0" }) : /* @__PURE__ */ React.createElement(Plus, { size: 12, className: "text-slate-600 shrink-0" }), /* @__PURE__ */ React.createElement("span", { className: "truncate" }, hasValue ? `${label}: "${preview}${String(value).trim().length > 48 ? "\u2026" : ""}"` : label, !hasValue && optional && /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 font-normal" }, " ", t("common.optional")))),
     /* @__PURE__ */ React.createElement(ChevronDown, { size: 12, className: `shrink-0 transition-transform motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}` })
@@ -1725,7 +1733,7 @@ function UniversalSettingsPanel(props) {
       onClick: () => setIsOpen(!isOpen),
       className: "flex min-h-14 w-full items-center justify-between bg-white px-3.5 py-3 transition-colors motion-reduce:transition-none hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-indigo-500/20"
     },
-    /* @__PURE__ */ React.createElement("span", { className: "block text-left min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-indigo-900 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Settings2, { size: 16, className: "shrink-0", "aria-hidden": "true" }), " ", t("universal.title") || "Universal Settings"), /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-indigo-700/80 mt-0.5 truncate" }, isOpen ? t("universal.subtitle") || "Apply to most resources you generate" : summaryBits.join(" \xB7 "))),
+    /* @__PURE__ */ React.createElement("span", { className: "block text-start min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-indigo-900 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Settings2, { size: 16, className: "shrink-0", "aria-hidden": "true" }), " ", t("universal.title") || "Universal Settings"), /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-indigo-700/80 mt-0.5 truncate" }, isOpen ? t("universal.subtitle") || "Apply to most resources you generate" : summaryBits.join(" \xB7 "))),
     /* @__PURE__ */ React.createElement(ChevronDown, { size: 16, "aria-hidden": "true", className: `text-indigo-400 shrink-0 transition-transform motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}` })
   ), isOpen && /* @__PURE__ */ React.createElement("div", { className: "animate-in space-y-3.5 border-t border-slate-200/80 bg-slate-50/60 p-3.5 motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs leading-relaxed text-slate-600" }, t("universal.scope_note") || "These steer what AlloFlow writes for you."), /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsGroup }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("wizard.grade_level")), /* @__PURE__ */ React.createElement(
     "select",
@@ -1889,7 +1897,7 @@ function UniversalSettingsPanel(props) {
           addToast(t("standards.toast_max_limit"), "error");
         }
       },
-      className: "w-full text-left p-2 hover:bg-indigo-50 transition-colors motion-reduce:transition-none group"
+      className: "w-full text-start p-2 hover:bg-indigo-50 transition-colors motion-reduce:transition-none group"
     },
     /* @__PURE__ */ React.createElement("span", { className: "flex justify-between items-start gap-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-indigo-700 bg-indigo-50 px-1 rounded border border-indigo-100" }, std.code), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 uppercase" }, std.framework)),
     /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600 leading-snug mt-1 line-clamp-2 group-hover:text-indigo-900" }, std.description)
@@ -1956,7 +1964,7 @@ function UniversalSettingsPanel(props) {
       type: "button",
       key: candidate.id,
       onClick: () => chooseLocalCandidate(candidate),
-      className: "rounded border border-amber-300 bg-amber-50 px-2 py-1 text-left hover:bg-amber-100"
+      className: "rounded border border-amber-300 bg-amber-50 px-2 py-1 text-start hover:bg-amber-100"
     },
     /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, candidate.code),
     " \xB7 ",
@@ -1967,7 +1975,7 @@ function UniversalSettingsPanel(props) {
       type: "button",
       "aria-label": t("common.close"),
       onClick: () => handleRemoveStandard(idx),
-      className: "hover:text-indigo-900 ml-1 shrink-0",
+      className: "hover:text-indigo-900 ms-1 shrink-0",
       title: t("common.remove_standard")
     },
     /* @__PURE__ */ React.createElement(X, { size: 10 })
@@ -2227,7 +2235,7 @@ function SimplifiedPanel(props) {
     const value = typeof t === "function" ? t(key) : "";
     return value && value !== key ? value : fallback;
   };
-  const readingActionClass = "group flex min-h-12 w-full items-center gap-3 rounded-xl border px-3 py-3 text-left text-sm font-semibold leading-5 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500";
+  const readingActionClass = "group flex min-h-12 w-full items-center gap-3 rounded-xl border px-3 py-3 text-start text-sm font-semibold leading-5 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500";
   const STANDARD_LENGTH_VALS = ["Same as Source", "Condense (50%)", "Shorten (75%)", "Expand (125%)", "Extend (150%)", "Double (200%)"];
   const isCustomLen = !!leveledTextLength && !STANDARD_LENGTH_VALS.includes(leveledTextLength);
   const customWordsMatch = String(leveledTextLength || "").match(/\d+/);
@@ -2711,7 +2719,7 @@ function SourceView(props) {
     const language = check && check.data && typeof check.data.sourceLanguage === "string" && check.data.sourceLanguage.trim() ? check.data.sourceLanguage : null;
     handleSpeak(text, "source-view", 0, false, language);
   };
-  return /* @__PURE__ */ React.createElement("section", { "data-source-view": true, "data-source-status": status, "aria-labelledby": "source-view-title", className: "mx-auto w-full max-w-3xl space-y-4 text-left" }, /* @__PURE__ */ React.createElement("header", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("h2", { id: "source-view-title", className: "text-xl font-black text-slate-900" }, say("source_view.title", "Your source")), /* @__PURE__ */ React.createElement("p", { id: "source-view-status", "data-source-status-line": true, role: "status", className: "text-sm text-slate-700" }, statusLine), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2.5" }, status === "draft" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-use": true, "data-help-key": "source_view_use", onClick: useSource, className: "min-h-11 rounded-lg bg-indigo-700 px-4 text-sm font-bold text-white hover:bg-indigo-800" }, inUse ? say("source_view.use_version", "Use this version") : say("source_view.use", "Use this source")), status === "in-use" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-make-resources": true, "data-help-key": "source_view_make_resources", onClick: () => {
+  return /* @__PURE__ */ React.createElement("section", { "data-source-view": true, "data-source-status": status, "aria-labelledby": "source-view-title", className: "mx-auto w-full max-w-3xl space-y-4 text-start" }, /* @__PURE__ */ React.createElement("header", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("h2", { id: "source-view-title", className: "text-xl font-black text-slate-900" }, say("source_view.title", "Your source")), /* @__PURE__ */ React.createElement("p", { id: "source-view-status", "data-source-status-line": true, role: "status", className: "text-sm text-slate-700" }, statusLine), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2.5" }, status === "draft" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-use": true, "data-help-key": "source_view_use", onClick: useSource, className: "min-h-11 rounded-lg bg-indigo-700 px-4 text-sm font-bold text-white hover:bg-indigo-800" }, inUse ? say("source_view.use_version", "Use this version") : say("source_view.use", "Use this source")), status === "in-use" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-make-resources": true, "data-help-key": "source_view_make_resources", onClick: () => {
     if (typeof onShowResources === "function") onShowResources();
   }, className: "min-h-11 rounded-lg bg-indigo-700 px-4 text-sm font-bold text-white hover:bg-indigo-800" }, say("source_view.make_resources", "Make resources")), typeof handleSpeak === "function" && !!text.trim() && /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-read-aloud": true, "data-help-key": "source_view_read_aloud", "aria-pressed": reading, onClick: readAloud, className: `min-h-11 rounded-lg border px-3 text-sm font-bold transition-colors motion-reduce:transition-none ${reading ? "border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200" : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"}` }, reading ? say("source_view.stop_reading", "Stop reading") : say("source_view.read_aloud", "Read aloud")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-dictate": true, "data-help-key": "source_view_dictate", "aria-expanded": dictateOpen, onClick: () => {
     if (status === "in-use" && !editing) setEditing(true);
@@ -2997,7 +3005,7 @@ function SourceInputPanel(props) {
     {
       type: "button",
       onClick: () => handleSelectMainSearchOption(opt),
-      className: "w-full text-left p-3 pr-10 rounded-lg border border-indigo-100 hover:border-teal-500 hover:bg-teal-50 transition-all motion-reduce:transition-none bg-white shadow-sm"
+      className: "w-full text-start p-3 pe-12 rounded-lg border border-indigo-100 hover:border-teal-500 hover:bg-teal-50 transition-all motion-reduce:transition-none bg-white shadow-sm"
     },
     /* @__PURE__ */ React.createElement("div", { className: "font-bold text-slate-700 group-hover:text-teal-800 mb-0.5 text-xs" }, opt.title || (t("wizard.untitled_resource") || "Untitled Resource")),
     /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 group-hover:text-teal-600 line-clamp-2 leading-snug" }, opt.description || (t("wizard.no_description") || "No description available.")),
@@ -3023,7 +3031,7 @@ function SourceInputPanel(props) {
           setUrlToFetch("");
           addToast(t("common.link_opened_copy_paste"), "info");
         },
-        className: "absolute end-2 top-1/2 -translate-y-1/2 min-w-11 min-h-11 inline-flex items-center justify-center p-2 text-slate-600 hover:text-teal-800 hover:bg-teal-100 rounded-full transition-colors motion-reduce:transition-none z-20",
+        className: "absolute end-1 top-1/2 -translate-y-1/2 min-w-11 min-h-11 inline-flex items-center justify-center p-2 text-slate-600 hover:text-teal-800 hover:bg-teal-100 rounded-full transition-colors motion-reduce:transition-none z-20",
         title: t("common.open_link_paste_mode")
       },
       /* @__PURE__ */ React.createElement(ExternalLink, { size: 14, "aria-hidden": "true" })
@@ -3174,7 +3182,7 @@ function ImagePanel(props) {
       onChange: (e) => setUseLowQualityVisuals(e.target.checked),
       className: SIDEBAR_PANEL_UI.checkbox
     }
-  ), /* @__PURE__ */ React.createElement(MonitorPlay, { size: 12, className: "text-slate-600" }), " ", t("visuals.low_quality_label"), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 ml-1" }, t("visuals.low_quality_hint")))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("visuals.art_style") || t("visuals.image_style_label") || "Art style"), /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement(MonitorPlay, { size: 12, className: "text-slate-600" }), " ", t("visuals.low_quality_label"), /* @__PURE__ */ React.createElement("span", { className: "text-xs text-slate-600 ms-1" }, t("visuals.low_quality_hint")))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("visuals.art_style") || t("visuals.image_style_label") || "Art style"), /* @__PURE__ */ React.createElement(
     "select",
     {
       "aria-label": t("visuals.image_style_source_aria") || t("visuals.art_style") || "Art style",
@@ -3350,7 +3358,7 @@ function PersonaPanel(props) {
       type: "button",
       "aria-current": activeView === "persona" ? "page" : void 0,
       onClick: handleSetActiveViewToPersona,
-      className: `w-full p-3 text-left hover:bg-indigo-50 flex justify-between items-center group border-b border-slate-100 ${activeView === "persona" ? "bg-indigo-50 text-indigo-900 font-bold" : "text-slate-600"}`
+      className: `w-full p-3 text-start hover:bg-indigo-50 flex justify-between items-center group border-b border-slate-100 ${activeView === "persona" ? "bg-indigo-50 text-indigo-900 font-bold" : "text-slate-600"}`
     },
     /* @__PURE__ */ React.createElement("span", { className: "text-sm transition-colors motion-reduce:transition-none flex items-center gap-2" }, /* @__PURE__ */ React.createElement(MsgQuestionIcon, { size: 14, className: "text-indigo-600" }), personaState?.selectedCharacter ? t("persona.resume") : t("persona.view_candidates")),
     /* @__PURE__ */ React.createElement(ArrowRight, { size: 16, className: "text-slate-600 group-hover:text-indigo-600" })
@@ -3366,7 +3374,7 @@ function PersonaPanel(props) {
       disabled: !hasSourceOrAnalysis || isGeneratingPersona || isProcessing || !aiTextAvailable,
       "aria-busy": isProcessing,
       title: !aiTextAvailable ? t("sidebar.needs_ai_setup") || "Needs AI setup" : void 0,
-      className: "w-full p-3 text-left hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
+      className: "w-full p-3 text-start hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
     },
     /* @__PURE__ */ React.createElement("span", { className: "text-sm text-slate-600 group-hover:text-purple-700 transition-colors motion-reduce:transition-none flex items-center gap-2" }, isGeneratingPersona ? /* @__PURE__ */ React.createElement(RefreshCw, { size: 14, className: "animate-spin motion-reduce:animate-none" }) : /* @__PURE__ */ React.createElement(Sparkles, { size: 14, className: "text-yellow-600" }), isGeneratingPersona ? t("persona.identifying") : safePersonaOptions.length > 0 ? t("persona.regenerate") : t("persona.find")),
     /* @__PURE__ */ React.createElement(ArrowRight, { size: 16, className: "text-slate-600 group-hover:text-purple-600" })
@@ -3737,7 +3745,7 @@ function AnalysisPanel(props) {
       onChange: (e) => setCheckAccuracyWithSearch(e.target.checked),
       className: SIDEBAR_PANEL_UI.checkbox
     }
-  ), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Globe, { size: 12, className: "text-blue-500" }), " ", t("analysis.check_accuracy"))), /* @__PURE__ */ React.createElement("p", { className: `${SIDEBAR_PANEL_UI.help} ml-6` }, t("analysis.grounding_desc"))), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Globe, { size: 12, className: "text-blue-500" }), " ", t("analysis.check_accuracy"))), /* @__PURE__ */ React.createElement("p", { className: `${SIDEBAR_PANEL_UI.help} ms-6` }, t("analysis.grounding_desc"))), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,
@@ -4455,6 +4463,14 @@ function GeneratorActionsView(props) {
                   color: #000000 !important;
                 }
                 :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions button[aria-pressed="true"]:not(:disabled) * {
+                  color: #000000 !important;
+                }
+                :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions button:hover:not(:disabled) {
+                  background-color: #ffff00 !important;
+                  border-color: #ffff00 !important;
+                  color: #000000 !important;
+                }
+                :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions button:hover:not(:disabled) * {
                   color: #000000 !important;
                 }
                 :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions button:disabled {
@@ -5500,7 +5516,7 @@ function SourceChangeControl({ t, inputText, sourceRecord, sourceReplacement, se
         }
       },
       style: { gridColumn: "1 / -1" },
-      className: "w-full cursor-auto rounded-lg border-2 border-amber-400 bg-amber-50 p-3 text-left text-xs text-amber-950"
+      className: "w-full cursor-auto rounded-lg border-2 border-amber-400 bg-amber-50 p-3 text-start text-xs text-amber-950"
     },
     /* @__PURE__ */ React.createElement("h3", { id: "source-change-title", className: "text-sm font-bold" }, say("sidebar.source_change_title", "Choose a different source?")),
     /* @__PURE__ */ React.createElement("p", { id: "source-change-desc", className: "mt-1" }, inUse ? say("sidebar.source_change_in_use", "Your current text stays until the new one arrives, and you can undo the change. Resources keep using version {version} until you use the new text.").replace("{version}", String(inUse.version)) : say("sidebar.source_change_draft", "Your current text stays until the new one arrives, and you can undo the change.")),
@@ -6188,7 +6204,7 @@ function OutputAnnotationTools({
         "aria-pressed": showAnnotationSidebar
       },
       t("annotation.list_button") || "\u{1F4CB} List",
-      total > 0 && /* @__PURE__ */ React.createElement("span", { className: "ms-0.5 bg-indigo-600 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 leading-none" }, total)
+      total > 0 && /* @__PURE__ */ React.createElement("span", { className: "ms-0.5 bg-indigo-600 text-white text-xs font-bold rounded-full px-1.5 py-0.5 leading-none" }, total)
     );
   })(), generatedContent && activeView === "math" && /* @__PURE__ */ React.createElement(
     "button",
@@ -6198,7 +6214,7 @@ function OutputAnnotationTools({
         setShowStemLab(true);
         setStemLabTab("explore");
       },
-      className: "group min-h-11 flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold text-indigo-600 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200/50 rounded-full transition-all motion-reduce:transition-none hover:shadow-sm cursor-pointer ms-1",
+      className: "group min-h-11 flex items-center gap-1 px-2 py-0.5 text-xs font-bold text-indigo-600 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200/50 rounded-full transition-all motion-reduce:transition-none hover:shadow-sm cursor-pointer ms-1",
       "aria-label": t("sidebar.open_stem_lab_explore_aria") && t("sidebar.open_stem_lab_explore_aria") !== "sidebar.open_stem_lab_explore_aria" ? t("sidebar.open_stem_lab_explore_aria") : "Open STEAM Lab Explore"
     },
     "\u{1F9EA} ",
@@ -6223,7 +6239,7 @@ function GenerationProgressView({
       className: "bg-indigo-600 h-full transition-all motion-reduce:transition-none duration-300 ease-out",
       style: { width: `${processingProgress.current / processingProgress.total * 100}%` }
     }
-  ) : /* @__PURE__ */ React.createElement("div", { className: "absolute top-0 bottom-0 left-0 w-full h-full bg-slate-100 overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "h-full w-1/2 absolute top-0 left-0 animate-indeterminate-slide motion-reduce:animate-none opacity-75 rounded-full" }))), processingProgress.total > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between w-full text-[11px] font-bold text-slate-600 uppercase tracking-wider" }, /* @__PURE__ */ React.createElement("span", null, t("output.step_x_of_y", { current: processingProgress.current, total: processingProgress.total }) || `Step ${processingProgress.current} of ${processingProgress.total}`), /* @__PURE__ */ React.createElement("span", null, Math.round(processingProgress.current / processingProgress.total * 100), "%")), localStreamActivity && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-center gap-2 w-full text-[11px] font-bold text-indigo-600 mt-1 leading-snug" }, /* @__PURE__ */ React.createElement("span", { className: "inline-block w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "break-words" }, localStreamActivity.phase === "thinking" && !localStreamActivity.chars ? t("status_steps.local_thinking", { backend: localStreamActivity.model || localStreamActivity.backend, chars: (localStreamActivity.thinkingChars || 0).toLocaleString(), context: localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : "" }) || `Thinking on ${localStreamActivity.model || localStreamActivity.backend}... ${(localStreamActivity.thinkingChars || 0).toLocaleString()} reasoning chars${localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : ""}` : t("status_steps.local_streaming", { backend: localStreamActivity.model || localStreamActivity.backend, chars: localStreamActivity.chars.toLocaleString(), context: localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : "" }) || `Receiving from ${localStreamActivity.model || localStreamActivity.backend}... ${localStreamActivity.chars.toLocaleString()} chars${localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : ""}`), localStreamActivity.contextWindow && /* @__PURE__ */ React.createElement("span", { className: "px-1.5 py-0.5 rounded bg-white border border-indigo-100 text-[10px]" }, "ctx ", localStreamActivity.contextWindow), localStreamActivity.clamped && /* @__PURE__ */ React.createElement("span", { className: "px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-100 text-[10px]" }, "local-safe"))), helpfulHint && /* @__PURE__ */ React.createElement("div", { "data-help-key": "gen_loading_hint", className: "absolute bottom-10 left-1/2 transform -translate-x-1/2 w-[90%] max-w-md animate-in motion-reduce:animate-none slide-in-from-bottom-4 fade-in duration-700 z-20" }, /* @__PURE__ */ React.createElement("div", { className: `
+  ) : /* @__PURE__ */ React.createElement("div", { className: "absolute top-0 bottom-0 left-0 w-full h-full bg-slate-100 overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "h-full w-1/2 absolute top-0 left-0 animate-indeterminate-slide motion-reduce:animate-none opacity-75 rounded-full" }))), processingProgress.total > 0 && /* @__PURE__ */ React.createElement("div", { className: "flex justify-between w-full text-[11px] font-bold text-slate-600 uppercase tracking-wider" }, /* @__PURE__ */ React.createElement("span", null, t("output.step_x_of_y", { current: processingProgress.current, total: processingProgress.total }) || `Step ${processingProgress.current} of ${processingProgress.total}`), /* @__PURE__ */ React.createElement("span", null, Math.round(processingProgress.current / processingProgress.total * 100), "%")), localStreamActivity && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-center gap-2 w-full text-[11px] font-bold text-indigo-600 mt-1 leading-snug" }, /* @__PURE__ */ React.createElement("span", { className: "inline-block w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "break-words" }, localStreamActivity.phase === "thinking" && !localStreamActivity.chars ? t("status_steps.local_thinking", { backend: localStreamActivity.model || localStreamActivity.backend, chars: (localStreamActivity.thinkingChars || 0).toLocaleString(), context: localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : "" }) || `Thinking on ${localStreamActivity.model || localStreamActivity.backend}... ${(localStreamActivity.thinkingChars || 0).toLocaleString()} reasoning chars${localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : ""}` : t("status_steps.local_streaming", { backend: localStreamActivity.model || localStreamActivity.backend, chars: localStreamActivity.chars.toLocaleString(), context: localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : "" }) || `Receiving from ${localStreamActivity.model || localStreamActivity.backend}... ${localStreamActivity.chars.toLocaleString()} chars${localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : ""}`), localStreamActivity.contextWindow && /* @__PURE__ */ React.createElement("span", { className: "px-1.5 py-0.5 rounded bg-white border border-indigo-100 text-xs" }, "ctx ", localStreamActivity.contextWindow), localStreamActivity.clamped && /* @__PURE__ */ React.createElement("span", { className: "px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-100 text-xs" }, "local-safe"))), helpfulHint && /* @__PURE__ */ React.createElement("div", { "data-help-key": "gen_loading_hint", className: "absolute bottom-10 left-1/2 transform -translate-x-1/2 w-[90%] max-w-md animate-in motion-reduce:animate-none slide-in-from-bottom-4 fade-in duration-700 z-20" }, /* @__PURE__ */ React.createElement("div", { className: `
                 border rounded-xl p-4 shadow-xl flex items-start gap-4 backdrop-blur-md transition-colors motion-reduce:transition-none
                 ${theme === "dark" ? "bg-slate-800/95 border-slate-600 shadow-slate-900/50" : theme === "contrast" ? "bg-black border-yellow-400" : "bg-gradient-to-r from-indigo-50/95 to-purple-50/95 border-indigo-100"}
             ` }, /* @__PURE__ */ React.createElement("div", { className: `
@@ -6332,7 +6348,7 @@ function EmptyWorkspaceView({
     } }
   ].filter((a) => a.key !== "write").map((a) => {
     const ActionIcon = a.key === "book" ? BookOpen2 : a.key === "find" ? Search2 : Sparkles2;
-    return /* @__PURE__ */ React.createElement("button", { key: a.key, type: "button", onClick: a.onClick, className: "group flex min-h-[88px] items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition-colors motion-reduce:transition-none hover:border-indigo-300 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2" }, /* @__PURE__ */ React.createElement("span", { className: "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-colors motion-reduce:transition-none group-hover:bg-white group-hover:text-indigo-700" }, /* @__PURE__ */ React.createElement(ActionIcon, { size: 18, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("span", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "block text-sm font-bold text-slate-800" }, a.label), /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-xs leading-snug text-slate-600" }, a.sub)));
+    return /* @__PURE__ */ React.createElement("button", { key: a.key, type: "button", onClick: a.onClick, className: "group flex min-h-[88px] items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-start shadow-sm transition-colors motion-reduce:transition-none hover:border-indigo-300 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2" }, /* @__PURE__ */ React.createElement("span", { className: "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-colors motion-reduce:transition-none group-hover:bg-white group-hover:text-indigo-700" }, /* @__PURE__ */ React.createElement(ActionIcon, { size: 18, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement("span", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "block text-sm font-bold text-slate-800" }, a.label), /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-xs leading-snug text-slate-600" }, a.sub)));
   }))), history.length > 0 && !guidedMode && /* @__PURE__ */ React.createElement(
     "button",
     {

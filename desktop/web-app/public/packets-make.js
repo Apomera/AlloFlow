@@ -3893,6 +3893,7 @@
     drawCanvas.width = 360;
     drawCanvas.height = 360;
     drawCanvas.setAttribute('data-sketch-canvas', 'draw');
+    drawCanvas.setAttribute('role', 'img');
     drawCanvas.setAttribute('aria-label', 'Drawing canvas for ' + word);
     drawCanvas.style.display = 'block';
     drawCanvas.style.width = '100%';
@@ -4130,6 +4131,7 @@
     cropCanvas.width = 360;
     cropCanvas.height = 360;
     cropCanvas.setAttribute('data-sketch-canvas', 'crop');
+    cropCanvas.setAttribute('role', 'img');
     cropCanvas.setAttribute('aria-label', 'Crop preview canvas for ' + word);
     cropCanvas.style.display = 'block';
     cropCanvas.style.width = '100%';

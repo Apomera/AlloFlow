@@ -1531,6 +1531,10 @@
         var f = $('qe-bank-file').files && $('qe-bank-file').files[0];
         $('qe-bank-file').value = '';
         if (!f) return;
+        if (typeof f.size === 'number' && f.size > 2 * 1024 * 1024) {
+          $('qe-status').textContent = 'That quiz bank file is over 2 MB. Choose a smaller CSV, TSV, or TXT file.';
+          return;
+        }
         var readText = typeof f.text === 'function'
           ? f.text()
           : new Promise(function (resolve, reject) {
@@ -1560,6 +1564,10 @@
         var f = $('qe-packet-file').files && $('qe-packet-file').files[0];
         $('qe-packet-file').value = '';
         if (!f) return;
+        if (typeof f.size === 'number' && f.size > 10 * 1024 * 1024) {
+          $('qe-status').textContent = 'That HTML packet file is over 10 MB. Choose a smaller packet file.';
+          return;
+        }
         var readText = typeof f.text === 'function'
           ? f.text()
           : new Promise(function (resolve, reject) {
@@ -1644,6 +1652,10 @@
         var f = $('qe-json-file').files && $('qe-json-file').files[0];
         $('qe-json-file').value = '';
         if (!f) return;
+        if (typeof f.size === 'number' && f.size > 2 * 1024 * 1024) {
+          $('qe-status').textContent = 'That draft JSON file is over 2 MB. Choose a smaller quiz draft.';
+          return;
+        }
         var readText = typeof f.text === 'function'
           ? f.text()
           : new Promise(function (resolve, reject) {
@@ -1717,6 +1729,10 @@
         var f = $('qe-roster-file').files && $('qe-roster-file').files[0];
         $('qe-roster-file').value = '';
         if (!f) return;
+        if (typeof f.size === 'number' && f.size > 2 * 1024 * 1024) {
+          $('qe-status').textContent = 'That roster JSON file is over 2 MB. Choose a smaller roster file.';
+          return;
+        }
         var readText = typeof f.text === 'function'
           ? f.text()
           : new Promise(function (resolve, reject) {

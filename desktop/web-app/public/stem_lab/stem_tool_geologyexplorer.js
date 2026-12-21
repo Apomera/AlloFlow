@@ -44,6 +44,7 @@
       '.theme-contrast [data-stem-tool-shell="geologyExplorer"] .geo-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="geologyExplorer"] .geo-starter-chip[data-active="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }',
       '[data-stem-tool-shell="geologyExplorer"] :is(button,input,select,summary) { touch-action: manipulation; }',
+      '@media (max-width: 640px) { .geo-emblem-box { width: 40px; height: 40px; border-radius: 10px; } .geo-emblem-box svg { width: 28px; height: 28px; } .geo-mobile-scroll { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 3px; scrollbar-width: thin; } .geo-mobile-scroll > button { flex: 0 0 auto; white-space: nowrap; } }',
       '@media (forced-colors: active) { [data-stem-tool-shell="geologyExplorer"] :is(button,input,select,summary,[tabindex]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; } }'
     ].join('\n');
     document.head.appendChild(st);
@@ -7286,6 +7287,15 @@
       var at = projectToOverlay3d(landingMarker3d.position.x, landingMarker3d.position.y + VOXEL * 1.9, landingMarker3d.position.z);
       var cta = hudNode3d('[data-geology-drop-in-cta]');
       placeOverlayNode3d(node, at, -(node.offsetWidth || 120) / 2, -(node.offsetHeight || 28), cta ? cta.offsetTop + cta.offsetHeight + 6 : 4);   // never stacked under the call to action
+      var vb = hudNode3d('[data-geology-view-buttons]');
+      if (vb && node.style.display !== 'none' && vb.offsetWidth && vb.offsetHeight) {
+        var nx = parseFloat(node.style.left) || 0, ny = parseFloat(node.style.top) || 0, nw = node.offsetWidth || 120, nh = node.offsetHeight || 28;
+        var vx = vb.offsetLeft || 0, vy = vb.offsetTop || 0, vw = vb.offsetWidth, vh = vb.offsetHeight;
+        if (nx < vx + vw + 4 && nx + nw > vx - 4 && ny < vy + vh + 4 && ny + nh > vy - 4) {
+          var maxH = (lastH || container.clientHeight || 1) - nh - 4;
+          node.style.top = Math.max(4, Math.min(maxH, vy + vh + 6)) + 'px';
+        }
+      }
     }
     function updateHighlightAnchor3d() {                       // topmost front-face voxel of the highlighted layer (distinct per shell in radial scenes)
       highlightAnchor3d = null;
@@ -11280,35 +11290,38 @@ function updateCoreRig3d(dt3d) {
         var hint = nextMissionHint(mission, context, SCENE.id, t);
         var done = items.filter(function (item) { return item.complete; }).length;
         return h('section', { className: 'rounded-xl border ' + cardBg, role: 'region', 'aria-label': t('stem.geology.a11y.field_mission', 'Field mission') },
-          h('div', { className: 'flex flex-col gap-2 p-3 sm:flex-row sm:items-start sm:justify-between' },
-            h('div', { className: 'min-w-0' },
-              h('div', { className: 'text-xs font-black uppercase tracking-[0.16em] ' + (isDark ? 'text-amber-300' : 'text-amber-700') }, t('stem.geology.mission.' + SCENE.id + '.eyebrow', mission.eyebrow)),
-              h('h3', { className: 'mt-1 text-sm font-extrabold ' + ink }, t('stem.geology.mission.' + SCENE.id + '.question', mission.question)),
-              h('p', { className: 'mt-1 text-[11.5px] leading-relaxed ' + muted }, t('stem.geology.mission.' + SCENE.id + '.evidence', mission.evidencePrompt)),
-            readAloudButton(mission.question + '. ' + mission.evidencePrompt, 'mission-' + SCENE.id, t('stem.geology.ui.read_mission_aloud', 'Read mission aloud'))),
-            h('div', { className: 'shrink-0 rounded-lg border px-2.5 py-1.5 text-center ' + (complete ? (isDark ? 'border-emerald-500/60 bg-emerald-950/30 text-emerald-200' : 'border-emerald-300 bg-emerald-50 text-emerald-800') : (isDark ? 'border-slate-600 bg-slate-900/40 text-slate-200' : 'border-slate-300 bg-slate-50 text-slate-700')) },
+          h('details', { 'data-geology-mission-details': 'true' },
+            h('summary', { className: 'cursor-pointer select-none px-3 py-2 text-xs font-bold leading-snug ' + ink },
+              h('span', { className: 'uppercase tracking-wider ' + (isDark ? 'text-amber-300' : 'text-amber-700') }, t('stem.geology.mission.' + SCENE.id + '.eyebrow', mission.eyebrow)),
               h('span', { className: 'sr-only' }, tf('stem.geology.a11y.of_mission_checks_complete', '{done} of {length} mission checks complete', { done: done, length: items.length })),
-              h('div', { className: 'text-base font-black', 'aria-hidden': 'true' }, done + '/' + items.length),
-              h('div', { className: 'text-xs font-bold uppercase tracking-wider' }, complete ? t('stem.geology.ui.ready_to_explain', 'Ready to explain') : t('stem.geology.ui.field_checks', 'Field checks')))),
-          h('div', { className: 'grid gap-1.5 border-t px-3 py-2.5 sm:grid-cols-3 ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
-            items.map(function (item) {
-              var action = item.complete ? null : missionActionFor(item.id);
-              return h('div', { key: item.id, className: 'flex items-start gap-2 text-[11.5px] ' + (item.complete ? (isDark ? 'text-emerald-200' : 'text-emerald-800') : ink) },
-                h('span', { 'aria-hidden': 'true', className: 'mt-px font-black' }, item.complete ? '✓' : '○'),
-                h('span', { className: 'min-w-0 flex-1' }, t('stem.geology.mission.' + SCENE.id + '.check.' + item.id, item.label)),
-                action ? h('button', { type: 'button', 'data-geology-route': item.id, 'aria-label': action.label + ': ' + item.label, onClick: function () { focusMissionTarget(item.id); }, className: 'shrink-0 rounded-md border px-2 py-1 text-xs font-bold ' + btnIdle }, action.label) : null);
-            })),
-          h('div', { className: 'border-t px-3 py-2.5 ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
-            h('div', { className: 'text-xs font-black uppercase tracking-wider ' + muted }, t('stem.geology.ui.what_to_notice', 'What to notice')),
-            h('ul', { className: 'mt-1 grid gap-1 text-xs ' + muted },
-              (mission.notice || []).map(function (notice, i) { return h('li', { key: i, className: 'flex gap-1.5' }, h('span', { 'aria-hidden': 'true' }, '•'), h('span', null, t('stem.geology.mission.' + SCENE.id + '.notice.' + i, notice))); }))),
-          h('div', { className: 'border-t px-3 py-2.5 ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
-            hint.id === 'complete'
-              ? h('p', { className: 'text-xs font-semibold ' + (isDark ? 'text-emerald-300' : 'text-emerald-700') }, '✓ ' + hint.text)
-              : h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-                  h('span', { className: 'text-xs font-black uppercase tracking-wider ' + muted }, t('stem.geology.hint_label', 'Stuck?')),
-                  h('button', { type: 'button', 'aria-expanded': hintShown ? 'true' : 'false', onClick: function () { setHintShown(function (value) { return !value; }); }, className: btn + btnIdle }, hintShown ? t('stem.geology.hide_hint', 'Hide hint') : t('stem.geology.show_hint', 'Show hint')),
-                  hintShown ? h('p', { className: 'basis-full rounded-lg border-l-2 border-amber-400 bg-amber-500/10 p-2 text-xs leading-relaxed ' + ink, 'data-geology-hint': 'true' }, tf('stem.geology.ui.hint', 'Hint: {text}', { text: hint.text })) : null)
+              ' · ' + done + '/' + items.length + ' · ' + t('stem.geology.mission.' + SCENE.id + '.question', mission.question)),
+            h('div', { className: 'flex flex-col gap-2 border-t p-3 sm:flex-row sm:items-start sm:justify-between ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
+              h('div', { className: 'min-w-0' },
+                h('p', { className: 'text-[11.5px] leading-relaxed ' + muted }, t('stem.geology.mission.' + SCENE.id + '.evidence', mission.evidencePrompt)),
+                readAloudButton(mission.question + '. ' + mission.evidencePrompt, 'mission-' + SCENE.id, t('stem.geology.ui.read_mission_aloud', 'Read mission aloud'))),
+              h('div', { className: 'shrink-0 rounded-lg border px-2.5 py-1.5 text-center ' + (complete ? (isDark ? 'border-emerald-500/60 bg-emerald-950/30 text-emerald-200' : 'border-emerald-300 bg-emerald-50 text-emerald-800') : (isDark ? 'border-slate-600 bg-slate-900/40 text-slate-200' : 'border-slate-300 bg-slate-50 text-slate-700')) },
+                h('div', { className: 'text-base font-black', 'aria-hidden': 'true' }, done + '/' + items.length),
+                h('div', { className: 'text-xs font-bold uppercase tracking-wider' }, complete ? t('stem.geology.ui.ready_to_explain', 'Ready to explain') : t('stem.geology.ui.field_checks', 'Field checks')))),
+            h('div', { className: 'grid gap-1.5 border-t px-3 py-2.5 sm:grid-cols-3 ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
+              items.map(function (item) {
+                var action = item.complete ? null : missionActionFor(item.id);
+                return h('div', { key: item.id, className: 'flex items-start gap-2 text-[11.5px] ' + (item.complete ? (isDark ? 'text-emerald-200' : 'text-emerald-800') : ink) },
+                  h('span', { 'aria-hidden': 'true', className: 'mt-px font-black' }, item.complete ? '✓' : '○'),
+                  h('span', { className: 'min-w-0 flex-1' }, t('stem.geology.mission.' + SCENE.id + '.check.' + item.id, item.label)),
+                  action ? h('button', { type: 'button', 'data-geology-route': item.id, 'aria-label': action.label + ': ' + item.label, onClick: function () { focusMissionTarget(item.id); }, className: 'shrink-0 rounded-md border px-2 py-1 text-xs font-bold ' + btnIdle }, action.label) : null);
+              })),
+            h('div', { className: 'border-t px-3 py-2.5 ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
+              h('div', { className: 'text-xs font-black uppercase tracking-wider ' + muted }, t('stem.geology.ui.what_to_notice', 'What to notice')),
+              h('ul', { className: 'mt-1 grid gap-1 text-xs ' + muted },
+                (mission.notice || []).map(function (notice, i) { return h('li', { key: i, className: 'flex gap-1.5' }, h('span', { 'aria-hidden': 'true' }, '•'), h('span', null, t('stem.geology.mission.' + SCENE.id + '.notice.' + i, notice))); }))),
+            h('div', { className: 'border-t px-3 py-2.5 ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
+              hint.id === 'complete'
+                ? h('p', { className: 'text-xs font-semibold ' + (isDark ? 'text-emerald-300' : 'text-emerald-700') }, '✓ ' + hint.text)
+                : h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    h('span', { className: 'text-xs font-black uppercase tracking-wider ' + muted }, t('stem.geology.hint_label', 'Stuck?')),
+                    h('button', { type: 'button', 'aria-expanded': hintShown ? 'true' : 'false', onClick: function () { setHintShown(function (value) { return !value; }); }, className: btn + btnIdle }, hintShown ? t('stem.geology.hide_hint', 'Hide hint') : t('stem.geology.show_hint', 'Show hint')),
+                    hintShown ? h('p', { className: 'basis-full rounded-lg border-l-2 border-amber-400 bg-amber-500/10 p-2 text-xs leading-relaxed ' + ink, 'data-geology-hint': 'true' }, tf('stem.geology.ui.hint', 'Hint: {text}', { text: hint.text })) : null)
+            )
           )
         );
       }
@@ -13170,10 +13183,10 @@ function updateCoreRig3d(dt3d) {
         h('div', { id: 'allo-live-geology', 'aria-live': 'polite', 'aria-atomic': 'true', role: 'status', className: 'sr-only' }),
         // header
         h('section', { 'data-geology-command': 'true', className: 'overflow-hidden rounded-2xl border border-amber-300/40 bg-gradient-to-br from-slate-950 via-stone-900 to-violet-950 text-white shadow-xl' },
-          h('div', { className: 'p-4 sm:p-5' },
-            h('div', { className: 'flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between' },
+          h('div', { className: 'p-2.5 sm:p-4' },
+            h('div', { className: 'flex flex-col gap-2.5 sm:gap-3.5 lg:flex-row lg:items-start lg:justify-between' },
               h('div', { className: 'min-w-0 flex-1' },
-                h('div', { className: 'flex items-start gap-3' },
+                h('div', { className: 'flex items-start gap-2.5 sm:gap-3' },
                   setStemLabTool ? h('button', { type: 'button', onClick: function () { setStemLabTool(null); }, 'aria-label': t('stem.back', 'Back to tools'), className: 'min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-lg border border-white/20 bg-slate-900 p-2 text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-300' }, ArrowLeft ? h(ArrowLeft, { size: 18 }) : '←') : null,
                   h('div', { className: 'geo-emblem-box', 'aria-hidden': 'true' },
                     h('svg', { viewBox: '0 0 46 46', width: 36, height: 36, fill: 'none' },
@@ -13185,42 +13198,44 @@ function updateCoreRig3d(dt3d) {
                     )
                   ),
                   h('div', { className: 'min-w-0 flex-1' },
-                    h('div', { className: 'flex flex-wrap items-center gap-2' },
-                      h('span', { className: 'rounded-full border border-amber-300/40 bg-amber-950 px-2.5 py-0.5 text-xs font-black uppercase tracking-[0.14em] text-amber-100' }, t('stem.geology.title', 'Geology Explorer')),
-                      h('span', { className: 'rounded-full bg-amber-950 px-2.5 py-0.5 text-xs font-black uppercase tracking-[0.16em] text-amber-100 ring-1 ring-amber-200/30' }, t('stem.geology.mission.' + scene + '.eyebrow', sceneMission.eyebrow))
+                    h('div', { className: 'flex flex-wrap items-center gap-1.5' },
+                      h('span', { className: 'hidden rounded-full border border-amber-300/40 bg-amber-950 px-2.5 py-0.5 text-xs font-black uppercase tracking-[0.14em] text-amber-100 sm:inline-block' }, t('stem.geology.title', 'Geology Explorer')),
+                      h('span', { className: 'rounded-full bg-amber-950 px-2 py-0.5 text-[0.6875rem] font-black uppercase tracking-[0.14em] text-amber-100 ring-1 ring-amber-200/30 sm:px-2.5 sm:text-xs' }, t('stem.geology.mission.' + scene + '.eyebrow', sceneMission.eyebrow))
                     ),
-                    h('h2', { className: 'mt-1.5 text-xl font-black tracking-tight text-white sm:text-2xl' }, '⛰️ ' + t('stem.geology.title', 'Geology Explorer')),
-                    h('p', { className: 'mt-1 max-w-2xl text-sm leading-6 text-stone-200' }, t('stem.geology.mission.' + scene + '.subtitle', sceneMission.subtitle))
+                    h('h2', { className: 'mt-1 text-lg font-black tracking-tight text-white sm:mt-1.5 sm:text-2xl' }, '⛰️ ' + t('stem.geology.title', 'Geology Explorer')),
+                    h('p', { className: 'mt-0.5 hidden max-w-2xl text-sm leading-5 text-stone-200 sm:block' }, t('stem.geology.mission.' + scene + '.subtitle', sceneMission.subtitle))
                   )
                 ),
-                h('div', { className: 'mt-3 rounded-xl border border-white/15 bg-slate-900 p-3' },
-                  h('p', { className: 'text-xs font-black uppercase tracking-[0.16em] text-amber-200' }, t('stem.geology.next_move', 'Recommended next move')),
-                  h('p', { className: 'mt-1 text-sm font-semibold text-white' }, fieldNext)
+                h('div', { className: 'mt-2 rounded-xl border border-white/15 bg-slate-900 px-2.5 py-2 sm:mt-2.5 sm:p-3' },
+                  h('p', { className: 'text-[0.6875rem] font-black uppercase tracking-[0.14em] text-amber-200 sm:text-xs' }, t('stem.geology.next_move', 'Recommended next move')),
+                  h('p', { className: 'mt-0.5 text-xs font-semibold leading-snug text-white sm:text-sm' }, fieldNext)
                 )
               ),
-              h('div', { className: 'grid grid-cols-3 gap-2 lg:w-[22rem]' },
+              h('div', { className: 'grid grid-cols-3 gap-1.5 sm:gap-2 lg:w-[22rem]' },
                 [
                   { label: t('stem.geology.metric.world', 'World'), value: sceneLabel },
                   { label: t('stem.geology.metric.materials', 'Materials'), value: String(identifiedCount) },
                   { label: t('stem.geology.metric.evidence', 'Evidence'), value: String(fieldEvidence) }
                 ].map(function (metric) {
-                  return h('div', { key: metric.label, className: 'min-w-0 rounded-xl border border-white/15 bg-slate-900 px-2 py-3 text-center' },
-                    h('div', { className: 'truncate text-sm font-black text-white', title: metric.value }, metric.value),
-                    h('div', { className: 'mt-1 text-xs font-bold uppercase tracking-wider text-stone-300' }, metric.label)
+                  return h('div', { key: metric.label, className: 'min-w-0 rounded-xl border border-white/15 bg-slate-900 px-1.5 py-2 text-center sm:px-2 sm:py-2.5' },
+                    h('div', { className: 'break-words text-xs font-black leading-tight text-white sm:text-sm', title: metric.value }, metric.value),
+                    h('div', { className: 'mt-0.5 text-[0.6875rem] font-bold uppercase tracking-wider text-stone-300 sm:mt-1 sm:text-xs' }, metric.label)
                   );
                 })
               )
             ),
-            // Live non-spoiler telemetry strip
-            h('div', { className: 'geo-telemetry-strip' },
-              h('span', { className: 'geo-telemetry-pill bg-slate-950 text-amber-100' }, '\uD83C\uDF0D ' + GEOLOGY_SCENE_ORDER.length + ' ' + t('stem.geology.metric.world', 'World')),
-              h('span', { className: 'geo-telemetry-pill bg-slate-950 text-sky-100' }, '\uD83E\uDDED ' + t('stem.geology.mode.' + mode, mode === 'investigate' ? 'Investigate' : mode === 'assess' ? 'Assess' : 'Explore')),
-              h('span', { className: 'geo-telemetry-pill bg-slate-950 text-emerald-100' }, '\uD83E\uDEA8 ' + identifiedCount + ' ' + t('stem.geology.metric.materials', 'Materials')),
-              sceneFindCatalog.length > 0 && h('span', { className: 'geo-telemetry-pill bg-slate-950 text-violet-100' }, '\uD83D\uDC8E ' + sceneFindsFound + '/' + sceneFindCatalog.length)
-            ),
-            h('details', { 'data-geology-pathway': 'true', className: 'mt-3 rounded-xl border border-white/15 bg-slate-900/70 p-2.5' },
-              h('summary', { className: 'cursor-pointer select-none text-xs font-bold text-amber-100 hover:text-white' }, t('stem.geology.a11y.geology_field_investigation_pathway', 'Geology field investigation pathway')),
+            h('details', { 'data-geology-pathway': 'true', className: 'mt-2 rounded-xl border border-white/15 bg-slate-900/70 px-2.5 py-2 sm:mt-3' },
+              h('summary', { className: 'cursor-pointer select-none text-xs font-bold text-amber-100 hover:text-white' },
+                t('stem.geology.a11y.geology_field_investigation_pathway', 'Geology field investigation pathway') + ' · ',
+                h('span', { className: 'whitespace-nowrap' }, t('stem.geology.metric.world', 'World') + ': ' + GEOLOGY_SCENE_ORDER.length)),
               h('div', { className: 'mt-2 space-y-2' },
+                // Live non-spoiler telemetry strip
+                h('div', { className: 'geo-telemetry-strip', style: { marginTop: 0, paddingTop: 0, borderTop: 'none' } },
+                  h('span', { className: 'geo-telemetry-pill bg-slate-950 text-amber-100' }, '\uD83C\uDF0D ' + t('stem.geology.metric.world', 'World') + ': ' + GEOLOGY_SCENE_ORDER.length),
+                  h('span', { className: 'geo-telemetry-pill bg-slate-950 text-sky-100' }, '\uD83E\uDDED ' + t('stem.geology.mode.' + mode, mode === 'investigate' ? 'Investigate' : mode === 'assess' ? 'Assess' : 'Explore')),
+                  h('span', { className: 'geo-telemetry-pill bg-slate-950 text-emerald-100' }, '\uD83E\uDEA8 ' + identifiedCount + ' ' + t('stem.geology.metric.materials', 'Materials')),
+                  sceneFindCatalog.length > 0 && h('span', { className: 'geo-telemetry-pill bg-slate-950 text-violet-100' }, '\uD83D\uDC8E ' + sceneFindsFound + '/' + sceneFindCatalog.length)
+                ),
                 // Stratigraphic & Rock-Cycle Inquiry Schematic (inline SVG, >=10.5px labels, reactive stage highlight)
                 h('div', { className: 'geo-cycle-strip' },
                   h('svg', {
@@ -13258,7 +13273,7 @@ function updateCoreRig3d(dt3d) {
                       className: 'geo-starter-chip ' + (activeStarter ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-amber-50 hover:bg-slate-800'),
                       'data-active': activeStarter ? 'true' : 'false',
                       onClick: function () { switchScene(st.id); }
-                    }, h('span', { 'aria-hidden': 'true' }, st.icon), h('span', null, SCENES[st.id].label));
+                    }, h('span', null, SCENES[st.id].label));
                   })
                 ),
                 h('ol', { className: 'mt-4 grid gap-2 text-xs sm:grid-cols-3', 'aria-label': t('stem.geology.a11y.geology_field_investigation_pathway', 'Geology field investigation pathway') },
@@ -13277,10 +13292,10 @@ function updateCoreRig3d(dt3d) {
             )
           )
         ),
-        h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': t('stem.geology.mode_group', 'Investigation mode') },
+        h('div', { className: 'geo-mobile-scroll flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': t('stem.geology.mode_group', 'Investigation mode') },
           [['explore', 'Explore', 'Select and orient'], ['investigate', 'Investigate', 'Collect observations'], ['assess', 'Assess', 'Explain evidence']].map(function (item) {
             var active = mode === item[0];
-            return h('button', { key: item[0], type: 'button', 'aria-pressed': active ? 'true' : 'false', onClick: function () { setModeState(item[0]); upd('mode', item[0]); }, className: 'rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none ' + (active ? 'border-amber-500 bg-amber-500 text-amber-950' : btnIdle) }, t('stem.geology.mode.' + item[0], item[1]) + ' · ' + t('stem.geology.mode_hint.' + item[0], item[2]));
+            return h('button', { key: item[0], type: 'button', 'aria-pressed': active ? 'true' : 'false', onClick: function () { setModeState(item[0]); upd('mode', item[0]); }, className: 'rounded-lg border px-2.5 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none sm:px-3 ' + (active ? 'border-amber-500 bg-amber-500 text-amber-950' : btnIdle) }, t('stem.geology.mode.' + item[0], item[1]) + ' · ' + t('stem.geology.mode_hint.' + item[0], item[2]));
           })
         ),
         h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': t('stem.geology.lesson_group', 'Lesson tools') },
@@ -13288,7 +13303,7 @@ function updateCoreRig3d(dt3d) {
         lessonGuidePanel(),
         sceneMissionPanel(),
         // scene picker (worlds) — switching rebuilds the 3D voxel scene
-        h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'tablist', 'aria-label': t('stem.geology.scene', 'Scene') },
+        h('div', { className: 'geo-mobile-scroll flex flex-wrap items-center gap-1.5', role: 'tablist', 'aria-label': t('stem.geology.scene', 'Scene') },
           GEOLOGY_SCENE_ORDER.map(function (sid, sceneIndex) {
             var on = scene === sid;
             return h('button', {

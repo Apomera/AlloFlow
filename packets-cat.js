@@ -160,10 +160,13 @@
           ta.setAttribute('readonly', '');
           ta.style.position = 'fixed';
           ta.style.opacity = '0';
+          var prevFocus = document.activeElement;
           document.body.appendChild(ta);
+          if (typeof ta.focus === 'function') ta.focus();
           ta.select();
           var ok = document.execCommand && document.execCommand('copy');
           document.body.removeChild(ta);
+          if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
           if (ok) done();
         } catch (_) {}
       };
@@ -1324,6 +1327,10 @@
         var f = $('cat-open-file').files && $('cat-open-file').files[0];
         $('cat-open-file').value = '';
         if (!f || typeof f.arrayBuffer !== 'function') return;
+        if (typeof f.size === 'number' && f.size > 10 * 1024 * 1024) {
+          if ($('cat-setup-said')) $('cat-setup-said').textContent = 'That file is over 10 MB. Choose a smaller activity HTML file.';
+          return;
+        }
         f.arrayBuffer().then(function (buf) { reopenBytes(new Uint8Array(buf)); }).catch(function () {});
       });
     }

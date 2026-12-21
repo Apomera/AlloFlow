@@ -1,0 +1,44 @@
+{
+  "schema": "alloflow.doc_validation.v1",
+  "id": "usm_disability_provider_form",
+  "title": "University of Southern Maine Disability Services Center - Documentation Provider Form (Academic and Housing Accommodations, July 2023)",
+  "profile": "PDF/UA-2",
+  "reportDate": "December 13, 2026",
+  "provenance": "backfilled_from_05_ACCESSIBILITY_CHECK_REPORT.html",
+  "rawSourceReport": "05_ACCESSIBILITY_CHECK_REPORT.html",
+  "before": {
+    "failedChecks": 48,
+    "failedRules": 10,
+    "passedChecks": null,
+    "passedRules": null,
+    "compliant": null
+  },
+  "after": {
+    "failedChecks": 0,
+    "passedChecks": 28377,
+    "failedRules": 0,
+    "passedRules": null,
+    "compliant": null,
+    "axeViolations": 0
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": null,
+    "incomplete": null
+  },
+  "equalAccess": {
+    "failures": 0,
+    "reviewRules": 5,
+    "potential": 5,
+    "manual": 0,
+    "score": 90
+  },
+  "wordCoverage": {
+    "matched": 488,
+    "total": 493
+  },
+  "aiReviewStatus": "unknown",
+  "humanReviewed": false,
+  "humanReviewRequired": true,
+  "disclaimer": "Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required."
+}

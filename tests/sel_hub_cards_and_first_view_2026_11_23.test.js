@@ -45,6 +45,7 @@ afterEach(async () => {
   host?.remove();
   root = host = null;
   try { sessionStorage.clear(); localStorage.clear(); } catch (e) { /* jsdom */ }
+  delete window.__alloflowSelStations;
 });
 
 async function mount(extra = {}) {
@@ -229,7 +230,8 @@ describe('M2: SEL Hub first view', () => {
   });
 
   it('a student with saved stations keeps the stations panel (their picker) outside any teacher fold', async () => {
-    localStorage.setItem('alloflow_sel_stations', JSON.stringify([{ id: 'st1', name: 'Calm Corner', tools: ['breathing'], quests: [] }]));
+    // Non-teacher sessions isolate personal SEL stations in sessionStorage (not shared localStorage).
+    sessionStorage.setItem('alloflow_sel_stations', JSON.stringify([{ id: 'st1', name: 'Calm Corner', tools: ['breathing'], quests: [] }]));
     const el = await mount({ isTeacherMode: false });
     expect(blocks(el)).toEqual(['skip', 'start-here', 'search', 'need-chips', 'more-ways', 'stations', 'grid']);
     expect(teacherTools(el)).toBeNull();

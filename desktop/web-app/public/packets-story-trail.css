@@ -7,6 +7,10 @@
   font: 1rem/1.5 system-ui, -apple-system, sans-serif;
 }
 
+.st-page .proof {
+  color: var(--ink);
+}
+
 .st-page .maker {
   padding: 1.15rem 0 2rem;
 }
@@ -238,8 +242,7 @@
 
 .st-btn:focus-visible,
 .st-toggle-btn:focus-visible,
-.st-choice:focus-visible,
-.st-zone:focus-visible {
+.st-choice:focus-visible {
   outline: 3px solid #0b57d0;
   outline-offset: 2px;
 }
@@ -478,8 +481,13 @@
 }
 
 .st-zone:focus-visible {
-  outline: 3px solid #0b57d0;
-  outline-offset: 2px;
+  outline: none;
+}
+
+.st-zone:focus-visible > rect:first-child {
+  stroke: #0b57d0;
+  stroke-width: 3;
+  stroke-dasharray: none;
 }
 
 .st-room-hotspot {
@@ -1638,14 +1646,20 @@ details[open] > .st-shelf-summary::before {
   animation: st-fade-rise 240ms ease-out 1;
 }
 
+.st-postcard-mini {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.65rem;
+  margin-block: 0.5rem;
+}
+
 .st-postcard-mini svg {
   display: block;
   width: 100%;
-  max-width: 440px;
   height: auto;
   border: 1.5px solid var(--st-border);
   border-radius: 8px;
-  margin: 0.5rem 0;
+  margin: 0;
 }
 
 .st-album {
@@ -4598,3 +4612,107 @@ button.st-sound-tile.st-audio-playing {
 .st-strategy-tip { background: #f4f8ec; border-inline-start-color: #3f6e54; }
 .st-choices-wide { grid-template-columns: minmax(0, 1fr); }
 .st-placed-item[data-st-placed-pop="1"] { animation: st-place-settle 320ms ease-out 1; }
+.st-episode-pill { display: inline-block; margin-bottom: 0.25rem; padding: 0.15rem 0.6rem; border-radius: 999px; background: #f7dfb0; border: 1.5px solid #7c5b28; font-family: system-ui, -apple-system, sans-serif; font-size: 0.74rem; font-weight: 700; color: #3b281b; }
+.st-visitor-keepsake { margin: 0.2rem 0 0; font-family: system-ui, -apple-system, sans-serif; font-size: 0.82rem; font-style: italic; color: #2b4a3e; }
+.st-friendship-row { margin: 0.45rem 0 0.55rem; }
+.st-friend-btn { cursor: pointer; font-family: inherit; transition: transform 120ms ease, background-color 140ms ease; }
+.st-friend-btn:hover { background: #f5e6c4; }
+.st-friend-btn[aria-pressed="true"] { background: var(--st-accent); color: var(--st-accent-ink); border-color: var(--st-accent); }
+.st-friend-card { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 0.6rem; padding: 0.65rem 0.85rem; border: 1.5px solid #b59969; border-radius: 10px; background: #fcf5e4; }
+.st-friend-copy { flex: 1 1 auto; min-width: 0; }
+.st-friend-title { display: block; font-size: 0.92rem; margin-bottom: 0.15rem; color: var(--st-ink); }
+.st-journal-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin: 0.25rem 0 0.4rem; }
+.st-journal-search-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.35rem 0 0.45rem; }
+.st-journal-search { flex: 1 1 14rem; min-width: 0; max-width: 24rem; padding: 0.42rem 0.7rem; border: 1.5px solid var(--st-border); border-radius: 8px; background: #fffdf8; color: var(--st-ink); font: 0.9rem/1.35 system-ui, -apple-system, sans-serif; }
+.st-journal-search:focus-visible { outline: 3px solid #0b57d0; outline-offset: 2px; }
+.st-journal-empty { font-style: italic; margin: 0.25rem 0 0.5rem; }
+.st-wall-group { margin: 0.35rem 0; }
+.st-wall-group-label { margin: 0 0 0.25rem; font-family: system-ui, -apple-system, sans-serif; font-size: 0.78rem; font-weight: 700; color: var(--st-muted); }
+.st-journal-stats { margin: 0 0 0.4rem; font-family: system-ui, -apple-system, sans-serif; font-size: 0.84rem; font-weight: 650; color: var(--st-muted); }
+.st-item-note { margin: 0.3rem 0 0.45rem; padding: 0.35rem 0.7rem; border-radius: 8px; background: #f5e6c4; border: 1px solid #b59969; font-family: system-ui, -apple-system, sans-serif; font-size: 0.88rem; font-weight: 600; color: #2b2118; }
+.st-choice[data-st-tried="1"] { border-style: dashed; opacity: 0.78; }
+.st-choice[data-st-tried="1"] .st-choice-label::after { content: " (tried)"; font-size: 0.78rem; font-weight: 600; color: var(--st-muted); }
+.st-first-try-badge { background: #e1f1e9; border-color: #3f6e54; color: #124c40; }
+.st-firmup-badge { background: #f7dfb0; border-color: #7c5b28; color: #3b281b; }
+.st-regular-pill { margin: 0.15rem 0 0.25rem; background: #e1f1e9; border-color: #3f6e54; color: #124c40; }
+.st-badge-btn { cursor: pointer; font-family: inherit; transition: background-color 140ms ease; }
+.st-badge-btn:hover { background: #f5e6c4; }
+.st-badge-btn[aria-pressed="true"] { background: var(--st-accent); color: var(--st-accent-ink); border-color: var(--st-accent); border-style: solid; }
+.st-badge-note { margin: 0.25rem 0 0.55rem; padding: 0.35rem 0.7rem; border-radius: 8px; background: #fcf5e4; border: 1px solid #b59969; font-family: system-ui, -apple-system, sans-serif; font-size: 0.85rem; color: var(--st-ink); }
+.st-shell[data-st-calm="1"] .st-first-try-badge { display: none; }
+@media (forced-colors: active) { .st-episode-pill, .st-item-note, .st-friend-card, .st-journal-search, .st-badge-note, .st-first-try-badge, .st-firmup-badge, .st-choice[data-st-tried="1"], .st-friendship-row .st-badge-chip { border-color: CanvasText; } }
+
+@media (prefers-contrast: more) {
+  .st-shell {
+    --st-ink: #11241e;
+    --st-muted: #2d3830;
+    --st-accent: #0d4a3f;
+    --st-border: #3b281b;
+    --st-line: #5b4933;
+    border-width: 2px;
+    box-shadow: none;
+  }
+  .st-shell :where(button, input, select, summary):focus-visible {
+    outline: 3px solid #0035a0;
+    outline-offset: 2px;
+  }
+  .st-btn,
+  .st-toggle-btn,
+  .st-choice,
+  .st-plaque,
+  .st-journal,
+  .st-album,
+  .st-vocab-scaffold,
+  .st-model,
+  .st-feedback,
+  .st-badge-chip,
+  .st-pill {
+    border-color: #2b2118;
+    border-width: 2px;
+  }
+}
+
+@media print {
+  .st-page,
+  .st-student {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .top,
+  .proof,
+  #st-open-setup,
+  #st-teacher-setup,
+  .st-hud-toggles,
+  .st-customize-bar,
+  .st-home-tools,
+  .st-back-row,
+  .st-foot-row,
+  .st-audio-btn,
+  .st-choice-key {
+    display: none !important;
+  }
+  .st-page .maker,
+  .st-page .maker .wrap,
+  .st-student main {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .st-shell {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+  .st-svg-wrap,
+  .st-dialog,
+  .st-choices,
+  .st-reward-box,
+  .st-plaque,
+  .st-journal,
+  .st-album {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+}

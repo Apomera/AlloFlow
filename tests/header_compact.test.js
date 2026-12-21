@@ -46,7 +46,7 @@ describe('the header costs less space by default', () => {
     const phoneRules = phone.split('@media')[0];
     expect(phoneRules).toContain('.allo-premium-context-line { position: absolute; width: 1px; height: 1px;');
     expect(phoneRules.includes('.allo-premium-pii-row { position: absolute'), 'privacy reminder stays visible').toBe(false);
-    expect(SRC).toContain('allo-premium-context-line text-[11px]');
+    expect(SRC).toContain('allo-premium-context-line text-xs');
     expect(SRC).toContain('allo-premium-pii-row mt-1');
     expect(MODULE.includes('.allo-premium-appbar { min-height: 56px; }'), 'module rebuilt from source').toBe(true);
   });

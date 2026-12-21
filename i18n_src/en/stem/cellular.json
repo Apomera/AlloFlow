@@ -1,5 +1,12 @@
 {
   "cellular": {
+    "study_2d": "2D grid",
+    "study_3d": "3D voxel city",
+    "study_compare": "Compare",
+    "study_views": "Automata grid views",
+    "study_leg_new": "Newborn (gen 1)",
+    "study_leg_mid": "Active (2–4)",
+    "study_leg_old": "Veteran (5+)",
     "access_title": "Hear and describe",
     "atlas_aria": "Behaviour atlas of {n} patterns. Across: peak population over 16 generations. Up: total births plus deaths. Still lifes sit on the bottom line; oscillators, spaceships and evolving seeds rise with activity. Selected: {name}.",
     "atlas_point": "{name}: peak population {peak}, total turnover {turn}, {kind}.",

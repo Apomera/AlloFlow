@@ -1265,7 +1265,7 @@ window.StemLab = window.StemLab || {
       '.fraction-lab-summary-tile b{display:block;color:#0f172a;font-size:15px}',
       '.fraction-lab-summary-tile span{display:block;color:#475569;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}',
       '[data-fractions-root] .fraction-lab-control-card p[id$="-hint"]{color:#475569}',
-      '.dark [data-fractions-root] .text-center.text-slate-600.mt-2{color:#cbd5e1}',
+      '.dark [data-fractions-root] .text-center.text-slate-600.mt-2{background:#0f172a;color:#cbd5e1;border-radius:8px;padding:4px 8px}',
       '.fraction-lab-strip-grid{display:flex;gap:3px;min-height:46px;border-radius:14px;overflow:hidden;background:#fee2e2;padding:3px;margin-top:12px;border:1px solid #fecdd3}',
       '.fraction-lab-strip-segment{flex:1;min-width:12px;border-radius:9px;border:0;cursor:pointer;transition:transform .14s ease,background .14s ease,box-shadow .14s ease}',
       '.fraction-lab-strip-segment.is-filled{background:#e11d48;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -10px 18px rgba(136,19,55,.24),0 2px 6px rgba(225,29,72,.18)}',

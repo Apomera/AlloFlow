@@ -2099,6 +2099,91 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   /* ═══════════════════════════════════════════════════════════
      Register Tool
      ═══════════════════════════════════════════════════════════ */
+  var decompStudy = {
+      attr: 'data-decomposer-3d', rot: { x: 22, y: -24 }, fov: 32, fitSlack: 1.2,
+      lights: function (T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function (T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x081322, hc ? 0 : 0x162d47);
+        shade(0, -1.12, 0, 3.8, 2.8, 0.56);
+        var plate = new T.Mesh(
+          new T.BoxGeometry(6.0, 0.1, 3.6),
+          new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f2036, roughness: 0.85, metalness: 0.12 })
+        );
+        plate.position.set(0, -1.06, 0);
+        S.model.add(plate);
+        var atoms = (m.atoms || []).map(function (nd, idx) {
+          var ax = m.decomposed ? ((nd.x - 148) / 76) * 1.55 : ((nd.x - 148) / 56) * 1.55;
+          var ay = ((88 - nd.y) / 60) * 0.95 + 0.08;
+          var az = m.decomposed ? 0 : (idx === 0 ? 0.06 : ((idx % 2 === 0 ? -1 : 1) * 0.16));
+          var r3 = 0.24 + (nd.r / 24) * 0.20;
+          return { sym: nd.sym, count: nd.count, color: nd.color, primary: nd.primary, pos: new T.Vector3(ax, ay, az), r: r3 };
+        });
+        var mkLbl = window.StemLab.makeStudyLabel;
+        atoms.forEach(function (at, idx) {
+          var hex = hc ? (idx % 2 === 0 ? 0xffff00 : 0x00ff00) : new T.Color(at.color || '#38bdf8').getHex();
+          var sph = new T.Mesh(
+            new T.SphereGeometry(at.r, 24, 18),
+            new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: hc ? 0.28 : 0.16, roughness: 0.28, metalness: 0.22 })
+          );
+          sph.position.copy(at.pos);
+          S.model.add(sph);
+          if (m.decomposed && T.TorusGeometry) {
+            var well = new T.Mesh(
+              new T.TorusGeometry(at.r + 0.22, 0.032, 10, 28),
+              new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xfbbf24, emissive: hc ? 0x00ffff : 0xd97706, emissiveIntensity: 0.55 })
+            );
+            well.rotation.x = Math.PI / 2;
+            well.position.set(at.pos.x, -0.96, at.pos.z);
+            S.model.add(well);
+            var beam = new T.Mesh(
+              new T.CylinderGeometry(at.r * 0.85, at.r + 0.16, Math.max(0.1, at.pos.y + 0.96), 16, 1, true),
+              new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xfbbf24, transparent: true, opacity: 0.14, side: T.DoubleSide, depthWrite: false })
+            );
+            beam.position.set(at.pos.x, (at.pos.y - 0.96) / 2, at.pos.z);
+            S.model.add(beam);
+          }
+          if (mkLbl) {
+            var sp = mkLbl(T, at.sym + ' \u00D7' + at.count, {
+              pos: [at.pos.x, at.pos.y + at.r + (at.primary ? 0.34 : 0.28), at.pos.z],
+              color: hc ? '#ffff00' : '#f8fafc',
+              border: hc ? '#ffff00' : (at.primary ? '#38bdf8' : '#64748b'),
+              height: 0.25, hc: hc
+            });
+            if (sp) S.model.add(sp);
+          }
+        });
+        if (atoms.length > 1) {
+          for (var bi = 1; bi < atoms.length; bi++) {
+            var pA = m.decomposed ? atoms[bi - 1].pos : atoms[0].pos;
+            var pB = atoms[bi].pos;
+            var dir = new T.Vector3().subVectors(pB, pA);
+            var len = dir.length();
+            if (len < 0.01) continue;
+            var bondCol = hc ? (m.decomposed ? 0xff8800 : 0x00ffff) : (m.decomposed ? 0xf87171 : (m.isIonic ? 0x38bdf8 : 0xfbbf24));
+            var bond = new T.Mesh(
+              new T.CylinderGeometry(m.decomposed ? 0.022 : 0.055, m.decomposed ? 0.022 : 0.055, len, 12),
+              new T.MeshStandardMaterial({ color: bondCol, emissive: bondCol, emissiveIntensity: m.decomposed ? 0.25 : 0.35, transparent: m.decomposed, opacity: m.decomposed ? 0.45 : 1, roughness: 0.35, metalness: 0.4 })
+            );
+            bond.position.copy(pA).addScaledVector(dir, 0.5);
+            bond.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.clone().normalize());
+            S.model.add(bond);
+          }
+        }
+        if (mkLbl) {
+          var stateLbl = mkLbl(T, m.formula + (m.decomposed ? ' · Separated' : (m.isIonic ? ' · Ionic' : ' · Bonded')), {
+            pos: [0, 1.38, 0], color: m.decomposed ? '#fca5a5' : '#86efac',
+            border: m.decomposed ? '#ef4444' : '#22c55e', height: 0.28, hc: hc
+          });
+          if (stateLbl) S.model.add(stateLbl);
+        }
+        S.target.set(0, 0.05, 0);
+        S.fitPts = [
+          new T.Vector3(-2.8, -1.0, -1.4), new T.Vector3(2.8, -1.0, 1.4),
+          new T.Vector3(-2.6, 1.5, 1.3), new T.Vector3(2.6, 1.5, -1.3)
+        ];
+      }
+    };
   window.StemLab.registerTool('decomposer', {
     icon: '\uD83C\uDF42',
     label: "Material Decomposer",
@@ -4030,13 +4115,16 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                         nodes.push({ el: sel.elements[0], x: Math.round(cx + Math.cos(ang) * rad), y: Math.round(cy + Math.sin(ang) * rad * 0.78), r: 19, primary: k === 0 });
                       }
                     }
+                  } else if (nEl === 2) {
+                    nodes.push({ el: sel.elements[0], x: cx - 44, y: cy, r: 23, primary: true });
+                    nodes.push({ el: sel.elements[1], x: cx + 44, y: cy, r: 20, primary: false });
                   } else {
                     nodes.push({ el: sel.elements[0], x: cx, y: cy, r: 23, primary: true });
                     var others = sel.elements.slice(1);
                     for (var j = 0; j < others.length; j++) {
                       var angle = ((j + 0.5) / others.length) * Math.PI * 2 - Math.PI / 2;
-                      var rx = others.length === 1 ? 66 : 74;
-                      var ry = others.length === 1 ? 0 : 44;
+                      var rx = 74;
+                      var ry = 44;
                       nodes.push({ el: others[j], x: Math.round(cx + Math.cos(angle) * rx), y: Math.round(cy + Math.sin(angle) * ry), r: 20, primary: false });
                     }
                   }
@@ -4050,7 +4138,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 var massX = 308;
                 var barW = 192;
                 var curBarX = massX;
-                return h('div', {
+                var mol2d = h('div', {
                   className: 'rounded-xl overflow-hidden mb-3',
                   style: {
                     backgroundColor: svgBg,
@@ -4190,6 +4278,25 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                       sel.elements.length + ' unique ' + (sel.elements.length === 1 ? 'element' : 'elements') + ' \u00B7 Click below to split')
                   )
                 );
+                if (!window.StemLab || !window.StemLab.StudyStage) return mol2d;
+                var dAtoms = nodes.map(function (nd) { return { sym: nd.el.sym, count: nd.el.count, color: nd.el.color, x: nd.x, y: nd.y, r: nd.r, primary: !!nd.primary }; });
+                var dSig = [sel.formula, decomposed ? 1 : 0, isIonic ? 1 : 0, isContrast ? 1 : 0, dAtoms.length].join('|');
+                var dCap = sel.name + ' (' + sel.formula + ') · ' + (decomposed ? 'separated into element wells' : (isIonic ? 'ionic lattice attraction' : 'bonded molecular geometry')) + ' (drag to orbit).';
+                var dLegend = [
+                  { color: isContrast ? '#ffff00' : (dAtoms[0] ? dAtoms[0].color : '#38bdf8'), label: __alloT('stem.decomposer.study_leg_atoms', 'Element atoms') },
+                  { color: isContrast ? '#00ffff' : (decomposed ? '#f87171' : (isIonic ? '#38bdf8' : '#fbbf24')), label: decomposed ? __alloT('stem.decomposer.study_leg_trace', 'Broken bond trace') : __alloT('stem.decomposer.study_leg_bond', 'Chemical bond'), line: true },
+                  { color: isContrast ? '#00ffff' : '#fbbf24', label: __alloT('stem.decomposer.study_leg_well', 'Containment well') }
+                ];
+                return h('div', { className: 'mb-3' }, h(window.StemLab.StudyStage, {
+                  React: React, t: ctx.t, name: 'decomposer', keepWidth: true, compareColumns: 420,
+                  cfg: decompStudy, height: 'clamp(220px,30vw,310px)', contrast: isContrast,
+                  editorLabel: __alloT('stem.decomposer.study_2d', '2D schematic'),
+                  title: __alloT('stem.decomposer.study_views', 'Molecular structure views'),
+                  views: [
+                    { label: __alloT('stem.decomposer.study_3d', '3D molecule'), description: dCap, caption: dCap, legend: dLegend, model: { sig: dSig, hc: isContrast, formula: sel.formula, decomposed: !!decomposed, isIonic: isIonic, atoms: dAtoms } },
+                    { label: __alloT('stem.decomposer.study_compare', 'Compare'), paired: true, description: dCap, caption: dCap, legend: dLegend, model: { sig: dSig, hc: isContrast, formula: sel.formula, decomposed: !!decomposed, isIonic: isIonic, atoms: dAtoms } }
+                  ]
+                }, mol2d));
               })(),
 
               /* Decompose / reassemble button */
@@ -7234,7 +7341,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
              ═══════════════════════════════════════════════════ */
           h('div', { className: 'border-t border-slate-200 pt-3 mt-4 mb-3' },
             h('details', { 'data-decomposer-badges': 'true', className: 'mb-2' },
-              h('summary', { className: 'cursor-pointer select-none text-sm font-bold text-slate-700' + onHostInk },
+              h('summary', { className: 'cursor-pointer select-none text-sm font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') },
                 '\uD83C\uDFC5 Badges · ' + badges.length + ' / ' + BADGES.length + ' earned'
               ),
               h('div', { className: 'grid gap-1.5 mt-2', style: { gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,8em),1fr))' } },

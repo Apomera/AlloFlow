@@ -132,6 +132,7 @@
     ta.style.left = '-9999px';
     var prev = doc.activeElement;
     doc.body.appendChild(ta);
+    if (typeof ta.focus === 'function') ta.focus();
     ta.select();
     try { if (ta.setSelectionRange) ta.setSelectionRange(0, ta.value.length); } catch (_) {}
     var ok = false;

@@ -2,10 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync('host_handlers_source.jsx', 'utf8');
+const helperStart = source.indexOf('const _writeHistoryCopy =');
+const helperEnd = source.indexOf('const _revisionLive =', helperStart);
 const start = source.indexOf('const handleQuizQuestionAction =');
 const end = source.indexOf('const handleFactCheck =', start);
-if (start < 0 || end <= start) throw new Error('Assess action handler was not found');
-const createHandler = new Function('__d', source.slice(start, end) + ';return handleQuizQuestionAction;');
+if (helperStart < 0 || helperEnd <= helperStart || start < 0 || end <= start) throw new Error('Assess action handler was not found');
+const createHandler = new Function('__d', source.slice(helperStart, helperEnd) + '\n' + source.slice(start, end) + ';return handleQuizQuestionAction;');
 const clone = value => JSON.parse(JSON.stringify(value));
 function freeze(value) {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) { Object.values(value).forEach(freeze); Object.freeze(value); }

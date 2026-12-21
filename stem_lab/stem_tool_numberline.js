@@ -2519,6 +2519,94 @@ window.StemLab = window.StemLab || {
     return _nlDeepFreeze(apiB);
   })();
 
+  var nlStudy = {
+      attr: 'data-numberline-3d', rot: { x: 18, y: -16 }, fov: 32, fitSlack: 1.2,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function(T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x071224, hc ? 0 : 0x162d4b);
+        shade(0, -0.75, 0, 4.4, 2.8, 0.5);
+        var span = 5.4;
+        var range = Math.max(0.001, m.rMax - m.rMin);
+        var mapX = function(v) { return ((v - m.rMin) / range - 0.5) * span; };
+        // Graduated metallic number-line bridge rail
+        var deck = new T.Mesh(new T.BoxGeometry(span + 0.5, 0.14, 0.85), new T.MeshStandardMaterial({ color: hc ? 0x111100 : 0x0f2544, roughness: 0.72, metalness: 0.28 }));
+        deck.position.set(0, -0.42, 0); S.model.add(deck);
+        var rail = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, span + 0.4, 14), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0x94a3b8, roughness: 0.3, metalness: 0.65 }));
+        rail.rotation.z = Math.PI / 2; rail.position.set(0, -0.25, 0); S.model.add(rail);
+        // End arrows
+        [-1, 1].forEach(function(dir) {
+          var cone = new T.Mesh(new T.ConeGeometry(0.11, 0.24, 12), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0x94a3b8 }));
+          cone.rotation.z = dir > 0 ? -Math.PI / 2 : Math.PI / 2;
+          cone.position.set(dir * (span / 2 + 0.24), -0.25, 0); S.model.add(cone);
+        });
+        // Ticks along deck
+        var tickCount = Math.min(20, Math.max(4, Math.round(range / Math.max(0.001, m.major))));
+        for (var ti = 0; ti <= tickCount; ti++) {
+          var tv = m.rMin + (ti / tickCount) * range;
+          var tkMesh = new T.Mesh(new T.BoxGeometry(0.032, 0.16, 0.36), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0x64748b }));
+          tkMesh.position.set(mapX(tv), -0.32, 0); S.model.add(tkMesh);
+        }
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lMin = mkLbl(T, String(m.rMin), { pos: [-span / 2, -0.68, 0.52], color: '#cbd5e1', border: '#64748b', height: 0.2, hc: hc });
+          var lMax = mkLbl(T, String(m.rMax), { pos: [span / 2, -0.68, 0.52], color: '#cbd5e1', border: '#64748b', height: 0.2, hc: hc });
+          if (lMin) S.model.add(lMin); if (lMax) S.model.add(lMax);
+        }
+        // Golden zero lighthouse beacon
+        if (m.hasZero) {
+          var zx = mapX(0);
+          var zPost = new T.Mesh(new T.CylinderGeometry(0.055, 0.085, 0.72, 14), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf59e0b, emissive: hc ? 0x666600 : 0xd97706, emissiveIntensity: 0.5 }));
+          zPost.position.set(zx, 0.08, 0); S.model.add(zPost);
+          if (mkLbl) {
+            var l0 = mkLbl(T, '0', { pos: [zx, 0.68, 0], color: '#fef3c7', border: '#f59e0b', height: 0.23, hc: hc });
+            if (l0) S.model.add(l0);
+          }
+        }
+        // Colored marker beads
+        var mPts = m.markers || [];
+        mPts.forEach(function(mk, idx) {
+          var mx = mapX(mk.value);
+          var hex = hc ? (idx % 2 === 0 ? 0x00ffff : 0x00ff00) : (idx % 2 === 0 ? 0x38bdf8 : 0xa78bfa);
+          var bead = new T.Mesh(new T.SphereGeometry(0.16, 18, 14), new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.5, roughness: 0.2 }));
+          bead.position.set(mx, -0.14, 0); S.model.add(bead);
+          if (mkLbl) {
+            var lm = mkLbl(T, (mk.label ? mk.label + ' ' : '') + mk.txt, { pos: [mx, 0.34 + (idx % 2) * 0.24, 0.22], color: '#f8fafc', border: '#' + hex.toString(16).padStart(6, '0'), height: 0.2, hc: hc });
+            if (lm) S.model.add(lm);
+          }
+        });
+        // Extruded parabolic jump arches between adjacent markers
+        if (T.TubeGeometry && T.CatmullRomCurve3 && mPts.length >= 2) {
+          for (var ai = 0; ai < mPts.length - 1; ai++) {
+            var xa = mapX(mPts[ai].value), xb = mapX(mPts[ai + 1].value);
+            var xm = (xa + xb) / 2;
+            var archH = Math.min(1.35, 0.38 + Math.abs(xb - xa) * 0.32);
+            var curve = new T.CatmullRomCurve3([new T.Vector3(xa, -0.1, 0), new T.Vector3(xm, archH, 0), new T.Vector3(xb, -0.1, 0)]);
+            S.model.add(new T.Mesh(new T.TubeGeometry(curve, 24, 0.042, 8, false), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x10b981, emissive: hc ? 0x006600 : 0x059669, emissiveIntensity: 0.45 })));
+            if (mkLbl) {
+              var diff = Math.round((mPts[ai + 1].value - mPts[ai].value) * 100) / 100;
+              var ld = mkLbl(T, 'Δ ' + diff, { pos: [xm, archH + 0.28, 0], color: '#a7f3d0', border: '#10b981', height: 0.2, hc: hc });
+              if (ld) S.model.add(ld);
+            }
+          }
+        }
+        // Live explore probe beacon
+        if (m.probe != null) {
+          var px = mapX(m.probe);
+          var pPin = new T.Mesh(new T.ConeGeometry(0.14, 0.44, 14), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x2dd4bf, emissive: hc ? 0x008800 : 0x0d9488, emissiveIntensity: 0.6 }));
+          pPin.rotation.x = Math.PI; pPin.position.set(px, 0.25, 0); S.model.add(pPin);
+          if (mkLbl) {
+            var lp = mkLbl(T, m.probeTxt, { pos: [px, 0.85, 0], color: '#ccfbf1', border: '#14b8a6', height: 0.24, hc: hc });
+            if (lp) S.model.add(lp);
+          }
+        }
+        S.target.set(0, 0.05, 0);
+        S.fitPts = [
+          new T.Vector3(-3.0, -0.82, -0.65), new T.Vector3(3.0, -0.82, 0.65),
+          new T.Vector3(-2.9, 1.4, 0.65), new T.Vector3(2.9, 1.4, -0.65)
+        ];
+      }
+    };
   window.StemLab.registerTool('numberline', {
     icon: '\uD83D\uDCCF', label: 'Number Line',
     desc: 'Interactive number line: place-it practice graded by position, skip counting, fractions and decimals, integer hops, opposites and absolute value.',
@@ -3609,12 +3697,35 @@ window.StemLab = window.StemLab || {
                 h('polygon', { points: PAD + ',53 ' + (PAD - 10) + ',60 ' + PAD + ',67', fill: P.axis })
               );
             var descEl = h('p', { id: probe ? 'nl-explore-desc' : undefined, className: 'text-xs mt-1 text-slate-700' }, lineDesc);
-            // Phone width draws to fit, so the sideways-scroll region is only for wide drawings.
-            if (narrow || probe) return h('div', { style: { maxWidth: '100%', width: '100%' } }, svgEl, descEl);
-            return h('div', { style: { maxWidth: '100%', overflowX: 'auto' }, tabIndex: 0, role: 'region', 'aria-label': t('stem.numberline.scroll_ticks', 'Number line: scroll horizontally to read every tick') },
-              h('p', { className: 'text-sm mb-2 sm:hidden text-slate-700', style: { position: 'sticky', left: 0 } }, t('stem.numberline.scroll_hint', 'Scroll sideways to see the full number line.')),
-              svgEl,
-              descEl
+            var nlWrap2d = (narrow || probe)
+              ? h('div', { style: { maxWidth: '100%', width: '100%' } }, svgEl, descEl)
+              : h('div', { style: { maxWidth: '100%', overflowX: 'auto' }, tabIndex: 0, role: 'region', 'aria-label': t('stem.numberline.scroll_ticks', 'Number line: scroll horizontally to read every tick') },
+                h('p', { className: 'text-sm mb-2 sm:hidden text-slate-700', style: { position: 'sticky', left: 0 } }, t('stem.numberline.scroll_hint', 'Scroll sideways to see the full number line.')),
+                svgEl,
+                descEl
+              );
+            if (!window.StemLab || !window.StemLab.StudyStage) return nlWrap2d;
+            var pv3 = (probe && probe.value != null && isFinite(probe.value)) ? probe.value : null;
+            var nlMarkers3 = sortedMarkers.slice(0, 8).map(function(m) { return { value: m.value, label: m.label || '', txt: dispNum(m.value) }; });
+            var nlSig = [rMin, rMax, tk.major, pv3, nlMarkers3.map(function(x) { return x.value; }).join(','), isContrast ? 1 : 0].join('|');
+            var nlCap = 'Number line bridge from ' + dispNum(rMin) + ' to ' + dispNum(rMax) + (pv3 != null ? ' · marker at ' + dispNum(pv3) : '') + ' (drag to orbit).';
+            var nlLeg = [
+              { color: isContrast ? '#ffff00' : '#f59e0b', label: t('stem.numberline.study_leg_zero', 'Zero origin') },
+              { color: isContrast ? '#00ffff' : '#38bdf8', label: t('stem.numberline.study_leg_marker', 'Point markers') },
+              { color: isContrast ? '#00ff00' : '#10b981', label: t('stem.numberline.study_leg_arch', 'Distance jump arch'), line: true }
+            ];
+            var nlModel = { sig: nlSig, hc: isContrast, rMin: rMin, rMax: rMax, major: tk.major, hasZero: hasZero, markers: nlMarkers3, probe: pv3, probeTxt: pv3 != null ? dispNum(pv3) : '' };
+            return h('div', { style: { width: '100%', maxWidth: '100%', minWidth: 0, alignSelf: 'stretch' } },
+              h(window.StemLab.StudyStage, {
+                React: React, t: t, name: 'numberline', keepWidth: true, compareColumns: 400,
+                cfg: nlStudy, height: 'clamp(220px,28vw,300px)', contrast: isContrast,
+                editorLabel: t('stem.numberline.study_2d', '2D line'),
+                title: t('stem.numberline.study_views', 'Number line views'),
+                views: [
+                  { label: t('stem.numberline.study_3d', '3D bridge & arches'), description: nlCap, caption: nlCap, legend: nlLeg, model: nlModel },
+                  { label: t('stem.numberline.study_compare', 'Compare'), paired: true, description: nlCap, caption: nlCap, legend: nlLeg, model: nlModel }
+                ]
+              }, nlWrap2d)
             );
           };
 

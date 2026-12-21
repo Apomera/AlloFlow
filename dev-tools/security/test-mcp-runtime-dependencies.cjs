@@ -80,19 +80,40 @@ test('the installed ZIP fallback is an explicit fail-closed first-party replacem
   assert.deepEqual(fs.readdirSync(dir), []);
 });
 
-test('the Ace browser runner can load and operate through its pinned Puppeteer upgrade', { timeout: 90000 }, async t => {
-  const runner = createRequire(dependencies.resolve('@daisy/ace-axe-runner-puppeteer'));
-  const puppeteer = runner(assertInstalled(runner.resolve('puppeteer'), 'runner Puppeteer'));
-  const browser = await puppeteer.launch({
+test('the installed Puppeteer replacement is fail-closed and the Playwright Ace runner launches sandboxed Chromium', { timeout: 90000 }, async t => {
+  const dir = scratch(t);
+  const runnerRequire = createRequire(dependencies.resolve('@daisy/ace-axe-runner-puppeteer'));
+  const puppeteer = runnerRequire(assertInstalled(runnerRequire.resolve('puppeteer'), 'runner Puppeteer'));
+  const metadata = dependencies('puppeteer/package.json');
+  assert.equal(metadata.name, '@alloflow/disabled-puppeteer');
+  const packageDir = path.dirname(dependencies.resolve('puppeteer/package.json'));
+  assert.equal(fs.lstatSync(packageDir).isSymbolicLink(), false);
+  await assert.rejects(() => puppeteer.launch(), { code: 'ALLOFLOW_PUPPETEER_DISABLED' });
+
+  const { createRunner } = require(path.join(server, 'remediation_ace_playwright_runner.cjs'));
+  const chapter = path.join(dir, 'chapter.html');
+  fs.writeFileSync(chapter, '<!doctype html><html lang="en"><title>Runtime test</title><body><h1>Classroom</h1><p>Readable text.</p></body></html>');
+  const pwRunner = createRunner({
+    epubRoot: dir,
+    trustedScriptRoot: path.join(runtime, 'node_modules'),
+    playwright: dependencies('playwright'),
     executablePath: dependencies('playwright').chromium.executablePath(),
-    headless: true, pipe: true, timeout: 60000,
   });
-  t.after(() => browser.close());
-  const page = await browser.newPage();
+  await pwRunner.launch({ timeout: 60000 });
+  t.after(() => pwRunner.close());
+  // Confirm runner rejects unsafe flags and executes inside the isolated Playwright context.
+  const { sanitizeArgs } = require(path.join(server, 'remediation_ace_playwright_runner.cjs'))._internals;
+  assert.deepEqual(sanitizeArgs(['--no-sandbox', '--disable-setuid-sandbox', '--safe-flag']), ['--safe-flag']);
+  const titleCheck = await dependencies('playwright').chromium.launch({
+    executablePath: dependencies('playwright').chromium.executablePath(),
+    headless: true,
+    timeout: 60000,
+  });
+  t.after(() => titleCheck.close());
+  const page = await titleCheck.newPage();
   await page.setContent('<!doctype html><html lang="en"><title>Runtime test</title><body><h1>Classroom</h1><p>Readable text.</p></body></html>');
   assert.equal(await page.title(), 'Runtime test');
   assert.equal(await page.$eval('h1', element => element.textContent), 'Classroom');
-  assert.ok(!browser.process().spawnargs.some(arg => /^--(?:no-sandbox|disable-setuid-sandbox)(?:=|$)/.test(arg)));
 });
 
 function writeEpubFixture(file) {

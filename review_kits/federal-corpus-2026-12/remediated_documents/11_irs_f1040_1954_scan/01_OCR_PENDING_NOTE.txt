@@ -1,0 +1,5 @@
+OCR / VISION REVIEW PENDING — English Historical Form Scan (en)
+Source PDF: 00_ORIGINAL_SOURCE.pdf (4 pages, 502,650 bytes, 4 scanned page images).
+Reason: Pure image-only historical tax form scan (0 selectable text characters).
+Required next step: Run English OCR + manual line-item/table/checkbox verification against the scanned 1954 IRS Form 1040 pages before generating accessible HTML or tagged PDF.
+No text has been fabricated.

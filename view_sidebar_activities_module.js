@@ -87,7 +87,7 @@ function DbqPanel(props) {
         "data-help-key": "dbq_mode_" + mode,
         "aria-pressed": activeDbqMode === mode,
         onClick: () => selectDbqMode(mode),
-        className: `min-h-9 px-2 py-1.5 rounded-lg text-xs font-bold text-left transition-colors motion-reduce:transition-none border ${activeDbqMode === mode ? "border-rose-500 bg-rose-600 text-white shadow-sm" : "border-slate-300 bg-white text-slate-700 hover:bg-rose-50"}`
+        className: `min-h-11 px-2 py-1.5 rounded-lg text-xs font-bold text-start transition-colors motion-reduce:transition-none border ${activeDbqMode === mode ? "border-rose-500 bg-rose-600 text-white shadow-sm" : "border-slate-300 bg-white text-slate-700 hover:bg-rose-50"}`
       },
       label
     ))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic mt-1.5 leading-snug" }, activeDesc));
@@ -312,7 +312,7 @@ function DbqPanel(props) {
       },
       disabled: !hasSourceOrAnalysis && activeDbqMode !== "custom" && activeDbqMode !== "links" && activeDbqMode !== "search" || isProcessing || !aiTextAvailable,
       "aria-busy": isProcessing,
-      className: "w-full p-3 text-left hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
+      className: "w-full p-3 text-start hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
     },
     /* @__PURE__ */ React.createElement("span", { className: "text-sm text-slate-600 group-hover:text-rose-700 transition-colors motion-reduce:transition-none flex items-center gap-2" }, t("dbq.generate") || "Generate DBQ Packet", " ", /* @__PURE__ */ React.createElement(Sparkles, { size: 14, className: "text-yellow-600" })),
     /* @__PURE__ */ React.createElement(ArrowRight, { size: 16, className: "text-slate-600 group-hover:text-rose-600" })
@@ -402,7 +402,7 @@ function TimelinePanel(props) {
       onChange: (e) => setIncludeTimelineVisuals(e.target.checked),
       className: SIDEBAR_PANEL_UI.checkbox
     }
-  ), "\u{1F3A8} ", t("timeline.settings.include_visuals") || "Include sequence visuals"), /* @__PURE__ */ React.createElement("p", { className: `${SIDEBAR_PANEL_UI.help} ml-6` }, t("timeline.settings.visuals_hint") || "Generates an AI icon for each item. Adds ~30-50 seconds."))), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
+  ), "\u{1F3A8} ", t("timeline.settings.include_visuals") || "Include sequence visuals"), /* @__PURE__ */ React.createElement("p", { className: `${SIDEBAR_PANEL_UI.help} ms-6` }, t("timeline.settings.visuals_hint") || "Generates an AI icon for each item. Adds ~30-50 seconds."))), !isEmbedded && !aiTextAvailable && /* @__PURE__ */ React.createElement(AiSetupNotice, { t }), !isEmbedded && /* @__PURE__ */ React.createElement(
     "button",
     {
       "data-guided-primary": true,

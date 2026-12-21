@@ -1796,6 +1796,129 @@
   });
   try { window.__cyberDefensePure = _cyberPureExport; } catch (_e) {}
 
+  var CD_WHEEL_STUDY_CFG = {
+    attr: 'data-cyberdefense-wheel-3d', rot: { x: 42, y: 0 }, fov: 33, fitSlack: 1.18,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.74); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x050d1e, hc ? 0 : 0x1e1b4b);
+      shade(0, -0.5, 0, 5.6, 3.6, 0.5);
+      // Outer stepped plaintext ring (26 stations around r = 1.62)
+      var cPlain = hc ? 0x00ffff : 0x38bdf8;
+      var cKey = hc ? 0xffff00 : 0xfbbf24;
+      var cInk = hc ? 0x00ff00 : 0xf8fafc;
+      var outerRing = new T.Mesh(new T.TorusGeometry(1.62, 0.16, 14, 52), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0b1730, emissive: cPlain, emissiveIntensity: hc ? 0.3 : 0.14, roughness: 0.45 }));
+      outerRing.rotation.x = Math.PI / 2; outerRing.position.set(0, 0.04, 0); S.model.add(outerRing);
+      // Inner raised ciphertext ring (r = 1.12, physically rotated by turn deg!)
+      var innerRing = new T.Mesh(new T.TorusGeometry(1.12, 0.145, 14, 52), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x1f1d14, emissive: cKey, emissiveIntensity: hc ? 0.3 : 0.16, roughness: 0.38 }));
+      innerRing.rotation.x = Math.PI / 2; innerRing.position.set(0, 0.22, 0); S.model.add(innerRing);
+      var core = new T.Mesh(new T.CylinderGeometry(0.84, 0.88, 0.18, 36), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x020617, roughness: 0.72 }));
+      core.position.set(0, 0.09, 0); S.model.add(core);
+      var ti = Math.max(0, Math.min(25, Number(m.ti) || 0));
+      var pairs = Array.isArray(m.pairs) ? m.pairs : [];
+      var mkLbl = window.StemLab.makeStudyLabel;
+      // 26 radial letter pegs on outer & inner rings
+      for (var i = 0; i < 26; i++) {
+        var ang = (i / 26) * Math.PI * 2;
+        var ox = 1.62 * Math.sin(ang), oz = -1.62 * Math.cos(ang);
+        var ix = 1.12 * Math.sin(ang), iz = -1.12 * Math.cos(ang);
+        var isTr = (i === ti);
+        var pPeg = new T.Mesh(
+          new T.CylinderGeometry(isTr ? 0.075 : 0.036, isTr ? 0.085 : 0.04, isTr ? 0.22 : 0.09, 10),
+          new T.MeshStandardMaterial({ color: isTr ? cInk : cPlain, emissive: isTr ? cInk : cPlain, emissiveIntensity: isTr ? 0.45 : 0.18 })
+        );
+        pPeg.position.set(ox, 0.16 + (isTr ? 0.06 : 0), oz); S.model.add(pPeg);
+        var kPeg = new T.Mesh(
+          new T.CylinderGeometry(isTr ? 0.075 : 0.032, isTr ? 0.085 : 0.036, isTr ? 0.22 : 0.09, 10),
+          new T.MeshStandardMaterial({ color: isTr ? cInk : cKey, emissive: isTr ? cInk : cKey, emissiveIntensity: isTr ? 0.45 : 0.18 })
+        );
+        kPeg.position.set(ix, 0.34 + (isTr ? 0.06 : 0), iz); S.model.add(kPeg);
+        if (mkLbl && (i % 6 === 0 || isTr)) {
+          var pTxt = (pairs[i] && pairs[i].plain) || String.fromCharCode(65 + i);
+          var kTxt = (pairs[i] && pairs[i].coded) || pTxt;
+          var pl = mkLbl(T, pTxt, { pos: [ox * 1.18, isTr ? 0.48 : 0.32, oz * 1.18], color: '#bae6fd', border: hc ? '#00ffff' : (isTr ? '#f8fafc' : '#38bdf8'), height: isTr ? 0.20 : 0.15, hc: hc });
+          var kl = mkLbl(T, kTxt, { pos: [ix * 0.86, isTr ? 0.64 : 0.48, iz * 0.86], color: '#fef3c7', border: hc ? '#ffff00' : (isTr ? '#f8fafc' : '#fbbf24'), height: isTr ? 0.20 : 0.14, hc: hc });
+          if (pl) S.model.add(pl);
+          if (kl && isTr) S.model.add(kl);
+        }
+      }
+      // Glowing arched bridge linking the active traced pair (plain <-> coded!)
+      var tAng = (ti / 26) * Math.PI * 2;
+      var cv = new T.QuadraticBezierCurve3(
+        new T.Vector3(1.62 * Math.sin(tAng), 0.28, -1.62 * Math.cos(tAng)),
+        new T.Vector3(1.37 * Math.sin(tAng), 0.72, -1.37 * Math.cos(tAng)),
+        new T.Vector3(1.12 * Math.sin(tAng), 0.46, -1.12 * Math.cos(tAng))
+      );
+      S.model.add(new T.Mesh(new T.TubeGeometry(cv, 16, 0.036, 8, false), new T.MeshStandardMaterial({ color: cInk, emissive: cInk, emissiveIntensity: 0.45 })));
+      if (mkLbl) {
+        var hdr = mkLbl(T, (m.mode === 'caesar' ? 'Shift ' + m.slots : 'Mirror') + ': ' + (m.fromCh || 'A') + ' → ' + (m.toCh || 'A'), { pos: [0, 0.38, 0], color: '#f8fafc', border: hc ? '#00ff00' : '#fbbf24', height: 0.24, hc: hc });
+        if (hdr) S.model.add(hdr);
+      }
+      S.target.set(0, 0.18, 0);
+      S.fitPts = [
+        new T.Vector3(-2.15, -0.15, -2.15),
+        new T.Vector3(2.15, -0.15, 2.15),
+        new T.Vector3(-2.15, 0.85, 2.15),
+        new T.Vector3(2.15, 0.85, -2.15)
+      ];
+    }
+  };
+
+  var CD_NET_STUDY_CFG = {
+    attr: 'data-cyberdefense-net-3d', rot: { x: 26, y: -14 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x050b1a, hc ? 0 : 0x172554);
+      shade(0, -0.5, 0, 6.2, 3.6, 0.5);
+      var deck = new T.Mesh(new T.BoxGeometry(5.2, 0.14, 2.8), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.88 }));
+      deck.position.set(0, -0.07, 0); S.model.add(deck);
+      var cIn = hc ? 0x00ffff : 0x38bdf8, cOut = hc ? 0xffff00 : 0xfbbf24;
+      var cOk = hc ? 0x00ff00 : 0x34d399, cBad = hc ? 0xff4dff : 0xf43f5e, cWarn = hc ? 0xffff00 : 0xf59e0b;
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var sx = function (x) { return (x / Math.max(1, m.w || 360) - 0.5) * 4.2; };
+      var sz = function (y) { return (y / Math.max(1, m.h || 220) - 0.5) * 2.1; };
+      // Central Router hub cylinder
+      var rx = sx(m.router ? m.router.x : 180), rz = sz(m.router ? m.router.y : 110);
+      var rHub = new T.Mesh(new T.CylinderGeometry(0.24, 0.28, 0.52, 20), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x1e293b, emissive: hc ? 0xffff00 : 0x818cf8, emissiveIntensity: hc ? 0.4 : 0.22, roughness: 0.3 }));
+      rHub.position.set(rx, 0.26, rz); S.model.add(rHub);
+      var rRing = new T.Mesh(new T.TorusGeometry(0.32, 0.025, 8, 28), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x818cf8, emissive: hc ? 0xffff00 : 0x818cf8, emissiveIntensity: 0.35 }));
+      rRing.rotation.x = Math.PI / 2; rRing.position.set(rx, 0.52, rz); S.model.add(rRing);
+      if (mkLbl) {
+        var rlb = mkLbl(T, 'Router', { pos: [rx, 0.80, rz], color: '#e2e8f0', border: hc ? '#ffff00' : '#818cf8', height: 0.16, hc: hc });
+        if (rlb) S.model.add(rlb);
+      }
+      // Inside & outside node towers
+      (m.nodes || []).forEach(function (nd) {
+        var col = nd.side === 'in' ? cIn : cOut;
+        var nx = sx(nd.x), nz = sz(nd.z);
+        var box = new T.Mesh(new T.BoxGeometry(0.38, 0.42, 0.28), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: hc ? 0.3 : 0.18, roughness: 0.38 }));
+        box.position.set(nx, 0.21, nz); S.model.add(box);
+        if (mkLbl) {
+          var nlb = mkLbl(T, nd.ip, { pos: [nx, 0.56, nz], color: '#f8fafc', border: hc ? (nd.side === 'in' ? '#00ffff' : '#ffff00') : (nd.side === 'in' ? '#38bdf8' : '#fbbf24'), height: 0.135, hc: hc });
+          if (nlb) S.model.add(nlb);
+        }
+      });
+      // Packet arc tubes (ANTI-SPOILER: color uses status passed only after reveal!)
+      (m.links || []).forEach(function (lk, li) {
+        var lCol = lk.status === 'bad' ? cBad : (lk.status === 'ok' ? cOk : (lk.status === 'warn' ? cWarn : cIn));
+        var rad = 0.018 + Math.min(0.055, (Number(lk.width) || 2) * 0.008);
+        var pA = new T.Vector3(sx(lk.ax), 0.34, sz(lk.az));
+        var pM = new T.Vector3(rx, 0.56 + (li % 3) * 0.16, rz);
+        var pB = new T.Vector3(sx(lk.bx), 0.34, sz(lk.bz));
+        var cv = new T.QuadraticBezierCurve3(pA, pM, pB);
+        S.model.add(new T.Mesh(new T.TubeGeometry(cv, 24, rad, 8, false), new T.MeshStandardMaterial({ color: lCol, emissive: lCol, emissiveIntensity: hc ? 0.42 : 0.28, roughness: 0.28 })));
+      });
+      S.target.set(0, 0.32, 0);
+      S.fitPts = [
+        new T.Vector3(-2.65, -0.18, -1.55),
+        new T.Vector3(2.65, -0.18, 1.55),
+        new T.Vector3(-2.65, 1.12, 1.55),
+        new T.Vector3(2.65, 1.12, -1.55)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('cyberDefense', {
     _engine: _cyberPureExport,
     name: 'Cyber Defense Lab',
@@ -5361,7 +5484,35 @@
                     cipherMode === 'caesar' ? tr('stem.cyberdefense.viz_wheel_group_caesar', 'Caesar cipher wheel and message trace') : tr('stem.cyberdefense.viz_wheel_group_atbash', 'Atbash cipher wheel and message trace'),
                     tr('stem.cyberdefense.viz_wheel_title', 'Cipher wheel'),
                     cipherMode === 'caesar' ? tr('stem.cyberdefense.viz_wheel_sub_caesar', 'Move the Shift slider. The inner ring turns.') : tr('stem.cyberdefense.viz_wheel_sub_atbash', 'The inner ring is the alphabet backwards.'), [
-                      cdvCipherWheel(el, { mode: cipherMode, shift: caesarShift, encode: cipherEncode, tracePlain: plainCh, isHC: isHC }),
+                      (function () {
+                        var cdWheel2d = cdvCipherWheel(el, { mode: cipherMode, shift: caesarShift, encode: cipherEncode, tracePlain: plainCh, isHC: isHC });
+                        if (!(window.StemLab && window.StemLab.StudyStage)) return cdWheel2d;
+                        var wPairs = cdCipherPairs(cipherMode, caesarShift);
+                        var wSlots = cdWheelSlots(cipherMode, caesarShift);
+                        var wTi = /^[A-Z]$/.test(plainCh) ? plainCh.charCodeAt(0) - 65 : 0;
+                        var wPair = wPairs[wTi] || { plain: 'A', coded: 'A' };
+                        var wFrom = cipherEncode ? wPair.plain : wPair.coded, wTo = cipherEncode ? wPair.coded : wPair.plain;
+                        var wModel = {
+                          sig: [cipherMode, caesarShift, cipherEncode ? 1 : 0, plainCh, isHC ? 1 : 0].join('|'),
+                          hc: isHC, mode: cipherMode, slots: wSlots, ti: wTi, fromCh: wFrom, toCh: wTo, pairs: wPairs
+                        };
+                        var wCap = '3D concentric cipher rings (' + (cipherMode === 'caesar' ? 'Shift ' + wSlots : 'Mirror') + '): ' + wFrom + ' → ' + wTo + ' (drag to orbit).';
+                        var wLeg = [
+                          { color: isHC ? '#00ffff' : '#38bdf8', label: tr('stem.cyberdefense.study_leg_plain', 'Plain ring / inside') },
+                          { color: isHC ? '#ffff00' : '#fbbf24', label: tr('stem.cyberdefense.study_leg_key', 'Coded ring / outside') },
+                          { color: isHC ? '#00ff00' : '#d4d4d4', label: tr('stem.cyberdefense.study_leg_link', 'Active pair / packet'), line: true }
+                        ];
+                        return el(window.StemLab.StudyStage, {
+                          React: React, t: tr, name: 'cyberdefense-wheel', compareColumns: 420,
+                          cfg: CD_WHEEL_STUDY_CFG, height: 'clamp(230px,29vw,320px)', contrast: isHC,
+                          editorLabel: tr('stem.cyberdefense.study_2d', '2D view'),
+                          title: tr('stem.cyberdefense.study_views', 'Cyber defense views'),
+                          views: [
+                            { label: tr('stem.cyberdefense.study_3d_wheel', '3D cipher rings'), description: wCap, caption: wCap, legend: wLeg, model: wModel },
+                            { label: tr('stem.cyberdefense.study_compare', 'Compare'), paired: true, description: wCap, caption: wCap, legend: wLeg, model: wModel }
+                          ]
+                        }, cdWheel2d);
+                      })(),
                       el('div', { key: 'lg', style: { color: pal.soft, fontSize: 12, lineHeight: 1.5, marginTop: 6, textAlign: 'center' } },
                         tr('stem.cyberdefense.viz_wheel_rings', 'Outer ring: plain letters. Inner ring: coded letters.') + ' ' +
                         (cipherEncode ? tr('stem.cyberdefense.viz_wheel_how_enc', 'To encode, find your letter on the outer ring and read the letter under it.') : tr('stem.cyberdefense.viz_wheel_how_dec', 'To decode, find the coded letter on the inner ring and read the letter above it.'))),
@@ -5684,7 +5835,44 @@
                   el('strong', null, 'Analyst rule: '), 'one port or protocol is rarely proof. Use several indicators, compare traffic with the organization\'s normal baseline, and treat a flag as a reason to investigate.'),
                 // Traffic map: who talks to whom, drawn from the capture itself. It reads
                 // `suspicious` only after the student submits.
-                cdvNetMap(el, { packets: netPackets, flagged: netFlagged, revealed: netShowAnswer, isHC: !!(ctx && ctx.isContrast) }),
+                (function () {
+                  var netHc = !!(ctx && ctx.isContrast);
+                  var net2d = cdvNetMap(el, { packets: netPackets, flagged: netFlagged, revealed: netShowAnswer, isHC: netHc });
+                  if (!(window.StemLab && window.StemLab.StudyStage) || !netPackets.length) return net2d;
+                  var nMap = cdNetMap(netPackets);
+                  var nL = cdNetLayout(nMap);
+                  var nNodes = nL.inside.map(function (b) { return { ip: b.node.ip, side: 'in', x: b.x + b.w / 2, z: b.y + b.h / 2 }; })
+                    .concat(nL.outside.map(function (b) { return { ip: b.node.ip, side: 'out', x: b.x + b.w / 2, z: b.y + b.h / 2 }; }));
+                  var nPos = {};
+                  nNodes.forEach(function (nd) { nPos[nd.ip] = nd; });
+                  var nLinks = nMap.links.map(function (lk) {
+                    var a = nPos[lk.src] || { x: 40, z: nL.router.y }, b = nPos[lk.dst] || { x: nL.width - 40, z: nL.router.y };
+                    var status = netShowAnswer ? (lk.suspicious ? 'bad' : 'ok') : (netFlagged.indexOf(lk.id) !== -1 ? 'warn' : 'plain');
+                    return { ax: a.x, az: a.z, bx: b.x, bz: b.z, width: lk.width, status: status };
+                  });
+                  var nModel = {
+                    sig: [nLinks.length, netFlagged.join(','), netShowAnswer ? 1 : 0, netHc ? 1 : 0].join('|'),
+                    hc: netHc, w: nL.width, h: nL.height, router: nL.router, nodes: nNodes, links: nLinks
+                  };
+                  var nCap = netShowAnswer
+                    ? '3D packet topology — revealed suspicious links in rose/magenta, expected in emerald (drag to orbit).'
+                    : '3D packet topology — dashed/amber links are flagged by you; submit to verify (drag to orbit).';
+                  var nLeg = [
+                    { color: netHc ? '#00ffff' : '#38bdf8', label: tr('stem.cyberdefense.study_leg_plain', 'Plain ring / inside') },
+                    { color: netHc ? '#ffff00' : '#fbbf24', label: tr('stem.cyberdefense.study_leg_key', 'Coded ring / outside') },
+                    { color: netHc ? '#ff4dff' : '#f43f5e', label: tr('stem.cyberdefense.study_leg_flag', 'Flagged / suspicious'), line: true }
+                  ];
+                  return el(window.StemLab.StudyStage, {
+                    React: React, t: tr, name: 'cyberdefense-net', compareColumns: 420,
+                    cfg: CD_NET_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: netHc,
+                    editorLabel: tr('stem.cyberdefense.study_2d', '2D view'),
+                    title: tr('stem.cyberdefense.study_views', 'Cyber defense views'),
+                    views: [
+                      { label: tr('stem.cyberdefense.study_3d_net', '3D packet map'), description: nCap, caption: nCap, legend: nLeg, model: nModel },
+                      { label: tr('stem.cyberdefense.study_compare', 'Compare'), paired: true, description: nCap, caption: nCap, legend: nLeg, model: nModel }
+                    ]
+                  }, net2d);
+                })(),
                 netPackets.length > 0 && el('div', { id: 'cyber-packet-table-help', role: 'note', style: { marginBottom: 8, color: '#cbd5e1', fontSize: 11, lineHeight: 1.5 } },
                   '\u2194 Scroll sideways to inspect every field. Select rows you would investigate; with a keyboard, use Tab and then Enter or Space.'),
                 // Packet list

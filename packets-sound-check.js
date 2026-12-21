@@ -145,10 +145,13 @@
           ta.setAttribute('readonly', '');
           ta.style.position = 'fixed';
           ta.style.opacity = '0';
+          var prevFocus = document.activeElement;
           document.body.appendChild(ta);
+          if (typeof ta.focus === 'function') ta.focus();
           ta.select();
           var ok = document.execCommand && document.execCommand('copy');
           document.body.removeChild(ta);
+          if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
           if (ok) done();
         } catch (_) {}
       };
@@ -1223,6 +1226,10 @@
         var f = $('sc-open-file').files && $('sc-open-file').files[0];
         $('sc-open-file').value = '';
         if (!f || typeof f.arrayBuffer !== 'function') return;
+        if (typeof f.size === 'number' && f.size > 10 * 1024 * 1024) {
+          if ($('sc-setup-said')) $('sc-setup-said').textContent = 'That file is over 10 MB. Choose a smaller sound-check HTML file.';
+          return;
+        }
         f.arrayBuffer().then(function (buf) { reopenBytes(new Uint8Array(buf)); }).catch(function () {});
       });
     }

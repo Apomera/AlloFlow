@@ -13,6 +13,12 @@
     return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 240);
   }
 
+  function isSingleKeyOff(doc) {
+    if (!doc || typeof doc.querySelector !== 'function') return false;
+    var el = doc.querySelector('[data-studio-disable-shortcuts="1"]');
+    return !!(el && el.checked);
+  }
+
   function todayIso(now) {
     var d = now instanceof Date ? now : new Date(now || Date.now());
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -373,6 +379,11 @@
           var f = fileEl.files && fileEl.files[0];
           fileEl.value = '';
           if (!f) return;
+          if (typeof f.size === 'number' && f.size > 2 * 1024 * 1024) {
+            var bigSt = statusId ? doc.getElementById(statusId) : null;
+            if (bigSt) bigSt.textContent = 'That roster file is over 2 MB. Export a smaller roster list.';
+            return;
+          }
           var reader = new (doc.defaultView && doc.defaultView.FileReader ? doc.defaultView.FileReader : FileReader)();
           reader.onload = function () {
             var res = extractCodeNamesFromRosterText(String(reader.result || ''));
@@ -515,7 +526,8 @@
         resetBtn.addEventListener('click', function () { resetClock(true); });
 
         doc.addEventListener('keydown', function (ev) {
-          if (!ev || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+          if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+          if (isSingleKeyOff(doc)) return;
           if (String(ev.key || '').toLowerCase() !== keyCode) return;
           var t = ev.target;
           var tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
@@ -1087,7 +1099,8 @@
         btn.addEventListener('click', toggleSpeech);
 
         doc.addEventListener('keydown', function (ev) {
-          if (!ev || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+          if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+          if (isSingleKeyOff(doc)) return;
           if (String(ev.key || '').toLowerCase() !== 's') return;
           var t = ev.target;
           var tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
@@ -1176,6 +1189,10 @@
       hint.appendChild(c);
       hint.appendChild(doc.createTextNode(' ' + labelTxt));
     };
+    var hasCodeA = Array.prototype.some.call(hint.querySelectorAll('code'), function (c) {
+      return String(c.textContent || '').trim().toUpperCase() === 'A';
+    });
+    if (doc.querySelector('[id$="-text-size"]') && !hasCodeA && !/\bA\s+(?:text|larger)/i.test(existing)) appendKey('A', 'Text size');
     if (hasSpeak && !/\bS\b/.test(existing)) appendKey('S', 'Read aloud');
     if (hasPace && !/\bP\b/.test(existing)) appendKey('P', 'Pace timer');
     appendKey('?', 'All keys');
@@ -1195,7 +1212,8 @@
       else hint.parentNode.appendChild(det);
 
       doc.addEventListener('keydown', function (ev) {
-        if (!ev || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (isSingleKeyOff(doc)) return;
         if (ev.key !== '?') return;
         var t = ev.target;
         var tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';

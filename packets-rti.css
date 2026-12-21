@@ -34,13 +34,13 @@
 .rti label.tick { display: flex; align-items: flex-start; gap: .65rem; font-weight: 500; max-width: 76ch; line-height: 1.5; cursor: pointer; padding-block: .45rem; }
 .rti .weekdays { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
 .rti .weekdays label.tick { margin: 0; min-height: 44px; }
-.rti #rule-state, .rti .delivery-note { background: var(--note); border-left: .25rem solid var(--accent); padding: .7rem 1rem; }
+.rti #rule-state, .rti .delivery-note { background: var(--note); border-inline-start: .25rem solid var(--accent); padding: .7rem 1rem; }
 .rti details { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .5rem; }
 .rti summary { padding: .6rem .12rem; min-height: 44px; cursor: pointer; font-weight: 650; color: var(--accent); }
 .rti details[open] summary { color: var(--ink); }
 .rti .protocol, .rti .stat-grid > div, #status:not(:empty) { background: var(--note); padding: 1rem; border-radius: .55rem; }
 .rti .protocol h3 { margin-top: 0; }
-.rti blockquote { border-left: 3px solid var(--accent); padding-left: 1rem; margin: .7rem 0; font-size: 1.1rem; max-width: 70ch; }
+.rti blockquote { border-inline-start: 3px solid var(--accent); padding-inline-start: 1rem; margin: .7rem 0; font-size: 1.1rem; max-width: 70ch; }
 .rti .stat-grid > div { display: grid; gap: .25rem; font-size: .93rem; }
 .rti .stat-grid b { font-size: 1.6rem; color: var(--ink); font-variant-numeric: tabular-nums; }
 .rti .stat-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
@@ -52,8 +52,8 @@
 .rti .chart { display: block; width: 100%; max-width: 38rem; height: auto; color: var(--text); margin-block: 1rem; }
 .rti .chart .mark { fill: var(--accent); }
 #clock { font-size: 1.65rem; font-variant-numeric: tabular-nums; font-weight: 700; }
-#status:not(:empty) { margin: .8rem 0; max-width: none; border-left: .28rem solid var(--accent); }
-#status.problem { font-weight: 650; border-left-color: var(--ink); }
+#status:not(:empty) { margin: .8rem 0; max-width: none; border-inline-start: .28rem solid var(--accent); }
+#status.problem { font-weight: 650; border-inline-start-color: var(--ink); }
 #status:empty { padding: 0; margin: 0; }
 @media (max-width: 39rem) {
   .rti { padding-block: 1.1rem; }

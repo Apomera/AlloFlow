@@ -202,7 +202,7 @@ describe('Week Planner visual group editor & WCAG 2.1.4 shortcut toggle', () => 
 });
 
 describe('"All tools" menu parity across all 17 teacher/DI pages', () => {
-  it('renders static <details class="top-menu"> and hydrates all 42 canonical links with aria-current="page"', () => {
+  it('renders static <details class="top-menu"> and hydrates all 44 canonical links with aria-current="page"', () => {
     const pageJs = read('packets-page.js');
     for (const file of CHROME_PAGES) {
       const html = read(file);
@@ -218,7 +218,7 @@ describe('"All tools" menu parity across all 17 teacher/DI pages', () => {
 
       vm.runInContext(pageJs, dom.getInternalVMContext(), { filename: 'packets-page.js' });
       const hydrated = d.querySelectorAll('details.top-menu nav a');
-      expect(hydrated.length, file + ' hydrated 42').toBe(42);
+      expect(hydrated.length, file + ' hydrated 44').toBe(44);
       const current = d.querySelector('details.top-menu nav a[aria-current="page"]');
       expect(current?.getAttribute('href'), file + ' aria-current').toBe(file);
     }

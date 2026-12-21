@@ -105,7 +105,27 @@
 .diss-mission__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .diss-mission__identity { flex: 1 1 320px; min-width: 0; }
 .diss-mission__actions-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: .55rem; }
-.diss-layer-telemetry { flex: 0 1 500px; min-width: 260px; margin-top: 0; padding: .45rem .65rem; border-radius: .75rem; border: 1px solid #cbd7e7; background: #0f172a; color: #f8fafc; }
+.diss-layer-telemetry { flex: 0 1 500px; min-width: 240px; margin-top: 0; padding: .4rem .6rem; border-radius: .75rem; border: 1px solid #cbd7e7; background: #0f172a; color: #f8fafc; }
+.diss-layer-telemetry > summary { display: list-item; cursor: pointer; list-style-position: inside; margin-bottom: 0; padding: 2px 0; line-height: 1.35; }
+.diss-layer-telemetry[open] > summary { margin-bottom: 4px; }
+@media (max-width: 640px) {
+  .diss-mission { padding: .65rem .75rem !important; border-radius: .9rem !important; }
+  .diss-hero-emblem { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 10px; }
+  .diss-hero-emblem svg { width: 26px; height: 26px; }
+  .diss-mission__copy { font-size: .78rem !important; line-height: 1.35 !important; }
+  .diss-mission__context { margin-top: .25rem !important; font-size: .76rem !important; line-height: 1.3 !important; }
+  .diss-layer-telemetry { flex: 1 1 100%; min-width: 0; padding: .35rem .5rem; }
+  .diss-mission__actions-row { gap: 5px 6px; margin-top: .35rem; }
+  .diss-mission-shortcuts { gap: .3rem; }
+  .diss-mission-shortcuts button { padding: .35rem .55rem !important; font-size: .75rem !important; }
+  .diss-mission__overview { margin-top: .35rem !important; padding-top: .15rem !important; }
+  .diss-mission__overview > summary { min-height: 2.25rem !important; padding: .3rem .15rem !important; font-size: .78rem !important; }
+  .diss-mode-rail { gap: .35rem !important; padding: .4rem !important; }
+  .diss-mode-rail .diss-route-button { padding: .4rem .5rem !important; font-size: .82rem !important; line-height: 1.25 !important; }
+  .diss-workspace-mode__choices button { min-height: 2.5rem !important; padding: .35rem .45rem !important; font-size: .78rem !important; }
+  .diss-picker, .diss-layer-stepper { padding: .5rem !important; }
+  .diss-section-heading { margin-bottom: .35rem !important; }
+}
 .diss-layer-telemetry__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; font-size: .68rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #5eead4; }
 .diss-layer-telemetry__meta { color: #cbd5e1; text-transform: none; letter-spacing: 0; font-weight: 700; }
 .diss-quick-bench { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0; }
@@ -27973,10 +27993,10 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                     var layerCount = Math.max(1, layersArr.length);
                     var segW = Math.floor((436 - (layerCount - 1) * 6) / layerCount);
                     var covPct = totalOrgansInSpecimen > 0 ? Math.round((exploredCount / totalOrgansInSpecimen) * 100) : 0;
-                    return React.createElement("div", { className: "diss-layer-telemetry" },
-                      React.createElement("div", { className: "diss-layer-telemetry__head" },
+                    return React.createElement("details", { className: "diss-layer-telemetry", "data-diss-depth-strata-details": "true" },
+                      React.createElement("summary", { className: "diss-layer-telemetry__head" },
                         React.createElement("span", null, "🔬 " + __alloT('stem.dissection.anatomical_depth_strata', 'Anatomical Depth Strata & Exploration')),
-                        React.createElement("span", { className: "diss-layer-telemetry__meta" }, covPct + "% " + __alloT('stem.dissection.structures_inspected_label', 'inspected') + " · " + revealedLayerCount + "/" + layerCount + " " + __alloT('stem.dissection.layers_revealed_short', 'layers'))
+                        React.createElement("span", { className: "diss-layer-telemetry__meta" }, " · " + covPct + "% " + __alloT('stem.dissection.structures_inspected_label', 'inspected') + " · " + revealedLayerCount + "/" + layerCount + " " + __alloT('stem.dissection.layers_revealed_short', 'layers'))
                       ),
                       React.createElement("svg", {
                         viewBox: "0 0 460 50",
@@ -27984,7 +28004,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                         height: 44,
                         role: "img",
                         "aria-label": __alloT('stem.dissection.depth_strata_svg_aria', 'Anatomical layer progression diagram showing current active layer and revealed layers for the selected specimen'),
-                        style: { display: 'block' }
+                        style: { display: 'block', marginTop: 4 }
                       },
                         layersArr.map(function (ly, li) {
                           var x = 12 + li * (segW + 6);
@@ -28012,7 +28032,7 @@ var d = (labToolData && labToolData.dissection && typeof labToolData.dissection 
                     var presetsLocked = !!(d._incisionAnim && d._incisionAnim.active) || !!(ctx && (ctx.quizLock || ctx.teacherLock));
                     return !presetsLocked && React.createElement("div", { className: "diss-quick-bench", role: "group", "aria-label": __alloT('stem.dissection.quick_specimen_presets', 'Quick specimen presets') },
                       React.createElement("details", { "data-diss-quick-bench-details": "true" },
-                        React.createElement("summary", { style: { cursor: "pointer", fontSize: ".75rem", fontWeight: 800, listStylePosition: "outside" } },
+                        React.createElement("summary", { style: { cursor: "pointer", fontSize: ".75rem", fontWeight: 800, listStylePosition: "inside" } },
                           __alloT('stem.dissection.quick_specimen_presets', 'Quick specimen presets')
                         ),
                         React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "6px" } },

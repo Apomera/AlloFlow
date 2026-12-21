@@ -2486,6 +2486,102 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
   }
   function ucMajors(list) { return list.filter(function(tk) { return tk.major; }); }
 
+  var UC_STUDY_CFG = {
+    attr: 'data-unitconvert-3d', rot: { x: 16, y: -18 }, fov: 32, fitSlack: 1.2,
+    lights: function(T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function(T, S, mod) {
+      var hc = !!mod.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x162d4b);
+      shade(0, -0.6, 0, 4.4, 3.0, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var colA = hc ? 0xffff00 : 0x06b6d4;
+      var colB = hc ? 0x00ffff : 0x818cf8;
+      var colP = hc ? 0x00ff00 : 0xf59e0b;
+      var matFrame = new T.MeshStandardMaterial({ color: hc ? 0x222222 : 0x334155, roughness: 0.45, metalness: 0.5 });
+      var matFill = new T.MeshStandardMaterial({ color: colA, emissive: colA, emissiveIntensity: hc ? 0.4 : 0.35, roughness: 0.22, metalness: 0.15 });
+      var matPtr = new T.MeshStandardMaterial({ color: colP, emissive: colP, emissiveIntensity: 0.55, roughness: 0.2 });
+      if (mod.skin === 'jug' || mod.skin === 'thermo') {
+        var isJug = mod.skin === 'jug';
+        var rad = isJug ? 0.62 : 0.22, hCyl = 2.65;
+        var base = new T.Mesh(new T.CylinderGeometry(rad + 0.16, rad + 0.2, 0.14, 24), matFrame);
+        base.position.set(0, -1.38, 0); S.model.add(base);
+        if (!isJug) {
+          var bulb = new T.Mesh(new T.SphereGeometry(0.42, 22, 16), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xef4444, emissive: hc ? 0x666600 : 0xb91c1c, emissiveIntensity: 0.45, roughness: 0.2 }));
+          bulb.position.set(0, -1.16, 0); S.model.add(bulb);
+        }
+        var glass = new T.Mesh(new T.CylinderGeometry(rad, rad, hCyl, 24, 1, true), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0xbae6fd, transparent: true, opacity: hc ? 0.25 : 0.2, roughness: 0.1, side: T.DoubleSide }));
+        glass.position.set(0, 0.02, 0); S.model.add(glass);
+        var fillH = Math.max(0.08, mod.pf * (hCyl - 0.16));
+        var liq = new T.Mesh(new T.CylinderGeometry(rad * 0.86, rad * 0.86, fillH, 22), isJug ? matFill : new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf43f5e, emissive: hc ? 0x666600 : 0xe11d48, emissiveIntensity: 0.4, roughness: 0.2 }));
+        liq.position.set(0, -1.26 + fillH / 2, 0); S.model.add(liq);
+        var ptrY = -1.26 + fillH;
+        var ring = new T.Mesh(new T.TorusGeometry(rad + 0.08, 0.045, 10, 28), matPtr);
+        ring.rotation.x = Math.PI / 2; ring.position.set(0, ptrY, 0); S.model.add(ring);
+        if (mkLbl) {
+          var la = mkLbl(T, mod.valTxt, { pos: [-rad - 0.85, ptrY, 0], color: '#cffafe', border: hc ? '#ffff00' : '#06b6d4', height: 0.22, hc: hc });
+          var lb = mkLbl(T, mod.resTxt, { pos: [rad + 0.85, ptrY, 0], color: '#e0e7ff', border: hc ? '#00ffff' : '#818cf8', height: 0.22, hc: hc });
+          var lu = mkLbl(T, mod.fromU, { pos: [-rad - 0.65, 1.48, 0], color: '#a5f3fc', border: hc ? '#ffff00' : '#06b6d4', height: 0.2, hc: hc });
+          var lv = mkLbl(T, mod.toU, { pos: [rad + 0.65, 1.48, 0], color: '#c7d2fe', border: hc ? '#00ffff' : '#818cf8', height: 0.2, hc: hc });
+          if (la) S.model.add(la); if (lb) S.model.add(lb); if (lu) S.model.add(lu); if (lv) S.model.add(lv);
+        }
+        S.target.set(0, 0.05, 0);
+        S.fitPts = [new T.Vector3(-1.85, -1.5, -0.9), new T.Vector3(1.85, -1.5, 0.9), new T.Vector3(-1.85, 1.65, 0.9), new T.Vector3(1.85, 1.65, -0.9)];
+      } else if (mod.skin === 'dial') {
+        var dialBody = new T.Mesh(new T.CylinderGeometry(1.55, 1.55, 0.24, 36), matFrame);
+        dialBody.rotation.x = Math.PI / 2; S.model.add(dialBody);
+        var outerArc = new T.Mesh(new T.TorusGeometry(1.38, 0.07, 10, 36, Math.PI * 1.15), new T.MeshStandardMaterial({ color: colA, emissive: colA, emissiveIntensity: 0.28 }));
+        outerArc.rotation.z = -0.22; outerArc.position.z = 0.14; S.model.add(outerArc);
+        if (!mod.hidden) {
+          var innerArc = new T.Mesh(new T.TorusGeometry(1.04, 0.065, 10, 32, Math.PI * 1.15), new T.MeshStandardMaterial({ color: colB, emissive: colB, emissiveIntensity: 0.28 }));
+          innerArc.rotation.z = -0.22; innerArc.position.z = 0.14; S.model.add(innerArc);
+        }
+        var angRad = (190 - mod.pf * 200) * Math.PI / 180;
+        var ndl = new T.Mesh(new T.BoxGeometry(1.32, 0.08, 0.06), matPtr);
+        ndl.position.set(Math.cos(angRad) * 0.62, Math.sin(angRad) * 0.62, 0.2);
+        ndl.rotation.z = angRad; S.model.add(ndl);
+        var hub = new T.Mesh(new T.SphereGeometry(0.16, 16, 12), matFrame); hub.position.z = 0.22; S.model.add(hub);
+        if (mkLbl) {
+          var ld1 = mkLbl(T, mod.valTxt, { pos: [-0.95, -1.78, 0.2], color: '#cffafe', border: hc ? '#ffff00' : '#06b6d4', height: 0.22, hc: hc });
+          var ld2 = mkLbl(T, '= ' + mod.resTxt, { pos: [0.95, -1.78, 0.2], color: '#e0e7ff', border: hc ? '#00ffff' : '#818cf8', height: 0.22, hc: hc });
+          if (ld1) S.model.add(ld1); if (ld2) S.model.add(ld2);
+        }
+        S.target.set(0, -0.05, 0);
+        S.fitPts = [new T.Vector3(-1.85, -1.95, -0.35), new T.Vector3(1.85, 1.75, 0.45)];
+      } else {
+        var span = 4.6, xStart = -span / 2;
+        var barBody = new T.Mesh(new T.BoxGeometry(span + 0.3, 0.34, 0.85), matFrame);
+        barBody.position.set(0, -0.18, 0); S.model.add(barBody);
+        var fillLen = Math.max(0.12, mod.pf * span);
+        var barFill = new T.Mesh(new T.BoxGeometry(fillLen, 0.26, 0.68), matFill);
+        barFill.position.set(xStart + fillLen / 2, 0.14, 0); S.model.add(barFill);
+        var topRail = new T.Mesh(new T.BoxGeometry(span, 0.08, 0.1), new T.MeshStandardMaterial({ color: colA, emissive: colA, emissiveIntensity: 0.25 }));
+        topRail.position.set(0, 0.04, -0.44); S.model.add(topRail);
+        var botRail = new T.Mesh(new T.BoxGeometry(span, 0.08, 0.1), new T.MeshStandardMaterial({ color: mod.hidden ? 0x475569 : colB, emissive: mod.hidden ? 0x000000 : colB, emissiveIntensity: mod.hidden ? 0 : 0.25 }));
+        botRail.position.set(0, 0.04, 0.44); S.model.add(botRail);
+        for (var ti = 0; ti <= 8; ti++) {
+          var tx = xStart + (ti / 8) * span;
+          var tkA = new T.Mesh(new T.BoxGeometry(0.035, 0.18, 0.18), new T.MeshStandardMaterial({ color: colA }));
+          tkA.position.set(tx, 0.12, -0.44); S.model.add(tkA);
+          if (!mod.hidden) {
+            var tkB = new T.Mesh(new T.BoxGeometry(0.035, 0.18, 0.18), new T.MeshStandardMaterial({ color: colB }));
+            tkB.position.set(tx, 0.12, 0.44); S.model.add(tkB);
+          }
+        }
+        var px3 = xStart + mod.pf * span;
+        var wedge = new T.Mesh(new T.ConeGeometry(0.18, 0.44, 4), matPtr);
+        wedge.rotation.x = Math.PI; wedge.position.set(px3, 0.56, 0); S.model.add(wedge);
+        if (mkLbl) {
+          var lva = mkLbl(T, mod.valTxt, { pos: [px3, 1.02, -0.18], color: '#cffafe', border: hc ? '#ffff00' : '#06b6d4', height: 0.24, hc: hc });
+          var lvb = mkLbl(T, mod.resTxt, { pos: [px3, -0.78, 0.58], color: '#e0e7ff', border: hc ? '#00ffff' : '#818cf8', height: 0.24, hc: hc });
+          var luf = mkLbl(T, mod.fromU, { pos: [-span / 2 - 0.15, 0.36, -0.78], color: '#a5f3fc', border: hc ? '#ffff00' : '#06b6d4', height: 0.2, hc: hc });
+          var lut = mkLbl(T, mod.toU, { pos: [span / 2 + 0.15, 0.36, 0.78], color: '#c7d2fe', border: hc ? '#00ffff' : '#818cf8', height: 0.2, hc: hc });
+          if (lva) S.model.add(lva); if (lvb) S.model.add(lvb); if (luf) S.model.add(luf); if (lut) S.model.add(lut);
+        }
+        S.target.set(0, 0.12, 0);
+        S.fitPts = [new T.Vector3(-2.65, -0.95, -0.95), new T.Vector3(2.65, -0.95, 0.95), new T.Vector3(-2.65, 1.25, 0.95), new T.Vector3(2.65, 1.25, -0.95)];
+      }
+    }
+  };
   function ucInstrumentFigure(env, m, hidden) {
     var h = env.h, t = env.t, P = env.pal;
     var W = 320, FS = 14;
@@ -2630,9 +2726,32 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
       ? t('stem.unitconvert.fig_twin_legend_dial', 'Outer ring: {from}. Inner ring: {to}.')
       : vertical ? t('stem.unitconvert.fig_twin_legend_sides', 'Left scale: {from}. Right scale: {to}.')
         : t('stem.unitconvert.fig_twin_legend_rows', 'Top scale: {from}. Bottom scale: {to}.'), { from: fromU, to: toU });
+    var svg2d = h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': aria, style: { display: 'block', maxWidth: vertical ? 420 : 560, margin: '4px auto 0' } }, parts);
+    var gaugeView = svg2d;
+    if (env.React && window.StemLab && window.StemLab.StudyStage) {
+      var hcMode = !!env.hc;
+      var ucSig = [m.skin, pf.toFixed(3), valueText, resultText, fromU, toU, hidden ? 1 : 0, hcMode ? 1 : 0].join('|');
+      var ucCap = hidden ? (valueText + ' · converted scale hidden until you commit (drag to orbit).') : (valueText + ' = ' + resultText + ' on twin ' + fromU + ' / ' + toU + ' gauge (drag to orbit).');
+      var ucLeg = [
+        { color: hcMode ? '#ffff00' : '#06b6d4', label: t('stem.unitconvert.study_leg_from', 'Starting unit scale') },
+        { color: hcMode ? '#00ffff' : '#818cf8', label: t('stem.unitconvert.study_leg_to', 'Converted unit scale') },
+        { color: hcMode ? '#00ff00' : '#f59e0b', label: t('stem.unitconvert.study_leg_ptr', 'Measured amount') }
+      ];
+      var ucModel = { sig: ucSig, hc: hcMode, skin: m.skin, pf: pf, hidden: !!hidden, valTxt: valueText, resTxt: resultText, fromU: fromU, toU: toU };
+      gaugeView = h(window.StemLab.StudyStage, {
+        React: env.React, t: t, name: 'unitconvert', keepWidth: true, compareColumns: 400,
+        cfg: UC_STUDY_CFG, height: 'clamp(220px,28vw,300px)', contrast: hcMode,
+        editorLabel: t('stem.unitconvert.study_2d', '2D scale'),
+        title: t('stem.unitconvert.study_views', 'Unit conversion scale views'),
+        views: [
+          { label: t('stem.unitconvert.study_3d', '3D dual gauge'), description: ucCap, caption: ucCap, legend: ucLeg, model: ucModel },
+          { label: t('stem.unitconvert.study_compare', 'Compare'), paired: true, description: ucCap, caption: ucCap, legend: ucLeg, model: ucModel }
+        ]
+      }, svg2d);
+    }
     return h('figure', { 'data-uc-fig': 'twin', 'data-twin-skin': m.skin, 'data-twin-hidden': hidden ? 'true' : 'false', 'data-twin-pointer': pf.toFixed(4), className: 'mt-3 rounded-xl border border-slate-300 bg-white p-3', style: { margin: '12px 0 0' } },
       h('figcaption', { className: 'text-sm font-bold text-slate-800' }, t('stem.unitconvert.fig_twin_title', 'One amount, two scales')),
-      h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': aria, style: { display: 'block', maxWidth: vertical ? 420 : 560, margin: '4px auto 0' } }, parts),
+      gaugeView,
       h('p', { className: 'mt-1 text-xs text-slate-700' }, legend),
       h('p', { className: 'text-sm text-slate-800', 'data-twin-caption': true }, hidden
         ? fill(t('stem.unitconvert.fig_twin_hidden_note', 'This much is {value}. The {to} scale shows up after you commit to your answer.'), { value: valueText, to: toU })
@@ -4864,7 +4983,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           );
         }
         // ── Pictures: shared drawing setup, and the two-scale instrument ──
-        function figEnv() { return { h: h, t: t, pal: ucFigPalette(isDarkUI, isContrast), unitShort: unitShort, fmt: fmt }; }
+        function figEnv() { return { h: h, t: t, React: React, hc: isContrast, pal: ucFigPalette(isDarkUI, isContrast), unitShort: unitShort, fmt: fmt }; }
         // The amount on a ruler, jug, thermometer or dial. While the result
         // is hidden only the From scale is drawn; the To scale is not in the page.
         function renderTwinFigure() {

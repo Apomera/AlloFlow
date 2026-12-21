@@ -29,7 +29,7 @@
     if (!r) throw Error('Choose a lesson from the list.');
     if (set === 'focus') {
       var p = r.practice;
-      return { lessonId: 'math-' + r.id, revision: '13', form: 'math-routine', mode: 'practice',
+      return { lessonId: 'math-' + r.id, revision: '18', form: 'math-routine', mode: 'practice',
         number: routines.indexOf(r) + 1, title: r.title,
         focus: { names: p.names, ask: p.ask, listen: p.listen, from: from === 1 || from === 2 ? from : 0 },
         blocks: [{ activity: 'math_studio_worksheet', items: p.items.map(function (item) { return prepare(item); }) }] };
@@ -40,7 +40,7 @@
     var entries = (compare ? r.compare.items : extra ? r.extra : review ? r.review : r.items).map(function (item, index) {
       return prepare(item, !review && !extra && index === 0);
     });
-    return { lessonId: 'math-' + r.id, revision: '13', form: 'math-routine', mode: 'practice', review: review, extra: extra,
+    return { lessonId: 'math-' + r.id, revision: '18', form: 'math-routine', mode: 'practice', review: review, extra: extra,
       compare: compare ? r.compare.predict : null,
       reason: review || extra || compare ? null : Object.assign({}, r.reason, { item: prepare(r.reason.item) }),
       explain: compare ? r.compare.explain : review || extra ? null : r.explain,
@@ -86,7 +86,7 @@
       item.skill = { id: r.id, number: routines.indexOf(r) + 1, title: r.title };
       return item;
     });
-    return { lessonId: 'math-mix-' + round.toLowerCase() + '-' + code, revision: '13',
+    return { lessonId: 'math-mix-' + round.toLowerCase() + '-' + code, revision: '18',
       form: 'math-routine', mode: 'practice', review: true, mix: round, number: code, title: 'Mixed review ' + round + ' · Set ' + code,
       blocks: [{ activity: 'math_studio_worksheet', items: items }] };
   }
@@ -159,15 +159,16 @@
     view.setTimeout(function () { view.URL.revokeObjectURL(a.href); }, 10000);
   }
 
-  function makeCsv(lesson, summary, code, answers, student, prior) {
+  function makeCsv(lesson, summary, code, answers, student, prior, sessionSuffix, omitHeader) {
     function cell(x) {
       var s = String(x);
       if (/^[\s\uFEFF]*[=+\-@|]/.test(s) || /^[\t\r\n]/.test(s)) s = "'" + s;
       return '"' + s.replace(/"/g, '""') + '"';
     }
     var header = 'format session_id packet_id packet_version form mode learner started_local finished_local duration_s item_n item_id activity activity_title scored word target responses correct first_try tries time_ms supports flag help_mode modeled_first phase'.split(' ');
-    var rows = prior ? [] : [header];
+    var rows = (prior || omitHeader) ? [] : [header];
     var who = String(code || '').replace(/\s+/g, ' ').trim().slice(0, 40) || (student ? 'Learner' : 'SmallGroup');
+    var sid = lesson.lessonId + '-' + summary.startedAt + (lesson.extra && prior ? '-extra' : '') + (sessionSuffix || '');
     summary.outcomes.forEach(function (row, index) {
       var item = row.entry;
       var supports = di.supports(row);
@@ -178,7 +179,7 @@
       var built = summary.modelHelp[item.id];
       if (built && built.cue) supports += ';math_build_cue';
       if (built && built.match) supports += ';math_build_match';
-      rows.push(['alloflow-packet-result/1', lesson.lessonId + '-' + summary.startedAt, lesson.lessonId, lesson.revision,
+      rows.push(['alloflow-packet-result/1', sid, lesson.lessonId, lesson.revision,
         lesson.form, lesson.mode, who, new Date(summary.startedAt).toISOString(), new Date(summary.finishedAt).toISOString(),
         summary.durationSec, index + 1, item.id, 'math_studio_worksheet', lesson.mix ? item.skill.title : lesson.title, 'yes',
         (lesson.mix ? 'Mix ' + lesson.mix + ' · ' + (index + 1) :
@@ -189,8 +190,37 @@
         supports, row.rechecked ? 'return' : '', student ? 'practice' : 'teach_studio', lesson.review || lesson.extra ? 'no' : 'yes',
         row.isTransfer ? 'transfer' : 'independent']);
     });
-    var prefix = prior ? makeCsv(prior.lesson, prior.summary, code, prior.responses, student) : '\uFEFF';
+    var prefix = prior ? makeCsv(prior.lesson, prior.summary, code, prior.responses, student, null, sessionSuffix, omitHeader) : (omitHeader ? '' : '\uFEFF');
     return prefix + rows.map(function (r) { return r.map(cell).join(','); }).join('\r\n') + '\r\n';
+  }
+
+  function parseGroupCodes(raw) {
+    var seen = Object.create(null);
+    var out = [];
+    String(raw || '').split(/[,;]/).forEach(function (part) {
+      var code = part.replace(/\s+/g, ' ').trim().slice(0, 20);
+      if (!code) return;
+      var key = code.toLowerCase();
+      if (seen[key] || out.length >= 6) return;
+      seen[key] = true;
+      out.push(code);
+    });
+    return out;
+  }
+
+  function makeGroupCsv(lesson, summary, answers, prior) {
+    function sliceFor(s, code) {
+      return {
+        startedAt: s.startedAt, finishedAt: s.finishedAt, durationSec: s.durationSec,
+        outcomes: (s.outcomesByLearner && s.outcomesByLearner[code]) || s.outcomes,
+        stepHelp: s.stepHelp, modelHelp: s.modelHelp
+      };
+    }
+    return summary.learners.map(function (code, i) {
+      var suffix = '-' + (i + 1);
+      var prev = prior ? { lesson: prior.lesson, summary: sliceFor(prior.summary, code), responses: prior.responses } : null;
+      return makeCsv(lesson, sliceFor(summary, code), code, answers, false, prev, suffix, i > 0);
+    }).join('');
   }
 
   // A response can fit more than one path. Ask the learner to check the
@@ -996,10 +1026,55 @@
     });
   }
 
-  function board(doc, lesson, student, leave, nextLesson, prior, printExtra) {
+  function board(doc, lesson, student, leave, nextLesson, prior, printExtra, groupLearners, printRecord) {
     if (nextLesson) nextLesson.stepPractice = lesson.stepPractice;
     var panel = doc.getElementById('mr-board');
+    var topTag = student ? 'h2' : 'h1';
     var skipModel = lesson.review || lesson.extra;
+    var activeLearners = !student && Array.isArray(groupLearners) && groupLearners.length
+      ? groupLearners.slice(0, 6) : ['Learner'];
+    var multiGroup = !student && activeLearners.length > 1;
+    var prefillCode = !student && activeLearners.length === 1 && activeLearners[0] !== 'Learner' ? activeLearners[0] : '';
+    var groupDraft = null;
+    var groupDraftTurn = null;
+    var waitTimer = null;
+    function stopWait() {
+      if (waitTimer) { doc.defaultView.clearInterval(waitTimer); waitTimer = null; }
+    }
+    if (doc.defaultView && typeof doc.defaultView.addEventListener === 'function') {
+      doc.defaultView.addEventListener('pagehide', stopWait);
+    }
+    var keyHandler = null;
+    function detachKeys() {
+      if (keyHandler) { doc.removeEventListener('keydown', keyHandler); keyHandler = null; }
+    }
+    function exitAll() {
+      stopWait();
+      if (doc.defaultView && typeof doc.defaultView.removeEventListener === 'function') {
+        doc.defaultView.removeEventListener('pagehide', stopWait);
+      }
+      detachKeys();
+      leave();
+    }
+    if (!student) {
+      keyHandler = function (event) {
+        if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || panel.hidden || end) return;
+        var tag = event.target && event.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (event.target && event.target.isContentEditable)) return;
+        if (!session || session.done() || session.phase() === 'fix' || panel.dataset.practice) return;
+        var k = String(event.key || '').toLowerCase();
+        var correctLabel = session.helped() ? 'Correct with help' : 'Correct independently';
+        var map = multiGroup ? { r: 'Reveal answer', h: 'Show a hint', w: '3-second think time' }
+          : { r: 'Reveal answer', g: correctLabel, n: 'Not yet', h: 'Show a hint', w: '3-second think time' };
+        var label = map[k];
+        if (!label) return;
+        var btn = Array.from(panel.querySelectorAll('button')).find(function (b) {
+          return b.textContent === label && !b.disabled && !b.closest('[hidden]');
+        });
+        if (btn) { event.preventDefault(); btn.click(); }
+      };
+      doc.addEventListener('keydown', keyHandler);
+    }
     panel.dataset.set = lesson.mix ? 'mix' : lesson.compare ? 'compare' : lesson.extra ? 'extra' : lesson.review ? 'review' : 'lesson';
     if (student && skipModel) {
       doc.title = lesson.mix ? lesson.title : (lesson.extra ? 'More practice' : 'Math review') + ' · Set ' + lesson.number;
@@ -1026,7 +1101,7 @@
     var end;
     function beginChecks() {
       stage = skipModel ? 0 : 2;
-      session = di.createModelSession(items.slice(stage), { learners: ['Learner'] },
+      session = di.createModelSession(items.slice(stage), { learners: activeLearners },
         { startAtCheck: true, transferId: items[items.length - 1].id, maxRechecks: 1 });
       render();
     }
@@ -1034,14 +1109,17 @@
       if (student) return;
       var foot = put(panel, 'div', '', 'mr-foot');
       button(foot, 'Print a blank student copy', function () { doc.defaultView.print(); });
+      if (multiGroup && printRecord) button(foot, 'Print blank group record', printRecord);
       if (session && session.canUndo()) {
         button(foot, 'Undo last mark', function () {
+          groupDraft = null;
+          groupDraftTurn = null;
           session.undo();
           render();
         });
       }
       var exit = button(foot, end ? 'Choose another lesson' : 'End lesson', function () {
-        if (end || !session || !session.canUndo()) { leave(); return; }
+        if (end || !session || !session.canUndo()) { exitAll(); return; }
         exit.hidden = true;
         var confirm = put(panel, 'div', '', 'mr-step');
         var prompt = put(confirm, 'h3', 'Leave this lesson?');
@@ -1053,7 +1131,7 @@
           exit.focus();
         }
         button(choices, 'Keep this lesson', cancel);
-        button(choices, 'Leave and discard marks', leave);
+        button(choices, 'Leave and discard marks', exitAll);
         confirm.addEventListener('keydown', function (event) {
           if (event.key === 'Escape') { event.stopPropagation(); cancel(); }
         });
@@ -1069,7 +1147,7 @@
       end.durationSec = Math.max(1, Math.round((end.finishedAt - startedAt) / 1000));
       var card = put(panel, 'div', '', 'mr-card');
       if (!student) put(card, 'p', lesson.title, 'mr-eyebrow');
-      var heading = put(card, 'h2', lesson.compare ? 'Comparison complete' : lesson.review ? 'Review complete' : student || lesson.extra ? 'Practice complete' : 'Lesson complete');
+      var heading = put(card, topTag, lesson.compare ? 'Comparison complete' : lesson.review ? 'Review complete' : student || lesson.extra ? 'Practice complete' : 'Lesson complete');
       var body = put(card, 'ol', '', 'mr-outcomes');
       if (lesson.compare) body.type = 'A';
       body.start = skipModel ? 1 : 3;
@@ -1084,6 +1162,13 @@
         }
         put(result, 'p', labels[key] + ' · ' + row.tries + (row.tries === 1 ? ' try' : ' tries') +
           support, 'hint');
+        if (multiGroup && end.outcomesByLearner) {
+          var perLearner = end.learners.map(function (learnerCode) {
+            var mine = (end.outcomesByLearner[learnerCode] || [])[index];
+            return learnerCode + ': ' + labels[di.evidence(mine)];
+          }).join(' · ');
+          put(result, 'p', perLearner, 'mr-problem-group');
+        }
         offerCheck(card, result, row.entry, student, lesson.compare ? 'CD'[index] : index + body.start);
         if (!row.firstTryGotIt) review.push(row);
       });
@@ -1098,24 +1183,49 @@
       if (Object.keys(modelHelp).length || (prior && Object.keys(prior.summary.modelHelp).length)) {
         put(card, 'p', 'The file notes whether a model check gave a cue or matched the problem. Your moves stay private.', 'hint');
       }
+      if (multiGroup) {
+        var groupBox = put(card, 'ul', '', 'mr-group-summary');
+        groupBox.setAttribute('aria-label', 'Summary by learner code');
+        end.learners.forEach(function (learnerCode) {
+          var rows = (end.outcomesByLearner && end.outcomesByLearner[learnerCode]) || [];
+          var counts = { independent: 0, corrected: 0, prompted: 0, transferred: 0, pending: 0 };
+          rows.forEach(function (r) { counts[di.evidence(r)] = (counts[di.evidence(r)] || 0) + 1; });
+          var summaryText = Object.keys(counts).filter(function (k) { return counts[k]; }).map(function (k) {
+            return labels[k] + ' ' + counts[k];
+          }).join(' · ');
+          put(groupBox, 'li', learnerCode + ' — ' + summaryText);
+        });
+      }
       offerStepPractice(panel, lesson, end, card, student);
-      var label = put(card, 'label', 'Code name for results (optional)');
-      var code = put(label, 'input', null, 'mr-code');
-      code.autocomplete = 'off';
-      code.maxLength = 40;
-      code.placeholder = 'Code only, e.g. Blue7';
-      if (prior) code.value = prior.code;
+      var code = null;
+      if (!multiGroup) {
+        var label = put(card, 'label', 'Code name for results (optional)');
+        code = put(label, 'input', null, 'mr-code');
+        code.autocomplete = 'off';
+        code.maxLength = 40;
+        code.placeholder = 'Code only, e.g. Blue7';
+        if (prior) code.value = prior.code;
+        else if (prefillCode) code.value = prefillCode;
+      }
       var row = put(card, 'div', '', 'actions');
       var status = put(card, 'p', '', 'hint');
       status.setAttribute('role', 'status');
       button(row, 'Save results CSV', function () {
         var suffix = prior ? '-lesson-and-practice' : lesson.compare ? '-compare' : lesson.review ? '-review' : lesson.extra ? '-practice' : '';
-        download(doc, lesson.lessonId + suffix + '-results.csv', makeCsv(lesson, end, code.value, responses, student, prior), 'text/csv');
-        status.textContent = student ? 'Give the saved CSV file to your teacher.' : 'Open the downloaded CSV in Packets Results.';
+        var csv = multiGroup
+          ? makeGroupCsv(lesson, end, responses, prior)
+          : makeCsv(lesson, end, code.value, responses, student, prior);
+        download(doc, lesson.lessonId + (multiGroup ? '-group' : '') + suffix + '-results.csv', csv, 'text/csv');
+        status.textContent = student ? 'Give the saved CSV file to your teacher.' :
+          multiGroup ? 'Open the downloaded multi-learner CSV in Packets Results.' : 'Open the downloaded CSV in Packets Results.';
       }, true);
       if (nextLesson) {
         button(row, 'Try three new problems', function () {
-          board(doc, nextLesson, student, leave, null, { lesson: lesson, summary: end, responses: responses, code: code.value });
+          stopWait();
+          detachKeys();
+          board(doc, nextLesson, student, leave, null,
+            { lesson: lesson, summary: end, responses: responses, code: code ? code.value : '' },
+            printExtra, groupLearners, printRecord);
         });
         button(row, panel.dataset.savePaper ? 'Save extra practice to print' : 'Print extra practice', printExtra);
         put(card, 'p', 'Use the same three problems on screen or on paper. On screen you can save both sets of results together. Save the different review problems for another day.', 'hint');
@@ -1159,7 +1269,7 @@
       var probe = lesson.warmup;
       var card = put(panel, 'div', '', 'mr-card');
       put(card, 'p', 'Warm-up · unscored', 'mr-eyebrow');
-      var prompt = put(card, 'h2', probe.prompt);
+      var prompt = put(card, topTag, probe.prompt);
       var attempt = put(card, 'div');
       function show(right) {
         attempt.replaceChildren();
@@ -1256,7 +1366,7 @@
           card.replaceChildren();
           var note = put(card, 'p', right ? 'You worked it out.' : 'Follow the worked example.', 'mr-eyebrow');
           note.setAttribute('role', 'status');
-          put(card, 'h2', item.prompt);
+          put(card, topTag, item.prompt);
           showDrawing(put(card, 'div', '', 'mr-art'), item.drawing.model);
           if (!right) put(card, 'p', item.correction, 'mr-coach');
           answer(card, item, raw);
@@ -1272,7 +1382,7 @@
     function recall(card, other, turn) {
       card.replaceChildren();
       put(card, 'p', turn ? 'One other problem · unscored' : 'Finish the example · unscored', 'mr-eyebrow');
-      var prompt = put(card, 'h2', other.prompt);
+      var prompt = put(card, topTag, other.prompt);
       showDrawing(put(card, 'div', '', 'mr-art'), other.drawing.question);
       put(card, 'p', turn ? 'Try this earlier example before coming back to the last problem.' : other.finish, 'hint');
       var controls = put(card, 'div');
@@ -1305,6 +1415,7 @@
       return true;
     }
     function render() {
+      stopWait();
       panel.replaceChildren();
       panel.hidden = false;
       end = null;
@@ -1327,15 +1438,18 @@
         if (i === stage) part.setAttribute('aria-current', 'step');
       });
       var card = put(panel, 'div', '', 'mr-card');
-      var context = fix ? 'Check one step · unscored' : turn && turn.isRecheck ? 'Try again without help'
+      var totalChecks = items.length - (skipModel ? 0 : 2);
+      var checkPos = turn && !turn.isRecheck ? stage - (skipModel ? 0 : 2) + 1 : 0;
+      var context = fix ? 'Check one step · unscored' : turn && turn.isRecheck ? 'Try again without help · Return check'
         : !turn ? (stage === 0 ? 'Watch the model' : explaining ? 'Explain your thinking · unscored' : 'Solve together · unscored')
-        : turn.isTransfer ? 'Use the idea in a new problem' : lesson.mix ? 'Review ' + lesson.mix + ' · solve on your own'
+        : (turn.isTransfer ? 'Use the idea in a new problem' : lesson.mix ? 'Review ' + lesson.mix + ' · solve on your own'
         : lesson.review ? 'Fresh review · solve on your own'
-        : lesson.extra ? 'More practice · solve on your own' : 'Solve on your own';
+        : lesson.extra ? 'More practice · solve on your own' : 'Solve on your own') +
+          (checkPos > 0 && totalChecks > 1 ? ' · ' + checkPos + ' of ' + totalChecks : '');
       var paired = lesson.compare && stage === 1;
       if (paired && !guided) context = 'Predict what changes · unscored';
       put(card, 'p', context, 'mr-eyebrow');
-      var heading = put(card, 'h2', paired ? 'What changed from A to B?' : item.prompt);
+      var heading = put(card, topTag, paired ? 'What changed from A to B?' : item.prompt);
       heading.tabIndex = -1;
       var current = card;
       if (paired) {
@@ -1462,11 +1576,36 @@
             if (!right) { render(); return; }
             card.replaceChildren();
             put(card, 'p', 'Correct', 'mr-eyebrow').setAttribute('role', 'status');
-            put(card, 'h2', item.prompt);
+            put(card, topTag, item.prompt);
             showDrawing(put(card, 'div', '', 'mr-art'), item.drawing.model);
             answer(card, item, raw);
             button(put(card, 'div', '', 'actions'), 'Continue', render, true).focus();
           });
+        } else if (multiGroup) {
+          put(card, 'p', shown ? 'Tap each learner to cycle Got it, Not yet or With help, then record marks.' : 'Wait for responses before revealing. Tap each learner code to mark.', 'hint');
+          var chips = put(card, 'div', '', 'mr-group-chips');
+          chips.setAttribute('role', 'group');
+          chips.setAttribute('aria-label', 'Per-learner marks');
+          if (groupDraftTurn !== turn || !groupDraft) {
+            groupDraftTurn = turn;
+            groupDraft = Object.create(null);
+            activeLearners.forEach(function (learnerCode) { groupDraft[learnerCode] = true; });
+          }
+          var pending = groupDraft;
+          activeLearners.forEach(function (learnerCode) {
+            var chip = put(chips, 'button', '', 'btn btn-small');
+            chip.type = 'button';
+            di.groupButton(chip, learnerCode, pending, session);
+          });
+          buttons = put(card, 'div', '', 'actions');
+          if (!shown) button(buttons, 'Reveal answer', function () { session.reveal(); render(); }, true);
+          button(buttons, 'Record group marks', function () {
+            var submitted = pending;
+            groupDraft = null;
+            groupDraftTurn = null;
+            session.markGroup(submitted);
+            render();
+          }, shown);
         } else {
           put(card, 'p', shown ? 'Mark the response given before the reveal.' : 'Wait for a response. Reveal only after the learner answers.', 'hint');
           buttons = put(card, 'div', '', 'actions');
@@ -1474,6 +1613,48 @@
           if (!session.helped()) button(buttons, 'Correct independently', function () { session.mark(true); render(); }, shown);
           button(buttons, 'Correct with help', function () { session.mark('prompted'); render(); });
           button(buttons, 'Not yet', function () { session.mark(false); render(); });
+        }
+        if (!student && !shown) {
+          var waitBox = put(card, 'div', '', 'mr-wait');
+          waitBox.hidden = true;
+          var waitNote = put(waitBox, 'p', '');
+          waitNote.setAttribute('role', 'status');
+          var waitBar = put(waitBox, 'progress');
+          waitBar.max = 3000;
+          waitBar.value = 0;
+          var waitBtn = button(buttons, '3-second think time', function () {
+            stopWait();
+            var started = Date.now();
+            var lastLabel = 'Think time · 3s';
+            waitBox.hidden = false;
+            waitBar.value = 0;
+            waitNote.textContent = lastLabel;
+            waitBtn.disabled = true;
+            waitTimer = doc.defaultView.setInterval(function () {
+              var elapsed = Date.now() - started;
+              if (elapsed >= 3000) {
+                stopWait();
+                waitBar.value = 3000;
+                waitNote.textContent = 'Time to share.';
+                waitBtn.disabled = false;
+                return;
+              }
+              waitBar.value = elapsed;
+              var nextLabel = 'Think time · ' + Math.ceil((3000 - elapsed) / 1000) + 's';
+              if (nextLabel !== lastLabel) {
+                lastLabel = nextLabel;
+                waitNote.textContent = nextLabel;
+              }
+            }, 250);
+          });
+        }
+        if (!student) {
+          var keyHint = multiGroup
+            ? (!shown ? 'Keys: R reveal · H hint · W think time' : '')
+            : (!shown
+              ? (session.helped() ? 'Keys: R reveal · G with help · N not yet · W think time' : 'Keys: R reveal · G correct · N not yet · H hint · W think time')
+              : (session.helped() ? 'Keys: G with help · N not yet' : 'Keys: G correct · N not yet'));
+          if (keyHint) put(card, 'p', keyHint, 'hint mr-keys');
         }
         if (!shown && !hint) button(buttons, 'Show a hint', function () {
           var input = card.querySelector('input');
@@ -1886,7 +2067,7 @@
       }
     });
     function printSheet(which, trigger) {
-      request = ['steps', 'mat', 'mix', 'mix-steps', 'selection', 'original', 'plan', 'large'].includes(which) ? which : which === true;
+      request = ['steps', 'mat', 'mix', 'mix-steps', 'selection', 'original', 'plan', 'large', 'group-record'].includes(which) ? which : which === true;
       if (save) {
         try { save(build(request, printItem), request, printItem, trigger); }
         finally { clear(); }
@@ -1909,8 +2090,14 @@
       '.mr-mix-key section{padding:6pt 0 4pt;font-size:10.5pt}.mr-mix-key section p,.mr-mix-key h2{margin:0 0 3pt}' +
       '.mr-mix-key .cue{padding-left:10pt;color:#394961}.mr-mix-key .record{margin:5pt 0 0}' +
       '.mr-record section{padding:6pt 0 7pt}.mr-record table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10pt}' +
-      '.mr-record td,.mr-record th{padding:4pt;text-align:left;border:1px solid #8796aa}.mr-record tbody th{font-weight:500}' +
+      '.mr-record td,.mr-record th{padding:4pt;text-align:left;border:1px solid #8796aa;overflow-wrap:anywhere}.mr-record tbody th{font-weight:500}' +
       '.mr-record th:first-child{width:28%}.mr-record th:nth-child(2){width:39%}.mr-record tbody tr{height:24pt}' +
+      '.mr-record.mr-group-record tbody tr{height:28pt}.mr-record.mr-group-record td,.mr-record.mr-group-record th{vertical-align:middle;font-size:9.5pt}' +
+      '.mr-record.mr-group-record th:first-child{width:16%}' +
+      '.mr-record.mr-cols-4 th:nth-child(2),.mr-record.mr-cols-4 th:nth-child(3){width:26%}.mr-record.mr-cols-4 th:last-child{width:32%}' +
+      '.mr-record.mr-cols-5 th:nth-child(2),.mr-record.mr-cols-5 th:nth-child(3),.mr-record.mr-cols-5 th:nth-child(4){width:20%}.mr-record.mr-cols-5 th:last-child{width:24%}' +
+      '.mr-mark{display:inline-block;width:8.5pt;height:8.5pt;vertical-align:-1pt;border:1px solid #475569;margin-right:2pt}' +
+      '.mr-opt{display:inline-block;white-space:nowrap;margin-right:5.5pt}' +
       '.mr-mark{display:inline-block;width:8pt;height:8pt;vertical-align:baseline;border:1px solid #475569}' +
       '.mr-record section:last-of-type{font-size:10.5pt}.mr-record section:last-of-type p{margin-bottom:6pt}' +
       '@media screen and (max-width:38rem){.mr-record{overflow-wrap:anywhere}.mr-record table{table-layout:auto}}' +
@@ -2084,6 +2271,33 @@
     return ['Independent', 'Helped', 'Not yet'].map(function (word) {
       return '<span class="mr-mark"></span> ' + word;
     }).join(' &nbsp; ');
+  }
+
+  function blankGroupRecord(lesson) {
+    var scored = lesson.review || lesson.extra ? lesson.blocks[0].items : lesson.blocks[0].items.slice(2);
+    var labels = scored.map(function (item, i) {
+      return lesson.compare ? 'Compare ' + (i ? 'D' : 'C') :
+        lesson.mix ? 'Mix ' + lesson.mix + ' · ' + (i + 1) :
+        lesson.extra ? 'Practice ' + (i + 1) : lesson.review ? 'Review ' + (i + 1) : '#' + (i + 3);
+    });
+    var colClass = labels.length >= 3 ? 'mr-cols-5' : 'mr-cols-4';
+    var body = '<main class="mr-sheet mr-record mr-group-record ' + colClass + '"><header><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; Small-group record</p>' +
+      '<h1>' + escapeHtml(lesson.title) + '</h1></header>' +
+      '<p>Date ____________ &nbsp; Keep this sheet private. Mark I (Independent), H (Helped), or N (Not yet) on each first try.</p>' +
+      '<section><table><thead><tr><th>Code</th>' +
+      labels.map(function (lbl) { return '<th>' + escapeHtml(lbl) + '</th>'; }).join('') +
+      '<th>Notes / step (A, B, Finish)</th></tr></thead><tbody>';
+    for (var r = 0; r < 6; r++) {
+      body += '<tr><th scope="row"></th>' + labels.map(function () {
+        return '<td>' + ['I', 'H', 'N'].map(function (letter) {
+          return '<span class="mr-opt"><span class="mr-mark"></span>' + letter + '</span>';
+        }).join('') + '</td>';
+      }).join('') + '<td></td></tr>';
+    }
+    return body + '</tbody></table></section><section><h2>Problems</h2>' +
+      scored.map(function (item, i) {
+        return '<p><b>' + escapeHtml(labels[i]) + '</b> &nbsp; ' + escapeHtml(item.prompt) + '</p>';
+      }).join('') + '</section></main>';
   }
 
   function mixRecord(ids) {
@@ -2331,11 +2545,90 @@
     printAll.addEventListener('change', updateMix);
     mixLarge.addEventListener('change', updateMix);
     mixAddMat.addEventListener('change', updateMix);
+    var groupInput = get('group-codes');
+    var groupLearners = [];
+    function updateGroup() {
+      groupLearners = parseGroupCodes(groupInput.value);
+      get('group-status').textContent = !groupLearners.length ? '' :
+        groupLearners.length === 1 ? 'Using code ' + groupLearners[0] + ' (single learner).' :
+        'Using ' + groupLearners.length + ' learner codes: ' + groupLearners.join(', ') + '.';
+    }
+    function clearGroup() {
+      groupInput.value = '';
+      updateGroup();
+    }
+    groupInput.addEventListener('input', updateGroup);
+    get('group-clear').addEventListener('click', function () { clearGroup(); groupInput.focus(); });
+    get('group-print').addEventListener('click', function () { printSheet('group-record'); });
+    get('group-save').addEventListener('click', function () {
+      var lesson = activeMix || compile(chosen.id, selectedSet() === 'focus' || selectedSet() === 'reason' ? false : selectedSet());
+      var name = 'Packets-group-record-' + (lesson.mix ? 'mix-' + lesson.number + '-' + lesson.mix : String(lesson.number).padStart(2, '0')) + '.html';
+      download(doc, name, printDocument('Small-group record · ' + lesson.title, 'record', blankGroupRecord(lesson)), 'text/html');
+      get('group-status').textContent = 'Open ' + name + ' and choose Print. No learner codes are included.';
+    });
+    get('group').addEventListener('toggle', function () { if (!get('group').open) clearGroup(); });
+    view.addEventListener('pagehide', clearGroup);
+
+    var findInput = get('find');
+    var findClear = get('find-clear');
+    function matchLesson(r, i, q) {
+      if (!q) return true;
+      var num = String(i + 1);
+      var padded = num.padStart(2, '0');
+      var mixNames = mixes.filter(function (g) { return g.ids.indexOf(r.id) >= 0; }).map(function (g) { return g.name; }).join(' ');
+      var hay = [num, padded, r.title, r.goal, r.when, r.category, shortNames[i], mixNames].join(' ').toLowerCase();
+      return q.split(/\s+/).every(function (term) { return hay.indexOf(term) >= 0; });
+    }
+    function renderFind() {
+      var q = findInput.value.trim().toLowerCase();
+      findClear.hidden = !q;
+      if (!q) {
+        get('find-status').textContent = '';
+        if (chosen) {
+          get('category').textContent = chosen.category;
+          get('lessons').replaceChildren();
+          routines.filter(function (r) { return r.category === chosen.category; }).forEach(function (r) {
+            var btn = choice(get('lessons'), r.title, function () { select(r); });
+            btn.dataset.lesson = r.id;
+            labelChoice(btn, r);
+            btn.setAttribute('aria-pressed', String(r.id === chosen.id));
+          });
+        }
+        return;
+      }
+      var hits = [];
+      routines.forEach(function (r, i) { if (matchLesson(r, i, q)) hits.push({ r: r, i: i }); });
+      get('category').textContent = 'Search results (' + hits.length + ')';
+      get('lessons').replaceChildren();
+      hits.forEach(function (entry) {
+        var btn = choice(get('lessons'), entry.r.title, function () { select(entry.r); });
+        btn.dataset.lesson = entry.r.id;
+        labelChoice(btn, entry.r, entry.i, true);
+        btn.setAttribute('aria-pressed', String(chosen && entry.r.id === chosen.id));
+      });
+      get('find-status').textContent = hits.length
+        ? 'Showing ' + hits.length + ' of ' + routines.length + ' lessons.'
+        : 'No lesson matches “' + findInput.value.trim() + '”. Try a number (1–20) or words like leftovers, fractions or percent.';
+    }
+    findInput.addEventListener('input', renderFind);
+    findInput.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && findInput.value) {
+        event.preventDefault();
+        findInput.value = '';
+        renderFind();
+      }
+    });
+    findClear.addEventListener('click', function () {
+      findInput.value = '';
+      renderFind();
+      findInput.focus();
+    });
+
     get('mix-start').addEventListener('click', function () {
       if (!selectedMix) return;
       enterBoard();
       activeMix = mixLesson(selectedMix.ids, selectedMix.round);
-      board(doc, withPractice(activeMix), false, function () { exitBoard('mix-start'); });
+      board(doc, withPractice(activeMix), false, function () { exitBoard('mix-start'); }, null, null, null, groupLearners, function () { printSheet('group-record'); });
     });
     get('mix-print').addEventListener('click', function () { printSheet('mix'); });
     get('mix-print-steps').addEventListener('click', function () { printSheet('mix-steps'); });
@@ -2378,14 +2671,18 @@
       host.appendChild(b);
       return b;
     }
-    function labelChoice(btn, routine) {
+    function labelChoice(btn, routine, index, showMeta) {
       btn.replaceChildren();
-      var label = put(btn, 'span', routine.title);
+      var label = put(btn, 'span', '');
+      if (showMeta) put(label, 'span', 'Lesson ' + (index + 1) + ' · ' + routine.category, 'mr-lesson-cat');
+      put(label, 'span', routine.title);
       if (get('when').checked) put(label, 'span', routine.when, 'mr-observe');
     }
     get('when').addEventListener('change', function () {
+      var searching = !!findInput.value.trim();
       Array.from(get('lessons').children).forEach(function (btn) {
-        labelChoice(btn, routines.find(function (r) { return r.id === btn.dataset.lesson; }));
+        var idx = routines.findIndex(function (r) { return r.id === btn.dataset.lesson; });
+        labelChoice(btn, routines[idx], idx, searching);
       });
     });
     function labelPractice(part) {
@@ -2404,7 +2701,7 @@
       Array.from(get('topics').children).forEach(function (el) {
         el.setAttribute('aria-pressed', String(el.textContent === chosen.category));
       });
-      if (rebuild) {
+      if (rebuild && !findInput.value.trim()) {
         get('category').textContent = chosen.category;
         get('lessons').replaceChildren();
         routines.filter(function (r) { return r.category === chosen.category; }).forEach(function (r) {
@@ -2442,7 +2739,10 @@
       preview();
     }
     categories.forEach(function (name) {
-      choice(get('topics'), name, function () { select(routines.find(function (r) { return r.category === name; })); });
+      choice(get('topics'), name, function () {
+        if (findInput.value) { findInput.value = ''; renderFind(); }
+        select(routines.find(function (r) { return r.category === name; }));
+      });
     });
     // Use the same reader as Packets Results. Only a known lesson and problem
     // number cross from the private planning controls to the teaching board.
@@ -2525,16 +2825,20 @@
       var list = parsed.reduce(function (sessions, p) { return sessions.concat(p.sessions); }, []);
       var mix = mixFromId(list[0].packetId);
       var routine = routines.find(function (r) { return 'math-' + r.id === list[0].packetId; });
+      var learnerCodes = [];
+      list.forEach(function (s) { if (learnerCodes.indexOf(s.learner) < 0) learnerCodes.push(s.learner); });
+      var groupReturn = sources.length === 1 && learnerCodes.length > 1 &&
+        list.every(function (s) { return s.packetId === list[0].packetId; });
       if (!mix && (!routine || sources.length > 1)) return false;
-      if (mix && (list.length !== sources.length || new Set(list.map(function (s) { return s.packetId; })).size !== list.length)) return false;
+      if (!groupReturn && mix && (list.length !== sources.length || new Set(list.map(function (s) { return s.packetId; })).size !== list.length)) return false;
       function isExtra(s) {
-        return s.items.some(function (response) { return response.itemId === routine.extra[0].id; });
+        return routine && s.items.some(function (response) { return response.itemId === routine.extra[0].id; });
       }
       function isComparison(s) {
-        return s.items.some(function (response) { return response.itemId === routine.compare.items[2].id; });
+        return routine && s.items.some(function (response) { return response.itemId === routine.compare.items[2].id; });
       }
       var valid = list.every(function (s) {
-        if (s.form !== 'math-routine' || s.mode !== 'practice' || s.learner !== list[0].learner) return false;
+        if (s.form !== 'math-routine' || s.mode !== 'practice' || (!groupReturn && s.learner !== list[0].learner)) return false;
         var form = mix && mixFromId(s.packetId);
         if (mix ? !form || form.ids.join(',') !== mix.ids.join(',') : s.packetId !== list[0].packetId) return false;
         var expected = mix ? mixLesson(form.ids, form.round).blocks[0].items : isComparison(s) ? routine.compare.items.slice(2) :
@@ -2559,9 +2863,10 @@
       var latest = mix ? list[list.length - 1] :
         list.reduce(function (a, b) { return Date.parse(b.startedLocal) >= Date.parse(a.startedLocal) ? b : a; });
       var plan = get('plan');
-      function note(host, tag, value) {
+      function note(host, tag, value, cls) {
         var node = doc.createElement(tag);
         node.textContent = value;
+        if (cls) node.className = cls;
         host.appendChild(node);
       }
       function returnToLesson(host, skill, slot, part) {
@@ -2575,11 +2880,131 @@
         });
         go.className = 'btn btn-small';
       }
-      var forms = mix && list.map(function (s) { return mixFromId(s.packetId).round; });
+      var forms = mix && Array.from(new Set(list.map(function (s) { return mixFromId(s.packetId).round; })));
       var title = mix ? 'Mixed review ' + forms.join(', ') + ' · Set ' + mixLesson(mix.ids, mix.round).number : routine.title;
-      get('return-status').textContent = title + ' · ' + report.evidence.map(function (row) {
+      get('return-status').textContent = title + (groupReturn ? ' · ' + learnerCodes.length + ' learners' : '') + ' · ' + report.evidence.map(function (row) {
         return row.label + ' ' + row.count;
       }).join(' · ');
+      if (groupReturn) {
+        var groupSkills = new Set();
+        var readyLearners = [];
+        var skillNeeds = Object.create(null);
+        note(plan, 'p', 'Small-group results stay private on this screen. Blank step practice sheets below leave out every learner code and response.', 'mr-group-plan-meta');
+        var detailSections = [];
+        learnerCodes.forEach(function (learnerCode) {
+          var mine = list.filter(function (s) { return s.learner === learnerCode; });
+          var myReport = reader.mathTeachingReport(mine);
+          var myLatest = mine[mine.length - 1];
+          var box = doc.createElement('section');
+          note(box, 'h3', learnerCode + ' · ' + myReport.evidence.map(function (row) { return row.label + ' ' + row.count; }).join(' · '));
+          if (!myReport.reviewLessons.length) {
+            readyLearners.push(learnerCode);
+            note(box, 'p', 'All answers were independent.');
+          } else {
+            myReport.reviewLessons.forEach(function (review) {
+              groupSkills.add(review.id);
+              var skill = routines.find(function (r) { return r.id === review.id; });
+              var bucket = skillNeeds[review.id] || (skillNeeds[review.id] = { skill: skill, learners: Object.create(null), order: [] });
+              if (!bucket.learners[learnerCode]) { bucket.learners[learnerCode] = new Set(); bucket.order.push(learnerCode); }
+              review.problems.forEach(function (p) {
+                var item = problemAt(skill, p.slot);
+                var data = myLatest.items.find(function (it) { return it.itemId === item.id; });
+                note(box, 'p', (mix ? p.number + ' · ' + skill.title + ' · ' : '') + p.outcome + ' · ' + item.prompt);
+                if (p.response) note(box, 'p', p.response);
+                if (p.modelNote) note(box, 'p', p.modelNote);
+                note(box, 'p', errorCue(item, data && data.responses[0]), 'hint');
+                (p.stepHelp || []).forEach(function (step) {
+                  bucket.learners[learnerCode].add(step.index ? 'Step B' : 'Step A');
+                  note(box, 'p', step.note + ' Ask again without help. ' + item.work[step.index].question);
+                });
+                returnToLesson(box, skill, p.slot, p.stepHelp && p.stepHelp.length ? p.stepHelp[0].index : undefined);
+              });
+            });
+          }
+          detailSections.push(box);
+        });
+        planSkills = Array.from(groupSkills);
+        var roster = put(plan, 'section', '', 'mr-group-roster');
+        note(roster, 'h3', 'Next-step groups');
+        if (readyLearners.length) {
+          note(roster, 'p', 'Ready to move on: ' + readyLearners.join(', '));
+        }
+        planSkills.forEach(function (skillId) {
+          var bucket = skillNeeds[skillId];
+          var rowBox = put(roster, 'div', '', 'mr-roster-row');
+          var memberList = bucket.order.map(function (c) {
+            var steps = Array.from(bucket.learners[c]);
+            return steps.length ? c + ' (' + steps.join(', ') + ')' : c;
+          }).join(', ');
+          note(rowBox, 'p', 'Reteach · ' + bucket.skill.title + ' (' + bucket.order.length + ' of ' + learnerCodes.length + ' learners): ' + memberList);
+          var rowActions = put(rowBox, 'div', '', 'mr-choices');
+          choice(rowActions, 'Reteach a step for this skill', function () {
+            select(bucket.skill);
+            enterBoard();
+            runStepPractice(get('board'), compile(bucket.skill.id, 'focus'), false, 0, function () {
+              exitBoard('practice');
+            }, 'Back to lesson choices');
+          }).className = 'btn btn-small';
+          choice(rowActions, 'Compare examples for this skill', function () {
+            select(bucket.skill);
+            start('compare');
+          }).className = 'btn btn-small';
+        });
+        detailSections.forEach(function (sec) { plan.appendChild(sec); });
+        if (planSkills.length) {
+          note(plan, 'p', 'Print one blank practice page per skill needed by anyone in the group. Keep the keys private.');
+          var gChecks = put(plan, 'div', '', 'mr-check-row');
+          var gLargeOpt = put(gChecks, 'label', '', 'mr-pair');
+          var gLargeCheck = put(gLargeOpt, 'input');
+          gLargeCheck.type = 'checkbox';
+          gLargeOpt.appendChild(doc.createTextNode(' Large print · 1 problem per page'));
+          var gMatOpt = put(gChecks, 'label', '', 'mr-pair');
+          var gMatCheck = put(gMatOpt, 'input');
+          gMatCheck.type = 'checkbox';
+          var gMatText = doc.createTextNode(' Add a work mat after each sheet');
+          gMatOpt.appendChild(gMatText);
+          var gCopies = put(plan, 'div', '', 'mr-choices');
+          var gPrint = button(gCopies, 'Print step practice for these skills', function () { printSheet('plan'); });
+          var gSave = button(gCopies, 'Save step practice sheets', function () {
+            var pages = planSkills.map(function (id) {
+              return planLarge ? largeBody(id, 'all', planMat, 'focus') : paperBody(id, planMat ? 'pair' : 'paper', 'focus');
+            }).join('\n');
+            var name = 'Packets-step-practice-' + (planLarge ? 'large-print' : 'sheets') + (planMat ? '-with-mats' : '') + '.html';
+            download(doc, name, printDocument('Step practice' + (planLarge ? ' · Large print' : '') + (planMat ? ' with work mats' : ''), 'paper', pages), 'text/html');
+            get('return-status').textContent = 'Open ' + name + ' and choose Print.';
+          });
+          function updateGroupPlanLabels() {
+            planLarge = gLargeCheck.checked;
+            planMat = gMatCheck.checked;
+            gMatText.nodeValue = planLarge ? ' Add a work mat after each problem' : ' Add a work mat after each sheet';
+            var count = planSkills.length * (planLarge ? 3 : 1) * (planMat ? 2 : 1);
+            gPrint.textContent = (planLarge || planMat)
+              ? 'Print step practice for these skills' + (planMat ? (count === 2 ? ' with mat' : ' with mats') : '') + ' (' + count + ' pages)'
+              : 'Print step practice for these skills';
+            gSave.textContent = (planLarge ? 'Save large-print step practice' : 'Save step practice sheets') +
+              (planMat ? (count === 2 ? ' with mat' : ' with mats') : '');
+          }
+          gLargeCheck.addEventListener('change', updateGroupPlanLabels);
+          gMatCheck.addEventListener('change', updateGroupPlanLabels);
+          button(gCopies, 'Save matching teacher keys', function () {
+            var pages = planSkills.map(function (id) { return paperBody(id, 'guide', 'focus'); });
+            download(doc, 'Packets-step-practice-keys.html', printDocument('Step practice · Teacher keys', 'guide', pages.join('\n')), 'text/html');
+          });
+        }
+        var gNext = put(plan, 'div', '', 'mr-choices');
+        if (planSkills.length && !mix && !isComparison(latest)) {
+          choice(gNext, 'Start comparison', function () { select(routine); start('compare'); }).className = 'btn btn-small';
+        } else if (!planSkills.length && !mix) {
+          returnToLesson(gNext, routine, 0);
+        }
+        if (!mix) {
+          choice(gNext, 'Plan a mixed review', function () { openMix([routine.id], 'A'); }).className = 'btn btn-small';
+        } else if (mix.round !== 'C') {
+          var nextGroupRound = mix.round === 'A' ? 'B' : 'C';
+          choice(gNext, 'Prepare review ' + nextGroupRound, function () { openMix(mix.ids, nextGroupRound); }).className = 'btn btn-small';
+        }
+        return true;
+      }
       if (mix && list.length > 1) mixedHistory(plan, list, mix.ids);
       if (report.reviewLessons.length) {
         note(plan, 'p', 'Revisit these steps from the latest set. Open a problem to clear the responses and teach it with the solution covered.');
@@ -2710,6 +3135,14 @@
       return get('range').value === 'all' ? 'all' : chosen.id;
     }
     var printSheet = installSheetPrint(doc, function (request, itemId) {
+      if (request === 'group-record') {
+        var liveSet = !get('board').hidden ? get('board').dataset.set : null;
+        var recSet = liveSet != null
+          ? (liveSet === 'review' ? true : liveSet === 'extra' || liveSet === 'compare' ? liveSet : false)
+          : (selectedSet() === 'focus' || selectedSet() === 'reason' ? false : selectedSet());
+        var recordLesson = activeMix || compile(chosen.id, recSet);
+        return blankGroupRecord(recordLesson);
+      }
       if (request === 'plan') {
         return planSkills.map(function (id) {
           return planLarge ? largeBody(id, 'all', planMat, 'focus') : paperBody(id, planMat ? 'pair' : 'paper', 'focus');
@@ -2791,7 +3224,7 @@
       enterBoard();
       board(doc, withPractice(compile(chosen.id, set)), false, function () {
         exitBoard(set === 'compare' ? 'compare' : set === 'extra' ? 'extra' : set ? 'review' : 'start');
-      }, set ? null : compile(chosen.id, 'extra'), null, function () { printSheet(true); });
+      }, set ? null : compile(chosen.id, 'extra'), null, function () { printSheet(true); }, groupLearners, function () { printSheet('group-record'); });
     }
     get('start').addEventListener('click', function () { start(false); });
     get('practice').addEventListener('click', function () {

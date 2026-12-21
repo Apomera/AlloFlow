@@ -1,5 +1,12 @@
 {
   "punnett": {
+    "study_2d": "2D matrix",
+    "study_3d": "3D genotype towers",
+    "study_compare": "Compare",
+    "study_views": "Punnett square views",
+    "study_leg_dom": "Dominant",
+    "study_leg_mid": "Blended / Codominant",
+    "study_leg_rec": "Recessive",
     "a11y_hp_remaining": "{value1} HP remaining",
     "a11y_allele_frequencies_p_and_q_across_simulated_generations_current": "Allele frequencies p and q across {value1} simulated generations; current p is {displayedPopFreqA} and q is {value2}",
     "a11y_illustrative_sample_of_individuals_at_allele_frequency_p": "Illustrative sample of {popSize} individuals at allele frequency p {displayedPopFreqA}",

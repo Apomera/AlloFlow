@@ -180,6 +180,7 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
     mathMlFragments: mathInstrumented.fragments,
     mathSentinelPrefix: mathInstrumented.sentinelPrefix,
     attachMathMlAf,
+    ...(Array.isArray(o.wtpdfDeclarations) && o.wtpdfDeclarations.length ? { wtpdfDeclarations: o.wtpdfDeclarations } : {}),
   });
   markers = Core.structuralMarkersFromBuffer(finalized.bytes);
 

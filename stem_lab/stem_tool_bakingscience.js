@@ -3659,6 +3659,107 @@
   // ═══════════════════════════════════════════
   // REGISTER TOOL
   // ═══════════════════════════════════════════
+  var bkStudy = {
+      attr: 'data-bakingscience-3d', rot: { x: 17, y: -18 }, fov: 32, fitSlack: 1.18,
+      lights: function(T, sc) { window.StemLab.studyLights(T, sc, 0.68); },
+      build: function(T, S, m) {
+        var parseHex = function(s, fb) { var mm = /^#([0-9a-f]{6})$/i.exec(String(s || '')); return mm ? parseInt(mm[1], 16) : fb; };
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b0f1c, hc ? 0 : 0x2b1622);
+        shade(0, -0.7, 0, 4.4, 3.0, 0.5);
+        // Oven cavity floor, back enamel panel, side frame rails (open front & top cutaway)
+        var enamel = new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x111827, roughness: 0.72, metalness: 0.35 });
+        var trim = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x475569, roughness: 0.45, metalness: 0.55 });
+        var floor = new T.Mesh(new T.BoxGeometry(4.2, 0.14, 2.8), enamel); floor.position.set(0, -0.68, 0); S.model.add(floor);
+        var back = new T.Mesh(new T.BoxGeometry(4.2, 2.5, 0.12), enamel); back.position.set(0, 0.52, -1.34); S.model.add(back);
+        [-2.04, 2.04].forEach(function(sx) {
+          var post = new T.Mesh(new T.BoxGeometry(0.1, 2.5, 0.1), trim); post.position.set(sx, 0.52, 1.32); S.model.add(post);
+          var rail = new T.Mesh(new T.BoxGeometry(0.1, 0.08, 2.66), trim); rail.position.set(sx, 1.72, 0); S.model.add(rail);
+        });
+        // Steel baking rack slats
+        var rackMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x64748b, roughness: 0.45, metalness: 0.55 });
+        var pan = new T.Mesh(new T.BoxGeometry(2.75, 0.08, 1.6), new T.MeshStandardMaterial({ color: hc ? 0x222222 : 0x334155, roughness: 0.62, metalness: 0.35 }));
+        pan.position.set(0, -0.22, -0.02); S.model.add(pan);
+        for (var ri = -2; ri <= 2; ri++) {
+          var bar = new T.Mesh(new T.BoxGeometry(4.0, 0.04, 0.04), rackMat);
+          bar.position.set(0, -0.28, ri * 0.48); S.model.add(bar);
+        }
+        // Sinuous glowing overhead heating coil
+        var glow = Math.max(0, Math.min(1, m.glow));
+        var coilHex = hc ? (m.temp >= 280 ? 0x00ff00 : 0xffff00) : (m.temp >= 280 ? 0xf97316 : (m.temp >= 180 ? 0xfbbf24 : 0x64748b));
+        if (T.TubeGeometry && T.CatmullRomCurve3) {
+          var pts = [];
+          for (var ci = 0; ci <= 8; ci++) pts.push(new T.Vector3(-1.65 + ci * 0.4125, 1.56 + (ci % 2 === 0 ? 0 : -0.1), (ci % 2 === 0 ? -0.48 : 0.36)));
+          var coil = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 36, 0.058, 10, false), new T.MeshStandardMaterial({ color: coilHex, emissive: coilHex, emissiveIntensity: hc ? 0.6 : (0.15 + glow * 0.9), roughness: 0.35 }));
+          S.model.add(coil);
+        }
+        // Cutaway artisan loaf dome (solid DoubleSide half-dome extending back to -Z + thick front crust arch rim)
+        var lift = 0.7 + (m.rise / 18) * 0.56;
+        var crustHex = hc ? 0x00ff00 : parseHex(m.crustColor, 0xfef3c7);
+        var crustMat = new T.MeshStandardMaterial({ color: crustHex, emissive: hc ? 0x004400 : (m.temp >= 400 ? 0x450a0a : (m.temp >= 310 ? 0x78350f : 0x000000)), emissiveIntensity: hc ? 0.3 : (m.temp >= 310 ? 0.16 : 0), roughness: 0.68, side: T.DoubleSide });
+        var crustGeo = new T.SphereGeometry(1.12, 28, 18, Math.PI, Math.PI, 0, Math.PI / 2);
+        var crust = new T.Mesh(crustGeo, crustMat);
+        crust.scale.set(1.18, lift, 0.85);
+        crust.position.set(0, -0.18, 0.12); S.model.add(crust);
+        // Thick front crust band hugging the cutaway crumb arch
+        var rimGeo = new T.TorusGeometry(1.09, 0.088, 12, 32, Math.PI);
+        var crustRim = new T.Mesh(rimGeo, crustMat);
+        crustRim.scale.set(1.17, lift * 0.99, 0.85);
+        crustRim.position.set(0, -0.18, 0.12); S.model.add(crustRim);
+        // Front cutaway crumb semicircle face
+        var crumbHex = hc ? 0x111111 : (m.crumbSet ? 0xfbf1d9 : 0xf1dcae);
+        var crumbFace = new T.Mesh(new T.CircleGeometry(1.05, 28, 0, Math.PI), new T.MeshStandardMaterial({ color: crumbHex, roughness: 0.92, side: T.DoubleSide }));
+        crumbFace.scale.set(1.15, lift * 0.94, 1);
+        crumbFace.position.set(0, -0.18, 0.135); S.model.add(crumbFace);
+        // Air pocket bubbles inside crumb face
+        var pockets = [[-0.66, 0.16], [-0.34, 0.36], [0.02, 0.2], [0.38, 0.38], [0.68, 0.18], [-0.46, 0.52], [0.18, 0.54], [-0.14, 0.66], [0.46, 0.6]];
+        var pR = m.crumbSet ? (m.steam ? 0.088 : 0.068) : 0.036;
+        var pMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : (m.crumbSet ? 0xc29552 : 0xd6b87c), roughness: 0.95 });
+        pockets.forEach(function(pk) {
+          var py = -0.18 + pk[1] * lift * 1.05;
+          var hole = new T.Mesh(new T.SphereGeometry(pR, 10, 8), pMat);
+          hole.scale.set(1.25, 0.92, 0.35);
+          hole.position.set(pk[0], py, 0.15); S.model.add(hole);
+        });
+        // Butter flecks (sharp cubes -> melted flat pools)
+        var flecks = [[-0.78, 0.12], [-0.2, 0.14], [0.28, 0.1], [0.7, 0.32], [-0.42, 0.28]];
+        var bMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : (m.butterMelted ? 0xfde047 : 0xfacc15), roughness: m.butterMelted ? 0.2 : 0.6 });
+        flecks.forEach(function(fl) {
+          var fg = m.butterMelted ? new T.BoxGeometry(0.16, 0.035, 0.05) : new T.BoxGeometry(0.08, 0.08, 0.05);
+          var bm = new T.Mesh(fg, bMat);
+          bm.position.set(fl[0], -0.18 + fl[1] * lift, 0.16); S.model.add(bm);
+        });
+        // Yeast microbes (bright emerald spheres when alive, dim grey flattened dots once killed >= 140F)
+        var yPts = [[-0.58, 0.3], [-0.08, 0.42], [0.44, 0.22], [0.12, 0.08], [-0.84, 0.06], [0.82, 0.08]];
+        var yMat = new T.MeshStandardMaterial({ color: hc ? (m.yeastAlive ? 0x00ff00 : 0x666666) : (m.yeastAlive ? 0x22c55e : 0x64748b), emissive: m.yeastAlive ? 0x15803d : 0x000000, emissiveIntensity: m.yeastAlive ? 0.55 : 0 });
+        yPts.forEach(function(yp) {
+          var ym = new T.Mesh(new T.SphereGeometry(m.yeastAlive ? 0.048 : 0.032, 10, 8), yMat);
+          ym.position.set(yp[0], -0.18 + yp[1] * lift, 0.165); S.model.add(ym);
+        });
+        // Rising steam wisps or smoke plumes
+        if ((m.steam || m.smoke) && T.TubeGeometry && T.CatmullRomCurve3) {
+          var plumeHex = m.smoke ? (hc ? 0xffff00 : 0x991b1b) : (hc ? 0x00ffff : 0xe0f2fe);
+          var plumeOp = m.smoke ? 0.72 : 0.62;
+          [-0.55, 0, 0.55].forEach(function(dx, wi) {
+            var yTop = -0.18 + lift * 1.1;
+            var wCurve = new T.CatmullRomCurve3([new T.Vector3(dx, yTop, 0.16), new T.Vector3(dx + (wi % 2 === 0 ? -0.14 : 0.14), yTop + 0.28, 0.28), new T.Vector3(dx + (wi % 2 === 0 ? 0.08 : -0.08), yTop + 0.56, 0.2)]);
+            S.model.add(new T.Mesh(new T.TubeGeometry(wCurve, 12, m.smoke ? 0.045 : 0.032, 6, false), new T.MeshStandardMaterial({ color: plumeHex, emissive: m.smoke ? 0x450a0a : 0x38bdf8, emissiveIntensity: m.smoke ? 0.4 : 0.35, transparent: true, opacity: plumeOp })));
+          });
+        }
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lt = mkLbl(T, m.tempTxt, { pos: [1.58, 1.05, 0.68], color: '#ffe4e6', border: '#fb7185', height: 0.25, hc: hc });
+          var lc = mkLbl(T, 'Crust: ' + m.crust, { pos: [-1.52, 0.86, 0.42], color: '#fef3c7', border: '#f59e0b', height: 0.2, hc: hc });
+          var lr = mkLbl(T, m.crumbSet ? 'Crumb set' : 'Soft dough', { pos: [0.0, -0.48, 0.92], color: '#f8fafc', border: '#cbd5e1', height: 0.2, hc: hc });
+          if (lt) S.model.add(lt); if (lc) S.model.add(lc); if (lr) S.model.add(lr);
+        }
+        S.target.set(0, 0.38, 0);
+        S.fitPts = [
+          new T.Vector3(-2.15, -0.75, -1.35), new T.Vector3(2.15, -0.75, 1.35),
+          new T.Vector3(-2.15, 1.88, 1.35), new T.Vector3(2.15, 1.88, -1.35)
+        ];
+      }
+    };
   window.StemLab.registerTool('bakingScience', {
     icon: '\uD83E\uDD50', label: 'Baking Lab',
     desc: 'Explore the chemistry, ratios, and heat science that make baking work',
@@ -5873,8 +5974,33 @@
               // Cutaway loaf: what the model says has happened inside by this temperature.
               (function() {
                 var scene = bkOvenScene(h, ovenModel, bkTheme, tr, formatTemp);
-                return h('div', { className: 'bk-cq mb-4 max-w-md mx-auto' },
-                  scene.svg,
+                var svg2d = h('div', { className: 'max-w-md mx-auto w-full' }, scene.svg);
+                var ovenView = svg2d;
+                if (window.StemLab && window.StemLab.StudyStage) {
+                  var bkSpec = scene.spec || {};
+                  var parseHex = function(s, fb) { var mm = /^#([0-9a-f]{6})$/i.exec(String(s || '')); return mm ? parseInt(mm[1], 16) : fb; };
+                  var bkSig = [temp, bkSpec.crust, bkSpec.rise, bkSpec.butterMelted ? 1 : 0, bkSpec.yeastAlive ? 1 : 0, bkSpec.crumbSet ? 1 : 0, bkSpec.steam ? 1 : 0, bkSpec.smoke ? 1 : 0, unit, isContrast ? 1 : 0].join('|');
+                  var bkCap = 'Oven cutaway at ' + formatTemp(temp) + ' · crust ' + bkSpec.crust + (bkSpec.steam ? ', steam rising' : '') + (bkSpec.smoke ? ', smoke' : '') + ' (drag to orbit).';
+                  var bkLeg = [
+                    { color: isContrast ? '#00ff00' : (bkSpec.crustColor || '#fbbf24'), label: tr('stem.bakingscience.study_leg_crust', 'Loaf crust') },
+                    { color: isContrast ? '#ffff00' : '#f1dcae', label: tr('stem.bakingscience.study_leg_crumb', 'Crumb & air pockets') },
+                    { color: isContrast ? '#00ff00' : '#f97316', label: tr('stem.bakingscience.study_leg_coil', 'Heating coil'), line: true },
+                    { color: isContrast ? '#00ff00' : (bkSpec.yeastAlive ? '#22c55e' : '#64748b'), label: tr('stem.bakingscience.study_leg_yeast', 'Yeast cells') }
+                  ];
+                  var bkModel = { sig: bkSig, hc: isContrast, temp: temp, tempTxt: formatTemp(temp), glow: ovenModel.coilGlow, rise: bkSpec.rise, crust: bkSpec.crust, crustColor: bkSpec.crustColor, butterMelted: bkSpec.butterMelted, yeastAlive: bkSpec.yeastAlive, crumbSet: bkSpec.crumbSet, steam: bkSpec.steam, smoke: bkSpec.smoke };
+                  ovenView = h(window.StemLab.StudyStage, {
+                    React: React, t: tr, name: 'bakingscience', keepWidth: true, compareColumns: 380,
+                    cfg: bkStudy, height: 'clamp(230px,30vw,310px)', contrast: isContrast,
+                    editorLabel: tr('stem.bakingscience.study_2d', '2D cutaway'),
+                    title: tr('stem.bakingscience.study_views', 'Oven cutaway views'),
+                    views: [
+                      { label: tr('stem.bakingscience.study_3d', '3D oven & loaf'), description: bkCap, caption: bkCap, legend: bkLeg, model: bkModel },
+                      { label: tr('stem.bakingscience.study_compare', 'Compare'), paired: true, description: bkCap, caption: bkCap, legend: bkLeg, model: bkModel }
+                    ]
+                  }, svg2d);
+                }
+                return h('div', { className: 'bk-cq mb-4 w-full' },
+                  ovenView,
                   h('div', { className: 'mt-1.5 flex flex-wrap gap-1.5 justify-center', 'data-bk-oven-states': scene.states.join('|') },
                     scene.states.map(function(sv, si) {
                       return h('span', {

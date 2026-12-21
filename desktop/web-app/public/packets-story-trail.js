@@ -325,6 +325,7 @@
     var studentHtmlBtn = document.getElementById('st-export-student-html');
     var postcardBtn = document.getElementById('st-export-postcard');
     var worksheetBtn = document.getElementById('st-export-worksheet');
+    var prepBtn = document.getElementById('st-export-prep');
     var paperBtn = document.getElementById('st-export-paper');
     var paperChoice = document.getElementById('st-paper-choice');
     var paperBooks = document.getElementById('st-print-sound-stories');
@@ -544,8 +545,10 @@
         diagEl.className = 'hint';
         diagEl.setAttribute('data-st-diag', '1');
         if (runObj.subject === 'math') {
-          var lineNote = d.mathLineCount ? (' (' + d.mathLineCount + ' open number line)') : '';
-          diagEl.textContent = d.pictureCount + '/' + d.totalWords + ' facts have interactive ten-frames, open number lines, arrays or equal-group trays' + lineNote + '. All facts include a strategy and a worked example.';
+          var lineNote = d.mathLineCount ? (' (' + d.mathLineCount + ' open number line' + (d.mathLineCount === 1 ? '' : 's') + ')') : '';
+          var frameNote = d.mathFrameCount ? (' · ' + d.mathFrameCount + ' frame/array/tray model' + (d.mathFrameCount === 1 ? '' : 's')) : '';
+          var stratNote = d.mathStrategyOnlyCount ? (' · ' + d.mathStrategyOnlyCount + ' larger fact' + (d.mathStrategyOnlyCount === 1 ? ' uses' : 's use') + ' strategy + worked example only') : '';
+          diagEl.textContent = d.pictureCount + '/' + d.totalWords + ' facts have interactive ten-frames, open number lines, arrays or equal-group trays' + lineNote + frameNote + stratNote + '. All facts include a strategy and a worked example.';
         } else {
           var supports = [d.voiceCount + '/' + d.totalWords + ' words with audio'];
           var countSupport = function (n, one, many) {
@@ -581,6 +584,26 @@
           var li = document.createElement('li');
           var mask = tr.contextLine ? tr.contextLine + ' · ' : tr.masked && tr.prompt.indexOf(tr.masked) === -1 ? tr.masked + ' · ' : '';
           li.appendChild(document.createTextNode(mask + tr.prompt));
+          var previewTag = '';
+          if (runObj.subject === 'phonics' && typeof api.detectPhonicsPattern === 'function') {
+            previewTag = api.detectPhonicsPattern(tr.word);
+            if (previewTag === 'Multisyllabic' && typeof api.getWordSyllables === 'function') {
+              var pSyl = api.getWordSyllables(tr.word);
+              if (pSyl && pSyl.length >= 2) previewTag = 'Multisyllabic (' + pSyl.join(' \u00b7 ') + ')';
+            }
+          } else if (runObj.subject === 'math' && typeof api.buildMathStrategyTip === 'function') {
+            previewTag = api.buildMathStrategyTip(tr.word, 'solved');
+          } else if (runObj.subject === 'vocab' && tr.standardMeaning !== false && typeof api.getMorphParts === 'function') {
+            var pParts = api.getMorphParts(tr.word);
+            if (pParts && pParts.length) previewTag = 'Parts: ' + pParts.join(' + ');
+          }
+          if (previewTag) {
+            var tagEl = document.createElement('span');
+            tagEl.className = 'hint';
+            tagEl.setAttribute('data-st-preview-tag', '1');
+            tagEl.textContent = previewTag;
+            li.appendChild(tagEl);
+          }
           var choices = document.createElement('div');
           choices.className = 'st-preview-choices';
           tr.choices.forEach(function (value) {
@@ -771,7 +794,14 @@
       var run = trail.updateConfig(cfg);
       renderPreviewStops(run);
       updateWordCount();
-      setStatus('Applied "' + run.title + '" (' + run.words.length + ' items, seed ' + run.seedRaw + ', weather: ' + run.weather.label + ').');
+      var extras = [];
+      if (cfg.soundBook) extras.push('sound book: ' + (cfg.soundBook === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[cfg.soundBook] && api.SOUND_STORIES[cfg.soundBook].title) || cfg.soundBook)));
+      if (cfg.story && typeof api.storyTitle === 'function') extras.push('story: ' + api.storyTitle(cfg.story));
+      if (cfg.listening && typeof api.listeningTask === 'function') {
+        var lt = api.listeningTask(cfg.listening);
+        if (lt && lt.title) extras.push('listening: ' + lt.title);
+      }
+      setStatus('Applied "' + run.title + '" (' + run.words.length + ' items, seed ' + run.seedRaw + ', weather: ' + run.weather.label + (extras.length ? (' · ' + extras.join(' · ')) : '') + ').');
     }
 
     var starterSearch = document.getElementById('st-find-preset');
@@ -955,6 +985,22 @@
       });
     }
 
+    if (prepBtn) {
+      prepBtn.addEventListener('click', function () {
+        if (typeof api.buildTeacherPrepHtml !== 'function') return;
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        var state = trail.getCottageState();
+        var current = api.createStoryRun(Object.assign({}, cfg, { unlockedIds: state.unlockedIds, previousRoute: state.lastRoute }));
+        var diagNode = previewBody && previewBody.querySelector('[data-st-diag="1"]');
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'trail';
+        var name = 'Packets-teacher-prep-' + slug + '-' + todayIso() + '.html';
+        var html = api.buildTeacherPrepHtml(current, { soundBook: soundBookEl && soundBookEl.value, diagText: diagNode ? diagNode.textContent : '' });
+        var ok = downloadText(name, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable prep sheet ' + name + '.') : 'Download unavailable in this browser.');
+      });
+    }
+
     if (backupBtn) {
       backupBtn.addEventListener('click', function () {
         if (typeof trail.exportBackupJson !== 'function') return;
@@ -1006,7 +1052,12 @@
           var res = typeof trail.importBackupJson === 'function' ? trail.importBackupJson(txt) : null;
           if (res && res.ok) {
             renderPreviewStops(trail.getCurrentRun());
-            setStatus('Restored cottage backup (Day ' + res.cottage.day + ', ' + Object.keys(res.cottage.placed || {}).length + ' placed piece(s)).');
+            var memCount = res.cottage.memories ? Object.keys(res.cottage.memories).length : 0;
+            var dimCount = Array.isArray(res.cottage.dimmedIds) ? res.cottage.dimmedIds.length : 0;
+            var extras = [];
+            if (memCount) extras.push(memCount + ' saved memor' + (memCount === 1 ? 'y' : 'ies'));
+            if (dimCount) extras.push(dimCount + ' dimmed light' + (dimCount === 1 ? '' : 's'));
+            setStatus('Restored cottage backup (Day ' + res.cottage.day + ', ' + Object.keys(res.cottage.placed || {}).length + ' placed piece(s)' + (extras.length ? (', ' + extras.join(', ')) : '') + ').');
           } else {
             setStatus('Could not restore that file. Choose a valid Cottage Backup (.json) file.');
           }
@@ -1048,6 +1099,15 @@
       }
       if (typeof parsed.route === 'string' && routeEl) {
         routeEl.value = Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, parsed.route) ? parsed.route : '';
+      }
+      if (typeof parsed.listening === 'string' && listeningEl) {
+        listeningEl.value = api.listeningTask(parsed.listening) ? parsed.listening : '';
+      }
+      if (typeof parsed.soundbook === 'string' && soundBookEl) {
+        soundBookEl.value = api.soundBookChoice(parsed.soundbook);
+      }
+      if (typeof parsed.story === 'string' && storyEl) {
+        storyEl.value = api.storyChoice(parsed.story);
       }
       if (parsed.words || parsed.learner) scrubSensitiveHash();
       markStarter();

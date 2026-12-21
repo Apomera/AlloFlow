@@ -1,5 +1,8 @@
 {
   "semiconductor": {
+    "leg_cb": "Conduction band",
+    "leg_vb": "Valence band",
+    "leg_ef": "Fermi level",
     "sr_wafer_fabrication_walkthrough_complete": "Wafer fabrication walkthrough complete",
     "sr_opened_band_gap_simulator_from_learn": "Opened Band Gap simulator from Learn",
     "sr_returned_to_steam_lab_tools": "Returned to STEAM Lab tools",

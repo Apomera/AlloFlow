@@ -1341,6 +1341,63 @@
     return (v == null || v === key) ? fallback : v;
   };
 
+  var apStudy = {
+      attr: 'data-areaperimeter-3d', rot: { x: 28, y: -24 }, fov: 32, fitSlack: 1.2,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function(T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x071426, hc ? 0 : 0x163150);
+        shade(0, -0.5, 0, 4.4, 3.4, 0.5);
+        var w = m.w, ht = m.h;
+        var unit = Math.min(0.46, 4.4 / Math.max(w, ht, 1));
+        var tw = w * unit, th = ht * unit;
+        var base = new T.Mesh(
+          new T.BoxGeometry(tw + 0.9, 0.1, th + 0.9),
+          new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0d2137, roughness: 0.88 })
+        );
+        base.position.set(0, -0.14, 0); S.model.add(base);
+        var tileMatOn = new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x14b8a6, emissive: hc ? 0x006666 : 0x0f766e, emissiveIntensity: 0.28, roughness: 0.28, metalness: 0.18 });
+        var tileMatOff = new T.MeshStandardMaterial({ color: hc ? 0x222222 : 0x1e3a5f, emissive: hc ? 0x000000 : 0x0b1f36, emissiveIntensity: 0.14, roughness: 0.55 });
+        var rev = m.rev || {};
+        var geoOn = new T.BoxGeometry(unit * 0.9, 0.22, unit * 0.9);
+        var geoOff = new T.BoxGeometry(unit * 0.9, 0.08, unit * 0.9);
+        for (var r = 0; r < ht; r++) {
+          for (var c = 0; c < w; c++) {
+            var on = !!rev[c + '-' + r];
+            var px = -tw / 2 + (c + 0.5) * unit;
+            var pz = -th / 2 + (r + 0.5) * unit;
+            var tm = new T.Mesh(on ? geoOn : geoOff, on ? tileMatOn : tileMatOff);
+            tm.position.set(px, on ? 0.02 : -0.05, pz);
+            S.model.add(tm);
+          }
+        }
+        // Perimeter amber fence posts & rails around the outer rectangle boundary
+        var fHex = hc ? 0xffff00 : 0xf59e0b;
+        var fMat = new T.MeshStandardMaterial({ color: fHex, emissive: fHex, emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.35 });
+        var fH = 0.38, fx = tw / 2 + 0.05, fz = th / 2 + 0.05;
+        [[-fx, -fz], [fx, -fz], [fx, fz], [-fx, fz]].forEach(function(pt) {
+          var post = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, fH, 10), fMat);
+          post.position.set(pt[0], fH / 2 - 0.05, pt[1]); S.model.add(post);
+        });
+        var rN = new T.Mesh(new T.BoxGeometry(fx * 2, 0.055, 0.055), fMat); rN.position.set(0, fH - 0.08, -fz); S.model.add(rN);
+        var rS = new T.Mesh(new T.BoxGeometry(fx * 2, 0.055, 0.055), fMat); rS.position.set(0, fH - 0.08, fz); S.model.add(rS);
+        var rW = new T.Mesh(new T.BoxGeometry(0.055, 0.055, fz * 2), fMat); rW.position.set(-fx, fH - 0.08, 0); S.model.add(rW);
+        var rE = new T.Mesh(new T.BoxGeometry(0.055, 0.055, fz * 2), fMat); rE.position.set(fx, fH - 0.08, 0); S.model.add(rE);
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lW = mkLbl(T, w + ' units', { pos: [0, 0.24, -fz - 0.36], color: '#bae6fd', border: '#38bdf8', height: 0.21, hc: hc });
+          var lH = mkLbl(T, ht + ' units', { pos: [-fx - 0.45, 0.24, 0], color: '#bae6fd', border: '#38bdf8', height: 0.21, hc: hc });
+          var topTxt = m.hideAns ? (w + ' × ' + ht + ' · Counted ' + m.counted) : ('Area ' + (w * ht) + ' · Perimeter ' + (2 * (w + ht)));
+          var lTop = mkLbl(T, topTxt, { pos: [0, 1.05, 0], color: '#fef3c7', border: '#f59e0b', height: 0.26, hc: hc });
+          [lW, lH, lTop].forEach(function(sp) { if (sp) S.model.add(sp); });
+        }
+        S.target.set(0, 0.12, 0);
+        S.fitPts = [
+          new T.Vector3(-fx - 0.65, -0.22, -fz - 0.55), new T.Vector3(fx + 0.65, -0.22, fz + 0.55),
+          new T.Vector3(-fx - 0.55, 1.25, fz + 0.55), new T.Vector3(fx + 0.55, 1.25, -fz - 0.55)
+        ];
+      }
+    };
   window.StemLab.registerTool('areaPerimeter', {
     icon: '🟩',
     label: 'Area & Perimeter Lab',
@@ -2628,7 +2685,7 @@
         ].slice(0, Math.min(4, state.boundaryStep || 0) + 1).map(function(p) { return p.join(','); }).join(' ');
         var walkedStr = walkedPoints.map(function(p) { return p.join(','); }).join(' ');
         var rectCorners = [[originX, originY], [originX + shapeW, originY], [originX + shapeW, originY + shapeH], [originX, originY + shapeH]];
-        return h('svg', {
+        var apSvg2d = h('svg', {
           key: 'rectangle-svg',
           viewBox: '0 0 640 390',
           role: 'group',
@@ -2684,6 +2741,28 @@
           ]) : null,
           h('text', { key: 'count', 'data-ap-tile-count': validRevealed, x: 320, y: 376, textAnchor: 'middle', fill: COLORS.tealDark, fontSize: 18, fontWeight: 800 }, fill(t('stem.areaperimeter.tiles_counted_n', 'Tiles counted: {n}'), { n: validRevealed }))
         ]));
+        if (!window.StemLab || !window.StemLab.StudyStage) return apSvg2d;
+        var apPredictHide = !!state.predictMeasurements && !state.measurementsShown;
+        var apSig = [width, height, validRevealed, apPredictHide ? 1 : 0, isContrast ? 1 : 0].join('|');
+        var apCap = apPredictHide
+          ? (width + ' by ' + height + ' unit tiles (' + validRevealed + ' counted inside the amber perimeter fence) (drag to orbit).')
+          : (width + ' × ' + height + ' rectangle: Area = ' + (width * height) + ' square tiles inside, Perimeter = ' + (2 * (width + height)) + ' fence units around (drag to orbit).');
+        var apLeg = [
+          { color: isContrast ? '#00ffff' : '#14b8a6', label: t('stem.areaperimeter.study_leg_tile', 'Counted area tile') },
+          { color: isContrast ? '#444444' : '#1e3a5f', label: t('stem.areaperimeter.study_leg_grid', 'Uncounted square') },
+          { color: isContrast ? '#ffff00' : '#f59e0b', label: t('stem.areaperimeter.study_leg_fence', 'Perimeter fence'), line: true }
+        ];
+        var apModel = { sig: apSig, hc: isContrast, w: width, h: height, rev: revealedTiles, counted: validRevealed, hideAns: apPredictHide };
+        return h(window.StemLab.StudyStage, {
+          React: React, t: t, name: 'areaperimeter', keepWidth: true, compareColumns: 400,
+          cfg: apStudy, height: 'clamp(230px,30vw,320px)', contrast: isContrast,
+          editorLabel: t('stem.areaperimeter.study_2d', '2D grid'),
+          title: t('stem.areaperimeter.study_views', 'Area and perimeter views'),
+          views: [
+            { label: t('stem.areaperimeter.study_3d', '3D tiles & fence'), description: apCap, caption: apCap, legend: apLeg, model: apModel },
+            { label: t('stem.areaperimeter.study_compare', 'Compare'), paired: true, description: apCap, caption: apCap, legend: apLeg, model: apModel }
+          ]
+        }, apSvg2d);
       }
 
       function predictionNoteText(id) {

@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0",
+  "createdAt": "2026-12-21T01:35:16.807Z",
+  "complianceClaim": false,
+  "verdict": "pdf_generated_validation_passed_review_required",
+  "source": {
+    "basename": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 2126802,
+    "kind": "pdf",
+    "sha256": "1af930c7316af4c17c67b61d080741e4ac5b99c6b1f8e2af217a97a9c6664700"
+  },
+  "artifacts": {
+    "accessibleHtml": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdf": "02_ACCESSIBLE_TAGGED_PDF_UA1.pdf"
+  },
+  "checks": {
+    "pdfUaValidation": {
+      "compliant": true,
+      "failedRuleCount": 0,
+      "failedChecks": 0,
+      "passedRules": 106,
+      "passedChecks": 349933,
+      "failedRules": [],
+      "processExitCode": 0,
+      "standard": "PDF/UA-1",
+      "status": "completed",
+      "validator": "veraPDF"
+    },
+    "axeWcag22AA": {
+      "violations": 0,
+      "passes": 22,
+      "violationIds": [],
+      "status": "completed"
+    },
+    "matterhorn": {
+      "ok": true,
+      "passed": 11,
+      "total": 11
+    },
+    "taggedPdfGeneration": {
+      "bytes": 1099991,
+      "sha256": "c2d5d7eda20d38f8060dfecef70d91495d3ec86a38caffbde93c1ae395b98789",
+      "status": "completed"
+    },
+    "humanSourceComparison": {
+      "status": "required"
+    }
+  },
+  "manualReview": [
+    "Born-digital 54-page NCES report with dense statistical tables and sampled embedded figures; verify chart alt text, footnotes, and numeric table values against 00_ORIGINAL_SOURCE.pdf.",
+    "Draft alt text on extracted visuals requires human subject-matter review before publication."
+  ]
+}

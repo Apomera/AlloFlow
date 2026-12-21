@@ -1663,6 +1663,89 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     }
   }
 
+  var CAS_SCALE_STUDY_CFG = {
+    attr: 'data-algebracas-3d', rot: { x: 16, y: -14 }, fov: 32, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x1e1b4b);
+      shade(0, -0.55, 0, 5.4, 3.4, 0.5);
+      var cPed = hc ? 0x222222 : 0x475569;
+      var cBeam = m.solved ? (hc ? 0x00ff00 : 0x22c55e) : (hc ? 0xffff00 : 0x818cf8);
+      var cX = hc ? 0x00ffff : 0x818cf8;
+      var cU = hc ? 0xffff00 : 0xfbbf24;
+      var cNeg = hc ? 0xff4dff : 0xfb7185;
+      // Baseplate + fulcrum pedestal + pillar
+      var base = new T.Mesh(new T.BoxGeometry(4.4, 0.14, 1.3), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+      base.position.set(0, -0.07, 0); S.model.add(base);
+      var ped = new T.Mesh(new T.CylinderGeometry(0.18, 0.52, 0.42, 4), new T.MeshStandardMaterial({ color: cPed, roughness: 0.42, metalness: 0.35 }));
+      ped.rotation.y = Math.PI / 4; ped.position.set(0, 0.21, 0); S.model.add(ped);
+      var pillar = new T.Mesh(new T.CylinderGeometry(0.085, 0.11, 1.15, 16), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x94a3b8, roughness: 0.3, metalness: 0.5 }));
+      pillar.position.set(0, 0.85, 0); S.model.add(pillar);
+      var pivot = new T.Mesh(new T.SphereGeometry(0.13, 18, 14), new T.MeshStandardMaterial({ color: cBeam, emissive: cBeam, emissiveIntensity: 0.45, roughness: 0.25 }));
+      pivot.position.set(0, 1.42, 0); S.model.add(pivot);
+      // Level balance beam matching 2D scale convention (equation sides stay equal for the unknown x).
+      var tilt = 0;
+      var beamGrp = new T.Group();
+      beamGrp.position.set(0, 1.42, 0);
+      beamGrp.rotation.z = -tilt;
+      var beam = new T.Mesh(new T.BoxGeometry(3.55, 0.11, 0.16), new T.MeshStandardMaterial({ color: cBeam, emissive: cBeam, emissiveIntensity: hc ? 0.3 : 0.14, roughness: 0.32, metalness: 0.35 }));
+      beamGrp.add(beam);
+      S.model.add(beamGrp);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var mX = new T.MeshStandardMaterial({ color: cX, emissive: cX, emissiveIntensity: hc ? 0.24 : 0.12, roughness: 0.38 });
+      var mU = new T.MeshStandardMaterial({ color: cU, emissive: cU, emissiveIntensity: hc ? 0.24 : 0.12, roughness: 0.35 });
+      var mN = new T.MeshStandardMaterial({ color: cNeg, emissive: cNeg, emissiveIntensity: hc ? 0.24 : 0.14, roughness: 0.35 });
+      var buildPan = function (side, xArm, aVal, bVal, txt) {
+        var cx = xArm * Math.cos(tilt);
+        var cy = 1.42 - xArm * Math.sin(tilt);
+        var panY = cy - 0.82;
+        var rodMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xcbd5e1, roughness: 0.35 });
+        var yoke = new T.Mesh(new T.BoxGeometry(0.036, 0.036, 0.76), rodMat);
+        yoke.position.set(cx, cy - 0.05, 0); S.model.add(yoke);
+        [-0.36, 0.36].forEach(function (dz) {
+          var rd = new T.Mesh(new T.CylinderGeometry(0.016, 0.016, 0.78, 8), rodMat);
+          rd.position.set(cx, (cy - 0.05 + panY) / 2, dz); S.model.add(rd);
+        });
+        var pan = new T.Mesh(new T.BoxGeometry(1.18, 0.07, 0.96), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x1e293b, roughness: 0.6 }));
+        pan.position.set(cx, panY, 0); S.model.add(pan);
+        var pRim = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1.2, 0.08, 0.98)), new T.LineBasicMaterial({ color: cBeam }));
+        pRim.position.set(cx, panY, 0); S.model.add(pRim);
+        // x-blocks (back row)
+        var nx = Math.min(8, Math.round(Math.abs(aVal || 0)));
+        for (var xi = 0; xi < nx; xi++) {
+          var col = xi % 4, row = Math.floor(xi / 4);
+          var xm = new T.Mesh(new T.BoxGeometry(0.22, 0.44, 0.22), aVal < 0 ? mN : mX);
+          xm.position.set(cx - 0.36 + col * 0.24, panY + 0.035 + 0.22 + row * 0.46, -0.2); S.model.add(xm);
+        }
+        // Unit discs (front row)
+        var nu = Math.min(12, Math.round(Math.abs(bVal || 0)));
+        for (var ui = 0; ui < nu; ui++) {
+          var uc = ui % 4, ur = Math.floor(ui / 4);
+          var um = new T.Mesh(new T.CylinderGeometry(0.095, 0.095, 0.14, 16), bVal < 0 ? mN : mU);
+          um.position.set(cx - 0.36 + uc * 0.24, panY + 0.035 + 0.07 + ur * 0.15, 0.22); S.model.add(um);
+        }
+        if (mkLbl && txt) {
+          var sl = mkLbl(T, txt, { pos: [cx, panY - 0.28, 0.42], color: '#f8fafc', border: hc ? '#ffff00' : (m.solved ? '#22c55e' : '#818cf8'), height: 0.21, hc: hc });
+          if (sl) S.model.add(sl);
+        }
+      };
+      buildPan('L', -1.68, m.la, m.lb, m.lTxt);
+      buildPan('R', 1.68, m.ra, m.rb, m.rTxt);
+      if (mkLbl) {
+        var eqL = mkLbl(T, m.solved ? 'BALANCED ✓' : (m.eq || '='), { pos: [0, 1.92, 0.1], color: m.solved ? '#bbf7d0' : '#fef9c3', border: m.solved ? (hc ? '#00ff00' : '#22c55e') : (hc ? '#ffff00' : '#818cf8'), height: 0.23, hc: hc });
+        if (eqL) S.model.add(eqL);
+      }
+      S.target.set(0, 0.96, 0.02);
+      S.fitPts = [
+        new T.Vector3(-2.45, -0.25, -0.78),
+        new T.Vector3(2.45, -0.25, 0.85),
+        new T.Vector3(-2.45, 2.25, 0.85),
+        new T.Vector3(2.45, 2.25, -0.78)
+      ];
+    }
+  };
+
   /* ============ Register Tool ============ */
   window.StemLab.registerTool('algebraCAS', {
     _engine: __alloCASPure,
@@ -3864,7 +3947,8 @@ onSpeak: function(formats) {
             // alone does not say what "balanced" means, so the reading travels with it.
             h('div', { 'data-allo-fs-stage': 'true', ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); },
               style: { position: 'relative', borderRadius: '12px', border: '1px solid ' + BORDER, overflow: 'hidden', marginBottom: '8px', background: ctx.isContrast ? '#000' : '#0f172a' } },
-              h('button', {
+            (function () {
+              var acFsBtn = h('button', {
                 type: 'button',
                 'data-allo-fs-btn': 'true',
                 'aria-pressed': 'false',
@@ -3872,8 +3956,48 @@ onSpeak: function(formats) {
                 'data-fs-out': __alloT('stem.algebraCAS.enter_fullscreen', 'View the balance scale fullscreen'),
                 'data-fs-in': __alloT('stem.algebraCAS.exit_fullscreen', 'Exit fullscreen balance scale (Escape)'),
                 style: { position: 'absolute', top: 8, right: 8, zIndex: 20, width: 34, height: 34, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(15,23,42,0.88)', border: '1px solid ' + BORDER, color: '#e2e8f0', fontSize: 16, fontWeight: 700, cursor: 'pointer' }
-              }, h('span', { 'aria-hidden': 'true' }, '\u26F6')),
-              h('canvas', { ref: scaleCanvasRef, role: 'img', 'aria-label': t('stem.algebraCAS.interactive_algebra_balance_scale_visu', 'Interactive algebra balance scale visualization') + ': ' + scaleEq, style: { width: '100%', display: 'block' } }),
+              }, h('span', { 'aria-hidden': 'true' }, '\u26F6'));
+              var acCanvasEl = h('canvas', { ref: scaleCanvasRef, role: 'img', 'aria-label': t('stem.algebraCAS.interactive_algebra_balance_scale_visu', 'Interactive algebra balance scale visualization') + ': ' + scaleEq, style: { width: '100%', display: 'block' } });
+              if (!window.StemLab || !window.StemLab.StudyStage) return h(React.Fragment, null, acFsBtn, acCanvasEl);
+              var sParts = (scaleEq || '').split('=');
+              var lTxt = sParts[0] ? sParts[0].trim() : '?', rTxt = sParts[1] ? sParts[1].trim() : '?';
+              var parseNumSide = function (expr) {
+                try {
+                  var f = (__alloCASPure && typeof __alloCASPure.linearSide === 'function') ? __alloCASPure.linearSide(expr) : null;
+                  if (!f) return { a: 0, b: 0 };
+                  return { a: Number(f.a.n) / Number(f.a.d), b: Number(f.b.n) / Number(f.b.d) };
+                } catch (_) { return { a: 0, b: 0 }; }
+              };
+              var lS = parseNumSide(lTxt), rS = parseNumSide(rTxt);
+              var hcAc = !!ctx.isContrast;
+              var acSig = [scaleEq, scaleSolved ? 1 : 0, lS.a.toFixed(2), lS.b.toFixed(2), rS.a.toFixed(2), rS.b.toFixed(2), hcAc ? 1 : 0].join('|');
+              var acModel = {
+                sig: acSig, hc: hcAc, solved: !!scaleSolved,
+                la: lS.a, lb: lS.b, ra: rS.a, rb: rS.b,
+                lWeight: lS.a * 2 + lS.b, rWeight: rS.a * 2 + rS.b,
+                lTxt: lTxt, rTxt: rTxt, eq: scaleEq || 'LHS = RHS'
+              };
+              var acCap = '3D balance scale · ' + (scaleEq || 'enter an equation') + (scaleSolved ? ' (balanced!)' : '') + ' (drag to orbit).';
+              var acLeg = [
+                { color: hcAc ? '#00ffff' : '#818cf8', label: t('stem.algebraCAS.study_leg_x', 'x-blocks') },
+                { color: hcAc ? '#ffff00' : '#fbbf24', label: t('stem.algebraCAS.study_leg_unit', 'Unit weights') },
+                { color: hcAc ? '#ff4dff' : '#fb7185', label: t('stem.algebraCAS.study_leg_neg', 'Negative weights') },
+                { color: hcAc ? '#00ff00' : '#22c55e', label: t('stem.algebraCAS.study_leg_beam', 'Balanced beam'), line: true }
+              ];
+              var ac2d = h('div', { style: { position: 'relative', width: '100%' } }, acFsBtn, acCanvasEl);
+              return h('div', { style: { width: '100%', minWidth: 0 } },
+                h(window.StemLab.StudyStage, {
+                  React: React, t: t, name: 'algebracas', compareColumns: 400,
+                  cfg: CAS_SCALE_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: hcAc,
+                  editorLabel: t('stem.algebraCAS.study_2d', '2D scale'),
+                  title: t('stem.algebraCAS.study_views', 'Balance scale views'),
+                  views: [
+                    { label: t('stem.algebraCAS.study_3d', '3D balance'), description: acCap, caption: acCap, legend: acLeg, model: acModel },
+                    { label: t('stem.algebraCAS.study_compare', 'Compare'), paired: true, description: acCap, caption: acCap, legend: acLeg, model: acModel }
+                  ]
+                }, ac2d)
+              );
+            })(),
               renderTileMat()
             ),
             h('p',{style:{fontSize:13,color:TEXT,marginBottom:6}},__alloT('stem.algebraCAS.trial_beam_meaning','The level beam shows the goal: equal sides. Open Test a value for x to check whether a particular value makes them equal.')),

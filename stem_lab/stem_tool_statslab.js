@@ -2835,6 +2835,69 @@ window.StemLab = window.StemLab || {
   });
   window.__StatsLabCore = __statsLabEngine;
 
+  var slStudy = {
+      attr: 'data-statslab-3d', rot: { x: 20, y: -22 }, fov: 32, fitSlack: 1.2,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function(T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x071224, hc ? 0 : 0x16294a);
+        shade(0, -1.15, 0, 4.4, 3.0, 0.5);
+        var x0m = m.xMin, x1m = m.xMax, xs = Math.max(0.1, x1m - x0m);
+        var xMap = function(xv) { return ((xv - x0m) / xs - 0.5) * 5.8; };
+        var yScale = 5.2;
+        var yBase = -1.05;
+        var base = new T.Mesh(new T.BoxGeometry(6.2, 0.08, 2.8), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0e223a, roughness: 0.88 }));
+        base.position.set(0, yBase - 0.04, 0); S.model.add(base);
+        var pdf = function(x, mu) { var z = x - mu; return Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI); };
+        var drawBell = function(mu, zOff, inHex, outHex, rimHex) {
+          var n = 80, inV = [], outV = [], crest = [];
+          for (var i = 0; i < n; i++) {
+            var xa = x0m + (i / n) * xs, xb = x0m + ((i + 1) / n) * xs, xm = (xa + xb) / 2;
+            var ya = yBase + pdf(xa, mu) * yScale, yb = yBase + pdf(xb, mu) * yScale;
+            var pa = xMap(xa), pb = xMap(xb);
+            var isOut = Math.abs(xm) >= m.crit;
+            var arr = isOut ? outV : inV;
+            arr.push(pa, yBase, zOff, pb, yBase, zOff, pb, yb, zOff, pa, yBase, zOff, pb, yb, zOff, pa, ya, zOff);
+            crest.push(new T.Vector3(pa, ya, zOff));
+            if (i === n - 1) crest.push(new T.Vector3(pb, yb, zOff));
+          }
+          [[inV, inHex, 0.50], [outV, outHex, 0.72]].forEach(function(pair) {
+            if (!pair[0].length) return;
+            var gBuf = new T.BufferGeometry(); gBuf.setAttribute('position', new T.Float32BufferAttribute(pair[0], 3)); gBuf.computeVertexNormals();
+            S.model.add(new T.Mesh(gBuf, new T.MeshStandardMaterial({ color: pair[1], emissive: pair[1], emissiveIntensity: 0.25, transparent: true, opacity: hc ? 0.78 : pair[2], side: T.DoubleSide, depthWrite: false })));
+          });
+          if (T.TubeGeometry && T.CatmullRomCurve3) {
+            S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(crest), 64, 0.042, 8, false), new T.MeshStandardMaterial({ color: rimHex, emissive: rimHex, emissiveIntensity: 0.45, roughness: 0.25 })));
+          }
+        };
+        // H0 behind (z = -0.56): slate-indigo inside, crimson α/2 tails outside ±crit
+        drawBell(0, -0.56, hc ? 0x888888 : 0x64748b, hc ? 0xff4444 : 0xef4444, hc ? 0xffffff : 0xcbd5e1);
+        // H1 in front (z = +0.56): sky-blue β inside, emerald Power outside ±crit
+        drawBell(m.ncp, 0.56, hc ? 0x00ffff : 0x3b82f6, hc ? 0x00ff00 : 0x10b981, hc ? 0xffff00 : 0xfbbf24);
+        // Translucent vertical critical cutoff glass walls at ±crit
+        if (m.critIn) {
+          [-m.crit, m.crit].forEach(function(cv) {
+            var wall = new T.Mesh(new T.BoxGeometry(0.035, 2.35, 1.95), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf59e0b, emissive: hc ? 0x444400 : 0xb45309, emissiveIntensity: 0.32, transparent: true, opacity: hc ? 0.48 : 0.26, depthWrite: false }));
+            wall.position.set(xMap(cv), yBase + 1.18, 0); S.model.add(wall);
+          });
+        }
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lH0 = mkLbl(T, 'H₀ (null)', { pos: [xMap(0), yBase + 2.38, -0.56], color: '#e2e8f0', border: '#94a3b8', height: 0.23, hc: hc });
+          var lH1 = mkLbl(T, 'H₁ · Power ' + (m.power * 100).toFixed(0) + '%', { pos: [xMap(Math.min(x1m - 0.8, Math.max(x0m + 0.8, m.ncp))), yBase + 2.38, 0.56], color: '#a7f3d0', border: '#10b981', height: 0.23, hc: hc });
+          if (lH0) S.model.add(lH0); if (lH1) S.model.add(lH1);
+          if (m.critIn) {
+            var lC = mkLbl(T, '+crit ' + m.crit.toFixed(2), { pos: [xMap(m.crit), yBase + 1.95, 1.15], color: '#fde68a', border: '#f59e0b', height: 0.2, hc: hc });
+            if (lC) S.model.add(lC);
+          }
+        }
+        S.target.set(0, 0.08, 0);
+        S.fitPts = [
+          new T.Vector3(-3.2, -1.2, -1.35), new T.Vector3(3.2, -1.2, 1.35),
+          new T.Vector3(-3.1, 1.62, 1.3), new T.Vector3(3.1, 1.62, -1.3)
+        ];
+      }
+    };
   window.StemLab.registerTool('statsLab', {
     icon: '\uD83D\uDCF6',
     label: 'Statistics Lab',
@@ -4018,7 +4081,7 @@ window.StemLab = window.StemLab || {
             // The two curves behind the number: alpha, beta and power as areas that move with the sliders.
             // (This panel is dark in every theme, so the words under the picture use the panel's light text color.)
             h('div', { 'data-statslab-inquiry-picture': 'curves', style: { '--sl-text': '#e8f0f5', marginBottom: 12 } },
-              _renderTypeErrorViz(iq.effect, iq.alpha, iq.nGroup, h, { id: 'iq' })
+              _renderTypeErrorViz(iq.effect, iq.alpha, iq.nGroup, h, { id: 'iq', React: React, isContrast: !!(ctx && ctx.isContrast) })
             ),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12, marginBottom: 10 } },
               h('label', null,
@@ -6757,8 +6820,8 @@ window.StemLab = window.StemLab || {
     var swPower = sw([h('rect', { key: 'c', x: 1, y: 1, width: 20, height: 14, fill: 'var(--sl-chart-secondary)', opacity: 0.78 })]);
     var swCut = h('svg', { width: 26, height: 12, viewBox: '0 0 26 12', focusable: 'false' },
       [h('rect', { key: 'bg', x: 0, y: 0, width: 26, height: 12, rx: 2, fill: 'var(--sl-chart-bg)' })].concat([1, 10, 19].map(function(xs) { return h('line', { key: xs, x1: xs, y1: 6, x2: xs + 6, y2: 6, stroke: 'var(--sl-chart-warning)', strokeWidth: 3 }); })));
-    return h('div', { 'data-sl-fig': 'power-curves', 'data-sl-power': String(g.power), 'data-sl-power-areas': [g.areas.alpha, g.areas.beta, g.areas.power].join(','), style: { minWidth: 0, display: 'flex', flexWrap: 'wrap', gap: '6px 16px', alignItems: 'flex-start' } },
-      h('div', { style: { flex: '1 1 300px', minWidth: 0, maxWidth: 460 } }, h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slChartStyle({ background: 'var(--sl-chart-bg)' }) },
+    var slReact = opts.React || (typeof window !== 'undefined' && window.React);
+    var slSvg2d = h('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria, style: _slChartStyle({ background: 'var(--sl-chart-bg)' }) },
         _slOverlayDefs(h, id),
         // β (Type II): under H₁ between the cutoffs (the test keeps H₀ although the effect is real)
         h('path', { 'data-sl-region': 'beta', d: both(g.regions.beta), fill: 'var(--sl-chart-primary)', opacity: 0.78 }),
@@ -6786,7 +6849,32 @@ window.StemLab = window.StemLab || {
             h('line', { x1: g.sx(tv), y1: base, x2: g.sx(tv), y2: base + 5, stroke: 'var(--sl-chart-axis)', strokeWidth: 1.2 }),
             h('text', { x: Math.max(half + 2, Math.min(W - half - 2, g.sx(tv))), y: base + 19, textAnchor: 'middle', fontSize: SL_FIG_FS, fill: 'var(--sl-chart-label)' }, lab));
         })
-      )),
+      );
+    var slMainView = slSvg2d;
+    if (slReact && typeof window !== 'undefined' && window.StemLab && window.StemLab.StudyStage) {
+      var slHc = !!(opts.isContrast) || (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('theme-contrast'));
+      var slSig = [id, g.ncp.toFixed(2), g.crit.toFixed(2), g.alpha.toFixed(3), g.power.toFixed(3), slHc ? 1 : 0].join('|');
+      var slCap = 'H₀ (back) vs H₁ (front) at α = ' + g.alpha.toFixed(3) + ', β = ' + g.beta.toFixed(3) + ', Power = ' + (g.power * 100).toFixed(1) + '% (drag to orbit).';
+      var slLeg = [
+        { color: slHc ? '#ff4444' : '#ef4444', label: __alloSLT('stem.statslab.study_leg_alpha', 'α (Type I false alarm)') },
+        { color: slHc ? '#00ffff' : '#3b82f6', label: __alloSLT('stem.statslab.study_leg_beta', 'β (Type II miss)') },
+        { color: slHc ? '#00ff00' : '#10b981', label: __alloSLT('stem.statslab.study_leg_power', 'Power (1 − β)') },
+        { color: slHc ? '#ffff00' : '#f59e0b', label: __alloSLT('stem.statslab.study_leg_crit', '±crit cutoff walls'), line: true }
+      ];
+      var slModel = { sig: slSig, hc: slHc, ncp: g.ncp, crit: g.crit, critIn: g.critIn, xMin: g.xMin, xMax: g.xMax, power: g.power };
+      slMainView = h(window.StemLab.StudyStage, {
+        React: slReact, t: function(k, fb) { return __alloSLT(k, fb); }, name: 'statslab', keepWidth: true, compareColumns: 380,
+        cfg: slStudy, height: 'clamp(220px,30vw,310px)', contrast: slHc,
+        editorLabel: __alloSLT('stem.statslab.study_2d', '2D curves'),
+        title: __alloSLT('stem.statslab.study_views', 'Power distribution views'),
+        views: [
+          { label: __alloSLT('stem.statslab.study_3d', '3D H₀ / H₁ bells'), description: slCap, caption: slCap, legend: slLeg, model: slModel },
+          { label: __alloSLT('stem.statslab.study_compare', 'Compare'), paired: true, description: slCap, caption: slCap, legend: slLeg, model: slModel }
+        ]
+      }, slSvg2d);
+    }
+    return h('div', { 'data-sl-fig': 'power-curves', 'data-sl-power': String(g.power), 'data-sl-power-areas': [g.areas.alpha, g.areas.beta, g.areas.power].join(','), style: { minWidth: 0, display: 'flex', flexWrap: 'wrap', gap: '6px 16px', alignItems: 'flex-start' } },
+      h('div', { style: { flex: '1 1 300px', minWidth: 0, maxWidth: slMainView === slSvg2d ? 460 : '100%' } }, slMainView),
       h('div', { style: { flex: '1 1 260px', minWidth: 0, maxWidth: 460 } },
       h('ul', { style: { listStyle: 'none', margin: '2px 0 0', padding: 0 } },
         _slLegendRow(h, 'la', swAlpha, alphaTxt + __alloSLT('stem.statslab.viz2_power_legend_alpha', ': the H₀ curve past the cutoffs, α/2 in each tail. A false alarm.')),

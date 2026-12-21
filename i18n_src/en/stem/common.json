@@ -1,5 +1,10 @@
 {
   "common": {
+    "study_legend": "Model legend",
+    "study_front": "Front",
+    "study_front_aria": "Front angle",
+    "study_top": "Top",
+    "study_top_aria": "Top angle",
     "u2b50": "⭐ +",
     "explore": "Explore",
     "operation": "Operation",

@@ -1459,6 +1459,69 @@ window.StemLab = window.StemLab || {
   // REGISTER TOOL
   // ============================================================
 
+  var GS_CURVE_STUDY_CFG = {
+    attr: 'data-gamestudio-3d', rot: { x: 20, y: -22 }, fov: 32, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x2e1065);
+      shade(0, -0.55, 0, 5.4, 3.2, 0.5);
+      var base = new T.Mesh(new T.BoxGeometry(4.5, 0.14, 1.5), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+      base.position.set(0, -0.07, 0); S.model.add(base);
+      // 5 stepped difficulty tier backdrop bands
+      var bandCols = hc ? [0x003300, 0x003333, 0x333300, 0x331100, 0x330033] : [0x16a34a, 0x0891b2, 0xd97706, 0xea580c, 0xdc2626];
+      var bandHs = [0.28, 0.42, 0.42, 0.42, 0.66];
+      var curY = 0;
+      bandHs.forEach(function (bh, bi) {
+        var bMesh = new T.Mesh(new T.BoxGeometry(4.1, bh - 0.015, 0.08), new T.MeshStandardMaterial({ color: bandCols[bi], emissive: bandCols[bi], emissiveIntensity: hc ? 0.2 : 0.1, transparent: true, opacity: hc ? 0.55 : 0.28, roughness: 0.5 }));
+        bMesh.position.set(0, curY + bh / 2, -0.56); S.model.add(bMesh);
+        curY += bh;
+      });
+      var pts = m.pts || [];
+      var cCurve = hc ? 0x00ffff : (parseInt(String(m.color || '#f43f5e').replace('#', ''), 16) || 0xf43f5e);
+      if (pts.length > 1) {
+        var mapX = function (x) { return ((x - 36) / 304 - 0.5) * 3.9; };
+        var mapY = function (y) { return Math.max(0.04, ((130 - y) / 110) * 2.15); };
+        var sh = new T.Shape();
+        sh.moveTo(mapX(pts[0][0]), 0);
+        pts.forEach(function (p) { sh.lineTo(mapX(p[0]), mapY(p[1])); });
+        sh.lineTo(mapX(pts[pts.length - 1][0]), 0);
+        sh.closePath();
+        var wall = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 0.34, bevelEnabled: false }), new T.MeshStandardMaterial({ color: cCurve, emissive: cCurve, emissiveIntensity: hc ? 0.25 : 0.12, transparent: true, opacity: hc ? 0.65 : 0.38, roughness: 0.42 }));
+        wall.position.z = -0.17; S.model.add(wall);
+        var v3 = pts.map(function (p) { return new T.Vector3(mapX(p[0]), mapY(p[1]), 0); });
+        S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(v3), 36, 0.055, 10, false), new T.MeshStandardMaterial({ color: cCurve, emissive: cCurve, emissiveIntensity: hc ? 0.55 : 0.35, roughness: 0.25 })));
+        pts.filter(function (_, i) { return i % 2 === 0; }).forEach(function (p) {
+          var orb = new T.Mesh(new T.SphereGeometry(0.075, 14, 12), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf8fafc, emissive: cCurve, emissiveIntensity: 0.35 }));
+          orb.position.set(mapX(p[0]), mapY(p[1]), 0.12); S.model.add(orb);
+        });
+        var last = v3[v3.length - 1];
+        var endB = new T.Mesh(new T.OctahedronGeometry(0.16, 0), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfde047, emissive: hc ? 0xffff00 : 0xf59e0b, emissiveIntensity: 0.72 }));
+        endB.position.set(last.x, last.y, 0.16); S.model.add(endB);
+      }
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        var tLbl = mkLbl(T, m.tierTxt || 'Difficulty', { pos: [0, 2.52, -0.35], color: '#fef9c3', border: hc ? '#ffff00' : '#f43f5e', height: 0.22, hc: hc });
+        if (tLbl) S.model.add(tLbl);
+        var eLbl = mkLbl(T, 'Expert', { pos: [2.66, 1.92, -0.46], color: '#fecaca', border: hc ? '#ff4dff' : '#dc2626', height: 0.17, hc: hc });
+        if (eLbl) S.model.add(eLbl);
+        var mLbl = mkLbl(T, 'Medium', { pos: [2.66, 0.96, -0.46], color: '#fef3c7', border: hc ? '#ffff00' : '#d97706', height: 0.17, hc: hc });
+        if (mLbl) S.model.add(mLbl);
+        var yLbl = mkLbl(T, 'Easy', { pos: [2.66, 0.24, -0.46], color: '#bbf7d0', border: hc ? '#00ff00' : '#16a34a', height: 0.17, hc: hc });
+        if (yLbl) S.model.add(yLbl);
+        var pLbl = mkLbl(T, 'Progress 0% → 100%', { pos: [0, -0.24, 0.85], color: '#e2e8f0', border: hc ? '#ffff00' : '#475569', height: 0.17, hc: hc });
+        if (pLbl) S.model.add(pLbl);
+      }
+      S.target.set(0.22, 0.98, 0);
+      S.fitPts = [
+        new T.Vector3(-2.4, -0.45, -0.78),
+        new T.Vector3(3.05, -0.45, 0.98),
+        new T.Vector3(-2.4, 2.75, 0.82),
+        new T.Vector3(3.05, 2.75, -0.78)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('gameStudio', {
     icon: '\uD83C\uDFAE',
     label: 'Game Design Studio',
@@ -3699,35 +3762,53 @@ window.StemLab = window.StemLab || {
                 ),
                 // SVG difficulty curve visualization (wide viewBox with clean right-side labels inside bounds)
                 h('div', { className: 'p-3 rounded-xl border border-slate-300 bg-slate-50' },
-                  h('svg', { role: 'img', 'aria-label': __alloT('stem.gamestudio.curve_img', 'Difficulty curve chart'), viewBox: '0 0 400 156', className: 'w-full h-auto block', style: { maxHeight: '200px' } },
-                    // Tier reference bands (very easy / easy / med / hard / expert)
-                    h('rect', { x: 36, y: 116, width: 304, height: 14, fill: '#dcfce7', opacity: 0.75 }),
-                    h('rect', { x: 36, y: 95, width: 304, height: 21, fill: '#cffafe', opacity: 0.75 }),
-                    h('rect', { x: 36, y: 74, width: 304, height: 21, fill: '#fef3c7', opacity: 0.75 }),
-                    h('rect', { x: 36, y: 53, width: 304, height: 21, fill: '#ffedd5', opacity: 0.75 }),
-                    h('rect', { x: 36, y: 20, width: 304, height: 33, fill: '#fee2e2', opacity: 0.75 }),
-                    // Horizontal grid rules
-                    [53, 74, 95, 116].map(function(gy) {
-                      return h('line', { key: 'g' + gy, x1: 36, y1: gy, x2: 340, y2: gy, stroke: '#cbd5e1', strokeWidth: 0.8, strokeDasharray: '3 3' });
-                    }),
-                    // Axes
-                    h('line', { x1: 36, y1: 130, x2: 340, y2: 130, stroke: '#64748b', strokeWidth: 1.5 }),
-                    h('line', { x1: 36, y1: 20, x2: 36, y2: 130, stroke: '#64748b', strokeWidth: 1.5 }),
-                    // Area under curve + smooth stroke
-                    h('path', { d: areaStr, fill: sm.color, opacity: 0.16 }),
-                    h('path', { d: pathStr, stroke: sm.color, strokeWidth: 3, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' }),
-                    // Curve point markers + luminous endpoint beacon
-                    curvePoints.length > 0 && h('circle', { className: 'gs-curve-beacon', cx: curvePoints[curvePoints.length - 1][0], cy: curvePoints[curvePoints.length - 1][1], r: 5.2, fill: 'none', stroke: sm.color, strokeWidth: 1.4, 'aria-hidden': 'true' }),
-                    curvePoints.filter(function(_, i) { return i % 2 === 0; }).map(function(pt, i) {
-                      return h('circle', { key: 'cp' + i, cx: pt[0], cy: pt[1], r: 3.5, fill: '#ffffff', stroke: sm.color, strokeWidth: 2 });
-                    }),
-                    // Labels (strictly within 0..400 x 0..156 bounds)
-                    h('text', { className: 'gs-chart-ink', x: 188, y: 149, textAnchor: 'middle', fontSize: 10, fontWeight: 700, fill: '#334155' }, __alloT('stem.gamestudio.game_progress_0_100', 'Game progress 0% → 100%')),
-                    h('text', { className: 'gs-chart-ink', x: 14, y: 76, textAnchor: 'middle', fontSize: 10, fontWeight: 700, fill: '#334155', transform: 'rotate(-90 14 76)' }, __alloT('stem.gamestudio.difficulty', 'Difficulty')),
-                    h('text', { className: 'gs-chart-ink', x: 346, y: 39, fontSize: 9, fontWeight: 700, fill: '#991b1b' }, __alloT('stem.gamestudio.expert_2', 'Expert')),
-                    h('text', { className: 'gs-chart-ink', x: 346, y: 88, fontSize: 9, fontWeight: 700, fill: '#92400e' }, __alloT('stem.gamestudio.medium_2', 'Medium')),
-                    h('text', { className: 'gs-chart-ink', x: 346, y: 126, fontSize: 9, fontWeight: 700, fill: '#065f46' }, __alloT('stem.gamestudio.easy_2', 'Easy'))
-                  ),
+                  (function () {
+                    var gsSvg = h('svg', { role: 'img', 'aria-label': __alloT('stem.gamestudio.curve_img', 'Difficulty curve chart'), viewBox: '0 0 400 156', className: 'w-full h-auto block', style: { maxHeight: '200px' } },
+                      h('rect', { x: 36, y: 116, width: 304, height: 14, fill: '#dcfce7', opacity: 0.75 }),
+                      h('rect', { x: 36, y: 95, width: 304, height: 21, fill: '#cffafe', opacity: 0.75 }),
+                      h('rect', { x: 36, y: 74, width: 304, height: 21, fill: '#fef3c7', opacity: 0.75 }),
+                      h('rect', { x: 36, y: 53, width: 304, height: 21, fill: '#ffedd5', opacity: 0.75 }),
+                      h('rect', { x: 36, y: 20, width: 304, height: 33, fill: '#fee2e2', opacity: 0.75 }),
+                      [53, 74, 95, 116].map(function(gy) {
+                        return h('line', { key: 'g' + gy, x1: 36, y1: gy, x2: 340, y2: gy, stroke: '#cbd5e1', strokeWidth: 0.8, strokeDasharray: '3 3' });
+                      }),
+                      h('line', { x1: 36, y1: 130, x2: 340, y2: 130, stroke: '#64748b', strokeWidth: 1.5 }),
+                      h('line', { x1: 36, y1: 20, x2: 36, y2: 130, stroke: '#64748b', strokeWidth: 1.5 }),
+                      h('path', { d: areaStr, fill: sm.color, opacity: 0.16 }),
+                      h('path', { d: pathStr, stroke: sm.color, strokeWidth: 3, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' }),
+                      curvePoints.length > 0 && h('circle', { className: 'gs-curve-beacon', cx: curvePoints[curvePoints.length - 1][0], cy: curvePoints[curvePoints.length - 1][1], r: 5.2, fill: 'none', stroke: sm.color, strokeWidth: 1.4, 'aria-hidden': 'true' }),
+                      curvePoints.filter(function(_, i) { return i % 2 === 0; }).map(function(pt, i) {
+                        return h('circle', { key: 'cp' + i, cx: pt[0], cy: pt[1], r: 3.5, fill: '#ffffff', stroke: sm.color, strokeWidth: 2 });
+                      }),
+                      h('text', { className: 'gs-chart-ink', x: 188, y: 149, textAnchor: 'middle', fontSize: 10, fontWeight: 700, fill: '#334155' }, __alloT('stem.gamestudio.game_progress_0_100', 'Game progress 0% → 100%')),
+                      h('text', { className: 'gs-chart-ink', x: 14, y: 76, textAnchor: 'middle', fontSize: 10, fontWeight: 700, fill: '#334155', transform: 'rotate(-90 14 76)' }, __alloT('stem.gamestudio.difficulty', 'Difficulty')),
+                      h('text', { className: 'gs-chart-ink', x: 346, y: 39, fontSize: 9, fontWeight: 700, fill: '#991b1b' }, __alloT('stem.gamestudio.expert_2', 'Expert')),
+                      h('text', { className: 'gs-chart-ink', x: 346, y: 88, fontSize: 9, fontWeight: 700, fill: '#92400e' }, __alloT('stem.gamestudio.medium_2', 'Medium')),
+                      h('text', { className: 'gs-chart-ink', x: 346, y: 126, fontSize: 9, fontWeight: 700, fill: '#065f46' }, __alloT('stem.gamestudio.easy_2', 'Easy'))
+                    );
+                    if (!window.StemLab || !window.StemLab.StudyStage) return gsSvg;
+                    var hcGs = !!ctx.isContrast;
+                    var gsSig = [diffScore.toFixed(2), curvePoints.map(function (p) { return Math.round(p[1]); }).join(','), hcGs ? 1 : 0].join('|');
+                    var gsModel = { sig: gsSig, hc: hcGs, pts: curvePoints, color: sm.color, tierTxt: 'Score ' + diffScore.toFixed(2) };
+                    var gsCap = '3D difficulty curve · score ' + diffScore.toFixed(2) + ' (drag to orbit).';
+                    var gsLeg = [
+                      { color: hcGs ? '#00ffff' : sm.color, label: __alloT('stem.gamestudio.study_leg_curve', 'Difficulty curve'), line: true },
+                      { color: hcGs ? '#00ff00' : '#16a34a', label: __alloT('stem.gamestudio.study_leg_bands', 'Tier bands') },
+                      { color: hcGs ? '#ffff00' : '#fde047', label: __alloT('stem.gamestudio.study_leg_end', 'End challenge') }
+                    ];
+                    return h('div', { style: { width: '100%', minWidth: 0 } },
+                      h(window.StemLab.StudyStage, {
+                        React: React, t: __alloT, name: 'gamestudio', compareColumns: 400,
+                        cfg: GS_CURVE_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: hcGs,
+                        editorLabel: __alloT('stem.gamestudio.study_2d', '2D curve'),
+                        title: __alloT('stem.gamestudio.study_views', 'Difficulty curve views'),
+                        views: [
+                          { label: __alloT('stem.gamestudio.study_3d', '3D difficulty stage'), description: gsCap, caption: gsCap, legend: gsLeg, model: gsModel },
+                          { label: __alloT('stem.gamestudio.study_compare', 'Compare'), paired: true, description: gsCap, caption: gsCap, legend: gsLeg, model: gsModel }
+                        ]
+                      }, gsSvg)
+                    );
+                  })(),
                   h('div', { className: 'text-[0.6875rem] text-slate-700 text-center italic mt-1' },
                     __alloT('stem.gamestudio.curve_shows_difficulty_ramping_over_ga', 'Curve shows difficulty ramping over game progress. Compare different parameter combinations.'))
                 ),

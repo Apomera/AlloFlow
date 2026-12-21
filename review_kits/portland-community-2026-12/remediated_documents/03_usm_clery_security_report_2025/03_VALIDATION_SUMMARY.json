@@ -1,0 +1,299 @@
+{
+  "schema": "alloflow.doc_validation.v1",
+  "id": "03_usm_clery_security_report_2025",
+  "title": "USM — 2025 Annual Security and Fire Safety Report (Clery Act)",
+  "category": "Higher Education / Campus Safety",
+  "status": "baseline_audited_pending_remediation",
+  "provenance": "offline_baseline_audit_verapdf_1.30.2",
+  "auditedAt": "2026-12-20T22:35:33.353Z",
+  "sourceUrl": "https://usm.maine.edu/public-safety/wp-content/uploads/sites/388/2022/07/2025-Annual-Security-and-Fire-Safety-Report-Sept-20-2026.pdf",
+  "sourceBytes": 2049418,
+  "sourceSha256": "a5de0d15dd510724ca14b797aea06a24abc7b9644d7880735dd81e8003b826cd",
+  "profile": "PDF/UA-2",
+  "before": {
+    "failedChecks": 45,
+    "passedChecks": 473186,
+    "failedRules": 8,
+    "passedRules": 1719
+  },
+  "after": {
+    "failedChecks": null,
+    "passedChecks": null,
+    "axeViolations": null
+  },
+  "baselineVerapdfUa2": {
+    "status": "noncompliant",
+    "validator": "veraPDF",
+    "profile": "ua2",
+    "standard": "PDF/UA-2 (ISO 14289-2)",
+    "validatorVersion": "1.30.2",
+    "failedRules": 8,
+    "failedChecks": 45,
+    "passedRules": 1719,
+    "passedChecks": 473186,
+    "failedRuleSummaries": [
+      {
+        "specification": "ISO 32005:2023",
+        "clause": "Table 5. Document-Span",
+        "testNumber": 1,
+        "description": "<Document> shall not contain <Span>",
+        "failedChecks": 4
+      },
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "8.2.5.26",
+        "testNumber": 3,
+        "description": "Tables shall be regular. Table rows shall have the same number of columns (taking into account column spans)",
+        "failedChecks": 5
+      },
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "8.2.5.28.2",
+        "testNumber": 1,
+        "description": "A Figure structure element shall have at least one of the following properties: a) an alternate description (Alt property), as specified in ISO 32000-2:2020, 14.9.3; b) a replacement text (ActualText property) that represents the content enclosed by the Figure structure element",
+        "failedChecks": 4
+      },
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "8.11.1",
+        "testNumber": 1,
+        "description": "The Metadata stream as specified in ISO 32000-2:2020, 14.3 in the document catalog dictionary shall contain a dc:title entry",
+        "failedChecks": 1
+      },
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "5",
+        "testNumber": 1,
+        "description": "The PDF/UA version of a file shall be specified in the value of the Metadata entry in the document catalog using the PDF/UA identification schema",
+        "failedChecks": 1
+      },
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "8.2.2",
+        "testNumber": 1,
+        "description": "Content that is not considered real shall be an artifact",
+        "failedChecks": 8
+      },
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "8.2.5.25",
+        "testNumber": 1,
+        "description": "If Lbl structure elements are present, the ListNumbering attribute shall be present on the respective L structure element; in such cases the value None shall not be used",
+        "failedChecks": 21
+      },
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "8.2.5.2",
+        "testNumber": 2,
+        "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace",
+        "failedChecks": 1
+      }
+    ],
+    "inputSha256": "a5de0d15dd510724ca14b797aea06a24abc7b9644d7880735dd81e8003b826cd",
+    "inputBytes": 2049418,
+    "validatedAt": "2026-12-20T22:35:17.009Z",
+    "validationDurationMs": 14449
+  },
+  "wtpdfAudit": [
+    {
+      "status": "noncompliant",
+      "validator": "veraPDF",
+      "profile": "wt1a",
+      "standard": "WTPDF 1.0 Accessibility (wt1a)",
+      "validatorVersion": "1.30.2",
+      "failedRules": 8,
+      "failedChecks": 45,
+      "passedRules": 1715,
+      "passedChecks": 473186,
+      "failedRuleSummaries": [
+        {
+          "specification": "ISO 32005:2023",
+          "clause": "Table 5. Document-Span",
+          "testNumber": 1,
+          "description": "<Document> shall not contain <Span>",
+          "failedChecks": 4
+        },
+        {
+          "specification": "WTPDF1.0",
+          "clause": "8.11.1",
+          "testNumber": 1,
+          "description": "The Metadata stream as specified in ISO 32000-2:2020, 14.3 in the document catalog dictionary shall contain a dc:title entry",
+          "failedChecks": 1
+        },
+        {
+          "specification": "WTPDF1.0",
+          "clause": "6.1.3",
+          "testNumber": 1,
+          "description": "File conforming to the WTPDF 1.0 conformance level for accessibility shall include a PDF Declaration with the URI identifier \"http://pdfa.org/declarations/wtpdf#accessibility1.0\" as its pdfd:conformsTo entry",
+          "failedChecks": 1
+        },
+        {
+          "specification": "WTPDF1.0",
+          "clause": "8.2.2",
+          "testNumber": 1,
+          "description": "Content that is not considered real shall be an artifact",
+          "failedChecks": 8
+        },
+        {
+          "specification": "WTPDF1.0",
+          "clause": "8.2.5.26",
+          "testNumber": 3,
+          "description": "Tables shall be regular. Table rows shall have the same number of columns (taking into account column spans)",
+          "failedChecks": 5
+        },
+        {
+          "specification": "WTPDF1.0",
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace",
+          "failedChecks": 1
+        },
+        {
+          "specification": "WTPDF1.0",
+          "clause": "8.2.5.28.2",
+          "testNumber": 1,
+          "description": "A Figure structure element shall have at least one of the following properties: a) an alternate description (Alt property), as specified in ISO 32000-2:2020, 14.9.3; b) a replacement text (ActualText property) that represents the content enclosed by the Figure structure element",
+          "failedChecks": 4
+        },
+        {
+          "specification": "WTPDF1.0",
+          "clause": "8.2.5.25",
+          "testNumber": 1,
+          "description": "If Lbl structure elements are present, the ListNumbering attribute shall be present on the respective L structure element; in such cases the value None shall not be used",
+          "failedChecks": 21
+        }
+      ],
+      "inputSha256": "a5de0d15dd510724ca14b797aea06a24abc7b9644d7880735dd81e8003b826cd",
+      "inputBytes": 2049418,
+      "validatedAt": "2026-12-20T22:35:33.352Z",
+      "validationDurationMs": 16331
+    }
+  ],
+  "matterhornAudit": {
+    "ok": false,
+    "passedChecks": 6,
+    "failedChecks": 5,
+    "totalChecks": 11,
+    "scorePct": 55,
+    "compressedObjectsSupported": true,
+    "objStmDecoded": 82,
+    "hasParentTree": true,
+    "hasXRefStream": true,
+    "pdfVersion": "1.7",
+    "hasPdf2Namespace": false,
+    "pdfUaPart": null,
+    "hasBookmarksForLongDoc": false,
+    "wtpdfReady": false,
+    "compressedXRefNote": "PDF uses a PDF 1.5+ compressed /XRef stream; read-only inspection succeeded, while incremental Matterhorn patching requires classic xref tables.",
+    "checkpoints": [
+      {
+        "id": "01-005",
+        "name": "Marked PDF & StructTreeRoot",
+        "pass": true,
+        "detail": "Marked=true and StructTreeRoot present"
+      },
+      {
+        "id": "07-001",
+        "name": "DisplayDocTitle & XMP dc:title",
+        "pass": false,
+        "detail": "DisplayDocTitle=true, XMPTitle=false"
+      },
+      {
+        "id": "11-001",
+        "name": "Document Language (/Lang)",
+        "pass": true,
+        "detail": "Catalog /Lang declared"
+      },
+      {
+        "id": "09-004",
+        "name": "Page Tab Order (/Tabs /S)",
+        "pass": true,
+        "detail": "All 18 annotated page(s) use /Tabs /S"
+      },
+      {
+        "id": "13-004",
+        "name": "Link Annotations (/Contents)",
+        "pass": false,
+        "detail": "43 of 43 link(s) missing /Contents"
+      },
+      {
+        "id": "15-003",
+        "name": "Table Header Scope (/TH /Scope)",
+        "pass": true,
+        "detail": "All 0 /TH header cell(s) carry /Scope or /Headers"
+      },
+      {
+        "id": "13-001",
+        "name": "Figure Alternative Text (/Alt)",
+        "pass": false,
+        "detail": "32 of 39 /Figure element(s) missing /Alt"
+      },
+      {
+        "id": "14-001",
+        "name": "Heading Hierarchy (No Skips)",
+        "pass": true,
+        "detail": "134 PDF heading(s) in sequential order"
+      },
+      {
+        "id": "16-001",
+        "name": "List Tag Nesting (/L -> /LI -> /LBody)",
+        "pass": true,
+        "detail": "81 list(s), 388 list item(s) cleanly nested"
+      },
+      {
+        "id": "01-006",
+        "name": "Standard Roles / RoleMap",
+        "pass": false,
+        "detail": "Unmapped role(s): Textbox"
+      },
+      {
+        "id": "PDF2-Outlines",
+        "name": "PDF Bookmarks (/Outlines for 4+ pages)",
+        "pass": false,
+        "detail": "Multi-page PDF (81 pages) missing Catalog /Outlines bookmarks"
+      }
+    ],
+    "summaryCounts": {
+      "pages": 81,
+      "links": 43,
+      "figures": 39,
+      "figuresMissingBBox": 39,
+      "thCells": 0,
+      "headings": 134,
+      "lists": 81,
+      "objStmDecoded": 82,
+      "parentTreeNumsCount": 124
+    }
+  },
+  "structureLimits": {
+    "pdfVersion": "1.7",
+    "hasXRefStream": true,
+    "hasObjStm": true,
+    "hasEncrypt": false,
+    "patchableIncremental": false,
+    "finalizeCompatible": false,
+    "reasons": [
+      "non_classic_xref",
+      "xref_stream",
+      "object_stream"
+    ]
+  },
+  "humanReviewed": false,
+  "humanReviewRequired": true,
+  "verificationIncomplete": true,
+  "verified": false,
+  "disclaimer": "Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required.",
+  "alreadyRemediatedTwin": {
+    "kit": "usm-operations-2026-12",
+    "docId": "usm_ops_29",
+    "sha256Match": true,
+    "note": "Byte-identical source PDF already remediated in usm-operations-2026-12/usm_ops_29 (PDF/UA-2: 0 failed / 89,911 passed / 1,727 rules passed, axe: 0 violations / 34 passes; unsigned held for human review). Cross-linked without duplicating bytes.",
+    "relativeLinks": {
+      "originalPdf": "../../../usm-operations-2026-12/remediated_documents/usm_ops_29/00_ORIGINAL_SOURCE.pdf",
+      "accessibleHtml": "../../../usm-operations-2026-12/remediated_documents/usm_ops_29/01_ACCESSIBLE_HTML_PREFERRED.html",
+      "taggedPdfUa2HeldForReview": "../../../usm-operations-2026-12/remediated_documents/usm_ops_29/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
+      "validationSummaryHtml": "../../../usm-operations-2026-12/remediated_documents/usm_ops_29/03_VALIDATION_SUMMARY.html",
+      "validationSummaryJson": "../../../usm-operations-2026-12/remediated_documents/usm_ops_29/03_VALIDATION_SUMMARY.json"
+    }
+  }
+}

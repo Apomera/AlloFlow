@@ -411,7 +411,7 @@ function _ensureMathViewA11yCss() {
       ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] a[data-math-jump][class*="bg-white"]{background-color:#0f172a!important;border:1px dashed #64748b!important;color:#cbd5e1!important}',
       ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] button:not(:disabled):not([aria-disabled="true"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]){background-color:#1e293b!important;background-image:none!important;border:1px solid #64748b!important;color:#f1f5f9!important}',
       ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] button:not(:disabled):not([aria-disabled="true"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]) *{color:#f1f5f9!important}',
-      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] button:is(:disabled,[aria-disabled="true"]){background-color:#0f172a!important;background-image:none!important;border:1px dashed #475569!important;color:#94a3b8!important;opacity:1!important}',
+      ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] button:is(:disabled,[aria-disabled="true"]){background-color:#0f172a!important;background-image:none!important;border:1px dashed #64748b!important;color:#94a3b8!important;opacity:1!important}',
       ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] button:is(:disabled,[aria-disabled="true"]) *{color:#94a3b8!important}',
       ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :is(input,textarea,select){background-color:#0f172a!important;border-color:#64748b!important;color:#f8fafc!important}',
       ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-math-view="true"] :is(input,textarea)::placeholder{color:#cbd5e1!important}',
@@ -431,6 +431,11 @@ function _ensureMathViewA11yCss() {
       ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] a[data-math-jump][class*="bg-white"]{background-color:#000000!important;border:2px dashed #ffffff!important;color:#ffffff!important}',
       ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] button:not(:disabled):not([aria-disabled="true"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]){background-color:#000000!important;background-image:none!important;border:2px solid #ffff00!important;color:#ffff00!important}',
       ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] button:not(:disabled):not([aria-disabled="true"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]):not([class*="from-emerald-700"]) *{color:#ffff00!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] button:hover:not(:disabled):not([aria-disabled="true"]){background-color:#ffff00!important;background-image:none!important;border-color:#ffff00!important;color:#000000!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] button:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] button:is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="from-indigo-600"],[class*="from-indigo-700"],[class*="from-emerald-700"]):hover:not(:disabled):not([aria-disabled="true"]){background-color:#000000!important;border-color:#ffff00!important;color:#ffff00!important;outline:2px solid #ffffff!important;outline-offset:1px!important}',
+      ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] button:is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="from-indigo-600"],[class*="from-indigo-700"],[class*="from-emerald-700"]):hover:not(:disabled):not([aria-disabled="true"]) *{color:#ffff00!important}',
+      '@media (min-width:640px){[data-math-view="true"] [data-math-indent="12"]{margin-inline-start:3rem}}',
       ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] button:is(:disabled,[aria-disabled="true"]){background-color:#000000!important;background-image:none!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}',
       ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1!important}',
       ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-math-view="true"] :is(input,textarea,select){background-color:#000000!important;border:2px solid #ffffff!important;color:#ffffff!important}',
@@ -2201,13 +2206,13 @@ function MathView(props) {
                                     <div
                                         role="alert"
                                         data-math-manipulative-error={getMathManipulativeResponseAvailability(problem).reason}
-                                        className="ml-0 sm:ml-12 rounded-xl border border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-800"
+                                        data-math-indent="12" className="ms-0 sm:ms-12 rounded-xl border border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-800"
                                     >
                                         {_mathManipulativeFallbackMessage(getMathManipulativeResponseAvailability(problem))}
                                     </div>
                                 )}
                                 {problem._verification?.reviewRequired && (!isTeacherMode || mathSelfGradeMode) ? null : mathSelfGradeMode ? (
-                                    <div className="ml-0 sm:ml-12 mt-4 space-y-2">
+                                    <div data-math-indent="12" className="ms-0 sm:ms-12 mt-4 space-y-2">
                                         <label htmlFor={mathSelfAnswerInputId(problem.__viewKey)} className="block text-sm font-bold text-emerald-800">
                                             {tr('math.your_answer_for_problem', 'Your answer for problem {n}', { n: pIdx + 1 })}
                                         </label>
@@ -2234,7 +2239,7 @@ function MathView(props) {
                                 ) : isTeacherMode ? (
                                     <>
                                     {isIndependentMode && !problem._verification?.reviewRequired && (
-                                        <div className="ml-0 sm:ml-12 mt-4 mb-4 space-y-3">
+                                        <div data-math-indent="12" className="ms-0 sm:ms-12 mt-4 mb-4 space-y-3">
                                             {renderMathManipulativeSupport(problem)}
                                             {getMathManipulativeResponseAvailability(problem).available === true ? (
                                                 renderMathManipulativeResponse(problem)
@@ -2276,7 +2281,7 @@ function MathView(props) {
                                     {(showMathAnswers || isMathEditing(pIdx, problem.__viewKey, mathResourceId)) ? (
                                         <div className="animate-in motion-reduce:animate-none fade-in slide-in-from-top-2 duration-300">
                                             {problem.steps && problem.steps.length > 0 && (
-                                            <div data-math-steps-rail="true" className="ml-0 sm:ml-4 space-y-4 mt-4">
+                                            <div data-math-steps-rail="true" className="ms-0 sm:ms-4 space-y-4 mt-4">
                                                 {problem.steps.map((step, idx) => (
                                                     <div key={idx} className="bg-white p-4 rounded-lg border border-slate-100 shadow-sm">
                                                         <div className="flex items-start gap-3">
@@ -2336,7 +2341,7 @@ function MathView(props) {
                                                 ))}
                                             </div>
                                             )}
-                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 ml-0 sm:ml-4 mt-4">
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 ms-0 sm:ms-4 mt-4">
                                                 <div className="bg-green-50 p-4 rounded-xl border border-green-200 shadow-sm">
                                                     <h4 className="text-xs font-black text-green-800 uppercase tracking-widest mb-2 flex items-center gap-2">
                                                         <CheckCircle2 aria-hidden="true" size={14}/> {t('math.display.answer_header') || 'Answer'}
@@ -2391,7 +2396,7 @@ function MathView(props) {
                                             </div>
                                         </div>
                                     ) : (
-                                        <div className="ml-0 sm:ml-12 p-3 bg-slate-50 border border-slate-400 rounded-lg text-center text-sm text-slate-600 italic flex items-center justify-center gap-2 mt-4">
+                                        <div data-math-indent="12" className="ms-0 sm:ms-12 p-3 bg-slate-50 border border-slate-400 rounded-lg text-center text-sm text-slate-600 italic flex items-center justify-center gap-2 mt-4">
                                             {isIndependentMode ? (
                                                 <button
                                                     type="button"
@@ -2408,7 +2413,7 @@ function MathView(props) {
                                     )}
                                     </>
                                 ) : (
-                                    <div className="ml-0 sm:ml-12 mt-4 space-y-3">
+                                    <div data-math-indent="12" className="ms-0 sm:ms-12 mt-4 space-y-3">
                                         {!problem._verification?.reviewRequired && renderMathManipulativeSupport(problem)}
                                         {getMathManipulativeResponseAvailability(problem).available === true ? (
                                             renderMathManipulativeResponse(problem)

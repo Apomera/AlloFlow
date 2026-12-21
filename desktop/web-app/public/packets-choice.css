@@ -44,7 +44,7 @@
 .paper-choice-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 1rem; padding-bottom: 0.65rem; border-bottom: 1.5px solid var(--line-strong); }
 .paper-choice-title { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--ink); }
 .paper-choice-fields { margin: 0; font-size: 0.92rem; font-weight: 600; color: var(--ink); }
-.paper-choice-goal { margin: 0.75rem 0 0; padding: 0.55rem 0.75rem; border-left: 3px solid var(--accent); background: var(--note); font-size: 0.94rem; line-height: 1.45; }
+.paper-choice-goal { margin: 0.75rem 0 0; padding: 0.55rem 0.75rem; border-inline-start: 3px solid var(--accent); background: var(--note); font-size: 0.94rem; line-height: 1.45; }
 .paper-choice-prompt { margin: 0.75rem 0 0.5rem; font-size: 0.98rem; font-weight: 600; color: var(--ink); }
 .paper-choice-sub { margin: 0 0 0.4rem; font-size: 0.92rem; font-weight: 700; color: var(--ink); }
 .paper-choice-note { margin: 0.35rem 0 0; font-size: 0.88rem; color: var(--muted); }
@@ -192,6 +192,6 @@ html[class~="theme-contrast"] .paper-choice-passage {
   .paper-choice-sheet[data-ready="1"] { display: block !important; border: 0; padding: 0; margin: 0; background: #ffffff; color: #000000; }
   .paper-choice-title, .paper-choice-fields, .paper-choice-goal, .paper-choice-prompt, .paper-choice-sub, .paper-choice-note, .paper-choice-chips li, .paper-choice-seq-num, .paper-choice-passage, .paper-choice-frames, .paper-choice-checklist, .paper-choice-cloze, .paper-choice-option, .paper-choice-option-pick, .paper-choice-key, .paper-choice-key h4, .paper-choice-key-list { color: #000000 !important; }
   .paper-choice-header, .paper-choice-cat-box, .paper-choice-bank, .paper-choice-chips li, .paper-choice-line, .paper-choice-passage, .paper-choice-frames, .paper-choice-box, .paper-choice-option, .paper-choice-option-head { border-color: #000000; background: #ffffff; }
-  .paper-choice-goal { background: #ffffff; border-left: 3pt solid #000000; }
+  .paper-choice-goal { background: #ffffff; border-inline-start: 3pt solid #000000; }
   .paper-choice-key { border-top: 0; margin-top: 0; padding-top: 0; break-before: page; page-break-before: always; }
 }

@@ -38,7 +38,7 @@
 .sc-summary-list { display: grid; gap: 0.65rem; margin: 1rem 0; }
 .sc-level-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .sc-badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; border: 1px solid var(--line-strong); font-size: 0.82rem; font-weight: 700; }
-.sc-next-card { padding: 1rem 1.1rem; border-left: 4px solid var(--accent); background: var(--paper-soft, var(--surface)); border-radius: var(--radius); margin: 1rem 0; }
+.sc-next-card { padding: 1rem 1.1rem; border-inline-start: 4px solid var(--accent); background: var(--paper-soft, var(--surface)); border-radius: var(--radius); margin: 1rem 0; }
 .sc-next-card h3 { margin: 0 0 0.35rem; font-size: 1.05rem; }
 .sc-next-card p { margin: 0; }
 .guide-table-wrap { overflow-x: auto; max-width: 100%; }

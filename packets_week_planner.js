@@ -34,6 +34,7 @@
     vocab_practice: { label: 'Vocabulary Practice', href: 'packets-vocab.html#practice-mode', learners: false, words: false, firmKey: '' },
     choice: { label: 'Choice, Sort & Write', href: 'packets-choice.html', learners: false, words: false, firmKey: '' },
     manipulatives: { label: 'Visual Math Manipulatives', href: 'packets-manipulatives.html', learners: false, words: false, firmKey: '' },
+    visual_math: { label: 'Visual Math Lessons (20)', href: 'packets-math-routines.html', learners: false, words: false, firmKey: '' },
     story_trail: { label: "Wordwright's Cottage (Story Trail)", href: 'packets-story-trail.html', learners: false, words: true, firmKey: '' }
   };
 
@@ -771,11 +772,13 @@
       var thead = doc.createElement('thead');
       var hRow = doc.createElement('tr');
       var thG = doc.createElement('th');
+      thG.scope = 'col';
       thG.textContent = 'Small Group & Code Names';
       hRow.appendChild(thG);
 
       dayIndices.forEach(function (di) {
         var th = doc.createElement('th');
+        th.scope = 'col';
         th.textContent = DAYS[di] + (di === todayCol ? ' (Today)' : '');
         if (di === todayCol) th.className = 'wk-today-col';
         hRow.appendChild(th);

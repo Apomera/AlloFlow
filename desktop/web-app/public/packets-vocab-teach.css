@@ -44,13 +44,13 @@
   max-width: 42rem;
   padding: 0.9rem 1.1rem;
   border-radius: 12px;
-  border-left: 4px solid var(--accent, #124e45);
+  border-inline-start: 4px solid var(--accent, #124e45);
   background: var(--soft, #e8f3ef);
   text-align: left;
   font-size: 1.12rem;
 }
 .vt-meaning-hidden {
-  border-left: 2.5px dashed var(--accent, #124e45);
+  border-inline-start: 2.5px dashed var(--accent, #124e45);
   border: 2.5px dashed var(--accent, #124e45);
   text-align: center;
   font-weight: 700;
@@ -200,4 +200,13 @@ html[data-reading-theme="dark"] .vt-student-chip[aria-pressed="false"] {
   background: #3f1515;
   border-color: #fca5a5;
   color: #fecaca;
+}
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .vt-student-chip[aria-pressed="false"] {
+  background: #000000;
+  border-color: #ff8080;
+  color: #ff8080;
+}
+@media print {
+  header.top, footer.foot, .vt-stage-top button, .studio-shortcut-opt, .vt-wait-bar, .vt-wait-wrap, .vt-controls, .vt-kbd-hint, [data-studio-kbd-ref], .actions { display: none !important; }
+  .vt-stage-card { break-inside: avoid; border-color: #000000 !important; background: #ffffff !important; color: #000000 !important; }
 }

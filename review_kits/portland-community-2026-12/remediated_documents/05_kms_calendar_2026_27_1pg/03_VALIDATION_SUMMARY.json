@@ -1,0 +1,474 @@
+{
+  "schema": "alloflow.doc_validation.v1",
+  "id": "05_kms_calendar_2026_27_1pg",
+  "title": "King Middle School (PPS) — 2026–2027 Calendar (One-Page)",
+  "category": "K-12 School / Calendar",
+  "status": "remediated_dual_ua2_wt1a_needs_human_at",
+  "provenance": "local_deterministic_rebuild_wave16_dual_ua2_wt1a",
+  "auditedAt": "2026-12-20T23:20:00.230Z",
+  "sourceUrl": "https://king.portlandschools.org/fs/resource-manager/view/af9f5f56-fabc-4947-a33c-cd5bf51d4332",
+  "sourceBytes": 772249,
+  "sourceSha256": "f5ee5f5a755c1f614e69daacb44e10d7965febb9dc26f9582d4a151eddd3ffe1",
+  "remediatedPdfBytes": 358682,
+  "remediatedPdfSha256": "e2b1c2e940923cf4470084e24c10bddf76ebe6882c0b69a2dabf17d18622bf02",
+  "remediatedHtmlSha256": "7df5dd7ad7b05dea4324f4b8684f99b94c7784ded4121b52cc2a92b733ce4a48",
+  "wtpdfDeclarations": [
+    "accessibility"
+  ],
+  "draftAltStatus": "draft_needs_human_review",
+  "profile": "PDF/UA-2",
+  "before": {
+    "failedChecks": 59,
+    "passedChecks": 55516,
+    "failedRules": 5,
+    "passedRules": 1722
+  },
+  "after": {
+    "failedChecks": 0,
+    "passedChecks": 57212,
+    "failedRules": 0,
+    "passedRules": 1727,
+    "axeViolations": 0
+  },
+  "baselineVerapdfUa2": {
+    "status": "noncompliant",
+    "validator": "veraPDF",
+    "profile": "ua2",
+    "standard": "PDF/UA-2 (ISO 14289-2)",
+    "validatorVersion": "1.30.2",
+    "failedRules": 5,
+    "failedChecks": 59,
+    "passedRules": 1722,
+    "passedChecks": 55516,
+    "failedRuleSummaries": [
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "8.8",
+        "testNumber": 1,
+        "description": "All destinations whose target lies within the current document shall be structure destinations",
+        "failedChecks": 48
+      },
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "5",
+        "testNumber": 5,
+        "description": "The value of \"pdfuaid:rev\" shall be \"2024\"",
+        "failedChecks": 1
+      },
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "8.2.5.2",
+        "testNumber": 2,
+        "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace",
+        "failedChecks": 1
+      },
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "5",
+        "testNumber": 2,
+        "description": "The value of \"pdfuaid:part\" shall be the part number of the International Standard to which the file conforms",
+        "failedChecks": 1
+      },
+      {
+        "specification": "ISO 14289-2:2024",
+        "clause": "8.2.5.28.2",
+        "testNumber": 1,
+        "description": "A Figure structure element shall have at least one of the following properties: a) an alternate description (Alt property), as specified in ISO 32000-2:2020, 14.9.3; b) a replacement text (ActualText property) that represents the content enclosed by the Figure structure element",
+        "failedChecks": 8
+      }
+    ],
+    "inputSha256": "f5ee5f5a755c1f614e69daacb44e10d7965febb9dc26f9582d4a151eddd3ffe1",
+    "inputBytes": 772249,
+    "validatedAt": "2026-12-20T22:45:26.961Z",
+    "validationDurationMs": 9027
+  },
+  "baselineVerapdfUa1": {
+    "profile": "ua1",
+    "standard": "PDF/UA-1 (ISO 14289-1)",
+    "compliant": false,
+    "failedRules": 2,
+    "failedChecks": 20,
+    "passedChecks": 32039,
+    "failedRuleSummaries": [
+      {
+        "clause": "7.3",
+        "testNumber": 1,
+        "failedChecks": 8,
+        "description": "Figure tags shall include an alternative representation or replacement text."
+      },
+      {
+        "clause": "7.4.2",
+        "testNumber": 1,
+        "failedChecks": 12,
+        "description": "Heading hierarchy skips (H2 -> H5)."
+      }
+    ]
+  },
+  "baselineWtpdfAudit": [
+    {
+      "status": "noncompliant",
+      "validator": "veraPDF",
+      "profile": "wt1a",
+      "standard": "WTPDF 1.0 Accessibility (wt1a)",
+      "validatorVersion": "1.30.2",
+      "failedRules": 4,
+      "failedChecks": 58,
+      "passedRules": 1719,
+      "passedChecks": 55513,
+      "failedRuleSummaries": [
+        {
+          "specification": "WTPDF1.0",
+          "clause": "8.8",
+          "testNumber": 1,
+          "description": "All destinations whose target lies within the current document shall be structure destinations",
+          "failedChecks": 48
+        },
+        {
+          "specification": "WTPDF1.0",
+          "clause": "8.2.5.2",
+          "testNumber": 2,
+          "description": "The structure tree root shall contain a single Document structure element as its only child. The namespace for that element shall be specified as the PDF 2.0 namespace",
+          "failedChecks": 1
+        },
+        {
+          "specification": "WTPDF1.0",
+          "clause": "8.2.5.28.2",
+          "testNumber": 1,
+          "description": "A Figure structure element shall have at least one of the following properties: a) an alternate description (Alt property), as specified in ISO 32000-2:2020, 14.9.3; b) a replacement text (ActualText property) that represents the content enclosed by the Figure structure element",
+          "failedChecks": 8
+        },
+        {
+          "specification": "WTPDF1.0",
+          "clause": "6.1.3",
+          "testNumber": 1,
+          "description": "File conforming to the WTPDF 1.0 conformance level for accessibility shall include a PDF Declaration with the URI identifier \"http://pdfa.org/declarations/wtpdf#accessibility1.0\" as its pdfd:conformsTo entry",
+          "failedChecks": 1
+        }
+      ],
+      "inputSha256": "f5ee5f5a755c1f614e69daacb44e10d7965febb9dc26f9582d4a151eddd3ffe1",
+      "inputBytes": 772249,
+      "validatedAt": "2026-12-20T22:45:36.672Z",
+      "validationDurationMs": 9705
+    }
+  ],
+  "remediatedVerapdfUa2": {
+    "status": "compliant",
+    "validator": "veraPDF",
+    "profile": "ua2",
+    "standard": "PDF/UA-2 (ISO 14289-2)",
+    "validatorVersion": "1.30.2",
+    "failedRules": 0,
+    "failedChecks": 0,
+    "passedRules": 1727,
+    "passedChecks": 57212,
+    "failedRuleSummaries": [],
+    "inputSha256": "e2b1c2e940923cf4470084e24c10bddf76ebe6882c0b69a2dabf17d18622bf02",
+    "inputBytes": 358682,
+    "validatedAt": "2026-12-20T23:19:51.384Z",
+    "validationDurationMs": 11201
+  },
+  "wtpdfAudit": [
+    {
+      "status": "compliant",
+      "validator": "veraPDF",
+      "profile": "wt1a",
+      "standard": "WTPDF 1.0 Accessibility (wt1a)",
+      "validatorVersion": "1.30.2",
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1723,
+      "passedChecks": 57208,
+      "failedRuleSummaries": [],
+      "inputSha256": "e2b1c2e940923cf4470084e24c10bddf76ebe6882c0b69a2dabf17d18622bf02",
+      "inputBytes": 358682,
+      "validatedAt": "2026-12-20T23:20:00.215Z",
+      "validationDurationMs": 8828
+    }
+  ],
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 26,
+    "incomplete": 0,
+    "violationIds": []
+  },
+  "sourceCoverage": {
+    "status": "matched",
+    "reviewRequired": false,
+    "method": "normalized-token-occurrence-check",
+    "sourceTokens": 715,
+    "outputTokens": 1113,
+    "matchedTokens": 715,
+    "missingTokens": 0,
+    "tokenRecall": 1,
+    "missingPassages": [],
+    "missingPassagesTruncated": 0,
+    "missingWords": [],
+    "extraction": {
+      "method": "pdfjs-text-layer",
+      "pagesExamined": null,
+      "emptyPageCandidates": null,
+      "pageErrorCount": null,
+      "lowConfidencePageCount": null,
+      "errorPages": [],
+      "lowConfidencePages": []
+    },
+    "scope": {
+      "pageRange": null,
+      "wholeDocument": true
+    },
+    "note": "Compares extracted source token occurrences with HTML. Missing tokens can reflect omissions or rewording and require review. A match does not establish reading order, semantic fidelity, correct OCR or visual coverage. Empty page candidates may be intentionally blank."
+  },
+  "matterhornAuditBefore": {
+    "ok": false,
+    "passedChecks": 9,
+    "failedChecks": 2,
+    "totalChecks": 11,
+    "scorePct": 82,
+    "compressedObjectsSupported": true,
+    "objStmDecoded": 0,
+    "hasParentTree": true,
+    "hasXRefStream": false,
+    "pdfVersion": "1.4",
+    "hasPdf2Namespace": false,
+    "pdfUaPart": "1",
+    "hasBookmarksForLongDoc": true,
+    "wtpdfReady": false,
+    "checkpoints": [
+      {
+        "id": "01-005",
+        "name": "Marked PDF & StructTreeRoot",
+        "pass": true,
+        "detail": "Marked=true and StructTreeRoot present"
+      },
+      {
+        "id": "07-001",
+        "name": "DisplayDocTitle & XMP dc:title",
+        "pass": true,
+        "detail": "DisplayDocTitle=true and XMP dc:title present"
+      },
+      {
+        "id": "11-001",
+        "name": "Document Language (/Lang)",
+        "pass": true,
+        "detail": "Catalog /Lang declared"
+      },
+      {
+        "id": "09-004",
+        "name": "Page Tab Order (/Tabs /S)",
+        "pass": true,
+        "detail": "All 1 annotated page(s) use /Tabs /S"
+      },
+      {
+        "id": "13-004",
+        "name": "Link Annotations (/Contents)",
+        "pass": true,
+        "detail": "All 0 link(s) carry /Contents"
+      },
+      {
+        "id": "15-003",
+        "name": "Table Header Scope (/TH /Scope)",
+        "pass": true,
+        "detail": "All 0 /TH header cell(s) carry /Scope or /Headers"
+      },
+      {
+        "id": "13-001",
+        "name": "Figure Alternative Text (/Alt)",
+        "pass": false,
+        "detail": "8 of 8 /Figure element(s) missing /Alt"
+      },
+      {
+        "id": "14-001",
+        "name": "Heading Hierarchy (No Skips)",
+        "pass": false,
+        "detail": "Skipped heading levels: H2->H5, H2->H5, H2->H5, H2->H5, H2->H5, H2->H5, H2->H5, H2->H5, H2->H5, H2->H5, H2->H5, H2->H5"
+      },
+      {
+        "id": "16-001",
+        "name": "List Tag Nesting (/L -> /LI -> /LBody)",
+        "pass": true,
+        "detail": "4 list(s), 12 list item(s) cleanly nested"
+      },
+      {
+        "id": "01-006",
+        "name": "Standard Roles / RoleMap",
+        "pass": true,
+        "detail": "All structure roles are standard or role-mapped"
+      },
+      {
+        "id": "PDF2-Outlines",
+        "name": "PDF Bookmarks (/Outlines for 4+ pages)",
+        "pass": true,
+        "detail": "N/A (1 page(s) <= 3)"
+      }
+    ],
+    "summaryCounts": {
+      "pages": 1,
+      "links": 0,
+      "figures": 8,
+      "figuresMissingBBox": 0,
+      "thCells": 0,
+      "headings": 48,
+      "lists": 4,
+      "objStmDecoded": 0,
+      "parentTreeNumsCount": 1
+    }
+  },
+  "matterhornAudit": {
+    "ok": true,
+    "passedChecks": 11,
+    "failedChecks": 0,
+    "totalChecks": 11,
+    "scorePct": 100,
+    "compressedObjectsSupported": true,
+    "objStmDecoded": 0,
+    "hasParentTree": true,
+    "hasXRefStream": false,
+    "pdfVersion": "1.4",
+    "hasPdf2Namespace": true,
+    "pdfUaPart": "2",
+    "hasBookmarksForLongDoc": true,
+    "wtpdfReady": false,
+    "checkpoints": [
+      {
+        "id": "01-005",
+        "name": "Marked PDF & StructTreeRoot",
+        "pass": true,
+        "detail": "Marked=true and StructTreeRoot present"
+      },
+      {
+        "id": "07-001",
+        "name": "DisplayDocTitle & XMP dc:title",
+        "pass": true,
+        "detail": "DisplayDocTitle=true and XMP dc:title present"
+      },
+      {
+        "id": "11-001",
+        "name": "Document Language (/Lang)",
+        "pass": true,
+        "detail": "Catalog /Lang declared"
+      },
+      {
+        "id": "09-004",
+        "name": "Page Tab Order (/Tabs /S)",
+        "pass": true,
+        "detail": "All 1 annotated page(s) use /Tabs /S"
+      },
+      {
+        "id": "13-004",
+        "name": "Link Annotations (/Contents)",
+        "pass": true,
+        "detail": "All 1 link(s) carry /Contents"
+      },
+      {
+        "id": "15-003",
+        "name": "Table Header Scope (/TH /Scope)",
+        "pass": true,
+        "detail": "All 60 /TH header cell(s) carry /Scope or /Headers"
+      },
+      {
+        "id": "13-001",
+        "name": "Figure Alternative Text (/Alt)",
+        "pass": true,
+        "detail": "All 1 /Figure element(s) carry /Alt"
+      },
+      {
+        "id": "14-001",
+        "name": "Heading Hierarchy (No Skips)",
+        "pass": true,
+        "detail": "21 PDF heading(s) in sequential order"
+      },
+      {
+        "id": "16-001",
+        "name": "List Tag Nesting (/L -> /LI -> /LBody)",
+        "pass": true,
+        "detail": "17 list(s), 39 list item(s) cleanly nested"
+      },
+      {
+        "id": "01-006",
+        "name": "Standard Roles / RoleMap",
+        "pass": true,
+        "detail": "All structure roles are standard or role-mapped"
+      },
+      {
+        "id": "PDF2-Outlines",
+        "name": "PDF Bookmarks (/Outlines for 4+ pages)",
+        "pass": true,
+        "detail": "Catalog /Outlines present across 5 pages"
+      }
+    ],
+    "summaryCounts": {
+      "pages": 5,
+      "links": 1,
+      "figures": 1,
+      "figuresMissingBBox": 1,
+      "thCells": 60,
+      "headings": 21,
+      "lists": 17,
+      "objStmDecoded": 0,
+      "parentTreeNumsCount": 6
+    }
+  },
+  "structureLimitsBefore": {
+    "pdfVersion": "1.4",
+    "hasXRefStream": false,
+    "hasObjStm": false,
+    "hasEncrypt": false,
+    "patchableIncremental": true,
+    "finalizeCompatible": false,
+    "reasons": [
+      "catalog_has_existing_metadata"
+    ]
+  },
+  "structureLimits": {
+    "pdfVersion": "1.4",
+    "hasXRefStream": false,
+    "hasObjStm": false,
+    "hasEncrypt": false,
+    "patchableIncremental": true,
+    "finalizeCompatible": false,
+    "reasons": [
+      "catalog_has_existing_metadata"
+    ]
+  },
+  "humanReviewed": false,
+  "humanReviewRequired": true,
+  "verificationIncomplete": false,
+  "verified": true,
+  "disclaimer": "Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required.",
+  "altFormats": {
+    "largePrint": {
+      "file": "05_LARGE_PRINT_18PT.html",
+      "bytes": 64596,
+      "sha256": "a104db86169b2c01e1e16bcf88871afb3e01456540e3829a52b282a2bbb23eac",
+      "fontSizePt": 18,
+      "standard": "APH/ACB-Large-Print-18pt",
+      "lowVisionToolbar": true
+    },
+    "brf": {
+      "file": "06_BRAILLE_GRADE1.brf",
+      "bytes": 7895,
+      "sha256": "9c3473bc72f8c7a943d6fc5f0beab850f8b820343ca7a193b2f93ea9f779a7f4",
+      "standard": "UEB-Grade-1",
+      "engine": "fallback-nabcc",
+      "droppedCharacters": 23,
+      "droppedSample": [
+        "[",
+        "&",
+        "]",
+        "*"
+      ],
+      "diacriticsSimplified": 0,
+      "reviewRequired": true,
+      "warnings": [
+        "Fallback Grade 1 NABCC Braille dropped 23 unsupported character(s) (sample: [ & ] *). Human braille review required.",
+        "Fallback NABCC encoder outputs uncontracted UEB Grade 1 only (no Grade 2 contractions, Nemeth math, or table formatting); human braille review required."
+      ]
+    },
+    "markdown": {
+      "file": "07_MARKDOWN.md",
+      "bytes": 6386,
+      "sha256": "71063e9a5c9cfff6bb966fd5e76e47b78a1e825cb396a4ccc5d5a0dbedd7ddd7",
+      "generator": "jsdom-semantic-html-to-gfm"
+    }
+  }
+}

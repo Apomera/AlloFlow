@@ -177,7 +177,7 @@
                 <div className="space-y-4 text-xs">
                   {_vhActions.length > 0 && (
                     <div>
-                      <h3 className="mb-2 text-[11px] font-black uppercase tracking-wider text-emerald-300">{tr('voice.help_here', "On this screen")}</h3>
+                      <h3 className="mb-2 text-xs font-black uppercase tracking-wider text-emerald-300">{tr('voice.help_here', "On this screen")}</h3>
                       <div className="flex flex-wrap gap-1.5">
                         {_vhActions.map((act) => (
                           <button
@@ -194,7 +194,7 @@
                     </div>
                   )}
                   <div>
-                    <h3 className="mb-2 text-[11px] font-black uppercase tracking-wider text-indigo-300">{tr('voice.help_listening', "Listening and safety")}</h3>
+                    <h3 className="mb-2 text-xs font-black uppercase tracking-wider text-indigo-300">{tr('voice.help_listening', "Listening and safety")}</h3>
                     <div className="flex flex-wrap gap-1.5">
                       {listeningPhrases.map((item) => (
                         <span key={item} className="inline-flex min-h-9 items-center rounded-full border border-slate-700 bg-slate-800 px-3 py-1 font-semibold text-slate-100">{shownPhrase(item)}</span>
@@ -202,7 +202,7 @@
                     </div>
                   </div>
                   <div>
-                    <h3 className="mb-2 text-[11px] font-black uppercase tracking-wider text-indigo-300">{tr('voice.help_reading', "Reading, voice and scrolling")}</h3>
+                    <h3 className="mb-2 text-xs font-black uppercase tracking-wider text-indigo-300">{tr('voice.help_reading', "Reading, voice and scrolling")}</h3>
                     <div className="flex flex-wrap gap-1.5">
                       {readingPhrases.map((item) => (
                         <button
@@ -218,7 +218,7 @@
                     </div>
                   </div>
                   <div>
-                    <h3 className="mb-2 text-[11px] font-black uppercase tracking-wider text-indigo-300">{tr('voice.help_settings', "Accessibility and study tools")}</h3>
+                    <h3 className="mb-2 text-xs font-black uppercase tracking-wider text-indigo-300">{tr('voice.help_settings', "Accessibility and study tools")}</h3>
                     <div className="flex flex-wrap gap-1.5">
                       {studyPhrases.map((item) => (
                         <button
@@ -256,7 +256,7 @@
               className="no-print fixed bottom-3 left-1/2 z-[2147483050] flex w-[min(95vw,52rem)] -translate-x-1/2 flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-indigo-400 bg-indigo-950/95 px-3.5 py-2 text-xs text-white shadow-2xl backdrop-blur"
             >
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                <span className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-full bg-indigo-700 px-2.5 py-0.5 text-[11px] font-black text-indigo-100">
+                <span className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-full bg-indigo-700 px-2.5 py-0.5 text-xs font-black text-indigo-100">
                   <span aria-hidden="true">{_rvPaused ? '⏸️' : _rvSpeaking ? '🔊' : '🎙️'}</span>
                   {statusLabel(_rvPaused, _rvSpeaking)}
                 </span>
@@ -275,7 +275,7 @@
                     data-help-key="voice_commands_screen_action"
                     title={tr('voice.click_or_say', "Choose this action or say “{command}”.", { command: chip })}
                     onClick={() => handleVoiceQuickCommand(chip)}
-                    className="min-h-11 rounded-full border border-indigo-300/70 bg-indigo-900 px-3 py-1 text-[11px] font-bold text-indigo-100 hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    className="min-h-11 rounded-full border border-indigo-300/70 bg-indigo-900 px-3 py-1 text-xs font-bold text-indigo-100 hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     {shownPhrase(chip)}
                   </button>
@@ -309,13 +309,13 @@
               className="no-print fixed bottom-3 left-1/2 z-[2147483050] flex w-[min(95vw,52rem)] -translate-x-1/2 flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-emerald-400/80 bg-slate-950/95 px-3.5 py-2 text-xs text-white shadow-2xl backdrop-blur"
             >
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                <span className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/60 px-2.5 py-0.5 text-[11px] font-black text-emerald-200">
+                <span className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/60 px-2.5 py-0.5 text-xs font-black text-emerald-200">
                   <span aria-hidden="true">{_gdPaused ? '⏸️' : _gdSpeaking ? '🔊' : '🎙️'}</span>
                   {statusLabel(_gdPaused, _gdSpeaking)}{_vEngineLabel ? <span className="opacity-90"> · {_vEngineLabel}</span> : null}
                 </span>
                 {_gdMicMeter && !_gdPaused && !_gdSpeaking && <_gdMicMeter active placement="inline" motionDisabled={disableAnimations} />}
                 {_gdPatient && (
-                  <span data-voice-patient-badge="true" className="inline-flex shrink-0 items-center rounded-full bg-amber-400/20 border border-amber-300/60 px-2 py-0.5 text-[10px] font-black text-amber-200">
+                  <span data-voice-patient-badge="true" className="inline-flex shrink-0 items-center rounded-full bg-amber-400/20 border border-amber-300/60 px-2 py-0.5 text-xs font-black text-amber-200">
                     {tr('voice.patient_badge', "Longer pauses")}
                   </span>
                 )}
@@ -331,7 +331,7 @@
                   data-help-key="voice_commands_patient_mode"
                   aria-pressed={_gdPatient}
                   onClick={() => handleVoiceQuickCommand('patient listening mode')}
-                  className={`min-h-11 rounded-full border px-3 py-1 text-[11px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${_gdPatient ? 'border-amber-300 bg-amber-400 text-amber-950' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700'}`}
+                  className={`min-h-11 rounded-full border px-3 py-1 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${_gdPatient ? 'border-amber-300 bg-amber-400 text-amber-950' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700'}`}
                 >
                   {_gdPatient ? tr('voice.patient_on', "Longer pauses on") : tr('voice.patient_mode', "Allow longer pauses")}
                 </button>
@@ -340,7 +340,7 @@
                   data-voice-dock-help="true"
                   data-help-key="voice_commands_what_can_i_say"
                   onClick={() => handleVoiceQuickCommand('what can I say')}
-                  className="min-h-11 rounded-full border border-slate-600 bg-slate-800 px-3 py-1 text-[11px] font-bold text-slate-100 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="min-h-11 rounded-full border border-slate-600 bg-slate-800 px-3 py-1 text-xs font-bold text-slate-100 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   {tr('voice.help_ask', "What can I say?")}
                 </button>
@@ -349,7 +349,7 @@
                   data-voice-dock-commands="true"
                   data-help-key="voice_commands_open_guide"
                   onClick={() => setShowVoiceHelpModal(true)}
-                  className="min-h-11 rounded-full border border-indigo-400/70 bg-indigo-900/80 px-3 py-1 text-[11px] font-bold text-indigo-100 hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="min-h-11 rounded-full border border-indigo-400/70 bg-indigo-900/80 px-3 py-1 text-xs font-bold text-indigo-100 hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   {tr('voice.help_open', "Commands")}
                 </button>
@@ -363,7 +363,7 @@
                     if (_gdPaused) lp.resume?.();
                     else lp.pause?.();
                   }}
-                  className="min-h-11 rounded-full border border-slate-600 bg-slate-800 px-3 py-1 text-[11px] font-bold text-slate-100 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="min-h-11 rounded-full border border-slate-600 bg-slate-800 px-3 py-1 text-xs font-bold text-slate-100 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   {_gdPaused ? tr('common.activity_controls.resume', 'Resume') : tr('common.pause', 'Pause')}
                 </button>
@@ -372,7 +372,7 @@
                   data-voice-dock-stop="true"
                   data-help-key="voice_commands_stop"
                 onClick={stopVoice}
-                  className="min-h-11 rounded-full border border-rose-400/70 bg-rose-900/80 px-3 py-1 text-[11px] font-bold text-rose-100 hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="min-h-11 rounded-full border border-rose-400/70 bg-rose-900/80 px-3 py-1 text-xs font-bold text-rose-100 hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   {tr('common.stop', "Stop")}
                 </button>

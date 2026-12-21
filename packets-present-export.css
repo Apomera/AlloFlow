@@ -213,6 +213,15 @@
   #present-export-host .awp-inline-dialog {
     border-color: CanvasText;
   }
+  #present-export-host button[aria-pressed="true"] {
+    border: 3px double Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+  #present-export-host button[aria-pressed="true"]:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

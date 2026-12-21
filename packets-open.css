@@ -15,7 +15,7 @@
 .drop-over { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; margin: 0; padding: 1rem; text-align: center; font-size: 1.5rem; font-weight: 700; color: var(--ink); background: var(--accent-soft); border: 4px dashed var(--accent); pointer-events: none; }
 
 /* What was found */
-.found { margin-top: 1.25rem; padding: clamp(1.1rem, 4vw, 1.75rem); background: var(--surface); border: 1px solid var(--line-strong); border-left: 8px solid var(--accent); border-radius: var(--radius); }
+.found { margin-top: 1.25rem; padding: clamp(1.1rem, 4vw, 1.75rem); background: var(--surface); border: 1px solid var(--line-strong); border-inline-start: 8px solid var(--accent); border-radius: var(--radius); }
 .found h2 { margin-top: 0.25rem; font-size: clamp(1.4rem, 1.2rem + 1vw, 1.9rem); letter-spacing: -0.016em; overflow-wrap: anywhere; }
 .found-line { margin-top: 0.4rem; color: var(--text); }
 .found-place { margin-top: 0.5rem; font-weight: 600; color: var(--ink); }
@@ -80,7 +80,7 @@ body.is-running { overflow: hidden; }
 }
 
 :is(html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) .found {
-  border-left-color: var(--accent);
+  border-inline-start-color: var(--accent);
 }
 
 :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.drop, .drop-over, .found, .open-shelf, .open-progress, .shelf-row, .progress-row, .run, .run-frame) {
@@ -91,7 +91,7 @@ body.is-running { overflow: hidden; }
 }
 
 :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .found {
-  border-left-color: var(--accent);
+  border-inline-start-color: var(--accent);
 }
 
 :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .run-bar {

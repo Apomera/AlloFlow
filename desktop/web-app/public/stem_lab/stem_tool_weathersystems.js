@@ -6175,6 +6175,13 @@ var GEOGRAPHY_PROFILES = {
     st.textContent = "[data-stem-tool-shell=\"weatherSystems\"] :is(button,input,select,summary){touch-action:manipulation}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
     document.head.appendChild(st);
   })();
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-weathersystems-layout-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-weathersystems-layout-css';
+    st.textContent = '.ws-map-grid{display:grid;gap:.75rem;padding:.75rem}@media(min-width:640px){.ws-map-grid{gap:1rem;padding:1rem}}@media(min-width:1024px){.ws-map-grid{grid-template-columns:minmax(0,1fr) 285px;align-items:start}}';
+    document.head.appendChild(st);
+  })();
   window.StemLab.registerTool('weatherSystems', {
     icon: '\uD83C\uDF26\uFE0F',
     label: 'Weather Systems & Forecasting',
@@ -10645,35 +10652,41 @@ var geographyGroup = new THREE.Group();
         var progress = Math.round(earned / badges.length * 100);
         var open = !!d.badgeBoardOpen;
         return h('section', { className: 'border-b ' + (dark ? 'border-slate-800 bg-gradient-to-r from-slate-950 via-indigo-950/40 to-slate-950' : 'border-indigo-100 bg-gradient-to-r from-white via-indigo-50 to-white'), 'data-weather-badge-board': true, 'aria-labelledby': 'meteorologist-badges-title' },
-          h('div', { className: 'mx-auto max-w-7xl px-4 py-3' },
-            h('div', { className: 'flex flex-wrap items-center gap-3' },
-              h('div', { className: 'flex min-w-0 flex-1 items-center gap-3' },
-                h('div', { className: 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-xl shadow-lg', 'aria-hidden': true }, '\uD83C\uDFC5'),
-                h('div', { className: 'min-w-0' },
-                  h('p', { className: 'text-[0.6875rem] font-black uppercase tracking-widest ' + indigoAccentClass }, 'Career pathway'),
-                  h('h3', { id: 'meteorologist-badges-title', className: 'text-sm font-black' }, 'Meteorologist Badge Board'),
-                  h('p', { className: 'text-xs leading-snug ' + mutedClass }, nextBadge ? 'Next: ' + nextBadge.title + ' - ' + nextBadge.detail : 'All badges earned - keep testing new weather stories!')
-                )
+          h('div', { className: 'mx-auto max-w-7xl px-3 py-1.5 sm:px-4 sm:py-2' },
+            h('details', { open: open || undefined, 'data-weather-badge-details': true },
+              h('summary', { className: 'cursor-pointer py-1.5 text-xs font-black leading-snug' },
+                h('span', null, '\uD83C\uDFC5 Meteorologist Badge Board · ' + earned + '/' + badges.length + ' (' + progress + '%)'),
+                h('span', { className: 'text-[0.6875rem] font-bold ' + indigoAccentClass }, ' · ' + (nextBadge ? 'Next: ' + nextBadge.title : 'All earned'))
               ),
-              h('div', { className: 'min-w-[150px] flex-1 basis-full sm:basis-auto sm:max-w-xs' },
-                h('div', { className: 'mb-1 flex items-center justify-between text-xs font-bold' }, h('span', null, earned + ' of ' + badges.length + ' earned'), h('span', { className: indigoAccentClass }, progress + '%')),
-                h('div', { className: 'h-2 overflow-hidden rounded-full ' + (dark ? 'bg-slate-800' : 'bg-indigo-100'), role: 'progressbar', 'aria-label': __alloT('stem.weathersystems.a11y_meteorologist_badges_earned', 'Meteorologist badges earned'), 'aria-valuemin': 0, 'aria-valuemax': badges.length, 'aria-valuenow': earned },
-                  h('div', { className: 'h-full rounded-full bg-gradient-to-r from-indigo-400 via-fuchsia-400 to-amber-300 transition-all motion-reduce:transition-none', style: { width: progress + '%' } })
-                )
-              ),
-              nextBadge && h('button', { type: 'button', onClick: function () { update({ tab: nextBadge.tab }); }, className: 'min-h-11 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-black text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-300' }, nextBadge.action + ' \u2192'),
-              h('button', { type: 'button', onClick: function () { update({ badgeBoardOpen: !open }); }, 'aria-expanded': open, 'aria-controls': 'meteorologist-badge-grid', className: buttonClass + ' text-xs' }, open ? 'Hide badges' : 'Show badges')
-            ),
-            open && h('div', { id: 'meteorologist-badge-grid', className: 'mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5', role: 'list', 'aria-label': __alloT('stem.weathersystems.a11y_meteorologist_achievement_badges', 'Meteorologist achievement badges') }, badges.map(function (badge) {
-              return h('div', { key: badge.id, role: 'listitem', 'aria-label': badge.title + (badge.complete ? ' earned' : ' in progress'), className: 'rounded-xl border p-3 transition-colors motion-reduce:transition-none ' + (badge.complete ? (dark ? 'border-amber-400/40 bg-amber-400/10' : 'border-amber-200 bg-amber-50') : (dark ? 'border-slate-700 bg-slate-900/70' : 'border-slate-200 bg-white/80')) },
-                h('div', { className: 'flex items-start justify-between gap-2' },
-                  h('span', { className: 'text-xl ' + (badge.complete ? '' : 'grayscale opacity-60'), 'aria-hidden': true }, badge.icon),
-                  h('span', { className: 'rounded-full px-2 py-0.5 text-[0.6875rem] font-black ' + (badge.complete ? 'bg-amber-300 text-amber-950' : (dark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600')) }, badge.complete ? '\u2713 Earned' : badge.progress)
+              h('div', { className: 'mt-2 flex flex-wrap items-center gap-3' },
+                h('div', { className: 'flex min-w-0 flex-1 items-center gap-3' },
+                  h('div', { className: 'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-lg shadow-lg', 'aria-hidden': true }, '\uD83C\uDFC5'),
+                  h('div', { className: 'min-w-0' },
+                    h('p', { className: 'text-[0.6875rem] font-black uppercase tracking-widest ' + indigoAccentClass }, 'Career pathway'),
+                    h('h3', { id: 'meteorologist-badges-title', className: 'text-sm font-black' }, 'Meteorologist Badge Board'),
+                    h('p', { className: 'text-xs leading-snug ' + mutedClass }, nextBadge ? 'Next: ' + nextBadge.title + ' - ' + nextBadge.detail : 'All badges earned - keep testing new weather stories!')
+                  )
                 ),
-                h('p', { className: 'mt-2 text-xs font-black' }, badge.title),
-                h('p', { className: 'mt-1 text-xs leading-snug ' + mutedClass }, badge.detail)
-              );
-            }))
+                h('div', { className: 'min-w-[150px] flex-1 basis-full sm:basis-auto sm:max-w-xs' },
+                  h('div', { className: 'mb-1 flex items-center justify-between text-xs font-bold' }, h('span', null, earned + ' of ' + badges.length + ' earned'), h('span', { className: indigoAccentClass }, progress + '%')),
+                  h('div', { className: 'h-2 overflow-hidden rounded-full ' + (dark ? 'bg-slate-800' : 'bg-indigo-100'), role: 'progressbar', 'aria-label': __alloT('stem.weathersystems.a11y_meteorologist_badges_earned', 'Meteorologist badges earned'), 'aria-valuemin': 0, 'aria-valuemax': badges.length, 'aria-valuenow': earned },
+                    h('div', { className: 'h-full rounded-full bg-gradient-to-r from-indigo-400 via-fuchsia-400 to-amber-300 transition-all motion-reduce:transition-none', style: { width: progress + '%' } })
+                  )
+                ),
+                nextBadge && h('button', { type: 'button', onClick: function () { update({ tab: nextBadge.tab }); }, className: 'min-h-11 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-black text-white shadow-sm hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-300' }, nextBadge.action + ' \u2192'),
+                h('button', { type: 'button', onClick: function () { update({ badgeBoardOpen: !open }); }, 'aria-expanded': open, 'aria-controls': 'meteorologist-badge-grid', className: buttonClass + ' text-xs' }, open ? 'Hide badges' : 'Show badges')
+              ),
+              open && h('div', { id: 'meteorologist-badge-grid', className: 'mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5', role: 'list', 'aria-label': __alloT('stem.weathersystems.a11y_meteorologist_achievement_badges', 'Meteorologist achievement badges') }, badges.map(function (badge) {
+                return h('div', { key: badge.id, role: 'listitem', 'aria-label': badge.title + (badge.complete ? ' earned' : ' in progress'), className: 'rounded-xl border p-3 transition-colors motion-reduce:transition-none ' + (badge.complete ? (dark ? 'border-amber-400/40 bg-amber-400/10' : 'border-amber-200 bg-amber-50') : (dark ? 'border-slate-700 bg-slate-900/70' : 'border-slate-200 bg-white/80')) },
+                  h('div', { className: 'flex items-start justify-between gap-2' },
+                    h('span', { className: 'text-xl ' + (badge.complete ? '' : 'grayscale opacity-60'), 'aria-hidden': true }, badge.icon),
+                    h('span', { className: 'rounded-full px-2 py-0.5 text-[0.6875rem] font-black ' + (badge.complete ? 'bg-amber-300 text-amber-950' : (dark ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600')) }, badge.complete ? '\u2713 Earned' : badge.progress)
+                  ),
+                  h('p', { className: 'mt-2 text-xs font-black' }, badge.title),
+                  h('p', { className: 'mt-1 text-xs leading-snug ' + mutedClass }, badge.detail)
+                );
+              }))
+            )
           )
         );
       }
@@ -10718,45 +10731,48 @@ var geographyGroup = new THREE.Group();
           'data-weather-investigation-pathway': true,
           'aria-labelledby': 'weather-investigation-pathway-title'
         },
-          h('div', { className: 'mx-auto max-w-7xl px-4 py-4' },
-            h('div', { className: 'flex flex-wrap items-start justify-between gap-3' },
-              h('div', null,
-                h('p', { className: 'text-xs font-black uppercase tracking-widest ' + tealAccentClass }, 'Learning journey'),
-                h('h3', { id: 'weather-investigation-pathway-title', className: 'mt-1 text-base font-black' }, early ? 'Weather Detective Path' : 'Investigation Pathway'),
-                h('p', { className: 'mt-1 text-xs ' + mutedClass }, nextStage ? 'Recommended next: ' + nextStage.action + '.' : 'Investigation cycle complete. Keep testing new scenarios and improving explanations.')
+          h('div', { className: 'mx-auto max-w-7xl px-3 py-1.5 sm:px-4 sm:py-2' },
+            h('details', { 'data-weather-pathway-details': true },
+              h('summary', { className: 'cursor-pointer py-1.5 text-xs font-black leading-snug' },
+                h('span', { id: 'weather-investigation-pathway-title' }, (early ? 'Weather Detective Path' : 'Investigation Pathway') + ' · ' + completedCount + ' of ' + stages.length + ' stages'),
+                h('span', { className: 'text-[0.6875rem] font-bold ' + tealAccentClass }, ' · ' + (nextStage ? 'Next: ' + nextStage.label : 'Cycle complete'))
               ),
-              h('div', { className: 'min-w-[150px] text-right' },
-                h('p', { className: 'text-sm font-black ' + tealAccentClass }, completedCount + ' of ' + stages.length + ' stages'),
-                h('p', { className: 'text-[0.6875rem] font-bold ' + mutedClass }, nextStage ? 'Next: ' + nextStage.label : 'Cycle complete'),
-                h('div', { className: 'mt-2 h-2 overflow-hidden rounded-full ' + (dark ? 'bg-slate-800' : 'bg-teal-100'), role: 'progressbar', 'aria-label': __alloT('stem.weathersystems.a11y_weather_investigation_pathway_progress', 'Weather investigation pathway progress'), 'aria-valuemin': 0, 'aria-valuemax': stages.length, 'aria-valuenow': completedCount },
-                  h('div', { className: 'h-full rounded-full bg-gradient-to-r from-teal-500 to-cyan-500 transition-all motion-reduce:transition-none', style: { width: (completedCount / stages.length * 100) + '%' } })
+              h('div', { className: 'mt-2 flex flex-wrap items-start justify-between gap-3' },
+                h('div', null,
+                  h('p', { className: 'text-xs font-black uppercase tracking-widest ' + tealAccentClass }, 'Learning journey'),
+                  h('p', { className: 'mt-1 text-xs ' + mutedClass }, nextStage ? 'Recommended next: ' + nextStage.action + '.' : 'Investigation cycle complete. Keep testing new scenarios and improving explanations.')
+                ),
+                h('div', { className: 'min-w-[150px] text-right' },
+                  h('div', { className: 'h-2 overflow-hidden rounded-full ' + (dark ? 'bg-slate-800' : 'bg-teal-100'), role: 'progressbar', 'aria-label': __alloT('stem.weathersystems.a11y_weather_investigation_pathway_progress', 'Weather investigation pathway progress'), 'aria-valuemin': 0, 'aria-valuemax': stages.length, 'aria-valuenow': completedCount },
+                    h('div', { className: 'h-full rounded-full bg-gradient-to-r from-teal-500 to-cyan-500 transition-all motion-reduce:transition-none', style: { width: (completedCount / stages.length * 100) + '%' } })
+                  )
                 )
-              )
-            ),
-            h('ol', { className: 'mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5', 'aria-label': __alloT('stem.weathersystems.a11y_weather_investigation_stages', 'Weather investigation stages') }, stages.map(function (stage, index) {
-              var recommended = nextStage && nextStage.id === stage.id;
-              var stateClass = stage.complete
-                ? (dark ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-100' : 'border-emerald-200 bg-emerald-50 text-emerald-950')
-                : recommended
-                  ? (dark ? 'border-sky-300 bg-sky-400/15 text-white ring-2 ring-sky-400/30' : 'border-sky-400 bg-sky-50 text-sky-950 ring-2 ring-sky-200')
-                  : (dark ? 'border-slate-700 bg-slate-900/70 text-slate-200' : 'border-slate-200 bg-slate-50 text-slate-800');
-              return h('li', { key: stage.id },
-                h('button', {
-                  type: 'button',
-                  onClick: function () { openStage(stage); },
-                  'aria-current': recommended ? 'step' : undefined,
-                  'aria-label': stage.label + '. ' + (stage.complete ? 'Complete. ' : recommended ? 'Recommended next step. ' : 'Not yet complete. ') + stage.detail,
-                  className: 'min-h-24 w-full rounded-xl border p-3 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-teal-400 ' + stateClass
-                },
-                  h('div', { className: 'flex items-start justify-between gap-2' },
-                    h('span', { className: 'text-xl', 'aria-hidden': true }, stage.icon),
-                    h('span', { className: 'rounded-full px-2 py-0.5 text-[0.6875rem] font-black ' + (stage.complete ? 'bg-emerald-300 text-emerald-950' : recommended ? 'bg-sky-300 text-sky-950' : (dark ? 'bg-slate-800 text-slate-300' : 'bg-white text-slate-700')) }, stage.complete ? 'Done' : recommended ? 'Next' : String(index + 1))
-                  ),
-                  h('span', { className: 'mt-2 block text-xs font-black' }, stage.label),
-                  h('span', { className: 'mt-1 block text-[0.6875rem] leading-snug opacity-85' }, stage.detail)
-                )
-              );
-            }))
+              ),
+              h('ol', { className: 'mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5', 'aria-label': __alloT('stem.weathersystems.a11y_weather_investigation_stages', 'Weather investigation stages') }, stages.map(function (stage, index) {
+                var recommended = nextStage && nextStage.id === stage.id;
+                var stateClass = stage.complete
+                  ? (dark ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-100' : 'border-emerald-200 bg-emerald-50 text-emerald-950')
+                  : recommended
+                    ? (dark ? 'border-sky-300 bg-sky-400/15 text-white ring-2 ring-sky-400/30' : 'border-sky-400 bg-sky-50 text-sky-950 ring-2 ring-sky-200')
+                    : (dark ? 'border-slate-700 bg-slate-900/70 text-slate-200' : 'border-slate-200 bg-slate-50 text-slate-800');
+                return h('li', { key: stage.id },
+                  h('button', {
+                    type: 'button',
+                    onClick: function () { openStage(stage); },
+                    'aria-current': recommended ? 'step' : undefined,
+                    'aria-label': stage.label + '. ' + (stage.complete ? 'Complete. ' : recommended ? 'Recommended next step. ' : 'Not yet complete. ') + stage.detail,
+                    className: 'min-h-20 w-full rounded-xl border p-2.5 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-teal-400 ' + stateClass
+                  },
+                    h('div', { className: 'flex items-start justify-between gap-2' },
+                      h('span', { className: 'text-lg', 'aria-hidden': true }, stage.icon),
+                      h('span', { className: 'rounded-full px-2 py-0.5 text-[0.6875rem] font-black ' + (stage.complete ? 'bg-emerald-300 text-emerald-950' : recommended ? 'bg-sky-300 text-sky-950' : (dark ? 'bg-slate-800 text-slate-300' : 'bg-white text-slate-700')) }, stage.complete ? 'Done' : recommended ? 'Next' : String(index + 1))
+                    ),
+                    h('span', { className: 'mt-1.5 block text-xs font-black' }, stage.label),
+                    h('span', { className: 'mt-0.5 block text-[0.6875rem] leading-snug opacity-85' }, stage.detail)
+                  )
+                );
+              }))
+            )
           )
         );
       }
@@ -10778,22 +10794,22 @@ var geographyGroup = new THREE.Group();
           className: 'border-b ' + (dark ? 'border-slate-800 bg-slate-950/95' : 'border-sky-200 bg-white/95')
         },
           h('div', {
-            className: 'px-4 py-3.5',
+            className: 'px-3 py-2 sm:px-4 sm:py-3',
             style: contrast
               ? { backgroundColor: '#000000', color: '#ffffff', borderBottom: '2px solid #ffff00' }
               : { backgroundColor: '#0c2340', backgroundImage: 'linear-gradient(125deg, #020617 0%, #0c2d48 54%, #1e3a5f 100%)', color: '#ffffff', borderBottom: '1px solid rgba(125,211,252,0.28)' }
           },
-            h('div', { className: 'flex flex-wrap items-center gap-3' },
+            h('div', { className: 'flex flex-wrap items-center gap-2 sm:gap-3' },
               h('button', {
                 type: 'button',
                 onClick: function () { setStemLabTool(null); },
-                className: 'min-h-11 rounded-xl border px-3 py-2 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:outline-none',
+                className: 'min-h-11 rounded-xl border px-2.5 py-1.5 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:outline-none sm:px-3 sm:py-2',
                 style: contrast
                   ? { backgroundColor: '#000000', color: '#ffff00', borderColor: '#ffff00' }
                   : { backgroundColor: 'rgba(255,255,255,0.12)', color: '#ffffff', borderColor: 'rgba(186,230,253,0.35)' },
                 'aria-label': __alloT('stem.weathersystems.a11y_back_to_stem_tools', 'Back to STEM tools')
               }, '\u2190 Back'),
-              h('svg', { width: 46, height: 46, viewBox: '0 0 48 48', 'aria-hidden': 'true', style: { flexShrink: 0 } },
+              h('svg', { width: 40, height: 40, viewBox: '0 0 48 48', 'aria-hidden': 'true', className: 'hidden sm:block', style: { flexShrink: 0 } },
                 h('rect', { x: 2, y: 2, width: 44, height: 44, rx: 12, fill: contrast ? '#000000' : '#0b1c33', stroke: contrast ? '#ffff00' : '#56b4e9', strokeWidth: 1.5 }),
                 h('circle', { cx: 24, cy: 24, r: 15, fill: 'none', stroke: contrast ? '#ffffff' : 'rgba(125,211,252,0.4)', strokeWidth: 1.2, strokeDasharray: '3 2' }),
                 h('circle', { cx: 24, cy: 24, r: 9, fill: 'none', stroke: contrast ? '#00ffff' : '#56b4e9', strokeWidth: 1.4 }),
@@ -10802,17 +10818,17 @@ var geographyGroup = new THREE.Group();
                 h('circle', { cx: 24, cy: 24, r: 3, fill: contrast ? '#ffff00' : '#e69f00' })
               ),
               h('div', { className: 'min-w-0 flex-1' },
-                h('div', { className: 'flex flex-wrap items-center gap-2' },
-                  h('span', { className: 'rounded-full px-2.5 py-0.5 text-[0.625rem] font-black uppercase tracking-wider', style: { backgroundColor: contrast ? '#000000' : '#0369a1', color: contrast ? '#ffff00' : '#e0f2fe', border: '1px solid ' + (contrast ? '#ffff00' : 'rgba(186,230,253,0.4)') } }, __alloT('stem.weathersystems.subject_badge', 'Earth Science · Meteorology')),
-                  h('span', { className: 'rounded-full px-2 py-0.5 text-xs font-black uppercase tracking-wide', style: { backgroundColor: contrast ? '#000000' : '#0f172a', color: '#ffffff', border: '1px solid ' + (contrast ? '#ffffff' : 'rgba(255,255,255,0.28)') } }, band)
+                h('div', { className: 'flex flex-wrap items-center gap-1.5' },
+                  h('span', { className: 'hidden rounded-full px-2 py-0.5 text-[0.625rem] font-black uppercase tracking-wider sm:inline-block', style: { backgroundColor: contrast ? '#000000' : '#0369a1', color: contrast ? '#ffff00' : '#e0f2fe', border: '1px solid ' + (contrast ? '#ffff00' : 'rgba(186,230,253,0.4)') } }, __alloT('stem.weathersystems.subject_badge', 'Earth Science · Meteorology')),
+                  h('span', { className: 'rounded-full px-2 py-0.5 text-[0.6875rem] font-black uppercase tracking-wide', style: { backgroundColor: contrast ? '#000000' : '#0f172a', color: '#ffffff', border: '1px solid ' + (contrast ? '#ffffff' : 'rgba(255,255,255,0.28)') } }, band)
                 ),
-                h('h2', { className: 'mt-1 text-lg sm:text-xl font-black tracking-tight text-white' }, 'Weather Systems & Forecasting'),
-                h('p', { className: 'text-xs', style: { color: contrast ? '#ffffff' : '#bae6fd' } }, 'Observe patterns, test a model, and defend a forecast with evidence.')
+                h('h2', { className: 'mt-0.5 text-base font-black leading-tight tracking-tight text-white sm:text-xl' }, 'Weather Systems & Forecasting'),
+                h('p', { className: 'hidden text-xs sm:block', style: { color: contrast ? '#ffffff' : '#bae6fd' } }, 'Observe patterns, test a model, and defend a forecast with evidence.')
               ),
-              h('div', { className: 'flex flex-wrap items-center gap-2', style: { minWidth: 0 } },
-                !hideForecastSpoilers && h('span', { className: 'rounded-full px-2.5 py-1 text-xs font-bold tabular-nums', style: { backgroundColor: contrast ? '#000000' : '#0f172a', color: contrast ? '#ffff00' : '#7dd3fc', border: '1px solid ' + (contrast ? '#ffff00' : 'rgba(125,211,252,0.38)') } },
+              h('div', { className: 'flex w-full flex-wrap items-center gap-1.5 sm:w-auto sm:gap-2', style: { minWidth: 0 } },
+                !hideForecastSpoilers && h('span', { className: 'rounded-full px-2 py-0.5 text-[0.6875rem] font-bold tabular-nums sm:px-2.5 sm:py-1 sm:text-xs', style: { backgroundColor: contrast ? '#000000' : '#0f172a', color: contrast ? '#ffff00' : '#7dd3fc', border: '1px solid ' + (contrast ? '#ffff00' : 'rgba(125,211,252,0.38)') } },
                   scenario.name + ' · T+' + state.simHour + 'h'),
-                !hideForecastSpoilers && h('span', { className: 'rounded-full px-2.5 py-1 text-xs font-bold tabular-nums', style: { backgroundColor: contrast ? '#000000' : '#0f172a', color: '#ffffff', border: '1px solid ' + (contrast ? '#ffffff' : 'rgba(255,255,255,0.25)') } },
+                !hideForecastSpoilers && h('span', { className: 'hidden rounded-full px-2.5 py-1 text-xs font-bold tabular-nums sm:inline-block', style: { backgroundColor: contrast ? '#000000' : '#0f172a', color: '#ffffff', border: '1px solid ' + (contrast ? '#ffffff' : 'rgba(255,255,255,0.25)') } },
                   current.temperature + '\u00B0C · ' + current.pressure + ' hPa · ' + cardinal(current.windDir) + ' ' + current.windSpeed + ' km/h'),
                 h('button', {
                   type: 'button',
@@ -10823,7 +10839,7 @@ var geographyGroup = new THREE.Group();
                     });
                     if (addToast) addToast('Weather snapshot saved.', 'success');
                   },
-                  className: 'min-h-11 rounded-xl border px-3 py-2 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:outline-none',
+                  className: 'ml-auto min-h-11 rounded-xl border px-2.5 py-1.5 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:outline-none sm:ml-0 sm:px-3 sm:py-2',
                   style: contrast
                     ? { backgroundColor: '#000000', color: '#ffff00', borderColor: '#ffff00' }
                     : { backgroundColor: 'rgba(255,255,255,0.12)', color: '#ffffff', borderColor: 'rgba(186,230,253,0.35)' }
@@ -10831,7 +10847,7 @@ var geographyGroup = new THREE.Group();
               )
             )
           ),
-          h('div', { className: 'flex flex-wrap gap-2 px-4 py-3', role: 'tablist', 'aria-label': __alloT('stem.weathersystems.a11y_weather_lab_sections', 'Weather lab sections') },
+          h('div', { className: 'flex flex-nowrap gap-1.5 overflow-x-auto px-3 py-2 sm:flex-wrap sm:gap-2 sm:px-4 sm:py-2.5', role: 'tablist', 'aria-label': __alloT('stem.weathersystems.a11y_weather_lab_sections', 'Weather lab sections') },
             tabs.map(function (tab, tabIndex) {
               var active = activeTabId === tab.id;
               return h('button', {
@@ -10859,7 +10875,7 @@ var geographyGroup = new THREE.Group();
                   });
                   if (announce) announce(nextTab.label + ' selected.');
                 },
-                className: 'min-h-11 rounded-full px-4 py-2 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-300 focus-visible:outline-none ' + (active ? 'bg-sky-700 text-white shadow-sm' : (dark ? 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700' : 'bg-sky-100 text-sky-900 hover:bg-sky-200 border border-sky-200'))
+                className: 'min-h-11 shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-300 focus-visible:outline-none sm:px-4 sm:py-2 ' + (active ? 'bg-sky-700 text-white shadow-sm' : (dark ? 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700' : 'bg-sky-100 text-sky-900 hover:bg-sky-200 border border-sky-200'))
               }, tab.icon + ' ' + tab.label);
             })
           )
@@ -12641,25 +12657,7 @@ var geographyGroup = new THREE.Group();
           { label: 'Wind', value: cardinal(current.windDir) + ' ' + current.windSpeed + ' km/h', note: 'direction + speed' },
           { label: 'Precip potential', value: current.precipPotential + '%', note: current.precipType === 'none' ? 'no type triggered' : current.precipType }
         ];
-        return h('div', { className: 'grid gap-4 p-4 lg:grid-cols-[285px_minmax(0,1fr)]' },
-          h('aside', { className: 'space-y-3' },
-            scenarioPicker(),
-            h('div', { className: panelClass + ' space-y-3 p-3' },
-              h('div', { className: 'flex items-center justify-between' },
-                h('p', { className: 'text-xs font-black uppercase tracking-wide ' + skyAccentClass }, showAdvanced ? 'Model variables' : 'Weather controls'),
-                h('button', { type: 'button', onClick: function () { applyScenario(scenario.id); }, className: 'min-h-11 rounded-lg px-2 text-xs font-bold ' + skyAccentClass + ' hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-300 focus-visible:outline-none' }, 'Reset')
-              ),
-              rangeControl('temp', 'Air temperature', -15, 38, 1, state.temp, '\u00B0C'),
-              rangeControl('humidity', 'Relative humidity', 10, 100, 1, state.humidity, '%'),
-              showAdvanced && rangeControl('pressure', 'Sea-level pressure', 980, 1040, 1, state.pressure, ' hPa'),
-              rangeControl('windSpeed', 'Wind speed', 0, 80, 1, state.windSpeed, ' km/h'),
-              showAdvanced && rangeControl('windDir', 'Wind direction', 0, 359, 5, state.windDir, '\u00B0'),
-              showAdvanced && rangeControl('frontSpeed', 'Front speed', 0, 65, 1, state.frontSpeed, ' km/h'),
-              (band === '9-12') && rangeControl('instability', 'Instability index', 0, 100, 1, state.instability, ''),
-              (band === '9-12') && rangeControl('terrain', 'Terrain lift', 0, 100, 1, state.terrain, '')
-            ),
-            visualSceneStudio()
-          ),
+        return h('div', { className: 'ws-map-grid' },
           h('main', { className: 'min-w-0 space-y-4' },
             h('div', { className: panelClass + ' overflow-hidden' },
               h('div', { className: 'flex flex-wrap items-center justify-between gap-3 border-b p-3 ' + (dark ? 'border-slate-700' : 'border-sky-200') },
@@ -12761,6 +12759,24 @@ var geographyGroup = new THREE.Group();
             stationModelPanel(),
             observationLogPanel(),
             trendChart()
+          ),
+          h('aside', { className: 'space-y-3' },
+            scenarioPicker(),
+            h('div', { className: panelClass + ' space-y-3 p-3' },
+              h('div', { className: 'flex items-center justify-between' },
+                h('p', { className: 'text-xs font-black uppercase tracking-wide ' + skyAccentClass }, showAdvanced ? 'Model variables' : 'Weather controls'),
+                h('button', { type: 'button', onClick: function () { applyScenario(scenario.id); }, className: 'min-h-11 rounded-lg px-2 text-xs font-bold ' + skyAccentClass + ' hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-yellow-300 focus-visible:outline-none' }, 'Reset')
+              ),
+              rangeControl('temp', 'Air temperature', -15, 38, 1, state.temp, '\u00B0C'),
+              rangeControl('humidity', 'Relative humidity', 10, 100, 1, state.humidity, '%'),
+              showAdvanced && rangeControl('pressure', 'Sea-level pressure', 980, 1040, 1, state.pressure, ' hPa'),
+              rangeControl('windSpeed', 'Wind speed', 0, 80, 1, state.windSpeed, ' km/h'),
+              showAdvanced && rangeControl('windDir', 'Wind direction', 0, 359, 5, state.windDir, '\u00B0'),
+              showAdvanced && rangeControl('frontSpeed', 'Front speed', 0, 65, 1, state.frontSpeed, ' km/h'),
+              (band === '9-12') && rangeControl('instability', 'Instability index', 0, 100, 1, state.instability, ''),
+              (band === '9-12') && rangeControl('terrain', 'Terrain lift', 0, 100, 1, state.terrain, '')
+            ),
+            visualSceneStudio()
           )
         );
       }

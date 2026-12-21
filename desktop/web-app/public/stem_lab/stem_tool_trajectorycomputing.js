@@ -1795,6 +1795,77 @@
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
+  var TC_ARC_STUDY_CFG = {
+    attr: 'data-trajectory-3d', rot: { x: 18, y: -18 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x051814, hc ? 0 : 0x102d27);
+      shade(0, -0.55, 0, 6.2, 3.6, 0.5);
+      var rangeMax = Math.max(100, Number(m.maxRange) || 4900);
+      var peakMax = Math.max(10, Number(m.maxPeak) || 1200);
+      var sx = function (x) { return (x / rangeMax - 0.5) * 4.4; };
+      var sy = function (y) { return (Math.max(0, y) / peakMax) * 1.95; };
+      // Mission range deck
+      var deck = new T.Mesh(new T.BoxGeometry(4.9, 0.14, 1.55), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f2520, roughness: 0.88 }));
+      deck.position.set(0, -0.07, 0); S.model.add(deck);
+      // Launch tower pad (x = 0)
+      var pad = new T.Mesh(new T.BoxGeometry(0.26, Math.max(0.08, sy(m.launchH || 30)), 0.34), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x9ad7c0, emissive: hc ? 0x00ffff : 0x2d6653, emissiveIntensity: 0.25 }));
+      pad.position.set(sx(0), Math.max(0.04, sy(m.launchH || 30) / 2), 0); S.model.add(pad);
+      // Target zone pad downrange
+      var zx0 = sx(m.zoneMin || 4550), zx1 = sx(m.zoneMax || 4700);
+      var zCol = hc ? 0xff4dff : 0xff8a5b;
+      var zone = new T.Mesh(new T.BoxGeometry(Math.max(0.14, zx1 - zx0), 0.06, 1.15), new T.MeshStandardMaterial({ color: zCol, emissive: zCol, emissiveIntensity: hc ? 0.45 : 0.3, roughness: 0.35 }));
+      zone.position.set((zx0 + zx1) / 2, 0.03, 0); S.model.add(zone);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      // Draw one parabolic flight arc
+      var drawArc = function (arc, zOff, colHex, dashed, labelTag) {
+        if (!arc || !Array.isArray(arc.pts) || arc.pts.length < 2) return;
+        var col = parseInt(String(colHex).replace('#', ''), 16) || 0xffbf47;
+        var mat = new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: hc ? 0.4 : 0.28, roughness: 0.25 });
+        var vecs = arc.pts.map(function (pt) { return new T.Vector3(sx(pt[0]), sy(pt[1]), zOff); });
+        if (dashed) {
+          for (var i = 0; i < vecs.length - 1; i++) {
+            if (i % 2 === 1) continue;
+            S.model.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(vecs[i], vecs[i + 1]), 2, 0.042, 8, false), mat));
+          }
+        } else {
+          S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(vecs), 44, 0.048, 10, false), mat));
+        }
+        // Subtle curtain wall under baseline
+        if (!dashed && arc.pts.length >= 4) {
+          var peakV = new T.Vector3(sx(arc.peakX), sy(arc.peakY), zOff);
+          var apex = new T.Mesh(new T.SphereGeometry(0.09, 14, 12), mat);
+          apex.position.copy(peakV); S.model.add(apex);
+          var drop = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, Math.max(0.05, peakV.y), 6), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.2, transparent: true, opacity: 0.48 }));
+          drop.position.set(peakV.x, peakV.y / 2, zOff); S.model.add(drop);
+        }
+        var land = new T.Mesh(new T.OctahedronGeometry(0.095, 0), mat);
+        land.position.set(sx(arc.range), 0.11, zOff); S.model.add(land);
+        if (mkLbl) {
+          var pLb = mkLbl(T, labelTag + ' peak ' + Math.round(arc.peakY) + ' m', { pos: [sx(arc.peakX), sy(arc.peakY) + 0.30, zOff], color: '#fef3c7', border: hc ? '#ffff00' : colHex, height: 0.155, hc: hc });
+          if (pLb) S.model.add(pLb);
+        }
+      };
+      var hasComp = !!m.comp;
+      drawArc(m.base, hasComp ? -0.26 : 0, hc ? '#ffff00' : '#ffcf70', false, m.baseLabel || '38°');
+      if (hasComp) {
+        drawArc(m.comp, 0.28, hc ? '#00ffff' : '#6ee7b7', true, m.compLabel || 'Alt');
+      }
+      if (mkLbl) {
+        var zl = mkLbl(T, 'Target zone', { pos: [(zx0 + zx1) / 2, -0.24, 0.65], color: '#ffedd5', border: hc ? '#ff4dff' : '#ff8a5b', height: 0.155, hc: hc });
+        if (zl) S.model.add(zl);
+      }
+      S.target.set(0, 0.85, 0);
+      S.fitPts = [
+        new T.Vector3(-2.65, -0.35, -0.95),
+        new T.Vector3(2.65, -0.35, 0.95),
+        new T.Vector3(-2.65, 2.38, 0.95),
+        new T.Vector3(2.65, 2.38, -0.95)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('trajectoryComputing', {
     icon: '\uD83D\uDDA5\uFE0F',
     label: 'Trajectory Computing Lab',
@@ -2973,9 +3044,12 @@
         var apexX = 34 + (EXPECTED.vx * EXPECTED.peakTime / 4900) * 624;
         var apexY = 212 - (EXPECTED.peakHeight / (EXPECTED.peakHeight * 1.14)) * 190;
         var areaD = 'M 34,212 L ' + pts.replace(/ /g, ' L ') + ' L ' + round(landX, 1) + ',212 Z';
-        return h('figure', null,
-          h('p', { className: 'tc-chart-mobile-hint' }, t('stem.trajectorycomputing.scroll_chart_hint', '\u2194 Scroll the chart horizontally to keep every label readable.')),
-          h('div', { className: 'tc-chart-frame', role: 'region', tabIndex: 0, 'aria-label': t('stem.trajectorycomputing.scrollable_trajectory_chart', 'Scrollable trajectory chart') },
+        var tcBasePts = [];
+        for (var tci = 0; tci <= 32; tci++) {
+          var tct = EXPECTED.flightTime * tci / 32;
+          tcBasePts.push([EXPECTED.vx * tct, Math.max(0, MISSION.height + EXPECTED.vy * tct - 0.5 * MISSION.gravity * tct * tct)]);
+        }
+        var tcFrame = h('div', { className: 'tc-chart-frame', role: 'region', tabIndex: 0, 'aria-label': t('stem.trajectorycomputing.scrollable_trajectory_chart', 'Scrollable trajectory chart') },
           h('svg', { className: 'tc-chart', viewBox: '0 0 680 245', role: 'img', 'aria-labelledby': 'tc-chart-title tc-chart-desc' },
             h('title', { id: 'tc-chart-title' }, t('stem.trajectorycomputing.aurora_test_3_predicted_trajectory', 'Aurora Test 3 predicted trajectory')),
             h('desc', { id: 'tc-chart-desc' }, 'A parabolic flight path begins 30 meters above ground, reaches about ' + round(EXPECTED.peakHeight, 0) + ' meters, and lands about ' + round(EXPECTED.range, 0) + ' meters downrange inside the target zone.'),
@@ -3016,7 +3090,50 @@
             !isContrast && h('circle', { cx: landX - 2, cy: 210, r: 1.8, fill: '#ffffff', opacity: 0.7 }),
             h('text', { x: 38, y: 234, fill: '#d8eee5', fontSize: 14 }, t('stem.trajectorycomputing.0_m', '0 m')),
             h('text', { x: 555, y: 234, fill: '#d8eee5', fontSize: 14 }, t('stem.trajectorycomputing.target_zone', 'target zone'))
-          )),
+          ));
+        var tcView = (window.StemLab && window.StemLab.StudyStage) ? h(window.StemLab.StudyStage, {
+          React: React, t: t, name: 'trajectorycomputing', compareColumns: 420,
+          cfg: TC_ARC_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+          editorLabel: t('stem.trajectorycomputing.study_2d', '2D chart'),
+          title: t('stem.trajectorycomputing.study_views', 'Trajectory views'),
+          views: [
+            {
+              label: t('stem.trajectorycomputing.study_3d', '3D flight arc'),
+              description: '3D Aurora Test 3 flight arc reaching ' + round(EXPECTED.peakHeight, 0) + ' m downrange to ' + round(EXPECTED.range, 0) + ' m (drag to orbit).',
+              caption: '3D Aurora Test 3 flight arc reaching ' + round(EXPECTED.peakHeight, 0) + ' m downrange to ' + round(EXPECTED.range, 0) + ' m (drag to orbit).',
+              legend: [
+                { color: isContrast ? '#ffff00' : '#ffcf70', label: t('stem.trajectorycomputing.study_leg_base', 'Baseline arc'), line: true },
+                { color: isContrast ? '#ff4dff' : '#ff8a5b', label: t('stem.trajectorycomputing.study_leg_zone', 'Target zone') }
+              ],
+              model: {
+                sig: ['base', MISSION.angle, isContrast ? 1 : 0].join('|'),
+                hc: isContrast, maxRange: 4900, maxPeak: EXPECTED.peakHeight * 1.14, launchH: MISSION.height,
+                zoneMin: MISSION.zoneMin, zoneMax: MISSION.zoneMax,
+                baseLabel: MISSION.angle + '°',
+                base: { pts: tcBasePts, peakX: EXPECTED.vx * EXPECTED.peakTime, peakY: EXPECTED.peakHeight, range: EXPECTED.range }
+              }
+            },
+            {
+              label: t('stem.trajectorycomputing.study_compare', 'Compare'), paired: true,
+              description: '2D chart paired with 3D trajectory arc (drag to orbit).',
+              caption: '2D chart paired with 3D trajectory arc (drag to orbit).',
+              legend: [
+                { color: isContrast ? '#ffff00' : '#ffcf70', label: t('stem.trajectorycomputing.study_leg_base', 'Baseline arc'), line: true },
+                { color: isContrast ? '#ff4dff' : '#ff8a5b', label: t('stem.trajectorycomputing.study_leg_zone', 'Target zone') }
+              ],
+              model: {
+                sig: ['base', MISSION.angle, isContrast ? 1 : 0].join('|'),
+                hc: isContrast, maxRange: 4900, maxPeak: EXPECTED.peakHeight * 1.14, launchH: MISSION.height,
+                zoneMin: MISSION.zoneMin, zoneMax: MISSION.zoneMax,
+                baseLabel: MISSION.angle + '°',
+                base: { pts: tcBasePts, peakX: EXPECTED.vx * EXPECTED.peakTime, peakY: EXPECTED.peakHeight, range: EXPECTED.range }
+              }
+            }
+          ]
+        }, tcFrame) : tcFrame;
+        return h('figure', null,
+          h('p', { className: 'tc-chart-mobile-hint' }, t('stem.trajectorycomputing.scroll_chart_hint', '\u2194 Scroll the chart horizontally to keep every label readable.')),
+          tcView,
           h('figcaption', { className: 'tc-lede' }, 'Text alternative: peak height ' + round(EXPECTED.peakHeight, 1) + ' m; flight time ' + round(EXPECTED.flightTime, 2) + ' s; landing distance ' + round(EXPECTED.range, 1) + ' m; predicted landing is inside the 4,550-4,700 m target zone.')
         );
       }
@@ -3042,9 +3159,14 @@
         var compPts = trajectoryPathFor(comparisonMission, comparison.result, { maxRange: maxRange, maxPeak: maxPeak });
         var baseAreaD = 'M 34,212 L ' + basePts.replace(/ /g, ' L ') + ' L ' + round(baselineLandingX, 1) + ',212 Z';
         var compAreaD = 'M 34,212 L ' + compPts.replace(/ /g, ' L ') + ' L ' + round(comparisonLandingX, 1) + ',212 Z';
-        return h('figure', { className: 'tc-comparison-figure' },
-          h('p', { className: 'tc-chart-mobile-hint' }, t('stem.trajectorycomputing.scroll_comparison_chart_hint', '\u2194 Scroll the comparison chart horizontally to keep axes and annotations readable.')),
-          h('div', { className: 'tc-chart-frame', role: 'region', tabIndex: 0, 'aria-label': t('stem.trajectorycomputing.scrollable_comparison_chart', 'Scrollable baseline and comparison trajectory chart') },
+        var tcCmpBasePts = [], tcCmpAltPts = [];
+        for (var ci = 0; ci <= 32; ci++) {
+          var bt = EXPECTED.flightTime * ci / 32;
+          tcCmpBasePts.push([EXPECTED.vx * bt, Math.max(0, MISSION.height + EXPECTED.vy * bt - 0.5 * MISSION.gravity * bt * bt)]);
+          var ct = comparison.result.flightTime * ci / 32;
+          tcCmpAltPts.push([comparison.result.vx * ct, Math.max(0, comparisonMission.height + comparison.result.vy * ct - 0.5 * comparisonMission.gravity * ct * ct)]);
+        }
+        var tcCmpFrame = h('div', { className: 'tc-chart-frame', role: 'region', tabIndex: 0, 'aria-label': t('stem.trajectorycomputing.scrollable_comparison_chart', 'Scrollable baseline and comparison trajectory chart') },
           h('svg', { className: 'tc-chart', viewBox: '-24 0 704 270', role: 'img', 'aria-labelledby': 'tc-comparison-title tc-comparison-desc' },
             h('title', { id: 'tc-comparison-title' }, t('stem.trajectorycomputing.dual_trajectory_comparison', 'Baseline and comparison trajectory')),
             h('desc', { id: 'tc-comparison-desc' }, 'Annotated distance-by-height chart. The solid 38-degree baseline peaks at ' + round(EXPECTED.peakHeight, 1) + ' meters and lands at ' + round(EXPECTED.range, 1) + ' meters. The dashed ' + comparison.angle + '-degree path peaks at ' + round(comparison.result.peakHeight, 1) + ' meters and lands at ' + round(comparison.result.range, 1) + ' meters, ' + relationPhrase(comparison.relation) + ' the baseline. The target zone is shown with a diagonal pattern.'),
@@ -3106,7 +3228,34 @@
             h('text', { x: 346, y: 260, textAnchor: 'middle', fill: '#fff', fontSize: 14, fontWeight: 800 }, t('stem.trajectorycomputing.distance_m', 'Distance (m)')),
             h('text', { x: -10, y: 160, fill: '#fff', fontSize: 14, transform: 'rotate(-90 -10 160)' }, t('stem.trajectorycomputing.height_m', 'Height (m)')),
             h('text', { x: zoneX + zoneWidth / 2, y: 36, textAnchor: 'middle', fill: '#fff', fontSize: 14, fontWeight: 900, stroke: '#102d27', strokeWidth: 4, paintOrder: 'stroke' }, t('stem.trajectorycomputing.target_zone', 'TARGET ZONE'))
-          )),
+          ));
+        var tcCmpModel = {
+          sig: ['cmp', MISSION.angle, comparison.angle, isContrast ? 1 : 0].join('|'),
+          hc: isContrast, maxRange: maxRange, maxPeak: maxPeak, launchH: MISSION.height,
+          zoneMin: MISSION.zoneMin, zoneMax: MISSION.zoneMax,
+          baseLabel: MISSION.angle + '°', compLabel: comparison.angle + '°',
+          base: { pts: tcCmpBasePts, peakX: EXPECTED.vx * EXPECTED.peakTime, peakY: EXPECTED.peakHeight, range: EXPECTED.range },
+          comp: { pts: tcCmpAltPts, peakX: comparison.result.vx * comparison.result.peakTime, peakY: comparison.result.peakHeight, range: comparison.result.range }
+        };
+        var tcCmpLeg = [
+          { color: isContrast ? '#ffff00' : '#ffcf70', label: t('stem.trajectorycomputing.study_leg_base', 'Baseline arc'), line: true },
+          { color: isContrast ? '#00ffff' : '#6ee7b7', label: t('stem.trajectorycomputing.study_leg_alt', 'Comparison arc'), line: true },
+          { color: isContrast ? '#ff4dff' : '#ff8a5b', label: t('stem.trajectorycomputing.study_leg_zone', 'Target zone') }
+        ];
+        var tcCmpCap = '3D comparison: ' + MISSION.angle + '° baseline vs ' + comparison.angle + '° launch arc separated in depth (drag to orbit).';
+        var tcCmpView = (window.StemLab && window.StemLab.StudyStage) ? h(window.StemLab.StudyStage, {
+          React: React, t: t, name: 'trajectorycomputing', compareColumns: 420,
+          cfg: TC_ARC_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+          editorLabel: t('stem.trajectorycomputing.study_2d', '2D chart'),
+          title: t('stem.trajectorycomputing.study_views', 'Trajectory views'),
+          views: [
+            { label: t('stem.trajectorycomputing.study_3d', '3D flight arc'), description: tcCmpCap, caption: tcCmpCap, legend: tcCmpLeg, model: tcCmpModel },
+            { label: t('stem.trajectorycomputing.study_compare', 'Compare'), paired: true, description: tcCmpCap, caption: tcCmpCap, legend: tcCmpLeg, model: tcCmpModel }
+          ]
+        }, tcCmpFrame) : tcCmpFrame;
+        return h('figure', { className: 'tc-comparison-figure' },
+          h('p', { className: 'tc-chart-mobile-hint' }, t('stem.trajectorycomputing.scroll_comparison_chart_hint', '\u2194 Scroll the comparison chart horizontally to keep axes and annotations readable.')),
+          tcCmpView,
           h('details', { 'data-tc-chart-legend-details': 'true', style: { margin: '9px 0' } },
             h('summary', { style: { cursor: 'pointer', fontSize: 12, fontWeight: 700, listStylePosition: 'outside' } },
               t('stem.trajectorycomputing.trajectory_legend', 'Trajectory legend')),

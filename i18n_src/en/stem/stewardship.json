@@ -1,5 +1,12 @@
 {
   "stewardship": {
+    "study_2d": "2D map",
+    "study_3d": "3D system map",
+    "study_compare": "Compare",
+    "study_views": "System map views",
+    "study_leg_good": "Healthy / improving",
+    "study_leg_mid": "Watch / steady",
+    "study_leg_bad": "At risk / worsening",
     "sr_opening_scenario": "Opening scenario",
     "sr_scenario_started": "Scenario started",
     "stewardship_as_multi_generational_prac": "Stewardship as multi-generational practice",

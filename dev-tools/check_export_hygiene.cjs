@@ -110,8 +110,9 @@ function csvGuardCoversLeadingWsAndPipe(line, prevContext) {
   const ctx = (prevContext || '') + '\n' + line;
   const hasPipe = /\|/.test(line);
   // JS \s and [\s]* already cover \t, \r, \n, \v, \f, \u00A0, \uFEFF per ECMAScript spec.
+  // Allow additional chars inside a positive leading class (e.g. [\s\uFEFF]*), never negated ([^\s]*).
   // Also accept explicit .trim() / .replace(/^\s+/, '') on the guarded variable in the preceding lines.
-  const hasLeadingWs = /\\s\s*\]?\*/.test(line)
+  const hasLeadingWs = /(?:\/\^|\|\^)(?:\[(?!\^)[^\]]*\\s[^\]]*\]|\\s)\*(?:\[|\(\?:)/.test(line)
     || (line.includes('\\u00A0') && line.includes('\\uFEFF') && line.includes('\\v') && line.includes('\\f'))
     || /\.trim\(\)|\.replace\(\/\^\\s\+\//.test(ctx);
   return hasPipe && hasLeadingWs;

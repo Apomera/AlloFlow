@@ -1,0 +1,35 @@
+{
+  "schema": "alloflow.doc_validation.v1",
+  "id": "mansouri_aiir_paper4",
+  "title": "AIIRLab Systems for CLEF 2025 SimpleText: Cross-Encoders to Avoid Spurious Generation (Nicholas Largey, Deiby Wu, and Behrooz Mansouri, AIIR Lab, University of Southern Maine; CLEF 2025 Working Notes, CEUR-WS Vol-4038, pp. 4311-4323). Source URL: https://ceur-ws.org/Vol-4038/paper_355.pdf",
+  "profile": "PDF/UA-2",
+  "provenance": "backfilled_from_05_ACCESSIBILITY_CHECK_REPORT.html",
+  "rawSourceReport": "05_ACCESSIBILITY_CHECK_REPORT.html",
+  "before": {
+    "failedChecks": 1627,
+    "failedRules": 12,
+    "passedChecks": 5583,
+    "passedRules": null,
+    "compliant": null
+  },
+  "after": {
+    "failedChecks": 0,
+    "passedChecks": 139191,
+    "failedRules": null,
+    "passedRules": 1727,
+    "compliant": true,
+    "axeViolations": 0
+  },
+  "axeCoreWcag22Aa": {
+    "violations": 0,
+    "passes": 24,
+    "incomplete": null
+  },
+  "equalAccess": null,
+  "wordCoverage": null,
+  "scopeNote": "Complete 13-page paper (Abstract, Sections 1-4, Declaration on Generative AI, 6 Footnotes, 26 References, Appendix A). Intentionally unsigned working draft.",
+  "aiReviewStatus": "unknown",
+  "humanReviewed": false,
+  "humanReviewRequired": true,
+  "disclaimer": "Automated pre-screen generated on-device by AlloFlow MCP. Advisory only — does not certify legal WCAG, Section 508, EN 301 549, PDF/UA, or ADA Title II conformance. Human assistive-technology review is required."
+}

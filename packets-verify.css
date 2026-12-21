@@ -20,7 +20,7 @@ h4 { margin: 0; padding: 0; color: var(--ink); line-height: 1.2; }
 .drop-over { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; margin: 0; padding: 1rem; text-align: center; font-size: 1.5rem; font-weight: 700; color: var(--ink); background: var(--accent-soft); border: 4px dashed var(--accent); pointer-events: none; }
 
 /* What the page can and cannot tell: always on the page */
-.limits { margin-top: 1.75rem; padding: 1rem 1.25rem; max-width: 50rem; background: var(--note); border-left: 4px solid var(--ink); border-radius: 0 8px 8px 0; }
+.limits { margin-top: 1.75rem; padding: 1rem 1.25rem; max-width: 50rem; background: var(--note); border-inline-start: 4px solid var(--ink); border-radius: 0; border-start-end-radius: 8px; border-end-end-radius: 8px; }
 .limits-title { font-size: 1.0625rem; }
 .limits p { margin-top: 0.4rem; color: var(--text); }
 
@@ -31,8 +31,8 @@ h4 { margin: 0; padding: 0; color: var(--ink); line-height: 1.2; }
 .report { margin-top: 1.5rem; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; }
 .report + .report { margin-top: 2.5rem; }
 
-.verdict { padding: clamp(1.1rem, 3.5vw, 1.75rem); border-left: 8px solid var(--accent); }
-.report[data-result="look"] .verdict, .report[data-result="not_packet"] .verdict, .report[data-result="refused"] .verdict { border-left-color: var(--ink); }
+.verdict { padding: clamp(1.1rem, 3.5vw, 1.75rem); border-inline-start: 8px solid var(--accent); }
+.report[data-result="look"] .verdict, .report[data-result="not_packet"] .verdict, .report[data-result="refused"] .verdict { border-inline-start-color: var(--ink); }
 .verdict .kicker { overflow-wrap: anywhere; text-transform: none; letter-spacing: 0; font-size: 0.9375rem; }
 .verdict-line { margin-top: 0.4rem; max-width: 46rem; font-size: clamp(1.3rem, 1.1rem + 1vw, 1.75rem); letter-spacing: -0.016em; line-height: 1.25; }
 .verdict-sub { margin-top: 0.6rem; max-width: 46rem; color: var(--text); }
@@ -200,11 +200,11 @@ h4 { margin: 0; padding: 0; color: var(--ink); line-height: 1.2; }
   .checker h1, .guide h1 { font-size: 16pt; }
   h1, h2, h3, h4, dt, dd, th, td, code, p, li, .hint, .kicker, .verdict-sub, .fingerprint, .fingerprint code, .reports-line, .grid .outcome, .grid .is-expected, .grid .is-cannot, .part > summary { color: #000000 !important; }
   .limits, .report, .part-it, .hashes, .grid, .grid thead th, .rule-text, .facts-table, .facts-table th, .decision { background: #ffffff !important; }
-  .limits { border: 1px solid #000000; border-left-width: 4px; border-radius: 0; max-width: none; }
+  .limits { border: 1px solid #000000; border-inline-start-width: 4px; border-radius: 0; max-width: none; }
   .reports-head { margin-top: 1rem; }
   .report { border-color: #000000; border-radius: 0; overflow: visible; }
   .report + .report { break-before: page; }
-  .verdict { border-left-color: #000000; }
+  .verdict { border-inline-start-color: #000000; }
   .part { border-top-color: #000000; }
   .part > summary { min-height: 0; padding-top: 0.5rem; padding-bottom: 0.3rem; font-size: 11pt; }
   .part > summary::before { display: none; }

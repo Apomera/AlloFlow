@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>2026-2027 District Calendar</title>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #334155;
+      --brand: #0f3d5e;
+      --surface: #ffffff;
+      --bg: #f8fafc;
+      --border: #64748b;
+      --row-alt: #f1f5f9;
+      --focus: #0b57d0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--brand);
+      color: #ffffff;
+      padding: 0.6rem 1rem;
+      font-weight: 700;
+      z-index: 100;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      left: 0.5rem;
+      top: 0.5rem;
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    header {
+      background: var(--brand);
+      color: #ffffff;
+      padding: 1.75rem 1.25rem;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header h1 { margin: 0 0 0.35rem; font-size: 1.85rem; line-height: 1.2; }
+    header p { margin: 0; color: #f1f5f9; font-size: 0.96rem; }
+    nav.jump-nav {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    nav.jump-nav a {
+      background: #ffffff;
+      color: var(--brand);
+      padding: 0.38rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid #ffffff;
+    }
+    nav.jump-nav a:hover { text-decoration: underline; }
+    main {
+      max-width: 960px;
+      margin: 1.5rem auto 2.5rem;
+      padding: 0 1.25rem;
+    }
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.35rem;
+      color: var(--brand);
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 0.35rem;
+    }
+    h3 {
+      margin: 1.25rem 0 0.45rem;
+      font-size: 1.12rem;
+      color: var(--ink);
+    }
+    p { margin: 0 0 0.75rem; }
+    .note-box {
+      background: #f1f5f9;
+      border-inline-start: 4px solid var(--brand);
+      padding: 0.75rem 1rem;
+      border-radius: 4px;
+      margin: 0.5rem 0 1rem;
+    }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.35rem 0 0.75rem;
+      font-size: 0.95rem;
+    }
+    caption {
+      caption-side: top;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--muted);
+      padding: 0.25rem 0;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.7rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    thead th {
+      background: var(--brand);
+      color: #ffffff;
+      font-weight: 700;
+    }
+    tbody th[scope="row"] {
+      background: var(--row-alt);
+      font-weight: 700;
+      white-space: nowrap;
+      width: 18%;
+    }
+    .hours-table tbody th[scope="row"] {
+      width: 34%;
+      white-space: normal;
+    }
+    tbody tr:nth-child(even) td { background: #f8fafc; }
+    .early-note {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    a { color: #0b57d0; }
+    a:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    header a:focus-visible {
+      outline: 3px solid #facc15;
+      outline-offset: 2px;
+    }
+    footer {
+      max-width: 960px;
+      margin: 0 auto 2rem;
+      padding: 0 1.25rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+    }
+    @media (forced-colors: active) {
+      th, td, section.card { border-color: CanvasText; }
+      a:focus-visible { outline: 3px solid Highlight; }
+    }
+    @media print {
+      .skip-link, nav.jump-nav { display: none !important; }
+      body { background: #ffffff; color: #000000; }
+      header { background: #ffffff; color: #000000; border-bottom: 2px solid #000000; padding: 0.75rem 0; }
+      header p { color: #000000; }
+      main { margin: 0.75rem auto; padding: 0; }
+      section.card { border: none; padding: 0; margin-bottom: 1rem; }
+      thead th { background: #e2e8f0; color: #000000; }
+      tr { break-inside: avoid; }
+      h2, h3, caption { break-after: avoid; }
+      a { color: #000000; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header>
+    <div class="wrap">
+      <h1>2026-2027 District Calendar</h1>
+      <p>Portland Public Schools — Accessible List Version (published on King Middle School)</p>
+      <nav class="jump-nav" aria-label="Calendar sections">
+        <a href="#standard-hours">Standard Hours</a>
+        <a href="#holidays-notable-dates">Holidays and Notable Dates</a>
+        <a href="#notes">Notes</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="standard-hours" class="card" aria-labelledby="h-standard-hours">
+      <h2 id="h-standard-hours">Standard Hours</h2>
+      <p>(unless otherwise approved or posted)</p>
+
+      <h3>Elementary Schools</h3>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Elementary Schools standard hours and early release Wednesday times">
+        <table class="hours-table">
+          <caption>Elementary Schools standard hours and early release Wednesday times</caption>
+          <thead>
+            <tr>
+              <th scope="col">Hours</th>
+              <th scope="col">Schools</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">7:40 a.m.-2:10 p.m.</th>
+              <td>East End, Longfellow, Ocean Avenue &amp; Talbot<span class="early-note">*early release Wednesdays is 1:10 p.m.</span></td>
+            </tr>
+            <tr>
+              <th scope="row">9:00 a.m.-3:30 p.m.</th>
+              <td>Lyseth, Presumpscot, Reiche &amp; Rowe<span class="early-note">*early release Wednesdays is 2:30 p.m.</span></td>
+            </tr>
+            <tr>
+              <th scope="row">8:20 a.m.-3:05 p.m.</th>
+              <td>Cliff Island &amp; Peaks Island<span class="early-note">*early release Wednesdays is 12:20 p.m.</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Middle and High Schools</h3>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Middle and High Schools standard hours and early release Wednesday times">
+        <table class="hours-table">
+          <caption>Middle and High Schools standard hours and early release Wednesday times</caption>
+          <thead>
+            <tr>
+              <th scope="col">Hours</th>
+              <th scope="col">Schools</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">8:20 a.m.-2:50 p.m.</th>
+              <td>All middle and high schools except PATHS<span class="early-note">*early release Wednesdays is 1:50 p.m.</span></td>
+            </tr>
+            <tr>
+              <th scope="row">8:00 a.m.-10:30 a.m. and 11:00 a.m.-1:30 p.m.</th>
+              <td>PATHS</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Pre-K</h3>
+      <p>Pre-K students attending district elementary schools follow those schools’ schedules</p>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Pre-K program standard hours and early release Wednesday times">
+        <table class="hours-table">
+          <caption>Pre-K program standard hours and early release Wednesday times</caption>
+          <thead>
+            <tr>
+              <th scope="col">Hours</th>
+              <th scope="col">Programs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">9:00 a.m.-3:30 p.m.</th>
+              <td>PATHS Pre-K program, Youth &amp; Family Outreach &amp; Catherine Morrill Day Nursery<span class="early-note">*early release Wednesdays is 2:30 p.m.</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="holidays-notable-dates" class="card" aria-labelledby="h-holidays">
+      <h2 id="h-holidays">Holidays and Notable Dates</h2>
+      <p class="note-box">*Religious Observance: School remains in session unless otherwise noted. Students observing these dates may have excused absences.</p>
+
+      <h3>August</h3>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="August 2026 notable dates">
+        <table>
+          <caption>August 2026 notable dates</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">24-27</th><td>Teacher/Ed Tech Days</td></tr>
+            <tr><th scope="row">28</th><td>No School &amp; No Teacher/Ed Tech</td></tr>
+            <tr><th scope="row">31</th><td>First Day of School for Grades 1-12</td></tr>
+            <tr><th scope="row">31</th><td>Quarter 1 Begins, Semester 1 Begins, Trimester 1 Begins</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>September</h3>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="September 2026 notable dates">
+        <table>
+          <caption>September 2026 notable dates</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>First Day for Pre-K &amp; K</td></tr>
+            <tr><th scope="row">2</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">4</th><td>No School &amp; No Teacher/Ed Tech</td></tr>
+            <tr><th scope="row">7</th><td>Labor Day (District Closed)</td></tr>
+            <tr><th scope="row">9</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">11-13</th><td>Rosh Hashanah (Religious Observance)*</td></tr>
+            <tr><th scope="row">16</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">21</th><td>Yom Kippur (District Closed)</td></tr>
+            <tr><th scope="row">23</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">26-30</th><td>Sukkot (Religious Observance)*</td></tr>
+            <tr><th scope="row">30</th><td>Early Release Day</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>October</h3>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="October 2026 notable dates">
+        <table>
+          <caption>October 2026 notable dates</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1-2</th><td>Sukkot (Religious Observance)*</td></tr>
+            <tr><th scope="row">2-4</th><td>Simchat Torah (Religious Observance)*</td></tr>
+            <tr><th scope="row">7</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">12</th><td>Indigenous Peoples’ Day (District Closed)</td></tr>
+            <tr><th scope="row">14</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">21</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">28</th><td>Early Release Day</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>November</h3>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="November 2026 notable dates">
+        <table>
+          <caption>November 2026 notable dates</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">4</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">6</th><td>Quarter 1 Ends</td></tr>
+            <tr><th scope="row">9</th><td>Quarter 2 Begins, Trimester 1 Report Cards Available (Nov. 9-20)</td></tr>
+            <tr><th scope="row">11</th><td>Veterans’ Day (District Closed)</td></tr>
+            <tr><th scope="row">18</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">24</th><td>Trimester 1 Ends</td></tr>
+            <tr><th scope="row">25</th><td>Thanksgiving Break (No School &amp; No Teacher/Ed Tech)</td></tr>
+            <tr><th scope="row">26-27</th><td>Thanksgiving Holidays (District Closed)</td></tr>
+            <tr><th scope="row">30</th><td>Trimester 2 Begins</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>December</h3>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="December 2026 notable dates">
+        <table>
+          <caption>December 2026 notable dates</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">2</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">4-12</th><td>Hanukkah (Religious Observance)*</td></tr>
+            <tr><th scope="row">9</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">16</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">23-31</th><td>Winter Break (No School &amp; No Teacher/Ed Tech)</td></tr>
+            <tr><th scope="row">25</th><td>Christmas Day (District Closed)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>January</h3>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="January 2027 notable dates">
+        <table>
+          <caption>January 2027 notable dates</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>New Year’s Day (District Closed)</td></tr>
+            <tr><th scope="row">6</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">13</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">18</th><td>Martin Luther King Jr. Day (District Closed)</td></tr>
+            <tr><th scope="row">20</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">22</th><td>Quarter 2 Ends, Semester 1 Ends</td></tr>
+            <tr><th scope="row">25</th><td>Quarter 3 Begins, Semester 2 Begins</td></tr>
+            <tr><th scope="row">27</th><td>Early Release Day</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>February</h3>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="February 2027 notable dates">
+        <table>
+          <caption>February 2027 notable dates</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">3</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">7</th><td>Beginning of Ramadan (Religious Observance)*</td></tr>
+            <tr><th scope="row">10</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">15</th><td>Presidents’ Day (District Closed)</td></tr>
+            <tr><th scope="row">16-19</th><td>February Break (No School &amp; No Teacher/Ed Tech)</td></tr>
+            <tr><th scope="row">24</th><td>Early Release Day</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>March</h3>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="March 2027 notable dates">
+        <table>
+          <caption>March 2027 notable dates</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">3</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">5</th><td>Trimester 2 Ends</td></tr>
+            <tr><th scope="row">6</th><td>Lailat al-Qadr (Religious Observance)*</td></tr>
+            <tr><th scope="row">8</th><td>Trimester 3 Begins</td></tr>
+            <tr><th scope="row">10</th><td>Eid al-Fitr (Estimated) (District Closed)</td></tr>
+            <tr><th scope="row">15-26</th><td>Trimester 2 Report Cards Available</td></tr>
+            <tr><th scope="row">17</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">19</th><td>District-Wide Professional Development Day (All Staff; No School for Students)</td></tr>
+            <tr><th scope="row">22-23</th><td>Purim (Religious Observance)*</td></tr>
+            <tr><th scope="row">24</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">26</th><td>Good Friday (Religious Observance)*</td></tr>
+            <tr><th scope="row">31</th><td>Early Release Day</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>April</h3>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="April 2027 notable dates">
+        <table>
+          <caption>April 2027 notable dates</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">2</th><td>Quarter 3 Ends</td></tr>
+            <tr><th scope="row">5</th><td>Quarter 4 Begins</td></tr>
+            <tr><th scope="row">7</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">14</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">19</th><td>Patriot’s Day (District Closed)</td></tr>
+            <tr><th scope="row">20-23</th><td>April Break (No School &amp; No Teacher/Ed Tech)</td></tr>
+            <tr><th scope="row">21-22</th><td>Passover (Religious Observance)*</td></tr>
+            <tr><th scope="row">28</th><td>Early Release Day</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>May</h3>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="May 2027 notable dates">
+        <table>
+          <caption>May 2027 notable dates</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">5</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">12</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">16-17</th><td>Eid al-Adha (Religious Observance)*</td></tr>
+            <tr><th scope="row">19</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">26</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">31</th><td>Memorial Day (District Closed)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>June</h3>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="June 2027 notable dates">
+        <table>
+          <caption>June 2027 notable dates</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">2</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">9</th><td>Early Release Day</td></tr>
+            <tr><th scope="row">10-12</th><td>Shavuot (Religious Observance)*</td></tr>
+            <tr><th scope="row">11</th><td>Last Student Day (Tentative)**</td></tr>
+            <tr><th scope="row">11</th><td>Quarter 4 Ends, Semester 2 Ends, Trimester 3 Ends, Trimester 3 Report Cards Available</td></tr>
+            <tr><th scope="row">14/15/16</th><td>Storm Make-Up Days (As Needed)**</td></tr>
+            <tr><th scope="row">14/15/16/17</th><td>Teacher Last Day**</td></tr>
+            <tr><th scope="row">18</th><td>Juneteenth (District Closed)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>July</h3>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="July 2027 notable dates">
+        <table>
+          <caption>July 2027 notable dates</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">5</th><td>Independence Day Observed (District Closed)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="notes" class="card" aria-labelledby="h-notes">
+      <h2 id="h-notes">Notes</h2>
+      <p><strong>*Religious Observance:</strong> School remains in session unless otherwise noted. Students may be excused from school to observe religious holidays and practices. Families should notify their school if their student will be absent for a religious observance. Please note that some students may also observe dietary restrictions during these holidays.</p>
+      <p><strong>**Last Day of School:</strong> Please note the last day of school is subject to change, depending on the number of storm-related make-up days that must be used at the end of the year. The last teacher day will be on the next workday after the last student day. Check the Calendar page of <a href="https://www.portlandschools.org">www.portlandschools.org</a> for updates.</p>
+      <p><em>*Calendar last updated March 31, 2026.</em></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Remediated locally with AlloFlow from the original public PDF (pending human assistive-technology review).</p>
+  </footer>
+</body>
+</html>

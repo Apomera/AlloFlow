@@ -79,38 +79,46 @@ const _spAiKindUsable = (kind, fn) => {
 };
 const _SIDEBAR_PANELS_A11Y_CSS = `
 @media screen {
-  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #tour-generator-actions :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible {
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is(#tour-generator-actions,#tour-input-panel) :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible {
     outline: 3px solid #93c5fd !important;
     outline-offset: 2px !important;
   }
-  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #tour-generator-actions button:disabled {
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is(#tour-generator-actions,#tour-input-panel) button:disabled {
     background-color: #0f172a !important;
     border: 1px dashed #475569 !important;
     color: #94a3b8 !important;
     opacity: 1 !important;
   }
-  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) #tour-generator-actions button:disabled * {
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is(#tour-generator-actions,#tour-input-panel) button:disabled * {
     color: #94a3b8 !important;
   }
-  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible {
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is(#tour-generator-actions,#tour-input-panel) :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible {
     outline: 3px solid #ffff00 !important;
     outline-offset: 2px !important;
   }
-  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions button[aria-pressed="true"]:not(:disabled) {
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is(#tour-generator-actions,#tour-input-panel) button[aria-pressed="true"]:not(:disabled) {
     background-color: #ffff00 !important;
     border-color: #ffff00 !important;
     color: #000000 !important;
   }
-  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions button[aria-pressed="true"]:not(:disabled) * {
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is(#tour-generator-actions,#tour-input-panel) button[aria-pressed="true"]:not(:disabled) * {
     color: #000000 !important;
   }
-  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions button:disabled {
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is(#tour-generator-actions,#tour-input-panel) button:hover:not(:disabled) {
+    background-color: #ffff00 !important;
+    border-color: #ffff00 !important;
+    color: #000000 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is(#tour-generator-actions,#tour-input-panel) button:hover:not(:disabled) * {
+    color: #000000 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is(#tour-generator-actions,#tour-input-panel) button:disabled {
     background-color: #000000 !important;
     border: 2px dashed #94a3b8 !important;
     color: #cbd5e1 !important;
     opacity: 1 !important;
   }
-  :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions button:disabled * {
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is(#tour-generator-actions,#tour-input-panel) button:disabled * {
     color: #cbd5e1 !important;
   }
 }
@@ -725,7 +733,7 @@ function AiSetupNotice({ t }) {
   return (
     <button type="button" data-help-key="sidebar_ai_setup_notice"
       onClick={() => { try { if (typeof window.__alloOpenAiSetup === 'function') window.__alloOpenAiSetup(); } catch (_) {} }}
-      className="w-full flex items-center gap-2 border-t border-amber-200 bg-amber-50 px-3.5 py-2 text-left text-xs font-semibold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+      className="w-full flex items-center gap-2 border-t border-amber-200 bg-amber-50 px-3.5 py-2 text-start text-xs font-semibold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
       <span aria-hidden="true">{'✨'}</span>
       <span>{t('sidebar.needs_ai_setup') || 'Needs AI setup'}{' · '}{t('sidebar.needs_ai_setup_cta') || 'Tap to connect an AI, or use AlloFlow inside Gemini Canvas'}</span>
     </button>
@@ -776,8 +784,8 @@ const SIDEBAR_PANEL_UI = Object.freeze({
   textarea: 'w-full min-h-20 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm leading-relaxed text-slate-800 shadow-sm transition-colors transition-shadow motion-reduce:transition-none duration-200 placeholder:text-slate-500 hover:border-slate-400 focus-visible:border-indigo-500 focus-visible:ring-4 focus-visible:ring-indigo-500/20 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500 disabled:shadow-none',
   help: 'mt-1.5 text-xs leading-relaxed text-slate-600',
   checkbox: 'h-4 w-4 rounded border-slate-300 text-indigo-600 focus-visible:ring-4 focus-visible:ring-indigo-500/25 disabled:cursor-not-allowed disabled:opacity-50',
-  disclosure: 'flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 disabled:opacity-70',
-  primaryAction: 'group flex min-h-12 w-full items-center justify-between border-t border-slate-200/80 bg-white px-3.5 py-3 text-left transition-colors motion-reduce:transition-none hover:bg-indigo-50/60 focus-visible:z-10 focus-visible:bg-indigo-50/60 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-indigo-500/25 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-50',
+  disclosure: 'flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-start text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 disabled:opacity-70',
+  primaryAction: 'group flex min-h-12 w-full items-center justify-between border-t border-slate-200/80 bg-white px-3.5 py-3 text-start transition-colors motion-reduce:transition-none hover:bg-indigo-50/60 focus-visible:z-10 focus-visible:bg-indigo-50/60 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-indigo-500/25 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-50',
   secondaryButton: 'inline-flex min-h-11 items-center justify-center rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 shadow-sm transition-colors transition-shadow motion-reduce:transition-none hover:border-indigo-300 hover:bg-indigo-50 focus-visible:ring-4 focus-visible:ring-indigo-500/20 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500 disabled:shadow-none',
   iconButton: 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 transition-colors motion-reduce:transition-none hover:border-indigo-300 hover:bg-indigo-100 focus-visible:ring-4 focus-visible:ring-indigo-500/20 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:opacity-70',
 });
@@ -973,7 +981,7 @@ function ResourceCustomInstructions({ value, onChange, t, helpKey, ariaFallback,
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         disabled={disabled}
-        className={premium ? `${SIDEBAR_PANEL_UI.disclosure} ${hasValue ? 'border-indigo-200 bg-indigo-50/70 text-indigo-800' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'}` : `w-full flex items-center justify-between gap-2 text-left text-xs font-medium rounded-md px-2 py-1.5 border transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed ${hasValue ? 'border-indigo-200 bg-indigo-50/60 text-indigo-800' : 'border-transparent text-slate-600 hover:bg-slate-50'}`}
+        className={premium ? `${SIDEBAR_PANEL_UI.disclosure} ${hasValue ? 'border-indigo-200 bg-indigo-50/70 text-indigo-800' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'}` : `w-full flex items-center justify-between gap-2 text-start text-xs font-medium rounded-md px-2 py-1.5 border transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed ${hasValue ? 'border-indigo-200 bg-indigo-50/60 text-indigo-800' : 'border-transparent text-slate-600 hover:bg-slate-50'}`}
       >
         <span className="flex items-center gap-1.5 min-w-0">
           {hasValue
@@ -1415,7 +1423,7 @@ function UniversalSettingsPanel(props) {
                 onClick={() => setIsOpen(!isOpen)}
                 className="flex min-h-14 w-full items-center justify-between bg-white px-3.5 py-3 transition-colors motion-reduce:transition-none hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-indigo-500/20"
               >
-                <span className="block text-left min-w-0">
+                <span className="block text-start min-w-0">
                   <span className="text-sm font-bold text-indigo-900 flex gap-2 items-center">
                     <Settings2 size={16} className="shrink-0" aria-hidden="true"/> {t('universal.title') || 'Universal Settings'}
                   </span>
@@ -1651,7 +1659,7 @@ function UniversalSettingsPanel(props) {
                                                             addToast(t('standards.toast_max_limit'), "error");
                                                         }
                                                     }}
-                                                    className="w-full text-left p-2 hover:bg-indigo-50 transition-colors motion-reduce:transition-none group"
+                                                    className="w-full text-start p-2 hover:bg-indigo-50 transition-colors motion-reduce:transition-none group"
                                                 >
                                                     <span className="flex justify-between items-start gap-1">
                                                         <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-1 rounded border border-indigo-100">{std.code}</span>
@@ -1752,7 +1760,7 @@ function UniversalSettingsPanel(props) {
                                                         {(localResolution.candidates || []).map((candidate) => (
                                                             <button type="button" key={candidate.id}
                                                                 onClick={() => chooseLocalCandidate(candidate)}
-                                                                className="rounded border border-amber-300 bg-amber-50 px-2 py-1 text-left hover:bg-amber-100"
+                                                                className="rounded border border-amber-300 bg-amber-50 px-2 py-1 text-start hover:bg-amber-100"
                                                             >
                                                                 <span className="font-bold">{candidate.code}</span> · {candidate.framework || candidate.jurisdiction || candidate.id}
                                                             </button>
@@ -1783,7 +1791,7 @@ function UniversalSettingsPanel(props) {
                                         <button type="button"
                                             aria-label={t('common.close')}
                                             onClick={() => handleRemoveStandard(idx)}
-                                            className="hover:text-indigo-900 ml-1 shrink-0"
+                                            className="hover:text-indigo-900 ms-1 shrink-0"
                                             title={t('common.remove_standard')}
                                         >
                                             <X size={10} />
@@ -2101,7 +2109,7 @@ function SimplifiedPanel(props) {
     const value = typeof t === 'function' ? t(key) : '';
     return value && value !== key ? value : fallback;
   };
-  const readingActionClass = 'group flex min-h-12 w-full items-center gap-3 rounded-xl border px-3 py-3 text-left text-sm font-semibold leading-5 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500';
+  const readingActionClass = 'group flex min-h-12 w-full items-center gap-3 rounded-xl border px-3 py-3 text-start text-sm font-semibold leading-5 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500';
   const STANDARD_LENGTH_VALS = ['Same as Source', 'Condense (50%)', 'Shorten (75%)', 'Expand (125%)', 'Extend (150%)', 'Double (200%)'];
   const isCustomLen = !!leveledTextLength && !STANDARD_LENGTH_VALS.includes(leveledTextLength);
   const customWordsMatch = String(leveledTextLength || '').match(/\d+/);
@@ -2292,14 +2300,14 @@ function MathPanel(props) {
                             <div>
                                 <label className={SIDEBAR_PANEL_UI.label}>{t('math.subject')}</label>
                                 <div className="relative">
-                                    <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
+                                    <div className="absolute inset-y-0 start-0 ps-2 flex items-center pointer-events-none">
                                         <BookOpen size={12} className="text-slate-600" />
                                     </div>
                                     <select aria-label={t('common.selection')}
                                         data-help-key="math_subject"
                                         value={mathSubject}
                                         onChange={(e) => setMathSubject(e.target.value)}
-                                        className={`${SIDEBAR_PANEL_UI.control} pl-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`}
+                                        className={`${SIDEBAR_PANEL_UI.control} ps-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`}
                                     >
                                         <option value="General Math">{t('math.subjects.general')}</option>
                                         <option value="Algebra">{t('math.subjects.algebra')}</option>
@@ -2317,14 +2325,14 @@ function MathPanel(props) {
                             <div>
                                 <label className={SIDEBAR_PANEL_UI.label}>{t('math.mode')}</label>
                                 <div className="relative">
-                                    <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
+                                    <div className="absolute inset-y-0 start-0 ps-2 flex items-center pointer-events-none">
                                         <Settings2 size={12} className="text-slate-600" />
                                     </div>
                                     <select aria-label={t('common.selection')}
                                         data-help-key="math_mode"
                                         value={mathMode}
                                         onChange={(e) => setMathMode(e.target.value)}
-                                        className={`${SIDEBAR_PANEL_UI.control} pl-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`}
+                                        className={`${SIDEBAR_PANEL_UI.control} ps-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`}
                                     >
                                         <option value="Problem Set Generator">{t('math.modes.problem_set')}</option>
                                         <option value="Step-by-Step">{t('math.modes.step_by_step')}</option>
@@ -2437,7 +2445,7 @@ function MathPanel(props) {
                             <div>
                                 <label htmlFor={pfx + 'math-quantity-input'} className={SIDEBAR_PANEL_UI.label}>{t('math.quantity')}</label>
                                 <div className="relative">
-                                    <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
+                                    <div className="absolute inset-y-0 start-0 ps-2 flex items-center pointer-events-none">
                                         <ListOrdered size={12} className="text-slate-600" />
                                     </div>
                                     <CountInput id={pfx + 'math-quantity-input'} aria-label={t('math.quantity') || 'Number of problems'}
@@ -2447,7 +2455,7 @@ function MathPanel(props) {
                                         max="10"
                                         value={mathQuantity}
                                         onValue={setMathQuantity}
-                                        className={`${SIDEBAR_PANEL_UI.control} pl-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`}
+                                        className={`${SIDEBAR_PANEL_UI.control} ps-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`}
                                     />
                                 </div>
                             </div>
@@ -2464,7 +2472,7 @@ function MathPanel(props) {
                                 }
                             </label>
                             <div className="relative">
-                                <div className="absolute top-2.5 left-2 pointer-events-none">
+                                <div className="absolute top-2.5 start-2 pointer-events-none">
                                     <CalcIcon size={14} className="text-slate-600" />
                                 </div>
                                 <textarea
@@ -2480,7 +2488,7 @@ function MathPanel(props) {
                                         mathMode === 'Word Problems from Source' ? t('math.placeholder_focus') :
                                         t('math.placeholder_eq')
                                     }
-                                    className={`${SIDEBAR_PANEL_UI.textarea} h-24 resize-y pl-8 text-xs font-mono focus-visible:border-blue-500 focus-visible:ring-blue-500/20`}
+                                    className={`${SIDEBAR_PANEL_UI.textarea} h-24 resize-y ps-8 text-xs font-mono focus-visible:border-blue-500 focus-visible:ring-blue-500/20`}
                                 />
                             </div>
                         </div>
@@ -2602,7 +2610,7 @@ function DbqPanel(props) {
                                     <div role="group" aria-labelledby={pfx + 'dbq-analysis-mode-label'} className="grid grid-cols-2 gap-1.5">
                                         {dbqModes.map(([mode, label]) => (
                                             <button type="button" key={mode} data-help-key={'dbq_mode_' + mode} aria-pressed={activeDbqMode === mode} onClick={() => selectDbqMode(mode)}
-                                                className={`min-h-9 px-2 py-1.5 rounded-lg text-xs font-bold text-left transition-colors motion-reduce:transition-none border ${activeDbqMode === mode ? 'border-rose-500 bg-rose-600 text-white shadow-sm' : 'border-slate-300 bg-white text-slate-700 hover:bg-rose-50'}`}>
+                                                className={`min-h-11 px-2 py-1.5 rounded-lg text-xs font-bold text-start transition-colors motion-reduce:transition-none border ${activeDbqMode === mode ? 'border-rose-500 bg-rose-600 text-white shadow-sm' : 'border-slate-300 bg-white text-slate-700 hover:bg-rose-50'}`}>
                                                 {label}
                                             </button>
                                         ))}
@@ -2816,7 +2824,7 @@ function DbqPanel(props) {
                             handleGenerate('dbq');
                         }}
                         disabled={(!hasSourceOrAnalysis && activeDbqMode !== 'custom' && activeDbqMode !== 'links' && activeDbqMode !== 'search') || isProcessing || !aiTextAvailable} aria-busy={isProcessing}
-                        className="w-full p-3 text-left hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full p-3 text-start hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <span className="text-sm text-slate-600 group-hover:text-rose-700 transition-colors motion-reduce:transition-none flex items-center gap-2">{t('dbq.generate') || 'Generate DBQ Packet'} <Sparkles size={14} className="text-yellow-600"/></span>
                         <ArrowRight size={16} className="text-slate-600 group-hover:text-rose-600" />
@@ -3146,7 +3154,7 @@ function SourceView(props) {
     handleSpeak(text, 'source-view', 0, false, language);
   };
   return (
-    <section data-source-view data-source-status={status} aria-labelledby="source-view-title" className="mx-auto w-full max-w-3xl space-y-4 text-left">
+    <section data-source-view data-source-status={status} aria-labelledby="source-view-title" className="mx-auto w-full max-w-3xl space-y-4 text-start">
       <header className="space-y-2">
         <h2 id="source-view-title" className="text-xl font-black text-slate-900">{say('source_view.title', 'Your source')}</h2>
         <p id="source-view-status" data-source-status-line role="status" className="text-sm text-slate-700">{statusLine}</p>
@@ -3460,7 +3468,7 @@ function SourceInputPanel(props) {
                                           <div key={idx} className="relative group">
                                             <button type="button"
                                                 onClick={() => handleSelectMainSearchOption(opt)}
-                                                className="w-full text-left p-3 pr-10 rounded-lg border border-indigo-100 hover:border-teal-500 hover:bg-teal-50 transition-all motion-reduce:transition-none bg-white shadow-sm"
+                                                className="w-full text-start p-3 pe-12 rounded-lg border border-indigo-100 hover:border-teal-500 hover:bg-teal-50 transition-all motion-reduce:transition-none bg-white shadow-sm"
                                             >
                                                 <div className="font-bold text-slate-700 group-hover:text-teal-800 mb-0.5 text-xs">{opt.title || (t('wizard.untitled_resource') || 'Untitled Resource')}</div>
                                                 <div className="text-xs text-slate-600 group-hover:text-teal-600 line-clamp-2 leading-snug">{opt.description || (t('wizard.no_description') || 'No description available.')}</div>
@@ -3485,7 +3493,7 @@ function SourceInputPanel(props) {
                                                       setUrlToFetch('');
                                                       addToast(t('common.link_opened_copy_paste'), "info");
                                                   }}
-                                                  className="absolute end-2 top-1/2 -translate-y-1/2 min-w-11 min-h-11 inline-flex items-center justify-center p-2 text-slate-600 hover:text-teal-800 hover:bg-teal-100 rounded-full transition-colors motion-reduce:transition-none z-20"
+                                                  className="absolute end-1 top-1/2 -translate-y-1/2 min-w-11 min-h-11 inline-flex items-center justify-center p-2 text-slate-600 hover:text-teal-800 hover:bg-teal-100 rounded-full transition-colors motion-reduce:transition-none z-20"
                                                   title={t('common.open_link_paste_mode')}
                                               >
                                                   <ExternalLink size={14} aria-hidden="true" />
@@ -3714,7 +3722,7 @@ function GlossaryPanel(props) {
                             <select aria-label={t('common.selection')}
                                 value={glossaryDefinitionLevel} disabled={_dictionaryOn}
                                 onChange={(e) => setGlossaryDefinitionLevel(e.target.value)}
-                                className={`${SIDEBAR_PANEL_UI.control} py-1.5 pl-2 pr-8 focus-visible:border-sky-500 focus-visible:ring-sky-500/20`}
+                                className={`${SIDEBAR_PANEL_UI.control} py-1.5 ps-2 pe-8 focus-visible:border-sky-500 focus-visible:ring-sky-500/20`}
                             >
                                 <option value="Same as Source Text">{t('glossary.def_options.source')}</option>
                                 <option value="Same as Global Level">{(() => {
@@ -3753,7 +3761,7 @@ function GlossaryPanel(props) {
                             📜 {t('glossary.settings.include_etymology') || 'Include word roots / etymology'}
                         </label>
                         {includeEtymology && (
-                            <p className={`${SIDEBAR_PANEL_UI.help} ml-6`}>
+                            <p className={`${SIDEBAR_PANEL_UI.help} ms-6`}>
                                 {t('glossary.settings.etymology_always_all') || 'Applied to every term — shows the actual root morphemes, word history, and related English words that share the root.'}
                             </p>
                         )}
@@ -3769,7 +3777,7 @@ function GlossaryPanel(props) {
                             💬 {t('glossary.settings.include_example_sentence') || 'Include example sentence'}
                         </label>
                         {includeExampleSentence && (
-                            <p className={`${SIDEBAR_PANEL_UI.help} ml-6`}>
+                            <p className={`${SIDEBAR_PANEL_UI.help} ms-6`}>
                                 {t('glossary.settings.example_sentence_help') || 'Generates a grade-appropriate sentence using each word, separate from source quotes.'}
                             </p>
                         )}
@@ -4590,7 +4598,7 @@ function QuizPanel(props) {
         data-help-key="quiz_generate_button"
         disabled={!hasSourceOrAnalysis || isProcessing || assessedTotal <= 0 || !aiTextAvailable}
         aria-busy={isProcessing}
-        className="w-full p-3 text-left hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full p-3 text-start hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <span className="text-sm text-slate-600 group-hover:text-indigo-700 transition-colors motion-reduce:transition-none flex items-center gap-2">{quizMode === 'exit-ticket' ? t('quiz.generate') : quizMode === 'pre-check' ? (t('quiz.generate_pre_check') || 'Generate Pre-Check') : quizMode === 'formative' ? (t('quiz.generate_formative') || 'Generate Formative Check') : quizMode === 'poll' ? qzText('generate_poll', 'Generate Student-Voice Poll') : (t('quiz.generate_review') || 'Generate Spaced Review')} <Sparkles size={14} className="text-yellow-600" /></span>
         <ArrowRight size={16} className="text-slate-600 group-hover:text-indigo-600" />
@@ -4680,7 +4688,7 @@ function TimelinePanel(props) {
                                 />
                                 🎨 {t('timeline.settings.include_visuals') || 'Include sequence visuals'}
                             </label>
-                            <p className={`${SIDEBAR_PANEL_UI.help} ml-6`}>
+                            <p className={`${SIDEBAR_PANEL_UI.help} ms-6`}>
                                 {t('timeline.settings.visuals_hint') || 'Generates an AI icon for each item. Adds ~30-50 seconds.'}
                             </p>
                         </div>
@@ -5047,7 +5055,7 @@ function ImagePanel(props) {
                                     className={SIDEBAR_PANEL_UI.checkbox}
                                 />
                                 <MonitorPlay size={12} className="text-slate-600" /> {t('visuals.low_quality_label')}
-                                <span className="text-xs text-slate-600 ml-1">{t('visuals.low_quality_hint')}</span>
+                                <span className="text-xs text-slate-600 ms-1">{t('visuals.low_quality_hint')}</span>
                             </label>
                         </div>
                         <div>
@@ -5223,7 +5231,7 @@ function PersonaPanel(props) {
                         <button type="button"
                              aria-current={activeView === 'persona' ? 'page' : undefined}
                             onClick={handleSetActiveViewToPersona}
-                            className={`w-full p-3 text-left hover:bg-indigo-50 flex justify-between items-center group border-b border-slate-100 ${activeView === 'persona' ? 'bg-indigo-50 text-indigo-900 font-bold' : 'text-slate-600'}`}
+                            className={`w-full p-3 text-start hover:bg-indigo-50 flex justify-between items-center group border-b border-slate-100 ${activeView === 'persona' ? 'bg-indigo-50 text-indigo-900 font-bold' : 'text-slate-600'}`}
                         >
                             <span className="text-sm transition-colors motion-reduce:transition-none flex items-center gap-2">
                                 <MsgQuestionIcon size={14} className="text-indigo-600"/>
@@ -5241,7 +5249,7 @@ function PersonaPanel(props) {
                         }}
                         disabled={!hasSourceOrAnalysis || isGeneratingPersona || isProcessing || !aiTextAvailable} aria-busy={isProcessing}
                         title={!aiTextAvailable ? (t('sidebar.needs_ai_setup') || 'Needs AI setup') : undefined}
-                        className="w-full p-3 text-left hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full p-3 text-start hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <span className="text-sm text-slate-600 group-hover:text-purple-700 transition-colors motion-reduce:transition-none flex items-center gap-2">
                             {isGeneratingPersona ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none"/> : <Sparkles size={14} className="text-yellow-600"/>}
@@ -5582,7 +5590,7 @@ function AnalysisPanel(props) {
                                 <Globe size={12} className="text-blue-500"/> {t('analysis.check_accuracy')}
                             </span>
                         </label>
-                        <p className={`${SIDEBAR_PANEL_UI.help} ml-6`}>{t('analysis.grounding_desc')}</p>
+                        <p className={`${SIDEBAR_PANEL_UI.help} ms-6`}>{t('analysis.grounding_desc')}</p>
                     </div>
                     {!isEmbedded && !aiTextAvailable && <AiSetupNotice t={t} />}
                     {!isEmbedded && <button data-guided-primary type="button"
@@ -5972,6 +5980,14 @@ function GeneratorActionsView(props) {
                   color: #000000 !important;
                 }
                 :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions button[aria-pressed="true"]:not(:disabled) * {
+                  color: #000000 !important;
+                }
+                :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions button:hover:not(:disabled) {
+                  background-color: #ffff00 !important;
+                  border-color: #ffff00 !important;
+                  color: #000000 !important;
+                }
+                :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions button:hover:not(:disabled) * {
                   color: #000000 !important;
                 }
                 :is(.theme-contrast,[data-reading-theme="highContrast"]) #tour-generator-actions button:disabled {
@@ -6657,7 +6673,7 @@ function SourceChangeControl({ t, inputText, sourceRecord, sourceReplacement, se
       {asking && (
         <div data-source-change-confirm role="alertdialog" aria-modal="false" aria-labelledby="source-change-title" aria-describedby="source-change-desc"
           onKeyDown={(event) => { if (event.key === 'Escape' && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) { event.preventDefault(); event.stopPropagation(); keep(); } }}
-          style={{ gridColumn: '1 / -1' }} className="w-full cursor-auto rounded-lg border-2 border-amber-400 bg-amber-50 p-3 text-left text-xs text-amber-950">
+          style={{ gridColumn: '1 / -1' }} className="w-full cursor-auto rounded-lg border-2 border-amber-400 bg-amber-50 p-3 text-start text-xs text-amber-950">
           <h3 id="source-change-title" className="text-sm font-bold">{say('sidebar.source_change_title', 'Choose a different source?')}</h3>
           <p id="source-change-desc" className="mt-1">{inUse
             ? say('sidebar.source_change_in_use', 'Your current text stays until the new one arrives, and you can undo the change. Resources keep using version {version} until you use the new text.').replace('{version}', String(inUse.version))
@@ -7214,7 +7230,7 @@ function OutputAnnotationTools({
                 >
                     {t('annotation.list_button') || '📋 List'}
                     {total > 0 && (
-                        <span className="ms-0.5 bg-indigo-600 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 leading-none">
+                        <span className="ms-0.5 bg-indigo-600 text-white text-xs font-bold rounded-full px-1.5 py-0.5 leading-none">
                             {total}
                         </span>
                     )}
@@ -7224,7 +7240,7 @@ function OutputAnnotationTools({
     {generatedContent && (activeView === 'math') && (
         <button type="button"
             onClick={() => { setShowStemLab(true); setStemLabTab('explore'); }}
-            className="group min-h-11 flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold text-indigo-600 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200/50 rounded-full transition-all motion-reduce:transition-none hover:shadow-sm cursor-pointer ms-1"
+            className="group min-h-11 flex items-center gap-1 px-2 py-0.5 text-xs font-bold text-indigo-600 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200/50 rounded-full transition-all motion-reduce:transition-none hover:shadow-sm cursor-pointer ms-1"
             aria-label={(t('sidebar.open_stem_lab_explore_aria') && t('sidebar.open_stem_lab_explore_aria') !== 'sidebar.open_stem_lab_explore_aria' ? t('sidebar.open_stem_lab_explore_aria') : 'Open STEAM Lab Explore')}>
             🧪 <span className="group-hover:tracking-wide transition-all motion-reduce:transition-none">{t('sidebar.stem_lab_explore') || 'Explore'}</span>
         </button>
@@ -7275,8 +7291,8 @@ function GenerationProgressView({
                  <span className="break-words">{localStreamActivity.phase === 'thinking' && !localStreamActivity.chars
                      ? (t('status_steps.local_thinking', { backend: localStreamActivity.model || localStreamActivity.backend, chars: (localStreamActivity.thinkingChars || 0).toLocaleString(), context: localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : '' }) || `Thinking on ${localStreamActivity.model || localStreamActivity.backend}... ${(localStreamActivity.thinkingChars || 0).toLocaleString()} reasoning chars${localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : ''}`)
                      : (t('status_steps.local_streaming', { backend: localStreamActivity.model || localStreamActivity.backend, chars: localStreamActivity.chars.toLocaleString(), context: localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : '' }) || `Receiving from ${localStreamActivity.model || localStreamActivity.backend}... ${localStreamActivity.chars.toLocaleString()} chars${localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : ''}`)}</span>
-                 {localStreamActivity.contextWindow && <span className="px-1.5 py-0.5 rounded bg-white border border-indigo-100 text-[10px]">ctx {localStreamActivity.contextWindow}</span>}
-                 {localStreamActivity.clamped && <span className="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-100 text-[10px]">local-safe</span>}
+                 {localStreamActivity.contextWindow && <span className="px-1.5 py-0.5 rounded bg-white border border-indigo-100 text-xs">ctx {localStreamActivity.contextWindow}</span>}
+                 {localStreamActivity.clamped && <span className="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-100 text-xs">local-safe</span>}
              </div>
         )}
     </div>
@@ -7421,7 +7437,7 @@ function EmptyWorkspaceView({
             ].filter(a => a.key !== 'write').map((a) => {
               const ActionIcon = a.key === 'book' ? BookOpen : a.key === 'find' ? Search : Sparkles;
               return (
-              <button key={a.key} type="button" onClick={a.onClick} className="group flex min-h-[88px] items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition-colors motion-reduce:transition-none hover:border-indigo-300 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+              <button key={a.key} type="button" onClick={a.onClick} className="group flex min-h-[88px] items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-start shadow-sm transition-colors motion-reduce:transition-none hover:border-indigo-300 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-colors motion-reduce:transition-none group-hover:bg-white group-hover:text-indigo-700">
                   <ActionIcon size={18} aria-hidden="true" />
                 </span>

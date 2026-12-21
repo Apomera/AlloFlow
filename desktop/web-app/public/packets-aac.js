@@ -1436,6 +1436,15 @@
 
   function handleReopenFile(file) {
     if (!file) return;
+    if (typeof file.size === 'number' && file.size > 10 * 1024 * 1024) {
+      reopenPending = null;
+      if ($('reopen-line')) $('reopen-line').textContent = 'That board file is over 10 MB. Choose a smaller AAC board HTML file.';
+      if ($('reopen-list')) $('reopen-list').textContent = '';
+      if ($('reopen-page')) $('reopen-page').hidden = true;
+      if ($('reopen-note')) $('reopen-note').hidden = false;
+      announce('That board file is over 10 MB. Choose a smaller AAC board HTML file.');
+      return;
+    }
     var reader = new FileReader();
     reader.onload = function () {
       handleReopenText(String(reader.result || ''), file.name, null);
@@ -2007,9 +2016,15 @@
       sharedSymBank.hydrateCustomPacksFromIndexedDB().catch(function () {});
     }
 
+    var safeJsonParse = function (raw) {
+      return JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    };
+
     // Import Open Board Format (.obf) board from Symbol Studio or Cboard directly into packets-aac.html
     var importObfBoard = function (rawText) {
-      var obf = typeof rawText === 'string' ? JSON.parse(rawText) : rawText;
+      var obf = typeof rawText === 'string' ? safeJsonParse(rawText) : rawText;
       if (!obf || typeof obf !== 'object' || !Array.isArray(obf.buttons)) {
         throw new Error('Could not read this .obf file (expected Open Board Format JSON with buttons).');
       }
@@ -2068,7 +2083,7 @@
       if (!bank || typeof bank.registerCustomPack !== 'function') {
         throw new Error('Offline symbol bank is not loaded on this page.');
       }
-      var parsed = typeof rawText === 'string' ? JSON.parse(rawText) : rawText;
+      var parsed = typeof rawText === 'string' ? safeJsonParse(rawText) : rawText;
       if (!parsed || typeof parsed !== 'object' || !parsed.symbols || typeof parsed.symbols !== 'object') {
         throw new Error('Symbol pack JSON must contain a "symbols" object.');
       }
@@ -2108,6 +2123,10 @@
         var f = $('obf-import-file').files && $('obf-import-file').files[0];
         $('obf-import-file').value = '';
         if (!f) return;
+        if (typeof f.size === 'number' && f.size > 10 * 1024 * 1024) {
+          announce('That .obf file is too large (max 10 MB).');
+          return;
+        }
         f.text().then(function (txt) {
           importObfBoard(txt);
         }).catch(function (err) {
@@ -2121,6 +2140,10 @@
         var f = $('t-sym-pack-file').files && $('t-sym-pack-file').files[0];
         $('t-sym-pack-file').value = '';
         if (!f) return;
+        if (typeof f.size === 'number' && f.size > 10 * 1024 * 1024) {
+          if ($('t-sym-status')) $('t-sym-status').textContent = 'That symbol pack file is too large (max 10 MB).';
+          return;
+        }
         f.text().then(function (txt) {
           var meta = importOfflineSymbolPack(txt, f.name.replace(/\.json$/i, ''));
           if ($('t-sym-status')) $('t-sym-status').textContent = 'Imported "' + meta.name + '" (' + meta.count + ' symbols, ' + meta.license + '). Search above to use them.';

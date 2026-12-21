@@ -11,6 +11,11 @@ function _alloS2T(key, fallback, params) {
   }
   return out;
 }
+function _alloS2Plural(count, key, enBase, sgSuffix, plSuffix) {
+  var out = _alloS2T(key, enBase);
+  if (out === enBase) return enBase + (count === 1 ? sgSuffix : plSuffix);
+  return out;
+}
 // Auto-extracted cold-path view source. Edit this file, then rebuild its CDN module.
 
 // Extracted from AlloFlowANTI.txt (canvas-recovery-dialog).
@@ -1058,7 +1063,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                         )}
                         {safeRecoverySnapshots.some(snapshot => snapshot?.workspace?.builderDraft) && (
                           <span className="rounded-full bg-indigo-100 px-2.5 py-1 text-indigo-900">
-                            {safeRecoverySnapshots.filter(snapshot => snapshot?.workspace?.builderDraft).length} {_alloS2T("canvas_recovery.ui.document_hub_draft", "Document Hub draft")}{safeRecoverySnapshots.filter(snapshot => snapshot?.workspace?.builderDraft).length === 1 ? '' : 's'}
+                            {safeRecoverySnapshots.filter(snapshot => snapshot?.workspace?.builderDraft).length} {_alloS2Plural(safeRecoverySnapshots.filter(snapshot => snapshot?.workspace?.builderDraft).length, "canvas_recovery.ui.document_hub_draft", "Document Hub draft", '', 's')}
                           </span>
                         )}
                       </div>

@@ -5,11 +5,11 @@ function PersonaEvidenceNote({ message, source, t, onCrossCheck, speakerName, mo
   var passage = saved && api.resolve(saved.quote, source, saved.excerptFingerprint);
   if (!message.evidenceNote && !saved) return null;
   return <details className="mt-3 rounded-lg border border-amber-200 bg-amber-50/80 p-2 text-xs text-amber-900">
-    <summary className="cursor-pointer font-bold min-h-8 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800">{label('title', 'Evidence & simulation note')}</summary>
+    <summary className="cursor-pointer font-bold min-h-11 inline-flex items-center py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800">{label('title', 'Evidence & simulation note')}</summary>
     {message.evidenceNote && <p className="mt-1 leading-relaxed">{String(message.evidenceNote).slice(0, 600)}</p>}
     {passage && <div className="mt-3 rounded-lg border border-teal-200 bg-white p-3 text-slate-800">
       <p className="font-bold text-teal-900">{label('matched', 'Matched lesson passage')}{passage.topic ? ' · ' + passage.topic : ''}</p>
-      <blockquote className="mt-2 border-l-2 border-teal-500 pl-3 leading-relaxed whitespace-pre-wrap break-words">{passage.hasBefore ? '…' : ''}{passage.before}<mark className="bg-amber-100 text-slate-950">{passage.quote}</mark>{passage.after}{passage.hasAfter ? '…' : ''}</blockquote>
+      <blockquote className="mt-2 border-s-2 border-teal-500 ps-3 leading-relaxed whitespace-pre-wrap break-words">{passage.hasBefore ? '…' : ''}{passage.before}<mark className="bg-amber-100 text-slate-950">{passage.quote}</mark>{passage.after}{passage.hasAfter ? '…' : ''}</blockquote>
       <p className="mt-2 leading-relaxed text-slate-600">{label('check', 'Text match confirmed. Does this passage support the reply? A match does not verify every claim.')}</p>
     </div>}
     {saved && !passage && <p className="mt-2 leading-relaxed">{label('unavailable', 'The saved passage could not be matched to this lesson. Check the original source before using this claim.')}</p>}
@@ -25,7 +25,7 @@ function PersonaEvidenceNote({ message, source, t, onCrossCheck, speakerName, mo
               mode: mode || 'single'
             });
           }}
-          className="min-h-9 inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-1"
+          className="min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700 focus-visible:ring-offset-1"
         >
           <Search size={13} aria-hidden="true" />
           {label('crosscheck_cta', 'Cross-check / press for evidence')}
@@ -46,6 +46,10 @@ function _ensurePersonaChatA11yCss() {
   st.id = 'allo-persona-chat-a11y-css';
   st.textContent = [
     '[data-persona-chat-dialog="true"] button,[data-persona-chat-dialog="true"] a,[data-persona-chat-dialog="true"] input,[data-persona-chat-dialog="true"] select,[data-persona-chat-dialog="true"] textarea,[data-persona-chat-dialog="true"] summary,[data-persona-role-swap] button,[data-persona-role-swap] input,[data-persona-role-swap] textarea,[data-persona-role-swap] summary{touch-action:manipulation;box-sizing:border-box;}',
+    '[data-persona-chat-dialog="true"] [data-persona-close]{inset-inline-end:1rem;}',
+    '[data-persona-chat-dialog="true"] [data-persona-start-slot]{inset-inline-start:1rem;}',
+    '[data-persona-chat-dialog="true"] [data-persona-sender-indent]{margin-inline-start:2.75rem;}',
+    '[data-persona-chat-dialog="true"] [data-persona-chat-header]{padding-inline-end:4rem;}',
     '[data-persona-chat-dialog="true"] :is(button,a,input,select,textarea,summary):focus-visible,[data-persona-role-swap] :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid #4338ca;outline-offset:2px;}',
     '@media (forced-colors: active){:is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is(button,a,input,select,textarea,summary):focus-visible{outline:3px solid Highlight!important;outline-offset:2px;}:is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is(button,input,select,textarea){border-color:ButtonText!important;}}',
     '@media (prefers-reduced-motion: reduce){:is([data-persona-chat-dialog="true"],[data-persona-role-swap]),:is([data-persona-chat-dialog="true"],[data-persona-role-swap]) *,:is([data-persona-chat-dialog="true"],[data-persona-role-swap]) *::before,:is([data-persona-chat-dialog="true"],[data-persona-role-swap]) *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}',
@@ -70,11 +74,13 @@ function _ensurePersonaChatA11yCss() {
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(.text-emerald-700,.text-emerald-800,.text-teal-700,.text-teal-800) { color: #a7f3d0 !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(.text-amber-800,.text-amber-900) { color: #fde68a !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(.text-rose-700,.text-rose-800,.text-red-700,.text-red-800) { color: #fecaca !important; }',
-    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="from-indigo-"],[class*="from-purple-"]) { background-color: #4338ca !important; background-image: none !important; border-color: #818cf8 !important; color: #ffffff !important; }',
-    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-emerald-700"],[class*="bg-teal-700"]) { background-color: #047857 !important; border-color: #34d399 !important; color: #ffffff !important; }',
-    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-purple-700"],[class*="bg-amber-700"],[class*="from-indigo-"],[class*="from-purple-"]) * { color: #ffffff !important; }',
-    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) { background-color: #1e293b !important; border-color: #64748b !important; color: #f8fafc !important; }',
-    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) * { color: #f8fafc !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="from-indigo-"],[class*="from-purple-"]):not(:disabled) { background-color: #4338ca !important; background-image: none !important; border-color: #818cf8 !important; color: #ffffff !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-emerald-700"],[class*="bg-teal-700"]):not(:disabled) { background-color: #047857 !important; border-color: #34d399 !important; color: #ffffff !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-purple-700"],[class*="bg-amber-700"],[class*="from-indigo-"],[class*="from-purple-"]):not(:disabled) * { color: #ffffff !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not(:disabled):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) { background-color: #1e293b !important; border-color: #64748b !important; color: #f8fafc !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not(:disabled):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) * { color: #f8fafc !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:disabled { background-color: #0f172a !important; border: 1px dashed #64748b !important; color: #94a3b8 !important; opacity: 1 !important; }',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:disabled * { color: #94a3b8 !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is(input,textarea)::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :focus-visible { outline: 3px solid #93c5fd !important; outline-offset: 2px !important; }',
@@ -84,10 +90,14 @@ function _ensurePersonaChatA11yCss() {
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(h1,h2,h3,h4,p,span,strong,em,li,label,summary,div) { color: #ffffff !important; }',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) span.bg-yellow-200 { background-color: #ffff00 !important; color: #000000 !important; }',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :where(h1,h2,h3,h4,summary) { color: #ffff00 !important; }',
-    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-purple-700"],[class*="bg-amber-700"],[class*="from-indigo-"],[class*="from-purple-"]) { background-color: #ffff00 !important; background-image: none !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
-    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-purple-700"],[class*="bg-amber-700"],[class*="from-indigo-"],[class*="from-purple-"]) * { color: #000000 !important; }',
-    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
-    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) * { color: #ffff00 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-purple-700"],[class*="bg-amber-700"],[class*="from-indigo-"],[class*="from-purple-"]):not(:disabled) { background-color: #ffff00 !important; background-image: none !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is([class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-purple-700"],[class*="bg-amber-700"],[class*="from-indigo-"],[class*="from-purple-"]):not(:disabled) * { color: #000000 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not(:disabled):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:not(:disabled):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-purple-700"]):not([class*="bg-amber-700"]):not([class*="from-indigo-"]):not([class*="from-purple-"]) * { color: #ffff00 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:hover:not(:disabled) { background-color: #ffff00 !important; border-color: #ffff00 !important; color: #000000 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:hover:not(:disabled) * { color: #000000 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) button:disabled * { color: #cbd5e1 !important; }',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #000000 !important; border: 2px solid #ffffff !important; color: #ffffff !important; }',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :is(input,textarea)::placeholder { color: #ffff00 !important; opacity: 1 !important; }',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-persona-chat-dialog="true"],[data-persona-role-swap]) :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
@@ -425,7 +435,7 @@ function PersonaRoleSwap(props) {
       <summary className="cursor-pointer font-bold text-teal-900 min-h-8 py-1">{label('source', 'Read the source passage')}{indexedSource && indexedSource.paragraphs.length > 0 ? ' (¶1–¶' + indexedSource.paragraphs.length + ')' : ''}</summary>
       <div data-persona-role-swap-passage tabIndex={0} role="region" aria-label={label('source', 'Read the source passage')} className="mt-1 max-h-48 overflow-y-auto whitespace-pre-wrap break-words leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 space-y-2">
         {indexedSource && indexedSource.paragraphs.length > 0 ? indexedSource.paragraphs.map(function (para) {
-          return <p key={para.index} className="leading-relaxed"><span className="mr-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-teal-900">{para.tag}</span>{para.text}</p>;
+          return <p key={para.index} className="leading-relaxed"><span className="me-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-teal-900">{para.tag}</span>{para.text}</p>;
         }) : excerpt}
       </div>
     </details>}
@@ -435,8 +445,8 @@ function PersonaRoleSwap(props) {
         var text = q.own ? (String((answers[q.id] || {}).question || '').trim() || label('own_question', 'Your own question')) : q.text;
         return <button type="button" key={q.id} data-role-swap-question={q.id} data-role-swap-answered={done ? 'true' : undefined} aria-pressed={active && active.id === q.id} aria-description={done ? label('answered', 'Answered') : undefined}
           onClick={function () { update(function (next) { next.active = q.id; }); }}
-          className={'min-h-11 max-w-full text-left rounded-xl border px-3 py-2 text-xs font-bold [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ' + (active && active.id === q.id ? 'border-indigo-500 bg-indigo-100 text-indigo-950' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50')}>
-          {done && <CheckCircle2 size={12} aria-hidden="true" className="mr-1 inline text-emerald-700" />}
+          className={'min-h-11 max-w-full text-start rounded-xl border px-3 py-2 text-xs font-bold [overflow-wrap:anywhere] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ' + (active && active.id === q.id ? 'border-indigo-500 bg-indigo-100 text-indigo-950' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50')}>
+          {done && <CheckCircle2 size={12} aria-hidden="true" className="me-1 inline text-emerald-700" />}
           {names.length > 1 ? q.speaker + ': ' : ''}{text}
         </button>;
       })}
@@ -752,7 +762,7 @@ function PersonaChatView(props) {
         {_indexedPersonaSource.paragraphs.map(function (para) {
           return <div key={para.index} className="rounded-lg border border-teal-200/80 bg-white p-2 leading-relaxed">
             <div className="flex items-start justify-between gap-2">
-              <p className="min-w-0 flex-1 whitespace-pre-wrap break-words"><span className="mr-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-teal-900">{para.tag}</span>{para.text}</p>
+              <p className="min-w-0 flex-1 whitespace-pre-wrap break-words"><span className="me-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-teal-900">{para.tag}</span>{para.text}</p>
               {isPersonaFreeResponse && !showRoleSwap && (
                 <button type="button" data-persona-cite-para={para.index} onClick={function () { insertSourceCitation('[' + para.tag + ']'); }}
                   className="shrink-0 rounded border border-teal-200 bg-teal-50 px-2 py-0.5 text-[11px] font-bold text-teal-900 hover:bg-teal-100">
@@ -770,7 +780,7 @@ function PersonaChatView(props) {
     if (!tip || !tip.note || coachingDismissed || personaState.isLoading) return null;
     return <div data-persona-turn-coaching role="status" className="mx-3 mt-2 rounded-xl border border-indigo-200 bg-indigo-50/90 px-3 py-2 text-xs text-indigo-950 flex items-start justify-between gap-2">
       <div className="min-w-0 flex-1 leading-relaxed">
-        <span className="font-black uppercase tracking-wider text-indigo-800 mr-1.5">{tip.label || 'Inquiry tip'}:</span>
+        <span className="font-black uppercase tracking-wider text-indigo-800 me-1.5">{tip.label || 'Inquiry tip'}:</span>
         <span>{tip.note}</span>
       </div>
       <button type="button" aria-label={inquiryLabel('dismiss_tip_aria', 'Dismiss tip')} onClick={function () { setCoachingDismissed(true); }} className="shrink-0 rounded px-1.5 py-0.5 text-indigo-700 hover:bg-indigo-100 font-bold">×</button>
@@ -805,7 +815,7 @@ function PersonaChatView(props) {
                 <span className="font-black text-slate-700">{String.fromCharCode(65 + idx)}.</span>
                 <span className={'rounded-full border px-2 py-0.5 text-[11px] font-bold ' + qualityTone(optTier)}>{qualityLabel(optTier)}</span>
                 {(moveName || flawName) && <span className="text-[11px] font-semibold text-slate-600">· {moveName || flawName}</span>}
-                {opt && opt.coachingTip && <span className="text-[11px] text-slate-600 w-full pl-4">{opt.coachingTip}</span>}
+                {opt && opt.coachingTip && <span className="text-[11px] text-slate-600 w-full ps-4">{opt.coachingTip}</span>}
               </li>;
             })}
           </ul>
@@ -1004,7 +1014,7 @@ function PersonaChatView(props) {
                 return <button type="button" key={sIdx} onClick={function () {
                   setPersonaInput(stem);
                   if (typeof setPersonaState === 'function') setPersonaState(function (p) { return Object.assign({}, p, { preflightNudge: null }); });
-                }} className="rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-left text-xs font-semibold text-amber-950 hover:bg-amber-100">
+                }} className="min-h-11 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-start text-xs font-semibold text-amber-950 hover:bg-amber-100">
                   {stem}
                 </button>;
               })}
@@ -2198,7 +2208,7 @@ function PersonaChatView(props) {
         <div className="grid gap-2 sm:grid-cols-2">
           {critRows.map(function (row) {
             var sc = Math.max(0, Math.min(4, Math.round(Number(row.data.score))));
-            return <div key={row.key} className="rounded-xl border border-slate-200 bg-white p-3 text-left shadow-sm">
+            return <div key={row.key} className="rounded-xl border border-slate-200 bg-white p-3 text-start shadow-sm">
               <div className="flex items-center justify-between gap-2 text-xs font-bold text-slate-800">
                 <span>{row.label}</span>
                 <span className="tabular-nums text-indigo-700">{sc}/4</span>
@@ -2213,7 +2223,7 @@ function PersonaChatView(props) {
       )}
       {reflectionFeedbackData.nextStep && (
         <div className="rounded-xl border border-indigo-200 bg-indigo-50/80 p-3 text-xs text-indigo-950">
-          <strong className="uppercase tracking-wider text-indigo-800 mr-1">Next step to strengthen:</strong>
+          <strong className="uppercase tracking-wider text-indigo-800 me-1">Next step to strengthen:</strong>
           <span>{reflectionFeedbackData.nextStep}</span>
         </div>
       )}
@@ -2288,7 +2298,7 @@ function PersonaChatView(props) {
                 <div role="region" aria-live="polite" aria-atomic="true" aria-label={t('persona.resume_title') || 'Resume saved interview'} className="absolute top-4 left-1/2 -translate-x-1/2 z-[10000] max-w-[94%] bg-amber-50 border-2 border-amber-300 text-amber-900 rounded-xl shadow-2xl px-4 py-2.5 flex flex-wrap items-center gap-3 animate-in motion-reduce:animate-none slide-in-from-top-2 duration-300">
                     <span className="text-sm font-medium">
                         💾 {(t('persona.resume_prompt') || 'Pick up your earlier interview with {name}?').replace('{name}', _resumeSnapshotName)}
-                        <span className="opacity-70 ml-1 text-xs">
+                        <span className="opacity-70 ms-1 text-xs">
                             ({(personaResumeOffer.state.chatHistory || []).length} {t('persona.resume_messages')}{personaResumeOffer.savedAt ? ', ' + new Date(personaResumeOffer.savedAt).toLocaleString() : ''} — {t('persona.resume_device_note')}; {t('persona.resume_recent_limit', { count: 80 })})
                         </span>
                     </span>
@@ -2306,7 +2316,7 @@ function PersonaChatView(props) {
                 {personaState.mode === 'panel' ? (
                     <div className="bg-slate-50 w-full h-full flex flex-col overflow-hidden relative">
                         <div className="shrink-0 p-4 border-b border-indigo-100 bg-white z-20 relative flex justify-center items-center shadow-sm">
-                             <div className="absolute left-4 flex items-center gap-3">
+                             <div data-persona-start-slot className="absolute start-4 flex items-center gap-3">
                                  <span className="font-black text-indigo-900 text-lg uppercase tracking-tight hidden md:block">
                                      {t('persona.panel_header')}
                                  </span>
@@ -2322,10 +2332,11 @@ function PersonaChatView(props) {
                                 <HarmonyMeter score={panelHarmonyScore} />
                              </div>
                              <button type="button"
+                                data-persona-close
                                 data-help-key="persona_close" data-help-ignore
                                 data-persona-initial-focus
                                 onClick={_handleCloseAndClearSnapshot}
-                                className="absolute right-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                                className="absolute end-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                                 aria-label={t('common.close') || 'Close'}
                              >
                                 <X size={20} aria-hidden="true" />
@@ -2529,7 +2540,7 @@ function PersonaChatView(props) {
                                             {isActivePanelist && <span className="inline-flex items-center gap-1 text-xs text-yellow-700"><Volume2 size={12} className="animate-pulse motion-reduce:animate-none" /> {t('persona.active_speaker')}</span>}
                                             <span className="shrink-0 text-base transition-transform motion-reduce:transition-none group-open:rotate-180" aria-hidden="true">▾</span>
                                         </summary>
-                                        <div role="group" className="border-t border-current/10 px-3 py-3 space-y-3 text-left" aria-label={t('persona.panelist_details', { name: char?.name || t('persona.character_fallback') })}>
+                                        <div role="group" className="border-t border-current/10 px-3 py-3 space-y-3 text-start" aria-label={t('persona.panelist_details', { name: char?.name || t('persona.character_fallback') })}>
                                             <div>
                                                 <div className="mb-1 flex justify-between font-bold"><span>{t('persona.rapport_label')}</span><span>{rapport}%</span></div>
                                                 <div role="progressbar" aria-label={(t('persona.rapport_label') || 'Rapport') + ': ' + (char?.name || t('persona.character_fallback') || 'Character')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={rapport} aria-valuetext={`${rapport}%`} className="h-2 overflow-hidden rounded-full border border-slate-300 bg-white">
@@ -2562,7 +2573,7 @@ function PersonaChatView(props) {
                                                                                 : <span className="mt-0.5 h-3 w-3 shrink-0 rounded-full border-2 border-indigo-400" aria-hidden="true" />}
                                                                         <span>{quest.isCompleted ? <span className="sr-only">{completedLabel}: </span> : isLocked ? <span className="sr-only">{lockedLabel}: </span> : null}{quest.text}</span>
                                                                     </span>
-                                                                    {!quest.isCompleted && isLocked && <span className="mt-1 block pl-4 text-xs font-bold opacity-70">{inquiryLabel('bonus', 'Optional story bonus at rapport')} {quest.difficulty}</span>}
+                                                                    {!quest.isCompleted && isLocked && <span className="mt-1 block ps-4 text-xs font-bold opacity-70">{inquiryLabel('bonus', 'Optional story bonus at rapport')} {quest.difficulty}</span>}
                                                                 </li>
                                                             );
                                                         })}
@@ -2697,7 +2708,7 @@ function PersonaChatView(props) {
                                                  <span className={`text-xs mt-1 px-1 font-bold uppercase tracking-wider flex items-center gap-1 ${isMessagePlayingNow ? 'text-yellow-700' : 'text-slate-600'}`}>
                                                     {speakerLabel}
                                                     {isUser && msg.inquiryMove && msg.inquiryMove.label && (
-                                                        <span data-persona-inquiry-move className="ml-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold normal-case tracking-normal text-indigo-800">
+                                                        <span data-persona-inquiry-move className="ms-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-bold normal-case tracking-normal text-indigo-800">
                                                             ✓ {msg.inquiryMove.label}
                                                         </span>
                                                     )}
@@ -2710,7 +2721,7 @@ function PersonaChatView(props) {
                                         <div role="status" aria-live="polite" className="flex justify-center p-4">
                                             <div className="bg-white px-4 py-2 rounded-full border border-indigo-100 shadow-sm flex items-center gap-2 text-xs font-bold text-slate-600">
                                                 <RefreshCw size={12} className="animate-spin motion-reduce:animate-none text-indigo-500"/> {t('persona.status_deliberating')}
-                                                <span className="flex items-center gap-0.5 ml-1" aria-hidden="true">
+                                                <span className="flex items-center gap-0.5 ms-1" aria-hidden="true">
                                                     <span className="w-1 h-1 rounded-full bg-indigo-400 animate-pulse motion-reduce:animate-none"></span>
                                                     <span className="w-1 h-1 rounded-full bg-indigo-400 animate-pulse motion-reduce:animate-none" style={{ animationDelay: '120ms' }}></span>
                                                     <span className="w-1 h-1 rounded-full bg-indigo-400 animate-pulse motion-reduce:animate-none" style={{ animationDelay: '240ms' }}></span>
@@ -2830,9 +2841,9 @@ function PersonaChatView(props) {
                                                         onClick={() => _handlePanelChoice(opt)}
                                                         onContextMenu={(e) => { e.preventDefault(); toggleEliminatedChoice(elimKey); }}
                                                         disabled={panelChoicePending || personaState.isLoading}
-                                                        className={`flex-1 text-left px-3 py-2 text-xs font-medium rounded-lg border-2 transition-all motion-reduce:transition-none duration-300 shadow-sm hover:scale-[1.01] active:scale-[0.99] ${isElim ? 'bg-slate-100 text-slate-600 border-slate-200 line-through opacity-65' : 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100 hover:border-indigo-300'}`}
+                                                        className={`flex-1 min-h-11 text-start px-3 py-2 text-xs font-medium rounded-lg border-2 transition-all motion-reduce:transition-none duration-300 shadow-sm hover:scale-[1.01] active:scale-[0.99] ${isElim ? 'bg-slate-100 text-slate-600 border-slate-200 line-through opacity-65' : 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100 hover:border-indigo-300'}`}
                                                     >
-                                                        <span className="opacity-50 mr-2">{String.fromCharCode(65+i)}.</span>
+                                                        <span className="opacity-50 me-2">{String.fromCharCode(65+i)}.</span>
                                                         {opt.text}
                                                     </button>
                                                     {!isPersonaFreeResponse && (
@@ -2997,7 +3008,7 @@ function PersonaChatView(props) {
                                                             setPersonaReflectionInput((cur + sep + spoken).slice(0, 4000));
                                                         },
                                                     })}
-                                                    <p id="persona-reflection-count" className="ml-auto text-right text-xs font-medium text-slate-600 tabular-nums">{t('persona.reflection_character_count', { count: personaReflectionText.length, limit: 4000 }) || `${personaReflectionText.length} / 4000`}</p>
+                                                    <p id="persona-reflection-count" className="ms-auto text-end text-xs font-medium text-slate-600 tabular-nums">{t('persona.reflection_character_count', { count: personaReflectionText.length, limit: 4000 }) || `${personaReflectionText.length} / 4000`}</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -3015,7 +3026,7 @@ function PersonaChatView(props) {
                     </div>
                 ) : (
                 <>
-                <button type="button" data-persona-character-details aria-expanded={characterDetailsOpen} aria-controls="persona-character-profile" onClick={() => setCharacterDetailsOpen(!characterDetailsOpen)} className="md:hidden flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 text-left text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600">
+                <button type="button" data-persona-character-details aria-expanded={characterDetailsOpen} aria-controls="persona-character-profile" onClick={() => setCharacterDetailsOpen(!characterDetailsOpen)} className="md:hidden flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 text-start text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600">
                     <span className="min-w-0"><span className="block text-sm font-bold">{personaState.selectedCharacter?.name || t('persona.character_fallback') || 'Character'}</span><span className="block text-xs text-slate-600">{navigationLabel(characterDetailsOpen ? 'hide_details' : 'show_details', characterDetailsOpen ? 'Hide character details' : 'Show character details')}</span></span>
                     <span aria-hidden="true" className="text-xl">{characterDetailsOpen ? '−' : '+'}</span>
                 </button>
@@ -3060,7 +3071,7 @@ function PersonaChatView(props) {
                         {personaState.selectedCharacter?.role || ''}{personaState.selectedCharacter?.year ? ` (${personaState.selectedCharacter.year})` : ''}
                      </div>
                      <div className="w-full bg-white p-4 rounded-xl border border-slate-400 text-sm text-slate-600 leading-relaxed font-serif italic shadow-sm relative">
-                         <Quote size={16} className="absolute top-2 left-2 text-slate-600 fill-current" aria-hidden="true" />
+                         <Quote size={16} className="absolute top-2 start-2 text-slate-600 fill-current" aria-hidden="true" />
                          "{bt(personaState.selectedCharacter?.context || '')}"
                      </div>
                      <div className="w-full mt-6">
@@ -3084,7 +3095,7 @@ function PersonaChatView(props) {
                          </div>
                      </div>
                      {personaState.selectedCharacter?.quests && personaState.selectedCharacter.quests.length > 0 && (
-                         <div className="w-full mt-6 text-left">
+                         <div className="w-full mt-6 text-start">
                              <h3 className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-3 flex items-center gap-1">
                                  <Search size={12} aria-hidden="true"/> {inquiryLabel('topics', 'Topics to explore')}
                              </h3>
@@ -3122,14 +3133,15 @@ function PersonaChatView(props) {
                 </div>
                 <div className="flex-1 min-h-0 flex flex-col bg-white relative min-w-0">
                     <button type="button"
+                        data-persona-close
                         data-persona-initial-focus
                                 onClick={_handleCloseAndClearSnapshot}
-                        className="absolute top-4 right-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 z-50"
+                        className="absolute top-4 end-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 z-50"
                         aria-label={t('common.close') || 'Close'}
                     >
                         <X size={24} aria-hidden="true" />
                     </button>
-                    <div data-persona-chat-header className="bg-white border-b border-slate-100 p-3 xl:pr-14 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20 shadow-sm">
+                    <div data-persona-chat-header className="bg-white border-b border-slate-100 p-3 pe-16 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20 shadow-sm">
                         <div className="flex items-center gap-2 bg-gradient-to-r from-yellow-50 to-amber-50 px-3 py-1.5 rounded-lg border border-yellow-200">
                             <Star size={16} className="text-amber-700" aria-hidden="true" />
                             <div className="flex flex-col">
@@ -3469,10 +3481,10 @@ function PersonaChatView(props) {
                                          })()}
                                      </div>
                                  </div>
-                                 <span className={`text-xs mt-1 px-1 font-bold uppercase tracking-wider flex items-center gap-1 ${!isUser && avatarUrl ? 'ml-11' : ''} ${isMessagePlayingNow ? 'text-yellow-700' : 'text-slate-600'}`}>
+                                 <span data-persona-sender-indent={!isUser && avatarUrl ? '' : undefined} className={`text-xs mt-1 px-1 font-bold uppercase tracking-wider flex items-center gap-1 ${!isUser && avatarUrl ? 'ms-11' : ''} ${isMessagePlayingNow ? 'text-yellow-700' : 'text-slate-600'}`}>
                                      {speakerName}
                                      {isUser && msg.inquiryMove && msg.inquiryMove.label && (
-                                         <span data-persona-inquiry-move className="ml-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold normal-case tracking-normal text-indigo-800">
+                                         <span data-persona-inquiry-move className="ms-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-bold normal-case tracking-normal text-indigo-800">
                                              ✓ {msg.inquiryMove.label}
                                          </span>
                                      )}
@@ -3494,7 +3506,7 @@ function PersonaChatView(props) {
                                     <div className="bg-white p-3 rounded-2xl border border-yellow-200 rounded-bl-none text-xs text-slate-600 italic flex items-center gap-2 shadow-sm">
                                         <History size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none text-yellow-600"/>
                                         <span>{t('persona.status_thinking', { name: personaState.selectedCharacter?.name })}</span>
-                                        <span className="flex items-center gap-0.5 ml-1" aria-hidden="true">
+                                        <span className="flex items-center gap-0.5 ms-1" aria-hidden="true">
                                             <span className="w-1 h-1 rounded-full bg-yellow-500 animate-pulse motion-reduce:animate-none"></span>
                                             <span className="w-1 h-1 rounded-full bg-yellow-500 animate-pulse motion-reduce:animate-none" style={{ animationDelay: '120ms' }}></span>
                                             <span className="w-1 h-1 rounded-full bg-yellow-500 animate-pulse motion-reduce:animate-none" style={{ animationDelay: '240ms' }}></span>
@@ -3545,13 +3557,13 @@ function PersonaChatView(props) {
                                         disabled={singleChoicePending || personaState.isLoading}
                                         onClick={() => handlePersonaChatSubmit(typeof q === 'string' ? q : q.text, true)}
                                         onContextMenu={(e) => { if (!isPersonaFreeResponse) { e.preventDefault(); toggleEliminatedChoice(elimKey); } }}
-                                        className={`flex-1 whitespace-normal text-left px-3 py-2 text-xs font-bold rounded-xl border transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${
+                                        className={`flex-1 min-h-11 whitespace-normal text-start px-3 py-2 text-xs font-bold rounded-xl border transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${
                                             isPersonaFreeResponse
                                             ? 'bg-yellow-50 text-yellow-800 border-yellow-200 hover:bg-yellow-100 [overflow-wrap:anywhere]'
                                             : (isElim ? 'bg-slate-100 text-slate-600 border-slate-200 line-through opacity-65 py-3 text-sm' : 'bg-indigo-50 text-indigo-900 border-indigo-200 hover:bg-indigo-100 py-3 text-sm')
                                         }`}
                                     >
-                                        {!isPersonaFreeResponse && <span className="mr-2 opacity-80">{String.fromCharCode(65+i)}.</span>}
+                                        {!isPersonaFreeResponse && <span className="me-2 opacity-80">{String.fromCharCode(65+i)}.</span>}
                                         {typeof q === 'string' ? q : q.text}
                                     </button>
                                     {!isPersonaFreeResponse && (
@@ -3729,7 +3741,7 @@ function PersonaChatView(props) {
                                                         setPersonaReflectionInput((cur + sep + spoken).slice(0, 4000));
                                                     },
                                                 })}
-                                                <p id="persona-reflection-count" className="ml-auto text-right text-xs font-medium text-slate-600 tabular-nums">{t('persona.reflection_character_count', { count: personaReflectionText.length, limit: 4000 }) || `${personaReflectionText.length} / 4000`}</p>
+                                                <p id="persona-reflection-count" className="ms-auto text-end text-xs font-medium text-slate-600 tabular-nums">{t('persona.reflection_character_count', { count: personaReflectionText.length, limit: 4000 }) || `${personaReflectionText.length} / 4000`}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -3974,7 +3986,7 @@ function PersonaChatView(props) {
                                                             <li key={idx} className="rounded-xl border border-indigo-100 bg-white p-4 shadow-sm">
                                                                 <p className="font-bold leading-relaxed text-slate-800">{item.text}</p>
                                                                 {item.evidence && (
-                                                                    <p className="mt-2 border-l-2 border-indigo-200 pl-3 text-xs leading-relaxed text-slate-600"><span className="font-bold">{t('persona.summary.evidence')}:</span> {item.evidence}</p>
+                                                                    <p className="mt-2 border-s-2 border-indigo-200 ps-3 text-xs leading-relaxed text-slate-600"><span className="font-bold">{t('persona.summary.evidence')}:</span> {item.evidence}</p>
                                                                 )}
                                                                 {item.confidence && (
                                                                     <p className="mt-2 text-xs font-bold uppercase tracking-wide text-indigo-600">{t('persona.summary.confidence', { value: item.confidence })}</p>
@@ -3988,7 +4000,7 @@ function PersonaChatView(props) {
                                             {summarySections.map((section) => (
                                                 <section key={section.key} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                                                     <h3 className="mb-2 text-xs font-black uppercase tracking-wider text-slate-700">{section.title}</h3>
-                                                    <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700">
+                                                    <ul className="list-disc space-y-1.5 ps-5 text-sm leading-relaxed text-slate-700">
                                                         {section.items.map((item, idx) => <li key={idx}>{item}</li>)}
                                                     </ul>
                                                 </section>
@@ -4001,7 +4013,7 @@ function PersonaChatView(props) {
                                             </aside>
                                         )}
                                         {summaryGeneratedAtLabel && (
-                                            <p className="text-right text-xs text-slate-600">{t('persona.summary.generated_at', { date: summaryGeneratedAtLabel })}</p>
+                                            <p className="text-end text-xs text-slate-600">{t('persona.summary.generated_at', { date: summaryGeneratedAtLabel })}</p>
                                         )}
                                     </div>
                                 ) : (

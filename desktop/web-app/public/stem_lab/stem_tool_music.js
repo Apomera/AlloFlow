@@ -2466,6 +2466,25 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
         solids.box((xWave0 + xWave1) * 0.5, 0.13, zSum, waveSpan, 0.02, 0.03, m.hc ? 0xffff00 : 0xfbbf24);
       }
 
+      // Crisp in-scene harmonic & filter callouts (disposed automatically via disposeGroup)
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        var hLbls = [
+          [1, '1f', xWave1 + 0.42, 0.25, zForK(1), '#fb7185'],
+          [3, '3f', xWave1 + 0.42, 0.25, zForK(3), '#fbbf24'],
+          [5, '5f', xWave1 + 0.42, 0.25, zForK(5), '#34d399'],
+          [count, count + 'f', xWave1 + 0.42, 0.25, zForK(count), '#e879f9']
+        ];
+        for (var li = 0; li < hLbls.length; li++) {
+          if (hLbls[li][0] <= count) {
+            var spH = mkLbl(T, hLbls[li][1], { pos: [hLbls[li][2], hLbls[li][3], hLbls[li][4]], color: hLbls[li][5], border: hLbls[li][5], height: 0.30, hc: m.hc });
+            if (spH) S.model.add(spH);
+          }
+        }
+        var spSum = mkLbl(T, 'Sum', { pos: [xWave1 + 0.5, 0.28, 2.28], color: '#fef08a', border: '#fbbf24', height: 0.32, hc: m.hc });
+        if (spSum) S.model.add(spSum);
+      }
+
       // Translucent low-pass cutoff plane cutting across harmonic rows at cutoff / f0
       var f0 = (spec && spec.f0Hz) ? spec.f0Hz : 261.63;
       var cutK = Math.max(0.8, Math.min(count + 0.4, (m.cutoffHz || 8000) / f0));
@@ -2477,6 +2496,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
         );
         cPlane.position.set(-0.1, 1.0, zCut); cPlane.name = 'Low-pass cutoff plane'; S.model.add(cPlane);
         solids.box(-0.1, 2.1, zCut, 8.2, 0.03, 0.03, m.hc ? 0xffff00 : 0xfbbf24);
+        if (mkLbl) {
+          var spCut = mkLbl(T, 'LPF ' + (m.cutoffHz || 8000) + ' Hz', { pos: [2.4, 2.38, zCut], color: '#fef08a', border: '#fbbf24', height: 0.32, hc: m.hc });
+          if (spCut) S.model.add(spCut);
+        }
       }
 
       // Spectral centroid needle beacon on left rail
@@ -2552,6 +2575,19 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       solids.column(xA, 0, -0.47, 0.025, 0.025, topY, m.hc ? 0x00ffff : 0x38bdf8, 8);
       solids.column(xD, 0, -0.47, 0.025, 0.025, sY, m.hc ? 0x00ff00 : 0xc084fc, 8);
       solids.column(xS, 0, -0.47, 0.025, 0.025, sY, m.hc ? 0xff8800 : 0xf472b6, 8);
+      var mkEnvLbl = window.StemLab.makeStudyLabel;
+      if (mkEnvLbl) {
+        var eLbls = [
+          ['A', (x0 + xA) / 2, topY * 0.6 + 0.4, '#38bdf8'],
+          ['D', (xA + xD) / 2, (topY + sY) / 2 + 0.4, '#c084fc'],
+          ['S', (xD + xS) / 2, sY + 0.36, '#f0abfc'],
+          ['R', (xS + xR) / 2, sY * 0.5 + 0.36, '#f472b6']
+        ];
+        for (var eli = 0; eli < eLbls.length; eli++) {
+          var spE = mkEnvLbl(T, eLbls[eli][0], { pos: [eLbls[eli][1], eLbls[eli][2], -0.47], color: eLbls[eli][3], border: eLbls[eli][3], height: 0.30, hc: m.hc });
+          if (spE) S.model.add(spE);
+        }
+      }
       var peak = new T.Mesh(new T.SphereGeometry(0.11, 14, 10), new T.MeshBasicMaterial({ color: m.hc ? 0xffff00 : 0x38bdf8 }));
       peak.position.set(xA, topY, -0.47); peak.name = 'Attack peak'; S.model.add(peak);
 
@@ -5684,7 +5720,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             // ── EDM Preset Bar ──
             React.createElement("details", { 'data-music-preset-bar': 'true', className: "mb-1.5 bg-gradient-to-r from-slate-900 to-purple-900 rounded-xl border border-purple-500/30" },
               React.createElement("summary", { className: "cursor-pointer select-none px-2.5 py-1.5 text-[0.6875rem] font-bold text-purple-200 uppercase tracking-wider" },
-                __alloT('stem.music.presets_heading', "PRESETS") + ' · ' + (d.activePreset || __alloT('stem.music.custom', 'Custom')) + ' · ' + __alloT('stem.music.engine_heading', "ENGINE:") + ' ' + (['standard','fm','pad','plucked','sub','supersaw'].indexOf(d.synthEngine) !== -1 ? d.synthEngine : 'standard')
+                __alloT('stem.music.presets_heading', "PRESETS") + ' · ' + (d.activePreset || __alloT('project_settings.preset_custom', 'Custom')) + ' · ' + __alloT('stem.music.engine_heading', "ENGINE:") + ' ' + (['standard','fm','pad','plucked','sub','supersaw'].indexOf(d.synthEngine) !== -1 ? d.synthEngine : 'standard')
               ),
               React.createElement("div", { className: "flex gap-1 overflow-x-auto pb-1.5 px-1.5" },
               React.createElement("span", { className: "text-[0.6875rem] font-bold text-purple-200 uppercase tracking-wider self-center px-1 shrink-0" }, __alloT('stem.music.presets_heading', "PRESETS")),
@@ -5761,6 +5797,17 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
               var eSig = [engWave, atk.toFixed(2), dec.toFixed(2), sus.toFixed(2), rel.toFixed(2), isContrast].join('/');
               var hCap = __alloFmt('stem.music.study_harm_cap', 'Front gold tube sums partials 1f–10f ({wf}). Gold wall marks LPF {hz} Hz; cyan beacon marks centroid {c} Hz.', { wf: engWave, hz: cutoffHz, c: spec ? Math.round(spec.centroidHz) : Math.round(f0Hz) });
               var eCap = __alloFmt('stem.music.study_env_cap', 'ADSR curtain shapes the {wf} wave amplitude: A {a}s · D {dc}s · S {s}% · R {r}s.', { wf: engWave, a: atk.toFixed(2), dc: dec.toFixed(2), s: Math.round(sus * 100), r: rel.toFixed(2) });
+              var hLegend = [
+                { color: isContrast ? '#ffff00' : '#fef08a', label: __alloT('stem.music.leg_sum', 'Summed wave'), line: true },
+                { color: isContrast ? '#00ffff' : '#38bdf8', label: __alloT('stem.music.leg_centroid', 'Spectral centroid') },
+                { color: isContrast ? '#ff8800' : '#fbbf24', label: __alloT('stem.music.leg_lpf', 'LPF cutoff wall') },
+                { color: isContrast ? '#ffffff' : '#64748b', label: __alloT('stem.music.leg_attenuated', 'Attenuated raw partial') }
+              ];
+              var eLegend = [
+                { color: isContrast ? '#00ffff' : '#7c3aed', label: __alloT('stem.music.leg_adsr', 'ADSR curtain') },
+                { color: isContrast ? '#ffff00' : '#38bdf8', label: __alloT('stem.music.leg_mod_wave', 'Modulated wave'), line: true },
+                { color: isContrast ? '#00ff00' : '#f472b6', label: __alloT('stem.music.leg_env_guide', 'Amplitude guide'), line: true }
+              ];
               return React.createElement(window.StemLab.StudyStage, {
                 React: React, t: ctx.t, name: 'harmonics', keepWidth: true, compareColumns: 440,
                 cfg: soundStudioStudy,
@@ -5768,9 +5815,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 editorLabel: __alloT('stem.music.study_scope', 'Oscilloscope'),
                 title: __alloT('stem.music.study_views', 'Sound wave views'),
                 views: [
-                  { label: __alloT('stem.music.study_harmonics_3d', '3D harmonics'), description: hCap, caption: hCap, model: { sig: 'h/' + hSig, kind: 'harmonics', spec: spec, cutoffHz: cutoffHz, hc: isContrast } },
-                  { label: __alloT('stem.music.study_envelope_3d', '3D envelope'), description: eCap, caption: eCap, model: { sig: 'e/' + eSig, kind: 'envelope', wf: engWave, attack: atk, decay: dec, sustain: sus, release: rel, hc: isContrast } },
-                  { label: __alloT('stem.music.study_compare', 'Compare'), paired: true, description: hCap, caption: hCap, model: { sig: 'h/' + hSig, kind: 'harmonics', spec: spec, cutoffHz: cutoffHz, hc: isContrast } }
+                  { label: __alloT('stem.music.study_harmonics_3d', '3D harmonics'), description: hCap, caption: hCap, legend: hLegend, model: { sig: 'h/' + hSig, kind: 'harmonics', spec: spec, cutoffHz: cutoffHz, hc: isContrast } },
+                  { label: __alloT('stem.music.study_envelope_3d', '3D envelope'), description: eCap, caption: eCap, legend: eLegend, model: { sig: 'e/' + eSig, kind: 'envelope', wf: engWave, attack: atk, decay: dec, sustain: sus, release: rel, hc: isContrast } },
+                  { label: __alloT('stem.music.study_compare', 'Compare'), paired: true, description: hCap, caption: hCap, legend: hLegend, model: { sig: 'h/' + hSig, kind: 'harmonics', spec: spec, cutoffHz: cutoffHz, hc: isContrast } }
                 ]
               }, oscCard);
             })(),
@@ -9890,7 +9937,20 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
 
             // \u2550\u2550\u2550 HARMONIC SERIES \u2550\u2550\u2550
             React.createElement('div', { className: 'mt-5 rounded-2xl border border-indigo-300 bg-white p-3 shadow-sm' },
-              React.createElement('h4', { className: 'text-sm font-bold text-indigo-700 mb-2' }, __alloT('stem.music.harmonic_series_why_instruments_sound_', '\uD83C\uDFB5 Harmonic Series \u2014 Why instruments sound different')),
+              React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 } },
+                React.createElement('h4', { className: 'text-sm font-bold text-indigo-700', style: { margin: 0 } }, __alloT('stem.music.harmonic_series_why_instruments_sound_', '\uD83C\uDFB5 Harmonic Series \u2014 Why instruments sound different')),
+                React.createElement('button', {
+                  type: 'button',
+                  onClick: function () {
+                    var stEl = document.querySelector('[data-study-stage="harmonics"]');
+                    if (!stEl) return;
+                    var btn3d = stEl.querySelector('[data-study-view="1"]');
+                    if (btn3d) btn3d.click();
+                    if (typeof stEl.scrollIntoView === 'function') stEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  },
+                  style: { minHeight: 34, padding: '4px 10px', borderRadius: 8, border: '1px solid ' + (isContrast ? '#ffff00' : '#4f46e5'), background: isContrast ? '#000' : '#312e81', color: isContrast ? '#ffff00' : '#f5f3ff', fontSize: 12, fontWeight: 700, cursor: 'pointer' }
+                }, __alloT('stem.music.jump_3d_harmonics', 'View 3D harmonics ↑'))
+              ),
               React.createElement('div', { 'data-allo-fs-stage': 'true', ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); },
                 className: 'rounded-xl overflow-hidden border border-indigo-200', style: { position: 'relative', background: '#1e1b4b', aspectRatio: '16/5' } },
                 React.createElement('button', {

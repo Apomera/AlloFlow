@@ -121,6 +121,7 @@
     <div class="st-intro">
       <div>
         <h1>Wordwright's Cottage &amp; Story Trail</h1>
+        <noscript><p class="note note-problem">Turn on JavaScript to play Wordwright's Cottage &amp; Story Trail offline in this browser.</p></noscript>
         <p class="lead">Practice words or math at three stops, or open Storybooks to read, listen and retell.</p>
       </div>
       <a href="#st-teacher-setup" id="st-open-setup">Teacher setup</a>
@@ -297,6 +298,7 @@
       <details id="st-preview-stops" class="st-preview-fold">
         <summary>Teaching plan and answer key for all 3 stops</summary>
         <div id="st-preview-body"></div>
+        <div class="btn-row"><button type="button" id="st-export-prep" class="btn btn-small">Save printable prep sheet (.html)</button></div>
       </details>
       <div class="btn-row st-teacher-actions" role="group" aria-label="Build and share">
         <button type="button" id="st-apply-config" class="btn btn-primary">Apply &amp; preview trail</button>
@@ -321,13 +323,14 @@
           <button type="button" id="st-export-worksheet" class="btn">Trail map &amp; cards</button>
           <button type="button" id="st-export-postcard" class="btn">Cottage postcard</button>
         </div>
+        <p class="hint">Need an answer key? Open <strong>Teaching plan and answer key for all 3 stops</strong> above to save the 1-page printable prep sheet.</p>
       </div>
       <div class="btn-row st-teacher-actions" role="group" aria-label="Results and backups">
         <button type="button" id="st-export-result" class="btn" disabled>Save results (.json)</button>
         <button type="button" id="st-export-backup" class="btn">Save cottage backup (.json)</button>
         <button type="button" id="st-reset-cottage" class="btn">Reset cottage</button>
       </div>
-      <p class="hint st-teacher-keys"><strong>Keyboard shortcuts</strong> &nbsp; <b>1–4</b> choose · <b>H</b> hear a clue · <b>B</b> blend · <b>N</b> next · <b>Esc</b> close a panel</p>
+      <p class="hint st-teacher-keys"><strong>Keyboard shortcuts</strong> &nbsp; <b>1–4</b> choose · <b>H</b> hear a clue · <b>B</b> blend · <b>S</b> math model · <b>N</b> next · <b>Esc</b> close a panel</p>
       <div class="st-import-row">
         <label for="st-import-result"><strong>Import Packet result (.json) to craft a souvenir:</strong></label>
         <input id="st-import-result" type="file" accept=".json,application/json">

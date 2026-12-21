@@ -454,7 +454,18 @@
             copyBtn.textContent = 'Copy unavailable';
           });
         } else {
-          copyBtn.textContent = 'Tally ready';
+          var okFb1 = false;
+          try {
+            var ta1 = doc.createElement('textarea');
+            ta1.value = summaryText;
+            ta1.setAttribute('readonly', '');
+            ta1.className = 'sr-only';
+            doc.body.appendChild(ta1);
+            ta1.select();
+            okFb1 = doc.execCommand('copy');
+            ta1.remove();
+          } catch (_) {}
+          copyBtn.textContent = okFb1 ? 'Tally copied' : 'Copy unavailable';
         }
       });
       head.appendChild(copyBtn);
@@ -871,7 +882,18 @@
             copyTryBtn.textContent = 'Copy unavailable';
           });
         } else {
-          copyTryBtn.textContent = 'Copied tally';
+          var okFb2 = false;
+          try {
+            var ta2 = doc.createElement('textarea');
+            ta2.value = txt;
+            ta2.setAttribute('readonly', '');
+            ta2.className = 'sr-only';
+            doc.body.appendChild(ta2);
+            ta2.select();
+            okFb2 = doc.execCommand('copy');
+            ta2.remove();
+          } catch (_) {}
+          copyTryBtn.textContent = okFb2 ? 'Copied tally' : 'Copy unavailable';
         }
       });
       mBar.appendChild(doc.createTextNode(' '));
@@ -928,9 +950,9 @@
     });
   }
   window.addEventListener('keydown', function (ev) {
-    if (!ev || closed || !diDeck || !diDeck.items.length || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (!ev || closed || !diDeck || !diDeck.items.length || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     var tag = ev.target && ev.target.tagName ? String(ev.target.tagName).toUpperCase() : '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
     var k = String(ev.key || '');
     if (k === 'd' || k === 'D') {
       ev.preventDefault();
@@ -2922,6 +2944,7 @@
         };
         inp.addEventListener('keydown', function (ke) {
           ke.stopPropagation();
+          if (ke.isComposing || ke.keyCode === 229) return;
           if (ke.key === 'Enter') { ke.preventDefault(); commitTxt(); }
           else if (ke.key === 'Escape') { ke.preventDefault(); inp.remove(); }
         });

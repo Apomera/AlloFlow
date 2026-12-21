@@ -133,42 +133,51 @@ test('real Chromium blocks EPUB scripts/network/file escapes while trusted Ace t
       assert.ok(relative && relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative));
       return file;
     };
-    const runnerRequire = createRequire(insideRuntime(runtimeRequire.resolve('@daisy/ace-axe-runner-puppeteer')));
-    const puppeteer = { ...runnerRequire(insideRuntime(runnerRequire.resolve('puppeteer'))) };
-    install(puppeteer, options);
+    const { createRunner } = require(path.join(serverRoot, 'remediation_ace_playwright_runner.cjs'));
+    const pw = runtimeRequire(insideRuntime(runtimeRequire.resolve('playwright')));
+    const runner = createRunner({
+      epubRoot: options.epubRoot,
+      trustedScriptRoot: options.trustedScriptRoot,
+      playwright: pw,
+      executablePath: pw.chromium.executablePath(),
+    });
     let httpRequests = 0, webSockets = 0;
     const server = http.createServer((request, response) => { httpRequests++; response.end('Unexpected network access'); });
     server.on('upgrade', (request, socket) => { webSockets++; socket.destroy(); });
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     const address = 'http://127.0.0.1:' + server.address().port;
-    const browser = await puppeteer.launch({ executablePath: runtimeRequire(insideRuntime(runtimeRequire.resolve('playwright'))).chromium.executablePath(), timeout: 60000 });
+    fs.writeFileSync(options.chapter, '<!doctype html><title>Policy fixture</title><script>window.epubRan=true;window.open("' + address + '/popup")</script>'
+      + '<img src="' + address + '/image" onerror="window.eventRan=true"><iframe src="' + pathToFileURL(options.outside).href + '"></iframe>'
+      + '<img id="passive" alt="Test pixel" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">');
+    const probeScript = path.join(options.trustedScriptRoot, 'ace-probe.js');
+    fs.writeFileSync(probeScript,
+      'window.daisy = { ace: { createReport: function(){}, run: function(cb){'
+      + 'setTimeout(async function(){'
+      + 'let fetched = false; try { await fetch(' + JSON.stringify(address + '/fetch') + '); fetched = true; } catch (_) {}'
+      + 'const socket = await new Promise(function(resolve){'
+      + 'const client = new WebSocket(' + JSON.stringify(address.replace('http:', 'ws:') + '/socket') + ');'
+      + 'client.onopen = function(){ client.close(); resolve("opened"); };'
+      + 'client.onerror = function(){ resolve("blocked"); };'
+      + 'setTimeout(function(){ client.close(); resolve("timed-out"); }, 750);'
+      + '});'
+      + 'const passive = document.getElementById("passive");'
+      + 'const frameText = Array.from(document.querySelectorAll("iframe")).map(function(f){ try { return f.contentDocument && f.contentDocument.body ? f.contentDocument.body.textContent : ""; } catch (_) { return ""; } }).join(" ");'
+      + 'cb(null, { epubRan: !!window.epubRan, eventRan: !!window.eventRan, passiveWidth: passive ? passive.naturalWidth : 0, fetched: fetched, socket: socket, frameText: frameText });'
+      + '}, 20);'
+      + '} } }; window.axe = {};'
+    );
+    await runner.launch({ timeout: 60000 });
     try {
-      assert.ok(!browser.process().spawnargs.some(arg => /^--(?:no-sandbox|disable-.*sandbox)(?:=|$)/.test(arg)));
-      fs.writeFileSync(options.chapter, '<!doctype html><title>Policy fixture</title><script>window.epubRan=true;window.open("' + address + '/popup")</script>'
-        + '<img src="' + address + '/image" onerror="window.eventRan=true"><iframe src="' + pathToFileURL(options.outside).href + '"></iframe>'
-        + '<img id="passive" alt="Test pixel" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">');
-      const page = await browser.newPage(); page.on('request', request => request.continue());
-      await page.goto(pathToFileURL(options.chapter).href);
-      assert.deepEqual(await page.evaluate(() => [!!window.epubRan, !!window.eventRan]), [false, false]);
-      await page.addScriptTag({ content: 'window.trustedAce = true;' });
-      assert.equal(await page.evaluate(() => new Promise(resolve => setTimeout(() => resolve(window.trustedAce), 20))), true);
-      assert.equal(await page.$eval('#passive', image => image.naturalWidth), 1);
-      const network = await page.evaluate(async address => {
-        let fetched = false; try { await fetch(address + '/fetch'); fetched = true; } catch (_) {}
-        const socket = await new Promise(resolve => {
-          const client = new WebSocket(address.replace('http:', 'ws:') + '/socket');
-          client.onopen = () => { client.close(); resolve('opened'); };
-          client.onerror = () => resolve('blocked');
-          setTimeout(() => { client.close(); resolve('timed-out'); }, 750);
-        });
-        return { fetched, socket };
-      }, address);
-      assert.equal(network.fetched, false); assert.notEqual(network.socket, 'opened');
-      assert.equal(httpRequests, 0); assert.equal(webSockets, 0);
-      assert.equal((await browser.pages()).length, 2); // initial blank + the one explicit page
-      for (const frame of page.frames()) {
-        const text = await frame.evaluate(() => document.body?.textContent || '').catch(() => '');
-        assert.ok(!text.includes('OUTSIDE_SYNTHETIC_CONTENT'));
-      }
-    } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
+      const result = await runner.run(pathToFileURL(options.chapter).href, [probeScript], []);
+      assert.equal(result.epubRan, false);
+      assert.equal(result.eventRan, false);
+      assert.equal(result.passiveWidth, 1);
+      assert.equal(result.fetched, false);
+      assert.notEqual(result.socket, 'opened');
+      assert.ok(!String(result.frameText || '').includes('OUTSIDE_SYNTHETIC_CONTENT'));
+      assert.equal(httpRequests, 0);
+      assert.equal(webSockets, 0);
+      // Confirm escaped script paths are rejected fail-closed.
+      await assert.rejects(() => runner.run(pathToFileURL(options.chapter).href, [options.outside], []), /escaped/);
+    } finally { await runner.close(); await new Promise(resolve => server.close(resolve)); }
   });

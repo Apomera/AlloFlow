@@ -49,6 +49,7 @@ const Verification = require('./remediation_verification.cjs');
 const AccessibleHtmlEdit = require('./accessible_html_edit.cjs');
 const ScanCorrections = require('./scan_reading_corrections.cjs');
 const ChromiumPdf = require('./remediation_chromium_pdf.cjs');
+const SourceMasthead = require('./source_masthead_extractor.cjs');
 let NodeExporters = null;
 try { NodeExporters = require('./remediation_node_exporters.cjs'); } catch (_) {}
 
@@ -3494,6 +3495,7 @@ function createDriver(options) {
             aiVisualQa: runOut.aiVisualQa || undefined,
             skipSpeechDryRun: opts.skipSpeechDryRun === true,
             skipVisionQa: opts.skipVisionQa === true,
+            browser: (browser && (typeof browser.isConnected !== 'function' || browser.isConnected())) ? browser : null,
           });
         } catch (qaErr) {
           (opts.onLog || log)('remediate: comprehensive QA warning (' + ((qaErr && qaErr.message) || qaErr) + ')');
@@ -3657,8 +3659,9 @@ function createDriver(options) {
   async function validatePdfUaCli(opts) {
     const o = opts || {};
     const profile = o.profile === undefined ? 'ua1' : String(o.profile);
-    if (profile !== 'ua1' && profile !== 'ua2') {
-      throw new Error('Unsupported PDF/UA validation profile: ' + profile + ' (expected "ua1" or "ua2")');
+    const allowedFlavours = Verification.VERAPDF_VALIDATION_FLAVOURS || ['ua1', 'ua2', 'wt1a', 'wt1r'];
+    if (!allowedFlavours.includes(profile)) {
+      throw new Error('Unsupported veraPDF validation profile: ' + profile + ' (expected one of ' + allowedFlavours.join(', ') + ')');
     }
     const signal = o.signal;
     if (signal && signal.aborted) throw validationCancelledError(signal);
@@ -3780,7 +3783,7 @@ function createDriver(options) {
             return finish(reject, new Error('veraPDF CLI returned no valid JSON (exit ' + code + (errDetail ? ': ' + errDetail : '') + ')'));
           }
           let evidence;
-          try { evidence = Verification.parsePdfUaCliReport(parsed, code, { profile }); }
+          try { evidence = (Verification.parseVerapdfCliReport || Verification.parsePdfUaCliReport)(parsed, code, { profile }); }
           catch (parseError) {
             // A job veraPDF ended early keeps its own message: it says the PDF was only partly
             // checked, with the count. Anything else names the reason instead of swallowing it.
@@ -3811,6 +3814,7 @@ function createDriver(options) {
             status: validation.compliant ? 'compliant' : 'noncompliant',
             validator: 'veraPDF',
             profile,
+            ...(evidence.standard ? { standard: evidence.standard } : {}),
             validatorVersion: core && typeof core.version === 'string' ? core.version : null,
             ...counts,
             failedRuleSummaries,
@@ -5527,7 +5531,7 @@ function createDriver(options) {
     const noModel = async () => { throw new Error('This step uses no AI model.'); };
     const exportMode = o.exportMode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout';
     const out = await withRunPage(Object.assign({}, o, { fileName, modelBridge: hasModelBridge ? o.modelBridge : noModel }), (page) =>
-      page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, applySourceTheme, pdfSubject, wordingCorrections, furniture, reviewer, scanReading, runAiReview, carryFn, pdfLibCdn, pdfjsWorker, extractThemeFn, sourceCoverageFn, verificationEvidenceFn, activeContentFn, lookalikeFindFn, lookalikeApplyFn }) => {
+      page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, applySourceTheme, applySourceMasthead, pdfSubject, wordingCorrections, furniture, reviewer, scanReading, runAiReview, carryFn, pdfLibCdn, pdfjsWorker, extractThemeFn, extractMastheadFn, applyMastheadFn, sourceCoverageFn, verificationEvidenceFn, activeContentFn, lookalikeFindFn, lookalikeApplyFn }) => {
         const pipeline = window.__mcpPipeline;
         const progress = (stage, msg) => { try { window.__mcpProgress(stage + ' — ' + msg); } catch (_) {} };
         const bin = atob(b64);
@@ -5572,14 +5576,34 @@ function createDriver(options) {
             workingHtml = csvEnriched.html;
           }
         }
-        // 1c. Optional deterministic Source-Derived Visual Theme (no AI calls; WCAG-contrast-clamped)
+        // 1c. Optional deterministic Source-Derived Visual Theme & Page-1 Masthead (no AI calls; opt-out via ALLOFLOW_DISABLE_SOURCE_MASTHEAD=1)
         let sourceVisualTheme = null;
+        let sourceMasthead = null;
         if (applySourceTheme === true && typeof pipeline.applySourceThemeToHtml === 'function') {
           progress('theme', 'extracting source PDF visual palette, typography, and archetype');
           sourceVisualTheme = await attempt(() => (0, eval)('(' + extractThemeFn + ')')({ b64, workers: [pdfjsWorker] }));
           if (sourceVisualTheme && !sourceVisualTheme.error) {
             const themed = await attempt(() => pipeline.applySourceThemeToHtml(workingHtml, sourceVisualTheme));
             if (typeof themed === 'string' && themed.trim()) workingHtml = themed;
+          }
+          if (applySourceMasthead === true && extractMastheadFn && applyMastheadFn) {
+            const mastheadRes = await attempt(() => (0, eval)('(' + extractMastheadFn + ')')({ b64, workers: [pdfjsWorker] }));
+            if (mastheadRes && mastheadRes.found) {
+              const applied = await attempt(() => (0, eval)('(' + applyMastheadFn + ')')(workingHtml, mastheadRes));
+              if (applied && typeof applied.html === 'string' && applied.injected) {
+                workingHtml = applied.html;
+              }
+              sourceMasthead = {
+                found: true,
+                method: mastheadRes.method || 'unknown',
+                width: mastheadRes.width || null,
+                height: mastheadRes.height || null,
+                injected: Boolean(applied && applied.injected),
+                ...(applied && applied.skippedReason ? { skippedReason: applied.skippedReason } : {}),
+              };
+            } else if (mastheadRes) {
+              sourceMasthead = { found: false, reason: mastheadRes.reason || 'no-masthead-detected' };
+            }
           }
         }
         html = workingHtml;
@@ -5878,6 +5902,7 @@ function createDriver(options) {
             : { configuredAuditorCap: 0, requestedAuditors: 0, completedAuditors: 0, sliced: false },
           accessibleHtml: html,
           ...(sourceVisualTheme && !sourceVisualTheme.error ? { sourceVisualTheme } : {}),
+          ...(sourceMasthead ? { sourceMasthead } : {}),
           taggedPdfB64, taggedPdfError, taggedPdfDelivery, taggedPdfExportMode, taggedPdfReadingNotes, taggedPdfHeld, taggedPdfHeldUnavailable, wordingDifferences, wordingDifferenceCount,
           activeContentScanVerified: activeDecision.verified, activeContentDetected: activeDecision.detected,
           stats: null,
@@ -5887,6 +5912,7 @@ function createDriver(options) {
         pdfuaPart: o.pdfuaPart === 2 ? 2 : 1,
         exportMode,
         applySourceTheme: o.applySourceTheme === true,
+        applySourceMasthead: o.applySourceTheme === true && process.env.ALLOFLOW_DISABLE_SOURCE_MASTHEAD !== '1',
         pdfSubject: typeof o.pdfSubject === 'string' ? o.pdfSubject : '',
         wordingCorrections: Array.isArray(o.wordingCorrections) ? o.wordingCorrections.filter((c) => c && typeof c.before === 'string' && typeof c.after === 'string').slice(0, 100).map((c) => ({ before: c.before, after: c.after })) : [],
         furniture: Array.isArray(o.furnitureTexts) ? o.furnitureTexts.filter((t) => typeof t === 'string').slice(0, 2000) : null,
@@ -5896,6 +5922,8 @@ function createDriver(options) {
         pdfLibCdn: vendorAssetUrl('pdf-lib.min.js'),
         pdfjsWorker: vendorAssetUrl(PDFJS_WORKER_ASSET),
         extractThemeFn: _extractSourceVisualThemeFn.toString(),
+        extractMastheadFn: SourceMasthead.extractPage1MastheadFn.toString(),
+        applyMastheadFn: SourceMasthead.applySourceMastheadToHtml.toString(),
         sourceCoverageFn: NarrationPlanner.assessSourceCoverage.toString(),
         verificationEvidenceFn: Verification.compactVerificationEvidence.toString(),
         activeContentFn: activeContentDecision.toString(),
@@ -6204,6 +6232,7 @@ function createDriver(options) {
             aiVisualQa: out.aiVisualQa || undefined,
             skipSpeechDryRun: o.skipSpeechDryRun === true,
             skipVisionQa: o.skipVisionQa === true,
+            browser: (browser && (typeof browser.isConnected !== 'function' || browser.isConnected())) ? browser : null,
           });
         } catch (qaErr) {
           (o.onLog || log)('finalize: comprehensive QA warning (' + ((qaErr && qaErr.message) || qaErr) + ')');
@@ -6632,14 +6661,14 @@ if (require.main === module) {
   (async () => {
     const [, , cmd, file, outDir] = process.argv;
     if (!cmd || !file || ['audit', 'remediate', 'validate'].indexOf(cmd) === -1) {
-      defaultLog('usage: node remediation_headless_driver.cjs <audit|remediate|validate> <file.pdf> [outDir|ua1|ua2]');
-      defaultLog('  validate = PDF/UA-1 (default) or PDF/UA-2 (pass ua2) check via veraPDF; needs NO GEMINI_API_KEY');
+      defaultLog('usage: node remediation_headless_driver.cjs <audit|remediate|validate> <file.pdf> [outDir|ua1|ua2|wt1a|wt1r]');
+      defaultLog('  validate = PDF/UA-1 (default), PDF/UA-2 (ua2), or WTPDF 1.0 (wt1a/wt1r) check via veraPDF; needs NO GEMINI_API_KEY');
       process.exit(2);
     }
     const driver = createDriver({});
     try {
       if (cmd === 'validate') {
-        const profile = outDir === 'ua2' ? 'ua2' : 'ua1';
+        const profile = ['ua1', 'ua2', 'wt1a', 'wt1r'].includes(outDir) ? outDir : 'ua1';
         const out = await driver.validatePdfUaCli({ filePath: path.resolve(file), profile });
         process.stdout.write(JSON.stringify(out, null, 2) + '\n');
       } else if (cmd === 'audit') {

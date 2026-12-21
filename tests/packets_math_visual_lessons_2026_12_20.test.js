@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { TextEncoder } from 'node:util';
 const require = createRequire(import.meta.url);
@@ -659,6 +659,480 @@ describe('Visual math reviews across days', () => {
     expect(student.d.activeElement.textContent).toBe('Repeat this set');
     student.press('Save results CSV');
     expect(student.saved()).toBe(csv);
+  });
+
+  it('filters lessons instantly by number or keyword and resets cleanly on Escape or topic switch', () => {
+    const u = ui('five-frame', false);
+    const find = el(u, 'find');
+    find.value = '14';
+    find.dispatchEvent(new u.d.defaultView.Event('input'));
+    expect(el(u, 'category').textContent).toBe('Search results (1)');
+    expect(el(u, 'lessons').textContent).toContain('common denominator');
+    expect(el(u, 'find-status').textContent).toContain('1 of 20');
+    expect(el(u, 'find-clear').hidden).toBe(false);
+
+    find.value = 'leftovers';
+    find.dispatchEvent(new u.d.defaultView.Event('input'));
+    expect(el(u, 'lessons').children.length).toBeGreaterThanOrEqual(1);
+    expect(el(u, 'find-status').textContent).toContain('of 20 lessons');
+
+    find.value = 'zzzz-none';
+    find.dispatchEvent(new u.d.defaultView.Event('input'));
+    expect(el(u, 'lessons').children).toHaveLength(0);
+    expect(el(u, 'find-status').textContent).toContain('No lesson matches');
+
+    find.dispatchEvent(new u.d.defaultView.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(find.value).toBe('');
+    expect(el(u, 'find-clear').hidden).toBe(true);
+    expect(el(u, 'category').textContent).toBe('Number sense');
+    expect(el(u, 'lessons').children).toHaveLength(2);
+  });
+
+  it('runs small-group mode with per-learner marks, multi-session CSV output, and clean print isolation', () => {
+    const u = ui('make-ten', false), copies = printing(u);
+    el(u, 'group').open = true;
+    const input = el(u, 'group-codes');
+    input.value = 'Red1, Blue2, blue2, Green3';
+    input.dispatchEvent(new u.d.defaultView.Event('input'));
+    expect(el(u, 'group-status').textContent).toContain('3 learner codes: Red1, Blue2, Green3');
+
+    u.model();
+    u.press('Show the solution');
+    u.press('Try one independently');
+    expect(el(u, 'board').textContent).toContain('3-second think time');
+    u.press('3-second think time');
+    expect(el(u, 'board').querySelector('.mr-wait').hidden).toBe(false);
+    // Cycle Blue2 to Not yet, keep Red1 & Green3 Got it
+    u.press('Blue2 · Got it');
+    expect(u.d.querySelector('[data-learner-chip="Blue2"]').textContent).toBe('Blue2 · Not yet');
+    u.press('Record group marks');
+    u.press('Cover and try together');
+    // Finish the remaining checks cleanly (fix -> apply -> unscored recall -> recheck)
+    for (let guard = 0; guard < 15 && !u.d.querySelector('.mr-group-summary'); guard++) {
+      const visible = text => Array.from(u.d.querySelectorAll('#mr-board button')).find(b => b.textContent === text && !b.closest('[hidden]'));
+      if (u.d.querySelector('#mr-board .mr-group-chips')) u.press('Record group marks');
+      else if (visible('Continue after practicing')) u.press('Continue after practicing');
+      else if (visible('Show the solution')) u.press('Show the solution');
+      else if (visible('Return to the check')) u.press('Return to the check');
+      else {
+        const firstStep = u.d.querySelector('#mr-board .mr-choices button:not(:disabled)');
+        if (firstStep) firstStep.click();
+        else break;
+      }
+    }
+    const summaryText = u.d.querySelector('.mr-group-summary').textContent;
+    expect(summaryText).toContain('Red1 — Independent');
+    expect(summaryText).toContain('Blue2 — Corrected');
+    expect(summaryText).toContain('Green3 — Independent');
+
+    // Blank print must never expose learner codes
+    u.d.defaultView.print();
+    expect(copies[0]).not.toMatch(/Red1|Blue2|Green3/);
+
+    u.press('Save results CSV');
+    const parsed = reader.readCsv(u.saved());
+    expect(parsed.ok).toBe(true);
+    expect(parsed.sessions).toHaveLength(3);
+    expect(parsed.sessions.map(s => s.learner)).toEqual(['Red1', 'Blue2', 'Green3']);
+    expect(parsed.sessions[0].items.every(i => i.firstTry)).toBe(true);
+    expect(parsed.sessions[1].items[0].firstTry).toBe(false);
+    expect(new Set(parsed.sessions.map(s => s.sid)).size).toBe(3);
+
+    u.press('Choose another lesson');
+    el(u, 'group').open = false;
+    el(u, 'group').dispatchEvent(new u.d.defaultView.Event('toggle'));
+    expect(input.value).toBe('');
+    expect(el(u, 'group-status').textContent).toBe('');
+  });
+
+  it('round-trips a multi-learner group CSV into Plan from a returned CSV and prints blank group records without codes', async () => {
+    const u = ui('make-ten', false), copies = printing(u);
+    el(u, 'group').open = true;
+    el(u, 'group-codes').value = 'Sky1, Mint2, Oak3';
+    el(u, 'group-codes').dispatchEvent(new u.d.defaultView.Event('input'));
+
+    // Blank printable/saved group record must never include typed codes
+    el(u, 'group-print').click();
+    expect(copies[0]).toContain('Small-group record');
+    expect(copies[0].match(/<th scope="row">/g)).toHaveLength(6);
+    expect(copies[0]).not.toMatch(/Sky1|Mint2|Oak3/);
+    el(u, 'group-save').click();
+    expect(u.saved()).toContain("script-src 'none'");
+    expect(u.saved()).not.toMatch(/Sky1|Mint2|Oak3|<script/);
+
+    // Verify Show a hint preserves Mint2 · Not yet and flips Got-it chips to With help (hint honesty)
+    const hintCheck = ui('make-ten', false);
+    el(hintCheck, 'group').open = true;
+    el(hintCheck, 'group-codes').value = 'Sky1, Mint2, Oak3';
+    el(hintCheck, 'group-codes').dispatchEvent(new hintCheck.d.defaultView.Event('input'));
+    hintCheck.model();
+    hintCheck.press('Show the solution');
+    hintCheck.press('Try one independently');
+    hintCheck.press('Mint2 · Got it');
+    hintCheck.press('Show a hint');
+    expect(hintCheck.d.querySelector('[data-learner-chip="Mint2"]').textContent).toBe('Mint2 · Not yet');
+    expect(hintCheck.d.querySelector('[data-learner-chip="Sky1"]').textContent).toBe('Sky1 · With help');
+    hintCheck.press('Reveal answer');
+    expect(hintCheck.d.querySelector('[data-learner-chip="Mint2"]').textContent).toBe('Mint2 · Not yet');
+
+    u.model();
+    u.press('Show the solution');
+    u.press('Try one independently');
+    expect(el(u, 'board').textContent).toContain('1 of 2');
+    expect(el(u, 'board').textContent).toContain('Print blank group record');
+    u.press('Mint2 · Got it');
+    // Toggling Reveal answer must preserve per-learner chip selections without tainting independence
+    u.press('Reveal answer');
+    expect(u.d.querySelector('[data-learner-chip="Mint2"]').textContent).toBe('Mint2 · Not yet');
+    expect(u.d.querySelector('[data-learner-chip="Sky1"]').textContent).toBe('Sky1 · Got it');
+    u.press('Record group marks');
+    u.press('Cover and try together');
+    for (let guard = 0; guard < 15 && !u.d.querySelector('.mr-group-summary'); guard++) {
+      const visible = text => Array.from(u.d.querySelectorAll('#mr-board button')).find(b => b.textContent === text && !b.closest('[hidden]'));
+      if (u.d.querySelector('#mr-board .mr-group-chips')) u.press('Record group marks');
+      else if (visible('Continue after practicing')) u.press('Continue after practicing');
+      else if (visible('Show the solution')) u.press('Show the solution');
+      else if (visible('Return to the check')) u.press('Return to the check');
+      else {
+        const firstStep = u.d.querySelector('#mr-board .mr-choices button:not(:disabled)');
+        if (firstStep) firstStep.click();
+        else break;
+      }
+    }
+    const perProblem = Array.from(u.d.querySelectorAll('.mr-problem-group')).map(p => p.textContent).join(' | ');
+    expect(perProblem).toContain('Sky1: Independent');
+    expect(perProblem).toContain('Mint2: Corrected');
+    expect(perProblem).toContain('Oak3: Independent');
+    u.press('Save results CSV');
+    const groupCsv = u.saved();
+
+    const planner = ui('doubles', false), planPrints = printing(planner);
+    await upload(planner, groupCsv);
+    expect(el(planner, 'return-status').textContent).toContain('3 learners');
+    const roster = el(planner, 'plan').querySelector('.mr-group-roster').textContent;
+    expect(roster).toContain('Next-step groups');
+    expect(roster).toContain('Ready to move on: Sky1, Oak3');
+    expect(roster).toContain('1 of 3 learners');
+    expect(roster).toContain('Mint2');
+    expect(el(planner, 'plan').textContent).toContain('Sky1');
+    expect(el(planner, 'plan').textContent).toContain('Mint2');
+    expect(el(planner, 'plan').textContent).toContain('Oak3');
+    expect(el(planner, 'plan').textContent).toContain('Plan a mixed review');
+    planner.press('Print step practice for these skills');
+    expect(planPrints[0].match(/<main /g)).toHaveLength(1);
+    expect(planPrints[0]).not.toMatch(/Sky1|Mint2|Oak3|Listen for/);
+    planner.press('Save step practice sheets');
+    expect(planner.saved()).not.toMatch(/Sky1|Mint2|Oak3|<script/);
+    planner.press('Save matching teacher keys');
+    expect(planner.saved()).toContain('Teacher key');
+    expect(planner.saved()).not.toMatch(/Sky1|Mint2|Oak3/);
+
+    // Verify Packets Results groupMathTeachingReport + CSV surface Visual Math Lessons cleanly (no codes in href)
+    const parsedGroup = reader.readCsv(groupCsv);
+    const learners = ['Sky1', 'Mint2', 'Oak3'].map(label => ({
+      label,
+      sessions: parsedGroup.sessions.filter(s => s.learner === label)
+    }));
+    const gmRep = reader.groupMathTeachingReport(learners);
+    expect(gmRep.hasData).toBe(true);
+    expect(gmRep.studentCount).toBe(1);
+    expect(gmRep.routineRows).toHaveLength(1);
+    expect(gmRep.routineRows[0].id).toBe('make-ten');
+    expect(gmRep.routineRows[0].students).toEqual(['Mint2']);
+    expect(gmRep.routineRows[0].href).toBe('packets-math-routines.html#routine=make-ten&problem=3');
+    expect(gmRep.routineRows[0].href).not.toMatch(/Sky1|Mint2|Oak3/);
+    expect(gmRep.summaryLine).toContain('visual math lesson');
+    const gmCsv = reader.groupMathTeachingCsv(learners);
+    expect(gmCsv).toContain('Visual Math Lesson');
+    expect(gmCsv).toContain('Mint2');
+    const resultsJs = read('packets-results.js');
+    expect(resultsJs).toContain('data-group-routine-reteach');
+    expect(resultsJs).toContain('groupMathDi.routineRows');
+
+    // Verify Small-Group DI Huddle also surfaces Visual Math Lessons without codes in href
+    const huddle = reader.smallGroupDiHuddleReport(learners);
+    const routineStation = huddle.stations.find(st => st.key === 'routine:make-ten');
+    expect(routineStation).toBeTruthy();
+    expect(routineStation.domain).toBe('Visual Math Lesson');
+    expect(routineStation.students).toEqual(['Mint2']);
+    expect(routineStation.href).toBe('packets-math-routines.html#routine=make-ten');
+    expect(reader.smallGroupDiHuddleCsv(learners)).toContain('Visual Math Lesson');
+  });
+
+  it('removes deprecated unload listeners from packets_handoff.js and clears wait timers on pagehide across all 8 math studios', () => {
+    const handoffSrc = read('packets_handoff.js');
+    expect(handoffSrc).not.toContain("addEventListener('unload'");
+    expect(handoffSrc).toContain("addEventListener('pagehide', close)");
+    for (const file of [
+      'packets_math_teach_studio.js', 'packets_place_value_teach_studio.js',
+      'packets_area_model_teach_studio.js', 'packets_word_problem_teach_studio.js',
+      'packets_fraction_teach_studio.js', 'packets_balance_teach_studio.js',
+      'packets_time_teach_studio.js', 'packets_number_line_teach_studio.js',
+      'packets-math-routines.js'
+    ]) {
+      expect(read(file), file).toContain("addEventListener('pagehide'");
+    }
+  });
+
+  it('gives all 8 math teaching studios distinct dashed amber mixed (With help) chip styles in light, dark, and forced colors', () => {
+    for (const css of [
+      'packets-math-teach.css', 'packets-place-value-teach.css', 'packets-area-model-teach.css',
+      'packets-word-problem-teach.css', 'packets-fraction-teach.css', 'packets-balance-teach.css',
+      'packets-time-teach.css', 'packets-number-line-teach.css'
+    ]) {
+      const text = read(css);
+      expect(text, css).toContain('[aria-pressed="mixed"]');
+      expect(text, css).toContain('#fffbeb');
+      expect(text, css).toContain('#3b2606');
+      expect(text, css).toContain('border-style: dashed');
+    }
+    const mtCss = read('packets-math-teach.css');
+    expect(mtCss).toContain('html[data-theme="dark"] .mt-student-chip[aria-pressed="false"]');
+    expect(mtCss).toContain('html[data-theme="dark"] .mt-cross');
+    expect(mtCss).toContain('#fca5a5');
+    const frCss = read('packets-fraction-teach.css');
+    expect(frCss).toContain('html[data-theme="dark"] .fr-visual-wrap');
+    expect(frCss).toContain('forced-color-adjust: none');
+  });
+
+  it('links all 8 math teaching studios and Math Intervention Studio (with noscript) to Visual Math Lessons', () => {
+    for (const html of [
+      'packets-math-teach.html', 'packets-place-value-teach.html',
+      'packets-area-model-teach.html', 'packets-word-problem-teach.html',
+      'packets-fraction-teach.html', 'packets-balance-teach.html',
+      'packets-time-teach.html', 'packets-number-line-teach.html'
+    ]) {
+      const text = read(html);
+      expect(text, html).toContain('<noscript');
+      expect(text, html).toContain('packets-math-routines.html#routine=');
+    }
+    const studioHub = read('packets-math-studio.html');
+    expect(studioHub).toContain('<noscript');
+    expect(studioHub).toContain('Visual Math Lessons (20)');
+    for (const litHtml of [
+      'packets-chain-teach.html', 'packets-fluency-teach.html',
+      'packets-morphology-teach.html', 'packets-sentence-teach.html',
+      'packets-spelling-teach.html', 'packets-vocab-teach.html'
+    ]) {
+      expect(read(litHtml), litHtml).toContain('<noscript');
+    }
+    for (const litJs of [
+      'packets_fluency_teach_studio.js', 'packets_sentence_teach_studio.js',
+      'packets_spelling_teach_studio.js', 'packets_vocab_teach_studio.js'
+    ]) {
+      expect(read(litJs), litJs).toContain("addEventListener('pagehide'");
+    }
+  });
+
+  it('keeps <noscript> on all packets-*.html pages and wires privacy-safe Visual Math Lessons into Lesson Block and Week Planner with pagehide timer cleanup', () => {
+    const pages = readdirSync('.').filter(f => /^packets-.+\.html$/.test(f)).sort();
+    expect(pages.length).toBeGreaterThanOrEqual(58);
+    for (const page of pages) {
+      expect(read(page), page).toContain('<noscript');
+    }
+    const lb = require('../packets_lesson_block.js');
+    expect(lb.STUDIO_CATALOG.visual_math).toEqual({
+      label: 'Visual Math Lessons (20)',
+      href: 'packets-math-routines.html',
+      supportsWords: false,
+      supportsLearners: false
+    });
+    expect(lb.resolveStudioHref('visual_math', ['BlueFox'], ['half'])).toEqual({
+      label: 'Visual Math Lessons (20)',
+      href: 'packets-math-routines.html'
+    });
+    const dirHtml = lb.buildStudioDirectoryHtml({});
+    expect(dirHtml).toContain('packets-math-routines.html');
+    expect(dirHtml).toContain("script-src 'none'");
+    expect(dirHtml).not.toContain('<script');
+    expect(read('packets_lesson_block.js')).toContain("addEventListener('pagehide', stopTimer)");
+
+    const wp = require('../packets_week_planner.js');
+    expect(wp.STUDIO_MAP.visual_math).toEqual({
+      label: 'Visual Math Lessons (20)',
+      href: 'packets-math-routines.html',
+      learners: false,
+      words: false,
+      firmKey: ''
+    });
+    expect(wp.resolveCellAction('visual_math', ['BlueFox'], ['half'])).toMatchObject({
+      key: 'visual_math',
+      href: 'packets-math-routines.html',
+      firmKey: ''
+    });
+    expect(read('packets-present-export.js')).toContain('data-awp-shell-theme');
+    expect(read('packets_mailbox_lite_turnin.js')).toContain("addEventListener('pagehide', stopPolling)");
+    expect(read('packets-results.js')).toContain("btn btn-small no-print nav-new-tab");
+    const timerGaps = readdirSync('.').filter(f => /^packets.*\.js$/.test(f)).filter(f => {
+      const src = read(f);
+      return /\bsetInterval\s*\(/.test(src) && !/addEventListener\s*\(\s*['"]pagehide['"]/.test(src);
+    });
+    expect(timerGaps).toEqual([]);
+    expect(read('packets-make.css')).not.toMatch(/:is\([^)]*\.math-mode-tab[^)]*#lit-cbm-timer-display/);
+    expect(read('packets-story-trail.css')).toContain('.st-page .proof {');
+    for (const st of ['math', 'place-value', 'area-model', 'word-problem', 'fraction', 'balance', 'time', 'number-line', 'chain', 'fluency', 'morphology', 'sentence', 'spelling', 'vocab']) {
+      expect(read(`packets-${st}-teach.css`), st).toContain('html[data-theme="contrast"]');
+    }
+    expect(read('packets-math-teach.css')).toContain('.mt-cross {\n  stroke: #ff8080;');
+    expect(read('packets-fraction-teach.css')).toContain('.fr-visual-wrap { background: #ffffff; color: #000000; }');
+    for (const prCss of [
+      'packets-lesson-block.css', 'packets-week-planner.css',
+      'packets-math-teach.css', 'packets-place-value-teach.css', 'packets-area-model-teach.css',
+      'packets-word-problem-teach.css', 'packets-fraction-teach.css', 'packets-balance-teach.css',
+      'packets-time-teach.css', 'packets-number-line-teach.css',
+      'packets-chain-teach.css', 'packets-fluency-teach.css', 'packets-morphology-teach.css',
+      'packets-sentence-teach.css', 'packets-spelling-teach.css', 'packets-vocab-teach.css'
+    ]) {
+      const cssText = read(prCss);
+      expect(cssText, prCss).toContain('@media print');
+      expect(cssText, prCss).toContain('[data-studio-kbd-ref]');
+    }
+    expect(read('packets-math-routines.css')).toContain('border-inline-start:4px solid var(--accent)');
+    expect(read('packets-math-routines.css')).toContain('header.top, #mr-return');
+    for (const rtlCss of [
+      'packets-lesson-block.css', 'packets-week-planner.css',
+      'packets-math-teach.css', 'packets-place-value-teach.css', 'packets-area-model-teach.css',
+      'packets-word-problem-teach.css', 'packets-fraction-teach.css', 'packets-balance-teach.css',
+      'packets-time-teach.css', 'packets-number-line-teach.css',
+      'packets-chain-teach.css', 'packets-fluency-teach.css', 'packets-morphology-teach.css',
+      'packets-sentence-teach.css', 'packets-spelling-teach.css', 'packets-vocab-teach.css'
+    ]) {
+      expect(read(rtlCss), rtlCss).not.toMatch(/border-(left|right)\s*:/);
+    }
+    expect(read('packets.css')).toContain('.note { margin-top: 1rem; padding: 0.85rem 1rem; background: var(--note); border-inline-start: 4px solid var(--line-strong);');
+    expect(read('packets.css')).toContain('.note-problem { border-inline-start-color: var(--ink); }');
+    expect(read('packets-results.css')).toContain('#group-table .data tbody th { position: sticky; inset-inline-start: 0; min-width: 9rem; border-inline-end: 1px solid var(--line); }');
+    expect(read('packets-results.css')).toContain('.note { border: 1px solid #000000; border-inline-start-width: 4px; color: #000000; }');
+    expect(read('packets-results.css')).toContain('.honest { border: 1px solid #000000; border-inline-start-width: 4px; }');
+    expect(read('packets-manipulatives.css')).toContain('.paper-manip-seg { border-inline-end: 1px solid var(--line-strong); }');
+    for (const fullRtlCss of [
+      'packets-class.css', 'packets-district-setup.css',
+      'packets-open.css', 'packets-qr.css', 'packets-rti.css', 'packets-sound-check.css',
+      'packets-vocab.css', 'packets-words.css'
+    ]) {
+      expect(read(fullRtlCss), fullRtlCss).not.toMatch(/border-(left|right)(?:-(?:color|width|style))?\s*:/);
+    }
+    expect(read('packets-choice.css')).toContain('.paper-choice-goal { background: #ffffff; border-inline-start: 3pt solid #000000; }');
+    expect(read('packets-maze.css')).toContain('.paper-maze-bilingual[dir="rtl"] { direction: rtl; text-align: start; }');
+    expect(read('packets-playlist.css')).toContain('.paper-pl-intro { background: #ffffff; border-inline-start: 3pt solid #000000; }');
+    expect(read('packets-print-cards.css')).toContain('.pc-di-say { border-inline-start: 4px solid var(--accent); padding-inline-start: 0.75rem;');
+    expect(read('packets-verify.css')).toContain('.limits { border: 1px solid #000000; border-inline-start-width: 4px; border-radius: 0; max-width: none; }');
+    expect(read('packets-verify.css')).toContain('.verdict { border-inline-start-color: #000000; }');
+    expect(read('packets-aac.css')).toContain('.print-cell-role { font-size: 0.75rem;');
+    expect(read('packets_balance_teach_studio.js')).toContain("'font-size': 11, 'font-weight': 800");
+    expect(read('packets_balance_teach_studio.js')).not.toMatch(/'font-size':\s*10\b/);
+    expect(read('packets.css')).toContain('.btn[aria-pressed="true"] { border: 3px double Highlight; outline: 2px solid Highlight; outline-offset: -4px; }');
+    expect(read('packets-lesson-block.css')).toContain('.lb-band-btn[aria-pressed="true"] {');
+    expect(read('packets-present-export.css')).toContain('#present-export-host button[aria-pressed="true"] {');
+    for (const [studioJs, id] of [
+      ['packets_math_teach_studio.js', 'mt-text-size'],
+      ['packets_area_model_teach_studio.js', 'am-text-size'],
+      ['packets_balance_teach_studio.js', 'bs-text-size'],
+      ['packets_chain_teach_studio.js', 'wc-text-size'],
+      ['packets_fluency_teach_studio.js', 'ft-text-size'],
+      ['packets_fraction_teach_studio.js', 'fr-text-size'],
+      ['packets_morphology_teach_studio.js', 'mt-text-size'],
+      ['packets_number_line_teach_studio.js', 'nl-text-size'],
+      ['packets_place_value_teach_studio.js', 'pv-text-size'],
+      ['packets_sentence_teach_studio.js', 'se-text-size'],
+      ['packets_spelling_teach_studio.js', 'st-text-size'],
+      ['packets_time_teach_studio.js', 'tm-text-size'],
+      ['packets_vocab_teach_studio.js', 'vt-text-size'],
+      ['packets_word_problem_teach_studio.js', 'wp-text-size'],
+    ]) {
+      expect(read(studioJs), studioJs).toContain(`if (k === 'a' && $('${id}'))`);
+    }
+    const famJs = read('packets_family_note.js');
+    expect(famJs).toContain('function isSingleKeyOff(doc)');
+    expect((famJs.match(/if \(isSingleKeyOff\(doc\)\) return;/g) || []).length).toBeGreaterThanOrEqual(3);
+    expect(famJs).toContain("appendKey('A', 'Text size')");
+    const tryJs = read('packets-try.js');
+    expect(tryJs).toContain('if (!ev || closed || !diDeck || !diDeck.items.length || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;');
+    expect(tryJs).toContain('if (ke.isComposing || ke.keyCode === 229) return;');
+    const mbLite = read('packets_mailbox_lite_turnin.js');
+    expect(mbLite).toContain('async function copyTextSafe(text)');
+    expect((mbLite.match(/await copyTextSafe\(/g) || []).length).toBe(3);
+    expect(tryJs).toContain("copyTryBtn.textContent = okFb2 ? 'Copied tally' : 'Copy unavailable';");
+    expect(tryJs).toContain("copyBtn.textContent = okFb1 ? 'Tally copied' : 'Copy unavailable';");
+    const audioRefJs = read('packets_di_audio_refresher.js');
+    expect(audioRefJs).toContain("root.addEventListener('pagehide', stopAudio);");
+    expect(audioRefJs).toContain('window.addEventListener("pagehide", function(){');
+    const aacJs = read('packets-aac.js');
+    expect(aacJs).toContain('var safeJsonParse = function (raw)');
+    expect((aacJs.match(/f\.size > 10 \* 1024 \* 1024/g) || []).length).toBe(2);
+    expect(aacJs).not.toMatch(/typeof rawText === 'string' \? JSON\.parse\(rawText\)/);
+    for (const studioJs of [
+      'packets_area_model_teach_studio.js', 'packets_balance_teach_studio.js',
+      'packets_fraction_teach_studio.js', 'packets_number_line_teach_studio.js',
+      'packets_place_value_teach_studio.js', 'packets_sentence_teach_studio.js',
+      'packets_spelling_teach_studio.js', 'packets_time_teach_studio.js',
+      'packets_vocab_teach_studio.js', 'packets_word_problem_teach_studio.js',
+    ]) {
+      expect(read(studioJs), studioJs).toContain('f.size > 2 * 1024 * 1024');
+    }
+  });
+
+  it('uses balanced 4- and 5-column blank group record markup and live-board group printing without leaking codes', () => {
+    const u = ui('make-ten', false), copies = printing(u);
+    el(u, 'group').open = true;
+    el(u, 'group-codes').value = 'Alpha1, Beta2';
+    el(u, 'group-codes').dispatchEvent(new u.d.defaultView.Event('input'));
+    el(u, 'group-print').click();
+    expect(copies[0]).toContain('mr-group-record mr-cols-4');
+    expect(copies[0]).toContain('mr-opt');
+    expect(copies[0]).not.toMatch(/Alpha1|Beta2/);
+    change(u, 'save-review', '');
+    el(u, 'save-review').click();
+    el(u, 'group-print').click();
+    expect(copies[1]).toContain('mr-group-record mr-cols-5');
+    expect(copies[1]).not.toMatch(/Alpha1|Beta2/);
+    // Live-board Print blank group record must match the active lesson, not the hidden picker radio
+    u.model();
+    u.press('Show the solution');
+    u.press('Try one independently');
+    u.press('Print blank group record');
+    expect(copies[2]).toContain('mr-group-record mr-cols-4');
+    expect(copies[2]).toContain('#3');
+    expect(copies[2]).not.toContain('Review 1');
+    expect(copies[2]).not.toMatch(/Alpha1|Beta2/);
+  });
+
+  it('supports teacher keyboard shortcuts R/G/N/H/W including helped G and post-reveal legend while ignoring Ctrl combos and student mode', () => {
+    const teacher = ui('count-on', false);
+    const key = (k, opts = {}) => teacher.d.dispatchEvent(new teacher.d.defaultView.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...opts }));
+    teacher.model();
+    teacher.press('Show the solution');
+    teacher.press('Try one independently');
+    key('r', { ctrlKey: true });
+    expect(teacher.d.querySelector('.mr-answer')).toBeNull();
+    key('w');
+    expect(el(teacher, 'board').querySelector('.mr-wait').hidden).toBe(false);
+    key('h');
+    expect(el(teacher, 'board').textContent).toContain('A hint was used');
+    expect(el(teacher, 'board').querySelector('.mr-keys').textContent).toContain('G with help');
+    key('r');
+    expect(teacher.d.querySelector('.mr-answer')).not.toBeNull();
+    expect(el(teacher, 'board').querySelector('.mr-keys').textContent).toBe('Keys: G with help · N not yet');
+    key('n');
+    expect(teacher.d.querySelector('.mr-coach')).not.toBeNull();
+    teacher.press('Cover and try together');
+    teacher.press(routines[2].items[2].step.answer);
+    teacher.press('Continue after practicing');
+    // Unhelped apply turn: legend stays visible after reveal and G marks Correct independently
+    key('r');
+    expect(el(teacher, 'board').querySelector('.mr-keys').textContent).toBe('Keys: G correct · N not yet');
+    key('g');
+    expect(el(teacher, 'board').textContent).toContain('Try again without help · Return check');
+    key('h');
+    // Helped turn: G marks Correct with help (matching the other math studios)
+    key('g');
+    expect(el(teacher, 'board').textContent).toContain('Lesson complete');
+    expect(el(teacher, 'board').textContent).toContain('Prompted');
+
+    // Standalone student file must not trigger teacher shortcuts
+    const student = ui('count-on', true, true);
+    student.d.dispatchEvent(new student.d.defaultView.KeyboardEvent('keydown', { key: 'r', bubbles: true }));
+    expect(student.d.querySelector('.mr-answer')).toBeNull();
   });
 
   it('can enlarge only the current question from a mixed review or an appended practice set', () => {
@@ -2129,5 +2603,42 @@ describe('Visual math lessons from the picker to Packets Results', () => {
     await afterRead();
     expect(el('plan').children).toHaveLength(0);
     expect(el('return-status').textContent).toBe('');
+  });
+
+  it('caps uploaded file sizes in lesson block, district setup, and RTI pickers before reading', () => {
+    const lb = read('packets_lesson_block.js');
+    expect(lb).toContain('if (f.size > 2 * 1024 * 1024) {\n          $(\'lb-setup-status\').textContent = \'That roster file is over 2 MB.');
+    expect(lb).toContain('if (f.size > 5 * 1024 * 1024) {\n          $(\'lb-setup-status\').textContent = \'That firm-up backup is over 5 MB.');
+    expect(lb).toContain('if (f.size > 2 * 1024 * 1024) {\n        $(\'lb-setup-status\').textContent = \'That plan file is over 2 MB.');
+
+    const ds = read('packets_district_setup.js');
+    expect(ds).toContain('if (f.size > 5 * 1024 * 1024) {\n          if ($(\'ds-multi-status\')) $(\'ds-multi-status\').textContent = \'That roster JSON file is over 5 MB.');
+    expect(ds).toContain('if (f.size > 2 * 1024 * 1024) {\n          if ($(\'ds-load-status\')) $(\'ds-load-status\').textContent = \'That config JSON file is over 2 MB.');
+    expect(ds).toContain('if (f.size > 10 * 1024 * 1024) {\n          $(\'ds-out-status\').textContent = \'That manifest file is over 10 MB.');
+    expect(ds).toContain('if (f.size > 10 * 1024 * 1024) {\n          $(\'ds-out-status\').textContent = \'That checksum file is over 10 MB.');
+
+    const rti = read('packets-rti.js');
+    expect(rti).toContain('if (files.length > 500 || files.some(f => f.size > 16777216) ||');
+    expect(rti).toContain('Each file must be at most 16 MiB.');
+    expect(rti).not.toContain('($(\'pick-file\').multiple && files.some(f => f.size > 16777216))');
+  });
+
+  it('caps remaining Packets reopen, JSON, roster, connection, and quiz-bank file reads before reading', () => {
+    expect(read('packets-aac.js')).toContain('That board file is over 10 MB.');
+    expect(read('packets-cat.js')).toContain('That file is over 10 MB. Choose a smaller activity HTML file.');
+    expect(read('packets-class.js')).toContain('That connection file is over 1 MB. Choose a Mailbox connection JSON file.');
+    const comp = read('packets-compile.js');
+    expect(comp).toContain('That JSON file is over 10 MB. Choose a smaller activity JSON file.');
+    expect(comp).toContain('That packet file is over 10 MB. Choose a smaller compiled packet HTML file.');
+    expect(read('packets-sound-check.js')).toContain('That file is over 10 MB. Choose a smaller sound-check HTML file.');
+    expect(read('packets_family_note.js')).toContain('if (typeof f.size === \'number\' && f.size > 2 * 1024 * 1024)');
+    const mlt = read('packets_mailbox_lite_turnin.js');
+    expect(mlt).toContain('if (typeof f.size === \'number\' && f.size > 16 * 1024 * 1024) continue;');
+    expect(mlt).toContain('That connection file is over 1 MB. Choose a Mailbox Lite connection JSON file.');
+    const qe = read('packets_quiz_export.js');
+    expect(qe).toContain('That quiz bank file is over 2 MB.');
+    expect(qe).toContain('That HTML packet file is over 10 MB.');
+    expect(qe).toContain('That draft JSON file is over 2 MB.');
+    expect(qe).toContain('That roster JSON file is over 2 MB.');
   });
 });

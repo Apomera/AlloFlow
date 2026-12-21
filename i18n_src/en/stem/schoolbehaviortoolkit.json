@@ -1,5 +1,13 @@
 {
   "schoolbehaviortoolkit": {
+    "study_2d": "2D curve",
+    "study_3d": "3D escalation arc",
+    "study_compare": "Compare",
+    "study_views": "Escalation curve views",
+    "study_leg_calm": "Calm / trigger",
+    "study_leg_rise": "Rising / peak",
+    "study_leg_rec": "De-escalate / recover",
+    "study_leg_cur": "Current phase",
     "pbis_ref_summary": "Tier 1–3 Detailed Reference Guide (Examples, Data Signals & Escalation)",
     "a11y_acting_out_cycle_phases": "Acting-out cycle phases",
     "a11y_cycle_phase": "Cycle phase",

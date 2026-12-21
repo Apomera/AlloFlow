@@ -3,6 +3,17 @@
 if (typeof window === 'undefined' || !window.React) return;
 var React = window.React;
 if (window.AlloModules && window.AlloModules.UIModalsModule) { console.log('[CDN] UIModalsModule already loaded, skipping'); return; }
+function _ensureUiModalsA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-ui-modals-a11y-css')) return;
+  var st = document.createElement('style');
+  st.id = 'allo-ui-modals-a11y-css';
+  st.textContent = "[data-ui-modals-surface] :where(button,summary,input,select,textarea,a,[role=\"button\"],[role=\"tab\"]){touch-action:manipulation}[data-um-end=\"4\"]{inset-inline-end:1rem}:is(.theme-dark,[data-reading-theme=\"dark\"]) [data-ui-modals-surface] :focus-visible{outline:2px solid #818cf8 !important;outline-offset:2px !important}:is(.theme-dark,[data-reading-theme=\"dark\"]) [data-ui-modals-surface] button:is(:disabled,[aria-disabled=\"true\"]){background-color:#1e293b !important;color:#cbd5e1 !important;border:2px dashed #64748b !important;opacity:1 !important;cursor:not-allowed !important;box-shadow:none !important}:is(.theme-dark,[data-reading-theme=\"dark\"]) [data-ui-modals-surface] button:is(:disabled,[aria-disabled=\"true\"]) *{color:#cbd5e1 !important}:is(.theme-dark,[data-reading-theme=\"dark\"]) [data-ui-modals-surface] :where(input,select,textarea):disabled{background-color:#1e293b !important;color:#cbd5e1 !important;border-color:#64748b !important;opacity:1 !important}:is(.theme-dark,[data-reading-theme=\"dark\"]) [data-ui-modals-surface] :where(input,textarea)::placeholder{color:#94a3b8 !important}:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-ui-modals-surface] :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-ui-modals-surface] button:is(:disabled,[aria-disabled=\"true\"]),:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-ui-modals-surface] button:is(:disabled,[aria-disabled=\"true\"]):hover{background-color:#000000 !important;background-image:none !important;color:#e2e8f0 !important;border:2px dashed #94a3b8 !important;opacity:1 !important;cursor:not-allowed !important;box-shadow:none !important}:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-ui-modals-surface] button:is(:disabled,[aria-disabled=\"true\"]) *,:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-ui-modals-surface] button:is(:disabled,[aria-disabled=\"true\"]):hover *{color:#e2e8f0 !important}:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-ui-modals-surface] button:hover:not(:disabled):not([aria-disabled=\"true\"]){background-color:#00ff00 !important;background-image:none !important;color:#000000 !important}:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-ui-modals-surface] button:hover:not(:disabled):not([aria-disabled=\"true\"]) *{color:#000000 !important}:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-ui-modals-surface] :where(input,textarea)::placeholder{color:#cbd5e1 !important}";
+  document.head.appendChild(st);
+}
+try {
+  _ensureUiModalsA11yCss();
+} catch (_) {}
 // ui_modals_source.jsx — StudentQuizOverlay, TeacherGate, RoleSelectionModal, StudentEntryModal, StudentWelcomeModal
 // Extracted from AlloFlowANTI.txt for CDN modularization
 
@@ -528,7 +539,7 @@ const LiveAdvancedQuizResponse = React.memo(({
       });
     }
   };
-  const sharedButtonClass = 'min-h-11 rounded-xl border px-4 py-3 text-left text-sm font-bold transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60';
+  const sharedButtonClass = 'min-h-11 rounded-xl border px-4 py-3 text-start text-sm font-bold transition-colors motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-60';
   const submitButtonClass = 'min-h-11 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-black text-white shadow-lg hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50';
   if (questionType === 'fill-blank' || questionType === 'short-answer' || questionType === 'self-explanation') {
     const isFillBlank = questionType === 'fill-blank';
@@ -552,7 +563,7 @@ const LiveAdvancedQuizResponse = React.memo(({
       });
     };
     return /*#__PURE__*/React.createElement("div", {
-      className: "mt-8 w-full max-w-3xl rounded-3xl border border-white/20 bg-white/10 p-5 text-left shadow-xl",
+      className: "mt-8 w-full max-w-3xl rounded-3xl border border-white/20 bg-white/10 p-5 text-start shadow-xl",
       "data-live-response-type": questionType
     }, crisisAlert && /*#__PURE__*/React.createElement("p", {
       role: "alert",
@@ -646,7 +657,7 @@ const LiveAdvancedQuizResponse = React.memo(({
       });
     };
     return /*#__PURE__*/React.createElement("div", {
-      className: "mt-8 w-full max-w-3xl rounded-3xl border border-white/20 bg-white/10 p-5 text-left shadow-xl",
+      className: "mt-8 w-full max-w-3xl rounded-3xl border border-white/20 bg-white/10 p-5 text-start shadow-xl",
       "data-live-response-type": questionType
     }, /*#__PURE__*/React.createElement("div", {
       className: "grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
@@ -748,7 +759,7 @@ const LiveAdvancedQuizResponse = React.memo(({
         className: `${sharedButtonClass} ${active ? 'border-yellow-300 bg-yellow-300 text-indigo-950 ring-4 ring-yellow-200/30' : 'border-white/30 bg-white text-slate-900 hover:border-indigo-300'}`
       }, /*#__PURE__*/React.createElement("span", {
         "aria-hidden": "true",
-        className: "mr-2"
+        className: "me-2"
       }, active ? '✓' : '□'), liveQuizMd().inline(option));
     })), /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -800,10 +811,10 @@ const LiveAdvancedQuizResponse = React.memo(({
       className: `${sharedButtonClass} ${selectedIndex === index ? 'border-yellow-300 bg-yellow-300 text-indigo-950' : 'border-white/30 bg-white text-slate-900'}`
     }, selectedIndex === index && /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true",
-      className: "mr-1.5"
+      className: "me-1.5"
     }, "✓"), String.fromCharCode(65 + index), ". ", liveQuizMd().inline(option))));
     return /*#__PURE__*/React.createElement("div", {
-      className: "mt-8 w-full max-w-4xl space-y-5 rounded-3xl border border-white/20 bg-white/10 p-5 text-left shadow-xl",
+      className: "mt-8 w-full max-w-4xl space-y-5 rounded-3xl border border-white/20 bg-white/10 p-5 text-start shadow-xl",
       "data-live-response-type": questionType
     }, /*#__PURE__*/React.createElement("fieldset", null, /*#__PURE__*/React.createElement("legend", {
       className: "mb-2 text-sm font-black text-white"
@@ -903,7 +914,7 @@ const LiveAdvancedQuizResponse = React.memo(({
       });
     };
     return /*#__PURE__*/React.createElement("div", {
-      className: "mt-8 w-full max-w-4xl rounded-3xl border border-white/20 bg-white/10 p-5 text-left shadow-xl",
+      className: "mt-8 w-full max-w-4xl rounded-3xl border border-white/20 bg-white/10 p-5 text-start shadow-xl",
       "data-live-response-type": questionType
     }, /*#__PURE__*/React.createElement("ol", {
       className: "space-y-2"
@@ -1037,7 +1048,7 @@ const LiveAdvancedQuizResponse = React.memo(({
       });
     };
     return /*#__PURE__*/React.createElement("div", {
-      className: "mt-8 w-full max-w-4xl rounded-3xl border border-white/20 bg-white/10 p-5 text-left shadow-xl",
+      className: "mt-8 w-full max-w-4xl rounded-3xl border border-white/20 bg-white/10 p-5 text-start shadow-xl",
       "data-live-response-type": questionType
     }, crisisAlert && /*#__PURE__*/React.createElement("p", {
       role: "alert",
@@ -1056,7 +1067,7 @@ const LiveAdvancedQuizResponse = React.memo(({
       className: `${sharedButtonClass} grid w-full grid-cols-2 gap-4 ${draft.clickedPairIdx === index ? 'border-yellow-300 bg-yellow-300 text-indigo-950' : 'border-white/30 bg-white text-slate-900'}`
     }, /*#__PURE__*/React.createElement("span", null, draft.clickedPairIdx === index && /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true",
-      className: "mr-1.5"
+      className: "me-1.5"
     }, "✓"), liveQuizMd().inline(pair.left)), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
     }, "↔ "), liveQuizMd().inline(pair.right))))), draft.relationStep === 1 && /*#__PURE__*/React.createElement("p", {
@@ -1425,7 +1436,8 @@ const StudentQuizOverlay = React.memo(({
     return /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => setIsLocallyDismissed(false),
-      className: "fixed bottom-4 right-4 z-[1000] min-h-11 rounded-xl bg-indigo-700 px-4 py-3 font-bold text-white shadow-2xl",
+      "data-um-end": "4",
+      className: "fixed bottom-4 end-4 z-[1000] min-h-11 rounded-xl bg-indigo-700 px-4 py-3 font-bold text-white shadow-2xl",
       "data-allo-ui-modal": "student-quiz-return"
     }, t('quiz.live_student.return_to_quiz') || 'Return to live quiz');
   }
@@ -1483,6 +1495,7 @@ const StudentQuizOverlay = React.memo(({
   return /*#__PURE__*/React.createElement("div", {
     ref: quizRef,
     className: `fixed inset-0 z-[1000] ${styles.bg} flex flex-col animate-in slide-in-from-bottom duration-500 text-white font-sans motion-reduce:animate-none motion-reduce:transition-none`,
+    "data-ui-modals-surface": "live-quiz",
     role: "dialog",
     "aria-modal": "true",
     "aria-labelledby": "student-quiz-title",
@@ -1517,13 +1530,13 @@ const StudentQuizOverlay = React.memo(({
     });
     return translated && translated !== modeKey ? translated : String(mode || 'live-quiz').replace(/-/g, ' ');
   })())), teamColor && /*#__PURE__*/React.createElement("span", {
-    className: `text-[11px] font-bold px-2 py-0.5 rounded uppercase mt-2 inline-block shadow-sm ${getTeamBadgeColor(teamColor)}`
+    className: `text-xs font-bold px-2 py-0.5 rounded uppercase mt-2 inline-block shadow-sm ${getTeamBadgeColor(teamColor)}`
   }, t('quiz.team_label', {
     color: teamColor
   }))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-col items-end"
   }, /*#__PURE__*/React.createElement("span", {
-    className: "text-[11px] font-bold text-slate-300 uppercase tracking-wider"
+    className: "text-xs font-bold text-slate-300 uppercase tracking-wider"
   }, t('quiz.question_label')), /*#__PURE__*/React.createElement("span", {
     className: "text-3xl font-mono font-black text-white leading-none"
   }, receiptQuestionIndex + 1, " ", /*#__PURE__*/React.createElement("span", {
@@ -1568,7 +1581,7 @@ const StudentQuizOverlay = React.memo(({
     className: "flex-grow min-h-0 flex flex-col items-center justify-start p-4 sm:p-6 text-center overflow-y-auto"
   }, battleEnded && /*#__PURE__*/React.createElement("section", {
     "aria-label": t('quiz.live_student.battle_result') || 'Battle result',
-    className: "mb-5 w-full max-w-3xl shrink-0 rounded-2xl border border-indigo-300 bg-indigo-950 p-5 text-left"
+    className: "mb-5 w-full max-w-3xl shrink-0 rounded-2xl border border-indigo-300 bg-indigo-950 p-5 text-start"
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-2xl font-black text-white"
   }, /*#__PURE__*/React.createElement("span", {
@@ -1695,7 +1708,7 @@ const StudentQuizOverlay = React.memo(({
     }, "🎲 "), t('concept_quest.boss_teacher_gm', {
       event: bossGmEventText
     })), isRevealed && bossStats.roundFeedback && /*#__PURE__*/React.createElement("details", {
-      className: "mt-2 rounded-lg bg-slate-800 p-2 text-left text-xs text-slate-200"
+      className: "mt-2 rounded-lg bg-slate-800 p-2 text-start text-xs text-slate-200"
     }, /*#__PURE__*/React.createElement("summary", {
       className: "min-h-11 flex items-center cursor-pointer font-bold"
     }, bossStats.roundFeedback.scoringPaused ? t('quiz.live_student.battle_scoring_paused') || 'Battle scoring paused' : t('concept_quest.boss_round_recap', {
@@ -1708,7 +1721,7 @@ const StudentQuizOverlay = React.memo(({
   })(), mode === 'team-showdown' && quizState.teamScores && typeof quizState.teamScores === 'object' && Object.keys(quizState.teamScores).length > 0 && /*#__PURE__*/React.createElement("section", {
     "aria-label": t('quiz.live_student.team_scoreboard_aria') || 'Team scoreboard',
     "data-live-team-scoreboard": "true",
-    className: "mb-5 w-full max-w-2xl shrink-0 rounded-2xl border border-white/15 bg-black/30 p-3 text-left shadow-lg"
+    className: "mb-5 w-full max-w-2xl shrink-0 rounded-2xl border border-white/15 bg-black/30 p-3 text-start shadow-lg"
   }, /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-2 sm:grid-cols-4 gap-2"
   }, ['Red', 'Blue', 'Green', 'Yellow'].map(team => {
@@ -1720,7 +1733,7 @@ const StudentQuizOverlay = React.memo(({
       "data-live-team-card": team,
       className: `rounded-xl px-3 py-2 text-center ${getTeamBadgeColor(team)} ${isMine ? 'ring-2 ring-white shadow-md' : 'opacity-90'}`
     }, /*#__PURE__*/React.createElement("div", {
-      className: "text-[11px] font-black uppercase tracking-wider"
+      className: "text-xs font-black uppercase tracking-wider"
     }, t(`quiz.teams.${team.toLowerCase()}`)), /*#__PURE__*/React.createElement("div", {
       className: "text-base font-mono font-black"
     }, fillLiveCopy(t('quiz.live_student.team_points', {
@@ -1728,7 +1741,7 @@ const StudentQuizOverlay = React.memo(({
     }) || '{points} pts', {
       points: score
     })), isRevealed && roundPts > 0 && /*#__PURE__*/React.createElement("div", {
-      className: "mt-0.5 text-[11px] font-bold"
+      className: "mt-0.5 text-xs font-bold"
     }, fillLiveCopy(t('quiz.live_student.team_round_gain', {
       points: roundPts
     }) || '+{points} this round', {
@@ -1801,7 +1814,7 @@ const StudentQuizOverlay = React.memo(({
       className: `relative min-h-11 p-4 md:p-6 rounded-2xl font-black text-2xl md:text-3xl transition-all transform duration-200 motion-reduce:transition-none motion-reduce:transform-none shadow-xl border-b-4 active:border-b-0 active:translate-y-1 ${btnClass}`
     }, tickLabel);
   })), /*#__PURE__*/React.createElement("p", {
-    className: "mt-4 text-center text-[11px] md:text-xs text-white/80 italic"
+    className: "mt-4 text-center text-xs text-white/80 italic"
   }, t('quiz.no_right_answer') || 'There are no right or wrong answers here.')) : /*#__PURE__*/React.createElement("div", {
     className: "w-full max-w-4xl grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8 px-4"
   }, liveOptions.map((option, idx) => {
@@ -1870,11 +1883,11 @@ const StudentQuizOverlay = React.memo(({
                                     ${letterClass}
                                 `
     }, letter), /*#__PURE__*/React.createElement("div", {
-      className: "flex flex-col items-start gap-1 text-left leading-tight"
+      className: "flex flex-col items-start gap-1 text-start leading-tight"
     }, /*#__PURE__*/React.createElement("span", null, liveQuizMd().inline(option)), showTranslated && currentQuestion?.options_en?.[idx] && /*#__PURE__*/React.createElement("span", {
       className: "text-xs opacity-60 font-normal italic"
     }, liveQuizMd().inline(currentQuestion.options_en[idx])))), isSelected && !isRevealed && /*#__PURE__*/React.createElement("div", {
-      className: "absolute top-2 right-2 text-indigo-900 animate-in motion-reduce:animate-none zoom-in duration-300",
+      className: "absolute top-2 end-2 text-indigo-900 animate-in motion-reduce:animate-none zoom-in duration-300",
       "aria-hidden": "true"
     }, /*#__PURE__*/React.createElement(CheckCircle2, {
       size: 24,
@@ -1882,7 +1895,7 @@ const StudentQuizOverlay = React.memo(({
       className: "fill-white"
     })), isRevealed && !isUnscoredLiveQuestion && idx === correctAnswerIndex && /*#__PURE__*/React.createElement("div", {
       "data-option-reveal-state": "correct",
-      className: "absolute top-2 right-2 text-white animate-in motion-reduce:animate-none zoom-in duration-300"
+      className: "absolute top-2 end-2 text-white animate-in motion-reduce:animate-none zoom-in duration-300"
     }, /*#__PURE__*/React.createElement(CheckCircle2, {
       size: 24,
       "aria-hidden": "true"
@@ -1890,7 +1903,7 @@ const StudentQuizOverlay = React.memo(({
       className: "sr-only"
     }, t('quiz.live_student.response_correct') || 'Correct response.')), isRevealed && !isUnscoredLiveQuestion && isSelected && idx !== correctAnswerIndex && /*#__PURE__*/React.createElement("div", {
       "data-option-reveal-state": "incorrect",
-      className: "absolute top-2 right-2 text-white animate-in motion-reduce:animate-none zoom-in duration-300"
+      className: "absolute top-2 end-2 text-white animate-in motion-reduce:animate-none zoom-in duration-300"
     }, /*#__PURE__*/React.createElement(XCircle, {
       size: 24,
       "aria-hidden": "true"
@@ -1898,7 +1911,7 @@ const StudentQuizOverlay = React.memo(({
       className: "sr-only"
     }, t('quiz.live_student.response_incorrect') || 'This response needs another look.')));
   })), phase === 'answering' && hasAnswered && confidenceEnabled && /*#__PURE__*/React.createElement("fieldset", {
-    className: "mt-6 w-full max-w-2xl rounded-2xl border border-cyan-300/50 bg-cyan-950/60 px-5 py-4 text-left shadow-xl",
+    className: "mt-6 w-full max-w-2xl rounded-2xl border border-cyan-300/50 bg-cyan-950/60 px-5 py-4 text-start shadow-xl",
     "data-live-confidence-policy": "true"
   }, /*#__PURE__*/React.createElement("legend", {
     className: "px-2 text-sm font-black text-white"
@@ -1912,9 +1925,9 @@ const StudentQuizOverlay = React.memo(({
     className: `min-h-11 rounded-xl border px-3 py-2 text-sm font-bold transition-colors motion-reduce:transition-none ${selectedConfidence === value ? 'border-cyan-200 bg-cyan-300 text-slate-950' : 'border-white/30 bg-white text-slate-900 hover:border-cyan-300'}`
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true",
-    className: "mr-1.5"
+    className: "me-1.5"
   }, selectedConfidence === value ? '✓' : '○'), label))), /*#__PURE__*/React.createElement("p", {
-    className: "mt-2 text-[11px] text-cyan-100"
+    className: "mt-2 text-xs text-cyan-100"
   }, t('quiz.live_student.confidence_help') || 'This helps your teacher spot secure knowledge and misconceptions. It never changes correctness or points.'), selectedConfidence && /*#__PURE__*/React.createElement("p", {
     role: "status",
     "aria-live": "polite",
@@ -1991,7 +2004,7 @@ const StudentQuizOverlay = React.memo(({
   }) : mode === 'team-showdown' ? isCorrect ? t('quiz.status.result_correct') : t('quiz.status.result_incorrect') : isCorrect ? t('quiz.status.result_correct') : t('quiz.status.result_incorrect')))), isRevealed && !isUnscoredLiveQuestion && /*#__PURE__*/React.createElement("section", {
     "aria-label": t('quiz.live_student.answer_review') || 'Answer review',
     "data-quiz-answer-review": "true",
-    className: "w-full max-w-2xl rounded-xl border border-indigo-300 bg-indigo-950 p-4 text-left text-indigo-100"
+    className: "w-full max-w-2xl rounded-xl border border-indigo-300 bg-indigo-950 p-4 text-start text-indigo-100"
   }, /*#__PURE__*/React.createElement("h3", {
     className: "font-bold text-white"
   }, t('quiz.live_student.review_answer') || 'Review the answer'), isDisputedKey ? /*#__PURE__*/React.createElement("p", {
@@ -2001,10 +2014,10 @@ const StudentQuizOverlay = React.memo(({
   }, liveQuizMd().inline(window.AlloModules?.QuizLiveAggregators?.describePresentationCorrectAnswer?.(currentQuestion || {})) || t('quiz.live_student.discuss_with_teacher') || 'Discuss the response with your teacher.'), (currentQuestion?.explanation || currentQuestion?.rationale) && /*#__PURE__*/React.createElement("div", {
     className: "mt-2 text-sm leading-relaxed"
   }, liveQuizMd().block(currentQuestion.explanation || currentQuestion.rationale)))), isRevealed && hasAnswered && deliveryStatus !== 'receipt' && !isUnscoredLiveQuestion && !isAdvancedLiveQuestion && liveExplanation && /*#__PURE__*/React.createElement("div", {
-    className: "bg-white/95 backdrop-blur-xl text-slate-800 p-6 rounded-3xl border border-white/20 shadow-2xl w-full max-w-2xl text-left relative overflow-hidden",
+    className: "bg-white/95 backdrop-blur-xl text-slate-800 p-6 rounded-3xl border border-white/20 shadow-2xl w-full max-w-2xl text-start relative overflow-hidden",
     "data-quiz-explanation": "true"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"
+    className: "absolute top-0 start-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"
   }), /*#__PURE__*/React.createElement("h4", {
     className: "text-xs font-black text-indigo-700 uppercase tracking-widest mb-3 flex items-center gap-2 border-b border-slate-100 pb-2"
   }, /*#__PURE__*/React.createElement(Sparkles, {
@@ -2022,7 +2035,7 @@ const StudentQuizOverlay = React.memo(({
   }, liveQuizMd().inline(currentQuestion.factCheck_en)))), isRevealed && quizState.classExplainer && typeof quizState.classExplainer === 'object' && typeof quizState.classExplainer.text === 'string' && quizState.classExplainer.text.trim() && /*#__PURE__*/React.createElement("section", {
     "data-live-class-explainer": "true",
     "aria-label": t('quiz.live_student.teacher_note_heading') || 'Teacher note for the class',
-    className: "w-full max-w-2xl rounded-2xl border border-amber-300/60 bg-amber-950/80 p-4 text-left text-amber-50 shadow-lg"
+    className: "w-full max-w-2xl rounded-2xl border border-amber-300/60 bg-amber-950/80 p-4 text-start text-amber-50 shadow-lg"
   }, /*#__PURE__*/React.createElement("h4", {
     className: "text-xs font-black uppercase tracking-widest text-amber-200 mb-1.5"
   }, t('quiz.live_student.teacher_note_heading') || 'Teacher note for the class'), /*#__PURE__*/React.createElement("div", {
@@ -2115,6 +2128,7 @@ const TeacherGate = React.memo(({
   };
   return /*#__PURE__*/React.createElement("div", {
     ref: gateRef,
+    "data-ui-modals-surface": "gate",
     className: "fixed inset-0 z-[1000] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center overflow-y-auto p-4 animate-in fade-in duration-300 motion-reduce:animate-none",
     role: "dialog",
     "aria-modal": "true",
@@ -2188,7 +2202,8 @@ const TeacherGate = React.memo(({
   }) || `Try again in ${retrySeconds}s` : t('modals.teacher_gate.unlock') || 'Unlock')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: closeGate,
-    className: "absolute top-4 right-4 min-h-11 min-w-11 inline-flex items-center justify-center text-slate-700 hover:text-slate-900 transition-colors motion-reduce:transition-none p-2 rounded-full hover:bg-slate-100",
+    "data-um-end": "4",
+    className: "absolute top-4 end-4 min-h-11 min-w-11 inline-flex items-center justify-center text-slate-700 hover:text-slate-900 transition-colors motion-reduce:transition-none p-2 rounded-full hover:bg-slate-100",
     style: {
       minHeight: '44px',
       minWidth: '44px'
@@ -2258,7 +2273,7 @@ const RoleSelectionModal = React.memo(({
     }
   })();
   const lastTimeBadge = role => lastRole === role ? /*#__PURE__*/React.createElement("span", {
-    className: "text-[10px] font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 rounded-full px-2 py-0.5"
+    className: "text-xs font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 rounded-full px-2 py-0.5"
   }, t('roles.last_time') || 'Last time') : null;
   const [micStatus, setMicStatus] = useState('idle');
   const micMountedRef = useRef(true);
@@ -2361,6 +2376,7 @@ const RoleSelectionModal = React.memo(({
   const micStatusText = usesGlobalVoiceAccess ? micStatus === 'granted' ? roleCopy('roles.voice_access_active', 'Voice Access started') : micStatus === 'denied' ? roleCopy('roles.voice_access_denied', 'Voice Access could not start') : micStatus === 'requesting' ? roleCopy('roles.voice_access_starting', 'Starting Voice Access...') : roleCopy('roles.voice_access_enable', 'Enable Voice Access') : micStatus === 'granted' ? roleCopy('roles.mic_ready', 'Microphone Ready') : micStatus === 'unsupported' ? roleCopy('roles.voice_not_supported', 'Voice features are not supported in this browser.') : micStatus === 'denied' ? roleCopy('roles.mic_denied', 'Access Denied (Check Browser Settings)') : micStatus === 'requesting' ? roleCopy('roles.mic_requesting', 'Requesting Access...') : roleCopy('roles.mic_enable', 'Enable Microphone Access');
   return /*#__PURE__*/React.createElement("div", {
     ref: roleRef,
+    "data-ui-modals-surface": "role-select",
     className: "fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-md overflow-y-auto py-4 sm:py-8 px-4 animate-in fade-in duration-300 motion-reduce:animate-none",
     role: "dialog",
     "aria-modal": "true",
@@ -2445,7 +2461,7 @@ const RoleSelectionModal = React.memo(({
   }, roleCopy('roles.independent', 'Independent Learner')), roleDescription('roles.independent_description', 'Study at your own pace with progress tracking and no class to join.'), lastTimeBadge('independent'))), /*#__PURE__*/React.createElement("div", {
     className: "border-t border-slate-100 pt-4"
   }, /*#__PURE__*/React.createElement("p", {
-    className: "text-[11px] text-slate-600 uppercase tracking-widest font-bold mb-2"
+    className: "text-xs text-slate-600 uppercase tracking-widest font-bold mb-2"
   }, usesGlobalVoiceAccess ? roleCopy('roles.voice_access_setup', 'Voice Access') : roleCopy('roles.mic_setup', 'Optional Setup')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: handleMicCheck,
@@ -2475,7 +2491,7 @@ const RoleSelectionModal = React.memo(({
     "aria-atomic": "true"
   }, micStatus === 'idle' ? '' : micStatusText), micStatus === 'idle' && /*#__PURE__*/React.createElement("p", {
     id: "role-mic-tip",
-    className: "text-[11px] text-slate-600 mt-2"
+    className: "text-xs text-slate-600 mt-2"
   }, usesGlobalVoiceAccess ? roleCopy('roles.voice_access_tip', 'Your browser or operating system may ask for microphone activation once. After permission, continuous voice command listening starts. Voice Access is optional; touch, pointer, and keyboard remain available.') : roleCopy('roles.mic_tip', 'Recommended: Click above to prevent interruptions later.'))))));
 });
 const StudentEntryModal = React.memo(({
@@ -2673,6 +2689,7 @@ const StudentEntryModal = React.memo(({
   if (!isOpen) return null;
   return /*#__PURE__*/React.createElement("div", {
     ref: entryRef,
+    "data-ui-modals-surface": "login",
     className: "fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center overflow-y-auto p-4 animate-in fade-in duration-300 motion-reduce:animate-none",
     role: "dialog",
     "aria-modal": "true",
@@ -2684,7 +2701,8 @@ const StudentEntryModal = React.memo(({
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: onClose,
-    className: "absolute top-4 right-4 min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none",
+    "data-um-end": "4",
+    className: "absolute top-4 end-4 min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none",
     style: {
       minHeight: '44px',
       minWidth: '44px'
@@ -2705,7 +2723,7 @@ const StudentEntryModal = React.memo(({
   }, /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 gap-3 mb-4 sm:grid-cols-2"
   }, /*#__PURE__*/React.createElement("label", {
-    className: "text-left text-xs font-bold text-indigo-900"
+    className: "text-start text-xs font-bold text-indigo-900"
   }, /*#__PURE__*/React.createElement("span", {
     className: "mb-1 block"
   }, t('modals.entry.select_adjective') || 'Select adjective'), /*#__PURE__*/React.createElement("select", {
@@ -2719,7 +2737,7 @@ const StudentEntryModal = React.memo(({
     key: i,
     value: adj
   }, adj)))), /*#__PURE__*/React.createElement("label", {
-    className: "text-left text-xs font-bold text-indigo-900"
+    className: "text-start text-xs font-bold text-indigo-900"
   }, /*#__PURE__*/React.createElement("span", {
     className: "mb-1 block"
   }, t('modals.entry.select_animal') || 'Select animal'), /*#__PURE__*/React.createElement("select", {
@@ -2806,6 +2824,7 @@ const StudentWelcomeModal = React.memo(({
   if (!isOpen) return null;
   return /*#__PURE__*/React.createElement("div", {
     ref: welcomeRef,
+    "data-ui-modals-surface": "info",
     className: "fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center overflow-y-auto p-4 animate-in fade-in duration-300 motion-reduce:animate-none",
     role: "dialog",
     "aria-modal": "true",
@@ -2817,7 +2836,8 @@ const StudentWelcomeModal = React.memo(({
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: safeOnClose,
-    className: "absolute top-4 right-4 min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none",
+    "data-um-end": "4",
+    className: "absolute top-4 end-4 min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none",
     style: {
       minHeight: '44px',
       minWidth: '44px'

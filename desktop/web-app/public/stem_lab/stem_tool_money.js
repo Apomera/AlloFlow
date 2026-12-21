@@ -1219,6 +1219,63 @@ window.StemLab = window.StemLab || {
   });
   try { window.__moneyMathPure = _MONEY_ENGINE; } catch (_) {}
 
+  var MN_STUDY_CFG = {
+    attr: 'data-money-3d', rot: { x: 24, y: -22 }, fov: 32, fitSlack: 1.18,
+    lights: function(T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function(T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x0f2d2e);
+      shade(0, -0.55, 0, 5.0, 3.2, 0.5);
+      var cols = m.cols || [], n = cols.length;
+      if (!n) return;
+      var span = 4.6, step = span / Math.max(1, n), bw = Math.min(0.42, step * 0.72);
+      var base = new T.Mesh(new T.BoxGeometry(span + 0.5, 0.12, 1.3), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+      base.position.set(0, -0.06, 0); S.model.add(base);
+      var maxT = Math.max(1, m.maxTotal), maxH = 2.35;
+      var cPrin = hc ? 0xd4d4d4 : 0x64748b;
+      var cSimp = hc ? 0x00ff00 : 0x10b981;
+      var cExt = hc ? 0x00ffff : 0xf59e0b;
+      var cSel = hc ? 0xffff00 : 0x38bdf8;
+      var mPrin = new T.MeshStandardMaterial({ color: cPrin, roughness: 0.55 });
+      var mSimp = new T.MeshStandardMaterial({ color: cSimp, emissive: cSimp, emissiveIntensity: hc ? 0.25 : 0.12, roughness: 0.35 });
+      var mExt = new T.MeshStandardMaterial({ color: cExt, emissive: cExt, emissiveIntensity: hc ? 0.32 : 0.22, roughness: 0.28 });
+      var mSel = new T.MeshStandardMaterial({ color: cSel, emissive: cSel, emissiveIntensity: 0.6 });
+      var mkLbl = window.StemLab.makeStudyLabel;
+      cols.forEach(function(col, i) {
+        var x = (i - (n - 1) / 2) * step;
+        var hP = (col.prin / maxT) * maxH;
+        var hS = (col.simp / maxT) * maxH;
+        var hE = (col.extra / maxT) * maxH;
+        var y = 0;
+        if (hP > 0.01) {
+          var pM = new T.Mesh(new T.BoxGeometry(bw, hP, bw), mPrin);
+          pM.position.set(x, y + hP / 2, 0); S.model.add(pM); y += hP;
+        }
+        if (hS > 0.01) {
+          var sM = new T.Mesh(new T.BoxGeometry(bw, hS, bw), mSimp);
+          sM.position.set(x, y + hS / 2, 0); S.model.add(sM); y += hS;
+        }
+        if (hE > 0.01) {
+          var eM = new T.Mesh(new T.BoxGeometry(bw, hE, bw), mExt);
+          eM.position.set(x, y + hE / 2, 0); S.model.add(eM); y += hE;
+        }
+        if (col.sel) {
+          var ring = new T.Mesh(new T.BoxGeometry(bw + 0.12, 0.06, bw + 0.12), mSel);
+          ring.position.set(x, 0.03, 0); S.model.add(ring);
+          if (mkLbl) {
+            var ls = mkLbl(T, 'Yr ' + col.year + ': ' + col.txt, { pos: [x, y + 0.42, 0.12], color: '#fef9c3', border: hc ? '#ffff00' : '#38bdf8', height: 0.23, hc: hc });
+            if (ls) S.model.add(ls);
+          }
+        }
+        if (mkLbl && (i === 0 || i === n - 1)) {
+          var ly = mkLbl(T, 'Yr ' + col.year, { pos: [x, -0.32, 0.56], color: '#cbd5e1', border: '#64748b', height: 0.18, hc: hc });
+          if (ly) S.model.add(ly);
+        }
+      });
+      S.target.set(0, 0.72, 0);
+      S.fitPts = [new T.Vector3(-2.6, -0.45, -0.75), new T.Vector3(2.6, -0.45, 0.75), new T.Vector3(-2.5, maxH + 0.5, 0.75), new T.Vector3(2.5, maxH + 0.5, -0.75)];
+    }
+  };
   window.StemLab.registerTool('moneyMath', {
     icon: '\uD83D\uDCB5', label: 'Money Math',
     desc: 'Coins, bills, making change, grocery store sim, currency exchange, tips, budget, and personal finance.',
@@ -4053,9 +4110,7 @@ window.StemLab = window.StemLab || {
               var parts = moneyGrowthParts(rows[scrub], ciPrincipal), sxs = chart.sx(scrub);
               var floor = [{ sx: chart.sx(chart.xMin), sy: chart.baseY }, { sx: chart.sx(chart.xMax), sy: chart.baseY }];
               var readout = __alloT('stem.money.viz_year', 'Year ') + scrub + ': ' + vizWhole(parts.total) + ' = ' + vizWhole(parts.principal) + __alloT('stem.money.viz_put_in', ' put in') + ' + ' + vizWhole(parts.simpleInterest) + __alloT('stem.money.viz_interest_on_principal', ' interest on the principal') + ' + ' + vizWhole(parts.extra) + __alloT('stem.money.viz_interest_on_interest', ' interest earned on earlier interest');
-              return h('div', { className: 'rounded-xl p-3 mb-4 space-y-2', style: learningCard, 'data-money-compound-chart': true },
-                h('p', { className: 'text-sm font-bold' }, __alloT('stem.money.viz_compound_title', 'Balance each year: principal, simple interest and the extra from compounding')),
-                vizFigure('compound', __alloT('stem.money.viz_compound_aria', 'Line chart of the balance by year. Compound and simple interest start at the same principal.') + ' ' + readout, [
+              var fig2d = vizFigure('compound', __alloT('stem.money.viz_compound_aria', 'Line chart of the balance by year. Compound and simple interest start at the same principal.') + ' ' + readout, [
                   h('path', { key: 'ap', d: vizBand(prin, floor), fill: vizMuted, fillOpacity: vizFillOpacity(0.16) }),
                   h('path', { key: 'as', d: vizBand(simp, prin), fill: moneyGreen, fillOpacity: vizFillOpacity(0.22) }),
                   ctx.isContrast && h('defs', { key: 'hd' }, vizHatch('money-viz-hatch-extra', moneyAccent)),
@@ -4067,7 +4122,47 @@ window.StemLab = window.StemLab || {
                   h('line', { key: 'sc', x1: sxs, y1: chart.top, x2: sxs, y2: chart.baseY, stroke: moneyInk, strokeWidth: 1.5, strokeDasharray: '3 3' }),
                   h('circle', { key: 'dc', cx: comp[scrub].sx, cy: comp[scrub].sy, r: 4.5, fill: moneyAccent, stroke: moneySurface, strokeWidth: 1.5 }),
                   h('circle', { key: 'ds', cx: simp[scrub].sx, cy: simp[scrub].sy, r: 4, fill: moneySurface, stroke: moneyGreen, strokeWidth: 2.5 })
-                ], 320, 196, 460),
+                ], 320, 196, 460);
+              var figView = fig2d;
+              if (window.StemLab && window.StemLab.StudyStage && rows.length > 0) {
+                var hcMn = !!ctx.isContrast;
+                var maxCols = 14, picked = [];
+                var stepIdx = rows.length <= maxCols ? 1 : Math.ceil((rows.length - 1) / (maxCols - 1));
+                var seenYr = {};
+                for (var ri = 0; ri < rows.length; ri += stepIdx) { seenYr[rows[ri].year] = true; picked.push(rows[ri]); }
+                if (!seenYr[rows[scrub].year]) { seenYr[rows[scrub].year] = true; picked.push(rows[scrub]); }
+                if (!seenYr[rows[rows.length - 1].year]) picked.push(rows[rows.length - 1]);
+                picked.sort(function(a, b) { return a.year - b.year; });
+                var cols3d = picked.map(function(row) {
+                  var gp = moneyGrowthParts(row, ciPrincipal);
+                  return { year: row.year, prin: gp.principal, simp: gp.simpleInterest, extra: gp.extra, sel: row.year === scrub, txt: vizWhole(gp.total) };
+                });
+                var maxTot = Math.max(1, rows[rows.length - 1].compound || 1);
+                var mnSig = [cols3d.map(function(c) { return c.year + ':' + Math.round(c.prin + c.simp + c.extra) + ':' + (c.sel ? 1 : 0); }).join(','), hcMn ? 1 : 0].join('|');
+                var mnCap = 'Compound vs simple growth over ' + lastYear + ' years · Year ' + scrub + ': ' + vizWhole(parts.total) + ' (drag to orbit).';
+                var mnLeg = [
+                  { color: hcMn ? '#d4d4d4' : '#64748b', label: __alloT('stem.money.study_leg_prin', 'Principal') },
+                  { color: hcMn ? '#00ff00' : '#10b981', label: __alloT('stem.money.study_leg_simple', 'Interest on principal') },
+                  { color: hcMn ? '#00ffff' : '#f59e0b', label: __alloT('stem.money.study_leg_extra', 'Extra from compounding') },
+                  { color: hcMn ? '#ffff00' : '#38bdf8', label: __alloT('stem.money.study_leg_sel', 'Selected year') }
+                ];
+                var mnModel = { sig: mnSig, hc: hcMn, cols: cols3d, maxTotal: maxTot };
+                figView = h('div', { style: { width: '100%', minWidth: 0 } },
+                  h(window.StemLab.StudyStage, {
+                    React: React, t: __alloT, name: 'money', compareColumns: 400,
+                    cfg: MN_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: hcMn,
+                    editorLabel: __alloT('stem.money.study_2d', '2D chart'),
+                    title: __alloT('stem.money.study_views', 'Compound growth views'),
+                    views: [
+                      { label: __alloT('stem.money.study_3d', '3D growth towers'), description: mnCap, caption: mnCap, legend: mnLeg, model: mnModel },
+                      { label: __alloT('stem.money.study_compare', 'Compare'), paired: true, description: mnCap, caption: mnCap, legend: mnLeg, model: mnModel }
+                    ]
+                  }, fig2d)
+                );
+              }
+              return h('div', { className: 'rounded-xl p-3 mb-4 space-y-2', style: learningCard, 'data-money-compound-chart': true },
+                h('p', { className: 'text-sm font-bold' }, __alloT('stem.money.viz_compound_title', 'Balance each year: principal, simple interest and the extra from compounding')),
+                figView,
                 vizLegend([{ color: moneyAccent, label: __alloT('stem.money.compound', 'Compound') }, { color: moneyGreen, dash: '6 4', label: __alloT('stem.money.simple', 'Simple') }, { color: vizMuted, fill: true, label: __alloT('stem.money.principal', 'Principal') }, { color: moneyGreen, fill: true, label: __alloT('stem.money.viz_simple_band', 'Interest on the principal') }, { color: moneyAccent, fill: true, label: __alloT('stem.money.viz_extra_label', 'Extra from compounding') }]),
                 h('p', { className: 'text-xs' }, __alloT('stem.money.viz_years_axis', 'Years run along the bottom. Money runs up the side.')),
                 h('label', { className: 'block text-sm font-bold' }, __alloT('stem.money.viz_look_year', 'Look at year: ') + scrub,

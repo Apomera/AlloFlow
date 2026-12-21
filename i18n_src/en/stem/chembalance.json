@@ -1,5 +1,13 @@
 {
   "chembalance": {
+    "study_2d": "2D molecules",
+    "study_3d": "3D balance scale",
+    "study_compare": "Compare",
+    "study_views": "Equation balance views",
+    "study_leg_left": "Reactants pan",
+    "study_leg_right": "Products pan",
+    "study_leg_bal": "Balanced fulcrum",
+    "study_leg_unbal": "Unbalanced tilt",
     "sr_speed_challenge_started_there_is_no_time_limit_an": "Speed challenge started. There is no time limit, and you can pause at any time.",
     "sr_speed_challenge_timer_resumed": "Speed challenge timer resumed.",
     "sr_speed_challenge_timer_paused": "Speed challenge timer paused.",

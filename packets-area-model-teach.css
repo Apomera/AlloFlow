@@ -92,7 +92,7 @@
   max-width: 44rem;
   padding: 0.75rem 1.05rem;
   border-radius: 12px;
-  border-left: 4px solid var(--accent, #124e45);
+  border-inline-start: 4px solid var(--accent, #124e45);
   background: var(--soft, #e8f3ef);
   text-align: left;
   font-size: 1.02rem;
@@ -142,6 +142,12 @@
 .am-student-chip:focus-visible {
   outline: 3px solid var(--accent, #124e45);
   outline-offset: 2px;
+}
+.am-student-chip[aria-pressed="mixed"] {
+  border-style: dashed;
+  background: #fffbeb;
+  border-color: #b45309;
+  color: #78350f;
 }
 .am-student-chip[aria-pressed="false"] {
   border-style: dashed;
@@ -219,13 +225,24 @@ body.am-board-mode .am-equation-row {
 @media (prefers-color-scheme: dark) {
   .am-correction { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
   .am-ans-revealed { background: #064e3b; border-color: #34d399; color: #d1fae5; }
+  .am-student-chip[aria-pressed="mixed"] { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
   .am-student-chip[aria-pressed="false"] { background: #3f1515; border-color: #fca5a5; color: #fecaca; }
 }
 html[data-theme="dark"] .am-correction, html[data-reading-theme="dark"] .am-correction { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
 html[data-theme="dark"] .am-ans-revealed, html[data-reading-theme="dark"] .am-ans-revealed { background: #064e3b; border-color: #34d399; color: #d1fae5; }
+html[data-theme="dark"] .am-student-chip[aria-pressed="mixed"], html[data-reading-theme="dark"] .am-student-chip[aria-pressed="mixed"] { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
 html[data-theme="dark"] .am-student-chip[aria-pressed="false"], html[data-reading-theme="dark"] .am-student-chip[aria-pressed="false"] { background: #3f1515; border-color: #fca5a5; color: #fecaca; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .am-student-chip[aria-pressed="mixed"] { background: #000000; border-color: #ffff00; color: #ffff00; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .am-student-chip[aria-pressed="false"] { background: #000000; border-color: #ff8080; color: #ff8080; }
 @media (forced-colors: active) {
   .am-stage-card, .am-ans-box, .am-dist-box, .am-cue-box, .am-visual-wrap, .am-correction, .am-stat, .am-firmup-box, .am-student-chip {
     border: 2px solid CanvasText;
   }
+  .am-student-chip[aria-pressed="mixed"], .am-student-chip[aria-pressed="false"] {
+    border-style: dashed;
+  }
+}
+@media print {
+  header.top, footer.foot, .am-stage-top button, .studio-shortcut-opt, .am-wait-bar, .am-wait-wrap, .am-controls, .am-kbd-hint, [data-studio-kbd-ref], .actions { display: none !important; }
+  .am-stage-card { break-inside: avoid; border-color: #000000 !important; background: #ffffff !important; color: #000000 !important; }
 }

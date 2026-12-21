@@ -1,5 +1,13 @@
 {
   "swimlab": {
+    "study_2d": "2D diagram",
+    "study_3d": "3D rip current",
+    "study_compare": "Compare",
+    "study_views": "Rip current views",
+    "study_leg_rip": "Offshore rip flow",
+    "study_leg_escape": "Parallel escape path",
+    "study_leg_surf": "Breaking waves & sandbar",
+    "study_leg_swimmer": "Swimmer position",
     "sr_consent_accepted_welcome_to_swimlab": "Consent accepted. Welcome to SwimLab.",
     "sr_back_to_menu": "Back to menu",
     "sr_question_reset_try_again": "Question reset. Try again.",

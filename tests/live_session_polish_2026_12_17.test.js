@@ -132,4 +132,16 @@ describe('Live session & student UI polish (2026-12-17)', () => {
       expect(src, host).toContain("const liveTransportLabel = isP2pUnifiedMode ? 'Direct P2P' : (mbLive ? 'Class Mailbox' : 'Firebase');");
     }
   });
+
+  it('keeps ShareSessionSurfaces theme selector balanced with RTL logical positioning, disabled states, and 44px roster remove buttons', () => {
+    const shareSurfaces = readFileSync('view_share_session_surfaces_source.jsx', 'utf8');
+    expect(shareSurfaces).toContain('[data-reading-theme="highContrast"])');
+    expect(shareSurfaces).toContain('button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important;');
+    expect(shareSurfaces).toContain('[data-share-close]{inset-inline-end:0.75rem}');
+    expect(shareSurfaces).toContain('[data-mailbox-title]{padding-inline-end:3.75rem}');
+    expect(shareSurfaces).not.toMatch(/\btext-left\b/);
+    expect(shareSurfaces).not.toMatch(/\bml-[145]\b/);
+    expect(shareSurfaces).toContain('ms-1 min-h-11 rounded border px-2.5 py-1 text-xs font-bold');
+    expect(shareSurfaces).toContain('data-allo-qr-preserve="true" role="img" aria-label={t(\'mailbox.qr_aria\')');
+  });
 });

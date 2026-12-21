@@ -1440,6 +1440,10 @@
         var f = $('ds-roster-file').files && $('ds-roster-file').files[0];
         $('ds-roster-file').value = '';
         if (!f) return;
+        if (f.size > 5 * 1024 * 1024) {
+          if ($('ds-multi-status')) $('ds-multi-status').textContent = 'That roster JSON file is over 5 MB. Choose a smaller roster file.';
+          return;
+        }
         f.text().then(function (txt) {
           var loaded = parseExistingMultiSchoolRoster(txt);
           if (!loaded.ok) {
@@ -1575,6 +1579,10 @@
         var f = $('ds-config-file').files && $('ds-config-file').files[0];
         $('ds-config-file').value = '';
         if (!f) return;
+        if (f.size > 2 * 1024 * 1024) {
+          if ($('ds-load-status')) $('ds-load-status').textContent = 'That config JSON file is over 2 MB. Choose a smaller config file.';
+          return;
+        }
         f.text().then(function (txt) {
           var loaded = parseExistingDistrictConfig(txt);
           if (!loaded.ok) {
@@ -1729,6 +1737,10 @@
         var f = $('ds-manifest-file').files && $('ds-manifest-file').files[0];
         $('ds-manifest-file').value = '';
         if (!f) return;
+        if (f.size > 10 * 1024 * 1024) {
+          $('ds-out-status').textContent = 'That manifest file is over 10 MB. Choose a smaller site manifest.';
+          return;
+        }
         f.text().then(function (txt) {
           var out = inspectBuiltSiteManifest(txt);
           var box = $('ds-manifest-report');
@@ -1751,6 +1763,10 @@
         var f = $('ds-sums-file').files && $('ds-sums-file').files[0];
         $('ds-sums-file').value = '';
         if (!f) return;
+        if (f.size > 10 * 1024 * 1024) {
+          $('ds-out-status').textContent = 'That checksum file is over 10 MB. Choose a smaller checksum list.';
+          return;
+        }
         f.text().then(function (txt) {
           var out = inspectSha256Sums(txt);
           var box = $('ds-manifest-report');

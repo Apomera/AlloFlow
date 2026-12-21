@@ -723,7 +723,9 @@ function HeaderBar(props) {
     : null;
   const _liveAiLabel = liveStatus && liveStatus.aiConfigured
     ? (t('header.personal_ai_connected') || 'Personal AI connected')
-    : liveStatus && liveStatus.aiSetupAllowed ? 'Personal AI available' : 'AI tools off';
+    : liveStatus && liveStatus.aiSetupAllowed
+      ? (t('header.personal_ai_available') || 'Personal AI available')
+      : (t('header.ai_tools_off') || 'AI tools off');
   _headerUseFocusTrap(_exportDialogRef, showExportMenu, handleSetShowExportMenuToFalse);
   // "Share with students" (Documents menu): Homework QR, link length and shared links in one dialog.
   const _shareStudentsRef = React.useRef(null);
@@ -1940,12 +1942,12 @@ function HeaderBar(props) {
         </span>
         <span className={helpMenuDescClass}>{homeToolsText('help_menu.explain_desc', 'Turn this on, then click anything to see what it does.')}</span>
       </button>
-      <button type="button" data-help-key="header_tour_start" data-help-menu-tour="" onClick={() => { setShowHelpMenu(false); startAppTour(0); }} className={helpMenuRow}>
+      <button type="button" data-help-key="header_tour_start" data-help-menu-tour="" onClick={() => { try { window.__alloLastTourOpener = Array.from(document.querySelectorAll('[data-help-menu-toggle]')).find((el) => el.getClientRects && el.getClientRects().length) || null; } catch (_) {} setShowHelpMenu(false); startAppTour(0); }} className={helpMenuRow}>
         <span className="flex items-center gap-2 text-sm font-black"><MapIcon size={16} aria-hidden="true" />{homeToolsText('toolbar.tour_take', 'Take the app tour')}</span>
         <span className={helpMenuDescClass}>{homeToolsText('help_menu.tour_desc', 'A guided look at each area.')}</span>
       </button>
       {tourResumeStep > 0 && (
-        <button type="button" data-help-menu-tour-resume="" onClick={() => { setShowHelpMenu(false); startAppTour(tourResumeStep); }} className={helpMenuRow}>
+        <button type="button" data-help-menu-tour-resume="" onClick={() => { try { window.__alloLastTourOpener = Array.from(document.querySelectorAll('[data-help-menu-toggle]')).find((el) => el.getClientRects && el.getClientRects().length) || null; } catch (_) {} setShowHelpMenu(false); startAppTour(tourResumeStep); }} className={helpMenuRow}>
           <span className="text-xs font-bold">{homeToolsText('toolbar.tour_resume', 'Resume the tour where you left off')} ({homeToolsText('toolbar.guided_resume_step', 'Step {n}').replace('{n}', String(tourResumeStep + 1))})</span>
         </button>
       )}
@@ -1966,7 +1968,7 @@ function HeaderBar(props) {
     <button type="button"
       onClick={startGuidedModeFromHeader}
       data-help-key="header_guided_resume_chip"
-      className="inline-flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 min-h-[2.5rem] rounded-xl border border-emerald-300/50 bg-emerald-500/20 px-3 text-xs font-black text-white hover:bg-emerald-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 transition-colors motion-reduce:transition-none"
+      className="inline-flex shrink-0 whitespace-nowrap items-center justify-center gap-1.5 min-h-11 rounded-xl border border-emerald-300/50 bg-emerald-500/20 px-3 text-xs font-black text-white hover:bg-emerald-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200 transition-colors motion-reduce:transition-none"
       title={t('toolbar.guided_mode_resume_desc') || 'Continue your lesson from your saved step.'}
     >
       <MapIcon size={16} aria-hidden="true" />
@@ -2112,10 +2114,11 @@ function HeaderBar(props) {
           .allo-expanded-live-active:hover { background: #065f46; }
           .allo-expanded-actions { border-radius: 1rem !important; padding: .3rem .6rem !important; border: 1px solid rgba(255,255,255,.14) !important; background: rgba(15,23,42,.38) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.05) !important; }
           .allo-expanded-actions-right { display: flex; flex-direction: column; align-items: stretch; gap: .5rem; min-width: 0; }
-          .allo-expanded-lang-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+          .allo-expanded-lang-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-width: 0; max-width: 100%; flex: 0 1 auto; }
           .allo-expanded-lang-label { font-size: .6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: rgba(199,210,254,.88); white-space: nowrap; }
-          .allo-expanded-lang { transform: none !important; }
-          .allo-expanded-lang > div { flex-direction: row !important; flex-wrap: wrap; align-items: center !important; gap: .375rem !important; }
+          .allo-expanded-lang { transform: none !important; min-width: 0; max-width: 100%; }
+          .allo-expanded-lang > div { flex-direction: row !important; flex-wrap: wrap; align-items: center !important; gap: .375rem !important; min-width: 0; max-width: 100%; }
+          .allo-expanded-lang [data-ui-language-selector] :is([data-ui-lang-status-notice],[data-ui-lang-ai-note]) { min-width: 0; max-width: 100%; }
           .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang [class*="bg-white"] { background: rgba(15,23,42,.62) !important; border-color: rgba(255,255,255,.16) !important; box-shadow: none !important; padding: .15rem .35rem !important; }
           .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang [class*="bg-white"]:hover { border-color: rgba(165,180,252,.45) !important; }
           .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang [class*="bg-indigo-100"] { background: rgba(129,140,248,.22) !important; color: #e0e7ff !important; }
@@ -2123,8 +2126,11 @@ function HeaderBar(props) {
           .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang input[type="text"] { color: #f8fafc !important; }
           .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang select option { background-color: #ffffff; color: #0f172a; }
           .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang input[type="text"]::placeholder { color: rgba(203,213,225,.78) !important; }
-          .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang button { color: #e0e7ff !important; }
-          .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang button:hover:not(:disabled) { background: rgba(255,255,255,.16) !important; color: #ffffff !important; }
+          .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang button:not([data-ui-lang-status-notice] button) { color: #e0e7ff !important; }
+          .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang button:not([data-ui-lang-status-notice] button):hover:not(:disabled) { background: rgba(255,255,255,.16) !important; color: #ffffff !important; }
+          html:not(.dark):not(.theme-dark):not(.theme-contrast) .allo-premium-header[data-header-theme="light"] .allo-expanded-lang [data-ui-lang-status-notice] button:hover:not(:disabled) { background: #fcd34d !important; color: #451a03 !important; }
+          :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang [data-ui-lang-status-notice] button:hover:not(:disabled),
+          .allo-premium-header[data-header-theme="dark"] .allo-expanded-lang [data-ui-lang-status-notice] button:hover:not(:disabled) { background: #334155 !important; color: #ffffff !important; border-color: #94a3b8 !important; }
           .allo-premium-header[data-header-theme="contrast"] .allo-expanded-utility-strip,
           .allo-premium-header[data-header-theme="contrast"] .allo-expanded-actions,
           .allo-premium-header[data-header-theme="contrast"] .allo-expanded-subbar { background: #000000 !important; border-color: #facc15 !important; }
@@ -2188,12 +2194,13 @@ function HeaderBar(props) {
             :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog label[data-overlay-active="true"] * { color: #000000 !important; }
             :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }
             :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog button:disabled * { color: #cbd5e1 !important; }
-            :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-settings-dialog :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
+            :is(.theme-contrast,[data-reading-theme="highContrast"]) :is(.allo-header-settings-dialog,[aria-labelledby="header-documents-dialog-title"],[aria-labelledby="header-share-students-title"],[data-live-status-dialog],[aria-labelledby="header-join-session-title"],[aria-labelledby="header-setup-options-title"]) :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }
+            :is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is(.allo-header-settings-dialog,[aria-labelledby="header-documents-dialog-title"],[aria-labelledby="header-share-students-title"],[data-live-status-dialog],[aria-labelledby="header-join-session-title"],[aria-labelledby="header-setup-options-title"]) :focus-visible { outline: 2px solid #93c5fd !important; outline-offset: 2px !important; }
           }
           @media (min-width: 1024px) {
             .allo-expanded-utility-strip { justify-content: space-between !important; }
-            .allo-expanded-actions { width: 100% !important; margin-left: 0 !important; justify-content: space-between !important; }
-            .allo-expanded-actions-right { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+            .allo-expanded-actions { width: 100% !important; margin-left: 0 !important; flex-wrap: wrap !important; justify-content: space-between !important; }
+            .allo-expanded-actions-right { flex: 1 1 28rem; min-width: min(100%, 28rem); max-width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
             .allo-expanded-utility-cluster { border-color: transparent !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; }
           }
           /* More uses the same button instances at every width. Keep the desktop
@@ -2210,12 +2217,13 @@ function HeaderBar(props) {
           .allo-expanded-lang [data-help-key="ui_lang_manual_input"] { width: 8.5rem; }
           .allo-expanded-shell [data-help-menu] { overflow-wrap: anywhere; }
           .allo-premium-header:not([data-header-theme="contrast"]) .allo-expanded-lang [data-ui-lang-ai-note] { color: #e0e7ff !important; }
+          .allo-premium-header[data-header-theme="contrast"] .allo-expanded-lang [data-ui-lang-status-notice] { background: #000000 !important; border: 2px solid #facc15 !important; color: #facc15 !important; }
+          .allo-premium-header[data-header-theme="contrast"] .allo-expanded-lang [data-ui-lang-status-notice] button { background: #000000 !important; border: 1px solid #facc15 !important; color: #facc15 !important; }
           .allo-premium-header[data-header-theme="contrast"] .allo-expanded-lang [data-ui-lang-ai-note] { color: #facc15 !important; }
-          .allo-expanded-shell .allo-expanded-lang [data-ui-lang-status-notice] button { color: #78350f !important; }
-          .allo-premium-header[data-header-theme="contrast"] .allo-expanded-shell button:is(:hover:not(:disabled),[aria-pressed="true"]) {
+          .allo-premium-header[data-header-theme="contrast"] .allo-expanded-shell button:is(:hover:not(:disabled),[aria-pressed="true"],[aria-current="page"],[aria-haspopup][aria-expanded="true"]) {
             background: #facc15 !important; color: #000 !important;
           }
-          .allo-premium-header[data-header-theme="contrast"] .allo-expanded-shell button:is(:hover:not(:disabled),[aria-pressed="true"])
+          .allo-premium-header[data-header-theme="contrast"] .allo-expanded-shell button:is(:hover:not(:disabled),[aria-pressed="true"],[aria-current="page"],[aria-haspopup][aria-expanded="true"])
             :is(span,svg,div,kbd) { color: #000 !important; border-color: #000 !important; }
           @container allo-more (min-width: 72rem) and (max-width: 79rem) {
             .allo-expanded-lang-wrap .allo-expanded-lang-label { display: none; }
@@ -2291,7 +2299,7 @@ function HeaderBar(props) {
             .allo-expanded-shell:not([data-more-current="setup"],[data-more-current="all"]) [data-more-pane="setup"],
             .allo-expanded-shell:not([data-more-current="language"],[data-more-current="all"]) [data-more-pane="language"],
             .allo-expanded-shell .allo-more-session:empty { display: none !important; }
-            .allo-expanded-shell:not([data-more-current="all"]) .allo-expanded-deck button:not([data-help-menu] button, .allo-expanded-lang button) {
+            .allo-expanded-shell:not([data-more-current="all"]) .allo-expanded-deck button:not([data-help-menu] button, .allo-expanded-lang button, .allo-header-sheet button) {
               display: flex; align-items: center; justify-content: flex-start; width: 100%;
               gap: .5rem; padding: .5rem .75rem; min-width: 0; height: auto;
               font-size: .8125rem; line-height: 1.35; font-weight: 600; text-align: start;
@@ -2329,8 +2337,11 @@ function HeaderBar(props) {
             .allo-expanded-shell .allo-expanded-lang [data-ui-language-selector]:has(select) {
               display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); align-items: stretch !important;
             }
-            .allo-expanded-lang [data-ui-language-selector] > div:has([data-help-key="ui_lang_manual_input"]) { display: contents; }
-            .allo-expanded-lang [data-ui-language-selector] :is(select,input[type="text"]) { flex: 1; width: 100%; }
+            .allo-expanded-lang [data-ui-language-selector] > div:has(select) { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+            .allo-expanded-lang [data-ui-language-selector] div:has(> select) { flex: 1 1 100%; min-width: 0; max-width: 100%; }
+            .allo-expanded-lang [data-ui-language-selector] > div:has([data-help-key="ui_lang_manual_input"]) { display: flex; flex-wrap: wrap; align-items: stretch; gap: .375rem; min-width: 0; max-width: 100%; }
+            .allo-expanded-lang [data-ui-language-selector] div:has(> [data-help-key="ui_lang_manual_input"]) { flex: 1 1 11rem; min-width: 0; max-width: 100%; }
+            .allo-expanded-lang [data-ui-language-selector] :is(select,input[type="text"]) { flex: 1 1 auto; width: auto; min-width: 0; }
             .allo-expanded-lang [data-ui-language-selector] :is([data-ui-lang-status-notice],[data-ui-lang-ai-note]) {
               grid-column: 1 / -1; max-width: none; line-height: 1.4; font-size: .75rem; text-align: start;
             }
@@ -2340,7 +2351,7 @@ function HeaderBar(props) {
             }
             .allo-expanded-lang button[aria-label] svg { flex: none; }
             .allo-expanded-lang [data-ui-language-selector] button[data-help-key="ui_lang_manual_submit"] { flex: 0 0 44px; }
-            .allo-premium-header[data-header-theme="contrast"] .allo-expanded-shell button:not(:hover):not([aria-pressed="true"]):not(:disabled) {
+            .allo-premium-header[data-header-theme="contrast"] .allo-expanded-shell button:not(:hover):not([aria-pressed="true"]):not([aria-current="page"]):not([aria-haspopup][aria-expanded="true"]):not(:disabled) {
               background: #000 !important; border: 1px solid #facc15 !important; color: #facc15 !important;
             }
             .allo-premium-header[data-header-theme="contrast"] .allo-expanded-legal > span { padding-inline: .5rem; }
@@ -2351,8 +2362,8 @@ function HeaderBar(props) {
              .allo-expanded-shell:not([data-more-current="all"]) .allo-expanded-deck .allo-more-session button[data-help-key="header_session_start"] { justify-content: center; }
           }
           @container allo-more (max-width: 36rem) {
-            .allo-expanded-shell:not([data-more-current="all"]) .allo-expanded-deck button:not([data-help-menu] button,.allo-expanded-lang button) { gap: .375rem; padding-inline: .5rem; }
-            .allo-expanded-legal .allo-expanded-rights-chip { font-size: .6875rem; }
+            .allo-expanded-shell:not([data-more-current="all"]) .allo-expanded-deck button:not([data-help-menu] button,.allo-expanded-lang button,.allo-header-sheet button) { gap: .375rem; padding-inline: .5rem; }
+            .allo-expanded-legal .allo-expanded-rights-chip { font-size: .75rem; }
             .allo-expanded-brand-bar h1 > [aria-hidden="true"] { display: none; }
             .allo-expanded-brand-bar .allo-premium-brand-name { position: static; width: auto; height: auto; clip: auto; margin: 0; }
             .allo-more-nav button { gap: .25rem; padding-inline: .25rem; }
@@ -2425,7 +2436,14 @@ function HeaderBar(props) {
           .allo-header-sheet .allo-sheet-list button:not([data-help-key="export_pdf"]) { text-align: start; }
           .allo-header-sheet :where(input, select, summary) { min-width: 0; max-width: 100%; }
           .allo-header-sheet summary { min-height: 44px; display: flex; align-items: center; }
-          .allo-header-sheet input[type="checkbox"] { flex: 0 0 auto; width: 16px; height: 16px; min-width: 16px; min-height: 16px; }
+          .allo-header-sheet input:is([type="checkbox"], [type="radio"]) { flex: 0 0 auto; width: 16px; height: 16px; min-width: 16px; min-height: 16px; }
+          [dir="rtl"] .allo-header-sheet.right-4 { right: auto; left: 1rem; }
+          [dir="rtl"] .allo-header-sheet.right-20 { right: auto; left: 5rem; }
+          [dir="rtl"] [data-live-status-dialog] { text-align: start; right: auto; left: 1rem; }
+          [dir="rtl"] [data-switch-track="true"] > [data-switch-thumb="true"].left-1 { left: auto; right: 0.25rem; }
+          [dir="rtl"] [data-switch-track="true"] > [data-switch-thumb="true"].left-6 { left: auto; right: 1.5rem; }
+          @media (min-width: 640px) { [dir="rtl"] #tour-header-actions { margin-left: 0; margin-right: auto; } }
+          [dir="rtl"] [data-header-join-submit] svg { transform: scaleX(-1); }
           .allo-header-sheet input[type="range"] { -webkit-appearance: none; appearance: none; height: 44px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; cursor: pointer; }
           .allo-header-sheet input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 9999px; background: #cbd5e1; }
           .allo-header-sheet input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; margin-top: -6px; width: 18px; height: 18px; border-radius: 9999px; background: #4f46e5; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
@@ -2439,8 +2457,11 @@ function HeaderBar(props) {
           :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-sheet input[type="range"]::-moz-range-track { background: #facc15; }
           :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-sheet input[type="range"]::-webkit-slider-thumb { background: #000; border: 2px solid #facc15; }
           :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-sheet input[type="range"]::-moz-range-thumb { background: #000; border: 2px solid #facc15; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-sheet [data-header-join-submit] { background: #facc15 !important; color: #000 !important; border: 2px solid #facc15 !important; opacity: 1 !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-sheet [data-header-join-submit]:disabled { background: #000 !important; color: #cbd5e1 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; }
+          :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-header-sheet [data-header-join-submit] svg { color: currentColor !important; }
           .allo-header-sheet button { max-width: 100%; }
-          .allo-header-sheet [data-help-key="header_settings_text_size"] > button { min-width: 44px; }
+          .allo-header-sheet [data-help-key="header_settings_text_size"] > button { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
           .allo-header-sheet :where(button, summary) > svg { flex: none; }
           .allo-header-sheet :is([data-header-reading-aids-fold],[data-header-theme-overlay-fold]) > summary::after {
             content: ''; flex: none; width: .5rem; height: .5rem; border: solid currentColor;
@@ -2503,7 +2524,7 @@ function HeaderBar(props) {
                 </span>
                 <span className={`allo-premium-brand-name ${theme === 'contrast' ? '' : 'bg-gradient-to-r from-amber-300 via-orange-300 to-orange-400 bg-clip-text text-transparent'}`}>{t('header.app_name')}</span>
               </h1>
-              {!headerCollapsed && <div aria-hidden="true" className={`hidden 2xl:flex items-center gap-1 ml-1 p-1 rounded-full border backdrop-blur-md shadow-sm select-none pointer-events-none ${theme === 'contrast' ? 'border-yellow-400 bg-black' : 'bg-white/10 border-white/20'}`}>
+              {!headerCollapsed && <div aria-hidden="true" className={`hidden 2xl:flex items-center gap-1 ms-1 p-1 rounded-full border backdrop-blur-md shadow-sm select-none pointer-events-none ${theme === 'contrast' ? 'border-yellow-400 bg-black' : 'bg-white/10 border-white/20'}`}>
                   <div className={`px-2.5 py-0.5 rounded-full flex items-center gap-1.5 ${theme === 'contrast' ? 'text-yellow-400' : 'text-green-200'}`}>
                       <CheckCircle2 size={12} className="fill-current opacity-60" aria-hidden="true" />
                       <span className="text-xs font-bold uppercase tracking-widest opacity-90">{t('header.equitable')}</span>
@@ -2528,7 +2549,7 @@ function HeaderBar(props) {
               {headerCollapsed ? (
                 <div className="allo-premium-context-block flex flex-col justify-center leading-tight">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className={`allo-premium-context-line text-[11px] font-black uppercase tracking-[.14em] ${theme === 'contrast' ? 'text-yellow-400' : 'text-indigo-100'}`}>
+                    <span className={`allo-premium-context-line text-xs font-black uppercase tracking-[.14em] ${theme === 'contrast' ? 'text-yellow-400' : 'text-indigo-100'}`}>
                       {compactRoleLabel}<span className="sr-only"> / {compactContextLabel}</span>
                     </span>
                     {renderEngineStatus()}
@@ -2605,7 +2626,7 @@ function HeaderBar(props) {
                                 <div ref={_exportDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-documents-dialog-title" style={popoverPos.docs} className={`allo-header-sheet fixed top-4 right-4 max-h-[calc(100vh-2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-3 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none ${_skin.panel}`}>
                                     <div className="flex items-center justify-between gap-2 px-1 pb-1">
                                       <h2 id="header-documents-dialog-title" className={`text-sm font-black flex items-center gap-1.5 ${_skin.label}`}>{"\ud83d\udcc4"} {t('export_menu.section_documents') || 'Documents'}</h2>
-                                      <button type="button" onClick={handleSetShowExportMenuToFalse} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close'}><X size={18} aria-hidden="true" /></button>
+                                      <button type="button" onClick={handleSetShowExportMenuToFalse} className={`min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close'}><X size={18} aria-hidden="true" /></button>
                                     </div>
                                     <div className="allo-sheet-scroll allo-sheet-list">
                                     {/* The one door to PDF, worksheet, HTML and slides: the format is chosen in the Builder header. */}
@@ -2622,10 +2643,10 @@ function HeaderBar(props) {
                                     <button type="button"
                                         onClick={() => { setShowExportMenu(false); setShowShareStudents(true); }}
                                         aria-haspopup="dialog"
-                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-cyan-50 text-cyan-700' : _skin.ghost}`}
+                                        className={`flex items-center gap-2 w-full text-start px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-cyan-50 text-cyan-700' : _skin.ghost}`}
                                         data-help-key="homework_qr"
                                     >
-                                        <Share2 size={14} aria-hidden="true" /> {t('export_menu.share_with_students') || 'Share with students'}
+                                        <Share2 size={14} className="shrink-0" aria-hidden="true" /> {t('export_menu.share_with_students') || 'Share with students'}
                                     </button>
                                     )}
                                     {/* Section label shares the buttons' gate \u2014 an excluded mode
@@ -2636,19 +2657,19 @@ function HeaderBar(props) {
                                     {activeView === 'quiz' && !isIndependentMode && !isParentMode && (
                                         <button type="button"
                                             onClick={() => { handleExportQTI(); setShowExportMenu(false); }}
-                                            className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-teal-50 text-teal-700' : _skin.ghost}`}
+                                            className={`flex items-center gap-2 w-full text-start px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-teal-50 text-teal-700' : _skin.ghost}`}
                                             data-help-key="export_qti"
                                         >
-                                            <FolderDown size={14} aria-hidden="true" /> {t('export_menu.qti')}
+                                            <FolderDown size={14} className="shrink-0" aria-hidden="true" /> {t('export_menu.qti')}
                                         </button>
                                     )}
                                     {!isIndependentMode && !isParentMode && (
                                     <button type="button"
                                         onClick={() => { handleExportIMS(); setShowExportMenu(false); }}
-                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-yellow-50 text-yellow-800' : _skin.ghost}`}
+                                        className={`flex items-center gap-2 w-full text-start px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-yellow-50 text-yellow-800' : _skin.ghost}`}
                                         data-help-key="export_ims"
                                     >
-                                        <FolderDown size={14} aria-hidden="true" /> {t('export_menu.ims')}
+                                        <FolderDown size={14} className="shrink-0" aria-hidden="true" /> {t('export_menu.ims')}
                                     </button>
                                     )}
                                     </div>
@@ -2660,15 +2681,15 @@ function HeaderBar(props) {
                                 <>
                                 <div ref={_shareStudentsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-share-students-title" style={popoverPos.docs} className={`allo-header-sheet fixed top-4 right-4 max-h-[calc(100vh-2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl shadow-2xl p-3 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none ${_skin.panel}`}>
                                     <div className="flex items-center justify-between gap-2 px-1 pb-1">
-                                      <h2 id="header-share-students-title" className={`text-sm font-black flex items-center gap-1.5 ${_skin.label}`}><Share2 size={14} aria-hidden="true" /> {t('export_menu.share_with_students') || 'Share with students'}</h2>
-                                      <button type="button" onClick={closeShareStudents} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close'}><X size={18} aria-hidden="true" /></button>
+                                      <h2 id="header-share-students-title" className={`text-sm font-black flex items-center gap-1.5 ${_skin.label}`}><Share2 size={14} className="shrink-0" aria-hidden="true" /> {t('export_menu.share_with_students') || 'Share with students'}</h2>
+                                      <button type="button" onClick={closeShareStudents} className={`min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close'}><X size={18} aria-hidden="true" /></button>
                                     </div>
                                     <div className="allo-sheet-scroll allo-sheet-list">
                                     <button type="button"
                                         onClick={() => { if (typeof createHomeworkAssignmentLink === 'function') createHomeworkAssignmentLink(); closeShareStudents(); }}
-                                        className={`flex items-center gap-2 w-full text-left px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-cyan-50 text-cyan-700' : _skin.ghost}`}
+                                        className={`flex items-center gap-2 w-full text-start px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'light' ? 'hover:bg-cyan-50 text-cyan-700' : _skin.ghost}`}
                                     >
-                                        <Share2 size={14} aria-hidden="true" /> {t('export_menu.homework_qr') || 'Homework QR'}
+                                        <Share2 size={14} className="shrink-0" aria-hidden="true" /> {t('export_menu.homework_qr') || 'Homework QR'}
                                     </button>
                                     <div className="px-3 pb-2">
                                       <label className={`block text-xs font-bold ${_skin.label}`} htmlFor="homework-qr-expiry">{t('export_menu.homework_link_length') || 'Homework link length'}</label>
@@ -2682,7 +2703,7 @@ function HeaderBar(props) {
                                         <option value={365}>{t('export_menu.expiry_365_days') || '365 days (school year)'}</option>
                                       </select>
                                       <button type="button" onClick={() => { if (typeof openRecentQrShares === 'function') openRecentQrShares(); closeShareStudents(); }} title={t('export_menu.setup_activity') || 'Set up a poll, sign-up sheet or class activity'} className={`mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold ${theme === 'light' ? 'border-sky-300 bg-sky-50 text-sky-900 hover:bg-sky-100' : _skin.surface}`}>
-                                        <History size={14} aria-hidden="true" /> {t('export_menu.shared_links') || 'Polls, sign-ups & shared links'}{recentQrShareCount ? ` (${recentQrShareCount})` : ''}
+                                        <History size={14} className="shrink-0" aria-hidden="true" /> {t('export_menu.shared_links') || 'Polls, sign-ups & shared links'}{recentQrShareCount ? ` (${recentQrShareCount})` : ''}
                                       </button>
                                     </div>
                                     <p className={`px-3 pb-2 text-xs leading-snug ${theme === 'light' ? 'text-slate-600' : _skin.muted}`}>{studentAiPolicyForShare === 'student-byok' ? (t('export_menu.share_policy_byok') || 'Teacher-prepared resources open with optional personal AI. Students supply and test their own provider.') : (t('export_menu.share_policy_ai_off') || 'Teacher-prepared resources open for students with AI generation off.')}</p>
@@ -2692,7 +2713,7 @@ function HeaderBar(props) {
                                 </>
             )}
             {headerCollapsed && (
-              <div className="allo-premium-compact-cluster ml-auto min-w-0 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+              <div className="allo-premium-compact-cluster ms-auto min-w-0 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
                 <nav aria-label={t('common.content_tabs') || 'Primary navigation'} className="allo-premium-compact-nav flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain">
                   {/* Jump to the generated lesson plan. The expanded header has carried
                       this button for a while, but collapsing the header hid it — which is
@@ -2845,7 +2866,7 @@ function HeaderBar(props) {
                     {isLiveStatusOpen && _headerPortal(
                       <>
                         <div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleCloseLiveStatus}></div>
-                        <div ref={_liveStatusRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-live-status-title" data-live-status-dialog="" style={popoverPos.live} className={`fixed top-16 right-4 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl border p-3 z-[10001] text-left ${_livePanel}`}>
+                        <div ref={_liveStatusRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-live-status-title" data-live-status-dialog="" style={popoverPos.live} className={`fixed top-16 right-4 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl border p-3 z-[10001] text-start ${_livePanel}`}>
                           <div className={`flex items-center justify-between gap-2 border-b pb-2 mb-2 ${_liveDivider}`}>
                             <h2 id="header-live-status-title" className="text-sm font-black">{_isHomeworkStatus ? (t('header.homework') || 'Homework') : (t('header.live_session_title') || 'Live session')}</h2>
                             <button type="button" data-autofocus onClick={handleCloseLiveStatus} aria-label={t('common.close') || 'Close'} style={{ minWidth: '44px', minHeight: '44px' }} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 ${_liveDark ? _skin.dismiss : 'text-slate-600 hover:text-red-700'}`}>✕</button>
@@ -2861,7 +2882,7 @@ function HeaderBar(props) {
                               <legend className={`px-1 text-xs font-bold uppercase tracking-wide ${_liveLabel}`}>{t('live_signals.title') || 'Send your teacher a signal'}</legend>
                               <div className="flex flex-col gap-1.5">
                                 {liveStatus.signals.options.map((opt) => (
-                                  <button key={opt.id} type="button" aria-pressed={_liveSignalCurrent ? _liveSignalCurrent.id === opt.id : false} onClick={() => { liveStatus.signals.send(opt.id); handleCloseLiveStatus(); }} className={`min-h-11 rounded-lg border px-3 py-2 text-left text-xs font-semibold leading-tight ${_liveSignalCurrent && _liveSignalCurrent.id === opt.id ? (_liveDark ? _skin.accent : 'border-amber-400 bg-amber-100 text-amber-900') : _liveChoice}`}>
+                                  <button key={opt.id} type="button" aria-pressed={_liveSignalCurrent ? _liveSignalCurrent.id === opt.id : false} onClick={() => { liveStatus.signals.send(opt.id); handleCloseLiveStatus(); }} className={`min-h-11 rounded-lg border px-3 py-2 text-start text-xs font-semibold leading-tight ${_liveSignalCurrent && _liveSignalCurrent.id === opt.id ? (_liveDark ? _skin.accent : 'border-amber-400 bg-amber-100 text-amber-900') : _liveChoice}`}>
                                     <span aria-hidden="true">{opt.emoji} </span>{opt.label}
                                   </button>
                                 ))}
@@ -2883,7 +2904,7 @@ function HeaderBar(props) {
                               <button type="button" onClick={() => liveStatus.retryConnection()} className={`min-h-11 rounded-lg px-3 py-2 text-xs font-bold ${_liveDark ? _skin.accent : 'bg-amber-700 text-white hover:bg-amber-800'}`}>{t('mailbox.retry') || 'Retry'}</button>
                             )}
                             {liveStatus && typeof liveStatus.leave === 'function' && (
-                              <button type="button" onClick={() => { handleCloseLiveStatus(); liveStatus.leave(); }} className={`ml-auto rounded-lg border px-2.5 py-1.5 text-xs font-bold ${_liveDark ? _skin.surface : 'border-rose-300 bg-white text-rose-800 hover:bg-rose-50'}`}>{t('mailbox.leave_session') || 'Leave session'}</button>
+                              <button type="button" onClick={() => { handleCloseLiveStatus(); liveStatus.leave(); }} className={`ms-auto min-h-11 rounded-lg border px-2.5 py-1.5 text-xs font-bold ${_liveDark ? _skin.surface : 'border-rose-300 bg-white text-rose-800 hover:bg-rose-50'}`}>{t('mailbox.leave_session') || 'Leave session'}</button>
                             )}
                           </div>
                         </div>
@@ -3276,7 +3297,7 @@ function HeaderBar(props) {
                                 <UiLanguageSelector setConfirmDialog={setConfirmDialog} />
                             </div>
                         </div>
-                        <div className="allo-expanded-actions-right flex-1 min-w-0 w-full sm:w-auto">
+                        <div className="allo-expanded-actions-right min-w-0 w-full sm:w-auto">
                         {isTeacherMode && (
                         <div
                             data-header-utility-cluster="teacher" data-more-pane="tools"
@@ -3469,7 +3490,7 @@ function HeaderBar(props) {
                                                     hasConnectedRef.current = false;
                                                     addToast(t('session.toast_disconnected'), "info");
                                                 }}
-                                                className="ml-2 inline-flex min-w-11 min-h-11 shrink-0 items-center justify-center p-0.5 hover:bg-white/20 rounded"
+                                                className="ms-2 inline-flex min-w-11 min-h-11 shrink-0 items-center justify-center p-0.5 hover:bg-white/20 rounded"
                                             >
                                                 <X size={12} aria-hidden="true"/>
                                             </button>
@@ -3492,8 +3513,8 @@ function HeaderBar(props) {
                                                 <div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetIsJoinPopoverOpenToFalse}></div>
                                                 <div ref={_joinPopoverRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-join-session-title" style={popoverPos.join} className={`allo-header-sheet fixed top-16 right-4 w-64 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl p-3 border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none ${_skin.panel}`}>
                                                     <div className={`flex items-center justify-between gap-2 border-b pb-2 ${_skin.divider}`}>
-                                                        <h2 id="header-join-session-title" className="text-sm font-black">{t('session.join')}</h2>
-                                                        <button type="button" onClick={handleSetIsJoinPopoverOpenToFalse} style={{ minWidth: '44px', minHeight: '44px' }} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close join session'}><X size={18} aria-hidden="true" /></button>
+                                                        <h2 id="header-join-session-title" className="min-w-0 text-sm font-black">{t('session.join')}</h2>
+                                                        <button type="button" onClick={handleSetIsJoinPopoverOpenToFalse} style={{ minWidth: '44px', minHeight: '44px' }} className={`min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close join session'}><X size={18} aria-hidden="true" /></button>
                                                     </div>
                                                     <div className="allo-sheet-scroll space-y-2">
                                                         <p id="header-join-instructions" className={`text-xs ${_skin.muted}`}>{t('session.join_instructions')}</p>
@@ -3505,7 +3526,7 @@ function HeaderBar(props) {
                                                                 value={joinAppIdInput}
                                                                 onChange={(e) => setJoinAppIdInput(e.target.value)}
                                                                 placeholder={t('session.default_placeholder', {id: appId})}
-                                                                className={`w-full text-xs border rounded-xl p-2 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 font-mono mb-2 ${_skin.field}`}
+                                                                className={`w-full min-h-11 text-xs border rounded-xl p-2 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 font-mono mb-2 ${_skin.field}`}
                                                             />
                                                         </div>
                                                         <div>
@@ -3534,9 +3555,9 @@ function HeaderBar(props) {
                                                                     data-header-join-submit
                                                                     disabled={String(joinCodeInput || '').replace(/[^A-Z0-9]/gi, '').length !== 5}
                                                                     onClick={() => joinClassSession(joinCodeInput)}
-                                                                    className="min-w-11 min-h-11 inline-flex items-center justify-center bg-indigo-600 text-white p-2 rounded hover:bg-indigo-700 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
+                                                                    className="w-11 min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center bg-indigo-600 text-white p-2 rounded hover:bg-indigo-700 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
                                                                 >
-                                                                    <ArrowRight size={16}/>
+                                                                    <ArrowRight size={16} className="shrink-0" aria-hidden="true" />
                                                                 </button>
                                                             </div>
                                                         </div>
@@ -3658,7 +3679,7 @@ function HeaderBar(props) {
                                             <details data-header-reading-aids-fold open={Boolean(focusMode || syllablesOn || readingRulerOn)} className={`rounded-lg border ${_skin.divider} p-2`}>
                                                 <summary className={`min-h-11 cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-bold ${_skin.label} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 rounded`}>
                                                     <span>{t('reading_settings.ruler') || 'Reading ruler'} · {t('settings.text.bionic') || 'Bionic'}</span>
-                                                    <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${_skin.chip}`}>
+                                                    <span className={`text-xs font-semibold px-1.5 py-0.5 rounded ${_skin.chip}`}>
                                                         {[focusMode, syllablesOn, readingRulerOn].filter(Boolean).length || (t('common.off') || 'Off')}
                                                     </span>
                                                 </summary>
@@ -3916,7 +3937,7 @@ function HeaderBar(props) {
                                     <div ref={_voiceSettingsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-voice-settings-title" style={popoverPos.voice} className={`allo-header-sheet allo-header-settings-dialog fixed top-28 right-4 w-64 max-w-[calc(100vw-1.5rem)] p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}`}>
                                         <div className={`flex justify-between items-center border-b ${_skin.divider} pb-2`}>
                                             <h2 id="header-voice-settings-title" className="font-bold text-sm">{t('settings.voice.label')}</h2>
-                                            <button type="button" onClick={handleSetShowVoiceSettingsToFalse} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close voice and audio settings'}><X size={18} aria-hidden="true" /></button>
+                                            <button type="button" onClick={handleSetShowVoiceSettingsToFalse} className={`min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close voice and audio settings'}><X size={18} aria-hidden="true" /></button>
                                         </div>
                                         <div className="allo-sheet-scroll space-y-3">
                                             <div className={`rounded-lg border p-2 ${_skin.surface}`}>
@@ -4027,7 +4048,7 @@ function HeaderBar(props) {
                                                     </div>
                                                 )}
                                                 {outputVoice === 'browser' && (
-                                                    <p data-device-voice-tip="true" className={`mt-2 p-2 rounded-lg border text-[11px] leading-snug ${_skin.surface}`}>
+                                                    <p data-device-voice-tip="true" className={`mt-2 p-2 rounded-lg border text-xs leading-snug ${_skin.surface}`}>
                                                         {deviceVoiceInstallTip}
                                                     </p>
                                                 )}
@@ -4104,33 +4125,40 @@ function HeaderBar(props) {
                                                                 const downloading = piperDownloadingLang === code;
                                                                 const removing = piperRemovingLang === code;
                                                                 const model = piper?.voiceMap?.[code]?.name?.match(/\(([^)]+)\)$/)?.[1];
-                                                                const namedVoice = model ? label + ' · ' + model : label;
+                                                                const localizedLabel = (() => {
+                                                                    try {
+                                                                        const uiLoc = (typeof document !== 'undefined' && document.documentElement.lang) || 'en';
+                                                                        const dn = typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames([uiLoc], { type: 'language' }).of(code) : '';
+                                                                        return dn ? dn.charAt(0).toUpperCase() + dn.slice(1) : label;
+                                                                    } catch (_) { return label; }
+                                                                })();
+                                                                const namedVoice = model ? localizedLabel + ' · ' + model : localizedLabel;
                                                                 const busy = !!(piperDownloadingLang || piperRemovingLang || previewingVoice);
                                                                 return (
                                                                     <li key={code} className="py-2" data-piper-lang-status={downloading ? 'downloading' : downloaded ? 'ready' : 'available'}>
                                                                         <div className={`text-xs font-semibold ${_skin.noteBody}`}>{namedVoice}</div>
                                                                         {downloading ? (
                                                                             <progress
-                                                                                aria-label={voiceText('piper_downloading_aria', 'Downloading offline ' + label + ' voice', { lang: label })}
+                                                                                aria-label={voiceText('piper_downloading_aria', 'Downloading offline ' + localizedLabel + ' voice', { lang: localizedLabel })}
                                                                                 max={100} value={piperDownloadPct} className="mt-1 h-2 w-full accent-indigo-600"
                                                                             />
                                                                         ) : (
                                                                             <div className="mt-1 flex flex-wrap items-center gap-1.5">
                                                                                 {downloaded ? (
                                                                                     <>
-                                                                                        <span className={`text-[11px] ${_skin.noteBody}`}>{voiceText('voice_downloaded', 'Downloaded')}</span>
+                                                                                        <span className={`text-xs ${_skin.noteBody}`}>{voiceText('voice_downloaded', 'Downloaded')}</span>
                                                                                         {renderVoicePreviewButton('piper', code, 'Piper · ' + namedVoice, language, !!(piperDownloadingLang || piperRemovingLang))}
                                                                                         <button type="button" data-piper-remove-voice={code} disabled={busy}
-                                                                                            aria-label={voiceText('voice_piper_remove', 'Remove offline ' + label + ' voice', { lang: label })}
-                                                                                            onClick={() => removePiperLangDownload(code, label)}
+                                                                                            aria-label={voiceText('voice_piper_remove', 'Remove offline ' + localizedLabel + ' voice', { lang: localizedLabel })}
+                                                                                            onClick={() => removePiperLangDownload(code, localizedLabel)}
                                                                                             className={`min-h-11 rounded-lg border px-3 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}>
                                                                                             {removing ? voiceText('piper_removing', 'Removing…') : (t('common.remove') || 'Remove')}
                                                                                         </button>
                                                                                     </>
                                                                                 ) : (
                                                                                     <button type="button" data-piper-get-voice={code} disabled={busy}
-                                                                                        aria-label={voiceText('piper_download_btn', 'Download offline ' + label + ' voice', { lang: label })}
-                                                                                        onClick={() => startPiperLangDownload(code, label)}
+                                                                                        aria-label={voiceText('piper_download_btn', 'Download offline ' + localizedLabel + ' voice', { lang: localizedLabel })}
+                                                                                        onClick={() => startPiperLangDownload(code, localizedLabel)}
                                                                                         className={`min-h-11 rounded-lg border px-3 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}>
                                                                                         {voiceText('voice_download', 'Download')}
                                                                                     </button>
@@ -4219,7 +4247,7 @@ function HeaderBar(props) {
                                                         const diagText = JSON.stringify(diag, null, 2);
                                                         return (
                                                             <div className="mt-1.5 space-y-1.5">
-                                                                <pre data-voice-diagnostics-output="" className={`text-[10px] leading-snug whitespace-pre-wrap break-all max-h-40 overflow-y-auto p-1.5 rounded border ${_skin.input}`}>{diagText}</pre>
+                                                                <pre dir="ltr" data-voice-diagnostics-output="" className={`text-left text-xs leading-snug whitespace-pre-wrap break-all max-h-40 overflow-y-auto p-1.5 rounded border ${_skin.field}`}>{diagText}</pre>
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => {

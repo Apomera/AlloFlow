@@ -3103,6 +3103,135 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     return '';
   }
 
+  var PLAYLAB_STUDY_CFG = {
+    attr: 'data-playlab-3d', rot: { x: 34, y: -14 }, fov: 32, fitSlack: 1.16,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.68); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var soc = !!m.isSoccer;
+      var L = soc ? 105 : 120, W = soc ? 68 : 53.33;
+      var sx = soc ? 5.2 / L : 5.4 / L;
+      var sz = soc ? 3.3 / W : 2.55 / W;
+      var fx = function (x) { return (x - L / 2) * sx; };
+      var fz = function (y) { return (y - W / 2) * sz; };
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x07131d, hc ? 0 : 0x0a2e1f);
+      shade(0, -0.55, 0, 6.2, 3.8, 0.5);
+      // Turf surface + alternating mowing stripes
+      var turfW = L * sx, turfD = W * sz;
+      var deck = new T.Mesh(new T.BoxGeometry(turfW + 0.24, 0.14, turfD + 0.24), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.9 }));
+      deck.position.set(0, -0.07, 0); S.model.add(deck);
+      var stripes = soc ? 10 : 12;
+      for (var si = 0; si < stripes; si++) {
+        var sw = turfW / stripes;
+        var isEz = !soc && (si === 0 || si === stripes - 1);
+        var sCol = hc ? 0x080808 : (isEz ? (si === 0 ? 0x1e3a8a : 0x7f1d1d) : (si % 2 ? 0x0f5132 : 0x14532d));
+        var st = new T.Mesh(new T.BoxGeometry(sw - 0.004, 0.02, turfD), new T.MeshStandardMaterial({ color: sCol, roughness: 0.82 }));
+        st.position.set(-turfW / 2 + (si + 0.5) * sw, 0.01, 0); S.model.add(st);
+      }
+      var lineMat = new T.LineBasicMaterial({ color: hc ? 0xffff00 : 0xe2e8f0 });
+      var lPts = [];
+      var addSeg = function (x1, z1, x2, z2, y) { lPts.push(new T.Vector3(x1, y || 0.026, z1), new T.Vector3(x2, y || 0.026, z2)); };
+      // Perimeter
+      addSeg(-turfW / 2, -turfD / 2, turfW / 2, -turfD / 2);
+      addSeg(-turfW / 2, turfD / 2, turfW / 2, turfD / 2);
+      addSeg(-turfW / 2, -turfD / 2, -turfW / 2, turfD / 2);
+      addSeg(turfW / 2, -turfD / 2, turfW / 2, turfD / 2);
+      if (soc) {
+        addSeg(0, -turfD / 2, 0, turfD / 2);
+        // Penalty boxes
+        var pbX = 16.5 * sx, pbZ = 20.16 * sz;
+        addSeg(-turfW / 2 + pbX, -pbZ, -turfW / 2 + pbX, pbZ);
+        addSeg(-turfW / 2, -pbZ, -turfW / 2 + pbX, -pbZ);
+        addSeg(-turfW / 2, pbZ, -turfW / 2 + pbX, pbZ);
+        addSeg(turfW / 2 - pbX, -pbZ, turfW / 2 - pbX, pbZ);
+        addSeg(turfW / 2, -pbZ, turfW / 2 - pbX, -pbZ);
+        addSeg(turfW / 2, pbZ, turfW / 2 - pbX, pbZ);
+        // Center circle
+        var cc = new T.Mesh(new T.RingGeometry(9.15 * sz - 0.02, 9.15 * sz + 0.02, 36), new T.MeshBasicMaterial({ color: hc ? 0xffff00 : 0xe2e8f0, side: T.DoubleSide }));
+        cc.rotation.x = Math.PI / 2; cc.position.y = 0.028; S.model.add(cc);
+        // 3D Goal frames (posts + crossbars)
+        var gMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf8fafc, roughness: 0.3 });
+        var gz = 3.66 * sz, gh = 0.28;
+        [-turfW / 2, turfW / 2].forEach(function (gx) {
+          [-gz, gz].forEach(function (z) {
+            var post = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, gh, 8), gMat);
+            post.position.set(gx, gh / 2 + 0.02, z); S.model.add(post);
+          });
+          var bar = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, gz * 2, 8), gMat);
+          bar.rotation.x = Math.PI / 2; bar.position.set(gx, gh + 0.02, 0); S.model.add(bar);
+        });
+        if (m.offsideX != null) {
+          var ox = fx(m.offsideX);
+          var offWall = new T.Mesh(new T.BoxGeometry(0.025, 0.16, turfD), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0xfbbf24, transparent: true, opacity: hc ? 0.65 : 0.38 }));
+          offWall.position.set(ox, 0.1, 0); S.model.add(offWall);
+        }
+      } else {
+        for (var yd = 10; yd <= 110; yd += 10) addSeg(fx(yd), -turfD / 2, fx(yd), turfD / 2);
+        if (m.losX != null) {
+          var lx = fx(m.losX);
+          var losB = new T.Mesh(new T.BoxGeometry(0.032, 0.024, turfD), new T.MeshBasicMaterial({ color: hc ? 0x00ffff : 0x38bdf8 }));
+          losB.position.set(lx, 0.03, 0); S.model.add(losB);
+          var fdX = fx(Math.min(110, m.losX + 10));
+          var fdB = new T.Mesh(new T.BoxGeometry(0.032, 0.024, turfD), new T.MeshBasicMaterial({ color: hc ? 0xffff00 : 0xfbbf24 }));
+          fdB.position.set(fdX, 0.03, 0); S.model.add(fdB);
+        }
+      }
+      S.model.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(lPts), lineMat));
+      var cOff = hc ? 0x00ffff : 0x38bdf8;
+      var cDef = hc ? 0xff4dff : 0xfb7185;
+      var cRt = hc ? 0x00ff00 : 0xfbbf24;
+      var mOff = new T.MeshStandardMaterial({ color: cOff, emissive: cOff, emissiveIntensity: hc ? 0.25 : 0.12, roughness: 0.4 });
+      var mDef = new T.MeshStandardMaterial({ color: cDef, emissive: cDef, emissiveIntensity: hc ? 0.25 : 0.12, roughness: 0.4 });
+      var mBall = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfde047, emissive: hc ? 0xffff00 : 0xf59e0b, emissiveIntensity: 0.55, roughness: 0.25 });
+      var mRt = new T.MeshStandardMaterial({ color: cRt, emissive: cRt, emissiveIntensity: hc ? 0.45 : 0.28, roughness: 0.3 });
+      var addPawn = function (p, mat, isTgt) {
+        if (!p || !isFinite(p.x) || !isFinite(p.y)) return;
+        var px = fx(p.x), pz = fz(p.y);
+        var body = new T.Mesh(new T.CylinderGeometry(0.082, 0.098, 0.22, 14), mat);
+        body.position.set(px, 0.13, pz); S.model.add(body);
+        var head = new T.Mesh(new T.SphereGeometry(0.068, 12, 10), mat);
+        head.position.set(px, 0.29, pz); S.model.add(head);
+        if (isTgt) {
+          var ring = new T.Mesh(new T.TorusGeometry(0.145, 0.022, 8, 24), mBall);
+          ring.rotation.x = Math.PI / 2; ring.position.set(px, 0.04, pz); S.model.add(ring);
+        }
+      };
+      (m.off || []).forEach(function (p) {
+        addPawn(p, mOff, p.id === m.tgtId);
+        if (!soc && p.route && p.route.length > 1) {
+          var pts = p.route.filter(function (pt) { return pt && isFinite(pt.x) && isFinite(pt.y); }).map(function (pt) { return new T.Vector3(fx(pt.x), 0.11, fz(pt.y)); });
+          if (pts.length > 1) {
+            var rCurve = new T.CatmullRomCurve3(pts);
+            S.model.add(new T.Mesh(new T.TubeGeometry(rCurve, Math.max(12, pts.length * 6), 0.028, 8, false), p.id === m.tgtId ? mBall : mRt));
+          }
+        }
+      });
+      (m.def || []).forEach(function (p) { addPawn(p, mDef, false); });
+      if (m.ball && isFinite(m.ball.x) && isFinite(m.ball.y)) {
+        var bOrb = new T.Mesh(new T.SphereGeometry(0.062, 14, 12), mBall);
+        bOrb.position.set(fx(m.ball.x), 0.12, fz(m.ball.y)); S.model.add(bOrb);
+      }
+      if (m.arc && m.arc.from && m.arc.to) {
+        var a0 = new T.Vector3(fx(m.arc.from.x), 0.22, fz(m.arc.from.y));
+        var a2 = new T.Vector3(fx(m.arc.to.x), 0.22, fz(m.arc.to.y));
+        var a1 = new T.Vector3((a0.x + a2.x) / 2, 0.85, (a0.z + a2.z) / 2);
+        S.model.add(new T.Mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(a0, a1, a2), 24, 0.024, 8, false), mBall));
+      }
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl && m.title) {
+        var tl = mkLbl(T, m.title, { pos: [0, 0.62, -turfD / 2 - 0.18], color: '#f8fafc', border: hc ? '#ffff00' : '#38bdf8', height: 0.23, hc: hc });
+        if (tl) S.model.add(tl);
+      }
+      S.target.set(0, 0.12, -0.02);
+      S.fitPts = [
+        new T.Vector3(-(turfW / 2 + 0.25), -0.15, -(turfD / 2 + 0.35)),
+        new T.Vector3(turfW / 2 + 0.25, -0.15, turfD / 2 + 0.28),
+        new T.Vector3(-(turfW / 2 + 0.25), 0.88, turfD / 2 + 0.28),
+        new T.Vector3(turfW / 2 + 0.25, 0.88, -(turfD / 2 + 0.35))
+      ];
+    }
+  };
+
   window.StemLab.registerTool('playlab', {
     icon: '🏈',
     label: 'PlayLab',
@@ -6429,7 +6558,10 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
               style: { position: 'relative' },
               'aria-labelledby': 'pl-live-field-heading'
             },
-              h('button', {
+              h('h3', { id: 'pl-live-field-heading', className: 'playlab-sr-only' },
+                isSoccer ? formationDef.label + ' - ' + concept.label : play.label + ' - ' + covName),
+            (function () {
+              var plFsBtn = h('button', {
                 type: 'button',
                 'data-allo-fs-btn': 'true',
                 'aria-pressed': 'false',
@@ -6437,46 +6569,68 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                 'data-fs-out': __alloT('stem.playlab.enter_fullscreen', 'View the play diagram fullscreen'),
                 'data-fs-in': __alloT('stem.playlab.exit_fullscreen', 'Exit fullscreen play diagram (Escape)'),
                 style: { position: 'absolute', top: 6, right: 6, zIndex: 20, width: 44, height: 44, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(15,23,42,0.88)', border: '1px solid ' + 'rgba(148,163,184,0.55)', color: '#e2e8f0', fontSize: 16, fontWeight: 700, cursor: 'pointer' }
-              }, h('span', { 'aria-hidden': 'true' }, '⛶')),
-              h('h3', { id: 'pl-live-field-heading', className: 'playlab-sr-only' },
-                isSoccer ? formationDef.label + ' - ' + concept.label : play.label + ' - ' + covName),
-              h('canvas', {
-                            ref: canvasRef,
-              // The 2:1 CSS aspect ratio reserves space before HiDPI setup.
-              // The effect sets the internal 720x360 drawing buffer only.
-              role: 'img', tabIndex: 0, 'data-pl-focusable': 'true',
-              'data-playlab-canvas': 'true',
-              className: 'playlab-field-canvas' + (isSoccer ? ' is-soccer' : ''),
-              'aria-label': isSoccer
-                ? ('Soccer pitch, ' + formationDef.label + ', ' + concept.label + ' against ' + soccerShape.label + '. The ball is with ' + soccerMove.passer.id + '.'
-                  + (soccerMove.offsideOn ? ' Their offside line is ' + Math.round(PITCH_LENGTH - soccerMove.line) + ' m from their goal.' : ' No offside on this restart.')
-                  + (soccerMove.read ? ' Your pass: ' + soccerMove.read.runnerId + ', ' + plSoccerOptWord(concept.id, soccerMove.read.id) + '.' : ' Pick a pass below the pitch.')
-                  + (soccerLive ? ' ' + plSoccerVerdict(soccerLive) : ''))
-                : ('Football field, ' + play.label + ' against ' + covName
-                  // Mystery defense: what the picture shows, in words (not the answer it leads to).
-                  + (mysteryHidden ? '. ' + mysteryPictureText : '')
-                  + (sim.read && !sim.isRun ? '. Throwing to ' + plWho(sim.read.id) : '')
-                  + (liveOutcome ? '. ' + plVerdictText(liveOutcome) : '')
-                  + '. ' + __alloT('stem.playlab.canvas_move_hint', 'Click and drag a player to reposition them, or tap a player and then tap the field.')
-                  + (pickedPlayerId ? ' ' + plWithPlayer(__alloT('stem.playlab.canvas_picked_up', 'Picked up: {player}.'), pickedPlayerId) : '')),
-              onMouseDown: handleMouseDown,
-              onMouseMove: handleMouseMove,
-              onMouseUp: handleMouseUp,
-              onMouseLeave: function(e) { handleMouseUp(e, true); },
-              // Touch parity: repositioning populates customPositions (and completes
-              // 2 of the 4 football drills), and the pilot device is a touchscreen
-              // Chromebook. Mirror the mouse handlers (drag, or tap-then-tap),
-              // forwarding the single-touch point through the same clientX/Y math.
-              // touchAction:'none' (below) already declares this a non-scroll surface,
-              // so preventDefault won't fight a scroll the page wasn't doing here.
-              // (React listens for touchstart / touchmove passively, so preventDefault there
-              // only logged a console error on every tap. touch-action:none already stops the
-              // scroll; touchend below still cancels the ghost mouse events.)
-              onTouchStart: function(e) { if (e.touches && e.touches[0]) { handleMouseDown({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY }); } },
-              onTouchMove: function(e) { if (e.touches && e.touches[0]) { handleMouseMove({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY }); } },
-              onTouchEnd: function(e) { e.preventDefault(); handleMouseUp(); },
-              onTouchCancel: function() { handleMouseUp(null, true); }
-              }),
+              }, h('span', { 'aria-hidden': 'true' }, '⛶'));
+              var plCanvasEl = h('canvas', {
+                ref: canvasRef,
+                role: 'img', tabIndex: 0, 'data-pl-focusable': 'true',
+                'data-playlab-canvas': 'true',
+                className: 'playlab-field-canvas' + (isSoccer ? ' is-soccer' : ''),
+                'aria-label': isSoccer
+                  ? ('Soccer pitch, ' + formationDef.label + ', ' + concept.label + ' against ' + soccerShape.label + '. The ball is with ' + soccerMove.passer.id + '.'
+                    + (soccerMove.offsideOn ? ' Their offside line is ' + Math.round(PITCH_LENGTH - soccerMove.line) + ' m from their goal.' : ' No offside on this restart.')
+                    + (soccerMove.read ? ' Your pass: ' + soccerMove.read.runnerId + ', ' + plSoccerOptWord(concept.id, soccerMove.read.id) + '.' : ' Pick a pass below the pitch.')
+                    + (soccerLive ? ' ' + plSoccerVerdict(soccerLive) : ''))
+                  : ('Football field, ' + play.label + ' against ' + covName
+                    + (mysteryHidden ? '. ' + mysteryPictureText : '')
+                    + (sim.read && !sim.isRun ? '. Throwing to ' + plWho(sim.read.id) : '')
+                    + (liveOutcome ? '. ' + plVerdictText(liveOutcome) : '')
+                    + '. ' + __alloT('stem.playlab.canvas_move_hint', 'Click and drag a player to reposition them, or tap a player and then tap the field.')
+                    + (pickedPlayerId ? ' ' + plWithPlayer(__alloT('stem.playlab.canvas_picked_up', 'Picked up: {player}.'), pickedPlayerId) : '')),
+                onMouseDown: handleMouseDown,
+                onMouseMove: handleMouseMove,
+                onMouseUp: handleMouseUp,
+                onMouseLeave: function(e) { handleMouseUp(e, true); },
+                onTouchStart: function(e) { if (e.touches && e.touches[0]) { handleMouseDown({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY }); } },
+                onTouchMove: function(e) { if (e.touches && e.touches[0]) { handleMouseMove({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY }); } },
+                onTouchEnd: function(e) { e.preventDefault(); handleMouseUp(); },
+                onTouchCancel: function() { handleMouseUp(null, true); }
+              });
+              if (!window.StemLab || !window.StemLab.StudyStage) return h(React.Fragment, null, plFsBtn, plCanvasEl);
+              var hcPl = !!ctx.isContrast;
+              var offList = (formation || []).map(function (p) { return { id: p.id, x: p.x, y: p.y, route: !isSoccer && Array.isArray(p.route) ? p.route : null }; });
+              var defList = (defenders || []).map(function (p) { return { x: p.x, y: p.y }; });
+              var qbOrP = isSoccer ? soccerMove.passer : (offList.filter(function (p) { return p.id === 'QB'; })[0] || offList[0] || null);
+              var tgtId = isSoccer ? (soccerMove.read ? soccerMove.read.runnerId : null) : (sim.read ? sim.read.id : openReceiverId);
+              var tgtObj = tgtId ? (offList.filter(function (p) { return p.id === tgtId; })[0] || null) : null;
+              var plArc = (qbOrP && tgtObj && tgtObj.id !== qbOrP.id) ? { from: { x: qbOrP.x, y: qbOrP.y }, to: { x: tgtObj.x, y: tgtObj.y } } : null;
+              var plTitle = isSoccer ? (formationDef.label + ' · ' + concept.label) : (play.label + ' vs ' + covName);
+              var plSig = [isSoccer ? 'S' : 'F', plTitle, offList.map(function (p) { return p.id + ':' + Math.round(p.x) + ',' + Math.round(p.y); }).join('|'), defList.map(function (p) { return Math.round(p.x) + ',' + Math.round(p.y); }).join('|'), tgtId || '', hcPl ? 1 : 0].join(';');
+              var plModel = {
+                sig: plSig, hc: hcPl, isSoccer: isSoccer, title: plTitle,
+                losX: isSoccer ? null : safeLosX, offsideX: (isSoccer && soccerMove.offsideOn) ? soccerMove.line : null,
+                off: offList, def: defList, tgtId: tgtId, ball: qbOrP ? { x: qbOrP.x, y: qbOrP.y } : null, arc: plArc
+              };
+              var plCap = '3D tactical ' + (isSoccer ? 'pitch' : 'field') + ' · ' + plTitle + ' (drag to orbit).';
+              var plLeg = [
+                { color: hcPl ? '#00ffff' : '#38bdf8', label: __alloT('stem.playlab.study_leg_off', 'Offense / attack') },
+                { color: hcPl ? '#ff4dff' : '#fb7185', label: __alloT('stem.playlab.study_leg_def', 'Defense') },
+                { color: hcPl ? '#00ff00' : '#fbbf24', label: __alloT('stem.playlab.study_leg_route', 'Routes / pass'), line: true },
+                { color: hcPl ? '#ffff00' : '#fde047', label: __alloT('stem.playlab.study_leg_ball', 'Target / ball') }
+              ];
+              var pl2d = h('div', { style: { position: 'relative', width: '100%' } }, plFsBtn, plCanvasEl);
+              return h('div', { style: { width: '100%', minWidth: 0 } },
+                h(window.StemLab.StudyStage, {
+                  React: React, t: __alloT, name: 'playlab', compareColumns: 420,
+                  cfg: PLAYLAB_STUDY_CFG, height: 'clamp(220px,29vw,320px)', contrast: hcPl,
+                  editorLabel: __alloT('stem.playlab.study_2d', '2D diagram'),
+                  title: __alloT('stem.playlab.study_views', 'Field diagram views'),
+                  views: [
+                    { label: __alloT('stem.playlab.study_3d', '3D field'), description: plCap, caption: plCap, legend: plLeg, model: plModel },
+                    { label: __alloT('stem.playlab.study_compare', 'Compare'), paired: true, description: plCap, caption: plCap, legend: plLeg, model: plModel }
+                  ]
+                }, pl2d)
+              );
+            })(),
               (!isSoccer && pickedPlayerId) ? h('div', { 'data-playlab-picked': pickedPlayerId, className: 'playlab-chip-row', style: { marginTop: 6, alignItems: 'center' } },
                 h('span', { className: 'playlab-chip' }, plWithPlayer(__alloT('stem.playlab.picked_up_chip', 'Picked up {player}: tap the field to place'), pickedPlayerId)),
                 h('button', { type: 'button', 'data-pl-focusable': 'true', onClick: function() { setPickedPlayerId(null); plAnnounce(plWithPlayer(__alloT('stem.playlab.sr_player_put_down', '{player} put down.'), pickedPlayerId)); },

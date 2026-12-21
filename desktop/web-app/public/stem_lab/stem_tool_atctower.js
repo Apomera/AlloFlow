@@ -1301,7 +1301,73 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // ═══════════════════════════════════════════
   // REGISTER TOOL
   // ═══════════════════════════════════════════
-  window.StemLab.registerTool('atcTower', {
+  var ATC_STUDY_CFG = {
+  attr: 'data-atctower-3d', rot: { x: 28, y: -22 }, fov: 34, fitSlack: 1.08,
+  lights: function(T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+  build: function(T, S, m) {
+    var hc = !!m.hc;
+    var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x061414, hc ? 0 : 0x0f2d32);
+    shade(0, -0.55, 0, 5.2, 3.6, 0.5);
+    var floor = new T.Mesh(new T.CylinderGeometry(2.65, 2.65, 0.05, 48), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x071a16, roughness: 0.9 }));
+    floor.position.set(0, -0.04, 0); S.model.add(floor);
+    [0.85, 1.7, 2.55].forEach(function(rad) {
+      var ring = new T.Mesh(new T.TorusGeometry(rad, 0.015, 6, 48), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x10b981, emissive: hc ? 0x006600 : 0x047857, emissiveIntensity: 0.45 }));
+      ring.rotation.x = Math.PI / 2; ring.position.y = 0.0; S.model.add(ring);
+    });
+    m.rwys.forEach(function(r) {
+      var rotY = Math.atan2(Math.sin(r.hdg * Math.PI / 180), -Math.cos(r.hdg * Math.PI / 180));
+      var rMesh = new T.Mesh(new T.BoxGeometry(0.14, 0.04, r.len), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0x94a3b8, roughness: 0.6 }));
+      rMesh.position.set(r.cx, 0.02, r.cz); rMesh.rotation.y = rotY; S.model.add(rMesh);
+      if (T.TubeGeometry && T.CatmullRomCurve3) {
+        var gs = new T.CatmullRomCurve3([new T.Vector3(r.fx, 0.42, r.fz), new T.Vector3(r.tx, 0.04, r.tz)]);
+        S.model.add(new T.Mesh(new T.TubeGeometry(gs, 12, 0.018, 6, false), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x38bdf8, emissive: hc ? 0x666600 : 0x0284c7, emissiveIntensity: 0.5, transparent: true, opacity: 0.72 })));
+      }
+    });
+    var mkLbl = window.StemLab.makeStudyLabel;
+    if (mkLbl) {
+      [['N', 0, -2.75], ['S', 0, 2.75], ['E', 2.75, 0], ['W', -2.75, 0]].forEach(function(c) {
+        var lc = mkLbl(T, c[0], { pos: [c[1], 0.16, c[2]], color: hc ? '#00ff00' : '#6ee7b7', border: hc ? '#00ff00' : '#059669', height: 0.18, hc: hc });
+        if (lc) S.model.add(lc);
+      });
+    }
+    m.ac.forEach(function(ac) {
+      var ay = Math.max(0.12, Math.min(2.35, ac.alt / 4500));
+      var hex = ac.con ? (hc ? 0xff4dff : 0xef4444) : ac.pri ? (hc ? 0xffff00 : 0xf59e0b) : ac.sel ? (hc ? 0x00ffff : 0x38bdf8) : (hc ? 0x00ff00 : 0x34d399);
+      var aMat = new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.55, roughness: 0.25 });
+      var stalk = new T.Mesh(new T.CylinderGeometry(0.016, 0.016, ay, 8), new T.MeshStandardMaterial({ color: hex, transparent: true, opacity: 0.58 }));
+      stalk.position.set(ac.x, ay / 2, ac.z); S.model.add(stalk);
+      var gDot = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.02, 12), aMat);
+      gDot.position.set(ac.x, 0.01, ac.z); S.model.add(gDot);
+      var plane = new T.Group();
+      plane.position.set(ac.x, ay, ac.z);
+      plane.rotation.y = Math.atan2(Math.sin(ac.hdg * Math.PI / 180), -Math.cos(ac.hdg * Math.PI / 180));
+      var fuse = new T.Mesh(new T.ConeGeometry(0.085, 0.28, 10), aMat);
+      fuse.rotation.x = Math.PI / 2; plane.add(fuse);
+      var wing = new T.Mesh(new T.BoxGeometry(0.32, 0.025, 0.07), aMat);
+      wing.position.set(0, 0, -0.02); plane.add(wing);
+      S.model.add(plane);
+      if (ac.con) {
+        var cZone = new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 0.26, 20, 1, true), new T.MeshStandardMaterial({ color: hc ? 0xff4dff : 0xef4444, transparent: true, opacity: 0.34, side: T.DoubleSide }));
+        cZone.position.set(ac.x, ay, ac.z); S.model.add(cZone);
+      } else if (ac.sel) {
+        var sRing = new T.Mesh(new T.TorusGeometry(0.28, 0.028, 8, 24), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.65 }));
+        sRing.rotation.x = Math.PI / 2; sRing.position.set(ac.x, ay, ac.z); S.model.add(sRing);
+      }
+      if (mkLbl) {
+        var altK = (ac.alt / 1000).toFixed(ac.alt % 1000 === 0 ? 0 : 1) + 'k ft';
+        var la = mkLbl(T, ac.callsign + ' · ' + altK, { pos: [ac.x, ay + 0.34, ac.z], color: '#f8fafc', border: '#' + hex.toString(16).padStart(6, '0'), height: 0.2, hc: hc });
+        if (la) S.model.add(la);
+      }
+    });
+    S.target.set(0, 0.52, 0);
+    S.fitPts = [
+      new T.Vector3(-2.7, -0.1, -2.7), new T.Vector3(2.7, -0.1, -2.7),
+      new T.Vector3(-2.7, -0.1, 2.7), new T.Vector3(2.7, -0.1, 2.7),
+      new T.Vector3(-2.2, 2.1, 2.2), new T.Vector3(2.2, 2.1, -2.2)
+    ];
+  }
+};
+window.StemLab.registerTool('atcTower', {
     icon: '🗼',
     label: 'ATC Tower',
     desc: 'Air Traffic Control simulator — manage approaching aircraft, solve rate problems, and learn the math behind aviation safety.',
@@ -4334,9 +4400,67 @@ h('div', { className: 'atc-radar-header' }, h('h3', null, t('stem.atctower.airsp
                     h('span', null, [[trafficReview.spacingCounts.conflict,t('stem.atctower.review_spacing_now', 'now')],[trafficReview.spacingCounts.projected,t('stem.atctower.review_spacing_projected', 'projected')],[trafficReview.spacingCounts.caution,t('stem.atctower.review_spacing_caution', 'caution')]].filter(function(item) { return item[0] > 0; }).map(function(item) { return item[0] + ' ' + item[1]; }).join(' · '))),
                   trafficReview.runwayAreas.length > 0 && h('button', { type: 'button', 'data-atctower-jump-review': 'runway', disabled: !!commandDraft || !!challenge, onClick: function() { jumpTo('runway'); } }, h('strong', null, t('stem.atctower.runway_review', 'Runway review') + ' · ' + trafficReview.runwayAreas.length), h('span', null, t('stem.atctower.review_runway_areas', 'Protected areas with timing concerns'))),
                   trafficReview.priorityAircraft.length > 0 && h('button', { type: 'button', 'data-atctower-jump-review': 'priority', disabled: !!commandDraft || !!challenge, onClick: function() { jumpTo('priority'); } }, h('strong', null, t('stem.atctower.priority_traffic', 'Priority traffic') + ' · ' + trafficReview.priorityAircraft.length), h('span', null, t('stem.atctower.review_priority_copy', 'Declared priority or low fuel'))))) : null,
-h('div', { className: 'atc-radar-surface', style: { maxWidth: 640, margin: '0 auto', position: 'relative', width: '100%', aspectRatio: '1 / 1', border: '1px solid #52857c', borderRadius: 12, overflow: 'hidden', background: '#0a1a0a' } },
+(function() {
+  var radar2d = h('div', { className: 'atc-radar-surface', style: { maxWidth: 640, margin: '0 auto', position: 'relative', width: '100%', aspectRatio: '1 / 1', border: '1px solid #52857c', borderRadius: 12, overflow: 'hidden', background: '#0a1a0a' } },
                 h('canvas', { ref: canvasRef, role: 'application', 'aria-label': t('stem.atctower.radar_keyboard_label', 'ATC radar. Left and Right arrows select aircraft. R assigns runway. C clears approach. Space pauses. Tab leaves radar.'), 'aria-describedby': 'atc-radar-guide', tabIndex: 0, style: { display: 'block', width: '100%', height: '100%', outlineOffset: '-4px' }, onFocus: function() { announce('Radar focused. Left and Right select aircraft. Tab leaves the radar.'); } }),
-                live.radarAvailable === false && h('p', { className: 'atc-notice', role: 'status', style: { position: 'absolute', inset: '20px 16px auto' } }, t('stem.atctower.radar_unavailable', 'Radar drawing is unavailable. Use the flight strips, separation watch and aircraft controls to continue the shift.'))),
+                live.radarAvailable === false && h('p', { className: 'atc-notice', role: 'status', style: { position: 'absolute', inset: '20px 16px auto' } }, t('stem.atctower.radar_unavailable', 'Radar drawing is unavailable. Use the flight strips, separation watch and aircraft controls to continue the shift.')));
+  if (!window.StemLab || !window.StemLab.StudyStage || !airport) return radar2d;
+  var hcAtc = !!highContrast || !!ctx.isContrast;
+  var cIds = {};
+  (watch || []).forEach(function(w) {
+    if (w && (w.severity === 'conflict' || w.status === 'conflict' || w.level === 'conflict' || w.conflict)) {
+      if (w.a && w.a.id != null) cIds[String(w.a.id)] = 1;
+      if (w.b && w.b.id != null) cIds[String(w.b.id)] = 1;
+      if (w.firstId != null) cIds[String(w.firstId)] = 1;
+      if (w.secondId != null) cIds[String(w.secondId)] = 1;
+    }
+  });
+  Object.keys(live.conflictPairKeys || {}).forEach(function(pk) {
+    if (live.conflictPairKeys[pk]) String(pk).split(/[-:|]/).forEach(function(p) { if (p) cIds[p] = 1; });
+  });
+  var mapAc = aircraft.filter(function(ac) { return ac.state !== 'landed' && ac.state !== 'departed'; }).map(function(ac) {
+    return {
+      id: String(ac.id), callsign: String(ac.callsign || ''),
+      x: (Number(ac.x) - 200) / 80, z: (Number(ac.y) - 200) / 80,
+      alt: Math.max(0, Number(ac.altitude) || 0),
+      hdg: normalizeHeading(Number(ac.heading) || 0),
+      sel: !!(selected && ac.id === selected.id),
+      pri: !!(ac.emergency || (ac.fuel != null && ac.fuel < 25)),
+      con: !!cIds[String(ac.id)]
+    };
+  });
+  var mapRwy = (airport.runways || []).map(function(r) {
+    var g = runwayGeometry(r);
+    return {
+      cx: (r.x - 200) / 80, cz: (r.y - 200) / 80,
+      len: Math.max(0.5, r.len / 65), hdg: r.hdg,
+      tx: (g.threshold.x - 200) / 80, tz: (g.threshold.y - 200) / 80,
+      fx: (g.finalEntry.x - 200) / 80, fz: (g.finalEntry.y - 200) / 80
+    };
+  });
+  var atcSig = [airport.id, hcAtc ? 1 : 0, mapAc.map(function(a) { return a.id + ':' + a.x.toFixed(2) + ':' + a.z.toFixed(2) + ':' + Math.round(a.alt / 100) + ':' + Math.round(a.hdg / 5) + ':' + (a.sel ? 1 : 0) + (a.pri ? 1 : 0) + (a.con ? 1 : 0); }).join(',')].join('|');
+  var atcCap = airport.name + ' 3D airspace · ' + mapAc.length + ' active aircraft plotted by position and altitude (drag to orbit).';
+  var atcLeg = [
+    { color: hcAtc ? '#00ff00' : '#34d399', label: t('stem.atctower.study_leg_traffic', 'Aircraft & altitude') },
+    { color: hcAtc ? '#00ffff' : '#38bdf8', label: t('stem.atctower.study_leg_selected', 'Selected aircraft') },
+    { color: hcAtc ? '#ffff00' : '#f59e0b', label: t('stem.atctower.study_leg_priority', 'Priority / emergency') },
+    { color: hcAtc ? '#ff4dff' : '#ef4444', label: t('stem.atctower.study_leg_conflict', 'Separation conflict') },
+    { color: hcAtc ? '#ffffff' : '#94a3b8', label: t('stem.atctower.study_leg_runway', 'Runway & approach'), line: true }
+  ];
+  var atcModel = { sig: atcSig, hc: hcAtc, ac: mapAc, rwys: mapRwy };
+  return h('div', { style: { width: '100%', minWidth: 0 } },
+    h(window.StemLab.StudyStage, {
+      React: React, t: t, name: 'atctower', compareColumns: 420,
+      cfg: ATC_STUDY_CFG, height: 'clamp(280px,36vw,390px)', contrast: hcAtc,
+      editorLabel: t('stem.atctower.study_2d', '2D radar'),
+      title: t('stem.atctower.study_views', 'Airspace radar views'),
+      views: [
+        { label: t('stem.atctower.study_3d', '3D airspace'), description: atcCap, caption: atcCap, legend: atcLeg, model: atcModel },
+        { label: t('stem.atctower.study_compare', 'Compare'), paired: true, description: atcCap, caption: atcCap, legend: atcLeg, model: atcModel }
+      ]
+    }, radar2d)
+  );
+})(),
 h('p', { id: 'atc-radar-guide', className: 'atc-muted', style: { marginTop: 8 } }, exerciseProgress && exerciseProgress.complete ? t('stem.atctower.completed_radar_guide', 'Exercise complete. Review the radar and event log; flight instructions are locked.') : t('stem.atctower.radar_guide', 'Select a radar aircraft or a flight strip. All commands are available in the control panel.')),
 h('div', { className: 'atc-mobile-nav', 'data-atctower-radar-nav': 'true' }, h('span', null, selected ? selected.callsign : t('stem.atctower.no_aircraft_selected', 'No aircraft selected')),
   h('button', { type: 'button', 'data-atctower-jump-controls': 'true', disabled: !selected || !!commandDraft || !!challenge, onClick: function() { jumpTo('controls'); } }, t('stem.atctower.aircraft_controls', 'Aircraft controls') + ' ↓')),

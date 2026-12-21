@@ -110,8 +110,8 @@
 
   <div class="kpi-row" aria-label="Preview verification highlights">
     <div class="kpi">
-      <div class="kpi-val">2,545 &rarr; 0 Failed</div>
-      <div class="kpi-lbl">Baseline PDF/UA-2 failures eliminated on released PDFs (102,151 checks passed)</div>
+      <div class="kpi-val">2,562 &rarr; 0 Failed</div>
+      <div class="kpi-lbl">Baseline PDF/UA-2 failures eliminated across all 3 released PDFs (197,158 checks passed)</div>
     </div>
     <div class="kpi">
       <div class="kpi-val">96&ndash;98 / 100</div>
@@ -123,7 +123,7 @@
     </div>
     <div class="kpi">
       <div class="kpi-val">Fail-Closed Safety</div>
-      <div class="kpi-lbl">Held PDF release on Concurrent Enrollment Guide pending removal of leaked internal file-server links</div>
+      <div class="kpi-lbl">Flagged 2 leaked source UNC links; repaired to public HTTPS URLs in rebuilt PDF/UA-2 (confirm before publishing)</div>
     </div>
   </div>
 
@@ -172,18 +172,19 @@
       </article>
 
       <article class="doc-card">
-        <div class="badge-row"><span class="badge">Doc 3 · Handbook + Campus Maps · 96/100</span><span class="badge safety">Fail-Closed Document Safety Hold</span></div>
+        <div class="badge-row"><span class="badge">Doc 3 · Handbook + Campus Maps · 96/100</span><span class="badge safety">Source UNC Links Repaired (Verify)</span></div>
         <h3>SMCC 2025&ndash;26 Concurrent Enrollment Student Guide</h3>
-        <p class="doc-meta">4 Files (Web HTML + Review Copy + Report + Original) · Score 96/100 · 4 Image-Only Campus Maps/ADA Pages Transcribed</p>
+        <p class="doc-meta">5 Files (PDF/UA-2 + Web HTML + Review Copy + Report + Original) · Score 96/100 · 4 Image-Only Campus Maps/ADA Pages Transcribed</p>
         <div class="ba-strip">
           <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>17 failed checks + 2 leaked UNC links</strong></div>
           <div class="ba-arrow" aria-hidden="true">&rarr;</div>
-          <div class="ba-after hold"><span>Document Safety Gate</span><strong>96/100 Web HTML · PDF Held for Safety Review</strong></div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (95,007 passed; wt1a 0/95,003)</strong></div>
         </div>
-        <p class="doc-summary">Transcribed 4 image-only campus maps and ADA access pages into a 96/100 accessible web handbook and unsigned review copy. No tagged PDF is shipped in this folder because AlloFlow&rsquo;s fail-closed Document Safety gate automatically held PDF export upon detecting active/local-file URIs.</p>
-        <p class="mode-note safety"><strong>Document Safety Catch:</strong> Original public PDF embeds 2 leaked internal file-server links (<code>file://staffserver2/departments/techprep/.../www.my.smccm.edu</code> on p. 3 and <code>.../www.smccme.edu/visit</code> on p. 4). AlloFlow flagged both for IT/staff cleanup instead of silently passing them through.</p>
+        <p class="doc-summary">Transcribed 4 image-only campus maps and ADA access pages into a 96/100 accessible web handbook and unsigned PDF/UA-2 companion (840,339 B, 11/11 Matterhorn, 0 axe violations) after confirming both source <code>file://staffserver2</code> links were replaced with public HTTPS URLs.</p>
+        <p class="mode-note safety"><strong>Document Safety Catch (Repaired in Companion Output):</strong> Original public PDF embeds 2 leaked internal file-server links (<code>file://staffserver2/departments/techprep/.../www.my.smccm.edu</code> on p. 3 and <code>.../www.smccme.edu/visit</code> on p. 4); replaced with <code>https://my.smccme.edu</code> and <code>https://www.smccme.edu/visit</code> for SMCC staff confirmation before publishing.</p>
         <div class="btn-row">
-          <a class="btn primary" href="remediated_documents/smcc_concurrent_enrollment_guide/05_ACCESSIBILITY_CHECK_REPORT.html">Report (Safety Hold &amp; Guide)<span class="sr-only"> &mdash; SMCC Concurrent Enrollment Student Guide</span></a>
+          <a class="btn primary" href="remediated_documents/smcc_concurrent_enrollment_guide/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> &mdash; SMCC Concurrent Enrollment Student Guide</span></a>
+          <a class="btn" href="remediated_documents/smcc_concurrent_enrollment_guide/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> &mdash; SMCC Concurrent Enrollment Student Guide</span></a>
           <a class="btn" href="remediated_documents/smcc_concurrent_enrollment_guide/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> &mdash; SMCC Concurrent Enrollment Student Guide</span></a>
           <a class="btn" href="remediated_documents/smcc_concurrent_enrollment_guide/01_ORIGINAL_SMCC-2025-26-Concurrent-Enrollment-Student-Handbook.pdf">Original PDF<span class="sr-only"> &mdash; SMCC Concurrent Enrollment Student Guide</span></a>
           <a class="btn accent" href="remediated_documents/smcc_concurrent_enrollment_guide/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> &mdash; SMCC Concurrent Enrollment Student Guide</span></a>

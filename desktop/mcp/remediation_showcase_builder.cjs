@@ -25,10 +25,34 @@ function escHtml(s) {
 function sanitizePortalHref(raw) {
   const s = String(raw || '').trim();
   if (!s || /[\x00-\x1f\x7f]/.test(s)) return '';
+  let decoded = s;
+  for (let i = 0; i < 2; i++) {
+    try {
+      const next = decodeURIComponent(decoded);
+      if (next === decoded) break;
+      decoded = next;
+    } catch (_) {
+      return '';
+    }
+  }
+  if (/[\x00-\x1f\x7f]/.test(decoded)) return '';
   const compact = s.replace(/\s+/g, '');
-  if (/^https:\/\//i.test(compact)) return s;
-  // Block protocol schemes (javascript:, vbscript:, data:, file:, http:) and path traversal.
-  if (/^[a-z][a-z0-9+.-]*:/i.test(compact) || compact.startsWith('//') || /(?:^|[/\\])\.\.(?:[/\\]|$)/.test(s)) {
+  const compactDecoded = decoded.replace(/\s+/g, '');
+  if (/^https:\/\//i.test(compact)) {
+    if (/(?:^|[/\\])\.\.(?:[/\\]|$)/.test(decoded)) return '';
+    return s;
+  }
+  // Block protocol schemes (javascript:, vbscript:, data:, file:, http:), protocol-relative, root-absolute, and traversal (including percent-encoded).
+  if (
+    /^[a-z][a-z0-9+.-]*:/i.test(compact) ||
+    /^[a-z][a-z0-9+.-]*:/i.test(compactDecoded) ||
+    compact.startsWith('//') ||
+    compactDecoded.startsWith('//') ||
+    /^[/\\]/.test(s) ||
+    /^[/\\]/.test(decoded) ||
+    /(?:^|[/\\])\.\.(?:[/\\]|$)/.test(s) ||
+    /(?:^|[/\\])\.\.(?:[/\\]|$)/.test(decoded)
+  ) {
     return '';
   }
   return s.replace(/\\/g, '/');
@@ -54,8 +78,21 @@ function sanitizeAccentColor(raw) {
 }
 
 function finiteNonNeg(v) {
-  const n = Number(v);
-  return Number.isFinite(n) && n >= 0 ? n : 0;
+  if (typeof v === 'number') return Number.isFinite(v) && v >= 0 ? v : 0;
+  if (typeof v === 'string' && v.trim() !== '') {
+    const n = Number(v.trim());
+    return Number.isFinite(n) && n >= 0 ? n : 0;
+  }
+  return 0;
+}
+
+function parseOptionalNonNeg(v) {
+  if (typeof v === 'number') return Number.isFinite(v) && v >= 0 ? v : null;
+  if (typeof v === 'string' && v.trim() !== '') {
+    const n = Number(v.trim());
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  }
+  return null;
 }
 
 function escapeJsonForHtmlScript(value) {
@@ -109,6 +146,10 @@ function buildOrganizationShowcasePortal(opts = {}) {
   const totalPassed = results.reduce((s, r) => s + finiteNonNeg(r.newPassedChecks), 0);
   const totalFailed = results.reduce((s, r) => s + finiteNonNeg(r.newFailedChecks), 0);
   const totalOrigFailed = results.reduce((s, r) => s + finiteNonNeg(r.origFailedChecks), 0);
+  const verifiedAfterCount = results.filter((r) => parseOptionalNonNeg(r.newFailedChecks) !== null).length;
+  const unverifiedAfterCount = results.length - verifiedAfterCount;
+  const hasAnyOrigChecks = results.some((r) => parseOptionalNonNeg(r.origFailedChecks) !== null);
+  const hasPagesData = results.some((r) => parseOptionalNonNeg(r.pages) !== null);
   const categories = Array.from(new Set(results.map((r) => String(r.category || '').trim()).filter(Boolean))).sort();
 
   const summary = {
@@ -116,6 +157,8 @@ function buildOrganizationShowcasePortal(opts = {}) {
     generatedAt: new Date().toISOString(),
     orgName,
     totalDocs: results.length,
+    verifiedAfterCount,
+    unverifiedAfterCount,
     totalOrigFailed,
     totalPassed,
     totalFailed,
@@ -131,7 +174,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">${robotsMeta}${referrerMeta}
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self'; base-uri 'none'; form-action 'none'">
 <title>${escHtml(orgName)} — AlloFlow Accessibility Pilot</title>
 <style>
   :root{--brand:${accentColor};--ink:#0f172a;--muted:#475569;--border:#cbd5e1;--bg:#f8fafc;--focus:#0b57d0;--focus-dark:#ffd166;}
@@ -163,8 +206,15 @@ function buildOrganizationShowcasePortal(opts = {}) {
   .fail{background:#fee2e2;color:#991b1b}
   .unverified{background:#fef3c7;color:#78350f;border:1px solid #d97706}
   .links a{display:inline-block;margin:0.15rem 0.35rem 0.15rem 0;padding:0.25rem 0.55rem;border-radius:6px;background:#eef2ff;color:#1e3a8a;text-decoration:none;font-weight:600;font-size:0.82rem}
+  .audio-btn{display:inline-block;margin:0.15rem 0.35rem 0.15rem 0;padding:0.25rem 0.55rem;border-radius:6px;border:1px solid #1e3a8a;background:#fff;color:#1e3a8a;font-weight:600;font-size:0.82rem;cursor:pointer}
+  .lazy-audio-slot audio{display:block;margin-top:0.35rem;max-width:260px;height:36px}
+  .audio-err{display:block;margin-top:0.25rem;font-size:0.8rem;color:#991b1b;font-weight:600}
+  tbody tr[hidden]{display:none}
+  .sort-th-btn{font:inherit;color:inherit;background:transparent;border:1px solid transparent;padding:0.15rem 0.25rem;margin:-0.15rem -0.25rem;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:0.3rem;text-align:left}
+  .sort-th-btn:hover{text-decoration:underline}
+  .sort-ind{font-size:0.85em;color:#334155}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-  @media (forced-colors:active){.pill,.links a{border:1px solid CanvasText}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.table-wrap:focus-visible{outline:3px solid Highlight}}
+  @media (forced-colors:active){.pill,.links a,#exportCsvBtn,#resetFilter{border:1px solid CanvasText}th[aria-sort="ascending"] .sort-th-btn,th[aria-sort="descending"] .sort-th-btn{border-color:Highlight}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.table-wrap:focus-visible{outline:3px solid Highlight}}
   @media print{.filter-bar,.skip-link,header nav{display:none!important}body{background:#fff}header{background:#fff;color:#000;border-bottom:2px solid #000}header p{color:#000!important}tr{break-inside:avoid}}
 </style>
 </head>
@@ -180,38 +230,54 @@ function buildOrganizationShowcasePortal(opts = {}) {
 </div></header>
 <main id="main-content">
   <section class="kpis" aria-label="Pilot metrics">
-    <div class="kpi"><strong>${results.length}</strong><span>${totalFailed > 0 ? 'Public documents audited (review flagged items)' : 'Verified public documents'}</span></div>
-    <div class="kpi"><strong>${totalFailed} Failed</strong><span>veraPDF PDF/UA-2 checks (${totalPassed.toLocaleString()} passed)</span></div>
-    ${totalOrigFailed > 0 ? `<div class="kpi"><strong>${totalOrigFailed.toLocaleString()} &rarr; ${totalFailed}</strong><span>Baseline PDF/UA failures resolved</span></div>` : ''}
+    <div class="kpi"><strong>${results.length}</strong><span>${unverifiedAfterCount === results.length && results.length > 0 ? 'Documents cataloged (validation pending)' : (unverifiedAfterCount > 0 ? `Documents (${unverifiedAfterCount} unverified)` : (totalFailed > 0 ? 'Public documents audited (review flagged items)' : 'Automated checks complete (human review required)'))}</span></div>
+    <div class="kpi"><strong>${unverifiedAfterCount === results.length && results.length > 0 ? 'N/A' : (unverifiedAfterCount > 0 ? `${totalFailed} Known Failed` : `${totalFailed} Failed`)}</strong><span>${unverifiedAfterCount === results.length && results.length > 0 ? 'Validator results unavailable' : (unverifiedAfterCount > 0 ? `veraPDF PDF/UA-2 (${verifiedAfterCount}/${results.length} checked, ${totalPassed.toLocaleString()} passed)` : `veraPDF PDF/UA-2 checks (${totalPassed.toLocaleString()} passed)`)}</span></div>
+    ${hasAnyOrigChecks && totalOrigFailed > 0 ? `<div class="kpi"><strong>${totalOrigFailed.toLocaleString()} &rarr; ${unverifiedAfterCount === results.length ? 'N/A' : totalFailed}</strong><span>Baseline PDF/UA failures ${unverifiedAfterCount > 0 ? '(partial results)' : 'resolved'}</span></div>` : ''}
   </section>
   <div class="filter-bar">
     <label for="docFilter"><strong>Filter documents:</strong></label>
     <input id="docFilter" type="search" placeholder="Search by title or category...">
     ${categories.length > 1 ? `<label for="catFilter"><strong>Category:</strong></label><select id="catFilter"><option value="">All categories</option>${categories.map((c) => `<option value="${escHtml(c.toLowerCase())}">${escHtml(c)}</option>`).join('')}</select>` : ''}
+    <label for="sortFilter"><strong>Sort:</strong></label>
+    <select id="sortFilter">
+      <option value="default">Default order</option>
+      <option value="title">Title (A–Z)</option>
+      <option value="before_desc">Baseline fails (high → low)</option>
+      <option value="after_desc">Remaining fails (high → low)</option>
+      ${hasPagesData ? '<option value="pages_desc">Pages (high → low)</option>' : ''}
+      <option value="review_first">Needs review first</option>
+    </select>
     <button type="button" id="resetFilter" style="padding:0.45rem 0.75rem;border:1px solid #64748b;border-radius:8px;background:#fff;color:#0f172a;font-size:0.86rem;font-weight:600;cursor:pointer" hidden>Reset filters</button>
+    <button type="button" id="exportCsvBtn" style="padding:0.45rem 0.75rem;border:1px solid #64748b;border-radius:8px;background:#fff;color:#0f172a;font-size:0.86rem;font-weight:600;cursor:pointer">Export CSV</button>
     <span id="filterCount" role="status" aria-live="polite" style="font-size:0.86rem;color:#475569">Showing ${results.length} of ${results.length}</span>
+    <span id="audioStatus" class="sr-only" role="status" aria-live="polite"></span>
   </div>
   <div class="table-wrap" role="region" tabindex="0" aria-label="Pilot documents and accessible formats">
   <table>
     <caption>Accessible document pilot catalog (${results.length} documents)</caption>
-    <thead><tr><th scope="col">Document</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Formats</th></tr></thead>
+    <thead><tr><th scope="col" aria-sort="none" data-sort-col="title"><button type="button" class="sort-th-btn" data-sort-target="title">Document <span class="sort-ind" aria-hidden="true">&#8597;</span></button></th><th scope="col" aria-sort="none" data-sort-col="before_desc"><button type="button" class="sort-th-btn" data-sort-target="before_desc">Before <span class="sort-ind" aria-hidden="true">&#8597;</span></button></th><th scope="col" aria-sort="none" data-sort-col="after_desc"><button type="button" class="sort-th-btn" data-sort-target="after_desc">After <span class="sort-ind" aria-hidden="true">&#8597;</span></button></th><th scope="col">Formats</th></tr></thead>
     <tbody id="docRows">
       ${results
         .map(
-          (r) => {
+          (r, rowIdx) => {
             const docLabel = escHtml(r.title || r.id);
             const srSuffix = `<span class="sr-only"> — ${docLabel}</span>`;
-            const hasAfterFail = r.newFailedChecks != null && Number.isFinite(Number(r.newFailedChecks)) && Number(r.newFailedChecks) >= 0;
-            const afterFailNum = hasAfterFail ? Number(r.newFailedChecks) : null;
-            const hasAfterPass = r.newPassedChecks != null && Number.isFinite(Number(r.newPassedChecks)) && Number(r.newPassedChecks) >= 0;
-            const afterPassNum = hasAfterPass ? Number(r.newPassedChecks) : null;
+            const origFailNum = parseOptionalNonNeg(r.origFailedChecks);
+            const hasOrigFail = origFailNum !== null;
+            const afterFailNum = parseOptionalNonNeg(r.newFailedChecks);
+            const hasAfterFail = afterFailNum !== null;
+            const afterPassNum = parseOptionalNonNeg(r.newPassedChecks);
+            const hasAfterPass = afterPassNum !== null;
+            const pagesNum = parseOptionalNonNeg(r.pages);
+            const needsReviewFlag = (!hasAfterFail || afterFailNum > 0 || r.needsReview === true) ? '1' : '0';
             const afterCls = !hasAfterFail ? 'unverified' : (afterFailNum > 0 ? 'fail' : 'pass');
             const afterText = !hasAfterFail
               ? (hasAfterPass ? `Unverified fails / ${afterPassNum.toLocaleString()} passed` : 'Validator result unavailable')
-              : `${afterFailNum} failed / ${(afterPassNum || 0).toLocaleString()} passed`;
-            return `<tr data-q="${escHtml(`${r.title || r.id} ${r.category || ''}`.toLowerCase())}" data-cat="${escHtml(String(r.category || '').toLowerCase())}">
+              : (hasAfterPass ? `${afterFailNum} failed / ${afterPassNum.toLocaleString()} passed` : `${afterFailNum} failed (passed count unrecorded)`);
+            const slotId = `audio-slot-${rowIdx}`;
+            return `<tr data-q="${escHtml(`${r.title || r.id} ${r.category || ''}`.toLowerCase())}" data-cat="${escHtml(String(r.category || '').toLowerCase())}" data-title="${escHtml(String(r.title || r.id || '').toLowerCase())}" data-orig-fails="${hasOrigFail ? origFailNum : ''}" data-after-fails="${hasAfterFail ? afterFailNum : ''}" data-pages="${pagesNum !== null ? pagesNum : ''}" data-needs-review="${needsReviewFlag}">
         <th scope="row"><strong>${docLabel}</strong>${r.category ? `<br><span style="color:#475569;font-size:0.82rem">${escHtml(r.category)}</span>` : ''}</th>
-        <td><span class="pill fail">${r.origFailedChecks != null && Number.isFinite(Number(r.origFailedChecks)) && Number(r.origFailedChecks) >= 0 ? `${Number(r.origFailedChecks).toLocaleString()} fails` : 'Original'}</span></td>
+        <td><span class="pill ${hasOrigFail ? 'fail' : 'unverified'}">${hasOrigFail ? `${origFailNum.toLocaleString()} fails` : 'Baseline unavailable'}</span></td>
         <td><span class="pill ${afterCls}">${afterText}</span></td>
         <td class="links">
           ${r.relHtml ? `<a href="${escHtml(r.relHtml)}">HTML${srSuffix}</a>` : ''}
@@ -221,7 +287,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
           ${r.relEpub ? `<a href="${escHtml(r.relEpub)}" download>EPUB 3${srSuffix}</a>` : ''}
           ${r.relDocx ? `<a href="${escHtml(r.relDocx)}" download>Word (.docx)${srSuffix}</a>` : ''}
           ${r.relMarkdown ? `<a href="${escHtml(r.relMarkdown)}" download>Markdown${srSuffix}</a>` : ''}
-          ${r.relAudio ? `<a href="${escHtml(r.relAudio)}" target="_blank" rel="noopener">Audio (MP3)<span class="sr-only"> — ${docLabel} (opens in new tab)</span></a>` : ''}
+          ${r.relAudio ? `<a href="${escHtml(r.relAudio)}" target="_blank" rel="noopener">Audio (MP3)<span class="sr-only"> — ${docLabel} (opens in new tab)</span></a><button type="button" class="audio-btn" data-audio-src="${escHtml(r.relAudio)}" data-audio-title="${docLabel}" aria-expanded="false" aria-controls="${slotId}">Listen inline${srSuffix}</button><span id="${slotId}" class="lazy-audio-slot" hidden></span>` : ''}
           ${r.relReport ? `<a href="${escHtml(r.relReport)}">Report${srSuffix}</a>` : ''}
           <a href="BEFORE_AFTER_DEMO.html?doc=${encodeURIComponent(String(r.id || ''))}">Side-by-Side${srSuffix}</a>
         </td>
@@ -229,6 +295,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
           }
         )
         .join('\n      ')}
+      <tr id="emptyRow" hidden><td colspan="4" style="padding:1.5rem 1rem;text-align:center;color:#475569;font-size:0.95rem">No matching documents. Clear search or <button type="button" id="emptyResetBtn" style="padding:0.35rem 0.7rem;border:1px solid #64748b;border-radius:6px;background:#fff;color:#0f172a;font-size:0.86rem;font-weight:600;cursor:pointer">reset filters</button>.</td></tr>
     </tbody>
   </table>
   </div>
@@ -237,25 +304,174 @@ function buildOrganizationShowcasePortal(opts = {}) {
 (function () {
   var qEl = document.getElementById('docFilter');
   var cEl = document.getElementById('catFilter');
+  var sEl = document.getElementById('sortFilter');
+  var sortHeaders = Array.prototype.slice.call(document.querySelectorAll('th[data-sort-col]'));
+  var sortThBtns = Array.prototype.slice.call(document.querySelectorAll('.sort-th-btn'));
   var rEl = document.getElementById('resetFilter');
+  var exportCsvBtn = document.getElementById('exportCsvBtn');
+  var emptyRow = document.getElementById('emptyRow');
+  var emptyResetBtn = document.getElementById('emptyResetBtn');
   var stEl = document.getElementById('filterCount');
-  var rows = Array.prototype.slice.call(document.querySelectorAll('#docRows tr'));
-  function apply() {
+  var audioStEl = document.getElementById('audioStatus');
+  var tbody = document.getElementById('docRows');
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#docRows tr[data-q]'));
+  rows.forEach(function (tr, idx) { tr.setAttribute('data-orig-idx', String(idx)); });
+  function syncAriaSort(mode) {
+    sortHeaders.forEach(function (th) {
+      var col = th.getAttribute('data-sort-col');
+      var ind = th.querySelector('.sort-ind');
+      if (col === mode) {
+        var dir = mode === 'title' ? 'ascending' : 'descending';
+        th.setAttribute('aria-sort', dir);
+        if (ind) ind.textContent = dir === 'ascending' ? '\\u25b2' : '\\u25bc';
+      } else {
+        th.setAttribute('aria-sort', 'none');
+        if (ind) ind.textContent = '\\u2195';
+      }
+    });
+  }
+  function safeAudioSrc(raw) {
+    var s = String(raw || '').trim();
+    if (!s || /[\\x00-\\x1f\\x7f]/.test(s)) return '';
+    var d = s;
+    for (var i = 0; i < 2; i++) {
+      try { var n = decodeURIComponent(d); if (n === d) break; d = n; } catch (_) { return ''; }
+    }
+    var c = s.replace(/\\s+/g, ''), cd = d.replace(/\\s+/g, '');
+    if (/^https:\\/\\//i.test(c) && !/(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)/.test(d)) return s;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(c) || /^[a-z][a-z0-9+.-]*:/i.test(cd) || c.indexOf('//') === 0 || cd.indexOf('//') === 0 || /^[/\\\\]/.test(s) || /^[/\\\\]/.test(d) || /(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)/.test(d)) return '';
+    return s;
+  }
+  function numAttrOrMissing(el, attr) {
+    var v = el.getAttribute(attr);
+    if (v === null || v === '') return -1;
+    var n = Number(v);
+    return isFinite(n) && n >= 0 ? n : -1;
+  }
+  function syncUrl() {
+    try {
+      if (!window.URLSearchParams || !window.history || !window.history.replaceState || window.location.protocol === 'file:') return;
+      var p = new URLSearchParams(window.location.search);
+      var q = (qEl ? qEl.value : '').trim();
+      var c = cEl ? cEl.value : '';
+      var s = sEl ? sEl.value : 'default';
+      if (q) p.set('q', q); else p.delete('q');
+      if (c) p.set('cat', c); else p.delete('cat');
+      if (s && s !== 'default') p.set('sort', s); else p.delete('sort');
+      var qs = p.toString();
+      window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+    } catch (_) {}
+  }
+  function sortRows() {
+    if (!tbody || !sEl) return;
+    var mode = sEl.value || 'default';
+    var sorted = rows.slice().sort(function (a, b) {
+      var cmp = 0;
+      if (mode === 'title') cmp = (a.getAttribute('data-title') || '').localeCompare(b.getAttribute('data-title') || '');
+      else if (mode === 'before_desc') cmp = numAttrOrMissing(b, 'data-orig-fails') - numAttrOrMissing(a, 'data-orig-fails');
+      else if (mode === 'after_desc') cmp = numAttrOrMissing(b, 'data-after-fails') - numAttrOrMissing(a, 'data-after-fails');
+      else if (mode === 'pages_desc') cmp = numAttrOrMissing(b, 'data-pages') - numAttrOrMissing(a, 'data-pages');
+      else if (mode === 'review_first') cmp = Number(b.getAttribute('data-needs-review') || 0) - Number(a.getAttribute('data-needs-review') || 0);
+      if (cmp !== 0) return cmp;
+      return Number(a.getAttribute('data-orig-idx') || 0) - Number(b.getAttribute('data-orig-idx') || 0);
+    });
+    sorted.forEach(function (tr) { tbody.appendChild(tr); });
+    if (emptyRow) tbody.appendChild(emptyRow);
+    syncAriaSort(mode);
+  }
+  function apply(skipUrl) {
+    sortRows();
     var q = (qEl ? qEl.value : '').trim().toLowerCase();
     var c = cEl ? cEl.value : '';
+    var s = sEl ? sEl.value : 'default';
+    var sLabel = (sEl && sEl.options && sEl.selectedIndex >= 0) ? sEl.options[sEl.selectedIndex].text : 'Default order';
     var shown = 0;
     rows.forEach(function (tr) {
       var okQ = !q || (tr.dataset.q || '').includes(q);
       var okC = !c || (tr.dataset.cat || '') === c;
       var vis = okQ && okC;
-      tr.style.display = vis ? '' : 'none';
+      tr.hidden = !vis;
       if (vis) shown += 1;
     });
-    if (rEl) rEl.hidden = !(q || c);
-    if (stEl) stEl.textContent = 'Showing ' + shown + ' of ' + rows.length;
+    if (rEl) rEl.hidden = !(q || c || s !== 'default');
+    if (emptyRow) emptyRow.hidden = shown > 0;
+    if (stEl) stEl.textContent = 'Showing ' + shown + ' of ' + rows.length + (s !== 'default' ? ' (sorted by ' + sLabel + ')' : '');
+    if (!skipUrl) syncUrl();
+  }
+  try {
+    if (window.URLSearchParams) {
+      var initP = new URLSearchParams(window.location.search);
+      var iq = initP.get('q'), ic = initP.get('cat'), is = initP.get('sort');
+      if (iq && qEl) qEl.value = iq;
+      if (ic && cEl && Array.prototype.some.call(cEl.options, function (o) { return o.value === ic; })) cEl.value = ic;
+      if (is && sEl && Array.prototype.some.call(sEl.options, function (o) { return o.value === is; })) sEl.value = is;
+      if (iq || ic || is) apply(true);
+    }
+  } catch (_) {}
+  function pauseOtherAudio(current) {
+    if (!tbody) return;
+    Array.prototype.forEach.call(tbody.querySelectorAll('audio'), function (a) {
+      if (a !== current && !a.paused) a.pause();
+    });
+  }
+  if (tbody) {
+    tbody.addEventListener('play', function (ev) {
+      if (ev.target && ev.target.tagName === 'AUDIO') pauseOtherAudio(ev.target);
+    }, true);
+    tbody.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('.audio-btn') : null;
+      if (!btn) return;
+      var slotId = btn.getAttribute('aria-controls');
+      var slot = slotId ? document.getElementById(slotId) : btn.nextElementSibling;
+      if (!slot || !slot.classList || !slot.classList.contains('lazy-audio-slot')) return;
+      var title = btn.getAttribute('data-audio-title') || 'document';
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      if (expanded) {
+        var existing = slot.querySelector('audio');
+        if (existing) existing.pause();
+        slot.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+        if (audioStEl) audioStEl.textContent = 'Closed inline audio player for ' + title + '.';
+        return;
+      }
+      if (!slot.querySelector('audio')) {
+        var src = safeAudioSrc(btn.getAttribute('data-audio-src'));
+        if (!src) {
+          var badMsg = document.createElement('span');
+          badMsg.className = 'audio-err';
+          badMsg.textContent = 'Audio file link is invalid or unavailable.';
+          slot.appendChild(badMsg);
+          slot.hidden = false;
+          btn.setAttribute('aria-expanded', 'true');
+          if (audioStEl) audioStEl.textContent = 'Audio unavailable for ' + title + '.';
+          return;
+        }
+        var audio = document.createElement('audio');
+        audio.controls = true;
+        audio.preload = 'none';
+        audio.setAttribute('aria-label', 'Audio narration for ' + title);
+        audio.addEventListener('error', function () {
+          var err = slot.querySelector('.audio-err');
+          if (!err) {
+            err = document.createElement('span');
+            err.className = 'audio-err';
+            slot.appendChild(err);
+          }
+          err.textContent = 'Unable to load audio inline. Use the Audio (MP3) link to open directly.';
+          if (audioStEl) audioStEl.textContent = 'Unable to load audio inline for ' + title + '.';
+        });
+        audio.src = src;
+        slot.appendChild(audio);
+      }
+      var targetAudio = slot.querySelector('audio');
+      pauseOtherAudio(targetAudio);
+      slot.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      if (audioStEl) audioStEl.textContent = 'Opened inline audio player for ' + title + '.';
+    });
   }
   if (qEl) {
-    qEl.addEventListener('input', apply);
+    qEl.addEventListener('input', function () { apply(); });
     qEl.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape' && !ev.isComposing && qEl.value) {
         qEl.value = '';
@@ -263,15 +479,79 @@ function buildOrganizationShowcasePortal(opts = {}) {
       }
     });
   }
-  if (cEl) cEl.addEventListener('change', apply);
-  if (rEl) {
-    rEl.addEventListener('click', function () {
-      if (qEl) qEl.value = '';
-      if (cEl) cEl.value = '';
+  if (cEl) cEl.addEventListener('change', function () { apply(); });
+  if (sEl) sEl.addEventListener('change', function () { apply(); });
+  sortThBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!sEl) return;
+      var target = btn.getAttribute('data-sort-target') || 'default';
+      sEl.value = (sEl.value === target) ? 'default' : target;
       apply();
-      if (qEl) qEl.focus();
     });
+  });
+  function resetAll() {
+    if (qEl) qEl.value = '';
+    if (cEl) cEl.value = '';
+    if (sEl) sEl.value = 'default';
+    apply();
+    if (qEl) qEl.focus();
   }
+  function csvCell(val) {
+    var raw = String(val == null ? '' : val);
+    var dangerous = /^[=+\\-@\\t\\r]/.test(raw) || /^[ \\t]*[=+\\-@\\t\\r]/.test(raw);
+    var s = raw.replace(/\\r\\n/g, '\\n').replace(/\\r/g, '\\n');
+    if (dangerous) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function exportVisibleCsv() {
+    var vis = Array.prototype.slice.call(document.querySelectorAll('#docRows tr[data-q]')).filter(function (tr) { return !tr.hidden; });
+    if (!vis.length) {
+      if (stEl) stEl.textContent = 'No visible rows to export.';
+      return;
+    }
+    var header = ['Title', 'Category', 'Pages', 'Needs Review', 'Before Failed', 'After Failed', 'Before Summary', 'After Summary', 'Links'];
+    var lines = [header.map(csvCell).join(',')];
+    for (var i = 0; i < vis.length; i++) {
+      var tr = vis[i];
+      var th = tr.querySelector('th[scope="row"] strong');
+      var tds = tr.querySelectorAll('td');
+      var linkEls = Array.prototype.slice.call(tr.querySelectorAll('.links a[href]'));
+      var links = linkEls.map(function (a) { return a.getAttribute('href') || ''; }).filter(Boolean).join('; ');
+      lines.push([
+        th ? th.textContent.trim() : '',
+        tr.getAttribute('data-cat') || '',
+        tr.getAttribute('data-pages') || '',
+        tr.getAttribute('data-needs-review') === '1' ? 'yes' : 'no',
+        tr.getAttribute('data-orig-fails') || '',
+        tr.getAttribute('data-after-fails') || '',
+        tds[0] ? tds[0].textContent.trim() : '',
+        tds[1] ? tds[1].textContent.trim() : '',
+        links
+      ].map(csvCell).join(','));
+    }
+    var csv = lines.join('\\r\\n') + '\\r\\n';
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'alloflow-showcase.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    if (stEl) stEl.textContent = 'Exported ' + vis.length + ' visible row(s) to CSV.';
+  }
+  if (rEl) rEl.addEventListener('click', resetAll);
+  if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetAll);
+  if (exportCsvBtn) exportCsvBtn.addEventListener('click', exportVisibleCsv);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || !qEl) return;
+    var t = ev.target;
+    var tag = t && t.tagName ? t.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    ev.preventDefault();
+    qEl.focus();
+  });
 })();
 </script>
 </body>
@@ -286,7 +566,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">${robotsMeta}${referrerMeta}
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Request an Accessible Copy — ${escHtml(orgName)}</title>
 <style>
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:760px;margin:2rem auto;padding:0 1.25rem;line-height:1.6;color:#0f172a;background:#f8fafc}
@@ -311,9 +591,10 @@ function buildOrganizationShowcasePortal(opts = {}) {
   <p><a href="${escHtml(backHref)}">&larr; Back to ${escHtml(orgName)} Pilot Hub</a></p>
   <h1>Request an Accessible Copy (28 CFR &sect; 35.160)</h1>
   <p>Generate a self-contained request summary for any ${escHtml(orgName)} document in Braille (.brf), PDF/UA-2, EPUB 3, Large Print, Audio, or translated HTML. Everything stays in your browser; nothing is transmitted by this page.</p>
+  <noscript><p style="padding:0.75rem 1rem;border:1px solid #b45309;background:#fffbeb;color:#78350f;border-radius:8px"><strong>JavaScript required for local ticket generation:</strong> This offline page blocks form network submission (<code>form-action 'none'</code>). Enable JavaScript or send your request directly to ${contactEmail ? `<code>${escHtml(contactEmail)}</code>` : 'your organization&rsquo;s accessibility office'}.</p></noscript>
   <form id="reqForm">
     <label for="docTitle">Document Title or URL</label>
-    <input id="docTitle" type="text" required>
+    <input id="docTitle" type="text" autocomplete="off" required>
     <label for="reqFmt">Preferred Format</label>
     <select id="reqFmt">
       <option>Accessible Semantic HTML</option>
@@ -324,9 +605,10 @@ function buildOrganizationShowcasePortal(opts = {}) {
       <option>Large Print</option>
     </select>
     <label for="reqContact">Email or Phone</label>
-    <input id="reqContact" type="text" required>
+    <span id="reqContactHint" style="display:block;font-size:0.84rem;color:#475569;margin-bottom:0.2rem">Enter an email address (e.g., name@example.org) or phone number where we can send your copy.</span>
+    <input id="reqContact" type="text" autocomplete="email" aria-describedby="reqContactHint" required>
     <label for="reqNotes">Additional Needs or Language (optional)</label>
-    <input id="reqNotes" type="text" placeholder="e.g., Spanish, Grade 2 Braille, fillable form">
+    <input id="reqNotes" type="text" autocomplete="off" placeholder="e.g., Spanish, Grade 2 Braille, fillable form">
     <button type="submit">Generate Request Summary</button>
   </form>
   <section id="summaryBox" class="summary-box" hidden aria-labelledby="summaryHeading">
@@ -460,6 +742,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
     <span id="scoreBadge" class="badge unverified" hidden></span>
     <span id="status" role="status" aria-live="polite">Loading showcase_summary.json...</span>
   </div>
+  <p style="margin:0 0 0.75rem;font-size:0.86rem;color:#475569">Note: Preview frames intentionally disable embedded scripts for security; use <strong>Open directly</strong> to test interactive controls such as low-vision reading toolbars.</p>
   <div class="split">
     <div>
       <div class="pane-head"><strong>Original Document</strong><a id="leftOpen" href="#" hidden target="_blank" rel="noopener">Open directly</a></div>
@@ -476,9 +759,26 @@ function buildOrganizationShowcasePortal(opts = {}) {
 function safeSrc(raw) {
   var s = String(raw || '').trim();
   if (!s || /[\\x00-\\x1f\\x7f]/.test(s)) return 'about:blank';
+  var d = s;
+  for (var i = 0; i < 2; i++) {
+    try { var n = decodeURIComponent(d); if (n === d) break; d = n; } catch (_) { return 'about:blank'; }
+  }
+  if (/[\\x00-\\x1f\\x7f]/.test(d)) return 'about:blank';
   var compact = s.replace(/\\s+/g, '');
-  if (/^https:\\/\\//i.test(compact)) return s;
-  if (/^[a-z][a-z0-9+.-]*:/i.test(compact) || compact.indexOf('//') === 0 || /(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)/.test(s)) return 'about:blank';
+  var compactDec = d.replace(/\\s+/g, '');
+  if (/^https:\\/\\//i.test(compact)) {
+    return /(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)/.test(d) ? 'about:blank' : s;
+  }
+  if (
+    /^[a-z][a-z0-9+.-]*:/i.test(compact) ||
+    /^[a-z][a-z0-9+.-]*:/i.test(compactDec) ||
+    compact.indexOf('//') === 0 ||
+    compactDec.indexOf('//') === 0 ||
+    /^[/\\\\]/.test(s) ||
+    /^[/\\\\]/.test(d) ||
+    /(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)/.test(s) ||
+    /(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)/.test(d)
+  ) return 'about:blank';
   return s;
 }
 function loadShowcaseSummary() {
@@ -486,6 +786,9 @@ function loadShowcaseSummary() {
   var fallback = null;
   if (inlineEl && inlineEl.textContent) {
     try { fallback = JSON.parse(inlineEl.textContent, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) {}
+  }
+  if (window.location && window.location.protocol === 'file:' && fallback) {
+    return Promise.resolve(fallback);
   }
   return fetch('showcase_summary.json').then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -517,7 +820,17 @@ loadShowcaseSummary().then(function (d) {
     btnSr.setAttribute('aria-pressed', mode === 'sr' ? 'true' : 'false');
     show(sel.value);
   }
-  function show(id) {
+  function syncCompareUrl(id) {
+    try {
+      if (!window.URLSearchParams || !window.history || !window.history.replaceState || window.location.protocol === 'file:') return;
+      var p = new URLSearchParams(window.location.search);
+      if (id) p.set('doc', id); else p.delete('doc');
+      if (mode && mode !== 'html') p.set('mode', mode); else p.delete('mode');
+      var qs = p.toString();
+      window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+    } catch (_) {}
+  }
+  function show(id, skipUrl) {
     var cur = docs.find(function (x) { return x.id === id; }) || docs[0];
     if (!cur) return;
     sel.value = cur.id;
@@ -549,12 +862,21 @@ loadShowcaseSummary().then(function (d) {
     } else {
       badge.hidden = true;
     }
+    if (!skipUrl) syncCompareUrl(cur.id);
   }
   btnHtml.addEventListener('click', function () { setMode('html'); });
   btnPdf.addEventListener('click', function () { setMode('pdf'); });
   btnSr.addEventListener('click', function () { setMode('sr'); });
   sel.addEventListener('change', function () { show(sel.value); });
-  show(new URLSearchParams(location.search).get('doc'));
+  var initParams = new URLSearchParams(location.search);
+  var initMode = initParams.get('mode');
+  if (initMode === 'pdf' || initMode === 'sr') {
+    mode = initMode;
+    btnHtml.setAttribute('aria-pressed', 'false');
+    btnPdf.setAttribute('aria-pressed', mode === 'pdf' ? 'true' : 'false');
+    btnSr.setAttribute('aria-pressed', mode === 'sr' ? 'true' : 'false');
+  }
+  show(initParams.get('doc'), true);
 }).catch(function () {
   var st = document.getElementById('status');
   if (st) st.textContent = 'Unable to load document catalog.';

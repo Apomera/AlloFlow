@@ -7275,7 +7275,13 @@
     "voice_engine_off_desc": "Voice input and hands-free listening stay off. Spoken output remains available.",
     "voice_manage_piper": "Manage Piper downloads",
     "voice_piper_ready_group": "Piper · saved on this device",
-    "voice_piper_fast_hint": "fast, lower latency"
+    "voice_piper_fast_hint": "fast, lower latency",
+    "voice_diagnostics_title": "Voice diagnostics",
+    "voice_diagnostics_copied": "Voice diagnostics copied.",
+    "voice_diagnostics_copy_failed": "Could not copy diagnostics.",
+    "voice_diagnostics_copy": "Copy diagnostics",
+    "personal_ai_available": "Personal AI available",
+    "ai_tools_off": "AI tools off"
   },
   "translate": {
     "target_label": "Translate into",
@@ -35665,7 +35671,12 @@
       "vis1129_design_mixed": "Every batch holds both groups (solid boxes), so batch effects hit both groups.",
       "vis1129_design_partial": "Some batches hold only one group (dashed boxes): with this few donors, the groups cannot be fully balanced.",
       "vis1129_design_groups_note": "Groups matter most when your study question compares two groups.",
-      "vis1129_cmp_row_missing": "Not in this snapshot"
+      "vis1129_cmp_row_missing": "Not in this snapshot",
+      "study_selected": "Selected cluster",
+      "study_2d": "2D map",
+      "study_views": "Cluster embedding views",
+      "study_3d": "3D cluster cloud",
+      "study_compare": "Compare"
     },
     "fisherlab": {
       "sr_slow_below_one_knot_before_hauling_the_trap": "Slow below one knot before hauling the trap.",
@@ -37634,7 +37645,15 @@
       "worked_line_ok": "Correct: that is what this step gives.",
       "worked_line_wrong": "That line changes the solution. Check this step: {rule}.",
       "worked_title": "Worked example",
-      "working": "Working…"
+      "working": "Working…",
+      "study_2d": "2D scale",
+      "study_3d": "3D balance",
+      "study_compare": "Compare",
+      "study_views": "Balance scale views",
+      "study_leg_x": "x-blocks",
+      "study_leg_unit": "Unit weights",
+      "study_leg_neg": "Negative weights",
+      "study_leg_beam": "Balanced beam"
     },
     "allobotsage": {
       "sr_preset_save_cancelled": "Preset save cancelled.",
@@ -38013,7 +38032,14 @@
       "aria_review_option_plain": "Option {num}",
       "title_boss_defeated": "{name} (defeated)",
       "title_boss_undefeated": "{name} (not yet defeated)",
-      "aria_practice_in_study_hall": "Practice {name} in Study Hall"
+      "aria_practice_in_study_hall": "Practice {name} in Study Hall",
+      "study_2d": "2D quadrant",
+      "study_3d": "3D balance deck",
+      "study_compare": "Compare",
+      "study_views": "Workload balance views",
+      "study_leg_good": "High learning / safe",
+      "study_leg_risk": "Low learning / risky",
+      "study_leg_cur": "Current setting"
     },
     "anatomy": {
       "a11y_review": "Review {value1}: {value2}",
@@ -44001,7 +44027,15 @@
       "read_aloud_pair_aria": "Read {name} pair rule aloud",
       "read_aloud_trick_aria": "Read shortcut {name} aloud",
       "read_aloud_gloss_aria": "Read glossary term {term} aloud",
-      "read_aloud_thm_aria": "Read {name} theorem aloud"
+      "read_aloud_thm_aria": "Read {name} theorem aloud",
+      "study_2d": "2D protractor",
+      "study_3d": "3D angle",
+      "study_compare": "Compare",
+      "study_views": "Protractor and angle views",
+      "study_leg_base": "Base ray",
+      "study_leg_ray": "Measured ray",
+      "study_leg_arc": "Angle sector",
+      "study_leg_right": "Right-angle corner"
     },
     "applab": {
       "sr_generation_cancelled": "Generation cancelled",
@@ -47600,7 +47634,12 @@
       "open_coach_panel": "Ask the Offline Area Coach",
       "subject_badge": "Mathematics · Area Studio",
       "studio_subtitle": "Visual multiplication, partial products, division chunks, fractions & algebra tiles",
-      "read_aloud_intro_aria": "Read activity instructions aloud"
+      "read_aloud_intro_aria": "Read activity instructions aloud",
+      "study_2d": "2D model",
+      "study_3d": "3D partial slabs",
+      "study_compare": "Compare",
+      "study_views": "Area model views",
+      "study_leg_sel": "Selected region"
     },
     "areaperimeter": {
       "a": "A: ",
@@ -48788,7 +48827,14 @@
       "listen_prompt": "Listen",
       "subject_badge": "Mathematics · Geometry & Measurement",
       "copy_summary": "Copy study summary",
-      "download_summary": "Download .txt"
+      "download_summary": "Download .txt",
+      "study_2d": "2D grid",
+      "study_3d": "3D tiles & fence",
+      "study_compare": "Compare",
+      "study_views": "Area and perimeter views",
+      "study_leg_tile": "Counted area tile",
+      "study_leg_grid": "Uncounted square",
+      "study_leg_fence": "Perimeter fence"
     },
     "artstudio": {
       "webgl_lost_restart": "Restart 3D view",
@@ -55858,7 +55904,16 @@
       "debrief_downloaded": "Shift debrief downloaded.",
       "debrief_download_failed": "Download unavailable in this browser.",
       "copy_debrief": "Copy debrief",
-      "download_debrief": "Download .txt"
+      "download_debrief": "Download .txt",
+      "study_2d": "2D radar",
+      "study_3d": "3D airspace",
+      "study_compare": "Compare",
+      "study_views": "Airspace radar views",
+      "study_leg_traffic": "Aircraft & altitude",
+      "study_leg_selected": "Selected aircraft",
+      "study_leg_priority": "Priority / emergency",
+      "study_leg_conflict": "Separation conflict",
+      "study_leg_runway": "Runway & approach"
     },
     "autorepair": {
       "a11y_go_to": "Go to {value1}",
@@ -57065,7 +57120,15 @@
       "qa_read_aria": "Read science Q and A answer aloud",
       "qa_whynot_prefix": "Why not:",
       "region_shortcuts_aria": "Baking Lab. Keyboard shortcuts: 1 through {count} pick an activity, M or Escape returns to menu.",
-      "saucepan_stage_aria": "Saucepan discrete stage: {stage}"
+      "saucepan_stage_aria": "Saucepan discrete stage: {stage}",
+      "study_2d": "2D cutaway",
+      "study_3d": "3D oven & loaf",
+      "study_compare": "Compare",
+      "study_views": "Oven cutaway views",
+      "study_leg_crust": "Loaf crust",
+      "study_leg_crumb": "Crumb & air pockets",
+      "study_leg_coil": "Heating coil",
+      "study_leg_yeast": "Yeast cells"
     },
     "beehive": {
       "5": "⏭ +5",
@@ -68203,7 +68266,10 @@
       "study_about": "About",
       "study_deriv_tip": "Blue tube is f(x); gold beam is the tangent at x0. Back bars show signed slope f′(x): green positive, red negative.",
       "study_deriv_views": "Derivative views",
-      "study_slope_3d": "3D slope"
+      "study_slope_3d": "3D slope",
+      "leg_pos_area": "f(x) ≥ 0 (+)",
+      "leg_neg_area": "f(x) < 0 (−)",
+      "leg_tangent": "Tangent at x₀"
     },
     "cell": {
       "a11y_pause_simulation": "Pause simulation",
@@ -73133,7 +73199,15 @@
       "dilution_dots_caption": "A model: each dot stands for {mol} mol of solute. Adding solvent spreads the same dots through more liquid.",
       "decay_vt_singular": "{n} half-life, {pct} percent remaining",
       "decay_vt_plural": "{n} half-lives, {pct} percent remaining",
-      "ph_hunt_vt": "10 to the {exp} mol per liter; pH {ph}"
+      "ph_hunt_vt": "10 to the {exp} mol per liter; pH {ph}",
+      "study_2d": "2D molecules",
+      "study_3d": "3D balance scale",
+      "study_compare": "Compare",
+      "study_views": "Equation balance views",
+      "study_leg_left": "Reactants pan",
+      "study_leg_right": "Products pan",
+      "study_leg_bal": "Balanced fulcrum",
+      "study_leg_unbal": "Unbalanced tilt"
     },
     "circuit": {
       "guided_experiments_tested": "Guided experiments tested",
@@ -74953,7 +75027,14 @@
       "keeling_source_note": "The plotted values are a fixed, rounded educational sample of NOAA Mauna Loa CO₂ and NASA GISS temperature records through 2024. The source pages provide the complete records, methods, and later updates.",
       "keeling_noaa_source": "NOAA: monthly and annual Mauna Loa CO₂ records",
       "keeling_nasa_source": "NASA GISS: surface temperature analysis",
-      "keeling_temp_short": "Temp. (°C)"
+      "keeling_temp_short": "Temp. (°C)",
+      "study_2d": "2D chart",
+      "study_3d": "3D CO₂ & temp",
+      "study_compare": "Compare",
+      "study_views": "Keeling curve views",
+      "study_leg_co2": "Mauna Loa CO₂ (ppm)",
+      "study_leg_temp": "Temp anomaly (°C)",
+      "study_leg_ref": "400 ppm / 0 °C refs"
     },
     "coding": {
       "turtle": "Turtle",
@@ -75486,7 +75567,15 @@
       "challenge_read_aloud_aria": "Read active challenge aloud",
       "open_trace_lab_aria": "Open Code Trace Lab",
       "trace_lab_btn": "🧠 Trace Lab",
-      "toast_snapshot_saved": "📸 Code snapshot saved!"
+      "toast_snapshot_saved": "📸 Code snapshot saved!",
+      "study_2d": "2D chart",
+      "study_3d": "3D Big-O curves",
+      "study_compare": "Compare",
+      "study_views": "Big-O growth views",
+      "study_leg_fast": "O(1) / O(log n)",
+      "study_leg_mid": "O(n) / O(n²)",
+      "study_leg_exp": "O(2ⁿ) exponential",
+      "study_leg_cur": "Your estimate"
     },
     "common": {
       "u2b50": "⭐ +",
@@ -75510,7 +75599,12 @@
       "study_down": "Tilt down",
       "study_minus": "Zoom out",
       "study_plus": "Zoom in",
-      "study_loading": "Loading 3D…"
+      "study_loading": "Loading 3D…",
+      "study_legend": "Model legend",
+      "study_front": "Front",
+      "study_front_aria": "Front angle",
+      "study_top": "Top",
+      "study_top_aria": "Top angle"
     },
     "companionplanting": {
       "a11y_planning_mode": "Planning mode",
@@ -76505,7 +76599,15 @@
       "a11y_ideal_ph_ranges_in_this_game": "Ideal soil pH ranges used in this game",
       "pairs_evidence_intro": "Many companion planting charts are garden tradition. Each pair below is graded: Tested, Mixed results, or Garden tradition.",
       "rotate_families_3_to_4_years_v2": "Wait 3 to 4 years before a plant family goes back in the same spot. Many plant diseases live in the soil for years, so rotating keeps them from building up.",
-      "pests_sources_note": "Sources: UC IPM and university extension guides. Some controls only help a little, and the cards say so."
+      "pests_sources_note": "Sources: UC IPM and university extension guides. Some controls only help a little, and the cards say so.",
+      "study_leg_canopy": "Canopy / foliage",
+      "study_leg_pollinator": "Pollinator bloom / ready",
+      "study_leg_moisture": "Soil moisture zone",
+      "study_leg_nodules": "N-fixing root nodules",
+      "study_25d": "2.5D garden",
+      "study_views": "Garden cutaway views",
+      "study_3d": "3D bed cutaway",
+      "study_compare": "Compare"
     },
     "converter": {
       "u2705_saved_to_history": "✅ Saved to history!",
@@ -77683,7 +77785,15 @@
       "svg_q1": "I",
       "svg_q2": "II",
       "svg_q3": "III",
-      "svg_q4": "IV"
+      "svg_q4": "IV",
+      "study_2d": "2D grid",
+      "study_3d": "3D quadrants",
+      "study_compare": "Compare",
+      "study_views": "Quadrant coordinate views",
+      "study_leg_focus": "Focus point",
+      "study_leg_refx": "Reflect x-axis",
+      "study_leg_refy": "Reflect y-axis",
+      "study_leg_refo": "Reflect origin"
     },
     "cyberdefense": {
       "pattern_found": "Pattern found:",
@@ -78335,7 +78445,17 @@
       "inbox_triage_time_remaining": "Inbox triage time remaining",
       "technical_email_header_details": "Technical email header details",
       "choose_your_email_verdict": "Choose your email verdict",
-      "logged_defense_observations": "Logged defense observations"
+      "logged_defense_observations": "Logged defense observations",
+      "study_2d": "2D view",
+      "study_3d_wheel": "3D cipher rings",
+      "study_3d_net": "3D packet map",
+      "study_compare": "Compare",
+      "study_views": "Cyber defense views",
+      "study_leg_plain": "Plain ring / inside",
+      "study_leg_key": "Coded ring / outside",
+      "study_leg_link": "Active pair / packet",
+      "study_leg_flag": "Flagged / suspicious",
+      "study_leg_ok": "Expected packet"
     },
     "data_plot": {
       "correct": "✅ Correct! ",
@@ -78968,7 +79088,14 @@
       "wb_coach_offline_btn": "Get Socratic Question (Offline)",
       "wb_coach_thinking": "Thinking…",
       "wb_coach_ai_btn": "Ask AI Thinking Partner",
-      "wb_coach_read": "Read Question Aloud"
+      "wb_coach_read": "Read Question Aloud",
+      "study_2d": "2D scatter",
+      "study_3d": "3D layers",
+      "study_compare": "Compare",
+      "study_views": "Scatter plot views",
+      "study_leg_pooled": "All cases trend",
+      "study_leg_group": "Group layers",
+      "study_leg_test": "Test outlier"
     },
     "dataplot": {
       "tab_data_tools": "Data tools",
@@ -80402,7 +80529,13 @@
       "key_outliers": "Outliers",
       "quick_starters_group": "Quick starter datasets",
       "quick_starters_label": "Quick starters:",
-      "subject_badge": "Statistics · Data Lab"
+      "subject_badge": "Statistics · Data Lab",
+      "study_2d": "2D chart",
+      "study_3d": "3D data stage",
+      "study_compare": "Compare",
+      "study_views": "Data plot views",
+      "study_leg_series": "Data values",
+      "study_leg_out": "Outlier"
     },
     "datastudio": {
       "mode_regression_fitting": "Regression & curve fitting",
@@ -80736,7 +80869,14 @@
       "sublab_anscombe": "🔬 Anscombe & Causation",
       "sublab_matchmaker": "🎯 Chart-Choice Matchmaker",
       "sublab_outlier": "⚖️ Outlier & Center Lab",
-      "solved_word": "solved"
+      "solved_word": "solved",
+      "study_2d": "2D chart",
+      "study_3d": "3D stage",
+      "study_compare": "Compare",
+      "study_views": "Chart views",
+      "study_leg_data": "Data values",
+      "study_leg_mean": "Mean / trend",
+      "study_leg_med": "Median"
     },
     "decomposer": {
       "element_tile_aria": "{name}, atomic number {num}, {count} atoms",
@@ -80943,7 +81083,15 @@
       "eco_coach_title": "Offline Ecology Coach",
       "eco_coach_subtitle": "Live deterministic diagnosis of C:N balance, moisture, oxygen, and trophic bottlenecks (100% offline).",
       "eco_coach_read_aria": "Read offline ecology diagnosis aloud",
-      "eco_coach_read_btn": "Read diagnosis"
+      "eco_coach_read_btn": "Read diagnosis",
+      "study_leg_atoms": "Element atoms",
+      "study_leg_trace": "Broken bond trace",
+      "study_leg_bond": "Chemical bond",
+      "study_leg_well": "Containment well",
+      "study_2d": "2D schematic",
+      "study_views": "Molecular structure views",
+      "study_3d": "3D molecule",
+      "study_compare": "Compare"
     },
     "dinolab": {
       "dig_previously_identified": "Previously identified in this activity: ",
@@ -86617,7 +86765,17 @@
       "cc_split_title": "Where your payments go",
       "iq_bar_gdp": "GDP growth",
       "iq_bar_inf": "Inflation",
-      "iq_bar_un": "Unemployment"
+      "iq_bar_un": "Unemployment",
+      "study_2d": "2D graph",
+      "study_3d": "3D market",
+      "study_compare": "Compare",
+      "study_views": "Supply and demand views",
+      "study_leg_d": "Demand (D)",
+      "study_leg_s": "Supply (S)",
+      "study_leg_cs": "Consumer surplus",
+      "study_leg_ps": "Producer surplus",
+      "study_leg_eq": "Equilibrium (E*)",
+      "study_leg_dwl": "Deadweight loss"
     },
     "ecosystem": {
       "a11y_initial_prey_initial_predators_carrying_capacity": "{prey} initial prey, {pred} initial predators, carrying capacity {inquiryCapacity}: {label}",
@@ -87623,7 +87781,15 @@
       "hospital_capacity_a11y": "Hospital capacity used",
       "inquiry_key_s": "Susceptible (S)",
       "inquiry_key_i": "Infected (I)",
-      "inquiry_key_r": "Recovered (R)"
+      "inquiry_key_r": "Recovered (R)",
+      "study_leg_s": "Susceptible (S)",
+      "study_leg_i": "Infected (I)",
+      "study_leg_r": "Recovered (R)",
+      "study_leg_peak": "Peak marker",
+      "study_2d": "2D curves",
+      "study_views": "SIR epidemic curve views",
+      "study_3d": "3D SIR landscape",
+      "study_compare": "Compare"
     },
     "evolab": {
       "island_habitat_meadow": "Sunlit meadow",
@@ -96483,7 +96649,17 @@
       "generate_ai_explanation_aria": "Generate AI explanation at {level} level",
       "re_explain": "🔄 Re-explain",
       "explain_btn": "🧠 Explain",
-      "tutor_read_aloud_aria": "Read level explanation aloud"
+      "tutor_read_aloud_aria": "Read level explanation aloud",
+      "study_leg_pos": "f(x) ≥ 0",
+      "study_leg_neg": "f(x) < 0",
+      "study_leg_root": "Roots",
+      "study_leg_yint": "y-intercept",
+      "study_leg_solid": "Solid shell",
+      "study_2d": "2D graph",
+      "study_views": "Function graph views",
+      "study_3d_ribbon": "3D ribbon",
+      "study_3d_revolve": "Revolve 3D",
+      "study_compare": "Compare"
     },
     "galaxy": {
       "bh_distance_title": "Distance over playback",
@@ -98974,7 +99150,14 @@
       "col_coins": "coins",
       "col_chased": "chased squares",
       "formula_summary": "Thought experiment: a made-up difficulty formula (it does not look at your map)",
-      "formula_only_note": "This tier comes from the made-up formula below. It does not play your level, so it cannot tell you deaths or time."
+      "formula_only_note": "This tier comes from the made-up formula below. It does not play your level, so it cannot tell you deaths or time.",
+      "study_2d": "2D curve",
+      "study_3d": "3D difficulty stage",
+      "study_compare": "Compare",
+      "study_views": "Difficulty curve views",
+      "study_leg_curve": "Difficulty curve",
+      "study_leg_bands": "Tier bands",
+      "study_leg_end": "End challenge"
     },
     "geo": {
       "a11y_back": "Back",
@@ -103602,7 +103785,14 @@
       "offline_coach_empty": "Ask about zeros, intercepts, vertices, slope, asymptotes, shifts, intersections, or inverses.",
       "offline_coach_placeholder": "Ask about zeros, vertex, shifts...",
       "offline_coach_input_aria": "Ask the offline graph coach",
-      "offline_coach_send_aria": "Send question to offline graph coach"
+      "offline_coach_send_aria": "Send question to offline graph coach",
+      "study_2d": "2D graph",
+      "study_3d": "3D curve stage",
+      "study_compare": "Compare",
+      "study_views": "Graphing views",
+      "study_leg_curve": "Plotted curves",
+      "study_leg_area": "Area to y = 0",
+      "study_leg_trace": "Trace point"
     },
     "inequality": {
       "presets_summary": "Quick Examples",
@@ -104035,7 +104225,15 @@
       "solve_coach_aria": "Open step-by-step offline coach for this solver inequality",
       "solve_coach_btn": "Coach steps",
       "solve_translator_btn": "Word Problems (12)",
-      "snapshot_saved_toast": "Snapshot saved!"
+      "snapshot_saved_toast": "Snapshot saved!",
+      "study_2d": "2D plane",
+      "study_3d": "3D feasible slab",
+      "study_compare": "Compare",
+      "study_views": "Inequality plane views",
+      "study_leg_region": "Solution region",
+      "study_leg_bound": "Boundary line",
+      "study_leg_ok": "True test point",
+      "study_leg_no": "False test point"
     },
     "kitchenlab": {
       "ai_coach_error": "The AI coach could not answer just now. Please try again in a moment.",
@@ -104433,7 +104631,13 @@
       "listen_report": "🔊 Listen",
       "sr_report_downloaded": "Cook report downloaded as text.",
       "download_cook_report": "⬇ Download .txt",
-      "jump_to_lab": "Or jump directly to a hands-on lab"
+      "jump_to_lab": "Or jump directly to a hands-on lab",
+      "study_2d": "2D top view",
+      "study_3d": "3D cutting board",
+      "study_compare": "Compare",
+      "study_views": "Knife cut geometry views",
+      "study_leg_cut": "Cut pieces",
+      "study_leg_board": "End-grain board"
     },
     "layers_slider": "Layers",
     "learning_lab": {
@@ -107275,7 +107479,15 @@
       "toc_item_visited_aria": "{label} (visited)",
       "toc_jump_visited_title": "Jump to: {label} (already visited)",
       "toc_jump_title": "Jump to: {label}",
-      "trust_chart_aria": "{label} trust calibration chart: source quality {src} versus threshold {thresh}"
+      "trust_chart_aria": "{label} trust calibration chart: source quality {src} versus threshold {thresh}",
+      "study_2d": "2D scatter",
+      "study_3d": "3D calibration",
+      "study_compare": "Compare",
+      "study_views": "Calibration views",
+      "study_leg_diag": "Calibrated line",
+      "study_leg_danger": "Confident but wrong",
+      "study_leg_right": "Right / partly",
+      "study_leg_wrong": "Wrong answer"
     },
     "logiclab": {
       "detective_weather_explain": "Clouds → Rain → Cancel, and there were no dark clouds. The clues never say that rain needs dark clouds, and the picnic could be cancelled for another reason, so both answers fit the clues.",
@@ -107776,7 +107988,15 @@
       "prob_bars_aria": "Probability bars comparing P(P), P(Q), P(P and Q), and P(P or Q) against confidence threshold {threshold} percent",
       "prob_area_aria": "Square of all outcomes. P covers {p} percent of the width, Q covers {q} percent of the height. The crosshatched overlap is P and Q: {and} percent of the square.",
       "prob_area_legend": "Vertical lines = P is true. Across lines = Q is true. Where both cross is P∧Q ({and}%). Anywhere with lines is P∨Q ({or}%).",
-      "toast_loaded_truth_tables": "Loaded in Truth Tables!"
+      "toast_loaded_truth_tables": "Loaded in Truth Tables!",
+      "study_2d": "2D circuit",
+      "study_3d": "3D PCB board",
+      "study_compare": "Compare",
+      "study_views": "Logic circuit views",
+      "study_leg_on": "Signal 1 (TRUE)",
+      "study_leg_off": "Signal 0 (FALSE)",
+      "study_leg_gate": "Logic gate IC",
+      "study_leg_lamp": "Output lamp"
     },
     "lumen": {
       "quick_launch_expand": "Choose sample ▾",
@@ -111049,7 +111269,15 @@
       "the_first_1_000_days_of_life_conceptio_v2": "The first 1,000 days of life (conception through age 2) is critical for gut microbiome establishment + immune development. Several modern practices may disrupt this: (a) CESAREAN SECTIONS (about 1 in 3 US births) bypass the vaginal microbiome transfer that establishes baby's gut bacteria. (b) FORMULA FEEDING (vs breastfeeding) provides different nutrition + microbiota. (c) EARLY ANTIBIOTICS in infancy can disrupt the gut bacterial community for months. (d) PROCESSED-FOOD diets lack the fiber + plant diversity that maintain healthy gut bacteria. Each correlates with increased allergic + autoimmune disease risk in cohort studies.",
       "antibiotics_never_for_viral_infections_v2": "□ Antibiotics do not treat viral infections such as colds and flu. Some ear and sinus infections improve without antibiotics; ask a clinician.",
       "finish_the_full_course_exactly_as_pres_v2": "□ Take antibiotics exactly as prescribed. Do not change the dose or duration without clinical guidance.",
-      "vis_logscale_alt": "Microbial log scale in micrometers (µm). Each tick mark is 10 times the one before. Dots mark"
+      "vis_logscale_alt": "Microbial log scale in micrometers (µm). Each tick mark is 10 times the one before. Dots mark",
+      "study_2d": "2D dish",
+      "study_3d": "3D Petri dish",
+      "study_compare": "Compare",
+      "study_views": "Petri dish culture views",
+      "study_leg_sens": "Sensitive colony (dome)",
+      "study_leg_res": "Resistant colony (crystal)",
+      "study_leg_empty": "Unoccupied site",
+      "study_leg_zone": "Exposure zone"
     },
     "migration": {
       "sr_perfect_v_formation_achieved_20_experience_points": "Perfect V formation achieved. 20 experience points awarded.",
@@ -115005,7 +115233,15 @@
       "viz_see_picture": "The picture above now shows these amounts.",
       "viz_exch_aria": "Two number lines for the same value.",
       "viz_exch_same_spot": "Marks at the same spot on both lines show the same value.",
-      "viz_exch_rounded": "≈ means the amount was rounded to the currency’s precision."
+      "viz_exch_rounded": "≈ means the amount was rounded to the currency’s precision.",
+      "study_2d": "2D chart",
+      "study_3d": "3D growth towers",
+      "study_compare": "Compare",
+      "study_views": "Compound growth views",
+      "study_leg_prin": "Principal",
+      "study_leg_simple": "Interest on principal",
+      "study_leg_extra": "Extra from compounding",
+      "study_leg_sel": "Selected year"
     },
     "moonmission": {
       "a11y_seconds": "{val} seconds",
@@ -116616,7 +116852,16 @@
       "fx_rainbow_said": "Factor rainbow: each arc joins two factors that multiply to {n}.",
       "read_word_problem_aloud": "Read word problem aloud",
       "subject_badge": "Math · Number Sense",
-      "hero_mastery_label": "Mastery lattice: {m} mastered · {n} tracked"
+      "hero_mastery_label": "Mastery lattice: {m} mastered · {n} tracked",
+      "study_2d": "2D table",
+      "study_3d": "3D cityscape",
+      "study_compare": "Compare",
+      "study_views": "Multiplication table views",
+      "study_leg_sel": "Selected fact",
+      "study_leg_twin": "Commutative twin",
+      "study_leg_cross": "Row & column",
+      "study_leg_sq": "Perfect squares",
+      "study_leg_hi": "Correct answer"
     },
     "music": {
       "change_preset_engine": "Change preset or synth engine ▾",
@@ -117286,7 +117531,15 @@
       "study_views": "Sound wave views",
       "study_harmonics_3d": "3D harmonics",
       "study_envelope_3d": "3D envelope",
-      "study_compare": "Compare"
+      "study_compare": "Compare",
+      "leg_sum": "Summed wave",
+      "leg_centroid": "Spectral centroid",
+      "leg_lpf": "LPF cutoff wall",
+      "leg_attenuated": "Attenuated raw partial",
+      "leg_adsr": "ADSR curtain",
+      "leg_mod_wave": "Modulated wave",
+      "leg_env_guide": "Amplitude guide",
+      "jump_3d_harmonics": "View 3D harmonics ↑"
     },
     "numberline": {
       "first_mark": "First Mark",
@@ -118697,7 +118950,14 @@
       "vf_row_walk": "Walk",
       "vf_row_land": "Landing",
       "hero_badge": "Number Sense · Magnitude & Jumps",
-      "pill_score": "Score"
+      "pill_score": "Score",
+      "study_2d": "2D line",
+      "study_3d": "3D bridge & arches",
+      "study_compare": "Compare",
+      "study_views": "Number line views",
+      "study_leg_zero": "Zero origin",
+      "study_leg_marker": "Point markers",
+      "study_leg_arch": "Distance jump arch"
     },
     "nutritionlab": {
       "a11y_energy_after_meal_from_1_to_10": "Energy after meal, from 1 to 10",
@@ -120589,7 +120849,14 @@
       "slider_pace": "Pace ×",
       "slider_volume": "Volume gain dB",
       "aria_jump_challenges_from_prosody": "Test your intuition in Prosody and Rhetoric Challenges",
-      "jump_prosody_challenges": "🧠 Test in Prosody Challenges"
+      "jump_prosody_challenges": "🧠 Test in Prosody Challenges",
+      "study_2d": "2D waveform",
+      "study_3d": "3D prosody wave",
+      "study_compare": "Compare",
+      "study_views": "Prosody waveform views",
+      "study_leg_wave": "Voice prosody",
+      "study_leg_peaks": "Stress peaks",
+      "study_leg_base": "Baseline pitch"
     },
     "periodic": {
       "correct": "✅ Correct!",
@@ -122225,7 +122492,15 @@
       "flight_plot_available": "The interactive flight plot is available below.",
       "flight_ideal": "No drag",
       "flight_measured": "Recorded path",
-      "flight_to_plot": "Go to plot"
+      "flight_to_plot": "Go to plot",
+      "energy_study_2d": "2D bars",
+      "energy_study_3d": "3D energy towers",
+      "energy_study_compare": "Compare",
+      "energy_study_views": "Energy conservation views",
+      "energy_study_leg_ke": "KE (motion)",
+      "energy_study_leg_pe": "PE (height)",
+      "energy_study_leg_drag": "Drag work (air)",
+      "energy_study_leg_e0": "Initial energy E₀"
     },
     "planet_quiz": {
       "u2705_correct": "✅ Correct! ",
@@ -130506,7 +130781,15 @@
       "download_failed": "Could not download file",
       "listen_film": "🔊 Listen",
       "copy_gameplan": "📋 Copy gameplan",
-      "download_gameplan": "⬇ Download .txt"
+      "download_gameplan": "⬇ Download .txt",
+      "study_2d": "2D diagram",
+      "study_3d": "3D field",
+      "study_compare": "Compare",
+      "study_views": "Field diagram views",
+      "study_leg_off": "Offense / attack",
+      "study_leg_def": "Defense",
+      "study_leg_route": "Routes / pass",
+      "study_leg_ball": "Target / ball"
     },
     "printingpress": {
       "a11y_open": "Open {value1}",
@@ -142515,7 +142798,15 @@
       "vt_points": "{value1} points",
       "vt_chars_per_line": "{value1} characters per line",
       "vt_leading": "{value1} line spacing multiplier",
-      "vt_paper_contrast": "{value1} percent paper contrast"
+      "vt_paper_contrast": "{value1} percent paper contrast",
+      "study_leg_frame": "Oak frame",
+      "study_leg_brass": "Threaded screw & bar",
+      "study_leg_bed": "Type chase & paper",
+      "study_leg_force": "Platen force zone",
+      "study_2d": "2D schematic",
+      "study_views": "Screw press views",
+      "study_3d": "3D screw press",
+      "study_compare": "Compare"
     },
     "probability": {
       "webgl_restart": "Restart 3D view",
@@ -143072,7 +143363,14 @@
       "viz_ped_female": "Circle = female",
       "viz_ped_affected": "Filled = affected",
       "viz_ped_carrier": "Half filled = carrier",
-      "viz_pop_counts": "Sorted sample: {AA} AA, {Aa} Aa, {aa} aa. Dark half = A allele, light half = a allele. A alleles: {a} of {all} ({pct}%)."
+      "viz_pop_counts": "Sorted sample: {AA} AA, {Aa} Aa, {aa} aa. Dark half = A allele, light half = a allele. A alleles: {a} of {all} ({pct}%).",
+      "study_2d": "2D matrix",
+      "study_3d": "3D genotype towers",
+      "study_compare": "Compare",
+      "study_views": "Punnett square views",
+      "study_leg_dom": "Dominant",
+      "study_leg_mid": "Blended / Codominant",
+      "study_leg_rec": "Recessive"
     },
     "raptorhunt": {
       "a11y_progress": "{label} progress",
@@ -156817,7 +157115,15 @@
       "bip_edit_step": "Edit",
       "read_maine_card_aria": "Read Maine resource card aloud: ",
       "iq_tier_valuetext_prefix": "Tier ",
-      "iq_of_10_valuetext": " of 10"
+      "iq_of_10_valuetext": " of 10",
+      "study_2d": "2D curve",
+      "study_3d": "3D escalation arc",
+      "study_compare": "Compare",
+      "study_views": "Escalation curve views",
+      "study_leg_calm": "Calm / trigger",
+      "study_leg_rise": "Rising / peak",
+      "study_leg_rec": "De-escalate / recover",
+      "study_leg_cur": "Current phase"
     },
     "semiconductor": {
       "sr_wafer_fabrication_walkthrough_complete": "Wafer fabrication walkthrough complete",
@@ -157314,7 +157620,10 @@
       "study_mos_tip": "Green channel forms beneath gate oxide above threshold and pinches toward the drain in saturation.",
       "study_bjt_tip": "Qualitative N-P-N emitter/base/collector layer stack showing conduction onset near 0.6 V.",
       "study_device_views": "Transistor views",
-      "study_device_3d": "3D device"
+      "study_device_3d": "3D device",
+      "leg_cb": "Conduction band",
+      "leg_vb": "Valence band",
+      "leg_ef": "Fermi level"
     },
     "singing": {
       "vs_ilevel_1": "Level 1: major 2nd and 3rd, fifth, octave",
@@ -163094,7 +163403,15 @@
       "preset_decay": "Grazing Decay",
       "preset_escape": "Comet Escape",
       "preset_crash": "Deep Plunge",
-      "explain_how_sma_eccentricity_and_drag_aria": "Explain how SMA, eccentricity, and drag jointly determine orbital fate"
+      "explain_how_sma_eccentricity_and_drag_aria": "Explain how SMA, eccentricity, and drag jointly determine orbital fate",
+      "study_2d": "2D orbit",
+      "study_3d": "3D orbital plane",
+      "study_compare": "Compare",
+      "study_views": "Orbital mechanics views",
+      "study_leg_star": "Central body & drag shell",
+      "study_leg_orbit": "Keplerian orbit path",
+      "study_leg_peri": "Periapsis (closest)",
+      "study_leg_apo": "Apoapsis (farthest)"
     },
     "statslab": {
       "boot_dropped_note": "{dropped} of {requested} resamples were dropped because {stat} is undefined in them (for example, every resampled x value was the same). The interval uses the other {kept}.",
@@ -163484,7 +163801,15 @@
       "viz2_ci_covers": "covers",
       "viz2_ci_misses": "misses",
       "viz2_ci_replay": "Replay these samples",
-      "read_misconceptions_aria": "Read common misconceptions aloud"
+      "read_misconceptions_aria": "Read common misconceptions aloud",
+      "study_2d": "2D curves",
+      "study_3d": "3D H₀ / H₁ bells",
+      "study_compare": "Compare",
+      "study_views": "Power distribution views",
+      "study_leg_alpha": "α (Type I false alarm)",
+      "study_leg_beta": "β (Type II miss)",
+      "study_leg_power": "Power (1 − β)",
+      "study_leg_crit": "±crit cutoff walls"
     },
     "stewardship": {
       "sr_opening_scenario": "Opening scenario",
@@ -163766,7 +164091,14 @@
       "valuetext_thousand_dollars": "{value} thousand dollars",
       "valuetext_year_one": "{value} year",
       "valuetext_years_many": "{value} years",
-      "valuetext_out_of_ten": "{value} out of 10"
+      "valuetext_out_of_ten": "{value} out of 10",
+      "study_2d": "2D map",
+      "study_3d": "3D system map",
+      "study_compare": "Compare",
+      "study_views": "System map views",
+      "study_leg_good": "Healthy / improving",
+      "study_leg_mid": "Watch / steady",
+      "study_leg_bad": "At risk / worsening"
     },
     "surface_area": "Surface Area",
     "swimlab": {
@@ -164646,7 +164978,15 @@
       "bench_cold_sr_col_preset": "Preset",
       "bench_cold_sr_col_temp": "Water Temp",
       "bench_cold_sr_col_arms": "Arm Window",
-      "bench_cold_sr_col_decision": "Recommended Decision"
+      "bench_cold_sr_col_decision": "Recommended Decision",
+      "study_2d": "2D diagram",
+      "study_3d": "3D rip current",
+      "study_compare": "Compare",
+      "study_views": "Rip current views",
+      "study_leg_rip": "Offshore rip flow",
+      "study_leg_escape": "Parallel escape path",
+      "study_leg_surf": "Breaking waves & sandbar",
+      "study_leg_swimmer": "Swimmer position"
     },
     "synth": {
       "ud83dudcbe_composition": "💾 Composition ",
@@ -168768,7 +169108,14 @@
       "mp_play": "Play",
       "mp_bigger_aria": "Highlight the next bigger prefix",
       "mp_bigger": "Bigger",
-      "subject_badge": "Metrology Studio"
+      "subject_badge": "Metrology Studio",
+      "study_2d": "2D scale",
+      "study_3d": "3D dual gauge",
+      "study_compare": "Compare",
+      "study_views": "Unit conversion scale views",
+      "study_leg_from": "Starting unit scale",
+      "study_leg_to": "Converted unit scale",
+      "study_leg_ptr": "Measured amount"
     },
     "universe": {
       "a11y_open": "Open {label}",
@@ -183351,7 +183698,19 @@
       "pae_axis_scored_residue": "Scored residue",
       "record_download_failed_status": "Download unavailable; select the evidence record manually.",
       "record_downloaded_json_status": "Downloaded cell-atlas-alphafold-evidence.json.",
-      "record_downloaded_md_status": "Downloaded cell-atlas-alphafold-evidence.md."
+      "record_downloaded_md_status": "Downloaded cell-atlas-alphafold-evidence.md.",
+      "study_2d": "2D chart",
+      "study_3d_ribbon": "3D pLDDT towers",
+      "study_3d_pae": "3D PAE terrain",
+      "study_compare": "Compare",
+      "study_views": "AlphaFold confidence views",
+      "study_leg_vh": "Very high (> 90)",
+      "study_leg_conf": "Confident (70–90)",
+      "study_leg_low": "Low (50–70)",
+      "study_leg_vlow": "Very low (< 50)",
+      "study_leg_pae_lo": "Low error (< 5 Å)",
+      "study_leg_pae_mid": "Uncertain (5–20 Å)",
+      "study_leg_pae_hi": "High error (20+ Å)"
     },
     "magnetism": {
       "a11y_quest_to_do_opens_station": "To do: {label}. Opens the {tab} station.",
@@ -184209,7 +184568,14 @@
       "starter_voltage_divider_label": "Voltage Divider",
       "starter_voltage_divider_topic": "Series Tap Node",
       "svg_bench_steps": "1. PREDICT  →  2. WIRE  →  3. MEASURE",
-      "svg_bypass_q": "Bypass ?"
+      "svg_bypass_q": "Bypass ?",
+      "study_2d": "2D schematic",
+      "study_3d": "3D circuit bench",
+      "study_compare": "Compare",
+      "study_views": "Schematic views",
+      "study_leg_wire": "Power & copper traces",
+      "study_leg_active": "Component / probe",
+      "study_leg_meter": "Meter / scope"
     },
     "moleculeShelf": {
       "popup_blocked": "The Molecule Shelf window was blocked. Allow pop-ups for this page, then try again.",
@@ -184392,7 +184758,14 @@
       "years_ago": "years ago",
       "years_unit": "years",
       "zero_offset_minus_one": "-1 year (no Year 0)",
-      "zero_offset_same_era": "0 (same era)"
+      "zero_offset_same_era": "0 (same era)",
+      "study_2d": "2D timeline",
+      "study_3d": "3D history ribbon",
+      "study_compare": "Compare",
+      "study_views": "Timeline views",
+      "study_leg_rail": "Time axis",
+      "study_leg_evt": "Events",
+      "study_leg_span": "Selected span"
     },
     "freeforms": {
       "sr_undone": "Undone",
@@ -186813,7 +187186,15 @@
       "studio_tagline": "Place-value models, visual strategies, estimation & mistake analysis",
       "telemetry_solved": "{n} solved",
       "telemetry_ops": "{n}/4 ops",
-      "telemetry_errors": "{n} errors fixed"
+      "telemetry_errors": "{n} errors fixed",
+      "study_2d": "2D mat",
+      "study_3d": "3D base-ten blocks",
+      "study_compare": "Compare",
+      "study_views": "Base-ten block views",
+      "study_leg_a": "First number",
+      "study_leg_b": "Second number",
+      "study_leg_new": "Made by a trade",
+      "study_leg_mark": "Next move"
     },
     "ratios": {
       "unit_want_named_got_percent": "Check the unit: this question asks for {unit}, not a percent.",
@@ -188188,7 +188569,11 @@
       "listen_prompt": "Listen",
       "export_study_note": "Save or share your Ratios & Proportions progress summary.",
       "copy_summary": "Copy study summary",
-      "download_summary": "Download .txt"
+      "download_summary": "Download .txt",
+      "study_2d": "2D tape",
+      "study_3d": "3D unit blocks",
+      "study_compare": "Compare",
+      "study_views": "Ratio tape diagram views"
     },
     "timeschedule": {
       "analog_clock_read_it": "Analog clock: what time does it show?",
@@ -188431,7 +188816,14 @@
       "copy_summary": "Copy study summary",
       "summary_downloaded": "Study summary downloaded (.txt).",
       "summary_download_unavailable": "File download unavailable in this environment.",
-      "download_summary": "Download .txt"
+      "download_summary": "Download .txt",
+      "study_2d": "2D clock",
+      "study_3d": "3D dial",
+      "study_compare": "Compare",
+      "study_views": "Analog clock views",
+      "study_leg_hour": "Hour hand",
+      "study_leg_min": "Minute hand",
+      "study_leg_sweep": "Elapsed minutes"
     },
     "parentingLab": {
       "audience_students": "Students: read \"your child\" as \"a child\". This is the research on how children grow and what helps them, useful for babysitting, helping with siblings, psychology or child-development class, understanding your own family, and someday your own kids. The IEP and 504 module explains rights you have too.",
@@ -190527,7 +190919,14 @@
       "explanation_speed_v2": "The new angle also gave the capsule a faster launch.",
       "mission_telemetry_aria": "Mission telemetry summary",
       "human_computers_organized_data_used_sh_v2": "NASA history says most of the human computers' work was reading film, running calculations, and plotting data. Their results were checked for accuracy.",
-      "as_electronic_computers_arrived_mathem_v2": "When electronic computers arrived, human computers took on programming work as well."
+      "as_electronic_computers_arrived_mathem_v2": "When electronic computers arrived, human computers took on programming work as well.",
+      "study_2d": "2D chart",
+      "study_3d": "3D flight arc",
+      "study_compare": "Compare",
+      "study_views": "Trajectory views",
+      "study_leg_base": "Baseline arc",
+      "study_leg_alt": "Comparison arc",
+      "study_leg_zone": "Target zone"
     },
     "aquaculture": {
       "a11y_save_topic_for_later": "Save {label} for later",
@@ -190755,7 +191154,15 @@
       "speech_stopped": "Read aloud stopped.",
       "audio_muted": "Audio is muted.",
       "stop_btn": "Stop",
-      "listen_btn": "Listen"
+      "listen_btn": "Listen",
+      "study_2d": "2D diagram",
+      "study_3d": "3D pathway hub",
+      "study_compare": "Compare",
+      "study_views": "Pathway diagram views",
+      "study_leg_clin": "Clinical diagnosis",
+      "study_leg_mtss": "Gen Ed & MTSS",
+      "study_leg_504": "Section 504",
+      "study_leg_idea": "IDEA & IEP"
     },
     "lawNav": {
       "amended": "Title last amended",
@@ -190876,7 +191283,14 @@
       "copy_verbatim": "Copy verbatim",
       "downloaded_sr": "Verbatim section downloaded (.txt).",
       "download_fail_sr": "Download unavailable in this environment.",
-      "download_verbatim": "Download .txt"
+      "download_verbatim": "Download .txt",
+      "study_2d": "2D diagram",
+      "study_3d": "3D rule layers",
+      "study_compare": "Compare",
+      "study_views": "Statutory layer views",
+      "study_leg_fed": "Federal floor (eCFR)",
+      "study_leg_state": "State layer (adds above)",
+      "study_leg_floor": "Baseline: never less"
     },
     "machinelab": {
       "a_bit_easier": "A bit easier",
@@ -193029,7 +193443,14 @@
       "practiced_btn": "Practiced",
       "mark_practiced": "Mark rehearsed",
       "copied": "Copied",
-      "copy": "Copy phrase"
+      "copy": "Copy phrase",
+      "study_2d": "2D meters",
+      "study_3d": "3D readiness deck",
+      "study_compare": "Compare",
+      "study_views": "Readiness views",
+      "study_leg_docs": "Documents & fields",
+      "study_leg_shield": "Pressure shields",
+      "study_leg_work": "Work rights"
     },
     "treelab": {
       "field_specimen_ready": "Model-grown starting tree ready. Age: ",
@@ -200974,7 +201395,14 @@
       "telemetry_aria": "Active automaton parameters",
       "hero_rule_1d": "Rule {n}",
       "hero_topo_ring": "Toroidal wrap",
-      "hero_topo_fixed": "Fixed edges"
+      "hero_topo_fixed": "Fixed edges",
+      "study_2d": "2D grid",
+      "study_3d": "3D voxel city",
+      "study_compare": "Compare",
+      "study_views": "Automata grid views",
+      "study_leg_new": "Newborn (gen 1)",
+      "study_leg_mid": "Active (2–4)",
+      "study_leg_old": "Veteran (5+)"
     },
     "gw": {
       "previewStarterPlacement": "Preview architectural starter placement",
@@ -201486,7 +201914,15 @@
       "model_summary_aria": "Active building model summary",
       "workflow_nav": "OpenBIM workflow",
       "floor_study_presets": "Quick floor study presets",
-      "workspace_aria": "OpenBIM Companion"
+      "workspace_aria": "OpenBIM Companion",
+      "study_2d": "2D plan",
+      "study_3d": "3D massing",
+      "study_compare": "Compare",
+      "study_views": "Floor study views",
+      "study_leg_floor": "Floor footprint",
+      "study_leg_work": "Work zone",
+      "study_leg_fit": "Fits / meets brief",
+      "study_leg_over": "Overflow warning"
     }
   },
   "glossary_health": {

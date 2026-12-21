@@ -3012,7 +3012,7 @@ function AssessmentDraftStatus(p) {
       className: "mt-1.5 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-700 shadow-sm"
     }, /*#__PURE__*/React.createElement("span", null, tr('quiz.draft.expiration', 'Drafts expire after 7 days.')), /*#__PURE__*/React.createElement("button", {
       type: "button",
-      className: "min-h-9 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-bold text-slate-800 hover:bg-slate-50",
+      className: "min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-bold text-slate-800 hover:bg-slate-50",
       onClick: p.onDownload
     }, tr('quiz.review.download_draft', 'Download draft')))));
   }
@@ -3024,7 +3024,7 @@ function AssessmentDraftStatus(p) {
     role: "status",
     "aria-live": "polite"
   }, /*#__PURE__*/React.createElement("strong", null, message), !preview && /*#__PURE__*/React.createElement("span", {
-    className: "ml-1"
+    className: "ms-1"
   }, status.state === 'error' ? tr('quiz.draft.recovery_help', 'Keep this page open. Retry saving or download a copy before leaving.') : tr('quiz.draft.expiration', 'Drafts expire after 7 days.'))), !preview && status.state === 'error' && /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "min-h-11 rounded-lg border border-amber-400 bg-white px-3 py-2 font-bold text-amber-950",
@@ -3168,7 +3168,7 @@ function AssessmentDeliveryPanel(p) {
         apply(Object.assign({}, settings, preset.values));
       },
       "aria-pressed": active,
-      className: 'text-left rounded-lg border p-3 transition-colors motion-reduce:transition-none ' + (active ? 'bg-violet-700 border-violet-800 text-white' : 'bg-white border-violet-200 text-violet-950 hover:border-violet-400')
+      className: 'text-start rounded-lg border p-3 transition-colors motion-reduce:transition-none ' + (active ? 'bg-violet-700 border-violet-800 text-white' : 'bg-white border-violet-200 text-violet-950 hover:border-violet-400')
     }, /*#__PURE__*/React.createElement("span", {
       className: "block text-xs font-black"
     }, preset.label), /*#__PURE__*/React.createElement("span", {
@@ -3545,7 +3545,7 @@ function AssessmentReviewDialog(p) {
       onClick: function () {
         goToQuestion(item.questionIdx);
       },
-      className: "w-full min-h-11 flex items-center gap-3 text-left rounded-lg border border-slate-200 p-3 hover:border-indigo-400 hover:bg-indigo-50"
+      className: "w-full min-h-11 flex items-center gap-3 text-start rounded-lg border border-slate-200 p-3 hover:border-indigo-400 hover:bg-indigo-50"
     }, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true",
       className: 'w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs font-black ' + (item.answered ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900')
@@ -4352,7 +4352,7 @@ function SequenceSenseCard(p) {
       onClick: function () {
         answerMisplaced(displayIdx);
       },
-      className: "w-full flex items-center gap-2 px-3 py-2 text-left rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+      className: "w-full flex items-center gap-2 px-3 py-2 text-start rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
     }, /*#__PURE__*/React.createElement("span", {
       className: "flex-shrink-0 text-xs font-bold text-slate-600 w-6"
     }, displayIdx + 1 + '.'), /*#__PURE__*/React.createElement(AssessmentChoiceContent, {
@@ -6318,7 +6318,7 @@ function LiveResultsDashboard(p) {
         return f === 'high-confidence-misses' ? 'all' : 'high-confidence-misses';
       });
     },
-    className: 'text-left rounded-lg border p-2.5 transition-colors motion-reduce:transition-none disabled:cursor-default ' + (kpiFilter === 'high-confidence-misses' ? 'border-rose-600 bg-rose-600 text-white ring-2 ring-rose-200' : highConfMissTotal > 0 ? 'border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-950' : 'border-slate-200 bg-slate-50 text-slate-600')
+    className: 'text-start rounded-lg border p-2.5 transition-colors motion-reduce:transition-none disabled:cursor-default ' + (kpiFilter === 'high-confidence-misses' ? 'border-rose-600 bg-rose-600 text-white ring-2 ring-rose-200' : highConfMissTotal > 0 ? 'border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-950' : 'border-slate-200 bg-slate-50 text-slate-600')
   }, /*#__PURE__*/React.createElement("div", {
     className: 'text-xs font-bold uppercase tracking-wider ' + (kpiFilter === 'high-confidence-misses' ? 'text-rose-100' : highConfMissTotal > 0 ? 'text-rose-800' : 'text-slate-600')
   }, _quizGradedCopy("quiz.ui.high_conf_misses", "High-Conf. Misses")), /*#__PURE__*/React.createElement("div", {
@@ -6479,7 +6479,7 @@ function LiveResultsDashboard(p) {
       "aria-label": t("a11y.expand_row")
     }), /*#__PURE__*/React.createElement("th", {
       scope: "col",
-      className: "text-left px-2 py-1.5 font-bold text-slate-700"
+      className: "text-start px-2 py-1.5 font-bold text-slate-700"
     }, _quizGradedCopy("quiz.ui.student", "Student")), /*#__PURE__*/React.createElement("th", {
       scope: "col",
       className: "text-center px-2 py-1.5 font-bold text-slate-700"
@@ -6517,7 +6517,7 @@ function LiveResultsDashboard(p) {
         className: "text-slate-600 text-xs"
       }, "·")), /*#__PURE__*/React.createElement("th", {
         scope: "row",
-        className: "px-2 py-1.5 text-left font-medium text-slate-800"
+        className: "px-2 py-1.5 text-start font-medium text-slate-800"
       }, row.displayName), /*#__PURE__*/React.createElement("td", {
         className: "text-center px-2 py-1.5"
       }, /*#__PURE__*/React.createElement("span", {
@@ -6603,7 +6603,7 @@ function LiveResultsDashboard(p) {
           className: "mt-1 flex items-center gap-1 flex-wrap",
           "data-help-key": "quiz_teacher_override_row"
         }, /*#__PURE__*/React.createElement("span", {
-          className: "text-xs text-slate-700 font-semibold mr-1"
+          className: "text-xs text-slate-700 font-semibold me-1"
         }, _quizGradedCopy("quiz.ui.override", "Override:")), [{
           s: 'correct',
           icon: '✓',
@@ -7421,7 +7421,7 @@ function MultiSelectCard(p) {
       onClick: function () {
         toggleOption(idx);
       },
-      className: 'min-h-11 w-full flex items-start gap-2 text-left px-3 py-2 rounded-lg border text-sm transition-colors motion-reduce:transition-none disabled:cursor-default ' + cardClass
+      className: 'min-h-11 w-full flex items-start gap-2 text-start px-3 py-2 rounded-lg border text-sm transition-colors motion-reduce:transition-none disabled:cursor-default ' + cardClass
     }, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true",
       className: 'mt-0.5 flex-shrink-0 w-4 h-4 rounded border flex items-center justify-center text-xs font-black ' + (active ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-400')
@@ -7787,7 +7787,7 @@ function AnswerEvidenceCard(p) {
         onClick: function () {
           setter(idx);
         },
-        className: 'px-3 py-2 rounded-lg border text-sm text-left transition-colors motion-reduce:transition-none disabled:cursor-default ' + (selectedIdx === idx ? 'bg-indigo-50 border-indigo-500 ring-1 ring-indigo-300' : 'bg-slate-50 border-slate-200 hover:border-indigo-300')
+        className: 'px-3 py-2 rounded-lg border text-sm text-start transition-colors motion-reduce:transition-none disabled:cursor-default ' + (selectedIdx === idx ? 'bg-indigo-50 border-indigo-500 ring-1 ring-indigo-300' : 'bg-slate-50 border-slate-200 hover:border-indigo-300')
       }, /*#__PURE__*/React.createElement(AssessmentChoiceContent, {
         q: q,
         field: field,
@@ -8602,7 +8602,7 @@ function PollItemCard(p) {
       onClick: function () {
         selectOpinion(idx);
       },
-      className: 'min-h-11 flex items-start gap-2.5 rounded-lg border p-3 text-left text-sm transition-colors motion-reduce:transition-none ' + (active ? 'bg-teal-50 border-teal-500 ring-2 ring-teal-300 text-teal-950 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-teal-50/50 hover:border-teal-300')
+      className: 'min-h-11 flex items-start gap-2.5 rounded-lg border p-3 text-start text-sm transition-colors motion-reduce:transition-none ' + (active ? 'bg-teal-50 border-teal-500 ring-2 ring-teal-300 text-teal-950 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-teal-50/50 hover:border-teal-300')
     }, /*#__PURE__*/React.createElement("span", {
       className: "shrink-0 font-bold text-slate-600"
     }, String.fromCharCode(65 + idx) + '.'), /*#__PURE__*/React.createElement("span", {
@@ -11288,7 +11288,7 @@ function AssessmentQualityPanel(p) {
       setOpen(!open);
     },
     "aria-expanded": open,
-    className: "w-full p-3 flex items-center gap-3 text-left"
+    className: "w-full p-3 flex items-center gap-3 text-start"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true",
     className: "text-xl"
@@ -12108,7 +12108,7 @@ function AssessmentPresentationItem(p) {
             }) : prev.concat(index);
           });
         },
-        className: 'p-5 rounded-xl border-2 text-left font-semibold flex items-start gap-3 transition-colors motion-reduce:transition-none disabled:cursor-default ' + (cleanView ? 'text-xl ' : 'text-lg ') + cls
+        className: 'p-5 rounded-xl border-2 text-start font-semibold flex items-start gap-3 transition-colors motion-reduce:transition-none disabled:cursor-default ' + (cleanView ? 'text-xl ' : 'text-lg ') + cls
       }, /*#__PURE__*/React.createElement("span", {
         className: "w-7 h-7 rounded border-2 border-current flex items-center justify-center shrink-0",
         "aria-hidden": "true"
@@ -12297,7 +12297,7 @@ function AssessmentPresentationItem(p) {
           index: index,
           renderText: renderText
         }), showAnswer && mismatch && /*#__PURE__*/React.createElement("span", {
-          className: "ml-2 text-rose-700 font-bold"
+          className: "ms-2 text-rose-700 font-bold"
         }, _quizGradedCopy("quiz.ui.mismatch", "Mismatch")));
       }
       return /*#__PURE__*/React.createElement("button", {
@@ -12309,7 +12309,7 @@ function AssessmentPresentationItem(p) {
         onClick: function () {
           setDiscussionMismatchIdx(picked ? null : index);
         },
-        className: 'p-4 rounded-xl border-2 text-left flex items-center justify-between gap-2 transition-colors motion-reduce:transition-none disabled:cursor-default ' + (cleanView ? 'text-xl ' : 'text-lg ') + cls
+        className: 'p-4 rounded-xl border-2 text-start flex items-center justify-between gap-2 transition-colors motion-reduce:transition-none disabled:cursor-default ' + (cleanView ? 'text-xl ' : 'text-lg ') + cls
       }, /*#__PURE__*/React.createElement("span", {
         className: "min-w-0 flex-1"
       }, /*#__PURE__*/React.createElement(AssessmentPairContent, {
@@ -12319,7 +12319,7 @@ function AssessmentPresentationItem(p) {
       })), picked && !showAnswer && /*#__PURE__*/React.createElement("span", {
         className: "shrink-0 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-900"
       }, _quizGradedCopy("quiz.ui.discussion", "Discussion")), showAnswer && mismatch && /*#__PURE__*/React.createElement("span", {
-        className: "ml-2 shrink-0 text-rose-700 font-bold"
+        className: "ms-2 shrink-0 text-rose-700 font-bold"
       }, _quizGradedCopy("quiz.ui.mismatch", "Mismatch")));
     }));
     var wrongPair = pairs[q.wrongPairIndex] || {};
@@ -12345,7 +12345,7 @@ function AssessmentPresentationItem(p) {
         onClick: function () {
           setDiscussionAnsIdx(picked ? null : index);
         },
-        className: 'w-full text-left p-3 rounded-lg border-2 transition-colors motion-reduce:transition-none disabled:cursor-default ' + cls
+        className: 'w-full text-start p-3 rounded-lg border-2 transition-colors motion-reduce:transition-none disabled:cursor-default ' + cls
       }, /*#__PURE__*/React.createElement(AssessmentChoiceContent, {
         q: q,
         field: "answerOptions",
@@ -12383,7 +12383,7 @@ function AssessmentPresentationItem(p) {
         onClick: function () {
           setDiscussionEvIdx(picked ? null : index);
         },
-        className: 'w-full text-left p-3 rounded-lg border-2 transition-colors motion-reduce:transition-none disabled:cursor-default ' + cls
+        className: 'w-full text-start p-3 rounded-lg border-2 transition-colors motion-reduce:transition-none disabled:cursor-default ' + cls
       }, /*#__PURE__*/React.createElement(AssessmentChoiceContent, {
         q: q,
         field: "evidenceOptions",
@@ -12480,7 +12480,7 @@ function AssessmentPresentationItem(p) {
         onClick: function () {
           setDiscussionPollVal(picked ? null : index);
         },
-        className: 'p-5 rounded-xl border-2 text-left text-lg font-semibold flex gap-3 transition-colors motion-reduce:transition-none ' + (picked ? 'border-teal-600 bg-teal-100 text-teal-950' : 'border-teal-200 bg-teal-50/30 text-slate-800 hover:bg-teal-50')
+        className: 'p-5 rounded-xl border-2 text-start text-lg font-semibold flex gap-3 transition-colors motion-reduce:transition-none ' + (picked ? 'border-teal-600 bg-teal-100 text-teal-950' : 'border-teal-200 bg-teal-50/30 text-slate-800 hover:bg-teal-50')
       }, /*#__PURE__*/React.createElement("span", {
         className: "font-black text-teal-800"
       }, String.fromCharCode(65 + index) + '.'), /*#__PURE__*/React.createElement(AssessmentChoiceContent, {
@@ -12559,7 +12559,7 @@ function AssessmentPresentationItem(p) {
     var written = ['fill-blank', 'short-answer', 'self-explanation'].indexOf(type) !== -1;
     return /*#__PURE__*/React.createElement("div", {
       "data-review-question-type": type,
-      className: "rounded-xl border-2 border-slate-200 bg-white p-4 sm:p-6 text-left text-slate-800"
+      className: "rounded-xl border-2 border-slate-200 bg-white p-4 sm:p-6 text-start text-slate-800"
     }, /*#__PURE__*/React.createElement("p", {
       className: "mb-3 text-xs font-black uppercase tracking-wider text-teal-800"
     }, _quizPresentationTypeLabel(type)), written ? /*#__PURE__*/React.createElement("p", {
@@ -12610,7 +12610,8 @@ function AssessmentPresentationItem(p) {
     q: q,
     translation: false
   }), /*#__PURE__*/React.createElement("div", {
-    className: "ml-0 md:ml-14"
+    "data-quiz-pres-indent": true,
+    className: "ms-0 md:ms-14"
   }, body, /*#__PURE__*/React.createElement("div", {
     className: "mt-6 flex items-center justify-end gap-2 border-t border-slate-100 pt-4"
   }, _quizStudentExplanation(q, true) && /*#__PURE__*/React.createElement("button", {
@@ -14313,8 +14314,8 @@ function _ensureQuizViewA11yCss() {
   if (document.getElementById('allo-quiz-view-a11y-css')) return;
   var style = document.createElement('style');
   style.id = 'allo-quiz-view-a11y-css';
-  style.textContent = '[data-quiz-view="true"] button,[data-quiz-view="true"] a,[data-quiz-view="true"] summary,[data-quiz-view="true"] [role="button"],[data-quiz-view="true"] [role="tab"],[data-quiz-view="true"] input,[data-quiz-view="true"] select,[data-quiz-view="true"] textarea,[data-quiz-view="true"] label{touch-action:manipulation}' + '[data-quiz-view="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #fbbf24 !important;outline-offset:2px !important}' + ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}' + '@media screen {' + /* Wave 27A: Quiz & Assessment Hub full Reading-Theme (tinted/dim), Dark & High-Contrast parity */
-  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(div,section,article,aside,header,footer,details,table,tr,th,td,label,p,span)[class*="bg-white"],' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(div,section,article,aside,details,tr,th,td,p,span):is([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-emerald-50"],[class*="bg-emerald-100"],[class*="bg-green-50"],[class*="bg-green-100"],[class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"],[class*="bg-yellow-100"],[class*="bg-red-50"],[class*="bg-red-100"],[class*="bg-rose-50"],[class*="bg-rose-100"],[class*="bg-blue-50"],[class*="bg-blue-100"],[class*="bg-sky-50"],[class*="bg-sky-100"],[class*="bg-teal-50"],[class*="bg-teal-100"],[class*="bg-purple-50"],[class*="bg-purple-100"],[class*="bg-orange-50"],[class*="bg-orange-100"]){background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(thead tr,th){background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,em,li,summary,label,th,td,div){color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] [class*="bg-indigo-900"][class*="bg-indigo-900"] :is(h1,h2,h3,h4,p,span,div){color:#ffffff !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:var(--allo-rt-control,#fffaf5) !important;border:1px solid var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:#ffffff !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled) :where(span,div,svg){color:#ffffff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)){color-scheme:dark;color:#f1f5f9;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,header,footer,details,table,tr,th,td,label,p,span)[class*="bg-white"]{background-color:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,details,tr,th,td,p,span):is([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-slate-200"]){background-color:#0f172a !important;border-color:#475569 !important;color:#f1f5f9 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,p,span):is([class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-blue-50"],[class*="bg-blue-100"],[class*="bg-sky-50"],[class*="bg-sky-100"],[class*="bg-purple-50"],[class*="bg-purple-100"]){background-color:#1e1b4b !important;border-color:#818cf8 !important;color:#e0e7ff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,p,span):is([class*="bg-emerald-50"],[class*="bg-emerald-100"],[class*="bg-green-50"],[class*="bg-green-100"],[class*="bg-teal-50"],[class*="bg-teal-100"]){background-color:#064e3b !important;border-color:#34d399 !important;color:#d1fae5 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,p,span):is([class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"],[class*="bg-yellow-100"],[class*="bg-orange-50"],[class*="bg-orange-100"]){background-color:#451a03 !important;border-color:#fbbf24 !important;color:#fef3c7 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,p,span):is([class*="bg-red-50"],[class*="bg-red-100"],[class*="bg-rose-50"],[class*="bg-rose-100"]){background-color:#450a0a !important;border-color:#f87171 !important;color:#fecaca !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,h5,p,strong,em,li,summary,label,th,td,div){color:#f1f5f9 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-slate-600,.text-slate-700,.text-slate-800,.text-slate-900){color:#e2e8f0 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-indigo-600,.text-indigo-700,.text-indigo-800,.text-indigo-900,.text-indigo-950,.text-sky-700,.text-blue-700,.text-blue-800){color:#c7d2fe !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-emerald-700,.text-emerald-800,.text-emerald-900,.text-green-700,.text-green-800,.text-green-900,.text-teal-700,.text-teal-800){color:#86efac !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-amber-800,.text-amber-900,.text-yellow-800,.text-yellow-900,.text-orange-800,.text-orange-900){color:#fde68a !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-red-700,.text-red-800,.text-red-900,.text-rose-700,.text-rose-800,.text-rose-900){color:#fecaca !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:#0f172a !important;border:1px solid #64748b !important;color:#f8fafc !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(input,textarea)::placeholder{color:#94a3b8 !important;opacity:1 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"]):not(:disabled){background-color:#4338ca !important;border-color:#a5b4fc !important;color:#ffffff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-green-100"]):not(:disabled){background-color:#065f46 !important;border-color:#34d399 !important;color:#ecfdf5 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([class*="bg-rose-700"],[class*="bg-red-100"]):not(:disabled){background-color:#991b1b !important;border-color:#fca5a5 !important;color:#fef2f2 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"]):not(:disabled) :where(span,div,p,strong,em,svg){color:#ffffff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:disabled{background-color:#0f172a !important;border:1px dashed #475569 !important;color:#94a3b8 !important;opacity:1 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:disabled :where(span,div,svg){color:#94a3b8 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)){color-scheme:dark;color:#ffff00;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,header,footer,details,table,tr,th,td,label,p,span):is([class*="bg-white"],[class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-slate-200"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-indigo-800"],[class*="bg-indigo-900"],[class*="bg-emerald-50"],[class*="bg-emerald-100"],[class*="bg-green-50"],[class*="bg-green-100"],[class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"],[class*="bg-yellow-100"],[class*="bg-red-50"],[class*="bg-red-100"],[class*="bg-rose-50"],[class*="bg-rose-100"],[class*="bg-blue-50"],[class*="bg-blue-100"],[class*="bg-sky-50"],[class*="bg-sky-100"],[class*="bg-teal-50"],[class*="bg-teal-100"],[class*="bg-purple-50"],[class*="bg-purple-100"],[class*="bg-orange-50"],[class*="bg-orange-100"],[role=dialog]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,h5,p,span,strong,em,li,summary,label,th,td,div,a){color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where([data-quiz-key-check="confirmed"],[class*="bg-green-100"],[class*="bg-emerald-100"]){border-color:#00ff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where([data-quiz-key-check="disputed"],[class*="bg-red-100"],[class*="bg-rose-100"]){border-color:#ff8080 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:not([aria-pressed="true"]):not([aria-current="step"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-rose-700"]):not(:disabled){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:not([aria-pressed="true"]):not([aria-current="step"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-rose-700"]):not(:disabled) *{color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(input,textarea)::placeholder{color:#cbd5e1 !important;opacity:1 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled){background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled) :where(span,div,p,strong,em,svg){color:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled) svg{color:#000000 !important;stroke:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:disabled{background-color:#000000 !important;border:2px dashed #94a3b8 !important;color:#cbd5e1 !important;opacity:1 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:disabled :where(span,div,svg){color:#cbd5e1 !important;}' + '}' + '@media (forced-colors: active){[data-quiz-view="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-quiz-view="true"] [aria-pressed="true"],[data-quiz-view="true"] [aria-current="step"]{outline:2px solid Highlight !important;border-color:Highlight !important}}' + '@media (prefers-reduced-motion: reduce){[data-quiz-view="true"],[data-quiz-view="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+  style.textContent = '[data-quiz-view="true"] button,[data-quiz-view="true"] a,[data-quiz-view="true"] summary,[data-quiz-view="true"] [role="button"],[data-quiz-view="true"] [role="tab"],[data-quiz-view="true"] input,[data-quiz-view="true"] select,[data-quiz-view="true"] textarea,[data-quiz-view="true"] label{touch-action:manipulation}' + '[data-quiz-view="true"] [data-quiz-pres-indent]{margin-inline-start:0}' + '[data-quiz-view="true"] [data-quiz-tools-pad]{padding-inline-end:5rem}' + '@media (min-width:768px){[data-quiz-view="true"] [data-quiz-pres-indent]{margin-inline-start:3.5rem}[data-quiz-view="true"] [data-quiz-tools-pad]{padding-inline-end:0}[data-quiz-view="true"] [data-assessment-submit-footer]{padding-inline-end:1rem}}' + '[data-quiz-view="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' + ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #fbbf24 !important;outline-offset:2px !important}' + ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"]:not(:where(.allo-rt-light *)) :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}' + '@media screen {' + /* Wave 27A: Quiz & Assessment Hub full Reading-Theme (tinted/dim), Dark & High-Contrast parity */
+  '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(div,section,article,aside,header,footer,details,summary,table,tr,th,td,label,p,span)[class*="bg-white"],' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(div,section,article,aside,details,summary,tr,th,td,p,span):is([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-emerald-50"],[class*="bg-emerald-100"],[class*="bg-green-50"],[class*="bg-green-100"],[class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"],[class*="bg-yellow-100"],[class*="bg-red-50"],[class*="bg-red-100"],[class*="bg-rose-50"],[class*="bg-rose-100"],[class*="bg-blue-50"],[class*="bg-blue-100"],[class*="bg-sky-50"],[class*="bg-sky-100"],[class*="bg-teal-50"],[class*="bg-teal-100"],[class*="bg-purple-50"],[class*="bg-purple-100"],[class*="bg-orange-50"],[class*="bg-orange-100"]){background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(thead tr,th){background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(h1,h2,h3,h4,h5,p,span,strong,em,li,summary,label,th,td,div){color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] [class*="bg-indigo-900"][class*="bg-indigo-900"] :is(h1,h2,h3,h4,p,span,div){color:#ffffff !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] :where(button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:var(--allo-rt-control,#fffaf5) !important;border:1px solid var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:#ffffff !important;}' + '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-quiz-view="true"] button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled) :where(span,div,svg){color:#ffffff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)){color-scheme:dark;color:#f1f5f9;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,header,footer,details,summary,table,tr,th,td,label,p,span)[class*="bg-white"]{background-color:#1e293b !important;border-color:#475569 !important;color:#f1f5f9 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,details,summary,tr,th,td,p,span):is([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-slate-200"]){background-color:#0f172a !important;border-color:#475569 !important;color:#f1f5f9 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,summary,p,span):is([class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-blue-50"],[class*="bg-blue-100"],[class*="bg-sky-50"],[class*="bg-sky-100"],[class*="bg-purple-50"],[class*="bg-purple-100"]){background-color:#1e1b4b !important;border-color:#818cf8 !important;color:#e0e7ff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,summary,p,span):is([class*="bg-emerald-50"],[class*="bg-emerald-100"],[class*="bg-green-50"],[class*="bg-green-100"],[class*="bg-teal-50"],[class*="bg-teal-100"]){background-color:#064e3b !important;border-color:#34d399 !important;color:#d1fae5 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,summary,p,span):is([class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"],[class*="bg-yellow-100"],[class*="bg-orange-50"],[class*="bg-orange-100"]){background-color:#451a03 !important;border-color:#fbbf24 !important;color:#fef3c7 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,summary,p,span):is([class*="bg-red-50"],[class*="bg-red-100"],[class*="bg-rose-50"],[class*="bg-rose-100"]){background-color:#450a0a !important;border-color:#f87171 !important;color:#fecaca !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,h5,p,strong,em,li,summary,label,th,td,div){color:#f1f5f9 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-slate-600,.text-slate-700,.text-slate-800,.text-slate-900){color:#e2e8f0 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-indigo-600,.text-indigo-700,.text-indigo-800,.text-indigo-900,.text-indigo-950,.text-sky-700,.text-blue-700,.text-blue-800){color:#c7d2fe !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-emerald-700,.text-emerald-800,.text-emerald-900,.text-green-700,.text-green-800,.text-green-900,.text-teal-700,.text-teal-800){color:#86efac !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-amber-800,.text-amber-900,.text-yellow-800,.text-yellow-900,.text-orange-800,.text-orange-900){color:#fde68a !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(.text-red-700,.text-red-800,.text-red-900,.text-rose-700,.text-rose-800,.text-rose-900){color:#fecaca !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:#0f172a !important;border:1px solid #64748b !important;color:#f8fafc !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(input,textarea)::placeholder{color:#94a3b8 !important;opacity:1 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"]):not(:disabled){background-color:#4338ca !important;border-color:#a5b4fc !important;color:#ffffff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-green-100"]):not(:disabled){background-color:#065f46 !important;border-color:#34d399 !important;color:#ecfdf5 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([class*="bg-rose-700"],[class*="bg-red-100"]):not(:disabled){background-color:#991b1b !important;border-color:#fca5a5 !important;color:#fef2f2 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"]):not(:disabled) :where(span,div,p,strong,em,svg){color:#ffffff !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:disabled{background-color:#0f172a !important;border:1px dashed #475569 !important;color:#94a3b8 !important;opacity:1 !important;}' + '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:disabled :where(span,div,svg){color:#94a3b8 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)){color-scheme:dark;color:#ffff00;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(div,section,article,aside,header,footer,details,summary,table,tr,th,td,label,p,span):is([class*="bg-white"],[class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-slate-200"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-indigo-800"],[class*="bg-indigo-900"],[class*="bg-emerald-50"],[class*="bg-emerald-100"],[class*="bg-green-50"],[class*="bg-green-100"],[class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"],[class*="bg-yellow-100"],[class*="bg-red-50"],[class*="bg-red-100"],[class*="bg-rose-50"],[class*="bg-rose-100"],[class*="bg-blue-50"],[class*="bg-blue-100"],[class*="bg-sky-50"],[class*="bg-sky-100"],[class*="bg-teal-50"],[class*="bg-teal-100"],[class*="bg-purple-50"],[class*="bg-purple-100"],[class*="bg-orange-50"],[class*="bg-orange-100"],[role=dialog]){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(h1,h2,h3,h4,h5,p,span,strong,em,li,summary,label,th,td,div,a){color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where([data-quiz-key-check="confirmed"],[class*="bg-green-100"],[class*="bg-emerald-100"]){border-color:#00ff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where([data-quiz-key-check="disputed"],[class*="bg-red-100"],[class*="bg-rose-100"]){border-color:#ff8080 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(button,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:not([aria-pressed="true"]):not([aria-current="step"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-rose-700"]):not(:disabled){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:not([aria-pressed="true"]):not([aria-current="step"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-teal-700"]):not([class*="bg-rose-700"]):not(:disabled) *{color:#ffff00 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) :where(input,textarea)::placeholder{color:#cbd5e1 !important;opacity:1 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled){background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled) :where(span,div,p,strong,em,svg){color:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:is([aria-pressed="true"],[aria-current="step"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"],[class*="bg-teal-700"],[class*="bg-rose-700"]):not(:disabled) svg{color:#000000 !important;stroke:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:hover:not(:disabled){background-color:#ffff00 !important;border-color:#ffff00 !important;color:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:hover:not(:disabled) :where(span,div,p,strong,em,svg){color:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:hover:not(:disabled) svg{color:#000000 !important;stroke:#000000 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:disabled{background-color:#000000 !important;border:2px dashed #94a3b8 !important;color:#cbd5e1 !important;opacity:1 !important;}' + '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quiz-view="true"][data-quiz-view="true"]:not(:where(.allo-rt-light *)) button:disabled :where(span,div,svg){color:#cbd5e1 !important;}' + '}' + '@media (forced-colors: active){[data-quiz-view="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-quiz-view="true"] [aria-pressed="true"],[data-quiz-view="true"] [aria-current="step"]{outline:2px solid Highlight !important;border-color:Highlight !important}}' + '@media (prefers-reduced-motion: reduce){[data-quiz-view="true"],[data-quiz-view="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
   document.head.appendChild(style);
 }
 _ensureQuizViewA11yCss();
@@ -15825,7 +15826,7 @@ function QuizViewContent(props) {
     var btnSize = isCompact ? 'h-6 w-6 text-xs' : 'h-7 w-7 text-xs';
     var removeId = target + '-' + qIdx + (optIdx != null ? '-' + optIdx : '');
     return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-      className: "absolute top-1 right-1 flex items-center gap-1"
+      className: "absolute top-1 end-1 flex items-center gap-1"
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: function (e) {
@@ -16915,7 +16916,7 @@ function QuizViewContent(props) {
     onClick: function () {
       settingsDrawerOpenState[1](!settingsDrawerOpen);
     },
-    className: "w-full min-h-11 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 p-3 text-left focus-visible:ring-2 focus-visible:ring-indigo-600"
+    className: "w-full min-h-11 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 p-3 text-start focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-sm font-bold text-slate-800"
   }, quizCopy('quiz.settings_drawer', 'Settings, preview and export')), /*#__PURE__*/React.createElement("span", {
@@ -16956,7 +16957,7 @@ function QuizViewContent(props) {
   var reviewProgress = draftNamespace ? _quizBuildAttemptProgress(assessmentData, _quizReadWorkingDraft(draftNamespace)) : null;
   var studentFeedbackCopy = gradedMode || deliverySettings.feedbackTiming === 'teacher-graded' ? quizT('quiz.graded.feedback_note', 'Graded: answer feedback is withheld until your teacher checks your work.') : quickCheckActive && deliverySettings.feedbackTiming === 'teacher-release' ? 'Quick check mode: answer feedback stays hidden until you submit and your teacher releases it.' : quickCheckActive ? quizT('quiz.quick_check.feedback_note', 'Quick check mode: answer feedback stays hidden until you submit.') : deliverySettings.feedbackTiming === 'immediate' ? 'Practice feedback is available as you check responses.' : deliverySettings.feedbackTiming === 'teacher-release' ? 'Answer feedback stays hidden until you submit and your teacher releases it.' : 'Answer feedback stays hidden until you submit the assessment.';
   var stepperItems = reviewProgress && Array.isArray(reviewProgress.items) ? reviewProgress.items : [];
-  // Both rows keep `pr-20 md:pr-0`: on phones the Student Tools
+  // Both rows keep `pe-20 md:pe-0` (backed by [data-quiz-tools-pad]): on phones the Student Tools
   // launcher is pinned to the bottom-right corner (view_fab_stack, 12px in),
   // and Review & submit (top row) and Next (progress row) are right-most, so without
   // that clearance the launcher covered them whenever the row scrolled to the
@@ -16966,7 +16967,8 @@ function QuizViewContent(props) {
     className: "sticky top-2 z-20 rounded-2xl border border-indigo-200 bg-white/95 p-3.5 shadow-sm backdrop-blur-sm space-y-2.5",
     "aria-label": _quizGradedCopy("quiz.ui.assessment_progress_and_submission", "Assessment progress and submission")
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap items-center justify-between gap-2 pr-20 md:pr-0"
+    "data-quiz-tools-pad": true,
+    className: "flex flex-wrap items-center justify-between gap-2 pe-20 md:pe-0"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2 min-w-0"
   }, !canFacilitateAssessment && /*#__PURE__*/React.createElement("h2", {
@@ -17003,7 +17005,8 @@ function QuizViewContent(props) {
     onTogglePause: toggleAssessmentTimer,
     onExtend: extendAssessmentTimer
   }), (deliverySettings.showProgress || oneQuestionAtATime) && assessmentQuestionCount > 0 && /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 pr-20 md:pr-0"
+    "data-quiz-tools-pad": true,
+    className: "flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 pe-20 md:pe-0"
   }, deliverySettings.showProgress && /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-bold text-slate-700 shrink-0"
   }, oneQuestionAtATime ? _quizGradedCopy("quiz.ui.question", "Question") + " " + (currentQuestionIdx + 1) + ' of ' + assessmentQuestionCount : assessmentQuestionCount + ' questions'), deliverySettings.showProgress && stepperItems.length > 0 && stepperItems.length <= 25 && /*#__PURE__*/React.createElement("nav", {
@@ -18361,7 +18364,7 @@ function QuizViewContent(props) {
     type: "button",
     "data-retry-lesson-board": true,
     onClick: boardSetup.retry,
-    className: "mr-3 font-bold"
+    className: "me-3 font-bold"
   }, t('common.retry', {
     defaultValue: 'Retry'
   })), /*#__PURE__*/React.createElement("button", {
@@ -18398,7 +18401,7 @@ function QuizViewContent(props) {
     type: "button",
     "data-retry-connected-room": true,
     onClick: connectedSetup.retry,
-    className: "mr-3 font-bold"
+    className: "me-3 font-bold"
   }, t('common.retry', {
     defaultValue: 'Retry'
   })), /*#__PURE__*/React.createElement("button", {
@@ -18531,7 +18534,7 @@ function QuizViewContent(props) {
   }, quizGamesOpen ? '▴' : '▾')), isReviewGame && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: handleToggleIsReviewGame,
-    className: "flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-sm font-bold text-slate-800 hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed"
+    className: "flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-start text-sm font-bold text-slate-800 hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed"
   }, /*#__PURE__*/React.createElement(XCircle, {
     size: 16,
     "aria-hidden": "true"
@@ -18609,7 +18612,7 @@ function QuizViewContent(props) {
     "data-quiz-game": "review",
     onClick: () => launchQuizGame(handleToggleIsReviewGame),
     disabled: isPresentationMode || isReviewGame || isEditingQuiz || !!escapeRoomState.isActive || !!sessionData?.quizState?.isActive || !!sessionData?.escapeRoomState?.isActive,
-    className: "flex min-h-11 w-full items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50/60 px-3 py-2 text-left text-sm font-bold text-slate-800 hover:bg-indigo-100/70 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
+    className: "flex min-h-11 w-full items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50/60 px-3 py-2 text-start text-sm font-bold text-slate-800 hover:bg-indigo-100/70 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
   }, /*#__PURE__*/React.createElement(Gamepad2, {
     size: 16,
     "aria-hidden": "true"
@@ -18630,7 +18633,7 @@ function QuizViewContent(props) {
     "data-open-connected-room": true,
     onClick: () => launchQuizGame(() => setConnectedSetupOpen(true)),
     disabled: isPresentationMode || isReviewGame || isEditingQuiz || !!escapeRoomState.isActive || !!sessionData?.quizState?.isActive || !!sessionData?.escapeRoomState?.isActive,
-    className: "flex min-h-11 w-full items-center gap-2 rounded-lg border border-purple-200 bg-purple-50/60 px-3 py-2 text-left text-sm font-bold text-slate-800 hover:bg-purple-100/70 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
+    className: "flex min-h-11 w-full items-center gap-2 rounded-lg border border-purple-200 bg-purple-50/60 px-3 py-2 text-start text-sm font-bold text-slate-800 hover:bg-purple-100/70 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
   }, /*#__PURE__*/React.createElement(DoorOpen, {
     size: 16,
     "aria-hidden": "true"
@@ -18656,7 +18659,7 @@ function QuizViewContent(props) {
       if (puzzleEngineReady()) openPuzzleChallenge();else waitForPuzzleChallenge();
     },
     disabled: isPresentationMode || isReviewGame || isEditingQuiz || !!sessionData?.quizState?.isActive || ['connected-room', 'lesson-board', 'concept-quest'].includes(sessionData?.escapeRoomState?.mode) && sessionData.escapeRoomState.isActive,
-    className: "flex min-h-11 w-full items-center gap-2 rounded-lg border border-fuchsia-200 bg-fuchsia-50/60 px-3 py-2 text-left text-sm font-bold text-slate-800 hover:bg-fuchsia-100/70 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed",
+    className: "flex min-h-11 w-full items-center gap-2 rounded-lg border border-fuchsia-200 bg-fuchsia-50/60 px-3 py-2 text-start text-sm font-bold text-slate-800 hover:bg-fuchsia-100/70 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed",
     title: isTeacherMode && activeSessionCode ? t('escape_room.launch_live_tooltip') : t('escape_room.title')
   }, escapeRoomState.isActive ? /*#__PURE__*/React.createElement(XCircle, {
     size: 15,
@@ -18681,7 +18684,7 @@ function QuizViewContent(props) {
     "data-open-lesson-board": true,
     onClick: () => launchQuizGame(() => setBoardSetupOpen(true)),
     disabled: isPresentationMode || isReviewGame || isEditingQuiz || !!escapeRoomState.isActive || !!sessionData?.quizState?.isActive || !!sessionData?.escapeRoomState?.isActive,
-    className: "flex min-h-11 w-full items-center gap-2 rounded-lg border border-teal-200 bg-teal-50/60 px-3 py-2 text-left text-sm font-bold text-slate-800 hover:bg-teal-100/70 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
+    className: "flex min-h-11 w-full items-center gap-2 rounded-lg border border-teal-200 bg-teal-50/60 px-3 py-2 text-start text-sm font-bold text-slate-800 hover:bg-teal-100/70 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
   }, /*#__PURE__*/React.createElement(Gamepad2, {
     size: 16,
     "aria-hidden": "true"
@@ -18704,7 +18707,7 @@ function QuizViewContent(props) {
     "data-open-concept-quest-solo": true,
     onClick: () => launchQuizGame(() => setSoloQuestOpen(true)),
     disabled: isPresentationMode || isReviewGame || isEditingQuiz || !!escapeRoomState.isActive || !!sessionData?.quizState?.isActive || !!sessionData?.escapeRoomState?.isActive,
-    className: "flex min-h-11 w-full items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-left text-sm font-bold text-slate-800 hover:bg-amber-100/70 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
+    className: "flex min-h-11 w-full items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-start text-sm font-bold text-slate-800 hover:bg-amber-100/70 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
   }, /*#__PURE__*/React.createElement(Gamepad2, {
     size: 16,
     "aria-hidden": "true"
@@ -18713,7 +18716,7 @@ function QuizViewContent(props) {
     "data-open-concept-quest": true,
     onClick: () => launchQuizGame(launchConceptQuest),
     disabled: isPresentationMode || isReviewGame || isEditingQuiz || !!escapeRoomState.isActive || !!sessionData?.quizState?.isActive || !!sessionData?.escapeRoomState?.isActive,
-    className: "flex min-h-11 w-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-sm font-bold text-slate-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
+    className: "flex min-h-11 w-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-start text-sm font-bold text-slate-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
   }, /*#__PURE__*/React.createElement(Gamepad2, {
     size: 16,
     "aria-hidden": "true"
@@ -18734,7 +18737,7 @@ function QuizViewContent(props) {
     "data-open-fix-it-desk": true,
     onClick: () => launchQuizGame(() => setFixItOpen(true)),
     disabled: isPresentationMode || isReviewGame || isEditingQuiz || !!escapeRoomState.isActive || !!sessionData?.quizState?.isActive || !!sessionData?.escapeRoomState?.isActive,
-    className: "flex min-h-11 w-full items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-left text-sm font-bold text-slate-800 hover:bg-rose-100 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
+    className: "flex min-h-11 w-full items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-start text-sm font-bold text-slate-800 hover:bg-rose-100 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed"
   }, /*#__PURE__*/React.createElement(Pencil, {
     size: 16,
     "aria-hidden": "true"
@@ -18852,7 +18855,7 @@ function QuizViewContent(props) {
     })), /*#__PURE__*/React.createElement("div", {
       className: "flex justify-between items-start gap-4 flex-wrap mb-6 relative z-10"
     }, /*#__PURE__*/React.createElement("div", {
-      className: "text-left flex-1 min-w-0"
+      className: "text-start flex-1 min-w-0"
     }, /*#__PURE__*/React.createElement("h2", {
       ref: reviewBoardHeadingRef,
       tabIndex: -1,
@@ -19058,7 +19061,7 @@ function QuizViewContent(props) {
     })), reviewBoardDone && /*#__PURE__*/React.createElement("section", {
       "data-review-complete-banner": true,
       role: "status",
-      className: "mt-5 rounded-xl border-2 border-yellow-400 bg-indigo-950/90 p-5 text-left text-white relative z-10"
+      className: "mt-5 rounded-xl border-2 border-yellow-400 bg-indigo-950/90 p-5 text-start text-white relative z-10"
     }, /*#__PURE__*/React.createElement("div", {
       className: "flex items-center justify-between gap-3 flex-wrap"
     }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("p", {
@@ -19082,7 +19085,7 @@ function QuizViewContent(props) {
       var claimedFlaggedCount = flaggedReviewQuestions.filter(q => reviewClaimed.has(q.originalIndex)).length;
       return /*#__PURE__*/React.createElement("section", {
         "data-review-learning-recap": true,
-        className: "mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-left text-slate-900 relative z-10"
+        className: "mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-start text-slate-900 relative z-10"
       }, /*#__PURE__*/React.createElement("div", {
         className: "flex flex-wrap items-center justify-between gap-2"
       }, /*#__PURE__*/React.createElement("h3", {
@@ -19165,7 +19168,7 @@ function QuizViewContent(props) {
       className: "mb-5 max-h-80 w-full rounded-lg bg-white object-contain"
     }), activeReviewIsMcq ? /*#__PURE__*/React.createElement("div", {
       "data-review-question-type": "mcq",
-      className: "mb-6 text-left"
+      className: "mb-6 text-start"
     }, /*#__PURE__*/React.createElement("div", {
       className: "grid grid-cols-1 gap-3 sm:grid-cols-2"
     }, activeReviewQuestion.options.map((option, optionIndex) => {
@@ -19181,15 +19184,15 @@ function QuizViewContent(props) {
         onClick: function () {
           setReviewDiscussionPick(picked ? null : optionIndex);
         },
-        className: 'w-full text-left rounded-xl border-2 p-4 text-lg font-medium transition-colors motion-reduce:transition-none disabled:cursor-default ' + optCls
+        className: 'w-full text-start rounded-xl border-2 p-4 text-lg font-medium transition-colors motion-reduce:transition-none disabled:cursor-default ' + optCls
       }, /*#__PURE__*/React.createElement("div", {
         className: "flex items-start justify-between gap-2"
       }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
-        className: "mr-2 inline-block font-bold"
+        className: "me-2 inline-block font-bold"
       }, String.fromCharCode(65 + optionIndex) + '.'), formatInlineText(option, false, true)), picked && !reviewGameState.showAnswer && /*#__PURE__*/React.createElement("span", {
         className: "shrink-0 rounded-full bg-yellow-300 px-2 py-0.5 text-xs font-black text-slate-950"
       }, _quizGradedCopy("quiz.ui.discussion_pick", "Discussion pick")), reviewGameState.showAnswer && correct && /*#__PURE__*/React.createElement("span", {
-        className: "ml-2 shrink-0 text-sm font-bold"
+        className: "ms-2 shrink-0 text-sm font-bold"
       }, _quizGradedCopy("quiz.ui.correct_3", "✓ Correct"))), activeReviewQuestion.options_en?.[optionIndex] && /*#__PURE__*/React.createElement(QuizTranslationText, {
         as: "p",
         className: "mt-2 text-base italic"
@@ -19219,7 +19222,7 @@ function QuizViewContent(props) {
     })), reviewThinkRemaining > 0 && !reviewGameState.showAnswer && /*#__PURE__*/React.createElement("div", {
       "data-review-think-bar": true,
       role: "status",
-      className: "mb-4 rounded-xl border border-yellow-300/60 bg-blue-950/70 p-3 text-left text-white"
+      className: "mb-4 rounded-xl border border-yellow-300/60 bg-blue-950/70 p-3 text-start text-white"
     }, /*#__PURE__*/React.createElement("div", {
       className: "flex items-center justify-between gap-2 mb-2"
     }, /*#__PURE__*/React.createElement("span", {
@@ -19239,7 +19242,7 @@ function QuizViewContent(props) {
         width: Math.round(reviewThinkRemaining / Math.max(1, reviewThinkSeconds) * 100) + '%'
       }
     }))), reviewPauseForAnswers && !reviewGameState.showAnswer && /*#__PURE__*/React.createElement("div", {
-      className: "mb-4 rounded-lg border border-blue-400 bg-blue-800 p-4 text-left text-white"
+      className: "mb-4 rounded-lg border border-blue-400 bg-blue-800 p-4 text-start text-white"
     }, /*#__PURE__*/React.createElement("p", null, _quizGradedCopy("quiz.ui.everyone_writes_draws_or_says_their", "Everyone writes, draws, or says their own answer before the group discusses it.")), /*#__PURE__*/React.createElement("label", {
       className: "mt-3 flex items-center gap-2"
     }, /*#__PURE__*/React.createElement("input", {
@@ -19257,10 +19260,10 @@ function QuizViewContent(props) {
       return /*#__PURE__*/React.createElement("div", {
         "data-review-clue-panel": true,
         role: "status",
-        className: "mb-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-left text-slate-900"
+        className: "mb-4 rounded-xl border-2 border-amber-300 bg-amber-50 p-4 text-start text-slate-900"
       }, /*#__PURE__*/React.createElement("strong", null, _quizGradedCopy("quiz.ui.discussion_clue", "Clue:"), " "), formatInlineText(clueText, false, true));
     })(), reviewGameState.showAnswer && /*#__PURE__*/React.createElement("div", {
-      className: "mb-4 text-left text-white"
+      className: "mb-4 text-start text-white"
     }, /*#__PURE__*/React.createElement("label", {
       className: "flex gap-2"
     }, /*#__PURE__*/React.createElement("input", {
@@ -19323,7 +19326,7 @@ function QuizViewContent(props) {
       className: reviewTeamButtonClass(team.color) + ' min-h-11 rounded-lg px-4 py-2 font-bold shadow-md border-b-4 border-black/20 disabled:opacity-50 disabled:cursor-not-allowed'
     }, /*#__PURE__*/React.createElement(CheckCircle2, {
       size: 16,
-      className: "mr-2 inline"
+      className: "me-2 inline"
     }), team.name)), /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => {
@@ -19571,7 +19574,8 @@ function QuizViewContent(props) {
       alt: _quizAuthoredImageAlt(q.imageAltText),
       className: "mb-5 max-h-80 w-full rounded-lg object-contain"
     }), /*#__PURE__*/React.createElement("div", {
-      className: "grid grid-cols-1 md:grid-cols-2 gap-4 ml-0 md:ml-14"
+      "data-quiz-pres-indent": true,
+      className: "grid grid-cols-1 md:grid-cols-2 gap-4 ms-0 md:ms-14"
     }, q.options.map((opt, optIdx) => {
       const isSelected = pState.selectedOption === opt;
       const isCorrectOption = !keyUnderReview && _quizAnswerMatches(opt, _quizMcqCorrectAnswer(q));
@@ -19615,7 +19619,7 @@ function QuizViewContent(props) {
         "aria-pressed": isSelected,
         onClick: () => handlePresentationOptionClick(i, opt),
         disabled: showAnswer,
-        className: `p-5 rounded-xl text-left font-bold text-lg transition-all motion-reduce:transition-none duration-200 flex items-center gap-4 group w-full ${btnClass}`
+        className: `p-5 rounded-xl text-start font-bold text-lg transition-all motion-reduce:transition-none duration-200 flex items-center gap-4 group w-full ${btnClass}`
       }, /*#__PURE__*/React.createElement("div", {
         className: "shrink-0"
       }, icon), /*#__PURE__*/React.createElement("div", {
@@ -19625,13 +19629,14 @@ function QuizViewContent(props) {
         alt: _quizAuthoredImageAlt(q.optionImageAltTexts?.[optIdx]),
         className: "mb-3 h-32 w-full rounded object-contain"
       }), /*#__PURE__*/React.createElement("span", {
-        className: "mr-2"
+        className: "me-2"
       }, String.fromCharCode(65 + optIdx), "."), formatInlineText(opt, false), q.options_en && q.options_en[optIdx] && /*#__PURE__*/React.createElement(QuizTranslationText, {
         as: "div",
         className: "text-sm font-normal opacity-80 italic mt-1"
       }, formatInlineText(q.options_en[optIdx], false))));
     })), /*#__PURE__*/React.createElement("div", {
-      className: "mt-6 ml-0 md:ml-14 flex items-center justify-between border-t border-slate-100 pt-4 flex-wrap gap-2"
+      "data-quiz-pres-indent": true,
+      className: "mt-6 ms-0 md:ms-14 flex items-center justify-between border-t border-slate-100 pt-4 flex-wrap gap-2"
     }, /*#__PURE__*/React.createElement("div", {
       role: "status",
       "aria-live": "polite",
@@ -19669,7 +19674,8 @@ function QuizViewContent(props) {
     }) : /*#__PURE__*/React.createElement(MousePointerClick, {
       size: 14
     }), showAnswer ? t('quiz.hide_answer') : t('quiz.reveal_answer')))), showExplanation && _quizStudentExplanation(q, true) && /*#__PURE__*/React.createElement("div", {
-      className: "mt-4 ml-0 md:ml-14 p-4 bg-yellow-50 border border-yellow-100 rounded-xl animate-in motion-reduce:animate-none slide-in-from-top-2"
+      "data-quiz-pres-indent": true,
+      className: "mt-4 ms-0 md:ms-14 p-4 bg-yellow-50 border border-yellow-100 rounded-xl animate-in motion-reduce:animate-none slide-in-from-top-2"
     }, /*#__PURE__*/React.createElement("div", {
       className: "prose prose-sm text-slate-700 max-w-none leading-relaxed"
     }, renderFormattedText(_quizStudentExplanation(q, true)))));
@@ -19746,14 +19752,14 @@ function QuizViewContent(props) {
       className: 'mt-3 p-3 pe-20 border rounded-lg text-xs flex gap-2 items-start animate-in motion-reduce:animate-none slide-in-from-top-2 relative ' + (disputed ? 'bg-rose-50 border-rose-300 text-rose-900' : confirmed ? 'bg-yellow-50 border-yellow-100 text-yellow-800' : 'bg-amber-50 border-amber-300 text-amber-900')
     }, confirmed && /*#__PURE__*/React.createElement(Stamp, {
       label: t('quiz.verified_stamp'),
-      position: "top-2 right-2",
+      position: "top-2 end-2",
       size: "small"
     }), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "aria-label": isFactChecking[i] ? t('quiz.verifying') : t('quiz.reverify'),
       onClick: () => handleFactCheck?.(i),
       disabled: isFactChecking[i] || !!_quizAiDoor(t)?.disabled,
-      className: "absolute bottom-2 right-2 p-1.5 text-yellow-800 hover:bg-yellow-100 rounded-full transition-colors motion-reduce:transition-none",
+      className: "absolute bottom-2 end-2 min-h-11 min-w-11 inline-flex items-center justify-center p-2 text-yellow-800 hover:bg-yellow-100 rounded-full transition-colors motion-reduce:transition-none",
       title: t('quiz.regenerate_check')
     }, /*#__PURE__*/React.createElement(RefreshCw, {
       size: 14,
@@ -19989,9 +19995,9 @@ function QuizViewContent(props) {
       v1: String.fromCharCode(65 + optIdx)
     }),
     title: _quizGradedCopy("quiz.ui.remove_option_2", "Remove option"),
-    className: "shrink-0 inline-flex min-h-8 min-w-8 items-center justify-center rounded border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 text-xs font-bold"
+    className: "shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 text-xs font-bold"
   }, "×")), showQuizAnswers && (isTeacherMode || isParentMode) && _quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) && /*#__PURE__*/React.createElement("div", {
-    className: "absolute top-2 right-2 text-green-700"
+    className: "absolute top-2 end-2 text-green-700"
   }, /*#__PURE__*/React.createElement(CheckCircle2, {
     size: 14
   })), isEditingQuiz && !_quizAnswerMatches(opt, _quizMcqCorrectAnswer(q)) && Array.isArray(q.distractorQuality) && function () {
@@ -20000,7 +20006,7 @@ function QuizViewContent(props) {
     });
     if (!dq) return null;
     return /*#__PURE__*/React.createElement("div", {
-      className: "mt-1.5 ml-1 flex items-center gap-1.5 flex-wrap"
+      className: "mt-1.5 ms-1 flex items-center gap-1.5 flex-wrap"
     }, dq.encodesMisconception ? /*#__PURE__*/React.createElement("span", {
       role: "group",
       className: "text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800",
@@ -20040,7 +20046,7 @@ function QuizViewContent(props) {
         index: q.options.length
       }));
     },
-    className: "inline-flex min-h-9 items-center gap-1 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
+    className: "inline-flex min-h-11 items-center gap-1 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
   }, _quizGradedCopy("quiz.ui.add_choice", "+ Add choice"))), isEditingQuiz && /*#__PURE__*/React.createElement(AssessmentLearningOptions, {
     q: q,
     patch: changes => props.handleQuizQuestionAction?.(i, 'patch', changes)
@@ -20099,14 +20105,14 @@ function QuizViewContent(props) {
       className: 'mt-4 ms-0 sm:ms-9 p-3 pe-20 border rounded-lg text-xs flex gap-2 items-start animate-in motion-reduce:animate-none slide-in-from-top-2 relative ' + (disputed ? 'bg-rose-50 border-rose-300 text-rose-900' : confirmed ? 'bg-yellow-50 border-yellow-100 text-yellow-800' : 'bg-amber-50 border-amber-300 text-amber-900')
     }, confirmed && /*#__PURE__*/React.createElement(Stamp, {
       label: t('quiz.verified_stamp'),
-      position: "top-2 right-2",
+      position: "top-2 end-2",
       size: "small"
     }), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "aria-label": isFactChecking[i] ? t('quiz.verifying') : q.factCheck ? t('quiz.reverify') : t('quiz.fact_check'),
       onClick: () => handleFactCheck(i),
       disabled: isFactChecking[i] || !!_quizAiDoor(t)?.disabled,
-      className: "absolute bottom-2 right-2 p-1.5 text-yellow-800 hover:text-yellow-800 hover:bg-yellow-100 rounded-full transition-colors motion-reduce:transition-none",
+      className: "absolute bottom-2 end-2 min-h-11 min-w-11 inline-flex items-center justify-center p-2 text-yellow-800 hover:text-yellow-800 hover:bg-yellow-100 rounded-full transition-colors motion-reduce:transition-none",
       title: t('quiz.regenerate_check')
     }, /*#__PURE__*/React.createElement(RefreshCw, {
       size: 14,
@@ -20128,7 +20134,7 @@ function QuizViewContent(props) {
       type: "button",
       "data-quiz-use-suggested-key": true,
       onClick: () => handleQuizChange(i, 'correctAnswer', keyCheck.suggestedAnswer),
-      className: "min-h-9 rounded-lg bg-rose-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-800"
+      className: "min-h-11 rounded-lg bg-rose-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-800"
     }, quizT('quiz.key_quality.use_suggested', 'Use suggested key'))) : /*#__PURE__*/React.createElement("p", {
       className: "mb-2 text-sm"
     }, quizT('quiz.key_quality.no_suggestion', 'The check did not name a single correct option. Review this item.'))), /*#__PURE__*/React.createElement("div", {
@@ -20162,7 +20168,7 @@ function QuizViewContent(props) {
       type: "button",
       "data-quiz-remove-reflection": true,
       onClick: () => handleRemoveQuizReflection(i),
-      className: "mb-2 min-h-9 rounded-lg border border-indigo-300 bg-white px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-50"
+      className: "mb-2 min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-50"
     }, quizT('quiz.remove_reflection', 'Remove reflection')), (textEn !== null || leveledTextLanguage !== 'English') && /*#__PURE__*/React.createElement(QuizTranslationText, {
       as: "textarea",
       "aria-label": t('quiz.edit_reflection_translation') || 'Edit reflection translation',
@@ -20293,7 +20299,7 @@ function QuizViewContent(props) {
     }, refEntry.safetyNotice));
   }()))), learnerAttemptPanel && assessmentQuestionCount > 0 && /*#__PURE__*/React.createElement("div", {
     "data-assessment-submit-footer": true,
-    className: "flex justify-end rounded-xl border border-indigo-200 bg-indigo-50 p-4 pr-20 md:pr-4"
+    className: "flex justify-end rounded-xl border border-indigo-200 bg-indigo-50 p-4 pe-20 md:pe-4"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: function () {

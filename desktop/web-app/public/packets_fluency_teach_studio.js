@@ -439,6 +439,7 @@
       if (timerHandle) { win.clearInterval(timerHandle); timerHandle = null; }
       if (state) state.timerRunning = false;
     }
+    if (win && typeof win.addEventListener === 'function') win.addEventListener('pagehide', stopTimer);
 
     function formatClock(remainingSec) {
       var r = Math.max(0, Math.round(remainingSec));
@@ -966,6 +967,7 @@
       var k = String(ev.key || '').toLowerCase();
       if (k === 'escape' && doc.body.classList.contains('ft-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'ft-board-toggle' }); return; }
       if (CORE.isSingleKeyDisabled(doc)) return;
+      if (k === 'a' && $('ft-text-size')) { ev.preventDefault(); $('ft-text-size').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('ft-board-toggle').click(); return; }
       if (k === 'z') { ev.preventDefault(); performUndo(); return; }
       if (k === 't' && state.stage === 'timed') { ev.preventDefault(); toggleTimer(); return; }

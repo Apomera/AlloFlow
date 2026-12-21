@@ -597,6 +597,117 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     };
   }
 
+  var DL_SCATTER_STUDY_CFG = {
+    attr: 'data-datalab-scatter-3d', rot: { x: 18, y: -22 }, fov: 34, fitSlack: 1.18,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var split = !!m.split;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x071020, hc ? 0 : 0x1e1b4b);
+      shade(0, -0.5, 0, 5.8, 3.8, 0.5);
+      var pts = Array.isArray(m.pts) ? m.pts : [];
+      var lines = Array.isArray(m.lines) ? m.lines : [];
+      var xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
+      pts.forEach(function (p) {
+        if (p.x < xMin) xMin = p.x; if (p.x > xMax) xMax = p.x;
+        if (p.y < yMin) yMin = p.y; if (p.y > yMax) yMax = p.y;
+      });
+      if (!Number.isFinite(xMin) || xMax <= xMin) { xMin = 0; xMax = 1; }
+      if (!Number.isFinite(yMin) || yMax <= yMin) { yMin = 0; yMax = 1; }
+      var xPad = (xMax - xMin) * 0.06, yPad = (yMax - yMin) * 0.08;
+      xMin -= xPad; xMax += xPad; yMin -= yPad; yMax += yPad;
+      var sx = function (v) { return ((v - xMin) / (xMax - xMin) - 0.5) * 3.8; };
+      var sy = function (v) { return ((v - yMin) / (yMax - yMin) - 0.5) * 2.2; };
+      var grpList = Array.isArray(m.groups) ? m.groups : [];
+      var zLane = function (grp) {
+        if (!split || grpList.length <= 1) return 0;
+        var idx = grpList.indexOf(grp);
+        if (idx < 0) return 0;
+        return (idx - (grpList.length - 1) / 2) * 0.58;
+      };
+      var parseCol = function (hex, fb) { return parseInt(String(hex || '').replace('#', ''), 16) || fb; };
+      // Translucent floor + crisp X/Y axis frame
+      var floor = new T.Mesh(new T.BoxGeometry(4.4, 0.08, split ? 2.1 : 0.9), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.88 }));
+      floor.position.set(0, -1.24, 0); S.model.add(floor);
+      var axCol = hc ? 0xffff00 : 0x64748b;
+      var axMat = new T.MeshStandardMaterial({ color: axCol, emissive: axCol, emissiveIntensity: hc ? 0.3 : 0.1 });
+      var xBar = new T.Mesh(new T.BoxGeometry(4.0, 0.035, 0.035), axMat); xBar.position.set(0, -1.16, 0); S.model.add(xBar);
+      var yBar = new T.Mesh(new T.BoxGeometry(0.035, 2.38, 0.035), axMat); yBar.position.set(-1.98, 0, 0); S.model.add(yBar);
+      // Group glass planes when split === true (visually separates Simpson's Paradox layers!)
+      if (split) {
+        grpList.forEach(function (gName, gi) {
+          var gc = parseCol((m.colors && m.colors[gName]) || '', hc ? [0x00ffff, 0x00ff00, 0xff4dff][gi % 3] : 0x38bdf8);
+          var plane = new T.Mesh(new T.BoxGeometry(3.92, 2.26, 0.012), new T.MeshStandardMaterial({ color: gc, emissive: gc, emissiveIntensity: 0.08, transparent: true, opacity: hc ? 0.12 : 0.06 }));
+          plane.position.set(0, 0, zLane(gName)); S.model.add(plane);
+        });
+      }
+      // Shared low-poly sphere geometry for crisp performance even at 342 penguins
+      var dotGeo = new T.SphereGeometry(pts.length > 120 ? 0.046 : 0.068, 8, 6);
+      var matCache = {};
+      var getMat = function (colHex) {
+        if (!matCache[colHex]) {
+          var cInt = parseCol(colHex, 0x38bdf8);
+          matCache[colHex] = new T.MeshStandardMaterial({ color: cInt, emissive: cInt, emissiveIntensity: hc ? 0.32 : 0.18, roughness: 0.3 });
+        }
+        return matCache[colHex];
+      };
+      var mkLbl = window.StemLab.makeStudyLabel;
+      pts.forEach(function (p) {
+        var px = sx(p.x), py = sy(p.y);
+        if (p.test) {
+          var tCol = hc ? 0xff4dff : 0xf43f5e;
+          var tMat = new T.MeshStandardMaterial({ color: tCol, emissive: tCol, emissiveIntensity: 0.45, roughness: 0.2 });
+          var pz = split ? 0.86 : 0.26;
+          var ring = new T.Mesh(new T.TorusGeometry(0.14, 0.028, 10, 24), tMat);
+          ring.position.set(px, py, pz); S.model.add(ring);
+          var core = new T.Mesh(new T.OctahedronGeometry(0.085, 0), tMat);
+          core.position.set(px, py, pz); S.model.add(core);
+          if (mkLbl) {
+            var tl = mkLbl(T, 'Test outlier', { pos: [Math.max(-1.6, Math.min(1.6, px)), Math.min(1.36, py + 0.28), pz], color: '#fecdd3', border: hc ? '#ff4dff' : '#f43f5e', height: 0.15, hc: hc });
+            if (tl) S.model.add(tl);
+          }
+          return;
+        }
+        var dCol = (m.colors && m.colors[p.group]) || m.pooledColor || '#38bdf8';
+        var dot = new T.Mesh(dotGeo, getMat(dCol));
+        dot.position.set(px, py, zLane(p.group));
+        S.model.add(dot);
+      });
+      // Regression trend tubes (pooled dashed across all planes; solid group tubes in each lane!)
+      lines.forEach(function (l) {
+        var y1 = l.meanY + l.slope * (l.minX - l.meanX);
+        var y2 = l.meanY + l.slope * (l.maxX - l.meanX);
+        var pA = new T.Vector3(sx(l.minX), Math.max(-1.25, Math.min(1.25, sy(y1))), l.group === '__pooled' ? (split ? 0.72 : 0.06) : zLane(l.group) + 0.05);
+        var pB = new T.Vector3(sx(l.maxX), Math.max(-1.25, Math.min(1.25, sy(y2))), l.group === '__pooled' ? (split ? 0.72 : 0.06) : zLane(l.group) + 0.05);
+        var lCol = parseCol(l.color, 0xf8fafc);
+        var lMat = new T.MeshStandardMaterial({ color: lCol, emissive: lCol, emissiveIntensity: hc ? 0.42 : 0.28, roughness: 0.25 });
+        if (l.dashed) {
+          for (var k = 0; k < 10; k++) {
+            var t0 = k / 10, t1 = (k + 0.62) / 10;
+            var sA = new T.Vector3().lerpVectors(pA, pB, t0);
+            var sB = new T.Vector3().lerpVectors(pA, pB, t1);
+            S.model.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(sA, sB), 2, 0.032, 6, false), lMat));
+          }
+        } else {
+          S.model.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(pA, pB), 4, 0.034, 8, false), lMat));
+        }
+      });
+      if (mkLbl) {
+        var xl = mkLbl(T, String(m.xLabel || 'x').slice(0, 26), { pos: [0, -1.48, 0.2], color: '#e2e8f0', border: hc ? '#ffff00' : '#38bdf8', height: 0.16, hc: hc });
+        var yl = mkLbl(T, String(m.yLabel || 'y').slice(0, 24), { pos: [-2.05, 1.38, 0], color: '#e2e8f0', border: hc ? '#00ffff' : '#38bdf8', height: 0.16, hc: hc });
+        if (xl) S.model.add(xl);
+        if (yl) S.model.add(yl);
+      }
+      S.target.set(0, -0.05, 0);
+      S.fitPts = [
+        new T.Vector3(-2.55, -1.65, split ? -1.15 : -0.55),
+        new T.Vector3(2.35, -1.65, split ? 1.15 : 0.55),
+        new T.Vector3(-2.55, 1.62, split ? 1.15 : 0.55),
+        new T.Vector3(2.35, 1.62, split ? -1.15 : -0.55)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('dataLab', {
     icon: '🗃️',
     label: 'Data Lab',
@@ -4044,8 +4155,44 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           t('stem.dataLab.wb_plot_heading', 'See it: {y} against {x}').replace('{y}', function () { return picData.yLabel; }).replace('{x}', function () { return picData.xLabel; })),
         picHeld ? h('p', { 'data-dl-pic-held': 'true', style: { margin: 0, fontSize: '12px', fontWeight: 700, color: pal.subInk } },
           t('stem.dataLab.wb_pic_held', 'The picture still shows the data without your change. Lock your forecast below to see it here.')) : null,
-        h('div', { ref: scatterW[0], style: { width: '100%', minWidth: 0 } },
-          h(DataLabScatterSvg, { React: React, geo: geo, pal: plotPal, shapes: shapes, colors: colors, xTitle: picData.xLabel, yTitle: picData.yLabel, aria: aria, testLabel: testLabel, kind: 'sens-scatter' })),
+        (function () {
+          var dlScat2d = h('div', { ref: scatterW[0], style: { width: '100%', minWidth: 0 } },
+            h(DataLabScatterSvg, { React: React, geo: geo, pal: plotPal, shapes: shapes, colors: colors, xTitle: picData.xLabel, yTitle: picData.yLabel, aria: aria, testLabel: testLabel, kind: 'sens-scatter' }));
+          if (!(window.StemLab && window.StemLab.StudyStage)) return dlScat2d;
+          var dlGroups = picData.subgroups.map(function (sg) { return sg.label; });
+          var dlLinePayload = lines.map(function (l) {
+            return { group: l.group, meanX: l.meanX, meanY: l.meanY, minX: l.minX, maxX: l.maxX, slope: l.slope, dashed: !!l.dashed, color: l.group === '__pooled' ? (isContrast ? '#ffff00' : '#f8fafc') : (colors[l.group] || '#38bdf8') };
+          });
+          var dlColors3d = {};
+          dlGroups.forEach(function (gName, gi) {
+            dlColors3d[gName] = split ? (isContrast ? ['#00ffff', '#00ff00', '#ff4dff'][gi % 3] : (colors[gName] || '#38bdf8')) : (isContrast ? '#00ffff' : plotPal.pooled);
+          });
+          var dlModel = {
+            sig: [sensDs, split ? 1 : 0, picData.injectOutlier ? outlierScale : 0, picHeld ? 1 : 0, isContrast ? 1 : 0].join('|'),
+            hc: isContrast, split: split, groups: dlGroups, colors: dlColors3d,
+            pooledColor: isContrast ? '#00ffff' : plotPal.pooled,
+            pts: picData.points, lines: dlLinePayload, xLabel: picData.xLabel, yLabel: picData.yLabel
+          };
+          var dlCap = split
+            ? '3D Simpson’s Paradox layers — orbit sideways to see each group slope separately from the dashed pooled trend.'
+            : '3D scatter plot — toggle Disaggregate to separate groups into parallel depth layers (drag to orbit).';
+          var dlLeg = [
+            { color: isContrast ? '#ffff00' : '#d4d4d4', label: t('stem.dataLab.study_leg_pooled', 'All cases trend'), line: true },
+            { color: isContrast ? '#00ffff' : '#38bdf8', label: t('stem.dataLab.study_leg_group', 'Group layers') }
+          ];
+          if (picData.injectOutlier) dlLeg.push({ color: isContrast ? '#ff4dff' : '#f43f5e', label: t('stem.dataLab.study_leg_test', 'Test outlier') });
+          return h('div', { style: { width: '100%', minWidth: 0 } },
+            h(window.StemLab.StudyStage, {
+              React: React, t: t, name: 'datalab', compareColumns: 420,
+              cfg: DL_SCATTER_STUDY_CFG, height: 'clamp(230px,30vw,330px)', contrast: isContrast,
+              editorLabel: t('stem.dataLab.study_2d', '2D scatter'),
+              title: t('stem.dataLab.study_views', 'Scatter plot views'),
+              views: [
+                { label: t('stem.dataLab.study_3d', '3D layers'), description: dlCap, caption: dlCap, legend: dlLeg, model: dlModel },
+                { label: t('stem.dataLab.study_compare', 'Compare'), paired: true, description: dlCap, caption: dlCap, legend: dlLeg, model: dlModel }
+              ]
+            }, dlScat2d));
+        })(),
         h('ul', { 'data-dl-legend': 'true', style: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: '12px', color: plotPal.ink } },
           h('li', { style: { display: 'flex', alignItems: 'center', gap: '6px' } }, legendGlyph(null, plotPal.pooled, split), pooledText),
           split ? picData.subgroups.map(function (sg, i) {

@@ -3053,7 +3053,6 @@
     var close = function () { if (ch) { try { ch.close(); } catch (_) {} ch = null; } };
     if (typeof root.addEventListener === 'function') {
       root.addEventListener('pagehide', close);
-      root.addEventListener('unload', close);
     }
     return close;
   }

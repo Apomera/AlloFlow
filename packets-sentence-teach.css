@@ -50,7 +50,7 @@
   max-width: 46rem;
   padding: 1.15rem 1.35rem;
   border-radius: 14px;
-  border-left: 5px solid var(--accent, #124e45);
+  border-inline-start: 5px solid var(--accent, #124e45);
   background: var(--soft, #e8f3ef);
   text-align: left;
   font-size: clamp(1.35rem, 3.2vw, 2.05rem);
@@ -202,8 +202,13 @@ body.se-board-mode .se-kernel-box {
 }
 html[data-theme="dark"] .se-correction, html[data-reading-theme="dark"] .se-correction { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
 html[data-theme="dark"] .se-student-chip[aria-pressed="false"], html[data-reading-theme="dark"] .se-student-chip[aria-pressed="false"] { background: #3f1515; border-color: #fca5a5; color: #fecaca; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .se-student-chip[aria-pressed="false"] { background: #000000; border-color: #ff8080; color: #ff8080; }
 @media (forced-colors: active) {
   .se-stage-card, .se-kernel-box, .se-model-box, .se-correction, .se-stat, .se-firmup-box, .se-student-chip {
     border: 2px solid CanvasText;
   }
+}
+@media print {
+  header.top, footer.foot, .se-stage-top button, .studio-shortcut-opt, .se-wait-bar, .se-wait-wrap, .se-controls, .se-kbd-hint, [data-studio-kbd-ref], .actions { display: none !important; }
+  .se-stage-card { break-inside: avoid; border-color: #000000 !important; background: #ffffff !important; color: #000000 !important; }
 }

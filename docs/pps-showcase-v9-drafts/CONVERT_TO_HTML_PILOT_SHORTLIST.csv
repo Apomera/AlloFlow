@@ -1,0 +1,259 @@
+﻿PriorityRank,PilotWave,DocSlug,TriageTier,QualityGate,Has12LangHub,Words,Tables,Images,FormInputs,Title
+1,PILOT_NOW_T1_READY,415_iij_individualized_instruction_67aa7f,T1_ACTIVE_VITAL,READY_FOR_HUMAN_QA,YES,152,0,0,0,Portland Public Schools: IIJ Individualized Instruction
+2,PILOT_NOW_T1_READY,319_ihbac_child_find,T1_ACTIVE_VITAL,READY_FOR_HUMAN_QA,YES,472,0,0,0,Portland Public Schools: IHBAC Child Find
+3,PILOT_NOW_T1_READY,362_ihbaa_special_ed_referral_and_use_of_gen_ed_inte,T1_ACTIVE_VITAL,READY_FOR_HUMAN_QA,YES,608,0,0,0,Portland Public Schools: IHBAA Special ed referral and use of gen ed interventions (Updated Draft)
+4,PILOT_NOW_T1_READY,77_pps_legal_notice_rfp_26087_bus_gps,T1_ACTIVE_VITAL,READY_FOR_HUMAN_QA,NO,154,0,0,0,Portland Public Schools — Legal Notice: Student Transportation Routing & GPS Suite (RFP #26087)
+5,PILOT_NOW_T1_READY,192_business_meeting_workshop_tuesday_april_1_2025,T1_ACTIVE_VITAL,READY_FOR_HUMAN_QA,NO,330,0,0,0,"The Portland Board of Public Education — Business Meeting & Workshop (Tuesday, April 1, 2025)"
+6,PILOT_NOW_T1_READY,317_ebca_comprehensive_emergency_management_plan_for,T1_ACTIVE_VITAL,READY_FOR_HUMAN_QA,NO,391,0,0,0,Portland Public Schools: EBCA Comprehensive Emergency Management Plan (formerly Crisis Response Plan)
+7,PILOT_NOW_T1_READY,59_pps_board_policy_ebca,T1_ACTIVE_VITAL,READY_FOR_HUMAN_QA,NO,407,0,0,0,"PPS Board Policy EBCA — Health, Safety & Emergency Plan"
+8,PILOT_NOW_T1_READY,332_acab_harassment_and_sexual_harassment_of_sch_2,T1_ACTIVE_VITAL,READY_FOR_HUMAN_QA,NO,553,0,0,0,Portland Public Schools: Policy ACAB - Harassment and Sexual Harassment of School Employees
+9,WAVE2_T1_AFTER_REEXTRACT,316_ebcd_emergency_closing_delays_and_dismissals_50a450,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,YES,98,0,0,0,"Portland Public Schools: Policy EBCD: Emergency Closing, Delays, and Dismissals"
+10,WAVE2_T1_AFTER_REEXTRACT,321_ihbgc_e3_verif_of_priv_sch_std_eligibility_for_part_in_p_26f8e8,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,YES,159,0,0,0,Portland Public Schools: Form IHBGC-E3: Private School Student Co-Curricular Eligibility Verification
+11,WAVE2_T1_AFTER_REEXTRACT,416_jicc_student_conduct_on_school_buses_0ab012,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,YES,165,0,0,0,Portland Public Schools: JICC Student Conduct on School Buses
+12,WAVE2_T1_AFTER_REEXTRACT,334_klma_1_military_recruiter_form_8cbc34,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,YES,225,0,0,0,Portland Public Schools: Form KLMA-1: Military Recruiter Opt-Out Form
+13,WAVE2_T1_AFTER_REEXTRACT,320_ihbaf_hospital_homebound_instruction_for_exceptional_stu_8bc6f9,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,YES,243,0,0,0,Portland Public Schools: Policy IHBAF: Hospital and Homebound Instruction for Exceptional Students
+14,WAVE2_T1_AFTER_REEXTRACT,435_jkgb_policy_on_therapeutic_restraint_5ac6b9,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,YES,261,0,0,0,Portland Public Schools: JKGB Policy on Therapeutic Restraint
+15,WAVE2_T1_AFTER_REEXTRACT,355_ihbea_programs_for_english_learners_draft,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,YES,409,0,0,0,Portland Public Schools: IHBEA Programs for English Learners (DRAFT)
+16,WAVE2_T1_AFTER_REEXTRACT,436_keb_complaints_about_school_personnel_657adf,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,YES,481,0,0,0,Portland Public Schools: KEB Complaints About School Personnel
+17,WAVE2_T1_AFTER_REEXTRACT,330_jlid_a_biking_and_walking_to_school_administrative_proce_0a93ae,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,YES,507,0,0,0,Portland Public Schools: Procedure JLID-A: Biking and Walking to School
+18,WAVE2_T1_AFTER_REEXTRACT,419_pps24_priorities_v01_one_sheetbackside_83e2db,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,YES,519,0,0,0,Portland Public Schools: PPS24 Priorities v01 One SheetBackside
+19,WAVE2_T1_AFTER_REEXTRACT,319_efea_nutrition_standards_for_foods_and_beverages_34c69a,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,YES,555,0,0,0,Portland Public Schools: Policy EFEA: Nutrition Standards for Foods and Beverages
+20,WAVE2_T1_AFTER_REEXTRACT,417_jlcb_immunization_of_students_updated_10_5_21_307a49,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,YES,613,0,0,0,Portland Public Schools: JLCB Immunization of Students Updated 10.5.21
+21,WAVE2_T1_AFTER_REEXTRACT,342_jich_student_drug_and_alcohol_use_sro_mention_a47b51,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,YES,695,0,0,0,Portland Public Schools: Policy JICH: Student Drug and Alcohol Use
+22,WAVE2_T1_AFTER_REEXTRACT,341_jjif_concussions_and_other_head_injuries_ab8e6b,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,YES,738,0,0,0,Portland Public Schools: Policy JJIF: Student Concussions and Other Head Injuries
+23,WAVE2_T1_AFTER_REEXTRACT,325_jicc_r_student_conduct_expectations_and_rules_on_school__35514f,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,YES,774,0,0,0,Portland Public Schools: Policy JICC-R: Student Conduct Expectations and Rules on School Buses
+24,WAVE2_T1_AFTER_REEXTRACT,327_jkf_r_disciplinary_removal_of_students_with_disabilities_c2c24e,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,YES,931,0,0,0,Portland Public Schools: Policy JKF-R: Disciplinary Removal of Students with Disabilities
+25,WAVE2_T1_AFTER_REEXTRACT,910_personnel_agenda_for_board_information_4_14__29dbfe,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,41,0,0,0,Personnel Agenda - For Board Information 4_14_26.pdf
+26,WAVE2_T1_AFTER_REEXTRACT,836_personnel_agenda_for_board_information_12_1__56fc68,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,53,0,0,0,Personnel Agenda - For Board Information 12_1_26.pdf
+27,WAVE2_T1_AFTER_REEXTRACT,846_personnel_agenda_for_board_information_11_24_85f21a,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,58,0,0,0,Personnel Agenda - For Board Information 11_24_26.pdf
+28,WAVE2_T1_AFTER_REEXTRACT,899_personnel_agenda_for_board_information_6_23__29b2c3,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,59,0,0,0,Personnel Agenda - For Board Information 6_23_26.pdf
+29,WAVE2_T1_AFTER_REEXTRACT,807_personnel_agenda_for_board_information_12_15_061e1d,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,60,0,0,0,Personnel Agenda - For Board Information 12_15_26.pdf
+30,WAVE2_T1_AFTER_REEXTRACT,844_personnel_agenda_for_board_information_11_10_1fba55,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,61,0,0,0,Personnel Agenda - For Board Information 11_10_26.pdf
+31,WAVE2_T1_AFTER_REEXTRACT,861_personnel_agenda_for_board_information_10_27_ff2cfe,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,80,0,0,0,Personnel Agenda - For Board Information 10.27.2026.pdf
+32,WAVE2_T1_AFTER_REEXTRACT,873_personnel_agenda_for_board_information_9_22__921e69,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,97,0,0,0,Personnel Agenda - For Board Information 9.22.26.pdf
+33,WAVE2_T1_AFTER_REEXTRACT,549_policy_ihbeb_interpretation_services_for_deaf_and_ha_cafccd,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,100,0,0,0,Portland Public Schools: Policy IHBEB - Interpretation Services for Deaf and Hard-of-Hearing Students and Family Members
+34,WAVE2_T1_AFTER_REEXTRACT,570_policy_eea_student_transportation_services_7dd4e5,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,120,0,0,0,Portland Public Schools: Policy EEA - Student Transportation Services
+35,WAVE2_T1_AFTER_REEXTRACT,355_bedba_agenda_format_de357f,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,150,0,0,0,Portland Public Schools: AGENDA FORMAT
+36,WAVE2_T1_AFTER_REEXTRACT,550_policy_ihbeb_r_interpretation_services_for_deaf_and__bb65ca,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,162,0,0,0,Portland Public Schools: Policy IHBEB-R - Interpretation Services for Deaf and Hard-of-Hearing Students and Family Members Procedures
+37,WAVE2_T1_AFTER_REEXTRACT,927_special_business_meeting_executive_session_m_c24bfa,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,170,0,0,0,"Special Business Meeting & Executive Session (Monday, September 15, 2025) (1).pdf"
+38,WAVE2_T1_AFTER_REEXTRACT,298_benefits_fy2026_budget,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,172,0,0,0,FY2026 Budget — Benefits Overview (Medical and Dental Premiums)
+39,WAVE2_T1_AFTER_REEXTRACT,375_iham_health_education_f3f5d6,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,185,0,0,0,Portland Public Schools: HEALTH EDUCATION
+40,WAVE2_T1_AFTER_REEXTRACT,892_personnel_agenda_for_board_information_8_25__5de152,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,193,0,0,0,Personnel Agenda - For Board Information 8_25_26.pdf
+41,WAVE2_T1_AFTER_REEXTRACT,921_personnel_agenda_for_board_information_9_30__740793,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,240,0,0,0,Personnel Agenda - For Board Information 9_30_25.pdf
+42,WAVE2_T1_AFTER_REEXTRACT,749_business_meeting_minutes_tuesday_february_4__f1bc38,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,247,0,0,0,"Business Meeting Minutes (Tuesday, February 4, 2025).pdf"
+43,WAVE2_T1_AFTER_REEXTRACT,989_policy_kfd_2_proposed_rental_charges_spreads_c311fd,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,247,0,0,0,Policy KFD-2 - Proposed rental charges spreadsheet.pdf
+44,WAVE2_T1_AFTER_REEXTRACT,430_3_18_21_fincomm_review_of_budget_investments_summary_4ad456,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,286,0,0,0,Portland Public Schools: 3 18 21 FinComm Review of Budget INVESTMENTS Summary
+45,WAVE2_T1_AFTER_REEXTRACT,384_prek_expansion_pathways_comparison_chart_f60c4c,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,294,0,0,0,Portland Public Schools: Reduce Barriers Logistics & Strategies Net Cost
+46,WAVE2_T1_AFTER_REEXTRACT,859_oct_27_2026_business_meeting_agenda_08d1fb,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,295,0,0,0,"Oct 27, 2026 Business Meeting Agenda"
+47,WAVE2_T1_AFTER_REEXTRACT,908_apr_14_2026_business_meeting_fy27_budget_vot_9657a2,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,298,0,0,0,"Apr 14, 2026 Business Meeting & FY27 Budget Vote Agenda"
+48,WAVE2_T1_AFTER_REEXTRACT,548_policy_ihbak_life_sustaining_emergency_care_2cdf64,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,299,0,0,0,Portland Public Schools: Policy IHBAK - Life-Sustaining Emergency Care
+49,WAVE2_T1_AFTER_REEXTRACT,889_aug_25_2026_business_meeting_agenda_e5b08a,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,299,0,0,0,"Aug 25, 2026 Business Meeting Agenda"
+50,WAVE2_T1_AFTER_REEXTRACT,439_october_1st_attending_enrollment_98f60b,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,349,0,0,0,Portland Public Schools: October 1st Attending Enrollment
+51,WAVE2_T1_AFTER_REEXTRACT,842_nov_24_2026_business_meeting_agenda_9ea727,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,349,0,0,0,"Nov 24, 2026 Business Meeting Agenda"
+52,WAVE2_T1_AFTER_REEXTRACT,737_executive_session_business_meeting_minutes_t_e8fc9a,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,358,0,0,0,"Executive Session & Business Meeting Minutes (Tuesday, March 18, 2025).pdf"
+53,WAVE2_T1_AFTER_REEXTRACT,897_jun_23_2026_business_meeting_agenda_c4617a,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,359,0,0,0,"Jun 23, 2026 Business Meeting Agenda"
+54,WAVE2_T1_AFTER_REEXTRACT,915_pps_10_year_enrollment_trends_26_27_projecti_831ec4,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,372,0,0,0,PPS 10-Year Enrollment Trends + 26-27 Projection.pdf
+55,WAVE2_T1_AFTER_REEXTRACT,377_kfd_1_fee_categories_and_priorites_description_10_21_14_37c6e8,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,411,0,0,0,Portland Public Schools: Community Use of School Facilities
+56,WAVE2_T1_AFTER_REEXTRACT,757_executive_session_hearing_minutes_tuesday_ja_3504f3,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,425,0,0,0,"Executive Session & Hearing Minutes (Tuesday, January 14, 2025).pdf"
+57,WAVE2_T1_AFTER_REEXTRACT,934_9_30_board_budget_transfer_summary_docx_goog_446aeb,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,479,0,0,0,9_30 Board Budget Transfer Summary.docx - Google Docs.pdf
+58,WAVE2_T1_AFTER_REEXTRACT,730_business_meeting_executive_session_minutes_t_400f30,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,499,0,0,0,"Business Meeting & Executive Session Minutes (Tuesday, May 6, 2025) Amended.pdf"
+59,WAVE2_T1_AFTER_REEXTRACT,583_policy_ihcda_post_secondary_enrollment_options_41ba23,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,516,0,0,0,Portland Public Schools: Policy IHCDA - Post-Secondary Enrollment Options
+60,WAVE2_T1_AFTER_REEXTRACT,990_policy_kfd_3_building_use_rental_procedures__8fc176,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,516,0,0,0,Policy KFD-3 - Building Use Rental Procedures.pdf
+61,WAVE2_T1_AFTER_REEXTRACT,985_policy_ihbea_e_esl_program_initial_eligibili_5850a7,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,542,0,0,0,Policy IHBEA-E - ESL Program Initial Eligibility Determination Parent Notification Form (Updated 03-01-24).pdf
+62,WAVE2_T1_AFTER_REEXTRACT,450_current_pps_acaa_policy_sexual_harassment_2d90a4,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,549,0,0,0,Portland Public Schools: Current PPS ACAA Policy Sexual Harassment
+63,WAVE2_T1_AFTER_REEXTRACT,756_business_meeting_and_executive_session_minut_fb2d9e,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,561,0,0,0,"Business Meeting and Executive Session Minutes (Tuesday, January 7, 2025).pdf"
+64,WAVE2_T1_AFTER_REEXTRACT,571_policy_eea_r_procedures_for_the_transportation_of_st_baa8f7,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,589,0,0,0,Portland Public Schools: Policy EEA-R - Procedures for the Transportation of Students
+65,WAVE2_T1_AFTER_REEXTRACT,606_portland_charter_commission_question_5_school_board__e2ad15,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,617,0,0,0,Portland Public Schools: Portland Charter Commission Question 5 - School Board Budget Autonomy Proposal
+66,WAVE2_T1_AFTER_REEXTRACT,679_lyman_moore_middle_school_family_community_newslette_4ac777,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,627,0,0,0,"Portland Public Schools: Lyman Moore Middle School Family & Community Newsletter (June 1, 2026)"
+67,WAVE2_T1_AFTER_REEXTRACT,738_2025_2026_district_calendar_draft_1_pdf_956c8a,T1_ACTIVE_VITAL,REQUIRES_RE_EXTRACTION,NO,637,0,0,0,2025-2026 District Calendar Draft (1).pdf
+68,WAVE2_T2_READY,294_bedd_rules_of_order,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,120,0,0,0,Policy BEDD: Rules of Order
+69,WAVE2_T2_READY,217_community_engagement_examples,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,136,0,0,0,Portland Public Schools — Community Engagement Examples (Boundary Adjustment Resources)
+70,WAVE2_T2_READY,220_2025_04_14_draft_community_engagement_plan_cell,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,167,0,0,0,"JFCK-R Rules for Student Use of Cell Phones and Other Electronic Devices — Outreach and Engagement Plan (May 1–30, 2025)"
+71,WAVE2_T2_READY,314_bedd_rules_of_order_draft,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,177,0,0,0,Portland Public Schools: BEDD Rules of Order (DRAFT)
+72,WAVE2_T2_READY,123_jfb_educational_options_policy,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,180,0,0,0,Portland Public Schools Board Policy JFB: Educational Options Policy
+73,WAVE2_T2_READY,318_ecba_school_pest_management_policy,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,251,0,0,0,Portland Public Schools: ECBA School Pest Management Policy
+74,WAVE2_T2_READY,320_ihbaa_referal_pre_referral_policy,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,263,0,0,0,Portland Public Schools: IHBAA Referal Pre Referral Policy
+75,WAVE2_T2_READY,50_hvac_rfq25026,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,282,0,0,0,Portland Public Schools Legal Notice: RFP #25026 HVAC Preventive Maintenance Agreement
+76,WAVE2_T2_READY,301_bhe_school_committee_use_of_electronic_mail,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,297,0,0,0,Policy BHE: Portland Board of Public Education Use of Email and Other Electronic Communications
+77,WAVE2_T2_READY,292_bcc_employment_of_relatives,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,299,0,0,0,Policy BCC: Employment of Relatives
+78,WAVE2_T2_READY,315_bhe_school_committee_use_of_electronic_mail_draf,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,325,0,0,0,Portland Public Schools: BHE School Committee Use of Electronic Mail (DRAFT)
+79,WAVE2_T2_READY,343_bcc_employment_of_relatives_draft,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,388,0,0,0,Portland Public Schools: BCC Employment of Relatives (DRAFT)
+80,WAVE2_T2_READY,322_gcsa_employee_computer_and_internet_use,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,426,0,0,0,Portland Public Schools: GCSA Employee Computer and Internet Use
+81,WAVE2_T2_READY,323_ijoa_field_trips_and_excursions_and_non_sanction,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,469,0,0,0,Portland Public Schools: IJOA Field Trips and Excursions and Non Sanctioned Foreign Travel (5)
+82,WAVE2_T2_READY,331_ac_nondiscrimination_equal_oppor_and_affirma_2,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,473,0,0,0,Portland Public Schools: Policy AC - Nondiscrimination/Equal Opportunity and Affirmative Action
+83,WAVE2_T2_READY,296_bcb_board_member_conflict_of_interest_1,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,503,0,0,0,Policy BCB: Board Member Conflict of Interest
+84,WAVE2_T2_READY,300_ijndb_student_computer_and_internet_use_updated,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,505,0,0,0,"Policy IJNDB: Student Use of School-Issued Computers, Devices and the Internet"
+85,WAVE2_T2_READY,341_bcc_employment_of_relatives_updated_draft_with_c,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,507,0,0,0,Portland Public Schools: BCC Employment of Relatives (UPDATED DRAFT) with comments
+86,WAVE2_T2_READY,202_2025_06_10_policy_jfck_proposed_edits_from_board,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,608,0,0,0,2025.06.10 Policy JFCK Proposed Edits From Board Policy Committee No Redlines.docx Google Docs
+87,WAVE2_T2_READY,344_bcb_board_member_conflict_of_interest_draft,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,628,0,0,0,Portland Public Schools: BCB Board Member Conflict of Interest (DRAFT)
+88,WAVE2_T2_READY,321_jicd_academic_honesty_policy10_5_10,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,644,0,0,0,Portland Public Schools: JICD.Academic Honesty Policy10.5.10
+89,WAVE2_T2_READY,55_wabanaki_2026,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,867,0,0,0,Portland Public Schools Wabanaki Studies Summer Institute 2026 Report (Maine Statutory Mandate & ICIP Governance)
+90,WAVE2_T2_READY,342_bed_remote_participation_in_board_meetings_updat,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,1125,0,0,0,Portland Public Schools: BED Remote Participation in Board Meetings (UPDATED DRAFT)
+91,WAVE2_T2_READY,290_bed_remote_participation_in_board_meetings_draft,T2_ACTIVE_CORE,READY_FOR_HUMAN_QA,NO,1641,0,0,0,Policy BED: Remote Participation in School Board Meetings (Draft)
+92,Later_or_Archive,663_pea_memorandum_of_understanding_regarding_discretion_c82df2,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,15,0,0,0,Portland Public Schools: PEA Memorandum of Understanding Regarding Discretionary Leave (2025-2028)
+93,Later_or_Archive,736_4_8_25_personnel_agenda_items_admin_pdf_96423f,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,19,0,0,0,4/8/25 Personnel Agenda Items - Admin.pdf
+94,Later_or_Archive,752_personnel_update_administration_2_11_25_pdf_edcd81,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,19,0,0,0,Personnel Update Administration 2/11/25.pdf
+95,Later_or_Archive,735_4_8_25_personnel_agenda_items_probationary_p_3cdc66,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,20,0,0,0,4/8/25 Personnel Agenda Items - Probationary.pdf
+96,Later_or_Archive,725_personnel_agenda_items_6_17_25_one_year_only_c6c902,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,21,0,0,0,Personnel Agenda Items - 6/17/25 (One Year Only).pdf
+97,Later_or_Archive,904_personnel_agenda_administrators_6_23_26_pdf_c0e475,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,21,0,0,0,Personnel Agenda - Administrators 6_23_26.pdf
+98,Later_or_Archive,758_personnel_update_probationary_1_21_25_pdf_0414df,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,23,0,0,0,Personnel Update Probationary - 1/21/25.pdf
+99,Later_or_Archive,837_personnel_agenda_separations_12_1_26_pdf_21a07f,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,23,0,0,0,Personnel Agenda - Separations 12_1_26.pdf
+100,Later_or_Archive,883_personnel_agenda_1yo_teachers_9_22_26_pdf_713ec5,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,24,0,0,0,Personnel Agenda - 1YO Teachers 9_22_26.pdf
+101,Later_or_Archive,759_personnel_update_1yo_1_21_25_pdf_0e20ff,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,25,0,0,0,Personnel Update 1YO - 1/21/25.pdf
+102,Later_or_Archive,912_personnel_agenda_probationary_teachers_4_14__c29d4e,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,25,0,0,0,Personnel Agenda - Probationary Teachers 4_14_26.pdf
+103,Later_or_Archive,808_personnel_agenda_separations_12_15_26_pdf_9209a9,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,28,0,0,0,Personnel Agenda - Separations 12_15_26.pdf
+104,Later_or_Archive,913_personnel_agenda_administrators_4_14_2026_pd_f759b3,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,29,0,0,0,Personnel Agenda - Administrators 4_14_2026.pdf
+105,Later_or_Archive,856_personnel_agenda_probationary_teachers_11_10_5dcf4f,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,33,0,0,0,Personnel Agenda - Probationary Teachers 11_10_26.pdf
+106,Later_or_Archive,723_admin_personnel_agenda_items_6_17_25_pdf_10e493,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,34,0,0,0,Admin Personnel Agenda Items - 6/17/25.pdf
+107,Later_or_Archive,882_personnel_agenda_probationary_teachers_9_22__f1b026,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,36,0,0,0,Personnel Agenda - Probationary Teachers 9_22_26.pdf
+108,Later_or_Archive,731_personnel_agenda_items_5_20_25_pdf_238e34,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,40,0,0,0,Personnel Agenda Items - 5/20/25.pdf
+109,Later_or_Archive,847_personnel_agenda_separations_11_24_26_pdf_9ff175,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,40,0,0,0,Personnel Agenda - Separations 11_24_26.pdf
+110,Later_or_Archive,929_personnel_agenda_probationary_teachers_9_30__d8bcbf,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,41,0,0,0,Personnel Agenda - Probationary Teachers 9_30_25.pdf
+111,Later_or_Archive,814_personnel_agenda_probationary_teachers_12_15_0a1b9a,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,48,0,0,0,Personnel Agenda - Probationary Teachers 12_15_26 (1).pdf
+112,Later_or_Archive,751_personnel_update_probationary_2_11_25_pdf_bf0a71,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,51,0,0,0,Personnel Update Probationary 2/11/25.pdf
+113,Later_or_Archive,900_personnel_agenda_separations_6_23_26_pdf_48c75a,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,53,0,0,0,Personnel Agenda - Separations 6_23_26.pdf
+114,Later_or_Archive,845_personnel_agenda_separations_11_10_26_pdf_c96203,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,59,0,0,0,Personnel Agenda - Separations 11_10_26.pdf
+115,Later_or_Archive,901_finance_personnel_and_operations_june_2026_p_37d17b,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,59,0,0,0,Finance Personnel and Operations June 2026.pdf
+116,Later_or_Archive,974_djga_sales_calls_and_demonstrations_e03eac,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,62,0,0,0,DJGA - Sales Calls and Demonstrations
+117,Later_or_Archive,848_finance_personnel_and_operations_committee_r_92703e,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,64,0,0,0,Finance Personnel and Operations Committee Report November 2026.pdf
+118,Later_or_Archive,874_finance_personnel_and_operations_committee_r_55cd5c,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,71,0,0,0,Finance Personnel and Operations Committee Report September 2026.pdf
+119,Later_or_Archive,911_personnel_agenda_separations_4_14_26_pdf_8dde55,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,71,0,0,0,Personnel Agenda - Separations 4_14_26.pdf
+120,Later_or_Archive,724_personnel_agenda_items_6_17_25_probationary__ba24fb,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,72,0,0,0,Personnel Agenda Items - 6/17/25 (Probationary).pdf
+121,Later_or_Archive,975_dm_cash_in_school_buildings_06d610,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,73,0,0,0,DM - Cash in School Buildings
+122,Later_or_Archive,920_personnel_agenda_resignations_9_30_25_1_pdf_fadb5d,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,74,0,0,0,Personnel Agenda - Resignations 9_30_25 (1).pdf
+123,Later_or_Archive,972_did_inventories_515c68,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,77,0,0,0,DID: Inventories
+124,Later_or_Archive,746_admin_renewals_pdf_19c6db,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,79,0,0,0,Admin Renewals.pdf
+125,Later_or_Archive,925_public_and_legislative_report_9_29_25_pdf_aa3230,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,79,0,0,0,Public and Legislative Report 9.29.25.pdf
+126,Later_or_Archive,891_personnel_agenda_separations_8_25_26_1_pdf_4fe23f,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,81,0,0,0,Personnel Agenda - Separations 8_25_26 (1).pdf
+127,Later_or_Archive,745_admin_renewals_probationary_pdf_81cb98,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,82,0,0,0,Admin Renewals - Probationary.pdf
+128,Later_or_Archive,969_djc_petty_cash_accounts_efd77b,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,82,0,0,0,DJC: Petty Cash Accounts
+129,Later_or_Archive,922_fpo_committee_report_09292025_google_docs_pd_7cbbca,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,88,0,0,0,FPO Committee Report 09292025 - Google Docs.pdf
+130,Later_or_Archive,872_personnel_agenda_separations_9_22_26_pdf_988c49,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,93,0,0,0,Personnel Agenda - Separations 9_22_26.pdf
+131,Later_or_Archive,584_policy_ihd_adult_education_programs_cbaffb,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,94,0,0,0,Portland Public Schools: Policy IHD - Adult Education Programs
+132,Later_or_Archive,805_pps_2026_2027_committee_assignments_pdf_e9c97e,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,95,0,0,0,PPS_2026-2027_Committee_Assignments.pdf
+133,Later_or_Archive,357_bedg_minutes_053c2b,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,110,0,0,0,Portland Public Schools: An official record of every School Board meeting shall be prepared and circulated to each
+134,Later_or_Archive,575_policy_ihbec_interpreter_and_translation_services_fo_08e91d,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,111,0,0,0,Portland Public Schools: Policy IHBEC - Interpreter and Translation Services for Speakers of Languages other than English
+135,Later_or_Archive,976_eead_school_owned_vehicles_22fe7e,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,116,0,0,0,EEAD - School-Owned Vehicles
+136,Later_or_Archive,574_policy_ihbb_gifted_students_c7e572,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,120,0,0,0,Portland Public Schools: Policy IHBB - Gifted Students
+137,Later_or_Archive,362_cca_administrative_organization_plan_efad90,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,123,0,0,0,Portland Public Schools: ADMINISTRATIVE ORGANIZATION PLAN
+138,Later_or_Archive,896_personnel_agenda_probationary_teachers_8_25__5dbd7a,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,123,0,0,0,Personnel Agenda - Probationary Teachers 8_25_26.pdf
+139,Later_or_Archive,764_1_7_25_oaes_library_naming_board_memo_pdf_89526e,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,130,0,0,0,1.7.25 OAES Library Naming Board Memo.pdf
+140,Later_or_Archive,363_cf_school_building_administration_dbe983,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,132,0,0,0,Portland Public Schools: SCHOOL BUILDING ADMINISTRATION
+141,Later_or_Archive,378_legalnoticerfp260571_6bc40e,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,132,0,0,0,Portland Public Schools: districtwide
+142,Later_or_Archive,369_equityauditlegalnotice_545d0f,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,134,0,0,0,Portland Public Schools: Legal Notice
+143,Later_or_Archive,582_policy_ihca_summer_programs_7f48e2,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,142,0,0,0,Portland Public Schools: Policy IHCA - Summer Programs
+144,Later_or_Archive,445_tax_impact_proj_4_1_f01773,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,143,0,0,0,Portland Public Schools: Tax Impact Proj 4.1
+145,Later_or_Archive,356_bedf_voting_method_and_quorum_335f6c,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,147,0,0,0,Portland Public Schools: FILE: BEDF
+146,Later_or_Archive,905_election_of_teachers_26_27_pdf_2b8e9e,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,149,0,0,0,Election of Teachers 26-27.pdf
+147,Later_or_Archive,374_gcg_substitute_teachers_3f9a73,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,151,0,0,0,Portland Public Schools: SUBSTITUTE TEACHERS
+148,Later_or_Archive,443_staffing_4_1_ac346e,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,151,0,0,0,Portland Public Schools: Staffing 4.1
+149,Later_or_Archive,376_jid_students_of_legal_age_b66479,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,155,0,0,0,Portland Public Schools: STUDENTS OF LEGAL AGE
+150,Later_or_Archive,945_paths_finance_support_stipend_8ee86d,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,159,0,0,0,PATHS Finance Support Stipend
+151,Later_or_Archive,850_public_and_legislative_report_11_24_26_pdf_57af23,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,162,0,0,0,Public and Legislative Report 11.24.26.pdf
+152,Later_or_Archive,434_jjf_student_activities_funds_management_20ac33,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,163,0,0,0,Portland Public Schools: JJF Student Activities Funds Management
+153,Later_or_Archive,354_bedb_r_procedure_in_preparing_school_committee_agendas_ce8f81,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,165,0,0,0,Portland Public Schools: PROCEDURE IN PREPARING
+154,Later_or_Archive,726_board_memo_authorization_to_hire_summer_2025_74a9e1,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,165,0,0,0,BOARD MEMO Authorization to Hire Summer 2025.pdf
+155,Later_or_Archive,864_public_and_legislative_report_10_27_26_pdf_bdaee4,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,165,0,0,0,Public and Legislative Report 10.27.26.pdf
+156,Later_or_Archive,370_esol_credential_resolution_6_1_23_e5cf33,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,167,0,0,0,"Portland Public Schools: WHEREAS, PortlandPublicSchoolsisMaine'slargest andmost diverseschool district;"
+157,Later_or_Archive,565_policy_ebcc_e_bomb_threat_checklist_67f593,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,173,0,0,0,Portland Public Schools: Policy EBCC-E - Bomb Threat Checklist
+158,Later_or_Archive,984_policy_gcoc_r_evaluation_of_administrators_a_c3ef09,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,173,0,0,0,Policy GCOC-R - Evaluation of Administrators Administrative Procedure.pdf
+159,Later_or_Archive,763_board_resolution_to_rename_the_oaes_library__2ae6df,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,175,0,0,0,Board Resolution to Rename the OAES Library.pdf
+160,Later_or_Archive,216_hardship_funds,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,180,0,0,0,Notice of Receipt of Additional Funds from Maine DOE — Multilingual Hardship Funds Update
+161,Later_or_Archive,977_eeada_authorized_use_of_vehicles_e83317,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,191,0,0,0,EEADA - Authorized Use of Vehicles
+162,Later_or_Archive,923_policy_committee_report_09_29_2025_google_do_2f0bec,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,203,0,0,0,Policy Committee Report - 09_29_2025 - Google Docs.pdf
+163,Later_or_Archive,400_kcd_gifts_from_the_public_92aec7,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,205,0,0,0,Portland Public Schools: GIFTS FROM THE PUBLIC
+164,Later_or_Archive,585_policy_ijoa_e2_notice_of_privately_sponsored_trip_d5272a,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,207,0,0,0,Portland Public Schools: Policy IJOA-E2 - Notice of Privately Sponsored Trip
+165,Later_or_Archive,630_portland_public_schools_voluntary_403_b_457_b_and_ro_ce89b8,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,208,0,0,0,"Portland Public Schools: Portland Public Schools Voluntary 403(b), 457(b), and Roth IRA Retirement Plans Guide (2026)"
+166,Later_or_Archive,573_policy_ihba_individualized_education_program_bb0e60,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,209,0,0,0,Portland Public Schools: Policy IHBA - Individualized Education Program
+167,Later_or_Archive,862_2026_10_27_policy_committee_report_pdf_b634f6,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,217,0,0,0,2026.10.27_Policy Committee Report.pdf
+168,Later_or_Archive,579_policy_ihbgc_e1_private_school_student_application_f_789aa1,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,222,0,0,0,Portland Public Schools: Policy IHBGC-E1 - Private School Student Application for Participation in Portland Public Schools Co Curricular Activities
+169,Later_or_Archive,394_investments_4_1_23279a,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,223,0,0,0,Portland Public Schools: General Fund Federally Funded
+170,Later_or_Archive,433_gbebc_staff_gifts_and_solicitations_39cdb0,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,245,0,0,0,Portland Public Schools: GBEBC Staff Gifts and Solicitations
+171,Later_or_Archive,360_cb_school_superintendent_ff1be8,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,247,0,0,0,Portland Public Schools: SCHOOL SUPERINTENDENT
+172,Later_or_Archive,581_policy_ihbgc_e4_verification_of_private_school_stude_b38c20,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,247,0,0,0,Portland Public Schools: Policy IHBGC-E4 - Verification of Private School Student Eligibility for Participation in Portland Public Schools Extra Curricular Activities
+173,Later_or_Archive,366_ebcf_automated_external_defibrillators_aeds_d822c1,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,252,0,0,0,Portland Public Schools: AUTOMATED EXTERNAL DEFIBRILLATORS (AED’S)
+174,Later_or_Archive,831_2026_11_10_board_recognition_casco_bay_high__d5abb9,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,255,0,0,0,2026.11.10 Board Recognition - Casco Bay High School Chorus and Abby Hutchins.pdf
+175,Later_or_Archive,970_djg_vendor_relations_685d9d,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,256,0,0,0,DJG Vendor Relations
+176,Later_or_Archive,442_salary_comparisons_for_new_superintendent_sheet1_e136d2,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,271,0,0,0,Portland Public Schools: Salary Comparisons for New Superintendent Sheet1
+177,Later_or_Archive,832_2026_11_10_board_recognition_alison_perkins__4eeaf4,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,271,0,0,0,2026.11.10 Board Recognition - Alison Perkins.pdf
+178,Later_or_Archive,568_policy_ecba_e2_notice_of_planned_pesticide_applicati_86c7ac,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,277,0,0,0,Portland Public Schools: Policy ECBA-E2 - Notice of Planned Pesticide Application
+179,Later_or_Archive,409_superintendent_search_committee_slate_appointments_commi_ab8ff9,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,280,0,0,0,Portland Public Schools: Superintendent Search Committee
+180,Later_or_Archive,431_bbb_school_committee_declared_vacancies_and_attenance__9b3b56,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,288,0,0,0,Portland Public Schools: BBB School Committee Declared Vacancies and Attenance Requirements
+181,Later_or_Archive,567_policy_ecba_e1_pest_management_notification_6d7897,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,288,0,0,0,Portland Public Schools: Policy ECBA-E1 - Pest Management Notification
+182,Later_or_Archive,982_policy_ehb_r_school_records_retention_guidel_dfd424,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,297,0,0,0,Policy EHB-R - School Records Retention Guidelines and Schedules.pdf
+183,Later_or_Archive,577_policy_ihbg_home_instruction_58426e,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,305,0,0,0,Portland Public Schools: Policy IHBG - Home Instruction
+184,Later_or_Archive,432_ed_sustainability_policy_0fa460,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,313,0,0,0,Portland Public Schools: ED Sustainability Policy
+185,Later_or_Archive,833_2026_11_10_board_recognition_coach_joe_russo_b286bd,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,317,0,0,0,2026.11.10 Board Recognition - Coach Joe Russo.pdf
+186,Later_or_Archive,875_2026_09_09_policy_committee_report_pdf_728ecc,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,321,0,0,0,2026.09.09_Policy Committee Report.pdf
+187,Later_or_Archive,444_tax_impact_bl_with_invest_4_1_7e3dab,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,330,0,0,0,Portland Public Schools: Tax Impact BL & With Invest 4.1
+188,Later_or_Archive,371_first_draft_of_a_resolution_directing_the_superintendent_dbc690,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,336,0,0,0,Portland Public Schools: Resolution Directing the Superintendent to Balance Deering and Portland High School
+189,Later_or_Archive,849_2026_11_24_policy_committee_report_pdf_4b7a37,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,343,0,0,0,2026.11.24_Policy Committee Report.pdf
+190,Later_or_Archive,820_2026_11_26_board_memo_shutdown_week_2027_pdf_3cdcb2,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,374,0,0,0,2026.11.26 Board Memo - Shutdown Week 2027.pdf
+191,Later_or_Archive,393_bdd_board_superintendent_relationship_81ad44,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,395,0,0,0,Portland Public Schools: BOARD-SUPERINTENDENT RELATIONSHIP
+192,Later_or_Archive,852_2026_11_10_board_of_education_meeting_minute_72973f,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,396,0,0,0,2026.11.10 Board of Education Meeting Minutes.pdf
+193,Later_or_Archive,886_fy26_resolution_september_22_2026_pdf_8ab49a,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,403,0,0,0,"FY26 Resolution - September 22, 2026.pdf"
+194,Later_or_Archive,566_policy_ebcc_r_bomb_threats_administrative_procedures_4b8294,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,423,0,0,0,Portland Public Schools: Policy EBCC-R - Bomb Threats - Administrative Procedures
+195,Later_or_Archive,351_bdb_r_selection_of_chair_pdf_91e224,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,425,0,0,0,Portland Public Schools: BDB R Selection Of Chair Pdf
+196,Later_or_Archive,562_policy_adc_tobacco_vaping_and_possession_2645c1,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,439,0,0,0,Portland Public Schools: Policy ADC - Tobacco Vaping and Possession
+197,Later_or_Archive,576_policy_ihbec_r_interpreter_and_translation_services__d63595,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,455,0,0,0,Portland Public Schools: Policy IHBEC-R - Interpreter and Translation Services for Speakers of Languages other than English Procedures
+198,Later_or_Archive,924_curriculum_and_student_success_committee_rep_707ebc,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,457,0,0,0,"Curriculum and Student Success Committee Report September 30, 2025 - Google Docs.pdf"
+199,Later_or_Archive,451_ecad_r_security_camera_system_administrative_procedure_615135,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,465,0,0,0,Portland Public Schools: ECAD R Security Camera System Administrative Procedure
+200,Later_or_Archive,561_policy_acad_hazing_aeae65,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,468,0,0,0,Portland Public Schools: Policy ACAD - Hazing
+201,Later_or_Archive,455_kja_hs_athletic_booster_clubs_and_public_gifts_to_athl_ca3cfb,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,470,0,0,0,Portland Public Schools: KJA HS Athletic Booster Clubs and Public Gifts to Athletic Programs
+202,Later_or_Archive,971_ecc_extreme_temperature_policy_required_new__88630d,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,471,0,0,0,ECC: Extreme Temperature Policy (Required new policy)
+203,Later_or_Archive,762_press_release_for_donation_in_honor_of_megha_405c33,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,475,0,0,0,Press Release for Donation in Honor of Meghan Miers.pdf
+204,Later_or_Archive,401_pps_policies_involving_law_enforcement_838df8,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,480,0,0,0,Portland Public Schools: Review of PPS Policies that govern interaction with Law Enforcement
+205,Later_or_Archive,457_policies_involving_police_d3f2ab,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,482,0,0,0,Portland Public Schools: Policies involving Police
+206,Later_or_Archive,827_makerspace_agreement_2026_2029_draft_pdf_b029d1,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,485,0,0,0,Makerspace Agreement 2026-2029 Draft.pdf
+207,Later_or_Archive,458_policy_committee_minutes_11_14_19_19d185,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,493,0,0,0,Portland Public Schools: Policy Committee Minutes 11.14.19
+208,Later_or_Archive,587_policy_ijoc_school_volunteers_192c93,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,499,0,0,0,Portland Public Schools: Policy IJOC - School Volunteers
+209,Later_or_Archive,919_public_comment_guidelines_pdf_7deec1,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,501,0,0,0,PUBLIC COMMENT GUIDELINES.pdf
+210,Later_or_Archive,452_esserf_status_update_11_10_22_6471c3,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,516,0,0,0,Portland Public Schools: ESSERF Status Update 11 10 22
+211,Later_or_Archive,651_portland_city_council_order_creating_school_faciliti_b0355e,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,526,0,0,0,Portland Public Schools: Portland City Council Order Creating School Facilities Ad Hoc Committee
+212,Later_or_Archive,902_2026_6_23_curriculum_and_student_success_com_dbe0db,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,539,0,0,0,2026.6.23.Curriculum and Student Success Committee Report.pdf
+213,Later_or_Archive,365_ebaa_chemical_hazards_b6ab46,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,540,0,0,0,Portland Public Schools: CHEMICAL HAZARDS
+214,Later_or_Archive,588_policy_ijoc_r_school_volunteer_administrative_proced_9e20e1,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,553,0,0,0,Portland Public Schools: Policy IJOC-R - School Volunteer Administrative Procedures
+215,Later_or_Archive,979_policy_bec_e_executive_session_law_reviewed__6bb0e7,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,576,0,0,0,Policy BEC-E - Executive Session Law (Reviewed 6.25.24).pdf
+216,Later_or_Archive,878_sy26_27_priorities_tracker_pdf_198937,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,582,0,0,0,SY26-27 Priorities Tracker.pdf
+217,Later_or_Archive,352_be_school_board_meetings_ac9b8f,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,616,0,0,0,Portland Public Schools: PORTLAND BOARD OF PUBLIC EDUCATION MEETINGS
+218,Later_or_Archive,358_bg_board_policies_b9a0b8,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,626,0,0,0,Portland Public Schools: SCHOOL BOARD POLICIES
+219,Later_or_Archive,877_9_8_2026_board_meeting_minutes_pdf_ae14ea,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,640,0,0,0,9.8.2026 Board Meeting Minutes.pdf
+220,Later_or_Archive,372_gbec_drug_free_workplace_1c84ab,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,654,0,0,0,Portland Public Schools: DRUG-FREE WORKPLACE
+221,Later_or_Archive,397_debt_service_4_1_58ac1d,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,675,0,0,0,Portland Public Schools: Debt Service 4 1
+222,Later_or_Archive,353_bedb_agenda_558fd9,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,678,0,0,0,Portland Public Schools: Agenda Preparation and Dissemination
+223,Later_or_Archive,406_kdb_public_s_right_to_know_freedom_of_access_e4c6d7,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,704,0,0,0,Portland Public Schools: PUBLIC’S RIGHT TO KNOW/FREEDOM OF ACCESS
+224,Later_or_Archive,572_policy_efe_competitive_food_sales_sales_of_foods_in__ed3b1e,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,720,0,0,0,Portland Public Schools: Policy EFE - Competitive Food Sales-Sales of Foods in Competition with The School Food Service Program
+225,Later_or_Archive,825_copy_of_2026_11_25_policy_kdb_public_s_right_f2483d,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,760,0,0,0,Copy of 2026.11.25 Policy KDB - Public's Right to Know-Freedom of Access (Clean - no redlines).docx.pdf
+226,Later_or_Archive,449_cba_superintendent_of_schools_job_description_ba4d59,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,771,0,0,0,Portland Public Schools: CBA Superintendent of Schools Job Description
+227,Later_or_Archive,826_2026_11_25_policy_kdb_public_s_right_to_know_39f9c4,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,805,0,0,0,2026.11.25 Policy KDB - Public's Right to Know-Freedom of Access- REDLINES.docx - Google Docs.pdf
+228,Later_or_Archive,364_dia_school_general_fund_balance_bf1430,T2_ACTIVE_CORE,REQUIRES_RE_EXTRACTION,NO,1003,0,0,0,Portland Public Schools: SCHOOL GENERAL FUND BALANCE
+229,CHECK_THIRD_PARTY_SOURCE,691_maine_doe_esea_fy_2026_title_iii_immigrant_children__0cdbea,EXTERNAL_THIRD_PARTY,REQUIRES_RE_EXTRACTION,NO,50,0,0,0,Portland Public Schools: Maine DOE ESEA FY 2026 Title III Immigrant Children and Youth Subgrant Allocations (Portland SAU 364)
+230,CHECK_THIRD_PARTY_SOURCE,692_maine_doe_esea_fy_2027_title_iii_part_a_final_alloca_cc9122,EXTERNAL_THIRD_PARTY,REQUIRES_RE_EXTRACTION,NO,195,0,0,0,Portland Public Schools: Maine DOE ESEA FY 2027 Title III Part A Final Allocations for Multilingual Learners (Portland SAU 364)
+231,CHECK_THIRD_PARTY_SOURCE,703_maine_doe_fy_2024_portland_cte_subsidy_allocation_mo_bfddaf,EXTERNAL_THIRD_PARTY,REQUIRES_RE_EXTRACTION,NO,548,0,0,0,Portland Public Schools: Maine DOE FY 2024 Portland CTE Subsidy Allocation Model (Portland Arts & Technology High School)
+232,CHECK_THIRD_PARTY_SOURCE,704_maine_doe_fy_2025_portland_cte_subsidy_allocation_mo_6c778c,EXTERNAL_THIRD_PARTY,REQUIRES_RE_EXTRACTION,NO,560,0,0,0,Portland Public Schools: Maine DOE FY 2025 Portland CTE Subsidy Allocation Model (Portland Arts & Technology High School)
+233,CHECK_THIRD_PARTY_SOURCE,706_maine_doe_fy_2026_portland_cte_subsidy_allocation_mo_482463,EXTERNAL_THIRD_PARTY,REQUIRES_RE_EXTRACTION,NO,560,0,0,0,Portland Public Schools: Maine DOE FY 2026 Portland CTE Subsidy Allocation Model (Portland Arts & Technology High School)
+234,CHECK_THIRD_PARTY_SOURCE,595_maine_doe_fy_2027_portland_cte_subsidy_allocation_mo_4085dc,EXTERNAL_THIRD_PARTY,REQUIRES_RE_EXTRACTION,NO,562,0,0,0,Portland Public Schools: Maine DOE FY 2027 Portland CTE Subsidy Allocation Model (Portland Arts & Technology High School)
+235,CHECK_THIRD_PARTY_SOURCE,707_maine_doe_fy_2026_secondary_public_tuition_rates_by__c432a9,EXTERNAL_THIRD_PARTY,REQUIRES_RE_EXTRACTION,NO,1251,0,0,0,Portland Public Schools: Maine DOE FY 2026 Secondary Public Tuition Rates by SAU (Portland Public Schools)
+236,DO_NOT_CONVERT_ARCHIVE_35_201,350_business_meeting_monday_april_1_2024,ARCHIVE_EXEMPT_35_201,READY_FOR_HUMAN_QA,NO,183,0,0,0,"Portland Public Schools: Business Meeting (Monday, April 1, 2024)"
+237,DO_NOT_CONVERT_ARCHIVE_35_201,361_business_meeting_and_workshop_tuesday_february_6,ARCHIVE_EXEMPT_35_201,READY_FOR_HUMAN_QA,NO,464,0,0,0,"Portland Public Schools: Business Meeting and Workshop (Tuesday, February 6, 2024)"
+238,DO_NOT_CONVERT_ARCHIVE_35_201,275_2024_2025_prek_8th_school_demographics_and_bound,ARCHIVE_EXEMPT_35_201,READY_FOR_HUMAN_QA,NO,501,0,0,0,Resolution Establishing the 2024-2025 PreK-8th School Configuration and Boundaries Community Advisory Committee
+239,DO_NOT_CONVERT_ARCHIVE_35_201,980_policy_cca_e_fy25_org_chart_pdf_b6af7f,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,5,0,0,0,Policy CCA-E - FY25 Org Chart.pdf
+240,DO_NOT_CONVERT_ARCHIVE_35_201,952_transportation_incentives_mou_2023_191a61,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,15,0,0,0,Transportation Incentives MOU (2023)
+241,DO_NOT_CONVERT_ARCHIVE_35_201,418_phs_student_data_on_sro_updated_52020_d492bc,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,92,0,0,0,Portland Public Schools: PHS Student Data on SRO updated 52020
+242,DO_NOT_CONVERT_ARCHIVE_35_201,943_base_mou_re_administrative_assistant_iii_for_1e0845,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,104,0,0,0,BASE MOU re Administrative Assistant III for Student Support Services (2023)
+243,DO_NOT_CONVERT_ARCHIVE_35_201,655_administrative_bulletin_update_non_represented_hourl_9a1919,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,105,0,0,0,Portland Public Schools: Administrative Bulletin Update - Non-Represented Hourly Wages (2023-2024)
+244,DO_NOT_CONVERT_ARCHIVE_35_201,440_organizational_chart_2022_23_2fccbe,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,157,0,0,0,Portland Public Schools: Organizational Chart.2022 23
+245,DO_NOT_CONVERT_ARCHIVE_35_201,345_2019_01_15_pa_minutes_d36181,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,161,0,0,0,"Portland Public Schools: Public Affairs Committee (Tuesday, January 15, 2019)"
+246,DO_NOT_CONVERT_ARCHIVE_35_201,556_snow_day_plans_2024_2025_328e3b,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,189,0,0,0,Portland Public Schools: Snow Day Plans 2024-2025
+247,DO_NOT_CONVERT_ARCHIVE_35_201,942_base_mou_re_administrative_assistant_ii_for__4cd87d,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,193,0,0,0,BASE MOU re Administrative Assistant II for Multilingual Center (2023)
+248,DO_NOT_CONVERT_ARCHIVE_35_201,946_pea_additional_pay_mou_2023_24_2c97a2,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,207,0,0,0,PEA Additional Pay MOU (2023-24)
+249,DO_NOT_CONVERT_ARCHIVE_35_201,350_amended_2024_2025_resoultion_establishing_a_community_ad_231867,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,219,0,0,0,Portland Public Schools: ResolutionEstablishingaCommunityAdvisoryCommitteeonAttendanceBoundariesfor PreK-8thSchools
+250,DO_NOT_CONVERT_ARCHIVE_35_201,656_administrative_bulletin_update_non_represented_salar_d77ca0,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,223,0,0,0,Portland Public Schools: Administrative Bulletin Update - Non-Represented Salaried Wages (2023-2024)
+251,DO_NOT_CONVERT_ARCHIVE_35_201,441_resolution_directing_the_development_of_an_alignment_p_88f2c3,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,305,0,0,0,Portland Public Schools: Resolution Directing the Development of an Alignment Plan for PPS High Schools September 2022 Google Docs
+252,DO_NOT_CONVERT_ARCHIVE_35_201,408_vaccine_resolution_february_23_2021_5a82cf,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,332,0,0,0,"Portland Public Schools: WHEREAS, Governor Janet Mills declared a State of Civil Emergency regarding"
+253,DO_NOT_CONVERT_ARCHIVE_35_201,944_base_mou_re_new_job_classifications_2023_93c671,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,416,0,0,0,BASE MOU re New Job Classifications (2023)
+254,DO_NOT_CONVERT_ARCHIVE_35_201,453_fy21_athletics_co_curricular_reductions_detail_24f18a,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,468,0,0,0,Portland Public Schools: FY21 Athletics Co Curricular Reductions detail
+255,DO_NOT_CONVERT_ARCHIVE_35_201,386_school_start_times_resolution_final_may_15_2021_as_amend_a6edc1,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,491,0,0,0,Portland Public Schools: School Start Times Resolution Final May 15 2021 As Amend
+256,DO_NOT_CONVERT_ARCHIVE_35_201,454_fy23_budget_to_actual_jul_dec_2022_revenue_summary_d7d6c7,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,497,0,0,0,Portland Public Schools: FY23 budget to actual Jul Dec 2022 Revenue Summary
+257,DO_NOT_CONVERT_ARCHIVE_35_201,429_2018_10_29_minutes_fcbfd1,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,501,0,0,0,Portland Public Schools: 2018 10 29 minutes
+258,DO_NOT_CONVERT_ARCHIVE_35_201,456_model_policy_eebb_private_vehicle_use_october_2021_e4af81,ARCHIVE_EXEMPT_35_201,REQUIRES_RE_EXTRACTION,NO,695,0,0,0,Portland Public Schools: Model Policy EEBB (Private vehicle use) October 2021

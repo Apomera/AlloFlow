@@ -1183,11 +1183,19 @@
 
     function renderTreeView() {
       return h('div', { className: 'oid-view' },
-        h('p', { className: 'oid-intro', style: { color: C.muted } },
-          __alloT('stem.organismid.tree_intro', 'Walk the ranked tree. Coloured dots mark where a hazard rule attaches — notice how often a deadly branch sits one rank away from an edible one.')),
-        renderLegend(),
-        h('p', { id: 'oid-tree-help', className: 'oid-tree-help', style: { color: C.muted } },
-          __alloT('stem.organismid.tree_keyboard_help', 'Use Up and Down to move, Right to expand, and Left to collapse or go back. Enter or Space shows details. Home and End move to the first and last visible branch.')),
+        h('details', { 'data-oid-legend-details': 'true', className: 'oid-tree-guide', style: { margin: '0 0 10px' } },
+          h('summary', { style: { cursor: 'pointer', fontSize: 12, fontWeight: 700, color: C.muted, listStylePosition: 'inside', minHeight: 36, display: 'list-item', padding: '6px 2px' } },
+            __alloT('stem.organismid.aria_legend', 'Hazard tier legend')),
+          h('p', { className: 'oid-intro', style: { color: C.muted, marginTop: 6 } },
+            __alloT('stem.organismid.tree_intro', 'Walk the ranked tree. Coloured dots mark where a hazard rule attaches — notice how often a deadly branch sits one rank away from an edible one.')),
+          h('ul', { className: 'oid-legend', style: { margin: '6px 0 8px' }, 'aria-label': __alloT('stem.organismid.aria_legend', 'Hazard tier legend') }, TIER_ORDER.map(function (tier) {
+            return h('li', { key: tier },
+              h('span', { className: 'oid-swatch', style: { background: tierColor(tier) }, 'aria-hidden': 'true' }),
+              h('span', { style: { color: C.muted } }, tier + ' · ' + TIER_LABEL[tier]));
+          })),
+          h('p', { id: 'oid-tree-help', className: 'oid-tree-help', style: { color: C.muted, marginBottom: 4 } },
+            __alloT('stem.organismid.tree_keyboard_help', 'Use Up and Down to move, Right to expand, and Left to collapse or go back. Enter or Space shows details. Home and End move to the first and last visible branch.'))
+        ),
         h('div', { className: 'oid-explorer' },
           h('div', { className: 'oid-treewrap' },
             h('ul', { className: 'oid-tree', role: 'tree', 'aria-label': __alloT('stem.organismid.aria_tree', 'Tree of life'), 'aria-describedby': 'oid-tree-help' }, renderTreeNode(TREE, 0, 1, 1))
@@ -1683,7 +1691,7 @@
       '.oid-pending-list{margin:0;padding-left:20px;font-size:13px;line-height:1.6}',
       '.oid-footer{margin:16px 0 0;text-align:center;font-size:10px}',
       '@media(max-width:900px){.oid-explorer{grid-template-columns:1fr}.oid-detail{position:static;max-height:none;overflow-y:visible}}',
-      '@media(max-width:620px){.organism-id-lab{padding:11px}.oid-hero{align-items:flex-start;padding:15px}.oid-edge{grid-template-columns:1fr}.oid-edge-vs{justify-items:start}.oid-lineage li{flex-wrap:wrap}.oid-node{grid-template-columns:9px minmax(0,1fr)}.oid-node-rank{grid-column:2}}',
+      '@media(max-width:620px){.organism-id-lab{padding:8px}.oid-hero{align-items:flex-start;gap:10px;padding:11px 12px;border-radius:14px}.oid-hero-icon{width:40px;height:40px;flex:0 0 40px;border-radius:11px;font-size:21px}.oid-hero h1{margin:1px 0 3px;font-size:20px}.oid-hero p{font-size:12px;line-height:1.35}.oid-hero-pills{gap:5px;margin-top:6px}.oid-hero-pill{padding:2px 7px;font-size:10px}.oid-safety{margin-top:8px;padding:7px 10px;font-size:12px;line-height:1.35}.oid-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0 8px}.oid-tab{justify-content:center;padding:5px 7px;font-size:12px;line-height:1.2;gap:5px}.oid-edge{grid-template-columns:1fr}.oid-edge-vs{justify-items:start}.oid-lineage li{flex-wrap:wrap}.oid-node{grid-template-columns:9px minmax(0,1fr)}.oid-node-rank{grid-column:2}}',
       '@keyframes oidReticleOrbit{from{stroke-dashoffset:32}to{stroke-dashoffset:0}}',
       '@keyframes oidLensBloom{0%,100%{opacity:.52;transform:scale(.985)}50%{opacity:1;transform:scale(1.018)}}',
       '@keyframes oidFocusLock{0%,100%{opacity:.22;transform:scale(.975)}50%{opacity:.58;transform:scale(1.025)}}',

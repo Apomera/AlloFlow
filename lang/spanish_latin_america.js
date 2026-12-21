@@ -1229,7 +1229,7 @@
     "voice_bot_muted": "Voz de AlloBot silenciada",
     "voice_cloud_group": "Voz en la nube (Gemini): la más natural, necesita internet",
     "voice_device_group": "Voz del dispositivo: empieza al instante",
-    "voice_device_option": "Voz del dispositivo (instantánea, sonido más sencillo)",
+    "voice_device_option": "Voz del dispositivo (instantánea, simple)",
     "voice_engine_auto": "Automático (primero lo privado)",
     "voice_engine_gemini": "Transcripción en la nube de Gemini",
     "voice_engine_off": "Desactivado",
@@ -1391,7 +1391,22 @@
     "voice_engine_off_desc": "La entrada de voz y la escucha manos libres permanecen desactivadas. La salida de voz sigue disponible.",
     "voice_manage_piper": "Administrar descargas de Piper",
     "voice_piper_ready_group": "Piper · guardado en este dispositivo",
-    "voice_piper_fast_hint": "rápida, menor latencia"
+    "voice_piper_fast_hint": "rápida, menor latencia",
+    "voice_diagnostics_title": "Diagnóstico de voz",
+    "voice_diagnostics_copied": "Diagnóstico de voz copiado.",
+    "voice_diagnostics_copy_failed": "No se pudo copiar el diagnóstico.",
+    "voice_diagnostics_copy": "Copiar diagnóstico",
+    "start_fresh": "Empezar de nuevo",
+    "piper_fail_loader": "No se pudo cargar el cargador de voz sin conexión en esta página.",
+    "piper_fail_muted": "La lectura en voz alta está silenciada o desactivada, así que no se descargó nada.",
+    "piper_fail_offline": "Este dispositivo está sin conexión o las descargas están desactivadas aquí.",
+    "piper_fail_unsupported": "No existe una voz sin conexión para este idioma.",
+    "piper_fail_voice_missing": "El archivo de voz ya no está en su dirección de descarga.",
+    "piper_fail_unreachable": "No se pudo acceder al sitio de descarga de voces desde esta página.",
+    "piper_fail_engine": "No se pudo cargar el motor de voz en esta página.",
+    "piper_fail_download": "La descarga se detuvo antes de finalizar.",
+    "personal_ai_available": "IA personal disponible",
+    "ai_tools_off": "Herramientas de IA desactivadas"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "¡Hola! Soy AlloBot. Te daré consejos mientras trabajas.",
@@ -5306,7 +5321,20 @@
     "storybooks_title": "Elegir del catálogo de lectura",
     "summary_label": "Resumen de configuración:",
     "topic_find_placeholder": "p. ej., Fotosíntesis para {grade}...",
-    "words_unit": "palabras pegadas"
+    "words_unit": "palabras pegadas",
+    "article_or_video_url_label": "URL de artículo o YouTube",
+    "fetch_note_with_youtube": "Nota: Funciona mejor con artículos públicos, publicaciones de blog y videos de YouTube.",
+    "fetch_help_toggle": "¿Qué enlaces funcionan?",
+    "fetch_help_works_title": "Funciona mejor con",
+    "fetch_help_works_articles": "Artículos de noticias públicos, blogs, Wikipedia y páginas educativas abiertas.",
+    "fetch_help_works_youtube": "Videos públicos de YouTube (youtube.com, youtu.be, Shorts): extrae automáticamente la transcripción hablada.",
+    "fetch_help_blockers_title": "Bloqueos comunes y consejos",
+    "fetch_help_blocker_auth": "No se pueden obtener muros de pago, inicios de sesión ni enlaces privados (Google Docs, Classroom, Canvas LMS o URL locales/intranet).",
+    "fetch_help_blocker_bot": "Las comprobaciones anti-bots (Cloudflare, CAPTCHA, errores 403) o las apps web con mucho JavaScript pueden bloquear la importación automática.",
+    "fetch_help_blocker_redirect": "Los enlaces de redirección de Google (google.com/url) están bloqueados: abre primero la página y copia la URL final de la barra de direcciones.",
+    "fetch_help_blocker_pdf": "Para PDF o archivos en tu dispositivo, usa «Subir» o «Abrir proyecto PDF».",
+    "fetch_help_youtube_requires_gemini": "Las transcripciones de YouTube requieren Gemini Canvas o una clave API de Gemini conectada.",
+    "fetch_help_fallback": "¿Enlace bloqueado? Copia el texto de la página y usa «Pegar» o escribe tu propio texto."
   },
   "process": {
     "source_missing": "Por favor proporciona primero el texto fuente.",
@@ -34460,7 +34488,8 @@
       "left_out_add_teacher_copy": "Añadir copia docente",
       "left_out_interactive": "(interactivo, se exporta desde su herramienta)",
       "left_out_details": "Detalles",
-      "left_out_dismiss": "Ocultar este aviso"
+      "left_out_dismiss": "Ocultar este aviso",
+      "visual_organizers": "Organizadores visuales"
     },
     "vp_adjust_add_anchor": "Agregar punto de anclaje",
     "vp_adjust_anchor_added": "Se agregó un punto de anclaje para “{label}”. Arrástralo sobre la parte que señala.",
@@ -44589,7 +44618,16 @@
         "10_crisis": "10 · crisis",
         "crisis_text_line": " (Crisis Text Line). ",
         "neutral": "~ Neutral — ",
-        "qpr": "QPR ("
+        "qpr": "QPR (",
+        "safety_plan_text_title": "Mi plan de seguridad (Stanley-Brown)",
+        "safety_plan_downloaded": "Copia en texto del plan de seguridad descargada.",
+        "safety_plan_download_failed": "Falló la descarga del plan de seguridad. Copia tu texto o vuelve a intentarlo.",
+        "print_downloaded_fallback": "Ventana emergente bloqueada: se descargó el plan de seguridad imprimible en HTML.",
+        "shared_device_tab_only_notice": "Privacidad en dispositivos compartidos: el modo individual guarda tu plan de seguridad y tus herramientas de afrontamiento solo en esta pestaña y los borra al cerrarla. Descarga una copia en texto abajo si quieres conservarlo.",
+        "download_text_copy": "Descargar copia en texto",
+        "crisis_hotlines_aria": "Líneas de apoyo en crisis",
+        "intensity_aria": "Intensidad de la señal de alerta, de 1 a 10",
+        "remove_entry": "Quitar"
       },
       "crisis_signs": {
         "talk": {

@@ -402,13 +402,13 @@ const UiLanguageSelector = (props = {}) => {
   const displayedEntry = commonLanguages.find((l) => l.value === displayedLanguage);
   const notice = unavailableLanguage ? languageCopy("language_selector.status_no_ai_custom", "No prebuilt language pack for {lang}, and AI translation is not set up.").replace("{lang}", () => unavailableLanguage) : statusMessage;
   const canRetry = !unavailableLanguage && !isTranslating && (languageLoadState === "error" || languageLoadState == null);
-  return /* @__PURE__ */ React.createElement("div", { "data-ui-language-selector": "true", className: "relative group z-50 pointer-events-auto flex flex-col gap-1.5 items-end" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white/90 backdrop-blur-sm border border-indigo-100 rounded-xl shadow-sm p-1 flex items-center gap-1 transition-all motion-reduce:transition-none hover:shadow-md hover:border-indigo-300" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 p-1.5 rounded-lg text-indigo-700", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Globe, { size: 14, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { "data-ui-language-selector": "true", className: "relative group z-50 pointer-events-auto flex flex-col gap-1.5 items-end" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white/90 backdrop-blur-sm border border-indigo-100 rounded-xl shadow-sm p-1 flex flex-wrap items-center gap-1 min-w-0 max-w-full transition-all motion-reduce:transition-none hover:shadow-md hover:border-indigo-300" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-1 min-w-0 items-center gap-1" }, /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-100 p-1.5 rounded-lg text-indigo-700 shrink-0", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Globe, { size: 14, "aria-hidden": "true" })), /* @__PURE__ */ React.createElement(
     "select",
     {
       value: dropdownLanguages.some((l) => l.value === currentUiLanguage) ? currentUiLanguage : "Custom",
       onChange: handleChange,
       title: activeLanguageTitle,
-      className: "bg-transparent text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer py-1 pr-1 w-24 truncate rounded",
+      className: "bg-transparent min-h-11 text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer py-1 pr-1 w-24 min-w-0 flex-1 truncate rounded",
       "aria-label": languageCopy("language_selector.select_label", "Select UI Language"),
       "data-help-key": "ui_language_select"
     },
@@ -416,7 +416,7 @@ const UiLanguageSelector = (props = {}) => {
     ltrLanguages.length > 0 && /* @__PURE__ */ React.createElement("optgroup", { label: "Languages (A\u2013Z)" }, ltrLanguages.map((lang) => /* @__PURE__ */ React.createElement("option", { key: lang.value, value: lang.value, lang: languageTag(lang.value), dir: "ltr" }, optionLabel(lang)))),
     rtlLanguages.length > 0 && /* @__PURE__ */ React.createElement("optgroup", { label: "Right-to-left languages" }, rtlLanguages.map((lang) => /* @__PURE__ */ React.createElement("option", { key: lang.value, value: lang.value, lang: languageTag(lang.value), dir: "rtl" }, optionLabel(lang)))),
     /* @__PURE__ */ React.createElement("option", { value: "Custom" }, languageCopy("language_selector.custom_option", "Custom..."))
-  ), currentUiLanguage !== "English" && aiTranslationAllowed && /* @__PURE__ */ React.createElement(
+  )), currentUiLanguage !== "English" && aiTranslationAllowed && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -427,7 +427,7 @@ const UiLanguageSelector = (props = {}) => {
       "data-help-key": "ui_lang_regenerate_btn"
     },
     /* @__PURE__ */ React.createElement(RefreshCw, { size: 12, "aria-hidden": "true" })
-  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex gap-1 bg-white/90 backdrop-blur-sm border border-indigo-100 rounded-lg p-1 shadow-sm transition-all motion-reduce:transition-none hover:shadow-md hover:border-indigo-300" }, /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1 min-w-0 max-w-full" }, /* @__PURE__ */ React.createElement("div", { className: "flex gap-1 bg-white/90 backdrop-blur-sm border border-indigo-100 rounded-lg p-1 shadow-sm transition-all motion-reduce:transition-none hover:shadow-md hover:border-indigo-300" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "file",
@@ -465,7 +465,7 @@ const UiLanguageSelector = (props = {}) => {
       "data-help-key": "ui_lang_export_btn"
     },
     /* @__PURE__ */ React.createElement(Download, { size: 12, "aria-hidden": "true" })
-  )), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1 bg-white/90 backdrop-blur-sm border border-indigo-100 rounded-lg p-1 shadow-sm transition-all motion-reduce:transition-none hover:shadow-md hover:border-indigo-300" }, /* @__PURE__ */ React.createElement(
+  )), /* @__PURE__ */ React.createElement("div", { className: "flex flex-1 min-w-0 max-w-full items-center gap-1 bg-white/90 backdrop-blur-sm border border-indigo-100 rounded-lg p-1 shadow-sm transition-all motion-reduce:transition-none hover:shadow-md hover:border-indigo-300" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "text",
@@ -491,7 +491,7 @@ const UiLanguageSelector = (props = {}) => {
         }
       },
       placeholder: languageCopy("language_selector.search_placeholder", "Enter Language..."),
-      className: "text-xs bg-transparent outline-none focus:ring-2 focus:ring-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-500 w-28 px-1 text-slate-700 placeholder:text-slate-600 rounded",
+      className: "min-h-11 text-xs bg-transparent outline-none focus:ring-2 focus:ring-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-500 w-28 min-w-0 flex-1 px-1 text-slate-700 placeholder:text-slate-600 rounded",
       "aria-label": languageCopy("language_selector.search_placeholder", "Enter Language..."),
       "data-help-key": "ui_lang_manual_input"
     }
@@ -512,10 +512,10 @@ const UiLanguageSelector = (props = {}) => {
       type: "button",
       "data-ui-lang-retry": "",
       onClick: () => regenerateLanguage(),
-      className: "shrink-0 min-h-8 px-2 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold text-[11px] focus-visible:ring-2 focus-visible:ring-amber-600"
+      className: "shrink-0 min-h-11 px-3 py-1.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold text-xs focus-visible:ring-2 focus-visible:ring-amber-600"
     },
     languageCopy("live_share.try_again", "Try again")
-  )), displayedLanguage && displayedLanguage !== "English" && languageLoadState !== "imported" && /* @__PURE__ */ React.createElement("p", { "data-ui-lang-ai-note": "", className: "text-[11px] font-medium text-slate-700 bg-white/90 border border-indigo-100 rounded-md px-2 py-0.5 text-right max-w-[18rem] leading-tight" }, languageCopy("language_selector.ai_translation_note", "Interface translated by AI; some screens are still in English.")));
+  )), displayedLanguage && displayedLanguage !== "English" && languageLoadState !== "imported" && /* @__PURE__ */ React.createElement("p", { "data-ui-lang-ai-note": "", className: "text-xs font-medium text-slate-700 bg-white/90 border border-indigo-100 rounded-md px-2 py-0.5 text-start max-w-[18rem] leading-tight" }, languageCopy("language_selector.ai_translation_note", "Interface translated by AI; some screens are still in English.")));
 };
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.UILanguageSelector = (typeof UiLanguageSelector !== 'undefined') ? UiLanguageSelector : null;

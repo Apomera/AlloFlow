@@ -1,5 +1,10 @@
 {
   "cellatlas": {
+    "study_selected": "Selected cluster",
+    "study_2d": "2D map",
+    "study_views": "Cluster embedding views",
+    "study_3d": "3D cluster cloud",
+    "study_compare": "Compare",
     "sr_all_marker_features_restored": "All marker features restored.",
     "sr_keep_at_least_one_gene_in_the_marker_panel": "Keep at least one gene in the marker panel.",
     "sr_downloaded_and_saved_cell_atlas_revision_attempt": "Downloaded and saved Cell Atlas revision attempt.",

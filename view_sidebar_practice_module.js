@@ -95,14 +95,14 @@ function MathPanel(props) {
   const pfx = idPrefix || (isEmbedded ? "lm-" : "");
   const CalcIcon = Calculator || (() => null);
   if (!isEmbedded && (!expandedTools || !expandedTools.includes("math"))) return null;
-  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("math.subject")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 12, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { className: isEmbedded ? "" : "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("math.subject")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 start-0 ps-2 flex items-center pointer-events-none" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 12, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
     "select",
     {
       "aria-label": t("common.selection"),
       "data-help-key": "math_subject",
       value: mathSubject,
       onChange: (e) => setMathSubject(e.target.value),
-      className: `${SIDEBAR_PANEL_UI.control} pl-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
+      className: `${SIDEBAR_PANEL_UI.control} ps-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
     },
     /* @__PURE__ */ React.createElement("option", { value: "General Math" }, t("math.subjects.general")),
     /* @__PURE__ */ React.createElement("option", { value: "Algebra" }, t("math.subjects.algebra")),
@@ -114,14 +114,14 @@ function MathPanel(props) {
     /* @__PURE__ */ React.createElement("option", { value: "Earth Science" }, t("math.subjects.earth_science")),
     /* @__PURE__ */ React.createElement("option", { value: "Computer Science" }, t("math.subjects.comp_sci")),
     /* @__PURE__ */ React.createElement("option", { value: "Economics" }, t("math.subjects.economics"))
-  ))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("math.mode")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none" }, /* @__PURE__ */ React.createElement(Settings2, { size: 12, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
+  ))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: SIDEBAR_PANEL_UI.label }, t("math.mode")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 start-0 ps-2 flex items-center pointer-events-none" }, /* @__PURE__ */ React.createElement(Settings2, { size: 12, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
     "select",
     {
       "aria-label": t("common.selection"),
       "data-help-key": "math_mode",
       value: mathMode,
       onChange: (e) => setMathMode(e.target.value),
-      className: `${SIDEBAR_PANEL_UI.control} pl-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
+      className: `${SIDEBAR_PANEL_UI.control} ps-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
     },
     /* @__PURE__ */ React.createElement("option", { value: "Problem Set Generator" }, t("math.modes.problem_set")),
     /* @__PURE__ */ React.createElement("option", { value: "Step-by-Step" }, t("math.modes.step_by_step")),
@@ -224,7 +224,7 @@ function MathPanel(props) {
     setCubeShowLayers,
     setExploreDifficulty,
     t
-  }), (mathMode === "Problem Set Generator" || mathMode === "Spiral Review" || mathMode === "Difficulty Ladder" || mathMode === "Word Problems from Source" || mathMode === "Freeform Builder") && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "math-quantity-input", className: SIDEBAR_PANEL_UI.label }, t("math.quantity")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none" }, /* @__PURE__ */ React.createElement(ListOrdered, { size: 12, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
+  }), (mathMode === "Problem Set Generator" || mathMode === "Spiral Review" || mathMode === "Difficulty Ladder" || mathMode === "Word Problems from Source" || mathMode === "Freeform Builder") && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "math-quantity-input", className: SIDEBAR_PANEL_UI.label }, t("math.quantity")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-y-0 start-0 ps-2 flex items-center pointer-events-none" }, /* @__PURE__ */ React.createElement(ListOrdered, { size: 12, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
     CountInput,
     {
       id: pfx + "math-quantity-input",
@@ -235,9 +235,9 @@ function MathPanel(props) {
       max: "10",
       value: mathQuantity,
       onValue: setMathQuantity,
-      className: `${SIDEBAR_PANEL_UI.control} pl-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
+      className: `${SIDEBAR_PANEL_UI.control} ps-8 focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
     }
-  ))), mathMode !== "Fluency Maze" && mathMode !== "Fluency Probes" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "math-problem-input", className: SIDEBAR_PANEL_UI.label }, mathMode === "Problem Set Generator" || mathMode === "Spiral Review" || mathMode === "Difficulty Ladder" ? t("math.labels.topic_skill") : mathMode === "Word Problems from Source" ? t("math.labels.instructions_opt") : t("math.labels.problem_question")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute top-2.5 left-2 pointer-events-none" }, /* @__PURE__ */ React.createElement(CalcIcon, { size: 14, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
+  ))), mathMode !== "Fluency Maze" && mathMode !== "Fluency Probes" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: pfx + "math-problem-input", className: SIDEBAR_PANEL_UI.label }, mathMode === "Problem Set Generator" || mathMode === "Spiral Review" || mathMode === "Difficulty Ladder" ? t("math.labels.topic_skill") : mathMode === "Word Problems from Source" ? t("math.labels.instructions_opt") : t("math.labels.problem_question")), /* @__PURE__ */ React.createElement("div", { className: "relative" }, /* @__PURE__ */ React.createElement("div", { className: "absolute top-2.5 start-2 pointer-events-none" }, /* @__PURE__ */ React.createElement(CalcIcon, { size: 14, className: "text-slate-600" })), /* @__PURE__ */ React.createElement(
     "textarea",
     {
       id: pfx + "math-problem-input",
@@ -246,7 +246,7 @@ function MathPanel(props) {
       value: mathInput,
       onChange: (e) => setMathInput(e.target.value),
       placeholder: mathMode === "Problem Set Generator" ? t("math.placeholder_topic") : mathMode === "Spiral Review" ? t("math.placeholder_spiral") || 'Skills to mix, e.g. "adding fractions, area of rectangles, one-step equations" (10 problems)' : mathMode === "Difficulty Ladder" ? t("math.placeholder_ladder") || 'One skill to climb, e.g. "two-step equations" (8 problems, easy to hard)' : mathMode === "Word Problems from Source" ? t("math.placeholder_focus") : t("math.placeholder_eq"),
-      className: `${SIDEBAR_PANEL_UI.textarea} h-24 resize-y pl-8 text-xs font-mono focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
+      className: `${SIDEBAR_PANEL_UI.textarea} h-24 resize-y ps-8 text-xs font-mono focus-visible:border-blue-500 focus-visible:ring-blue-500/20`
     }
   ))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2", "data-help-key": "math_graph" }, /* @__PURE__ */ React.createElement(
     "input",
@@ -393,7 +393,7 @@ function GlossaryPanel(props) {
       value: glossaryDefinitionLevel,
       disabled: _dictionaryOn,
       onChange: (e) => setGlossaryDefinitionLevel(e.target.value),
-      className: `${SIDEBAR_PANEL_UI.control} py-1.5 pl-2 pr-8 focus-visible:border-sky-500 focus-visible:ring-sky-500/20`
+      className: `${SIDEBAR_PANEL_UI.control} py-1.5 ps-2 pe-8 focus-visible:border-sky-500 focus-visible:ring-sky-500/20`
     },
     /* @__PURE__ */ React.createElement("option", { value: "Same as Source Text" }, t("glossary.def_options.source")),
     /* @__PURE__ */ React.createElement("option", { value: "Same as Global Level" }, (() => {
@@ -432,7 +432,7 @@ function GlossaryPanel(props) {
       onChange: (e) => setIncludeEtymology(e.target.checked),
       className: SIDEBAR_PANEL_UI.checkbox
     }
-  ), "\u{1F4DC} ", t("glossary.settings.include_etymology") || "Include word roots / etymology"), includeEtymology && /* @__PURE__ */ React.createElement("p", { className: `${SIDEBAR_PANEL_UI.help} ml-6` }, t("glossary.settings.etymology_always_all") || "Applied to every term \u2014 shows the actual root morphemes, word history, and related English words that share the root.")), /* @__PURE__ */ React.createElement("div", { className: "mb-3", "data-help-key": "glossary_example_sentence_info" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none" }, /* @__PURE__ */ React.createElement(
+  ), "\u{1F4DC} ", t("glossary.settings.include_etymology") || "Include word roots / etymology"), includeEtymology && /* @__PURE__ */ React.createElement("p", { className: `${SIDEBAR_PANEL_UI.help} ms-6` }, t("glossary.settings.etymology_always_all") || "Applied to every term \u2014 shows the actual root morphemes, word history, and related English words that share the root.")), /* @__PURE__ */ React.createElement("div", { className: "mb-3", "data-help-key": "glossary_example_sentence_info" }, /* @__PURE__ */ React.createElement("label", { className: "flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       type: "checkbox",
@@ -441,7 +441,7 @@ function GlossaryPanel(props) {
       onChange: (e) => typeof setIncludeExampleSentence === "function" && setIncludeExampleSentence(e.target.checked),
       className: SIDEBAR_PANEL_UI.checkbox
     }
-  ), "\u{1F4AC} ", t("glossary.settings.include_example_sentence") || "Include example sentence"), includeExampleSentence && /* @__PURE__ */ React.createElement("p", { className: `${SIDEBAR_PANEL_UI.help} ml-6` }, t("glossary.settings.example_sentence_help") || "Generates a grade-appropriate sentence using each word, separate from source quotes.")), /* @__PURE__ */ React.createElement(
+  ), "\u{1F4AC} ", t("glossary.settings.include_example_sentence") || "Include example sentence"), includeExampleSentence && /* @__PURE__ */ React.createElement("p", { className: `${SIDEBAR_PANEL_UI.help} ms-6` }, t("glossary.settings.example_sentence_help") || "Generates a grade-appropriate sentence using each word, separate from source quotes.")), /* @__PURE__ */ React.createElement(
     ResourceCustomInstructions,
     {
       premium: true,
@@ -1049,7 +1049,7 @@ function QuizPanel(props) {
       "data-help-key": "quiz_generate_button",
       disabled: !hasSourceOrAnalysis || isProcessing || assessedTotal <= 0 || !aiTextAvailable,
       "aria-busy": isProcessing,
-      className: "w-full p-3 text-left hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
+      className: "w-full p-3 text-start hover:bg-slate-50 flex justify-between items-center group disabled:opacity-50 disabled:cursor-not-allowed"
     },
     /* @__PURE__ */ React.createElement("span", { className: "text-sm text-slate-600 group-hover:text-indigo-700 transition-colors motion-reduce:transition-none flex items-center gap-2" }, quizMode === "exit-ticket" ? t("quiz.generate") : quizMode === "pre-check" ? t("quiz.generate_pre_check") || "Generate Pre-Check" : quizMode === "formative" ? t("quiz.generate_formative") || "Generate Formative Check" : quizMode === "poll" ? qzText("generate_poll", "Generate Student-Voice Poll") : t("quiz.generate_review") || "Generate Spaced Review", " ", /* @__PURE__ */ React.createElement(Sparkles, { size: 14, className: "text-yellow-600" })),
     /* @__PURE__ */ React.createElement(ArrowRight, { size: 16, className: "text-slate-600 group-hover:text-indigo-600" })

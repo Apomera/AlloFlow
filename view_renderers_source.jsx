@@ -18,10 +18,24 @@ function _ensureViewRenderersA11yCss() {
   style.id = 'allo-view-renderers-a11y-css';
   style.textContent = '[data-view-renderer="true"] :where(button,a,summary,[role="button"],input,select,textarea,label),#vo-cg3d-overlay :where(button,a,input,select,textarea){touch-action:manipulation}'
     + '[data-view-renderer="true"] :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible,#vo-cg3d-overlay :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #4f46e5;outline-offset:2px}'
+    + '[data-vr-start-4]{inset-inline-start:1rem}[data-vr-end-3]{inset-inline-end:0.75rem}'
+    + '@media screen{'
+    + ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-view-renderer="true"],#vo-cg3d-overlay) :focus-visible{outline:2px solid #fbbf24!important;outline-offset:2px!important}'
+    + ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-view-renderer="true"],#vo-cg3d-overlay) button:is(:disabled,[aria-disabled="true"]){background-color:#0f172a!important;background-image:none!important;color:#94a3b8!important;border:1px dashed #64748b!important;opacity:1!important}'
+    + ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-view-renderer="true"],#vo-cg3d-overlay) button:is(:disabled,[aria-disabled="true"]) *{color:#94a3b8!important}'
+    + ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-view-renderer="true"],#vo-cg3d-overlay) :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}'
+    + ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-view-renderer="true"],#vo-cg3d-overlay) button:hover:not(:disabled):not([aria-disabled="true"]){background-color:#ffff00!important;background-image:none!important;color:#000000!important;border-color:#ffff00!important}'
+    + ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-view-renderer="true"],#vo-cg3d-overlay) button:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000!important}'
+    + ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-view-renderer="true"],#vo-cg3d-overlay) button[aria-pressed="true"]:hover:not(:disabled):not([aria-disabled="true"]){background-color:#000000!important;color:#ffff00!important;border-color:#ffff00!important;outline:2px solid #ffffff!important;outline-offset:1px!important}'
+    + ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-view-renderer="true"],#vo-cg3d-overlay) button[aria-pressed="true"]:hover:not(:disabled):not([aria-disabled="true"]) *{color:#ffff00!important}'
+    + ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-view-renderer="true"],#vo-cg3d-overlay) button:is(:disabled,[aria-disabled="true"]){background-color:#000000!important;background-image:none!important;color:#cbd5e1!important;border:2px dashed #94a3b8!important;opacity:1!important}'
+    + ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-view-renderer="true"],#vo-cg3d-overlay) button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1!important}'
+    + '}'
     + '@media (forced-colors:active){[data-view-renderer="true"] :focus-visible,#vo-cg3d-overlay :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}#vo-cg3d-overlay{border:1px solid CanvasText!important}}'
     + '@media (prefers-reduced-motion:reduce){[data-view-renderer="true"],[data-view-renderer="true"] *,#vo-cg3d-overlay,#vo-cg3d-overlay *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}';
   document.head.appendChild(style);
 }
+try { _ensureViewRenderersA11yCss(); } catch (_) {}
 // view_renderers_source.jsx — Phase G.2 of CDN modularization.
 // renderFormattedText + renderOutlineContent + renderInteractiveMap
 // extracted from AlloFlowANTI.txt 2026-04-25.
@@ -257,8 +271,8 @@ const renderFormattedText = (text, enableGlossary = true, isDarkBg = false, deps
         const hasRowHeaders = headers.length > 1 && headers[0] === '' && rows.length > 0;
         return (
             <div key={`${keyPrefix}-table`} style={{ maxWidth: 'none', width: '100%' }} className="w-full max-w-none overflow-x-auto my-4 border rounded-lg border-slate-200 shadow-sm">
-                <table className="w-full text-sm text-left text-slate-600">
-                    {caption ? <caption className="px-4 py-2 text-left text-sm font-bold text-slate-800 bg-white">{formatInlineText(caption, enableGlossary, isDarkBg)}</caption> : null}
+                <table className="w-full text-sm text-start text-slate-600">
+                    {caption ? <caption className="px-4 py-2 text-start text-sm font-bold text-slate-800 bg-white">{formatInlineText(caption, enableGlossary, isDarkBg)}</caption> : null}
                     <thead className="text-xs text-slate-700 uppercase bg-slate-50">
                         <tr>
                             {headers.map((h, i) => hasRowHeaders && i === 0
@@ -287,8 +301,8 @@ const renderFormattedText = (text, enableGlossary = true, isDarkBg = false, deps
                 const chartData = JSON.parse(chartMatch[1], _vrSafeJsonReviver);
                 // A figure whose figcaption is the written description; the data table gives every value as text.
                 const chartDescription = typeof chartData.description === 'string' ? chartData.description.trim() : '';
-                const chartCaption = chartDescription ? <figcaption data-chart-description className="mt-3 text-sm text-slate-700 text-left leading-relaxed">{chartDescription}</figcaption> : null;
-                const chartTable = rows => <details data-chart-data className="mt-2 w-full text-xs text-slate-700"><summary className="cursor-pointer font-semibold text-indigo-800">{_tcText(t, 'table_chart.show_data', 'Show the data as a table')}</summary><table className="mt-2 w-full text-left border border-slate-200"><thead className="bg-slate-50"><tr><th scope="col" className="px-2 py-1">{_tcText(t, 'table_chart.data_label', 'Label')}</th><th scope="col" className="px-2 py-1">{_tcText(t, 'table_chart.data_value', 'Value')}</th></tr></thead><tbody>{rows.map((row, i) => <tr key={i} className="border-t border-slate-100"><th scope="row" className="px-2 py-1 font-normal">{String(row.label == null ? '' : row.label)}</th><td className="px-2 py-1">{String(row.value == null ? '' : row.value)}</td></tr>)}</tbody></table></details>;
+                const chartCaption = chartDescription ? <figcaption data-chart-description className="mt-3 text-sm text-slate-700 text-start leading-relaxed">{chartDescription}</figcaption> : null;
+                const chartTable = rows => <details data-chart-data className="mt-2 w-full text-xs text-slate-700"><summary className="cursor-pointer font-semibold text-indigo-800">{_tcText(t, 'table_chart.show_data', 'Show the data as a table')}</summary><table className="mt-2 w-full text-start border border-slate-200"><thead className="bg-slate-50"><tr><th scope="col" className="px-2 py-1">{_tcText(t, 'table_chart.data_label', 'Label')}</th><th scope="col" className="px-2 py-1">{_tcText(t, 'table_chart.data_value', 'Value')}</th></tr></thead><tbody>{rows.map((row, i) => <tr key={i} className="border-t border-slate-100"><th scope="row" className="px-2 py-1 font-normal">{String(row.label == null ? '' : row.label)}</th><td className="px-2 py-1">{String(row.value == null ? '' : row.value)}</td></tr>)}</tbody></table></details>;
                 if (chartData.type === 'bar') {
                     const barRows = Array.isArray(chartData.data) ? chartData.data.filter(row => row && typeof row === 'object') : [];
                     elements.push(
@@ -363,7 +377,7 @@ const renderFormattedText = (text, enableGlossary = true, isDarkBg = false, deps
         if (line.trim().startsWith('- ') || line.trim().startsWith('* ') || line.trim().startsWith('• ')) {
             const content = line.trim().replace(/^[-*•]\s+/, '');
             elements.push(
-                <div key={lineIdx} className="flex items-start gap-2 mb-1 ml-2">
+                <div key={lineIdx} className="flex items-start gap-2 mb-1 ms-2">
                     <div className="w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0 mt-2"></div>
                     <div className="text-sm">{formatInlineText(content, enableGlossary, isDarkBg)}</div>
                 </div>
@@ -375,8 +389,8 @@ const renderFormattedText = (text, enableGlossary = true, isDarkBg = false, deps
             const number = numMatch[1];
             const content = numMatch[2];
             elements.push(
-                <div key={lineIdx} className="flex items-start gap-2 mb-1 ml-2">
-                    <span className="text-sm font-bold text-indigo-700 min-w-[1.2em] text-right">{number}.</span>
+                <div key={lineIdx} className="flex items-start gap-2 mb-1 ms-2">
+                    <span className="text-sm font-bold text-indigo-700 min-w-[1.2em] text-end">{number}.</span>
                     <div className="text-sm">{formatInlineText(content, enableGlossary, isDarkBg)}</div>
                 </div>
             );
@@ -992,8 +1006,8 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
                     role="listitem"
                     className={'relative rounded-2xl border-2 bg-white p-5 shadow-lg ' + (isDecision ? 'border-amber-400 ring-4 ring-amber-100' : isMerge ? 'border-teal-400 ring-4 ring-teal-100' : 'border-indigo-200')}
                   >
-                    <div className={'absolute -top-4 left-4 rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider text-white ' + (isDecision ? 'bg-amber-600' : isMerge ? 'bg-teal-700' : 'bg-indigo-600')}>{badgeText}</div>
-                    <div className="absolute right-3 top-3 flex items-center gap-1.5">
+                    <div data-vr-start-4="" className={'absolute -top-4 start-4 rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider text-white ' + (isDecision ? 'bg-amber-600' : isMerge ? 'bg-teal-700' : 'bg-indigo-600')}>{badgeText}</div>
+                    <div data-vr-end-3="" className="absolute end-3 top-3 flex items-center gap-1.5">
                       {isEditingOutline && branches.length > 1 && (
                         <button
                           type="button"
@@ -1016,7 +1030,7 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
                         <span aria-hidden="true">{isCollapsed ? '+' : '−'}</span>
                       </button>
                     </div>
-                    <div className={'mt-2 ' + (isEditingOutline && branches.length > 1 ? 'pr-24' : 'pr-12')}>
+                    <div className={'mt-2 ' + (isEditingOutline && branches.length > 1 ? 'pe-24' : 'pe-12')}>
                       {isEditingOutline ? (
                         <div className="space-y-2">
                           <input
@@ -1290,7 +1304,7 @@ const OrganizerReviewPanel = ({ request, sessionCode, t }) => { if (typeof t ===
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="min-w-0 rounded-xl border border-slate-300 bg-slate-50 p-4" aria-label={tr('diagram_reference', 'Diagram when activity started')}>
           <h4 className="font-bold">{tr('diagram_reference', 'Diagram when activity started')}</h4><p className="mt-2 font-semibold">{record.diagram.main}</p><p className="text-sm">{record.diagram.structureType}</p>
-          <div className="mt-3 grid gap-3">{record.diagram.branches.map((branch, index) => <section key={index} className="rounded-lg border border-slate-300 bg-white p-3"><h5 className="font-bold">{branch.title}</h5><ul className="ml-4 list-disc text-sm">{branch.items.map((item, i) => <li key={i}>{item}</li>)}</ul></section>)}</div>
+          <div className="mt-3 grid gap-3">{record.diagram.branches.map((branch, index) => <section key={index} className="rounded-lg border border-slate-300 bg-white p-3"><h5 className="font-bold">{branch.title}</h5><ul className="ms-4 list-disc text-sm">{branch.items.map((item, i) => <li key={i}>{item}</li>)}</ul></section>)}</div>
         </section>
         <section className="min-w-0 rounded-xl border border-indigo-200 p-4" aria-label={tr('learner_writing', 'Learner writing')}>
           <h4 className="font-bold">{tr('learner_writing', 'Learner writing')}</h4>
@@ -1644,7 +1658,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
       : status === 'live' ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
         : 'border-sky-300 bg-sky-50 text-sky-800';
     return (
-      <div className="ml-2 flex items-center gap-2" role="status" aria-live="polite">
+      <div className="ms-2 flex items-center gap-2" role="status" aria-live="polite">
         <span className={`rounded-full border px-3 py-1.5 text-xs font-bold ${tone}`}>{label}</span>
         {status === 'live' && (
           <button type="button" onClick={() => _broadcastInteractiveOrganizer(null)} className="rounded-full border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100" aria-label={t('a11y.stop_interactive_activity')}>{_alloW2T("renderers.ui.stop_for_students", "Stop for students")}</button>
@@ -1723,7 +1737,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
         }[organizerActivityType];
         const renderGameButtonHint = () => (
             <>
-                {isTeacherMode && deps.activeSessionCode && localPractice && <button type="button" disabled={!organizerLaunchReadiness.ok} onClick={() => localPractice(true)} className="mr-2 min-h-11 rounded-full border border-indigo-500 bg-white px-4 text-sm font-bold text-indigo-800 disabled:opacity-50">{_alloW2T("renderers.ui.practice_activity", "Practice activity")}</button>}
+                {isTeacherMode && deps.activeSessionCode && localPractice && <button type="button" disabled={!organizerLaunchReadiness.ok} onClick={() => localPractice(true)} className="me-2 min-h-11 rounded-full border border-indigo-500 bg-white px-4 text-sm font-bold text-indigo-800 disabled:opacity-50">{_alloW2T("renderers.ui.practice_activity", "Practice activity")}</button>}
                 <p id="game-btn-hint" className="sr-only">
                     {t('games.button_hint') || 'Practice what you just learned with a quick drag-and-drop sorting game. Keyboard friendly: press Enter to select an item, then choose a destination.'}
                 </p>
@@ -1825,7 +1839,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                 {isEditingOutline ? (
                     <div className="flex flex-col gap-2 max-w-md mx-auto">
                         {isTeacherMode && typeof handleOutlineChange === 'function' && (hasOrganizerTranslations || hideOutlineTranslationsForStudents) && (
-                            <div data-outline-delivery-settings className="bg-violet-50 border border-violet-200 rounded-xl p-3 text-left space-y-1">
+                            <div data-outline-delivery-settings className="bg-violet-50 border border-violet-200 rounded-xl p-3 text-start space-y-1">
                                 <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
                                     <input
                                         type="checkbox"
@@ -2173,7 +2187,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                     }}
                                     aria-label={(t('common.listen') || 'Listen') + (resolveOutlineText(title, title_en) ? ': ' + resolveOutlineText(title, title_en) : '')}
                                     title={t('a11y.read_aloud') || 'Listen'}
-                                    className="no-print shrink-0 inline-flex items-center justify-center rounded-md border border-slate-200 bg-white/90 px-1.5 py-0.5 text-[11px] font-semibold normal-case tracking-normal text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                    className="no-print shrink-0 min-h-11 min-w-11 inline-flex items-center justify-center rounded-md border border-slate-200 bg-white/90 px-2 py-1 text-xs font-semibold normal-case tracking-normal text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                 ><span aria-hidden="true">🔊</span></button>
                             </div>
                             {resolveOutlineSub(title_en) && (
@@ -2266,7 +2280,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                         <h4 className={`font-bold ${col.headCls} mb-3 text-center uppercase tracking-wider`}>
                                             {col.title}
                                             {showVennSetupTrans && col.titleEn && (
-                                                <div className="text-[11px] font-normal italic normal-case tracking-normal opacity-80">({col.titleEn})</div>
+                                                <div className="text-xs font-normal italic normal-case tracking-normal opacity-80">({col.titleEn})</div>
                                             )}
                                         </h4>
                                         <div className="flex gap-2 mb-3 items-start">
@@ -2287,13 +2301,13 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                                         onChange={(e) => setVennInputs({ ...vennInputs, [transKey]: e.target.value })}
                                                         onKeyDown={onAddEnter}
                                                         placeholder={`${translationLangLabel} (${t('common.optional') || 'optional'})`}
-                                                        className={`w-full text-[11px] italic px-2 py-1.5 rounded border bg-white/90 text-slate-600 ${col.inputCls} focus:ring-2`}
+                                                        className={`w-full text-xs italic px-2 py-1.5 rounded border bg-white/90 text-slate-600 ${col.inputCls} focus:ring-2`}
                                                     />
                                                 )}
                                             </div>
                                             <button type="button" onClick={() => handleAddVennItem(col.key)} className={`min-h-11 min-w-11 shrink-0 ${col.addBtnCls} p-2 rounded transition-colors focus-visible:ring-2 focus-visible:ring-offset-2`} aria-label={`${t('common.add')}: ${col.title}`}><Plus size={14}/></button>
                                         </div>
-                                        <div className="space-y-2 flex-grow overflow-y-auto max-h-72 custom-scrollbar pr-1">
+                                        <div className="space-y-2 flex-grow overflow-y-auto max-h-72 custom-scrollbar pe-1">
                                             {colItems.map((item, i) => {
                                                 const itemTextVal = typeof item === 'object' ? (item?.text || '') : String(item || '');
                                                 const itemTransVal = typeof item === 'object' ? (item?.translation || '') : '';
@@ -2317,7 +2331,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                                                         value={itemTransVal}
                                                                         onChange={(e) => handleUpdateVennItem(col.key, i, 'translation', e.target.value)}
                                                                         placeholder={`${translationLangLabel} (${t('common.optional') || 'optional'})`}
-                                                                        className="w-full text-[11px] italic text-slate-600 bg-transparent border-b border-dashed border-slate-200 focus:border-indigo-400 focus:bg-slate-50 rounded px-1 py-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                                                                        className="w-full text-xs italic text-slate-600 bg-transparent border-b border-dashed border-slate-200 focus:border-indigo-400 focus:bg-slate-50 rounded px-1 py-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-300"
                                                                     />
                                                                 )}
                                                             </div>
@@ -2516,7 +2530,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                 const text = itemText(it);
                                 const trans = (typeof it === 'object' && it?.text_en) || (Array.isArray(branch.items_en) ? branch.items_en[k] : null);
                                 return (
-                                    <li key={`tc-${branchIdx}-${k}`} className={`flex items-start gap-2 text-sm bg-white px-3 py-2 rounded-lg border-l-4 shadow-sm ${colorClasses.chip}`}>
+                                    <li key={`tc-${branchIdx}-${k}`} className={`flex items-start gap-2 text-sm bg-white px-3 py-2 rounded-lg border-s-4 shadow-sm ${colorClasses.chip}`}>
                                         <span className={`mt-0.5 ${colorClasses.dot}`} aria-hidden="true">●</span>
                                         <div className="flex-1">
                                             {isEditingOutline ? (
@@ -2848,10 +2862,10 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                         {renderMainTitle()}
                         <div className="space-y-6">
                             {branches.map((b, i) => (
-                                 <div key={i} className="relative pl-4 md:pl-0 group">
+                                 <div key={i} className="relative ps-4 md:pl-0 group">
                                      <div className="flex flex-col md:flex-row items-stretch gap-0 bg-white rounded-2xl border border-slate-400 shadow-md overflow-hidden">
                                          <div className="flex-1 p-6 bg-orange-50 border-r border-orange-100 relative">
-                                             <div className="absolute top-0 left-0 bg-orange-200 text-orange-800 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-br-lg">{t('outline.labels.cause')}</div>
+                                             <div className="absolute top-0 start-0 bg-orange-200 text-orange-800 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-br-lg">{t('outline.labels.cause')}</div>
                                              <div className="pt-2 h-full flex items-center">
                                                  {isEditingOutline ? (
                                                      <textarea
@@ -2870,7 +2884,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                              <ArrowRight size={24} className="text-slate-600 rotate-90 md:rotate-0 relative z-10" strokeWidth={3} />
                                          </div>
                                          <div className="flex-1 p-6 bg-teal-50 relative">
-                                             <div className="absolute top-0 left-0 bg-teal-200 text-teal-800 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-br-lg">{t('outline.labels.effect')}</div>
+                                             <div className="absolute top-0 start-0 bg-teal-200 text-teal-800 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-br-lg">{t('outline.labels.effect')}</div>
                                              <div className="pt-4 h-full">
                                                  <ul className="list-disc list-inside text-teal-900 space-y-2 marker:text-teal-400">
                                                      {b.items.map((item, k) => (
@@ -2907,7 +2921,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                     <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-16 mb-10">
                         <div className="flex-1 flex flex-col gap-6 w-full lg:items-end">
                             {causes.map((branch, i) => (
-                                <div key={`c-${i}`} className="bg-orange-50 border-l-4 border-orange-400 p-5 rounded-r-xl shadow-sm w-full max-w-md relative group hover:shadow-md transition-shadow">
+                                <div key={`c-${i}`} className="bg-orange-50 border-s-4 border-orange-400 p-5 rounded-r-xl shadow-sm w-full max-w-md relative group hover:shadow-md transition-shadow">
                                     <h4 className="font-black text-orange-800 text-xs uppercase tracking-wider mb-3 flex items-center gap-2">
                                         <div className="w-2 h-2 rounded-full bg-orange-400"></div> {branch.title || t('outline.labels.causes')}
                                     </h4>
@@ -2929,7 +2943,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                         </div>
                         <div className="flex-1 flex flex-col gap-6 w-full lg:items-start">
                              {effects.map((branch, i) => (
-                                <div key={`e-${i}`} className="bg-teal-50 border-r-4 border-teal-400 p-5 rounded-l-xl shadow-sm w-full max-w-md relative group hover:shadow-md transition-shadow text-right lg:text-left">
+                                <div key={`e-${i}`} className="bg-teal-50 border-r-4 border-teal-400 p-5 rounded-l-xl shadow-sm w-full max-w-md relative group hover:shadow-md transition-shadow text-end lg:text-start">
                                     <h4 className="font-black text-teal-800 text-xs uppercase tracking-wider mb-3 flex items-center gap-2 justify-end lg:justify-start">
                                         {branch.title || t('outline.labels.effects')} <div className="w-2 h-2 rounded-full bg-teal-400"></div>
                                     </h4>
@@ -3014,7 +3028,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                              <div className="absolute -left-6 top-6 bg-red-700 text-white p-3 rounded-full shadow-md border-4 border-white">
                                 <AlertCircle size={32} />
                              </div>
-                             <div className="pl-8">
+                             <div className="ps-8">
                                 <h4 className="text-xs font-black text-red-500 uppercase tracking-widest mb-2 opacity-70 flex items-center gap-2">
                                     {t('outline.labels.problem')}
                                 </h4>
@@ -3057,7 +3071,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                  <CheckCircle2 size={24} />
                              </div>
                              {outcomeBranch ? (
-                                 <div className="text-left">
+                                 <div className="text-start">
                                      {renderBranchItem({ branch: outcomeBranch, bIdx: outcomeIndex, colorClass: "bg-transparent border-none shadow-none p-0" })}
                                  </div>
                              ) : (
@@ -3735,7 +3749,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                             {renderLiveOrganizerStatus("outline")}
                         </div>
                     )}
-                    <div className="relative mt-8 space-y-8 ml-4 md:ml-12">
+                    <div className="relative mt-8 space-y-8 ms-4 md:ml-12">
                         {branches.length === 0 && isEditingOutline ? (
                             <p role="status" data-outline-blank-empty="true" className="rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 p-6 text-center text-sm text-slate-700">
                                 {t('outline.blank_empty_hint') || 'Add a topic title above, then choose Add section to build your organizer.'}
@@ -3747,7 +3761,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                             <div key={i} className="relative group animate-in motion-reduce:animate-none slide-in-from-left-4 duration-500" style={{ animationDelay: `${i * 100}ms` }}>
                                 <div className="absolute left-[-29px] top-6 w-3 h-3 rounded-full bg-white border-2 border-indigo-400 z-10 group-hover:scale-125 transition-transform shadow-sm"></div>
                                 <div className="absolute left-[-24px] top-[29px] w-6 h-px bg-indigo-300"></div>
-                                <div className="bg-white rounded-r-xl rounded-bl-xl border-l-4 border-l-indigo-500 border-y border-r border-indigo-100 p-5 shadow-sm hover:shadow-md transition-all">
+                                <div className="bg-white rounded-r-xl rounded-bl-xl border-s-4 border-l-indigo-500 border-y border-r border-indigo-100 p-5 shadow-sm hover:shadow-md transition-all">
                                     <div className="flex items-start gap-3 mb-3">
                                         <span className="font-serif font-bold text-indigo-200 text-3xl leading-none select-none -mt-1">
                                             {toRoman(i + 1)}
@@ -5446,7 +5460,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
                     <button type="button"
                         onClick={() => setHint(null)}
                         aria-label={t('common.close') || 'Close'}
-                        className="min-h-6 min-w-6 inline-flex items-center justify-center rounded text-amber-800 hover:text-amber-950 font-bold px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
+                        className="min-h-11 min-w-11 inline-flex items-center justify-center rounded text-amber-800 hover:text-amber-950 font-bold px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800"
                     >✕</button>
                 </div>
             )}
@@ -5460,12 +5474,12 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
                 ) : failed ? (
                     <div className="p-6 text-slate-200 text-sm overflow-auto h-full" role="status">
                         <p className="mb-3 text-amber-300">{t('cg3d.load_error') || 'The 3D library could not load. Showing the reading-order outline instead.'}</p>
-                        <ol className="list-decimal pl-6 space-y-2">
+                        <ol className="list-decimal ps-6 space-y-2">
                             {(Array.isArray(data?.branches) ? data.branches : []).filter(Boolean).map((b, bi) => (
                                 <li key={bi}>
                                     <span className="font-bold">{b.title}</span>
                                     {Array.isArray(b.items) && b.items.length > 0 && (
-                                        <ul className="list-disc pl-5 mt-1 space-y-0.5">
+                                        <ul className="list-disc ps-5 mt-1 space-y-0.5">
                                             {b.items.map((it, ii) => {
                                                 const txt = it && typeof it === 'object' ? (it.text || it.label || it.name || it.title || '') : (it == null ? '' : String(it));
                                                 return txt ? <li key={ii}>{txt}</li> : null;
@@ -5482,9 +5496,9 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
                 {/* suppressed during a Recall run — this panel shows the node's LABEL,
                     which is the answer the run is hiding */}
                 {!challenge && !recall && persist && selectedNode && !failed && (
-                    <div className="absolute left-3 bottom-3 z-10 w-72 max-w-[85%] max-h-[80%] overflow-auto rounded-xl bg-white/95 backdrop-blur border border-fuchsia-300 shadow-xl p-3 text-slate-800" role="group" aria-label={t('concept_space.art_panel_aria') || 'Concept art'}>
+                    <div className="absolute start-3 bottom-3 z-10 w-72 max-w-[85%] max-h-[80%] overflow-auto rounded-xl bg-white/95 backdrop-blur border border-fuchsia-300 shadow-xl p-3 text-slate-800" role="group" aria-label={t('concept_space.art_panel_aria') || 'Concept art'}>
                         <div className="flex items-center justify-between mb-1.5">
-                            <div className="text-xs font-extrabold text-fuchsia-700 truncate pr-2">🎨 {selectedNode.label}</div>
+                            <div className="text-xs font-extrabold text-fuchsia-700 truncate pe-2">🎨 {selectedNode.label}</div>
                             <button type="button" onClick={() => { setSelectedNode(null); selectedNodeRef.current = null; }} aria-label={t('common.close') || 'Close'} className="text-slate-600 hover:text-slate-700 font-bold text-sm leading-none">✕</button>
                         </div>
                         {nodeArtType ? (
@@ -7484,7 +7498,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                             : (t('memory_palace.recall_help_steps') || 'Use the image to recall the fact at each stop. After two misses, your memory cue appears. You can reveal an answer whenever you need help.'))
                         : (t('memory_palace.hint') || 'A memory palace works through repetition: walk the route, picture each mnemonic vividly, then walk it again from memory.')}
                     {recall && recall.direction && recall.direction !== 'forward' && (
-                        <span className="ml-1.5 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
+                        <span className="ms-2 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
                             {recall.direction === 'backward'
                                 ? ('↩ ' + (t('memory_palace.order_backward') || 'Backwards'))
                                 : ('🔀 ' + (t('memory_palace.order_shuffle') || 'Shuffled'))}
@@ -7823,10 +7837,10 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                             </div>
                         </div>
                         <div className="hidden sm:flex items-center gap-2 text-xs font-bold text-slate-600" aria-hidden="true">
-                            <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-slate-300 border border-slate-500" />{t('memory_palace.status_empty') || 'Empty'}</span>
-                            <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-sky-500" />{t('memory_palace.status_image') || 'Image'}</span>
-                            <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-violet-500" />{t('memory_palace.status_sculpture') || '3D'}</span>
-                            <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-emerald-500" />{t('memory_palace.status_both') || 'Both'}</span>
+                            <span><i className="me-1 inline-block h-2.5 w-2.5 rounded-full bg-slate-300 border border-slate-500" />{t('memory_palace.status_empty') || 'Empty'}</span>
+                            <span><i className="me-1 inline-block h-2.5 w-2.5 rounded-full bg-sky-500" />{t('memory_palace.status_image') || 'Image'}</span>
+                            <span><i className="me-1 inline-block h-2.5 w-2.5 rounded-full bg-violet-500" />{t('memory_palace.status_sculpture') || '3D'}</span>
+                            <span><i className="me-1 inline-block h-2.5 w-2.5 rounded-full bg-emerald-500" />{t('memory_palace.status_both') || 'Both'}</span>
                         </div>
                     </div>
                     <p className="mt-2 text-xs text-slate-600">{t('memory_palace.art_practice_note') || 'Artwork is optional. To practice remembering, picture each cue in its place, then try Guided self-check with the labels hidden.'}</p>
@@ -7864,7 +7878,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                                     {' '}{t('memory_palace.route_mastery_warning') || 'Changing the route keeps every mastery score, but the new spatial sequence may feel unfamiliar at first.'}
                                 </div>
                             )}
-                            <div className="mt-3 max-h-80 space-y-2 overflow-y-auto pr-1" role="list" aria-label={t('memory_palace.route_draft_aria') || 'Draft walking order'}>
+                            <div className="mt-3 max-h-80 space-y-2 overflow-y-auto pe-1" role="list" aria-label={t('memory_palace.route_draft_aria') || 'Draft walking order'}>
                                 {routeDraft.map((id, index) => {
                                     const locus = routeLocus(id);
                                     if (!locus) return null;
@@ -7938,7 +7952,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                             return (
                                 <React.Fragment key={locus.id}>
                                     {startsRoom && (
-                                        <span className="ml-1 mr-0.5 shrink-0 text-xs font-extrabold uppercase tracking-wide text-slate-600">
+                                        <span className="ms-1 me-1 shrink-0 text-xs font-extrabold uppercase tracking-wide text-slate-600">
                                             {room?.label || (t('memory_palace.room') || 'Room')}
                                         </span>
                                     )}
@@ -7961,16 +7975,16 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                     {hasMasteryRings && (
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-slate-600">
                             <span>{t('memory_palace.mastery_rings') || 'Memory rings:'}</span>
-                            <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-full border-2 border-red-500 align-[-1px]" />{t('memory_palace.mastery_practice') || 'Needs practice'}</span>
-                            <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-full border-2 border-amber-500 align-[-1px]" />{t('memory_palace.mastery_developing') || 'Developing'}</span>
-                            <span><i className="mr-1 inline-block h-2.5 w-2.5 rounded-full border-2 border-emerald-500 align-[-1px]" />{t('memory_palace.mastery_strong') || 'Strong'}</span>
+                            <span><i className="me-1 inline-block h-2.5 w-2.5 rounded-full border-2 border-red-500 align-[-1px]" />{t('memory_palace.mastery_practice') || 'Needs practice'}</span>
+                            <span><i className="me-1 inline-block h-2.5 w-2.5 rounded-full border-2 border-amber-500 align-[-1px]" />{t('memory_palace.mastery_developing') || 'Developing'}</span>
+                            <span><i className="me-1 inline-block h-2.5 w-2.5 rounded-full border-2 border-emerald-500 align-[-1px]" />{t('memory_palace.mastery_strong') || 'Strong'}</span>
                         </div>
                     )}
                 </section>
             )}
             <div className={'relative overflow-hidden border-2 border-slate-700 ' + (presenting ? 'min-h-0 flex-1 rounded-xl shadow-none' : 'rounded-2xl shadow-xl')} style={{ background: '#0b1020', height: presenting ? '100%' : 'min(64vh, 560px)', minHeight: presenting ? 0 : '380px' }}>
                 {presenting && (
-                    <div className="pointer-events-none absolute left-3 top-3 z-30 flex max-w-[calc(100%_-_1.5rem)] items-center gap-2 rounded-full border border-slate-600 bg-slate-950/90 p-1.5 pr-3 text-white shadow-xl backdrop-blur">
+                    <div className="pointer-events-none absolute start-3 top-3 z-30 flex max-w-[calc(100%_-_1.5rem)] items-center gap-2 rounded-full border border-slate-600 bg-slate-950/90 p-1.5 pe-3 text-white shadow-xl backdrop-blur">
                         <button type="button" onClick={handlePresentation}
                             className="pointer-events-auto min-h-11 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-slate-900 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                             ✕ {t('memory_palace.presentation_exit') || 'Exit presentation'}
@@ -7997,7 +8011,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                 )}
                 {tourOpen && !recall && hasContent && !failed && (
                     <aside data-palace-tour-control="true"
-                        className="absolute bottom-20 left-3 z-30 max-h-[calc(100%_-_5.5rem)] w-[calc(100%_-_1.5rem)] max-w-sm overflow-y-auto rounded-2xl border border-cyan-300/80 bg-slate-950/95 text-white shadow-2xl backdrop-blur-md"
+                        className="absolute bottom-20 start-3 z-30 max-h-[calc(100%_-_5.5rem)] w-[calc(100%_-_1.5rem)] max-w-sm overflow-y-auto rounded-2xl border border-cyan-300/80 bg-slate-950/95 text-white shadow-2xl backdrop-blur-md"
                         aria-label={t('memory_palace.tour_controls_aria') || 'Cinematic tour controls'}>
                         <div className="flex items-start gap-3 border-b border-slate-700 px-3 py-3">
                             <div className={'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg shadow-inner ' + (tourPlaying ? 'bg-cyan-500 motion-safe:animate-pulse' : 'bg-slate-700')} aria-hidden="true">🎬</div>
@@ -8070,7 +8084,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                                 <div className="flex rounded-xl border border-slate-600 bg-slate-900 p-1" role="group" aria-label={t('memory_palace.tour_pace') || 'Tour pace'}>
                                     {Object.entries(_mpTourPaces).map(([key, pace]) => (
                                         <button key={key} type="button" onClick={() => setTourPace(key)} aria-pressed={tourPace === key ? 'true' : 'false'}
-                                            className={'min-h-9 rounded-lg px-2.5 py-1 text-xs font-extrabold transition-colors ' + (tourPace === key ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white')}>
+                                            className={'min-h-11 rounded-lg px-2.5 py-1 text-xs font-extrabold transition-colors ' + (tourPace === key ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white')}>
                                             {t('memory_palace.tour_pace_' + key) || pace.label}
                                         </button>
                                     ))}
@@ -8166,7 +8180,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                                                             {variant.type === 'image'
                                                                 ? <img src={variant.value} alt="" className="h-full w-full object-cover" />
                                                                 : <span className="text-2xl" aria-hidden="true">🗿</span>}
-                                                            <span className="absolute bottom-0 right-0 rounded-tl bg-slate-900/80 px-1 text-xs font-black text-white">{index + 1}</span>
+                                                            <span className="absolute bottom-0 end-0 rounded-tl bg-slate-900/80 px-1 text-xs font-black text-white">{index + 1}</span>
                                                         </button>
                                                     ))}
                                                 </div>
@@ -8210,7 +8224,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                                 onClick={() => { setNearbyEmpty(null); setQuickCreate(null); }}
                                 disabled={quickCreate?.status === 'generating'}
                                 aria-label={t('common.close') || 'Close'}
-                                className="absolute right-2 top-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xl font-bold text-slate-600 transition sm:static hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
+                                className="absolute end-2 top-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl font-bold text-slate-600 transition sm:static hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600"
                             >
                                 ×
                             </button>
@@ -8302,7 +8316,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                         <div className="text-sm text-indigo-900">
                             <span className="font-bold">{t('memory_palace.picture_this') || 'Picture this:'}</span> {current.mnemonic}
                             {current.source === 'self' && (
-                                <span className="ml-1.5 inline-block rounded-full bg-indigo-600 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white">
+                                <span className="ms-2 inline-block rounded-full bg-indigo-600 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white">
                                     {t('memory_palace.own_badge') || 'Yours'}
                                 </span>
                             )}
@@ -8312,7 +8326,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                         <button
                             type="button"
                             onClick={() => removeMineLocus(current.id)}
-                            className="mt-2 ml-2 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-600 transition-colors hover:bg-slate-100"
+                            className="mt-2 ms-2 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-600 transition-colors hover:bg-slate-100"
                             title={t('memory_palace.build_remove_tip') || 'Remove this spot you added, along with anything placed on it'}
                         >
                             🗑 {t('memory_palace.build_remove') || 'Remove this spot'}
@@ -8589,7 +8603,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                         return (
                             <section className="mt-4 rounded-2xl border border-amber-200 bg-white p-3 text-slate-800" aria-label={t('memory_palace.strengthen_heading') || 'Stops to strengthen'}>
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <h3 className="text-sm font-extrabold text-slate-900">{t('memory_palace.strengthen_heading') || 'Stops to strengthen'} <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">{stops.length}</span></h3>
+                                    <h3 className="text-sm font-extrabold text-slate-900">{t('memory_palace.strengthen_heading') || 'Stops to strengthen'} <span className="ms-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">{stops.length}</span></h3>
                                     <button type="button" onClick={() => retryRecall('forward', stops.map((stop) => stop.id))} className="bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800">
                                         {t('memory_palace.practice_selected') || 'Practice these stops'}
                                     </button>
@@ -8712,7 +8726,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                                     <button type="button"
                                         key={chip.id}
                                         onClick={() => submitRecallAnswer(chip.label, chip.id)}
-                                        className="min-w-0 max-w-full whitespace-normal [overflow-wrap:anywhere] px-3 py-2 rounded-full text-left text-sm leading-relaxed font-bold bg-white text-amber-900 border border-amber-300 hover:bg-amber-100 transition-colors"
+                                        className="min-w-0 max-w-full whitespace-normal [overflow-wrap:anywhere] px-3 py-2 rounded-full text-start text-sm leading-relaxed font-bold bg-white text-amber-900 border border-amber-300 hover:bg-amber-100 transition-colors"
                                     >
                                         {chip.label}
                                     </button>
@@ -9206,7 +9220,7 @@ const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function
                                 🧊 <span className="hidden sm:inline">{t('concept_map.toolbar.view_3d') || 'View in 3D'}</span>
                             </button>
                           </div>
-                          <div className="flex items-center gap-2 border-l border-slate-300 pl-2">
+                          <div className="flex items-center gap-2 border-l border-slate-300 ps-2">
                               {!isChallengeActive && isTeacherMode ? (
                                   <>
                                       <select aria-label={t('common.selection')}
@@ -9241,7 +9255,7 @@ const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function
                                                        <span className={`text-xs font-black px-2 py-1 rounded ${challengeFeedback.score >= 90 ? 'bg-green-100 text-green-700' : challengeFeedback.score >= 70 ? 'bg-yellow-100 text-yellow-800' : 'bg-orange-100 text-orange-700'}`}>{_alloW2T("renderers.ui.ai_score", "AI Score:")} {challengeFeedback.score}%
                                                        </span>
                                                        {challengeFeedback.feedbackText && (
-                                                           <div className="text-xs text-slate-600 italic text-right leading-tight bg-white/80 p-1.5 rounded border border-slate-400 shadow-sm animate-in motion-reduce:animate-none slide-in-from-right-2">
+                                                           <div className="text-xs text-slate-600 italic text-end leading-tight bg-white/80 p-1.5 rounded border border-slate-400 shadow-sm animate-in motion-reduce:animate-none slide-in-from-right-2">
                                                                {challengeFeedback.feedbackText}
                                                            </div>
                                                        )}

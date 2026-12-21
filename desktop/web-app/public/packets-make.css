@@ -419,7 +419,8 @@ details.strand > :last-child { margin-bottom: 0.75rem; }
 }
 
 /* Reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
-:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.batch, .more, details.strand, .pill, .group, .ws-ie-item, .math-mode-tab, .pipe-card, .bi-preview-item, .readiness-chip, .sr-chip, .starter-row input[type="text"], .ws-ie-dist-select, .ws-ie-dist-input, .pipe-cell input, .v-quick-row input, #lit-cbm-timer-display[data-timer-state]) {
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) :is(.batch, .more, details.strand, .pill, .group, .ws-ie-item, .math-mode-tab, .pipe-card, .bi-preview-item, .readiness-chip, .sr-chip, .starter-row input[type="text"], .ws-ie-dist-select, .ws-ie-dist-input, .pipe-cell input, .v-quick-row input),
+:is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) #lit-cbm-timer-display[data-timer-state] {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
@@ -443,7 +444,8 @@ details.strand > :last-child { margin-bottom: 0.75rem; }
   border-color: var(--line-strong);
 }
 
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.batch, .more, details.strand, .quick, .pill, .group, .ws-ie-section, .ws-ie-item, .ws-ie-item.is-omitted, .ws-ie-badge, .ws-ie-dist-chip, .ws-ie-dist-chip.ws-ie-correct-chip, .math-mode-tab, .pipe-card, .bi-preview, .bi-preview-item, .bi-preview-rtl, .readiness-chip, .sr-chip, .chip-tag, .starter-row input[type="text"], .ws-ie-dist-select, .ws-ie-dist-input, .pipe-cell input, .v-quick-row input, #lit-cbm-timer-display[data-timer-state]) {
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) :is(.batch, .more, details.strand, .quick, .pill, .group, .ws-ie-section, .ws-ie-item, .ws-ie-item.is-omitted, .ws-ie-badge, .ws-ie-dist-chip, .ws-ie-dist-chip.ws-ie-correct-chip, .math-mode-tab, .pipe-card, .bi-preview, .bi-preview-item, .bi-preview-rtl, .readiness-chip, .sr-chip, .chip-tag, .starter-row input[type="text"], .ws-ie-dist-select, .ws-ie-dist-input, .pipe-cell input, .v-quick-row input),
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) #lit-cbm-timer-display[data-timer-state] {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line-strong);
@@ -468,7 +470,8 @@ details.strand > :last-child { margin-bottom: 0.75rem; }
 }
 
 @media (prefers-contrast: more) {
-  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.batch, .more, details.strand, .quick, .pill, .group, .ws-ie-section, .ws-ie-item, .math-mode-tab, .pipe-card, .bi-preview, .bi-preview-item, .readiness-chip, .sr-chip, #lit-cbm-timer-display[data-timer-state]) {
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.batch, .more, details.strand, .quick, .pill, .group, .ws-ie-section, .ws-ie-item, .math-mode-tab, .pipe-card, .bi-preview, .bi-preview-item, .readiness-chip, .sr-chip),
+  html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) #lit-cbm-timer-display[data-timer-state] {
     border-width: 2px;
     border-color: var(--line-strong);
     box-shadow: none;
@@ -577,10 +580,17 @@ main.make-simple-view #station-bilingual-fold {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  min-height: 24px;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   margin-inline-start: 0.25rem;
+}
+.studio-shortcut-opt input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  flex-shrink: 0;
 }
 @media (forced-colors: active) {
   .quick-classroom-recipes { border: 2px solid CanvasText; }

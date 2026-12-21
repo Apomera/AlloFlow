@@ -976,6 +976,7 @@
       var k = String(ev.key || '').toLowerCase();
       if (k === 'escape' && doc.body.classList.contains('mt-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'mt-board-toggle' }); }
       if (CORE.isSingleKeyDisabled(doc)) return;
+      if (k === 'a' && $('mt-text-size')) { ev.preventDefault(); $('mt-text-size').click(); }
       else if (k === 'b') { ev.preventDefault(); $('mt-board-toggle').click(); }
       else if (k === 'v') { ev.preventDefault(); $('mt-toggle-scaffold').click(); }
       else if (k === 'r') { ev.preventDefault(); $('mt-reveal-btn').click(); }

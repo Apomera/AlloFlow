@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Before &amp; After Screen-Reader Comparison — U.S. Dept. of Education — A Parent&#39;s Guide to IDEA</title>
+<style>
+  :root{--navy:#0f2942;--red:#991b1b;--red-bg:#fef2f2;--green:#166534;--green-bg:#f0fdf4;--border:#cbd5e1;--bg:#f8fafc;--text:#0f172a;--focus:#0b57d0}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--text);line-height:1.55}
+  .skip-link{position:absolute;left:-9999px;top:0;background:#fff;color:var(--navy);padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
+  .chip-btn{padding:0.3rem 0.7rem;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip-status{font-size:0.82rem;color:#475569;margin-left:auto}
+  ul.transcript li[hidden]{display:none}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.panel,.badge,.chip-btn,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,.skip-link:focus{outline:3px solid Highlight}}
+  @media print{body{background:#fff}.skip-link,.chip-bar{display:none!important}.panel{break-inside:avoid;border-color:#000}header{background:#fff;color:#000;border-bottom:2px solid #000}.stat-pill{background:#f1f5f9;color:#000;border:1px solid #94a3b8}}
+  header{background:var(--navy);color:#fff;padding:1.5rem 1.25rem}
+  main{max-width:1100px;margin:1.5rem auto 2.5rem;padding:0 1.25rem}
+  .stats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.75rem}
+  .stat-pill{display:inline-block;padding:0.18rem 0.6rem;border-radius:999px;background:rgba(255,255,255,0.16);color:#fff;font-size:0.8rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem}
+  .panel.before{border-top:5px solid var(--red)}
+  .panel.after{border-top:5px solid var(--green)}
+  h1{margin:0 0 0.25rem;font-size:1.5rem}
+  h2{margin:0 0 0.75rem;font-size:1.1rem}
+  .badge{display:inline-block;padding:0.2rem 0.6rem;border-radius:999px;font-size:0.8rem;font-weight:700;margin-bottom:0.75rem}
+  .before .badge{background:var(--red-bg);color:var(--red)}
+  .after .badge.pass{background:var(--green-bg);color:var(--green)}
+  .after .badge.fail{background:var(--red-bg);color:var(--red)}
+  .after .badge.unverified{background:#fef3c7;color:#78350f;border:1px solid #b45309}
+  ul.transcript{list-style:none;padding:0;margin:0;font-family:ui-monospace,Consolas,monospace;font-size:0.86rem}
+  ul.transcript li{padding:0.45rem 0.65rem;margin-bottom:0.4rem;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;word-break:break-word}
+  .after ul.transcript li{background:var(--green-bg);border-color:#bbf7d0}
+  .before ul.transcript li{background:var(--red-bg);border-color:#fecaca}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#comparison-main">Skip to comparison</a>
+<header>
+  <h1>Before &amp; After Screen-Reader Comparison</h1>
+  <p style="margin:0;opacity:0.9">U.S. Dept. of Education — A Parent&#39;s Guide to IDEA</p>
+  <div class="stats" aria-label="Remediated semantic structure counts">
+    <span class="stat-pill">3 Headings</span>
+    <span class="stat-pill">0 Tables</span>
+    <span class="stat-pill">1 Described Graphics</span>
+    <span class="stat-pill">7 Links</span>
+    <span class="stat-pill">1 Landmarks</span>
+  </div>
+</header>
+<main id="comparison-main">
+  <div class="grid">
+    <section class="panel before" aria-labelledby="before-h">
+      <span class="badge">Original Document (Before)</span>
+      <h2 id="before-h">What NVDA / VoiceOver Hears Before Remediation</h2>
+      <ul class="transcript">
+        <li>[Document Warning] Baseline source PDF awaits direct check-count capture; portable PDF/UA-1 run verified rule count only.</li>
+        <li>[Blank / Image-Only Page] Screen reader announces: &quot;Empty page&quot; or &quot;Graphic, unlabelled&quot;.</li>
+      </ul>
+    </section>
+    <section class="panel after" aria-labelledby="after-h">
+      <span class="badge unverified">PDF/UA-2: PDF/UA-1: 0 failed rules (passed-check count unrecorded; human AT review required)</span>
+      <h2 id="after-h">What NVDA / VoiceOver Hears After AlloFlow</h2>
+      <div class="chip-bar" role="group" aria-label="Filter remediated announcements by element type">
+        <button type="button" class="chip-btn" data-kind="all" aria-pressed="true">All (39)</button>
+        <button type="button" class="chip-btn" data-kind="heading" aria-pressed="false">Headings (3)</button>
+        <button type="button" class="chip-btn" data-kind="graphic" aria-pressed="false">Graphics (1)</button>
+        <button type="button" class="chip-btn" data-kind="link" aria-pressed="false">Links (7)</button>
+        <button type="button" class="chip-btn" data-kind="landmark" aria-pressed="false">Landmarks (1)</button>
+        <span id="after-filter-status" class="chip-status" role="status" aria-live="polite">Showing 39 of 39</span>
+      </div>
+      <ul class="transcript" id="after-transcript">
+        <li data-kind="landmark">[Landmark: Main Content]</li>
+        <li data-kind="heading">[Heading Level 1] IEP Translation – Communication from OSEP regarding the Government’s Statement of Interest in R. v. The School District Philadelphia address</li>
+        <li data-kind="graphic">[Graphic] Letterhead banner: the seal of the U.S. Department of Education (“DEPARTMENT OF EDUCATION · UNITED STATES OF AMERICA”) beside the large lett</li>
+        <li data-kind="text">[Paragraph] June 14, 2016</li>
+        <li data-kind="text">[Paragraph] Dear Colleagues:</li>
+        <li data-kind="text">[Paragraph] I am writing today to make you aware of the attached Statement of Interest (“SOI”) filed by the U.S. Department of Justice (“DOJ”) and the U.S. Depart</li>
+        <li data-kind="link">[Link] [1]</li>
+        <li data-kind="link">[Link] [2]</li>
+        <li data-kind="text">[Paragraph] Title VI is a civil rights law that prohibits discrimination on the basis of race, color, or national origin in any educational program or activity th</li>
+        <li data-kind="link">[Link] [3]</li>
+        <li data-kind="text">[Paragraph] Whether a document is “vital written material” depends upon the importance of the program, information, encounter, or service involved, and the conseq</li>
+        <li data-kind="text">[Paragraph] Under Title VI, all vital documents, including a student’s IEP, must be accessible to LEP parents, but that does not necessarily mean that all vital d</li>
+        <li data-kind="text">[Paragraph] Additionally, in the SOI, the United States also explains that the EEOA requires state educational agencies and school districts to take appropriate a</li>
+        <li data-kind="text">[Paragraph] The United States’ SOI is not explaining the requirements in the Individuals with Disabilities Education Act (“IDEA”) for translation. There is no com</li>
+        <li data-kind="text">[Paragraph] Instead, the SOI reiterates and clarifies that under Title VI and the EEOA, state educational agencies and school districts have independent responsib</li>
+        <li data-kind="text">[Paragraph] If you have questions regarding this SOI, please contact Lisa Pagano at Lisa.Pagano@ed.gov . If you have questions regarding Title VI obligations, you</li>
+        <li data-kind="link">[Link] Lisa.Pagano@ed.gov</li>
+        <li data-kind="link">[Link] OCR@ed.gov</li>
+        <li data-kind="text">[Paragraph] Best</li>
+        <li data-kind="text">[Paragraph] Ruth</li>
+        <li data-kind="text">[Paragraph] Ruth E. Ryder</li>
+        <li data-kind="text">[Paragraph] Acting Director</li>
+        <li data-kind="text">[Paragraph] Office of Special Education Programs</li>
+        <li data-kind="heading">[Heading Level 2] Notes</li>
+        <li data-kind="text">[Paragraph] [1] Case No. 15-04782 (E.D. Pa.). The SOI, which was filed on January 25, 2016, is available at www.lep.gov/resources/EOS_SOI_Philly_012716.pdf .</li>
+        <li data-kind="link">[Link] www.lep.gov/resources/EOS_SOI_Philly_012716.pdf</li>
+        <li data-kind="text">[Paragraph] [2] The term “LEP” as used herein refers to individuals who are limited in their English proficiency on account of their national origin, including bu</li>
+        <li data-kind="text">[Paragraph] [3] DOJ Guidance to Federal Financial Assistance Recipients Regarding Title VI Prohibition Against National Origin Discrimination Affecting Limited En</li>
+        <li data-kind="link">[Link] https://www.justice.gov/crt/about/cor/lep/DOJFinLEPFRJun182002.pdf</li>
+        <li data-kind="heading">[Heading Level 2] Remediation notes</li>
+        <li data-kind="text">[Paragraph] The notes below were written during the accessible rebuild of this document. They are part of the remediation record, not of the source document: they</li>
+        <li data-kind="list">[List item] The letter has no visible headline, so the level-1 heading was taken verbatim from the PDF’s embedded document Title metadata with</li>
+        <li data-kind="list">[List item] Footnote markers appear in the source text layer as bracketed superscripts [1], [2], [3]; they are carried inline at their source </li>
+        <li data-kind="list">[List item] The paragraph beginning “Whether a document is ‘vital written material’…” continues across the page 1→2 break in the source. It is</li>
+        <li data-kind="list">[List item] The letterhead is a raster banner; its alt text carries every label embedded in the raster (the Department of Education seal text,</li>
+        <li data-kind="list">[List item] The closing appears in the text layer as “Best” on its own line followed by “Ruth” (a typed signature line), then “Ruth E. Ryder /</li>
+        <li data-kind="list">[List item] Italic (emphasis) runs were confirmed against the source’s font usage (Times New Roman Italic): the case name “T.R. v. The School </li>
+        <li data-kind="list">[List item] Hyperlink destinations were added only where the source carries them: two written-out URLs in the footnotes (kept with the exact s</li>
+        <li data-kind="list">[List item] The source PDF is born-digital and already tagged with a declared language and title; this rebuild was requested as a corpus evide</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.chip-btn'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#after-transcript li'));
+  var status = document.getElementById('after-filter-status');
+  if (!btns.length || !items.length) return;
+  btns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var kind = btn.getAttribute('data-kind') || 'all';
+      var kindLabel = (btn.textContent || kind).replace(/s*(d+)s*$/, '').trim();
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+      var shown = 0;
+      items.forEach(function (li) {
+        var vis = kind === 'all' || li.getAttribute('data-kind') === kind;
+        li.hidden = !vis;
+        if (vis) shown += 1;
+      });
+      if (status) status.textContent = 'Showing ' + shown + ' ' + (kind === 'all' ? 'total' : kindLabel.toLowerCase()) + ' of ' + items.length + ' announcements';
+    });
+  });
+})();
+</script>
+</body>
+</html>

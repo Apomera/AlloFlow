@@ -78,7 +78,7 @@
       '.af-viz-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;}',
       '.af-viz-label{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid rgba(125,211,252,.28);border-radius:999px;background:rgba(2,6,23,.82);color:#bae6fd;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}',
       '.af-viz-acc{color:#99f6e4;font:800 12px ui-monospace,SFMono-Regular,Menlo,monospace;}',
-      '.af-protein-viz svg{display:block;width:100%;height:auto;max-height:224px;}',
+      '.af-protein-viz > svg,.af-protein-viz [data-study-editor] svg{display:block;width:100%;height:auto;max-height:224px;}',
       '.af-viz-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;padding-top:6px;border-top:1px solid rgba(148,163,184,.14);}',
       '.af-viz-summary{color:#cbd5e1;font-size:13px;line-height:1.4;}',
       '.af-viz-note{color:#94a3b8;font-size:12px;font-weight:700;}',
@@ -442,6 +442,140 @@
   }
   function afPaeGroup(level) { return level === 1 ? 'intra' : (level === 4 ? 'inter' : 'boundary'); }
   window.__alloAlphaFoldPreview = { data: AF_PREVIEW_DATA, bandForScore: afBandForScore, bandPercents: afBandPercents, predictionBucket: afPredictionBucket, paeLevel: afPaeLevel, paeGroup: afPaeGroup };
+
+  var AF_RIBBON_STUDY_CFG = {
+    attr: 'data-alphafold-ribbon-3d', rot: { x: 22, y: -18 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var rev = !!m.revealed;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x061020, hc ? 0 : 0x172554);
+      shade(0, -0.58, 0, 6.2, 3.6, 0.5);
+      var deck = new T.Mesh(new T.BoxGeometry(5.2, 0.14, 1.8), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.84 }));
+      deck.position.set(0, -0.07, 0); S.model.add(deck);
+      var bars = Array.isArray(m.bars) ? m.bars : [];
+      var bandCols = hc
+        ? { 'very-high': 0x00ffff, confident: 0x00ff00, low: 0xffff00, 'very-low': 0xff4dff }
+        : { 'very-high': 0x2563eb, confident: 0x38bdf8, low: 0xfacc15, 'very-low': 0xf97316 };
+      var nBars = Math.max(1, bars.length);
+      var xAt = function (i) { return ((i + 0.5) / nBars - 0.5) * 4.6; };
+      var hAt = function (sc) { return 0.18 + Math.max(0, Math.min(100, sc)) / 100 * 1.48; };
+      // Translucent pLDDT 90 and 70 reference glass planes behind bars
+      if (rev) {
+        [90, 70].forEach(function (thr) {
+          var py = hAt(thr);
+          var wireCol = hc ? (thr === 90 ? 0x00ffff : 0xffff00) : (thr === 90 ? 0x60a5fa : 0x7dd3fc);
+          var pl = new T.Mesh(new T.BoxGeometry(4.8, 0.012, 0.56), new T.MeshStandardMaterial({ color: wireCol, emissive: wireCol, emissiveIntensity: 0.2, transparent: true, opacity: hc ? 0.35 : 0.16 }));
+          pl.position.set(0, py, -0.36); S.model.add(pl);
+        });
+      }
+      var ribbonPts = [];
+      bars.forEach(function (sc, i) {
+        var bx = xAt(i);
+        var band = afBandForScore(sc);
+        var on = !rev || m.band === 'all' || m.band === band;
+        var col = !rev ? (hc ? 0x999999 : 0x64748b) : (bandCols[band] || 0x38bdf8);
+        var bh = rev ? hAt(sc) : 0.48;
+        var bMat = new T.MeshStandardMaterial({
+          color: col, emissive: col, emissiveIntensity: !rev ? 0.08 : (on ? 0.24 : 0.05),
+          roughness: 0.32, transparent: !on, opacity: on ? 1 : 0.24
+        });
+        var box = new T.Mesh(new T.BoxGeometry(0.19, bh, 0.34), bMat);
+        box.position.set(bx, bh / 2, -0.36); S.model.add(box);
+        // Sculpted backbone fold path in front lane (z = +0.34)
+        var py = 0.52 + Math.sin(i * 0.92) * 0.28 + Math.cos(i * 0.44) * 0.12;
+        var pz = 0.34 + Math.cos(i * 0.85) * 0.18;
+        ribbonPts.push(new T.Vector3(bx, py, pz));
+      });
+      // Segmented 3D ribbon backbone colored per-bin (gray until predicted!)
+      for (var ri = 0; ri < ribbonPts.length - 1; ri++) {
+        var p0 = ribbonPts[ri], p1 = ribbonPts[ri + 1];
+        var mid = new T.Vector3((p0.x + p1.x) / 2, (p0.y + p1.y) / 2 + 0.04, (p0.z + p1.z) / 2);
+        var segBand = afBandForScore(bars[ri]);
+        var segOn = !rev || m.band === 'all' || m.band === segBand;
+        var segCol = !rev ? (hc ? 0x999999 : 0x64748b) : (bandCols[segBand] || 0x38bdf8);
+        var cv = new T.QuadraticBezierCurve3(p0, mid, p1);
+        S.model.add(new T.Mesh(
+          new T.TubeGeometry(cv, 8, 0.072, 10, false),
+          new T.MeshStandardMaterial({ color: segCol, emissive: segCol, emissiveIntensity: !rev ? 0.08 : (segOn ? 0.28 : 0.04), roughness: 0.28, transparent: !segOn, opacity: segOn ? 1 : 0.22 })
+        ));
+      }
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl && ribbonPts.length >= 2) {
+        var sP = ribbonPts[0], eP = ribbonPts[ribbonPts.length - 1];
+        var nSphere = new T.Mesh(new T.SphereGeometry(0.11, 14, 12), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xe2e8f0, emissive: hc ? 0x00ffff : 0x38bdf8, emissiveIntensity: 0.25 }));
+        nSphere.position.copy(sP); S.model.add(nSphere);
+        var cSphere = new T.Mesh(new T.SphereGeometry(0.11, 14, 12), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfbbf24, emissive: hc ? 0xffff00 : 0xf59e0b, emissiveIntensity: 0.25 }));
+        cSphere.position.copy(eP); S.model.add(cSphere);
+        var nl = mkLbl(T, 'N-term', { pos: [sP.x, sP.y + 0.34, sP.z], color: '#f8fafc', border: hc ? '#00ffff' : '#38bdf8', height: 0.16, hc: hc });
+        var cl = mkLbl(T, 'C-term', { pos: [eP.x, eP.y + 0.34, eP.z], color: '#fef3c7', border: hc ? '#ffff00' : '#f59e0b', height: 0.16, hc: hc });
+        if (nl) S.model.add(nl);
+        if (cl) S.model.add(cl);
+        if (rev) {
+          var l90 = mkLbl(T, '90', { pos: [2.62, hAt(90), -0.36], color: '#bfdbfe', border: hc ? '#00ffff' : '#60a5fa', height: 0.145, hc: hc });
+          var l70 = mkLbl(T, '70', { pos: [2.62, hAt(70), -0.36], color: '#bae6fd', border: hc ? '#ffff00' : '#38bdf8', height: 0.145, hc: hc });
+          if (l90) S.model.add(l90);
+          if (l70) S.model.add(l70);
+        }
+      }
+      S.target.set(0.05, 0.72, -0.05);
+      S.fitPts = [
+        new T.Vector3(-2.75, -0.25, -0.95),
+        new T.Vector3(2.92, -0.25, 0.85),
+        new T.Vector3(-2.75, 1.98, 0.85),
+        new T.Vector3(2.92, 1.98, -0.95)
+      ];
+    }
+  };
+
+  var AF_PAE_STUDY_CFG = {
+    attr: 'data-alphafold-pae-3d', rot: { x: 48, y: -28 }, fov: 34, fitSlack: 1.18,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.75); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var rev = !!m.revealed;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x050e1c, hc ? 0 : 0x064e3b);
+      shade(0, -0.45, 0, 5.4, 3.4, 0.5);
+      var plate = new T.Mesh(new T.BoxGeometry(3.15, 0.14, 3.15), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.88 }));
+      plate.position.set(0, -0.07, 0); S.model.add(plate);
+      var cols = hc ? { 1: 0x00ff00, 2: 0xffff00, 3: 0x00ffff, 4: 0xff4dff } : { 1: 0x047857, 2: 0x34d399, 3: 0xbbf7d0, 4: 0xe2e8f0 };
+      var pae = Array.isArray(m.pae) ? m.pae : [];
+      var step = 0.34;
+      pae.forEach(function (row, r) {
+        if (!Array.isArray(row)) return;
+        row.forEach(function (val, c) {
+          var lvl = afPaeLevel(val);
+          var reg = afPaeGroup(lvl);
+          var on = !rev || m.region === reg;
+          var picked = rev && m.picked && m.picked.r === r && m.picked.c === c;
+          var ph = rev ? (0.10 + Math.max(0, Math.min(32, Number(val) || 0)) / 32 * 1.38) : 0.10;
+          var col = !rev ? (hc ? 0x999999 : 0x64748b) : (picked ? 0xf97316 : (cols[lvl] || 0x34d399));
+          var box = new T.Mesh(
+            new T.BoxGeometry(0.295, ph, 0.295),
+            new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: !rev ? 0.06 : (picked ? 0.45 : (on ? 0.22 : 0.05)), roughness: 0.35 })
+          );
+          box.position.set((c - 3.5) * step, ph / 2, (r - 3.5) * step);
+          S.model.add(box);
+        });
+      });
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        var xs = mkLbl(T, 'Scored residue →', { pos: [0, 0.08, 1.88], color: '#e2e8f0', border: hc ? '#00ffff' : '#34d399', height: 0.165, hc: hc });
+        var zs = mkLbl(T, 'Aligned residue', { pos: [-1.92, 0.24, 0], color: '#e2e8f0', border: hc ? '#ffff00' : '#38bdf8', height: 0.165, hc: hc });
+        var hi = mkLbl(T, rev ? 'Height = error (Å)' : 'Predict to reveal', { pos: [0, 1.62, -1.55], color: '#fef3c7', border: hc ? '#ffff00' : '#f59e0b', height: 0.165, hc: hc });
+        if (xs) S.model.add(xs);
+        if (zs) S.model.add(zs);
+        if (hi) S.model.add(hi);
+      }
+      S.target.set(0, 0.56, 0);
+      S.fitPts = [
+        new T.Vector3(-2.35, -0.18, -1.95),
+        new T.Vector3(2.05, -0.18, 2.08),
+        new T.Vector3(-2.35, 1.82, 2.08),
+        new T.Vector3(2.05, 1.82, -1.95)
+      ];
+    }
+  };
 
   window.StemLab.registerTool('alphaFoldExplorer', {
     icon: '\u03b1',
@@ -1363,7 +1497,7 @@
 
           h('div', { className: 'af-confidence-atlas', id: 'af-stage-panel', role: 'tabpanel', 'aria-labelledby': stageView === 'pae' ? 'af-stage-tab-pae' : 'af-stage-tab-ribbon' },
             stageView === 'ribbon'
-              ? h('figure', { className: 'af-protein-viz', role: 'img', 'data-confidence-band': confidenceBand, 'aria-label': previewRevealed
+              ? h('figure', { className: 'af-protein-viz', role: 'group', 'data-confidence-band': confidenceBand, 'aria-label': previewRevealed
                 ? activeSample.name + ': ' + __alloT('stem.alphaFold.confidence_preview_aria_v2', 'drawn ribbon colored by AlphaFold DB pLDDT scores. Share of residues in each band:') + ' ' + confidenceBands.map(function (band) { return band.name + ' ' + activeSample.pcts[band.id]; }).join(', ') + '. ' + __alloT('stem.alphaFold.confidence_preview_shape_note', 'The shape is a drawing; the colors and bars come from the real prediction.')
                 : activeSample.name + ': ' + __alloT('stem.alphaFold.confidence_preview_hidden_aria', 'gray ribbon. Make your prediction to see the AlphaFold DB confidence colors.') },
                   h('div', { className: 'af-viz-head' },
@@ -1372,7 +1506,8 @@
                   h('div', { className: 'af-ribbon-row', 'aria-hidden': 'true' },
                     h('span', { className: 'af-ribbon-label af-ribbon-end' }, __alloT('stem.alphaFold.ribbon_nterm', 'N-term (start)')),
                     h('span', { className: 'af-ribbon-label af-ribbon-end' }, __alloT('stem.alphaFold.ribbon_cterm', 'C-term (end)'))),
-                  h('svg', { viewBox: '0 0 560 202', 'aria-hidden': 'true', focusable: 'false' },
+                  (function () {
+                    var afRibSvg = h('svg', { viewBox: '0 0 560 202', 'aria-hidden': 'true', focusable: 'false' },
                     h('defs', null,
                       h('radialGradient', { id: 'af-stage-glow', cx: '46%', cy: '38%', r: '58%' },
                         h('stop', { offset: '0%', stopColor: '#0c4a6e', stopOpacity: 0.42 }),
@@ -1473,7 +1608,34 @@
                       );
                     }),
                     afTheme !== 'contrast' && previewRevealed && h('g', { clipPath: 'url(#af-spectrum-clip)' },
-                      h('rect', { className: 'af-spectrum-sheen', x: 56, y: 158, width: 72, height: 39, fill: 'url(#af-sheen-grad)' }))),
+                      h('rect', { className: 'af-spectrum-sheen', x: 56, y: 158, width: 72, height: 39, fill: 'url(#af-sheen-grad)' })));
+                    if (!(window.StemLab && window.StemLab.StudyStage)) return afRibSvg;
+                    var afHc = afTheme === 'contrast';
+                    var afRibModel = {
+                      sig: [activeSample.accession, previewRevealed ? 1 : 0, confidenceBand, afHc ? 1 : 0].join('|'),
+                      hc: afHc, revealed: previewRevealed, band: confidenceBand, bars: activeSample.bars
+                    };
+                    var afRibCap = previewRevealed
+                      ? activeSample.name + ' · 18-bin AlphaFold DB pLDDT confidence towers & backbone tube (drag to orbit).'
+                      : 'Hidden gray model — make your prediction above to unlock real AlphaFold DB confidence colors and heights.';
+                    var afRibLeg = [
+                      { color: afHc ? '#00ffff' : '#2563eb', label: __alloT('stem.alphaFold.study_leg_vh', 'Very high (> 90)') },
+                      { color: afHc ? '#00ff00' : '#38bdf8', label: __alloT('stem.alphaFold.study_leg_conf', 'Confident (70–90)') },
+                      { color: afHc ? '#ffff00' : '#facc15', label: __alloT('stem.alphaFold.study_leg_low', 'Low (50–70)') },
+                      { color: afHc ? '#ff4dff' : '#f97316', label: __alloT('stem.alphaFold.study_leg_vlow', 'Very low (< 50)') }
+                    ];
+                    return h('div', { style: { width: '100%', minWidth: 0 } },
+                      h(window.StemLab.StudyStage, {
+                        React: React, t: __alloT, name: 'alphafold', compareColumns: 420,
+                        cfg: AF_RIBBON_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: afHc,
+                        editorLabel: __alloT('stem.alphaFold.study_2d', '2D chart'),
+                        title: __alloT('stem.alphaFold.study_views', 'AlphaFold confidence views'),
+                        views: [
+                          { label: __alloT('stem.alphaFold.study_3d_ribbon', '3D pLDDT towers'), description: afRibCap, caption: afRibCap, legend: afRibLeg, model: afRibModel },
+                          { label: __alloT('stem.alphaFold.study_compare', 'Compare'), paired: true, description: afRibCap, caption: afRibCap, legend: afRibLeg, model: afRibModel }
+                        ]
+                      }, afRibSvg));
+                  })(),
                   h('div', { className: 'af-ribbon-row af-ribbon-axis', 'aria-hidden': 'true' },
                     h('span', { className: 'af-ribbon-label' }, __alloT('stem.alphaFold.ribbon_axis_start', 'pLDDT bars: residue 1')),
                     h('span', { className: 'af-ribbon-label' }, __alloT('stem.alphaFold.ribbon_axis_end', 'residue') + ' ' + activeSample.residues)),
@@ -1487,7 +1649,8 @@
                     h('span', { className: 'af-viz-label', 'aria-hidden': 'true' }, __alloT('stem.alphaFold.pae_preview_label', 'Predicted Aligned Error (PAE)')),
                     h('span', { className: 'af-viz-acc' }, activeSample.name + ' · ' + activeSample.accession)),
                   h('div', { className: 'af-pae-layout' },
-                  h('svg', { className: 'af-pae-matrix', viewBox: '0 0 250 210', 'aria-hidden': 'true', focusable: 'false' },
+                  (function () {
+                    var afPaeSvg = h('svg', { className: 'af-pae-matrix', viewBox: '0 0 250 210', 'aria-hidden': 'true', focusable: 'false' },
                     h('defs', null,
                       h('linearGradient', { id: 'af-pae-scale', x1: '0', y1: '0', x2: '1', y2: '0' },
                         h('stop', { offset: '0%', stopColor: paeColorScale[1] }),
@@ -1534,7 +1697,34 @@
                       });
                     }),
                     // Diagonal guide: a stretch compared with itself
-                    h('line', { className: 'af-pae-diag', x1: 78, y1: 30, x2: 237, y2: 189, stroke: afTheme === 'contrast' ? '#ffffff' : 'rgba(255,255,255,0.38)', strokeWidth: 1.1, strokeDasharray: '3 3', pointerEvents: 'none' })),
+                    h('line', { className: 'af-pae-diag', x1: 78, y1: 30, x2: 237, y2: 189, stroke: afTheme === 'contrast' ? '#ffffff' : 'rgba(255,255,255,0.38)', strokeWidth: 1.1, strokeDasharray: '3 3', pointerEvents: 'none' }));
+                    if (!(window.StemLab && window.StemLab.StudyStage)) return afPaeSvg;
+                    var afPaeHc = afTheme === 'contrast';
+                    var pPicked = (previewRevealed && paeCell && paeCell.acc === activeSample.accession) ? { r: paeCell.r, c: paeCell.c } : null;
+                    var afPaeModel = {
+                      sig: [activeSample.accession, previewRevealed ? 1 : 0, paeRegion, pPicked ? pPicked.r + '_' + pPicked.c : '-', afPaeHc ? 1 : 0].join('|'),
+                      hc: afPaeHc, revealed: previewRevealed, region: paeRegion, picked: pPicked, pae: activeSample.pae
+                    };
+                    var afPaeCap = previewRevealed
+                      ? activeSample.name + ' · 8×8 PAE error terrain — dark green valleys are low error, tall ridges are flexible/uncertain (drag to orbit).'
+                      : 'Hidden flat gray grid — make your prediction above to unlock the 3D PAE error landscape.';
+                    var afPaeLeg = [
+                      { color: afPaeHc ? '#00ff00' : '#047857', label: __alloT('stem.alphaFold.study_leg_pae_lo', 'Low error (< 5 Å)') },
+                      { color: afPaeHc ? '#ffff00' : '#34d399', label: __alloT('stem.alphaFold.study_leg_pae_mid', 'Uncertain (5–20 Å)') },
+                      { color: afPaeHc ? '#ff4dff' : '#d4d4d4', label: __alloT('stem.alphaFold.study_leg_pae_hi', 'High error (20+ Å)') }
+                    ];
+                    return h('div', { style: { flex: '1 1 260px', minWidth: 0, width: '100%' } },
+                      h(window.StemLab.StudyStage, {
+                        React: React, t: __alloT, name: 'alphafold', compareColumns: 420,
+                        cfg: AF_PAE_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: afPaeHc,
+                        editorLabel: __alloT('stem.alphaFold.study_2d', '2D chart'),
+                        title: __alloT('stem.alphaFold.study_views', 'AlphaFold confidence views'),
+                        views: [
+                          { label: __alloT('stem.alphaFold.study_3d_pae', '3D PAE terrain'), description: afPaeCap, caption: afPaeCap, legend: afPaeLeg, model: afPaeModel },
+                          { label: __alloT('stem.alphaFold.study_compare', 'Compare'), paired: true, description: afPaeCap, caption: afPaeCap, legend: afPaeLeg, model: afPaeModel }
+                        ]
+                      }, afPaeSvg));
+                  })(),
                   // Legend in HTML so it stays readable on a phone (this tool's four teaching bins).
                   h('div', { className: 'af-pae-legend' },
                     h('p', { className: 'af-pae-legend-title' }, __alloT('stem.alphaFold.pae_legend_title', 'Expected position error (Å)')),

@@ -2459,6 +2459,149 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('economicsLab')
     return { slices: list, total: total };
   }
 
+  var ECO_STUDY_CFG = {
+    attr: 'data-economicslab-3d', rot: { x: 24, y: -26 }, fov: 32, fitSlack: 1.22,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x112a3d);
+      shade(0, -0.55, 0, 5.4, 3.2, 0.5);
+      var qx = function (q) { return (Math.max(0, Math.min(100, q)) / 100 - 0.5) * 3.9; };
+      var py = function (p) { return (Math.max(0, Math.min(100, p)) / 100) * 2.35; };
+      var pd = function (q) { return m.demInt - m.demSlope * q; };
+      var ps = function (q) { return m.supInt + m.supSlope * q; };
+      var base = new T.Mesh(new T.BoxGeometry(4.3, 0.12, 1.8), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.86 }));
+      base.position.set(0, -0.06, 0); S.model.add(base);
+      var gPts = [];
+      for (var gi = 0; gi <= 4; gi++) {
+        var gq = gi * 25;
+        gPts.push(new T.Vector3(qx(gq), 0.006, -0.75), new T.Vector3(qx(gq), 0.006, 0.75));
+        gPts.push(new T.Vector3(-1.95, py(gq), -0.68), new T.Vector3(1.95, py(gq), -0.68));
+        gPts.push(new T.Vector3(qx(gq), 0, -0.68), new T.Vector3(qx(gq), 2.35, -0.68));
+      }
+      S.model.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(gPts), new T.LineBasicMaterial({ color: hc ? 0x555555 : 0x334155 })));
+      var axMat = new T.LineBasicMaterial({ color: hc ? 0xffff00 : 0x94a3b8 });
+      S.model.add(new T.LineSegments(new T.BufferGeometry().setFromPoints([
+        new T.Vector3(-1.95, 0, -0.68), new T.Vector3(1.95, 0, -0.68),
+        new T.Vector3(-1.95, 0, -0.68), new T.Vector3(-1.95, 2.35, -0.68)
+      ]), axMat));
+      function clipPts(fn) {
+        var pts = [];
+        for (var i = 0; i <= 50; i++) {
+          var q = i * 2, p = fn(q);
+          if (p >= -0.01 && p <= 100.01) pts.push([q, Math.max(0, Math.min(100, p))]);
+        }
+        if (pts.length < 2) {
+          pts = [[0, Math.max(0, Math.min(100, fn(0)))], [100, Math.max(0, Math.min(100, fn(100)))]];
+        }
+        return pts;
+      }
+      function addRidge(pts, zBack, depth, color, opac) {
+        if (pts.length < 2) return;
+        var sh = new T.Shape();
+        sh.moveTo(qx(pts[0][0]), 0);
+        pts.forEach(function (pt) { sh.lineTo(qx(pt[0]), py(pt[1])); });
+        sh.lineTo(qx(pts[pts.length - 1][0]), 0);
+        sh.closePath();
+        var eg = new T.ExtrudeGeometry(sh, { depth: depth, bevelEnabled: false });
+        var mesh = new T.Mesh(eg, new T.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: hc ? 0.25 : 0.1, transparent: true, opacity: opac, roughness: 0.42, side: T.DoubleSide }));
+        mesh.position.z = zBack; S.model.add(mesh);
+        var curve = new T.CatmullRomCurve3(pts.map(function (pt) { return new T.Vector3(qx(pt[0]), py(pt[1]), zBack + depth / 2); }));
+        S.model.add(new T.Mesh(new T.TubeGeometry(curve, 36, 0.042, 8, false), new T.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: hc ? 0.55 : 0.28, roughness: 0.25 })));
+      }
+      var cD = hc ? 0x00ffff : 0x38bdf8;
+      var cS = hc ? 0xff4dff : 0xfb7185;
+      var cCS = hc ? 0x00ffff : 0x0ea5e9;
+      var cPS = hc ? 0x00ff00 : 0x10b981;
+      var cEq = hc ? 0xffff00 : 0xfbbf24;
+      var dPts = clipPts(pd);
+      var sPts = clipPts(ps);
+      addRidge(dPts, -0.52, 0.18, cD, hc ? 0.55 : 0.34);
+      addRidge(sPts, -0.22, 0.18, cS, hc ? 0.55 : 0.34);
+      var wq = Math.max(0, Math.min(100, m.wq || 0));
+      if (wq > 0.5) {
+        if (pd(0) > m.pc + 0.5) {
+          var cs = new T.Shape();
+          cs.moveTo(qx(0), py(m.pc));
+          cs.lineTo(qx(0), py(Math.min(100, pd(0))));
+          cs.lineTo(qx(wq), py(Math.min(100, Math.max(m.pc, pd(wq)))));
+          cs.lineTo(qx(wq), py(m.pc));
+          cs.closePath();
+          var csM = new T.Mesh(new T.ExtrudeGeometry(cs, { depth: 0.26, bevelEnabled: false }), new T.MeshStandardMaterial({ color: cCS, emissive: cCS, emissiveIntensity: hc ? 0.28 : 0.12, transparent: true, opacity: hc ? 0.65 : 0.44, roughness: 0.35 }));
+          csM.position.z = 0.08; S.model.add(csM);
+        }
+        if (m.pp > ps(0) + 0.5) {
+          var psS = new T.Shape();
+          psS.moveTo(qx(0), py(m.pp));
+          psS.lineTo(qx(wq), py(m.pp));
+          psS.lineTo(qx(wq), py(Math.max(0, Math.min(m.pp, ps(wq)))));
+          psS.lineTo(qx(0), py(Math.max(0, ps(0))));
+          psS.closePath();
+          var psM = new T.Mesh(new T.ExtrudeGeometry(psS, { depth: 0.26, bevelEnabled: false }), new T.MeshStandardMaterial({ color: cPS, emissive: cPS, emissiveIntensity: hc ? 0.28 : 0.12, transparent: true, opacity: hc ? 0.65 : 0.44, roughness: 0.35 }));
+          psM.position.z = 0.08; S.model.add(psM);
+        }
+      }
+      if (m.dwl > 0.5 && wq < m.eqQ - 0.5 && m.eqQ > 0 && m.eqQ <= 100 && m.eqP >= 0 && m.eqP <= 100) {
+        var dw = new T.Shape();
+        dw.moveTo(qx(wq), py(pd(wq)));
+        dw.lineTo(qx(m.eqQ), py(m.eqP));
+        dw.lineTo(qx(wq), py(ps(wq)));
+        dw.closePath();
+        var dwM = new T.Mesh(new T.ExtrudeGeometry(dw, { depth: 0.28, bevelEnabled: false }), new T.MeshStandardMaterial({ color: cEq, emissive: cEq, emissiveIntensity: 0.3, transparent: true, opacity: 0.62, roughness: 0.3 }));
+        dwM.position.z = 0.22; S.model.add(dwM);
+      }
+      if (m.floor > 0 && m.floor <= 100) {
+        var fl = new T.Mesh(new T.BoxGeometry(4.0, 0.03, 1.45), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf59e0b, transparent: true, opacity: 0.34 }));
+        fl.position.set(0, py(m.floor), -0.02); S.model.add(fl);
+      }
+      if (m.ceiling > 0 && m.ceiling <= 100) {
+        var cl = new T.Mesh(new T.BoxGeometry(4.0, 0.03, 1.45), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x34d399, transparent: true, opacity: 0.34 }));
+        cl.position.set(0, py(m.ceiling), -0.02); S.model.add(cl);
+      }
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (m.eqQ >= 0 && m.eqQ <= 100 && m.eqP >= 0 && m.eqP <= 100) {
+        var ex = qx(m.eqQ), ey = py(m.eqP);
+        var orb = new T.Mesh(new T.SphereGeometry(0.11, 20, 16), new T.MeshStandardMaterial({ color: cEq, emissive: cEq, emissiveIntensity: 0.72, roughness: 0.2 }));
+        orb.position.set(ex, ey, 0.22); S.model.add(orb);
+        var vStalk = new T.Mesh(new T.CylinderGeometry(0.018, 0.018, Math.max(0.02, ey), 8), new T.MeshStandardMaterial({ color: cEq, emissive: cEq, emissiveIntensity: 0.35 }));
+        vStalk.position.set(ex, ey / 2, 0.22); S.model.add(vStalk);
+        var hStalk = new T.Mesh(new T.BoxGeometry(Math.max(0.02, ex + 1.95), 0.024, 0.024), new T.MeshStandardMaterial({ color: cEq, emissive: cEq, emissiveIntensity: 0.35 }));
+        hStalk.position.set((ex - 1.95) / 2, ey, 0.22); S.model.add(hStalk);
+        if (mkLbl) {
+          var eLbl = mkLbl(T, m.eqTxt, { pos: [ex, Math.min(2.65, ey + 0.34), 0.26], color: '#fef9c3', border: hc ? '#ffff00' : '#fbbf24', height: 0.22, hc: hc });
+          if (eLbl) S.model.add(eLbl);
+        }
+      }
+      if (m.shifted && m.bQ >= 0 && m.bQ <= 100 && m.bP >= 0 && m.bP <= 100) {
+        var bOrb = new T.Mesh(new T.OctahedronGeometry(0.075, 0), new T.MeshStandardMaterial({ color: hc ? 0xff4dff : 0xcbd5e1, emissive: hc ? 0xff4dff : 0x64748b, emissiveIntensity: 0.4 }));
+        bOrb.position.set(qx(m.bQ), py(m.bP), 0.18); S.model.add(bOrb);
+      }
+      if (m.probe !== null && m.probe !== undefined) {
+        var pqx = qx(m.probe);
+        var pLine = new T.Mesh(new T.CylinderGeometry(0.015, 0.015, 2.35, 8), new T.MeshStandardMaterial({ color: 0xe2e8f0, emissive: 0x38bdf8, emissiveIntensity: 0.4 }));
+        pLine.position.set(pqx, 1.175, 0.42); S.model.add(pLine);
+      }
+      if (mkLbl) {
+        var dEnd = dPts[dPts.length - 1], sEnd = sPts[sPts.length - 1];
+        var dl = mkLbl(T, 'D', { pos: [Math.min(2.0, qx(dEnd[0]) + 0.14), Math.max(0.18, py(dEnd[1]) + 0.14), -0.42], color: '#e0f2fe', border: hc ? '#00ffff' : '#38bdf8', height: 0.22, hc: hc });
+        if (dl) S.model.add(dl);
+        var sl = mkLbl(T, 'S', { pos: [Math.min(2.0, qx(sEnd[0]) + 0.14), Math.min(2.5, py(sEnd[1]) + 0.14), -0.12], color: '#ffe4e6', border: hc ? '#ff4dff' : '#fb7185', height: 0.22, hc: hc });
+        if (sl) S.model.add(sl);
+        var ql = mkLbl(T, 'Q (0–100)', { pos: [0, -0.16, 0.96], color: '#cbd5e1', border: hc ? '#ffff00' : '#475569', height: 0.18, hc: hc });
+        if (ql) S.model.add(ql);
+        var pl = mkLbl(T, 'P ($)', { pos: [-2.18, 2.48, -0.62], color: '#cbd5e1', border: hc ? '#ffff00' : '#475569', height: 0.18, hc: hc });
+        if (pl) S.model.add(pl);
+      }
+      S.target.set(0, 1.0, 0.02);
+      S.fitPts = [
+        new T.Vector3(-2.45, -0.25, -0.82),
+        new T.Vector3(2.35, -0.25, 1.05),
+        new T.Vector3(-2.45, 2.72, 0.85),
+        new T.Vector3(2.35, 2.72, -0.82)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('economicsLab', {
     icon: "💹",
     label: "Economics Lab",
@@ -5914,7 +6057,8 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
               ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); },
               style: { position: 'relative' }
             },
-              econTab !== 'inquiry' && React.createElement('button', {
+            (function () {
+              var ecoFsBtn = econTab !== 'inquiry' && React.createElement('button', {
                 type: 'button',
                 'data-allo-fs-btn': 'true',
                 'aria-pressed': 'false',
@@ -5922,13 +6066,8 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 'data-fs-out': econTab === 'supplyDemand' ? t('stem.economicslab.enter_fullscreen', 'View the supply and demand graph fullscreen') : t('stem.economicslab.enter_fullscreen_chart', 'View this chart fullscreen'),
                 'data-fs-in': econTab === 'supplyDemand' ? t('stem.economicslab.exit_fullscreen', 'Exit fullscreen supply and demand graph (Escape)') : t('stem.economicslab.exit_fullscreen_chart', 'Exit fullscreen chart (Escape)'),
                 style: { position: 'absolute', top: 8, right: 8, zIndex: 20, width: 34, height: 34, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(15,23,42,0.88)', border: '1px solid rgba(148,163,184,0.55)', color: '#e2e8f0', fontSize: 16, fontWeight: 700, cursor: 'pointer' }
-              }, React.createElement('span', { 'aria-hidden': 'true' }, '⛶')),
-
-              // The inquiry tab has its own SVG visualization — don't render a
-              // large permanently-empty canvas above it.
-              econTab === 'trade' && React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2 p-2 rounded-xl', style: { background: '#0f172a' }, 'data-economicslab-trade-visual': 'true', role: 'group', 'aria-label': t('stem.economicslab.trade_charts', 'Trade Lab charts'), 'aria-describedby': 'economicslab-canvas-summary' }, tradeChart('a'), tradeChart('b')),
-
-              econTab !== 'inquiry' && econTab !== 'trade' && React.createElement('canvas', {
+              }, React.createElement('span', { 'aria-hidden': 'true' }, '⛶'));
+              var ecoCanvasEl = econTab !== 'inquiry' && econTab !== 'trade' && React.createElement('canvas', {
 
                 ref: canvasRef,
 
@@ -5996,7 +6135,48 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
 
                 style: { height: '250px', background: 'var(--allo-stem-canvas, #0f172a)', cursor: econTab === 'supplyDemand' ? 'crosshair' : 'default' }
 
-              }),
+              });
+              if (econTab === 'supplyDemand' && window.StemLab && window.StemLab.StudyStage) {
+                var hcEco = econIsHighContrast();
+                var eqQ3 = (sdDemInt - sdSupInt) / (sdDemSlope + sdSupSlope);
+                var eqP3 = sdSupInt + eqQ3 * sdSupSlope;
+                var ecoShifted = sdDemandShift !== 0 || sdSupplyShift !== 0;
+                var eqTxt3 = 'E* ($' + eqP3.toFixed(0) + ', ' + eqQ3.toFixed(0) + ')';
+                var ecoSig = [sdDemInt.toFixed(1), sdSupInt.toFixed(1), sdDemSlope.toFixed(2), sdSupSlope.toFixed(2), sdPriceFloor, sdPriceCeiling, sdTax, sdOut.q.toFixed(1), sdOut.dwl.toFixed(1), d.sdProbe == null ? '' : d.sdProbe, hcEco ? 1 : 0].join('|');
+                var ecoModel = {
+                  sig: ecoSig, hc: hcEco, demInt: sdDemInt, supInt: sdSupInt, demSlope: sdDemSlope, supSlope: sdSupSlope,
+                  eqQ: eqQ3, eqP: eqP3, wq: sdOut.q, pc: sdOut.pc, pp: sdOut.pp, dwl: sdOut.dwl,
+                  floor: sdPriceFloor, ceiling: sdPriceCeiling, shifted: ecoShifted, bQ: sdBase.qStar, bP: sdBase.pStar,
+                  probe: d.sdProbe, eqTxt: eqTxt3
+                };
+                var ecoCap = '3D market ridges · ' + eqTxt3 + ', CS $' + Math.round(sdOut.cs) + ', PS $' + Math.round(sdOut.ps) + (sdOut.dwl > 0.5 ? ', DWL $' + Math.round(sdOut.dwl) : '') + ' (drag to orbit).';
+                var ecoLeg = [
+                  { color: hcEco ? '#00ffff' : '#38bdf8', label: t('stem.economicslab.study_leg_d', 'Demand (D)'), line: true },
+                  { color: hcEco ? '#ff4dff' : '#fb7185', label: t('stem.economicslab.study_leg_s', 'Supply (S)'), line: true },
+                  { color: hcEco ? '#00ffff' : '#0ea5e9', label: t('stem.economicslab.study_leg_cs', 'Consumer surplus') },
+                  { color: hcEco ? '#00ff00' : '#10b981', label: t('stem.economicslab.study_leg_ps', 'Producer surplus') },
+                  { color: hcEco ? '#ffff00' : '#fbbf24', label: sdOut.dwl > 0.5 ? t('stem.economicslab.study_leg_dwl', 'Deadweight loss') : t('stem.economicslab.study_leg_eq', 'Equilibrium (E*)') }
+                ];
+                var sdCanvas2d = React.createElement('div', { style: { position: 'relative', width: '100%' } }, ecoFsBtn, ecoCanvasEl);
+                return React.createElement('div', { style: { width: '100%', minWidth: 0 } },
+                  React.createElement(window.StemLab.StudyStage, {
+                    React: React, t: t, name: 'economicslab', compareColumns: 400,
+                    cfg: ECO_STUDY_CFG, height: 'clamp(230px,30vw,320px)', contrast: hcEco,
+                    editorLabel: t('stem.economicslab.study_2d', '2D graph'),
+                    title: t('stem.economicslab.study_views', 'Supply and demand views'),
+                    views: [
+                      { label: t('stem.economicslab.study_3d', '3D market'), description: ecoCap, caption: ecoCap, legend: ecoLeg, model: ecoModel },
+                      { label: t('stem.economicslab.study_compare', 'Compare'), paired: true, description: ecoCap, caption: ecoCap, legend: ecoLeg, model: ecoModel }
+                    ]
+                  }, sdCanvas2d)
+                );
+              }
+              return React.createElement(React.Fragment, null,
+                ecoFsBtn,
+                econTab === 'trade' && React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2 p-2 rounded-xl', style: { background: '#0f172a' }, 'data-economicslab-trade-visual': 'true', role: 'group', 'aria-label': t('stem.economicslab.trade_charts', 'Trade Lab charts'), 'aria-describedby': 'economicslab-canvas-summary' }, tradeChart('a'), tradeChart('b')),
+                ecoCanvasEl
+              );
+            })(),
 
               // Key for the budget pie: the pie only prints a label on slices over
               // 6%, so small slices (often Fun or Insurance) had color alone.
@@ -6366,7 +6546,7 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                     className: 'cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold text-slate-800 list-none'
                   },
                     React.createElement('span', null, '🏭 ' + t('stem.economicslab.advanced_market_lab', 'Advanced Market Lab: Externalities, Revenue & Monopoly')),
-                    React.createElement('span', { className: 'text-[0.6875rem] font-semibold text-indigo-700' }, t('stem.economicslab.advanced_expand', 'Expand controls ▾'))
+                    React.createElement('span', { className: 'text-[0.6875rem] font-semibold', style: ctx.isContrast ? { color: '#ffff00' } : { color: '#3730a3' } }, t('stem.economicslab.advanced_expand', 'Expand controls ▾'))
                   ),
                   React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-2.5 border-t border-slate-200' },
                     React.createElement('div', { className: 'bg-rose-50 rounded-xl p-3 border border-rose-200', 'data-economicslab-externality': 'true' },

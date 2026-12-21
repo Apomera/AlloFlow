@@ -331,6 +331,8 @@ describe('Adventure Mode runtime regressions', () => {
       setAdventureState: (update) => { restoredState = typeof update === 'function' ? update(restoredState) : update; },
       setHasSavedAdventure: vi.fn(), setStudentProjectSettings: vi.fn(),
       setHistory: vi.fn(), hydrateHistory: (items) => items,
+      normalizeArtifactInstanceIds: (items) => items,
+      initialAdventure: null,
       projectFileInputRef: { current: { value: 'project.json' } },
       preserveMode: false,
       addToast: vi.fn(), warnLog: vi.fn(), t: (key) => key,

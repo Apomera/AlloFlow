@@ -1,5 +1,12 @@
 {
   "timeline": {
+    "study_2d": "2D timeline",
+    "study_3d": "3D history ribbon",
+    "study_compare": "Compare",
+    "study_views": "Timeline views",
+    "study_leg_rail": "Time axis",
+    "study_leg_evt": "Events",
+    "study_leg_span": "Selected span",
     "popup_blocked": "The Timeline window was blocked. Allow pop-ups for this page, then try again.",
     "opened_sr": "Opened Timeline Studio in a new window.",
     "thinking": "✨ Reading the text and finding dated events…",

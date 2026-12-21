@@ -255,6 +255,7 @@
           "value": "التفاصيل",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -1305,6 +1306,7 @@
           "value": "Détails",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -5139,6 +5141,7 @@
           "value": "Detalles",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "learner.progress_details"
           ],
           "approved": false
@@ -5240,6 +5243,7 @@
           "value": "Detalles",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"

@@ -2566,6 +2566,20 @@ window.StemLab = window.StemLab || {
         }
       }
       solids.mesh(S.model, 'Band landmarks');
+      var mkBandLbl = window.StemLab.makeStudyLabel;
+      if (mkBandLbl) {
+        var bL1 = mkBandLbl(T, 'Ec', { pos: [-2.95, cBot + slabH * 0.55, 1.05], color: '#a5f3fc', border: '#67e8f9', height: 0.30, hc: m.hc });
+        var bL2 = mkBandLbl(T, 'Ev', { pos: [-2.95, vTop - slabH * 0.55, 1.05], color: '#bfdbfe', border: '#60a5fa', height: 0.30, hc: m.hc });
+        if (bL1) S.model.add(bL1); if (bL2) S.model.add(bL2);
+        if (!m.conductor) {
+          var bEg = mkBandLbl(T, 'Eg ' + m.gap.toFixed(2) + ' eV', { pos: [3.22, 0.0, 1.15], color: '#fef08a', border: '#fbbf24', height: 0.30, hc: m.hc });
+          if (bEg) S.model.add(bEg);
+        }
+        if (m.showFermi) {
+          var bEf = mkBandLbl(T, 'EF', { pos: [0.0, (m.conductor ? 0.32 : 0) + 0.02, 1.25], color: '#fde68a', border: '#f59e0b', height: 0.28, hc: m.hc });
+          if (bEf) S.model.add(bEf);
+        }
+      }
       S.target.set(0, 0, 0.1);
       S.fitPts = [
         new T.Vector3(-3.7, floorY - 0.15, -1.7), new T.Vector3(3.7, floorY - 0.15, 1.7),
@@ -2664,6 +2678,17 @@ window.StemLab = window.StemLab || {
         S.model.add(glow);
       }
       solids.mesh(S.model, 'Junction frame');
+      var mkPnLbl = window.StemLab.makeStudyLabel;
+      if (mkPnLbl) {
+        var pL1 = mkPnLbl(T, 'P-type', { pos: [-(depW + sideW) / 2, 0.72, 1.25], color: '#bfdbfe', border: '#3b82f6', height: 0.30, hc: m.hc });
+        var pL2 = mkPnLbl(T, 'N-type', { pos: [(depW + sideW) / 2, 0.72, 1.25], color: '#fecaca', border: '#ef4444', height: 0.30, hc: m.hc });
+        var pLb = mkPnLbl(T, 'Barrier', { pos: [0, 0.92 + stepH * 0.65 + 0.42, 0.2], color: '#7dd3fc', border: '#38bdf8', height: 0.28, hc: m.hc });
+        if (pL1) S.model.add(pL1); if (pL2) S.model.add(pL2); if (pLb) S.model.add(pLb);
+        if (m.showDep && depW > 0.35) {
+          var pLd = mkPnLbl(T, 'Depletion', { pos: [0, -0.92, 1.58], color: '#fde68a', border: '#fbbf24', height: 0.26, hc: m.hc });
+          if (pLd) S.model.add(pLd);
+        }
+      }
       S.target.set(0, 0.2, 0);
       S.fitPts = [
         new T.Vector3(-3.8, -1.2, -1.5), new T.Vector3(3.8, -1.2, 1.5),
@@ -2694,6 +2719,13 @@ window.StemLab = window.StemLab || {
         solids.box(-1.6, 0.14, 0.1, 1.4, 0.16, 1.2, 0x93c5fd);
         solids.box(1.6, 0.14, 0.1, 1.4, 0.16, 1.2, 0xfca5a5);
         solids.mesh(S.model, 'CMOS die');
+        var mkCmosLbl = window.StemLab.makeStudyLabel;
+        if (mkCmosLbl) {
+          var cL1 = mkCmosLbl(T, 'VDD', { pos: [-1.6, 0.95, -0.55], color: '#fecaca', border: '#ef4444', height: 0.28, hc: m.hc });
+          var cL2 = mkCmosLbl(T, 'GND', { pos: [1.6, -1.38, 0.65], color: '#e2e8f0', border: '#94a3b8', height: 0.26, hc: m.hc });
+          var cL3 = mkCmosLbl(T, 'OUT', { pos: [0, 1.62, 0], color: '#fef08a', border: '#fbbf24', height: 0.28, hc: m.hc });
+          if (cL1) S.model.add(cL1); if (cL2) S.model.add(cL2); if (cL3) S.model.add(cL3);
+        }
         S.target.set(0, 0, 0);
         S.fitPts = [new T.Vector3(-3.5, -1.35, -1.65), new T.Vector3(3.5, 1.5, 1.65)];
         return;
@@ -2710,6 +2742,13 @@ window.StemLab = window.StemLab || {
         solids.box(2.7, -0.18, 0, 0.24, 0.34, 1.35, 0xfbbf24);
         solids.box(1.7, -1.16, 0, 0.95, 0.14, 1.5, 0xcbd5e1);
         solids.mesh(S.model, 'BJT stack');
+        var mkBjtLbl = window.StemLab.makeStudyLabel;
+        if (mkBjtLbl) {
+          var jL1 = mkBjtLbl(T, 'E', { pos: [-1.7, 1.18, 0], color: '#fecaca', border: '#ef4444', height: 0.28, hc: m.hc });
+          var jL2 = mkBjtLbl(T, 'B', { pos: [3.05, 0.0, 0], color: '#fde68a', border: '#fbbf24', height: 0.28, hc: m.hc });
+          var jL3 = mkBjtLbl(T, 'C', { pos: [1.7, -1.42, 0], color: '#fecaca', border: '#ef4444', height: 0.28, hc: m.hc });
+          if (jL1) S.model.add(jL1); if (jL2) S.model.add(jL2); if (jL3) S.model.add(jL3);
+        }
         S.target.set(0, -0.15, 0);
         S.fitPts = [new T.Vector3(-3.5, -1.35, -1.65), new T.Vector3(3.5, 1.05, 1.65)];
         return;
@@ -2755,6 +2794,17 @@ window.StemLab = window.StemLab || {
         }
       }
       solids.mesh(S.model, 'MOSFET cutaway');
+      var mkMosLbl = window.StemLab.makeStudyLabel;
+      if (mkMosLbl) {
+        var mL1 = mkMosLbl(T, 'Source', { pos: [-1.85, 0.78, 0.15], color: '#e2e8f0', border: '#94a3b8', height: 0.28, hc: m.hc });
+        var mL2 = mkMosLbl(T, 'Gate', { pos: [0, 0.98, 0.15], color: '#fde68a', border: '#fbbf24', height: 0.28, hc: m.hc });
+        var mL3 = mkMosLbl(T, 'Drain', { pos: [1.85, 0.78, 0.15], color: '#e2e8f0', border: '#94a3b8', height: 0.28, hc: m.hc });
+        if (mL1) S.model.add(mL1); if (mL2) S.model.add(mL2); if (mL3) S.model.add(mL3);
+        if (m.channel) {
+          var mLc = mkMosLbl(T, 'Channel', { pos: [0, -0.52, 1.38], color: '#6ee7b7', border: '#34d399', height: 0.26, hc: m.hc });
+          if (mLc) S.model.add(mLc);
+        }
+      }
       S.target.set(0, -0.22, 0.1);
       S.fitPts = [new T.Vector3(-3.5, -1.35, -1.65), new T.Vector3(3.5, 0.82, 1.65)];
     }
@@ -3602,6 +3652,12 @@ window.StemLab = window.StemLab || {
           gap: Eg, color: mat.color, conductor: isConductor, showFermi: !!d.showFermi,
           showPhoton: !!d.showPhoton, photonNm: photonNm, photonEnergy: photonEnergy, photonAllowed: photonAllowed, hc: isContrast
         };
+        var bandLegend = [
+          { color: isContrast ? '#00ffff' : '#2c5282', label: __alloT('stem.semiconductor.leg_cb', 'Conduction band') },
+          { color: isContrast ? '#ff00ff' : mat.color, label: __alloT('stem.semiconductor.leg_vb', 'Valence band') },
+          { color: isContrast ? '#ffff00' : '#f59e0b', label: __alloT('stem.semiconductor.leg_ef', 'Fermi level'), line: true },
+          { color: isContrast ? '#ffff00' : '#fcd34d', label: 'Eg = ' + Eg.toFixed(2) + ' eV' }
+        ];
         var bandStage = window.StemLab.StudyStage
           ? h(window.StemLab.StudyStage, {
               React: React, t: ctx.t, name: 'bandgap', keepWidth: true, compareColumns: 420, cfg: bandStudy,
@@ -3609,8 +3665,8 @@ window.StemLab = window.StemLab || {
               editorLabel: __alloT('stem.semiconductor.study_diagram', 'Diagram'),
               title: __alloT('stem.semiconductor.study_band_views', 'Band gap views'),
               views: [
-                { label: __alloT('stem.semiconductor.study_bands_3d', '3D bands'), description: mat.name + ' · Eg ' + Eg.toFixed(2) + ' eV · ' + bandTip, caption: mat.name + ' · Eg = ' + Eg.toFixed(2) + ' eV · ' + bandTip, model: bandModel },
-                { label: __alloT('stem.semiconductor.study_compare', 'Compare'), paired: true, description: mat.name + ' · ' + bandTip, caption: bandTip, model: bandModel }
+                { label: __alloT('stem.semiconductor.study_bands_3d', '3D bands'), description: mat.name + ' · Eg ' + Eg.toFixed(2) + ' eV · ' + bandTip, caption: mat.name + ' · Eg = ' + Eg.toFixed(2) + ' eV · ' + bandTip, legend: bandLegend, model: bandModel },
+                { label: __alloT('stem.semiconductor.study_compare', 'Compare'), paired: true, description: mat.name + ' · ' + bandTip, caption: bandTip, legend: bandLegend, model: bandModel }
               ]
             }, bandEditor)
           : bandEditor;
@@ -4269,6 +4325,12 @@ window.StemLab = window.StemLab || {
           bias: bias, depW: depletionW, valid: pnModelValid, showField: showField,
           showCarriers: showCarriers, showDep: showDepletion, led: !!d.pnLedMode, hc: isContrast
         };
+        var pnLegend = [
+          { color: isContrast ? '#00ffff' : '#1d4ed8', label: 'P-type (holes)' },
+          { color: isContrast ? '#ff00ff' : '#b91c1c', label: 'N-type (electrons)' },
+          { color: isContrast ? '#ffff00' : '#fbbf24', label: 'Depletion / E-field' },
+          { color: isContrast ? '#ffff00' : '#38bdf8', label: 'Potential barrier', line: true }
+        ];
         var pnStage = window.StemLab.StudyStage
           ? h(window.StemLab.StudyStage, {
               React: React, t: ctx.t, name: 'pnjunction', keepWidth: true, compareColumns: 420, cfg: junctionStudy,
@@ -4276,8 +4338,8 @@ window.StemLab = window.StemLab || {
               editorLabel: __alloT('stem.semiconductor.study_diagram', 'Diagram'),
               title: __alloT('stem.semiconductor.study_junction_views', 'P-N junction views'),
               views: [
-                { label: __alloT('stem.semiconductor.study_junction_3d', '3D junction'), description: pn.regime + ' · ' + bias.toFixed(1) + ' V · ' + pnTip, caption: pn.regime + ' · ' + bias.toFixed(1) + ' V · ' + pnTip, model: pnModel },
-                { label: __alloT('stem.semiconductor.study_compare', 'Compare'), paired: true, description: pn.regime + ' · ' + pnTip, caption: pnTip, model: pnModel }
+                { label: __alloT('stem.semiconductor.study_junction_3d', '3D junction'), description: pn.regime + ' · ' + bias.toFixed(1) + ' V · ' + pnTip, caption: pn.regime + ' · ' + bias.toFixed(1) + ' V · ' + pnTip, legend: pnLegend, model: pnModel },
+                { label: __alloT('stem.semiconductor.study_compare', 'Compare'), paired: true, description: pn.regime + ' · ' + pnTip, caption: pnTip, legend: pnLegend, model: pnModel }
               ]
             }, pnCanvas)
           : pnCanvas;
@@ -4695,14 +4757,19 @@ window.StemLab = window.StemLab || {
               region: isMos ? mos.region : '', currentPct: currentPct, pmosOn: Vg < 3.5, nmosOn: Vg > 1.5,
               cmosOut: cmosOut, cmosTransition: cmosTransition, hc: isContrast
             };
+            var trLegend = showCMOS
+              ? [{ color: '#2563eb', label: 'PMOS' }, { color: '#dc2626', label: 'NMOS' }, { color: '#fbbf24', label: 'Shared gate' }, { color: cmosOut ? '#34d399' : '#ef4444', label: 'OUT' }]
+              : isMos
+                ? [{ color: isP ? '#2563eb' : '#dc2626', label: 'Source / Drain' }, { color: '#93c5fd', label: 'Gate oxide' }, { color: '#fbbf24', label: 'Gate' }, { color: '#34d399', label: 'Channel' }]
+                : [{ color: '#dc2626', label: 'N-type (E / C)' }, { color: '#1d4ed8', label: 'P-type (B)' }, { color: '#34d399', label: 'Conduction' }];
             return h(window.StemLab.StudyStage, {
               React: React, t: ctx.t, name: 'transistor', keepWidth: true, compareColumns: 420, cfg: deviceStudy,
               height: 'clamp(228px,30vw,332px)', contrast: isContrast,
               editorLabel: __alloT('stem.semiconductor.study_diagram', 'Diagram'),
               title: __alloT('stem.semiconductor.study_device_views', 'Transistor views'),
               views: [
-                { label: __alloT('stem.semiconductor.study_device_3d', '3D device'), description: transistorReadout + ' ' + trTip, caption: trTip, model: trModel },
-                { label: __alloT('stem.semiconductor.study_compare', 'Compare'), paired: true, description: transistorReadout + ' ' + trTip, caption: trTip, model: trModel }
+                { label: __alloT('stem.semiconductor.study_device_3d', '3D device'), description: transistorReadout + ' ' + trTip, caption: trTip, legend: trLegend, model: trModel },
+                { label: __alloT('stem.semiconductor.study_compare', 'Compare'), paired: true, description: transistorReadout + ' ' + trTip, caption: trTip, legend: trLegend, model: trModel }
               ]
             }, trCanvas);
           })(),

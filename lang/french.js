@@ -1177,7 +1177,16 @@
         "national": "National",
         "pause": "⏸ Pause",
         "phaselabel_cycle_cyclesdone": "{phaseLabel}, cycle {cyclesDone}",
-        "qpr": "QPR ("
+        "qpr": "QPR (",
+        "safety_plan_text_title": "Mon plan de sécurité (Stanley-Brown)",
+        "safety_plan_downloaded": "Copie texte du plan de sécurité téléchargée.",
+        "safety_plan_download_failed": "Échec du téléchargement du plan de sécurité. Copiez votre texte ou réessayez.",
+        "print_downloaded_fallback": "Fenêtre contextuelle bloquée — téléchargement du plan de sécurité imprimable au format HTML à la place.",
+        "shared_device_tab_only_notice": "Confidentialité sur appareil partagé : le mode solo conserve votre plan de sécurité et vos outils d’adaptation dans cet onglet uniquement et les efface à sa fermeture. Téléchargez une copie texte ci-dessous si vous souhaitez les conserver.",
+        "download_text_copy": "Télécharger une copie texte",
+        "crisis_hotlines_aria": "Lignes d’aide en cas de crise",
+        "intensity_aria": "Intensité du signe d’alerte, de 1 à 10",
+        "remove_entry": "Retirer"
       },
       "crisis_signs": {
         "talk": {
@@ -8883,7 +8892,7 @@
     "voice_bot_muted": "Voix d'AlloBot coupée",
     "voice_cloud_group": "Voix cloud (Gemini) : la plus naturelle, nécessite une connexion Internet",
     "voice_device_group": "Voix de l'appareil : démarre instantanément",
-    "voice_device_option": "Voix de l'appareil (instantanée, son plus simple)",
+    "voice_device_option": "Voix de l'appareil (instantanée, simple)",
     "voice_engine_auto": "Auto (confidentialité d'abord)",
     "voice_engine_gemini": "Transcription cloud Gemini",
     "voice_engine_off": "Désactivé",
@@ -9045,7 +9054,22 @@
     "voice_engine_off_desc": "La saisie vocale et l’écoute mains libres restent désactivées. La lecture vocale reste disponible.",
     "voice_manage_piper": "Gérer les téléchargements Piper",
     "voice_piper_ready_group": "Piper · enregistré sur cet appareil",
-    "voice_piper_fast_hint": "rapide, faible latence"
+    "voice_piper_fast_hint": "rapide, faible latence",
+    "voice_diagnostics_title": "Diagnostics vocaux",
+    "voice_diagnostics_copied": "Diagnostics vocaux copiés.",
+    "voice_diagnostics_copy_failed": "Impossible de copier les diagnostics.",
+    "voice_diagnostics_copy": "Copier les diagnostics",
+    "start_fresh": "Recommencer",
+    "piper_fail_loader": "Le chargeur de voix hors ligne n’a pas pu se charger sur cette page.",
+    "piper_fail_muted": "La lecture à voix haute est coupée ou désactivée ; rien n’a été téléchargé.",
+    "piper_fail_offline": "Cet appareil est hors ligne ou les téléchargements sont désactivés ici.",
+    "piper_fail_unsupported": "Aucune voix hors ligne n’existe pour cette langue.",
+    "piper_fail_voice_missing": "Le fichier vocal n’est plus disponible à son adresse de téléchargement.",
+    "piper_fail_unreachable": "Le site de téléchargement des voix est inaccessible depuis cette page.",
+    "piper_fail_engine": "Le moteur vocal n’a pas pu se charger sur cette page.",
+    "piper_fail_download": "Le téléchargement s’est arrêté avant la fin.",
+    "personal_ai_available": "IA personnelle disponible",
+    "ai_tools_off": "Outils d’IA désactivés"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Salut ! Je suis AlloBot. Je partagerai des astuces pendant que tu travailles.",
@@ -10948,7 +10972,20 @@
     "storybooks_title": "Choisir dans le catalogue de lecture",
     "summary_label": "Résumé de la configuration :",
     "topic_find_placeholder": "ex. : La photosynthèse pour {grade}...",
-    "words_unit": "mots collés"
+    "words_unit": "mots collés",
+    "article_or_video_url_label": "URL d’article ou de vidéo YouTube",
+    "fetch_note_with_youtube": "Remarque : fonctionne mieux avec des articles publics, des billets de blog et des vidéos YouTube.",
+    "fetch_help_toggle": "Quels liens fonctionnent ?",
+    "fetch_help_works_title": "Fonctionne mieux avec",
+    "fetch_help_works_articles": "Articles d’actualité publics, billets de blog, Wikipédia et pages éducatives ouvertes.",
+    "fetch_help_works_youtube": "Vidéos YouTube publiques (youtube.com, youtu.be, Shorts) — extrait automatiquement la transcription parlée.",
+    "fetch_help_blockers_title": "Blocages courants et conseils",
+    "fetch_help_blocker_auth": "Les contenus payants, connexions requises ou liens privés (Google Docs, Classroom, Canvas LMS ou URL locales/intranet) ne peuvent pas être récupérés.",
+    "fetch_help_blocker_bot": "Les vérifications anti-robot (Cloudflare, CAPTCHA, erreurs 403) ou les applications web très riches en JavaScript peuvent bloquer l’importation automatique.",
+    "fetch_help_blocker_redirect": "Les liens de redirection Google (google.com/url) sont bloqués — ouvrez d’abord la page et copiez l’URL finale dans la barre d’adresse.",
+    "fetch_help_blocker_pdf": "Pour les PDF ou fichiers sur votre appareil, utilisez plutôt « Importer » ou « Ouvrir un projet PDF ».",
+    "fetch_help_youtube_requires_gemini": "Les transcriptions de vidéos YouTube nécessitent Gemini Canvas ou une clé API Gemini connectée.",
+    "fetch_help_fallback": "Lien bloqué ? Copiez le texte de la page et utilisez « Coller » ou saisissez votre propre texte."
   },
   "toasts": {
     "copied": "Texte copié dans le presse-papiers !",
@@ -40452,7 +40489,8 @@
       "left_out_add_teacher_copy": "Ajouter la version enseignant",
       "left_out_interactive": "(interactif, à exporter depuis son outil)",
       "left_out_details": "Détails",
-      "left_out_dismiss": "Masquer cet avis"
+      "left_out_dismiss": "Masquer cet avis",
+      "visual_organizers": "Organisateurs visuels"
     },
     "vp_adjust_add_anchor": "Ajouter un point d'ancrage",
     "vp_adjust_anchor_added": "Point d'ancrage ajouté pour « {label} ». Faites-le glisser sur la partie désignée.",

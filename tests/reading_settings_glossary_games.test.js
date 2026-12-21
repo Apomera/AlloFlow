@@ -191,10 +191,10 @@ describe('flash cards: reading text follows the text size', () => {
     expect(label, 'the definition label').toBeTruthy();
     expect(label.className.split(/\s+/)).toContain('text-xs');
     const provenance = [...dialog.querySelectorAll('p')].find((p) => p.textContent.startsWith('Provenance:'));
-    expect(provenance.className.split(/\s+/)).toContain('text-[0.6875rem]');
+    expect(provenance.className.split(/\s+/)).toContain('text-xs');
     const source = [...dialog.querySelectorAll('details')].find((d) => d.textContent.includes('Wiktionary') && d.className.includes('border-t'));
     expect(source, 'the dictionary source note').toBeTruthy();
-    expect(source.className.split(/\s+/)).toContain('text-[0.6875rem]');
+    expect(source.className.split(/\s+/)).toContain('text-xs');
     expect(pxText(dialog), 'pixel-locked text in the flash-card dialog').toEqual([]);
   });
 });
@@ -346,7 +346,7 @@ describe.each(Object.keys(GAMES))('%s', (name) => {
     const { container } = mountGame(name);
     if (GAMES[name].rem) {
       const classes = GAMES[name].rem(container);
-      expect(classes.some((c) => /^(sm:)?text-\[0\.\d+rem\]$/.test(c)), 'key text in rem: ' + classes.join(' ')).toBe(true);
+      expect(classes.some((c) => /^(sm:)?(?:text-xs|text-\[0\.\d+rem\])$/.test(c)), 'key text in rem: ' + classes.join(' ')).toBe(true);
     }
     expect(pxText(container), 'pixel-locked text').toEqual([]);
   });

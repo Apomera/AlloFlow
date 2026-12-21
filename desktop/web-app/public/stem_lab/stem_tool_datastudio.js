@@ -2449,6 +2449,140 @@ window.StemLab = window.StemLab || {
   }
 
 
+  var DATASTUDIO_STUDY_CFG = {
+    attr: 'data-datastudio-3d', rot: { x: 24, y: -22 }, fov: 32, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.68); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x10253a);
+      shade(0, -0.55, 0, 5.4, 3.2, 0.5);
+      var base = new T.Mesh(new T.BoxGeometry(4.6, 0.14, 1.8), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+      base.position.set(0, -0.07, 0); S.model.add(base);
+      var cols = (m.colors || []).map(function (c) { return parseInt(String(c).replace('#', ''), 16) || 0x38bdf8; });
+      if (!cols.length) cols = [0x38bdf8, 0x10b981, 0xf59e0b, 0xa78bfa, 0xfb7185];
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var maxH = 2.2;
+      var cMean = hc ? 0xffff00 : 0xfbbf24;
+      var cMed = hc ? 0x00ff00 : 0xf43f5e;
+      var type = m.type || 'bar';
+      if (type === 'pie' && m.rows && m.rows.length) {
+        var posRows = m.rows.filter(function (r) { return r.v > 0; });
+        var sumV = posRows.reduce(function (a, r) { return a + r.v; }, 0) || 1;
+        var ang = 0;
+        posRows.forEach(function (r, i) {
+          var sweep = (r.v / sumV) * Math.PI * 2;
+          if (sweep > 0.01) {
+            var sh = new T.Shape();
+            sh.moveTo(0, 0);
+            sh.absarc(0, 0, 1.45, ang, ang + sweep, false);
+            sh.lineTo(0, 0);
+            var hExt = 0.42 + (i % 2) * 0.06;
+            var geo = new T.ExtrudeGeometry(sh, { depth: hExt, bevelEnabled: false });
+            var cHex = hc ? [0x00ffff, 0xff4dff, 0xffff00, 0x00ff00][i % 4] : cols[i % cols.length];
+            var mesh = new T.Mesh(geo, new T.MeshStandardMaterial({ color: cHex, emissive: cHex, emissiveIntensity: hc ? 0.2 : 0.08, roughness: 0.45 }));
+            mesh.rotation.x = -Math.PI / 2; mesh.position.y = 0.04; S.model.add(mesh);
+          }
+          ang += sweep;
+        });
+      } else if (type === 'box' && m.box) {
+        var bx = m.box;
+        var domMin = bx.max === bx.min ? bx.min - 0.5 : bx.min, domMax = bx.max === bx.min ? bx.max + 0.5 : bx.max;
+        var sx = function (v) { return ((v - domMin) / (domMax - domMin) - 0.5) * 3.8; };
+        var beam = new T.Mesh(new T.CylinderGeometry(0.032, 0.032, Math.max(0.05, sx(bx.wMax) - sx(bx.wMin)), 10), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: hc ? 0x00ffff : 0x0284c7, emissiveIntensity: 0.2 }));
+        beam.rotation.z = Math.PI / 2; beam.position.set((sx(bx.wMin) + sx(bx.wMax)) / 2, 0.9, 0); S.model.add(beam);
+        [bx.wMin, bx.wMax].forEach(function (w) {
+          var cap = new T.Mesh(new T.BoxGeometry(0.06, 0.45, 0.55), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8 }));
+          cap.position.set(sx(w), 0.9, 0); S.model.add(cap);
+        });
+        var iqrW = Math.max(0.08, sx(bx.q3) - sx(bx.q1));
+        var iqrBox = new T.Mesh(new T.BoxGeometry(iqrW, 0.85, 0.72), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: hc ? 0x00ffff : 0x0284c7, emissiveIntensity: 0.14, transparent: true, opacity: hc ? 0.55 : 0.42, roughness: 0.35 }));
+        iqrBox.position.set((sx(bx.q1) + sx(bx.q3)) / 2, 0.9, 0); S.model.add(iqrBox);
+        var medP = new T.Mesh(new T.BoxGeometry(0.06, 0.96, 0.8), new T.MeshStandardMaterial({ color: cMed, emissive: cMed, emissiveIntensity: 0.4 }));
+        medP.position.set(sx(bx.med), 0.9, 0); S.model.add(medP);
+        var mnD = new T.Mesh(new T.OctahedronGeometry(0.14, 0), new T.MeshStandardMaterial({ color: cMean, emissive: cMean, emissiveIntensity: 0.55 }));
+        mnD.position.set(sx(bx.mean), 0.9, 0.46); S.model.add(mnD);
+      } else if (type === 'scatter' && m.pts && m.pts.length) {
+        var xs = m.pts.map(function (p) { return p.x; }), ys = m.pts.map(function (p) { return p.y; });
+        var xLo = Math.min.apply(null, xs), xHi = Math.max.apply(null, xs), xR = xHi - xLo || 1;
+        var yLo = Math.min.apply(null, ys), yHi = Math.max.apply(null, ys), yR = yHi - yLo || 1;
+        var pxFn = function (x) { return ((x - xLo) / xR - 0.5) * 3.8; };
+        var pyFn = function (y) { return 0.18 + ((y - yLo) / yR) * (maxH - 0.2); };
+        var spMat = new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: hc ? 0x00ffff : 0x0284c7, emissiveIntensity: 0.28, roughness: 0.25 });
+        m.pts.slice(0, 60).forEach(function (pt, idx) {
+          var s = new T.Mesh(new T.SphereGeometry(0.09, 14, 12), spMat);
+          s.position.set(pxFn(pt.x), pyFn(pt.y), ((idx % 3) - 1) * 0.08); S.model.add(s);
+        });
+        if (m.trend) {
+          var y0 = m.trend.slope * xLo + m.trend.intercept, y1 = m.trend.slope * xHi + m.trend.intercept;
+          var cv = new T.LineCurve3(new T.Vector3(pxFn(xLo), Math.max(0.08, Math.min(maxH + 0.2, pyFn(y0))), 0.14), new T.Vector3(pxFn(xHi), Math.max(0.08, Math.min(maxH + 0.2, pyFn(y1))), 0.14));
+          S.model.add(new T.Mesh(new T.TubeGeometry(cv, 12, 0.036, 8, false), new T.MeshStandardMaterial({ color: cMean, emissive: cMean, emissiveIntensity: 0.45 })));
+        }
+      } else {
+        // Bar, Histogram, or Line
+        var items = type === 'histogram' ? (m.bins || []) : (m.rows || []);
+        var n = Math.min(items.length, 24);
+        if (n > 0) {
+          var span = 4.0, step = span / Math.max(1, n), bw = Math.min(0.46, step * 0.72);
+          var lo = Math.min(0, m.minV || 0), hi = Math.max(1, m.maxV || 1), rng = hi - lo || 1;
+          var y0z = ((0 - lo) / rng) * maxH;
+          if (type === 'line') {
+            var lpts = [];
+            for (var li = 0; li < n; li++) {
+              var lx = (li - (n - 1) / 2) * step;
+              var ly = ((items[li].v - lo) / rng) * maxH;
+              lpts.push(new T.Vector3(lx, Math.max(0.08, ly), 0));
+              var bead = new T.Mesh(new T.SphereGeometry(0.085, 14, 12), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : cols[0], emissive: hc ? 0x00ffff : cols[0], emissiveIntensity: 0.25 }));
+              bead.position.set(lx, Math.max(0.08, ly), 0); S.model.add(bead);
+            }
+            if (lpts.length > 1) S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(lpts), Math.max(16, n * 6), 0.042, 8, false), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : cols[0], emissive: hc ? 0x00ffff : cols[0], emissiveIntensity: 0.35 })));
+          } else {
+            var edgeMat = new T.LineBasicMaterial({ color: hc ? 0x000000 : 0x0f172a });
+            for (var bi = 0; bi < n; bi++) {
+              var it = items[bi];
+              var bxPos = (bi - (n - 1) / 2) * step;
+              var yVal = ((it.v - lo) / rng) * maxH;
+              var bh = Math.max(0.03, Math.abs(yVal - y0z));
+              var cCol = hc ? [0x00ffff, 0xff4dff, 0xffff00, 0x00ff00][bi % 4] : cols[bi % cols.length];
+              var gB = new T.BoxGeometry(bw, bh, 0.56);
+              var mB = new T.Mesh(gB, new T.MeshStandardMaterial({ color: cCol, emissive: cCol, emissiveIntensity: hc ? 0.16 : 0.06, roughness: 0.52 }));
+              mB.position.set(bxPos, Math.min(y0z, yVal) + bh / 2, 0); S.model.add(mB);
+              var ed = new T.LineSegments(new T.EdgesGeometry(gB), edgeMat);
+              ed.position.copy(mB.position); S.model.add(ed);
+              if (mkLbl && n <= 10) {
+                var vl = mkLbl(T, String(it.vTxt || it.v), { pos: [bxPos, Math.max(y0z, yVal) + 0.24, 0.08], color: '#fef9c3', border: hc ? '#ffff00' : '#475569', height: 0.175, hc: hc });
+                if (vl) S.model.add(vl);
+                if (it.lbl) {
+                  var kl = mkLbl(T, String(it.lbl).slice(0, 9), { pos: [bxPos, -0.18, 0.72], color: '#e2e8f0', border: hc ? '#ffff00' : '#475569', height: 0.16, hc: hc });
+                  if (kl) S.model.add(kl);
+                }
+              }
+            }
+          }
+          if (type !== 'histogram' && m.mean != null && isFinite(m.mean)) {
+            var mnY = ((m.mean - lo) / rng) * maxH;
+            var mnBar = new T.Mesh(new T.BoxGeometry(4.2, 0.032, 0.08), new T.MeshStandardMaterial({ color: cMean, emissive: cMean, emissiveIntensity: 0.55 }));
+            mnBar.position.set(0, mnY, -0.45); S.model.add(mnBar);
+            if (mkLbl) {
+              var ml = mkLbl(T, 'Mean ' + Number(m.mean).toFixed(1), { pos: [-2.42, mnY + 0.04, -0.45], color: '#fef9c3', border: hc ? '#ffff00' : '#f59e0b', height: 0.18, hc: hc });
+              if (ml) S.model.add(ml);
+            }
+          }
+        }
+      }
+      if (mkLbl && m.title) {
+        var tl = mkLbl(T, String(m.title).slice(0, 28), { pos: [0, maxH + 0.52, -0.42], color: '#f8fafc', border: hc ? '#ffff00' : '#38bdf8', height: 0.22, hc: hc });
+        if (tl) S.model.add(tl);
+      }
+      S.target.set(-0.12, 0.92, 0.05);
+      S.fitPts = [
+        new T.Vector3(-2.82, -0.42, -0.82),
+        new T.Vector3(2.45, -0.42, 0.98),
+        new T.Vector3(-2.82, maxH + 0.72, 0.85),
+        new T.Vector3(2.45, maxH + 0.72, -0.78)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('dataStudio', {
     icon: '\uD83E\uDD67',
     label: "Charts & Graphs",
@@ -3436,9 +3570,8 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
               }, t('stem.datastudio.reset_honest_view', 'Reset to 100% Honest View'))
             ),
 
-            React.createElement("div", { className: "rounded-2xl overflow-hidden", style: { border: (isContrast ? '2px solid #ffff00' : '1px solid ' + _border), background: _svgBg, boxShadow: isContrast ? 'none' : '0 8px 24px rgba(15,23,42,0.08)' } },
-
-              React.createElement("svg", { viewBox: '0 0 ' + W + ' ' + H, className: "w-full", role: "img", "data-datastudio-chart": "true",
+            (function () {
+              var dsSvgEl = React.createElement("svg", { viewBox: '0 0 ' + W + ' ' + H, className: "w-full", role: "img", "data-datastudio-chart": "true",
                 "aria-label": chartTitle + '. ' + (CHART_TYPES.find(function(ct) { return ct.id === chartType; }) || { label: chartType }).label + t('stem.datastudio.aria_with_sep', ' with ') + displayRows.length + t('stem.datastudio.aria_data_points', ' data points.'),
                 style: Object.assign(
                   { background: _svgBg, maxHeight: '360px', display: 'block' },
@@ -3936,9 +4069,49 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
 
                 })()
 
-              )
-
-            ),
+              );
+              if (!window.StemLab || !window.StemLab.StudyStage || !displayRows.length) {
+                return React.createElement("div", { className: "rounded-2xl overflow-hidden", style: { border: (isContrast ? '2px solid #ffff00' : '1px solid ' + _border), background: _svgBg, boxShadow: isContrast ? 'none' : '0 8px 24px rgba(15,23,42,0.08)' } }, dsSvgEl);
+              }
+              var dsRows3 = displayRows.slice(0, 24).map(function (r) { return { lbl: r.label, v: r.value, vTxt: Number.isInteger(r.value) ? String(r.value) : r.value.toFixed(1) }; });
+              var dsBins3 = null, dsMaxV = maxVal, dsMinV = minVal;
+              if (chartType === 'histogram') {
+                var nB3 = histogramBins || Math.min(8, Math.max(3, Math.ceil(Math.sqrt(values.length))));
+                var rB3 = maxVal - minVal || 1, bW3 = rB3 / nB3;
+                dsBins3 = [];
+                for (var bi3 = 0; bi3 < nB3; bi3++) dsBins3.push({ lo: minVal + bi3 * bW3, hi: minVal + (bi3 + 1) * bW3, v: 0, lbl: Math.round(minVal + bi3 * bW3) + '-' + Math.round(minVal + (bi3 + 1) * bW3) });
+                values.forEach(function (v) { if (!isFinite(v)) return; var idx3 = Math.max(0, Math.min(nB3 - 1, Math.floor((v - minVal) / bW3))); dsBins3[idx3].v++; });
+                dsBins3.forEach(function (b) { b.vTxt = String(b.v); });
+                dsMinV = 0; dsMaxV = Math.max.apply(null, dsBins3.map(function (b) { return b.v; }).concat([1]));
+              }
+              var dsPts3 = chartType === 'scatter' ? displayRows.slice(0, 60).map(function (r, i) { return { x: getScatterX(r, i), y: r.value }; }) : null;
+              var dsModel = {
+                sig: [chartType, chartTitle, dsRows3.map(function (r) { return r.lbl + ':' + r.v; }).join(','), histogramBins, isContrast ? 1 : 0].join('|'),
+                hc: isContrast, type: chartType, title: chartTitle, colors: COLORS,
+                rows: dsRows3, bins: dsBins3, pts: dsPts3, trend: trend || null,
+                minV: dsMinV, maxV: dsMaxV, mean: mean,
+                box: chartType === 'box' ? { min: minVal, max: maxVal, wMin: whiskerMin, wMax: whiskerMax, q1: q1, q3: q3, med: median, mean: mean } : null
+              };
+              var dsCap = '3D ' + chartType + ' stage · ' + chartTitle + ' (' + displayRows.length + ' points, drag to orbit).';
+              var dsLeg = [
+                { color: isContrast ? '#00ffff' : (COLORS[0] || '#38bdf8'), label: t('stem.datastudio.study_leg_data', 'Data values') },
+                { color: isContrast ? '#ffff00' : '#fbbf24', label: t('stem.datastudio.study_leg_mean', 'Mean / trend'), line: true }
+              ];
+              if (chartType === 'box') dsLeg.push({ color: isContrast ? '#00ff00' : '#f43f5e', label: t('stem.datastudio.study_leg_med', 'Median') });
+              var ds2dBox = React.createElement("div", { className: "rounded-2xl overflow-hidden", style: { border: (isContrast ? '2px solid #ffff00' : '1px solid ' + _border), background: _svgBg, boxShadow: isContrast ? 'none' : '0 8px 24px rgba(15,23,42,0.08)' } }, dsSvgEl);
+              return React.createElement("div", { style: { width: '100%', minWidth: 0 } },
+                React.createElement(window.StemLab.StudyStage, {
+                  React: React, t: t, name: 'datastudio', compareColumns: 420,
+                  cfg: DATASTUDIO_STUDY_CFG, height: 'clamp(230px,30vw,320px)', contrast: isContrast,
+                  editorLabel: t('stem.datastudio.study_2d', '2D chart'),
+                  title: t('stem.datastudio.study_views', 'Chart views'),
+                  views: [
+                    { label: t('stem.datastudio.study_3d', '3D stage'), description: dsCap, caption: dsCap, legend: dsLeg, model: dsModel },
+                    { label: t('stem.datastudio.study_compare', 'Compare'), paired: true, description: dsCap, caption: dsCap, legend: dsLeg, model: dsModel }
+                  ]
+                }, ds2dBox)
+              );
+            })(),
 
 
 

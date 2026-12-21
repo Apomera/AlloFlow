@@ -653,6 +653,7 @@
       var f = $('am-firmup-file').files && $('am-firmup-file').files[0];
       $('am-firmup-file').value = '';
       if (!f) return;
+      if (typeof f.size === 'number' && f.size > 2 * 1024 * 1024) { $('am-setup-status').textContent = 'That firm-up file is too large (max 2 MB).'; return; }
       f.text().then(function (txt) {
         var parsed = safeParseJson(txt);
         if (!parsed || parsed.kind !== FIRMUP_KIND) {
@@ -673,6 +674,7 @@
       $('am-wait-wrap').hidden = true;
       $('am-wait-bar').value = 0;
     }
+    if (win && typeof win.addEventListener === 'function') win.addEventListener('pagehide', stopWaitTimer);
 
     function startWaitTimer() {
       stopWaitTimer();
@@ -1009,6 +1011,7 @@
       var ph = session.phase();
       if (k === 'escape' && doc.body.classList.contains('am-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'am-board-toggle' }); return; }
       if (CORE.isSingleKeyDisabled(doc)) return;
+      if (k === 'a' && $('am-text-size')) { ev.preventDefault(); $('am-text-size').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('am-board-toggle').click(); return; }
       if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
       if (k === 'v' && (ph === 'box' || ph === 'check')) { ev.preventDefault(); session.togglePartials(); renderLive(); return; }

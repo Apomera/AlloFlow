@@ -47839,14 +47839,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('table', { className: 'w-full text-xs border-collapse' },
                 h('thead', null,
                   h('tr', { className: 'bg-slate-100 text-slate-800' },
-                    h('th', { className: 'p-2 text-left border border-slate-200' }, 'Trial'),
-                    h('th', { className: 'p-2 text-right border border-slate-200' }, 'M'),
-                    h('th', { className: 'p-2 text-right border border-slate-200' }, 'C'),
-                    h('th', { className: 'p-2 text-right border border-slate-200' }, 'R'),
-                    h('th', { className: 'p-2 text-right border border-slate-200' }, 'Lincoln–Petersen'),
-                    h('th', { className: 'p-2 text-right border border-slate-200' }, 'Chapman'),
-                    h('th', { className: 'p-2 text-left border border-slate-200' }, '95% CI'),
-                    h('th', { className: 'p-2 text-left border border-slate-200' }, 'Violations')
+                    h('th', { scope: 'col', className: 'p-2 text-left border border-slate-200' }, 'Trial'),
+                    h('th', { scope: 'col', className: 'p-2 text-right border border-slate-200' }, 'M'),
+                    h('th', { scope: 'col', className: 'p-2 text-right border border-slate-200' }, 'C'),
+                    h('th', { scope: 'col', className: 'p-2 text-right border border-slate-200' }, 'R'),
+                    h('th', { scope: 'col', className: 'p-2 text-right border border-slate-200' }, 'Lincoln–Petersen'),
+                    h('th', { scope: 'col', className: 'p-2 text-right border border-slate-200' }, 'Chapman'),
+                    h('th', { scope: 'col', className: 'p-2 text-left border border-slate-200' }, '95% CI'),
+                    h('th', { scope: 'col', className: 'p-2 text-left border border-slate-200' }, 'Violations')
                   )
                 ),
                 h('tbody', null,

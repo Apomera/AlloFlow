@@ -195,18 +195,18 @@
       var y = yBottom - 18 - row * 18;
       var isAdded = addedCount > 0 && i >= (count - addedCount);
       parent.appendChild(svgEl(doc, 'rect', {
-        x: x, y: y, width: 14, height: 14, rx: 3,
+        x: x, y: y, width: 15, height: 15, rx: 3,
         fill: negative ? '#fee2e2' : (isAdded ? '#d1fae5' : '#fbbf24'),
         stroke: negative ? '#b91c1c' : (isAdded ? '#047857' : '#92400e'),
         'stroke-width': isAdded ? 1.8 : 1.2,
         'stroke-dasharray': negative ? '3 2' : ''
       }));
       parent.appendChild(svgEl(doc, 'text', {
-        x: x + 7, y: y + 11, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 800,
+        x: x + 7.5, y: y + 11.5, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 800,
         fill: negative ? '#991b1b' : (isAdded ? '#065f46' : '#451a03')
       }, negative ? '−' : '1'));
       if (crossCount > 0 && i >= (count - crossCount)) {
-        parent.appendChild(svgEl(doc, 'line', { x1: x - 2, y1: y + 16, x2: x + 16, y2: y - 2, stroke: '#b91c1c', 'stroke-width': 2.2 }));
+        parent.appendChild(svgEl(doc, 'line', { x1: x - 2, y1: y + 17, x2: x + 17, y2: y - 2, stroke: '#b91c1c', 'stroke-width': 2.2 }));
       }
     }
   }
@@ -665,6 +665,7 @@
       var f = $('bs-firmup-file').files && $('bs-firmup-file').files[0];
       $('bs-firmup-file').value = '';
       if (!f) return;
+      if (typeof f.size === 'number' && f.size > 2 * 1024 * 1024) { $('bs-setup-status').textContent = 'That firm-up file is too large (max 2 MB).'; return; }
       f.text().then(function (txt) {
         var parsed = safeParseJson(txt);
         if (!parsed || parsed.kind !== FIRMUP_KIND) {
@@ -685,6 +686,7 @@
       $('bs-wait-wrap').hidden = true;
       $('bs-wait-bar').value = 0;
     }
+    if (win && typeof win.addEventListener === 'function') win.addEventListener('pagehide', stopWaitTimer);
 
     function startWaitTimer() {
       stopWaitTimer();
@@ -1010,6 +1012,7 @@
       var ph = session.phase();
       if (k === 'escape' && doc.body.classList.contains('bs-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'bs-board-toggle' }); return; }
       if (CORE.isSingleKeyDisabled(doc)) return;
+      if (k === 'a' && $('bs-text-size')) { ev.preventDefault(); $('bs-text-size').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('bs-board-toggle').click(); return; }
       if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
       if (k === 'v' && (ph === 'identify' || ph === 'balance' || ph === 'check')) { ev.preventDefault(); session.toggleInverse(); renderLive(); return; }

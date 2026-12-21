@@ -26,11 +26,13 @@ function _ensureShareSessionA11yCss() {
   const RT = ':is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"])';
   const DK = ':is(.theme-dark,html.dark,[data-theme="dark"],[data-reading-theme="dark"])';
   const HC = ':is(.theme-contrast,[data-theme="high-contrast"],[data-reading-theme="highContrast"])';
-  const DKHC = ':is(.theme-dark,html.dark,[data-theme="dark"],[data-reading-theme="dark"],.theme-contrast,[data-theme="high-contrast"],[data-reading-theme="highContrast"]';
+  const DKHC = ':is(.theme-dark,html.dark,[data-theme="dark"],[data-reading-theme="dark"],.theme-contrast,[data-theme="high-contrast"],[data-reading-theme="highContrast"])';
   const prim = ':is([class~="bg-violet-700"],[class~="bg-indigo-600"],[class~="bg-indigo-700"],[class~="bg-amber-600"],[class~="bg-amber-700"],[class~="bg-amber-800"],[class~="bg-emerald-700"],[class~="bg-emerald-800"],[class~="bg-rose-700"],[class~="bg-rose-800"],[class~="bg-sky-700"])';
   const notPrim = ':where(:not([class~="bg-violet-700"]):not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-amber-600"]):not([class~="bg-amber-700"]):not([class~="bg-amber-800"]):not([class~="bg-emerald-700"]):not([class~="bg-emerald-800"]):not([class~="bg-rose-700"]):not([class~="bg-rose-800"]):not([class~="bg-sky-700"]))';
   style.textContent = [
     `${S} button,${S} a,${S} summary,${S} [role="button"],${S} input,${S} select,${S} textarea{touch-action:manipulation}`,
+    `${S} [data-share-close]{inset-inline-end:0.75rem}`,
+    `${S} [data-mailbox-title]{padding-inline-end:3.75rem}`,
     `${S} :focus-visible{outline:2px solid #7c3aed;outline-offset:2px}`,
     `@media (prefers-contrast: more){${S}:not(${DKHC},[data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="dim"]) *) :is(button,input,select,textarea){border-width:2px !important;border-color:#0f172a !important}${S}:not(${DKHC},[data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="dim"]) *) :is(p,span,label,li,small){color:#0f172a !important}}`,
     `@media (forced-colors: active){${S}{border:2px solid CanvasText !important}${S} :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}`,
@@ -62,6 +64,8 @@ function _ensureShareSessionA11yCss() {
     `  ${DK} ${S} ${prim}, ${DK} ${S} ${prim} * { color: #ffffff !important; }`,
     `  ${DK} ${S} button${notPrim} { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }`,
     `  ${DK} ${S} button${notPrim} * { color: #f8fafc !important; }`,
+    `  ${DK} ${S} button:disabled { background-color: #0f172a !important; border: 1px dashed #64748b !important; color: #94a3b8 !important; opacity: 1 !important; }`,
+    `  ${DK} ${S} button:disabled * { color: #94a3b8 !important; }`,
     `  ${DK} ${S} :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }`,
     `  ${DK} ${S} :is(input,textarea)::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }`,
     `  ${DK} ${S} :focus-visible { outline: 3px solid #93c5fd !important; outline-offset: 2px !important; }`,
@@ -74,6 +78,10 @@ function _ensureShareSessionA11yCss() {
     `  ${HC} ${S} button${notPrim}:not([aria-pressed="true"]) *:not(${prim}), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${S} button${notPrim}:not([aria-pressed="true"]) *:not(${prim}) { color: #ffff00 !important; }`,
     `  ${HC} ${S} :is(${prim},button[aria-pressed="true"]), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${S} :is(${prim},button[aria-pressed="true"]) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }`,
     `  ${HC} ${S} :is(${prim},button[aria-pressed="true"]) *, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${S} :is(${prim},button[aria-pressed="true"]) * { color: #000000 !important; background: transparent !important; }`,
+    `  ${HC} ${S} button:hover:not(:disabled), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${S} button:hover:not(:disabled) { background-color: #ffff00 !important; border-color: #ffff00 !important; color: #000000 !important; }`,
+    `  ${HC} ${S} button:hover:not(:disabled) *, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${S} button:hover:not(:disabled) * { color: #000000 !important; background: transparent !important; }`,
+    `  ${HC} ${S} button:disabled, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${S} button:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }`,
+    `  ${HC} ${S} button:disabled *, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${S} button:disabled * { color: #cbd5e1 !important; }`,
     `  ${HC} ${S} :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${S} :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) { background-color: #000000 !important; border: 2px solid #ffffff !important; color: #ffffff !important; }`,
     `  ${HC} ${S} :is(input,textarea)::placeholder { color: #ffff00 !important; opacity: 1 !important; }`,
     `  ${HC} ${S} :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }`,
@@ -206,7 +214,7 @@ function HomeworkQrDialogView(props) {
   }, [activeQrDialogRef, setQrShareModal]);
   return (
 <div ref={activeQrDialogRef} tabIndex={-1} data-share-session-surface="true" data-help-key="homework_qr_dialog_panel" className="bg-gradient-to-b from-violet-50 to-white rounded-3xl shadow-2xl border border-violet-200 p-6 text-center max-w-md w-full relative max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <button type="button" onClick={() => setQrShareModal(null)} className={`absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:bg-slate-100 ${qrFocusBtn}`} aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
+            <button type="button" data-share-close onClick={() => setQrShareModal(null)} className={`absolute top-3 end-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:bg-slate-100 ${qrFocusBtn}`} aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
             <div aria-hidden="true" className="mx-auto mb-3 w-14 h-14 rounded-2xl bg-violet-700 text-white flex items-center justify-center shadow-lg shadow-violet-200"><ClipboardList size={28} aria-hidden="true"/></div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 border border-amber-300 px-3 py-1 text-xs font-black uppercase tracking-wider text-amber-900 mb-2"><BookOpen size={13} aria-hidden="true"/> {t('share_collect.take_home_assignment') || 'Take-home assignment'}</div>
             <h2 id="alloflow-homework-qr-title" className="text-2xl font-black text-slate-900 mb-1">{qrShareModal.type === 'assignment-pack-hosted' ? deliveryText('share_collect.title_hosted', 'Hosted homework assignment') : qrShareModal.type === 'assignment-pack' ? deliveryText('share_collect.title_self_contained', 'Self-contained homework assignment') : deliveryText('share_collect.title_ready', 'Homework assignment ready')}</h2>
@@ -222,19 +230,19 @@ function HomeworkQrDialogView(props) {
             </div>
             )}
             {qrShareModal.noQr && (
-              <div className="mb-4 bg-amber-50 p-3 rounded-xl border border-amber-200 text-left">
+              <div className="mb-4 bg-amber-50 p-3 rounded-xl border border-amber-200 text-start">
                 <p className="text-xs text-amber-900 text-center">{t('share_collect.this_activity_is_too_large_for') || 'This activity is too large for a scannable QR code. The link was copied — paste it into Google Classroom, email, or any message.'}</p>
               </div>
             )}
             {Array.isArray(qrShareModal.resourceTitles) && qrShareModal.resourceTitles.length > 0 && (
-              <div className="mb-3 rounded-xl border border-slate-200 bg-white p-3 text-left">
+              <div className="mb-3 rounded-xl border border-slate-200 bg-white p-3 text-start">
                 <p className="text-xs font-black uppercase tracking-wider text-slate-600 mb-1">{t('share_collect.assignment_contents') || 'Assignment contents'}</p>
                 <ul className="text-xs text-slate-800 space-y-1">{qrShareModal.resourceTitles.slice(0, 5).map((name, index) => <li key={index} className="break-words">{index + 1}. {name}</li>)}</ul>
                 {qrShareModal.resourceTitles.length > 5 && <p className="text-xs text-slate-600 mt-1">+{qrShareModal.resourceTitles.length - 5} {t('share_collect.more_resources') || 'more resources'}</p>}
               </div>
             )}
             {delivery && (
-              <section data-reading-delivery-summary className="mb-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-left" aria-labelledby="assignment-reading-summary-title">
+              <section data-reading-delivery-summary className="mb-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-start" aria-labelledby="assignment-reading-summary-title">
                 <h3 id="assignment-reading-summary-title" className="text-sm font-black text-indigo-950">{deliveryText('share_collect.what_students_receive', 'What students receive')}</h3>
                 {delivery.contentsStatus && delivery.contentsStatus !== 'ready' && <p role="status" className="mt-1 text-xs text-amber-900">{deliveryText(delivery.contentsStatus === 'unavailable' ? 'share_collect.contents_unavailable' : 'share_collect.contents_pending', delivery.contentsStatus === 'unavailable' ? 'The reading contents could not be downloaded. Reconnect and reopen the link.' : 'The reading contents are awaiting download. Included resources have not been verified.')}</p>}
                 {delivery.openingTitle && <p className="mt-1 break-words text-xs text-slate-800"><strong>{deliveryText('share_collect.opens_first', 'Opens first:')}</strong> {delivery.openingTitle}</p>}
@@ -278,12 +286,12 @@ function HomeworkQrDialogView(props) {
                 <p className="mt-2 text-xs text-slate-600">{deliveryText('share_collect.packet_summary_scope', 'This describes the saved link. Use Test as student to check the reading experience.')}</p>
               </section>
             )}
-            <div className="mb-3 rounded-xl bg-violet-100 border border-violet-200 px-3 py-2 text-left">
+            <div className="mb-3 rounded-xl bg-violet-100 border border-violet-200 px-3 py-2 text-start">
               <p className="text-xs font-black text-violet-950">{t('share_collect.students_scan_to_open_the_assignment') || 'Students scan to open the assignment on their own time.'}</p>
               <p className="text-xs text-violet-800 mt-0.5">{t('share_collect.this_qr_does_not_join_your') || 'This QR does not join your class, show a session code, or connect to live pacing.'}</p>
             </div>
             {qrShareModal.type === 'assignment-pack-hosted' && qrShareModal.sharedActivity && (
-              <details className="mb-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-left">
+              <details className="mb-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-start">
                 <summary className="cursor-pointer text-xs font-black text-sky-900">{t('share_collect.manage_shared') || 'Manage shared'} {qrShareModal.sharedActivity.type === 'rating' ? _alloS2T("share_surfaces.ui.class_rating", "class rating") : qrShareModal.sharedActivity.type === 'survey' ? 'survey' : qrShareModal.sharedActivity.type === 'poll' ? _alloS2T("share_surfaces.ui.class_poll", "class poll") : qrShareModal.sharedActivity.type === 'discussion' ? _alloS2T("share_surfaces.ui.class_discussion", "class discussion") : qrShareModal.sharedActivity.type === 'exit-ticket' ? _alloS2T("share_surfaces.ui.exit_ticket", "exit ticket") : qrShareModal.sharedActivity.type === 'question_board' ? _alloS2T("share_surfaces.ui.question_board", "question board") : qrShareModal.sharedActivity.type === 'availability' ? _alloS2T("share_surfaces.ui.availability_poll", "availability poll") : qrShareModal.sharedActivity.type === 'signup' ? 'sign-up sheet' : 'class Word Cloud'}</summary>
                 <p className="mt-2 text-xs leading-relaxed text-sky-800">{qrShareModal.sharedActivity.type === 'rating' ? _alloS2T("share_surfaces.ui.students_rate_on_their_own_time", "Students rate on their own time. Only the anonymous distribution appears after the participation threshold.") : qrShareModal.sharedActivity.type === 'poll' ? _alloS2T("share_surfaces.ui.students_vote_on_their_own_time", "Students vote on their own time. Results update as learners submit responses.") : qrShareModal.sharedActivity.type === 'exit-ticket' ? _alloS2T("share_surfaces.ui.students_complete_the_exit_ticket_on", "Students complete the exit ticket on their own time. Open this section later from Recent homework links to review responses.") : (qrShareModal.sharedActivity.type === 'availability' || qrShareModal.sharedActivity.type === 'signup') ? _alloS2T("share_surfaces.ui.participants_choose_options_on_their_own", "Participants choose options on their own time. Open this section later from Recent homework links to review selections.") : _alloS2T("share_surfaces.ui.students_contribute_on_their_own_time", "Students contribute on their own time. Open this section later from Recent homework links to approve or hide entries.")}</p>
                 <div className="mt-3">
@@ -462,8 +470,8 @@ function ClassMailboxSetupView(props) {
     }
   }}
 >
-            <button type="button" ref={closeButtonRef} onClick={closeSetup} className={`absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:bg-slate-100 ${mbFocusBtn}`} aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
-            <h2 className="pr-10 text-xl font-black text-slate-900 mb-1">{t('mailbox.live_class_without_accounts') || 'Live class without accounts'} <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 rounded px-1.5 py-0.5 align-middle">{tx('mailbox.beta_badge', 'beta')}</span></h2>
+            <button type="button" data-share-close ref={closeButtonRef} onClick={closeSetup} className={`absolute top-3 end-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:bg-slate-100 ${mbFocusBtn}`} aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
+            <h2 data-mailbox-title className="pe-12 text-xl font-black text-slate-900 mb-1">{t('mailbox.live_class_without_accounts') || 'Live class without accounts'} <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 rounded px-1.5 py-0.5 align-middle">{tx('mailbox.beta_badge', 'beta')}</span></h2>
             {!mbConfig && !pendingMailboxShare && (
               <fieldset data-help-key="class_mailbox_mode_choice" className="my-3">
                 <legend className="font-bold text-sm text-slate-800">{tx('mailbox.choose_type', 'Choose a mailbox')}</legend>
@@ -517,7 +525,7 @@ function ClassMailboxSetupView(props) {
                 <summary data-help-key="class_mailbox_privacy_checklist" className="cursor-pointer font-black">{t('mailbox.k_12_privacy_ferpa_checklist_is') || 'K–12 privacy / FERPA checklist: is this appropriate for my class?'}</summary>
                 <div className="mt-2 space-y-2 leading-relaxed">
                   <p><b>{t('mailbox.a_google_account_alone_does_not') || 'A Google account alone does not make a workflow FERPA-compliant.'}</b> {t('mailbox.use_a_school_managed_google_workspace') || 'Use a school-managed Google Workspace for Education account when available, confirm that Apps Script and this workflow are approved by your school or district, and follow local consent, records, security, and retention policies. If your administrator blocks “Anyone” web apps, ask IT rather than bypassing that control with a personal account.'}</p>
-                  <ul className="list-disc ml-4 space-y-1">
+                  <ul className="list-disc ms-4 space-y-1">
                     <li>{t('mailbox.use_student_codenames_do_not_ask') || 'Use student codenames; do not ask students to enter names, emails, disability information, or other unnecessary identifiers.'}</li>
                     <li>{t('mailbox.treat_each_qr_link_as_a') || 'Treat each QR/link as a classroom invitation: anyone who receives it can attempt to join or submit until it expires.'}</li>
                     <li>{lite ? tx('mailbox.lite_admin', 'Keep the admin token private and rotate it if exposed. End sessions after class.') : t('mailbox.keep_the_admin_token_private_rotate') || 'Keep the admin token private, rotate it if exposed, and delete submission/homework files from Drive according to district retention rules.'}</li>
@@ -528,7 +536,7 @@ function ClassMailboxSetupView(props) {
               </details>
               <details className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
                 <summary className="cursor-pointer font-black">{t('mailbox.what_is_stored_where_and_for') || 'What is stored, where, and for how long?'}</summary>
-                <ul className="mt-2 list-disc ml-4 space-y-1 leading-relaxed">
+                <ul className="mt-2 list-disc ms-4 space-y-1 leading-relaxed">
                   <li>{t('mailbox.live_messages_and_class_state_bounded') || 'Live messages and class state: bounded Apps Script cache, normally expiring within 45 minutes to 6 hours and eligible for earlier eviction.'}</li>
                   <li>{t('mailbox.session_recovery_marker_and_random_secret') || 'Session recovery marker and random secret: Script Properties for at most 6 hours.'}</li>
 {!lite && <>                  <li>{t('mailbox.hosted_homework_and_completed_mailbox_submission') || 'Hosted homework and completed mailbox submissions: ordinary files in your private “AlloFlow Class Mailbox” Drive folder until you delete them.'}</li>
@@ -538,7 +546,7 @@ function ClassMailboxSetupView(props) {
               </details>
 {!lite && <><details className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-950">
                 <summary className="cursor-pointer font-black">{t('mailbox.how_do_student_saving_and_submissions') || 'How do student saving and submissions work in each mode?'}</summary>
-                <ul className="mt-2 list-disc ml-4 space-y-1 leading-relaxed">
+                <ul className="mt-2 list-disc ms-4 space-y-1 leading-relaxed">
                   <li><b>{t('mailbox.mailbox_live_session_or_mailbox_hosted') || 'Mailbox live session or mailbox-hosted homework:'}</b> {t('mailbox.save_submit_uploads_json') || 'Save & Submit uploads the complete student-work JSON automatically to your private Drive mailbox folder. If delivery fails, the student receives a backup download instead.'}</li>
                   <li><b>{t('mailbox.standard_firebase_live_session') || 'Standard Firebase live session:'}</b> {t('mailbox.live_quiz_answer_content_travels_peer') || 'live quiz answer content travels peer-to-peer to the teacher. If that connection is unavailable, only a content-free submission receipt syncs and the answer remains unscored. Progress signals and supported activity metadata sync during the session; the complete portfolio is not retained as a permanent Firebase record.'}</li>
                   <li><b>{t('mailbox.self_contained_non_live_homework') || 'Self-contained/non-live homework:'}</b> {t('mailbox.work_stays_on_the_student_device') || 'work stays on the student device until they download the submission file and send it through your approved LMS, email, or other school workflow.'}</li>
@@ -549,7 +557,7 @@ function ClassMailboxSetupView(props) {
             {!mbConfig && (
               <div>
                 {lite ? <>
-                <ol className="list-decimal ml-5 space-y-3 mb-3 text-sm text-slate-800">
+                <ol className="list-decimal ms-5 space-y-3 mb-3 text-sm text-slate-800">
                   <li>{tx('mailbox.lite_account', 'Use a district-approved school account.')} <button type="button" data-help-key="class_mailbox_copy_script" className={mbFocusBtn + ' font-bold underline text-indigo-700 min-h-11'} onClick={copyLite}>{tx('mailbox.lite_copy_script', 'Copy private Lite script')}</button>
                     <br/>{tx('mailbox.lite_copy_warning', 'The copy contains your key. Keep it private and leave this tab open.')}</li>
                   <li><a className="font-bold text-indigo-700 underline" href="https://script.new" target="_blank" rel="noopener noreferrer">{tx('mailbox.lite_project', 'Open a new Apps Script project')}</a>. {tx('mailbox.lite_save', 'Replace the starter code, review it, name it Mailbox Lite and save. Keep your full mailbox separate.')}</li>
@@ -558,13 +566,13 @@ function ClassMailboxSetupView(props) {
                 </ol>
                 <details className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700" data-mailbox-lite-manifest="true">
                   <summary className="cursor-pointer font-bold text-slate-800">{tx('mailbox.lite_it_manifest_summary', 'Optional for school IT: pin zero OAuth scopes (appsscript.json)')}</summary>
-                  <ul className="mt-2 list-disc ml-4 space-y-1.5 leading-relaxed">
+                  <ul className="mt-2 list-disc ms-4 space-y-1.5 leading-relaxed">
                     <li>{tx('mailbox.lite_it_manifest_steps', 'In Project Settings, enable Show appsscript.json manifest file. Replace that file with this zero-scope manifest ("oauthScopes": []) and save:')} <button type="button" onClick={() => copyWithFeedback(liteManifest, 'liteManifest', tx('mailbox.lite_manifest_copied', 'Zero-scope Lite manifest copied to clipboard.'))} className={`font-bold text-indigo-700 underline underline-offset-2 ${mbFocusBtn}`}>{tx('mailbox.copy_lite_manifest', 'copy zero-scope manifest')}</button></li>
                     <li>{tx('mailbox.lite_it_scope_guarantee', 'Mailbox Lite uses only Apps Script CacheService, PropertiesService, LockService, ContentService and Utilities — never DriveApp, Session, GmailApp, FormApp or UrlFetchApp.')}</li>
                   </ul>
                 </details></> : <>
 <p className="text-xs text-slate-700 mb-2 font-bold">{t('mailbox.one_time_setup_about_3_5') || 'One-time setup (about 3–5 minutes):'}</p>
-                <ol className="text-xs text-slate-600 list-decimal ml-4 space-y-1.5 mb-3">
+                <ol className="text-xs text-slate-600 list-decimal ms-4 space-y-1.5 mb-3">
                   <li>{t('mailbox.sign_into_the') || 'Sign into the'} <b>{t('mailbox.school_managed_google_account') || 'school-managed Google account'}</b> {t('mailbox.that_should_own_the_mailbox_and') || 'that should own the mailbox and confirm this use is allowed by your school or district.'}</li>
                   <li>{t('mailbox.copy_and_review_the_mailbox_script') || 'Copy and review the mailbox script:'} <button type="button" data-help-key="class_mailbox_copy_script" onClick={copyMailboxScriptSource} disabled={mailboxScriptState.status !== 'ready'} aria-busy={mailboxScriptState.status === 'loading'} className="font-bold text-indigo-700 underline underline-offset-2 disabled:cursor-wait disabled:text-slate-500">{mailboxScriptState.status === 'loading' ? _alloS2T("share_surfaces.ui.preparing_script_code", "preparing script code…") : mailboxScriptState.status === 'error' ? _alloS2T("share_surfaces.ui.script_unavailable", "script unavailable") : _alloS2T("share_surfaces.ui.copy_script_code", "copy script code")}</button>{mailboxScriptState.status === 'error' && <> (<button type="button" onClick={retryMailboxScriptSource} className="font-bold text-indigo-700 underline underline-offset-2">{t('mailbox.retry_loading') || 'retry loading'}</button>)</>} {t('mailbox.or') || '(or'} <a href="https://alloflow-cdn.pages.dev/apps_script/session_mailbox/Code.gs" target="_blank" rel="noopener noreferrer" className="font-bold text-indigo-700 underline underline-offset-2">{t('mailbox.view_the_same_source_online') || 'view the same source online'}</a>). {tx('mailbox.auto_token_note', 'A private admin token is automatically baked into the copied script and pre-filled below.')}</li>
                   <li>{scriptEditorStep()} {tx('mailbox.replace_starter', 'In Code.gs, select all the starter code with Ctrl+A (Cmd+A on a Mac). Paste the copied script and save it. Rename the project “AlloFlow Class Mailbox”.')}</li>
@@ -573,7 +581,7 @@ function ClassMailboxSetupView(props) {
                 </ol>
                 <details className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700">
                   <summary className="cursor-pointer font-bold text-slate-800">{tx('mailbox.optional_it_setup', 'Optional for school IT: narrow Drive permissions (appsscript.json) or manual editor setup')}</summary>
-                  <ul className="mt-2 list-disc ml-4 space-y-1.5 leading-relaxed">
+                  <ul className="mt-2 list-disc ms-4 space-y-1.5 leading-relaxed">
                     <li>{tx('mailbox.owner_manifest_setup', 'In Project Settings, enable Show appsscript.json manifest file. Replace that file with this manifest and save:')} <button type="button" onClick={() => copyToClipboard(ownerManifest)} className="font-bold text-indigo-700 underline underline-offset-2">{tx('mailbox.copy_owner_manifest', 'copy manifest')}</button></li>
                     <li>{tx('mailbox.owner_editor_setup', 'In the Apps Script editor, select setupMailboxOwner and click Run as the account deploying the script. Review the permission request, including email identity. Setup preserves an existing admin token.')}</li>
                     <li>{tx('mailbox.admin_from_properties', 'In Project Settings → Script properties, copy admin into the Admin token field below. Keep it private. Public web requests cannot create a token.')}</li>
@@ -798,7 +806,7 @@ function ClassMailboxSetupView(props) {
                 </button>
                 {mbQrSvg ? (
                   <div className="flex justify-center mb-3">
-                    <div role="img" aria-label={t('mailbox.qr_aria') || 'Class Mailbox live-session QR code'} className="bg-white border border-slate-200 rounded-xl p-3 w-48 h-48 [&_svg]:w-full [&_svg]:h-full shadow-sm" dangerouslySetInnerHTML={{ __html: mbQrSvg }} />
+                    <div data-allo-qr-preserve="true" role="img" aria-label={t('mailbox.qr_aria') || 'Class Mailbox live-session QR code'} className="bg-white border border-slate-200 rounded-xl p-3 w-48 h-48 [&_svg]:w-full [&_svg]:h-full shadow-sm" dangerouslySetInnerHTML={{ __html: mbQrSvg }} />
                   </div>
                 ) : mbQrError ? (
                   <p role="alert" className="mb-3 text-center text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">{t('mailbox.qr_unavailable') || 'QR unavailable — copy the link or class code below.'}</p>
@@ -827,7 +835,7 @@ function ClassMailboxSetupView(props) {
                   {Object.keys(mbRoster).length > 0 && <ul aria-labelledby="alloflow-mailbox-roster-status" className="m-0 list-none space-y-0.5 p-0">{Object.entries(mbRoster).map(([uid, s]) => {
                     const stale = mbNow && s.at && (mbNow - s.at > 150000);
                     return (
-                      <li key={uid} className={`flex items-start justify-between text-xs py-0.5 ${stale ? 'text-slate-600' : 'text-slate-700'}`}>
+                      <li key={uid} className={`flex items-center justify-between gap-2 text-xs py-0.5 ${stale ? 'text-slate-600' : 'text-slate-700'}`}>
                         <span className="min-w-0 break-words text-start font-bold"><bdi>{s.name}</bdi>{stale ? (" " + _alloS2T("share_surfaces.ui.away", "· away?")) : ''}</span>
                         <span className="flex items-center gap-1 shrink-0">
                           {s.rtc && !stale && <span role="img" aria-label={t('mailbox.rtc_aria') || 'real-time connection'} title={t('mailbox.rtc_title') || 'Real-time connection'}>⚡</span>}
@@ -839,7 +847,7 @@ function ClassMailboxSetupView(props) {
                               onClick={() => handleRemoveLiveStudent(uid, (stale || !s.rtc) ? 'forget' : 'remove')}
                               aria-label={tx((stale || !s.rtc) ? 'mailbox.forget_student_aria' : 'mailbox.remove_student_aria', (stale || !s.rtc) ? 'Forget {name} from roster' : 'Remove {name} from session', { name: s.name || 'Student' })}
                               title={(stale || !s.rtc) ? (t('mailbox.forget_student_title') || 'Forget from roster') : (t('mailbox.remove_student_title') || 'Remove from live session')}
-                              className={`ml-1 rounded border px-1.5 py-0.5 text-[10px] font-bold ${(stale || !s.rtc) ? 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100' : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'} ${mbFocusBtn}`}
+                              className={`ms-1 min-h-11 rounded border px-2.5 py-1 text-xs font-bold ${(stale || !s.rtc) ? 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100' : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'} ${mbFocusBtn}`}
                             >
                               {(stale || !s.rtc) ? (t('mailbox.forget_student') || 'Forget') : (t('mailbox.remove_student') || 'Remove')}
                             </button>
@@ -851,7 +859,7 @@ function ClassMailboxSetupView(props) {
                 </div>
                 <button type="button" role="switch" data-help-key="class_mailbox_pacing_switch" aria-checked={mbMode === 'sync'} onClick={() => setMbMode(m => m === 'sync' ? 'async' : 'sync')} className={`w-full min-h-11 flex items-center justify-between gap-2 text-xs font-bold rounded-lg px-3 py-2 mb-2 border text-start ${mbFocusBtn} ${mbMode === 'sync' ? 'text-emerald-900 bg-emerald-50 border-emerald-300' : 'text-sky-900 bg-sky-50 border-sky-300'}`}>
                   <span>{mbMode === 'sync' ? _alloS2T("share_surfaces.ui.teacher_led_students_follow_your_screen", "Teacher-led: students follow your screen (tap to switch)") : _alloS2T("share_surfaces.ui.student_paced_students_explore_independently", "Student-paced: students explore independently (tap to switch)")}</span>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black uppercase ${mbMode === 'sync' ? 'bg-emerald-700 text-white' : 'bg-sky-700 text-white'}`}>{mbMode === 'sync' ? _alloS2T("share_surfaces.ui.sync", "Sync") : _alloS2T("share_surfaces.ui.self_paced", "Self-paced")}</span>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-black uppercase ${mbMode === 'sync' ? 'bg-emerald-700 text-white' : 'bg-sky-700 text-white'}`}>{mbMode === 'sync' ? _alloS2T("share_surfaces.ui.sync", "Sync") : _alloS2T("share_surfaces.ui.self_paced", "Self-paced")}</span>
                 </button>
                 <button type="button" data-help-key="class_mailbox_resend_pack" onClick={shareFullPackToMailbox} disabled={mbBusy} className={`w-full min-h-11 flex items-center justify-center gap-2 text-xs font-bold text-indigo-800 hover:text-indigo-900 bg-indigo-50 border border-indigo-300 hover:border-indigo-400 rounded-lg p-2 disabled:opacity-60 mb-2 ${mbFocusBtn}`}>
                   {t('mailbox.re_send_full_pack_troubleshooting_it') || 'Re-send full pack (troubleshooting — it already syncs automatically)'}

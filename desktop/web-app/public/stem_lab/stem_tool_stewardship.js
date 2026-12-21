@@ -1418,6 +1418,70 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('stewardshipHub
   // Only one report can own the browser print lifecycle at a time.
   var stewardshipActivePrint = null;
 
+  var STEW_MAP_STUDY_CFG = {
+    attr: 'data-stewardship-3d', rot: { x: 30, y: -18 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.74); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x051411, hc ? 0 : 0x0f172a);
+      shade(0, -0.5, 0, 6.2, 3.6, 0.5);
+      // Biosphere disc platform
+      var disc = new T.Mesh(new T.CylinderGeometry(2.35, 2.45, 0.14, 48), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0b1622, roughness: 0.88 }));
+      disc.position.set(0, -0.07, 0); S.model.add(disc);
+      var ring = new T.Mesh(new T.TorusGeometry(1.62, 0.018, 8, 48), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x334155, emissive: hc ? 0xffff00 : 0x1e293b, emissiveIntensity: 0.25 }));
+      ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.02, 0); S.model.add(ring);
+      // Central stewardship hub dome
+      var hubCol = parseInt(String(m.hubColor || '#34d399').replace('#', ''), 16) || 0x34d399;
+      var hub = new T.Mesh(new T.CylinderGeometry(0.32, 0.40, 0.48, 24), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x1e293b, emissive: hc ? 0xffff00 : hubCol, emissiveIntensity: hc ? 0.35 : 0.22, roughness: 0.35 }));
+      hub.position.set(0, 0.24, 0); S.model.add(hub);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        var hlb = mkLbl(T, String(m.hubLabel || 'System').slice(0, 20), { pos: [0, 0.72, 0], color: '#f8fafc', border: hc ? '#ffff00' : (m.hubColor || '#34d399'), height: 0.16, hc: hc });
+        if (hlb) S.model.add(hlb);
+      }
+      // Surrounding entity health towers (height = health hv 0..100!)
+      var nodes = Array.isArray(m.nodes) ? m.nodes : [];
+      var N = Math.max(1, nodes.length);
+      nodes.forEach(function (nd, i) {
+        var ang = (i / N) * Math.PI * 2 - Math.PI / 2;
+        var R = 1.62;
+        var nx = R * Math.cos(ang), nz = R * Math.sin(ang);
+        var hv = Math.max(0, Math.min(100, Number(nd.hv) || 0));
+        var th = 0.18 + (hv / 100) * 1.42;
+        var col = hv >= 60 ? (hc ? 0x00ff00 : 0x86efac) : (hv >= 30 ? (hc ? 0xffff00 : 0xfbbf24) : (hc ? 0xff4dff : 0xfca5a5));
+        var tw = new T.Mesh(new T.CylinderGeometry(0.18, 0.22, th, 16), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: hc ? 0.32 : 0.22, roughness: 0.3 }));
+        tw.position.set(nx, th / 2, nz); S.model.add(tw);
+        // Connecting feedback arc spoke (solid improving, dashed worsening, thin steady)
+        var sState = nd.state || 'steady';
+        var eCol = sState === 'improving' ? (hc ? 0x00ff00 : 0x34d399) : (sState === 'worsening' ? (hc ? 0xff4dff : 0xf43f5e) : (hc ? 0x00ffff : 0x64748b));
+        var eMat = new T.MeshStandardMaterial({ color: eCol, emissive: eCol, emissiveIntensity: sState === 'steady' ? 0.1 : 0.32 });
+        var p0 = new T.Vector3(0, 0.38, 0), pM = new T.Vector3(nx * 0.5, 0.62, nz * 0.5), p1 = new T.Vector3(nx, Math.min(0.6, th), nz);
+        var cv = new T.QuadraticBezierCurve3(p0, pM, p1);
+        if (sState === 'worsening') {
+          for (var k = 0; k < 6; k++) {
+            var a = cv.getPoint(k / 6), b = cv.getPoint((k + 0.58) / 6);
+            S.model.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(a, b), 2, 0.036, 6, false), eMat));
+          }
+        } else {
+          S.model.add(new T.Mesh(new T.TubeGeometry(cv, 18, sState === 'improving' ? 0.042 : 0.024, 6, false), eMat));
+        }
+        if (mkLbl) {
+          var lbl = String(nd.name || '').length > 15 ? String(nd.name).slice(0, 14) + '…' : String(nd.name || '');
+          var dTxt = nd.d ? ' (' + (nd.d > 0 ? '+' : '') + nd.d + ')' : '';
+          var nlb = mkLbl(T, lbl + ' ' + nd.v + dTxt, { pos: [nx * 1.12, th + 0.24, nz * 1.12], color: '#f8fafc', border: hc ? (hv >= 60 ? '#00ff00' : (hv >= 30 ? '#ffff00' : '#ff4dff')) : (hv >= 60 ? '#86efac' : (hv >= 30 ? '#fbbf24' : '#fca5a5')), height: 0.145, hc: hc });
+          if (nlb) S.model.add(nlb);
+        }
+      });
+      S.target.set(0, 0.58, 0);
+      S.fitPts = [
+        new T.Vector3(-2.55, -0.18, -2.35),
+        new T.Vector3(2.55, -0.18, 2.35),
+        new T.Vector3(-2.55, 1.98, 2.35),
+        new T.Vector3(2.55, 1.98, -2.35)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('stewardshipHub', {
     icon: '\u267B\uFE0F',
     label: 'Environmental Stewardship Campaigns',
@@ -2503,7 +2567,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('stewardshipHub
                 });
                 var ringC = 2 * Math.PI * 20;
                 var hcS = isContrast;
-                return h('svg', { 'data-stewardship-system-map': 'true', 'aria-describedby': inquiryId + '-scenario-' + scenario.id + '-current-summary', width: '100%', viewBox: '0 0 ' + W + ' ' + Hh, style: { maxWidth: 540, display: 'block', margin: '0 auto', borderRadius: 10 }, role: 'img', 'aria-label': t('stem.stewardship.system_map_aria', 'System map of {label}: {count} interconnected parts; your last decision shifted the highlighted ones.').replace('{label}', scenario.label).replace('{count}', String(N)) },
+                var stewMap2d = h('svg', { 'data-stewardship-system-map': 'true', 'aria-describedby': inquiryId + '-scenario-' + scenario.id + '-current-summary', width: '100%', viewBox: '0 0 ' + W + ' ' + Hh, style: { maxWidth: 540, display: 'block', margin: '0 auto', borderRadius: 10 }, role: 'img', 'aria-label': t('stem.stewardship.system_map_aria', 'System map of {label}: {count} interconnected parts; your last decision shifted the highlighted ones.').replace('{label}', scenario.label).replace('{count}', String(N)) },
                   !hcS && h('defs', null,
                     h('radialGradient', { id: 'stew-map-well', cx: '50%', cy: '48%', r: '58%' },
                       h('stop', { offset: '0%', stopColor: '#132a24' }),
@@ -2554,6 +2618,29 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('stewardshipHub
                     );
                   })
                 );
+                if (!(window.StemLab && window.StemLab.StudyStage)) return stewMap2d;
+                var smNodes = nodes.map(function (nd) { return { name: nd.ent.name, v: nd.v, hv: nd.hv, d: nd.d, state: nd.change.state }; });
+                var smModel = {
+                  sig: [scenario.id, smNodes.map(function (n) { return n.v + '_' + n.d; }).join(','), hcS ? 1 : 0].join('|'),
+                  hc: hcS, hubLabel: scenario.label, hubColor: stewardshipAccent(scenario.color), nodes: smNodes
+                };
+                var smCap = '3D system map of ' + scenario.label + ' — tower height shows condition health; curved arcs show feedback changes (drag to orbit).';
+                var smLeg = [
+                  { color: hcS ? '#00ff00' : '#86efac', label: __alloT('stem.stewardship.study_leg_good', 'Healthy / improving') },
+                  { color: hcS ? '#ffff00' : '#fbbf24', label: __alloT('stem.stewardship.study_leg_mid', 'Watch / steady') },
+                  { color: hcS ? '#ff4dff' : '#fca5a5', label: __alloT('stem.stewardship.study_leg_bad', 'At risk / worsening') }
+                ];
+                return h('div', { style: { width: '100%', minWidth: 0 } },
+                  h(window.StemLab.StudyStage, {
+                    React: React, t: __alloT, name: 'stewardship', compareColumns: 420,
+                    cfg: STEW_MAP_STUDY_CFG, height: 'clamp(225px,29vw,320px)', contrast: hcS,
+                    editorLabel: __alloT('stem.stewardship.study_2d', '2D map'),
+                    title: __alloT('stem.stewardship.study_views', 'System map views'),
+                    views: [
+                      { label: __alloT('stem.stewardship.study_3d', '3D system map'), description: smCap, caption: smCap, legend: smLeg, model: smModel },
+                      { label: __alloT('stem.stewardship.study_compare', 'Compare'), paired: true, description: smCap, caption: smCap, legend: smLeg, model: smModel }
+                    ]
+                  }, stewMap2d));
               })(),
               h('div', { 'data-stewardship-change-legend': 'true', style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)', textAlign: 'center', marginTop: 8, lineHeight: 1.5 } }, __alloT('stem.stewardship.system_map_change_legend', 'Ring colors show condition. Solid green spokes mean improving; dashed rose spokes mean worsening. Numbers show score changes: lower can be healthier. Open System data for full names, conditions, and changes.'))
             ),

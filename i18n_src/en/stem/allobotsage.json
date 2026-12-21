@@ -1,5 +1,12 @@
 {
   "allobotsage": {
+    "study_2d": "2D quadrant",
+    "study_3d": "3D balance deck",
+    "study_compare": "Compare",
+    "study_views": "Workload balance views",
+    "study_leg_good": "High learning / safe",
+    "study_leg_risk": "Low learning / risky",
+    "study_leg_cur": "Current setting",
     "sr_preset_save_cancelled": "Preset save cancelled.",
     "sr_preset_kept": "Preset kept.",
     "sr_rested_at_shrine_advancing": "Rested at shrine. Advancing.",

@@ -18,7 +18,7 @@
 .v-wrong .v-text { color: var(--ink); }
 .v-tools { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; }
 .v-tools .btn { min-height: 2.75rem; padding: 0.25rem 0.75rem; font-size: 0.875rem; }
-.v-warn { grid-column: 1 / -1; margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--ink); border-left: 4px solid var(--ink); padding-left: 0.5rem; }
+.v-warn { grid-column: 1 / -1; margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--ink); border-inline-start: 4px solid var(--ink); padding-inline-start: 0.5rem; }
 .v-edit { grid-column: 1 / -1; display: grid; gap: 0.4rem; }
 .v-edit input, .v-edit textarea { display: block; width: 100%; min-height: 2.75rem; padding: 0.45rem 0.65rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
 .v-edit textarea { min-height: 4.5rem; resize: vertical; }
@@ -111,7 +111,7 @@
 }
 
 :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html[class~="theme-contrast"]) .v-warn {
-  border-left-color: var(--accent);
+  border-inline-start-color: var(--accent);
   color: var(--ink);
 }
 

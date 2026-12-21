@@ -1,5 +1,11 @@
 {
   "dataplot": {
+    "study_2d": "2D chart",
+    "study_3d": "3D data stage",
+    "study_compare": "Compare",
+    "study_views": "Data plot views",
+    "study_leg_series": "Data values",
+    "study_leg_out": "Outlier",
     "tab_data_tools": "Data tools",
     "tab_sampling_effects": "Sampling effects",
     "regression_model_choice": "Regression model",

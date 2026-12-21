@@ -3455,6 +3455,67 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   // ═══════════════════════════════════════════════════════════════
   // TOOL REGISTRATION
   // ═══════════════════════════════════════════════════════════════
+  var SE_STUDY_CFG = {
+    attr: 'data-spaceexplorer-3d', rot: { x: 26, y: -22 }, fov: 32, fitSlack: 1.18,
+    lights: function(T, sc) { window.StemLab.studyLights(T, sc, 0.85); },
+    build: function(T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x050814, hc ? 0 : 0x1e1b4b);
+      shade(0, -0.55, 0, 5.2, 3.6, 0.5);
+      // Subtle ecliptic plane reference grid ring
+      var eGrid = new T.Mesh(new T.RingGeometry(0.15, 2.75, 48), new T.MeshStandardMaterial({ color: hc ? 0x222200 : 0x1e293b, transparent: true, opacity: hc ? 0.35 : 0.25, side: T.DoubleSide }));
+      eGrid.rotation.x = Math.PI / 2; eGrid.position.y = -0.02; S.model.add(eGrid);
+      // Outcome palette
+      var stateHex = hc ? (m.state === 'crash' ? 0xff4dff : m.state === 'escape' ? 0x00ffff : m.state === 'decay' ? 0xffff00 : 0x00ff00)
+        : (m.state === 'crash' ? 0xf87171 : m.state === 'escape' ? 0x38bdf8 : m.state === 'decay' ? 0xfbbf24 : 0x4ade80);
+      // Central body (star/planet) at focus of ellipse
+      var a = Math.max(0.75, Math.min(2.15, 0.45 + m.sma * 0.2));
+      var ecc = Math.max(0, Math.min(0.92, m.ecc));
+      var b = Math.max(0.32, a * Math.sqrt(Math.max(0.05, 1 - ecc * ecc)));
+      var c = a * ecc;
+      var starR = 0.24;
+      var starX = -c * 0.65;
+      var star = new T.Mesh(new T.SphereGeometry(starR, 24, 18), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfde047, emissive: hc ? 0x666600 : 0xf59e0b, emissiveIntensity: 0.72, roughness: 0.25 }));
+      star.position.set(starX, 0, 0); S.model.add(star);
+      // Translucent atmospheric drag shell scaled by drag%
+      var dragR = starR + 0.08 + (m.drag / 100) * 0.56;
+      var dragShell = new T.Mesh(new T.SphereGeometry(dragR, 20, 14), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xf97316, transparent: true, opacity: hc ? 0.22 : (0.1 + m.drag / 400), roughness: 0.5 }));
+      dragShell.position.set(starX, 0, 0); S.model.add(dragShell);
+      // Tilted 3D Keplerian orbit tube
+      var ellCX = starX + c;
+      var tilt = 0.14;
+      var orbitPts = [];
+      for (var k = 0; k <= 48; k++) {
+        var th = (k / 48) * Math.PI * 2;
+        var ox = ellCX + a * Math.cos(th);
+        var oz = b * Math.sin(th);
+        var oy = oz * Math.sin(tilt);
+        orbitPts.push(new T.Vector3(ox, oy, oz * Math.cos(tilt)));
+      }
+      if (T.TubeGeometry && T.CatmullRomCurve3) {
+        S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(orbitPts, true), 56, 0.036, 8, true), new T.MeshStandardMaterial({ color: stateHex, emissive: stateHex, emissiveIntensity: 0.55, roughness: 0.25 })));
+      }
+      // Periapsis (-X edge) & Apoapsis (+X edge) markers + spacecraft beacon
+      var pPos = [ellCX - a, 0, 0], aPos = [ellCX + a, 0, 0];
+      var peri = new T.Mesh(new T.OctahedronGeometry(0.11, 0), new T.MeshStandardMaterial({ color: hc ? 0xff4dff : 0xfb7185, emissive: hc ? 0x660066 : 0xe11d48, emissiveIntensity: 0.6 }));
+      peri.position.set(pPos[0], pPos[1], pPos[2]); S.model.add(peri);
+      var apo = new T.Mesh(new T.OctahedronGeometry(0.11, 0), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: hc ? 0x005555 : 0x0284c7, emissiveIntensity: 0.6 }));
+      apo.position.set(aPos[0], aPos[1], aPos[2]); S.model.add(apo);
+      var craftPt = orbitPts[10];
+      var craft = new T.Mesh(new T.ConeGeometry(0.09, 0.24, 10), new T.MeshStandardMaterial({ color: 0xf8fafc, emissive: stateHex, emissiveIntensity: 0.5 }));
+      craft.position.set(craftPt.x, craftPt.y + 0.04, craftPt.z); craft.rotation.z = -Math.PI / 2; S.model.add(craft);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        var lp = mkLbl(T, 'Peri: ' + m.periTxt, { pos: [pPos[0], 0.44, 0.22], color: '#fecdd3', border: hc ? '#ff4dff' : '#fb7185', height: 0.2, hc: hc });
+        var la = mkLbl(T, 'Apo: ' + m.apoTxt, { pos: [aPos[0], 0.44, 0.22], color: '#bae6fd', border: hc ? '#00ffff' : '#38bdf8', height: 0.2, hc: hc });
+        var le = mkLbl(T, 'e = ' + m.ecc.toFixed(2), { pos: [ellCX, 0.72, -b * 0.65], color: '#f8fafc', border: '#' + stateHex.toString(16).padStart(6, '0'), height: 0.22, hc: hc });
+        if (lp) S.model.add(lp); if (la) S.model.add(la); if (le) S.model.add(le);
+      }
+      var maxR = Math.max(2.2, Math.abs(ellCX) + a + 0.45);
+      S.target.set(ellCX * 0.35, 0.05, 0);
+      S.fitPts = [new T.Vector3(-maxR * 0.75, -0.5, -b - 0.5), new T.Vector3(maxR, -0.5, b + 0.5), new T.Vector3(-maxR * 0.6, 0.95, b + 0.4), new T.Vector3(maxR, 0.95, -b - 0.4)];
+    }
+  };
   window.StemLab.registerTool('spaceExplorer', {
     _engine: _sePureEngine,
     cleanup: _seCleanup,
@@ -7035,13 +7096,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'text-xs text-slate-200 mt-1 font-mono' }, 'Periapsis \u2248 ' + perihelion.toFixed(2) + ' AU, Apoapsis \u2248 ' + aphelion.toFixed(2) + ' AU')
           ),
           // Live-rAF Zero-GC Keplerian Orbit, Hohmann Delta-V & Gravitational Slingshot Canvas
-          h('div', { className: 'rounded-xl border border-slate-600 bg-slate-950 p-2 overflow-hidden' },
-            h('canvas', {
-              role: 'img',
-              'aria-label': 'Keplerian orbital trajectory diagram: periapsis ' + perihelion.toFixed(2) + ' AU, apoapsis ' + aphelion.toFixed(2) + ' AU, eccentricity ' + iqOh.ecc.toFixed(2) + ', drag ' + iqOh.drag + ' percent.',
-              className: 'block w-full rounded-lg',
-              style: { width: '100%', height: '176px', display: 'block' },
-              ref: function(cvEl) {
+          (function() {
+            var ohCanvas2d = h('div', { className: 'rounded-xl border border-slate-600 bg-slate-950 p-2 overflow-hidden' },
+              h('canvas', {
+                role: 'img',
+                'aria-label': 'Keplerian orbital trajectory diagram: periapsis ' + perihelion.toFixed(2) + ' AU, apoapsis ' + aphelion.toFixed(2) + ' AU, eccentricity ' + iqOh.ecc.toFixed(2) + ', drag ' + iqOh.drag + ' percent.',
+                className: 'block w-full rounded-lg',
+                style: { width: '100%', height: '176px', display: 'block' },
+                ref: function(cvEl) {
                 if (!cvEl) return;
                 var nextSig = iqOh.sma.toFixed(2) + '|' + iqOh.ecc.toFixed(2) + '|' + iqOh.drag + '|' + ohState + '|' + (isContrast ? '1' : '0');
                 var prevSig = cvEl._ohSig;
@@ -7294,8 +7356,30 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 });
                 obs.observe(document.body, { childList: true, subtree: true });
               }
-            })
-          ),
+            }));
+            if (!window.StemLab || !window.StemLab.StudyStage) return ohCanvas2d;
+            var seSig = [iqOh.sma.toFixed(2), iqOh.ecc.toFixed(2), iqOh.drag, ohState, isContrast ? 1 : 0].join('|');
+            var seCap = '3D Keplerian orbit (' + ohState + ') · periapsis ' + perihelion.toFixed(2) + ' AU, apoapsis ' + aphelion.toFixed(2) + ' AU, e = ' + iqOh.ecc.toFixed(2) + ' (drag to orbit).';
+            var seLeg = [
+              { color: isContrast ? '#ffff00' : '#fde047', label: t('stem.spaceexplorer.study_leg_star', 'Central body & drag shell') },
+              { color: sm.color, label: t('stem.spaceexplorer.study_leg_orbit', 'Keplerian orbit path'), line: true },
+              { color: isContrast ? '#ff4dff' : '#fb7185', label: t('stem.spaceexplorer.study_leg_peri', 'Periapsis (closest)') },
+              { color: isContrast ? '#00ffff' : '#38bdf8', label: t('stem.spaceexplorer.study_leg_apo', 'Apoapsis (farthest)') }
+            ];
+            var seModel = { sig: seSig, hc: isContrast, sma: iqOh.sma, ecc: iqOh.ecc, drag: iqOh.drag, state: ohState, periTxt: perihelion.toFixed(2) + ' AU', apoTxt: aphelion.toFixed(2) + ' AU' };
+            return h('div', { style: { width: '100%', minWidth: 0 } },
+              h(window.StemLab.StudyStage, {
+                React: React, t: t, name: 'spaceexplorer', compareColumns: 380,
+                cfg: SE_STUDY_CFG, height: 'clamp(220px,29vw,310px)', contrast: isContrast,
+                editorLabel: t('stem.spaceexplorer.study_2d', '2D orbit'),
+                title: t('stem.spaceexplorer.study_views', 'Orbital mechanics views'),
+                views: [
+                  { label: t('stem.spaceexplorer.study_3d', '3D orbital plane'), description: seCap, caption: seCap, legend: seLeg, model: seModel },
+                  { label: t('stem.spaceexplorer.study_compare', 'Compare'), paired: true, description: seCap, caption: seCap, legend: seLeg, model: seModel }
+                ]
+              }, ohCanvas2d)
+            );
+          })(),
           // One-click Orbit Presets
           h('div', { className: 'flex flex-wrap items-center gap-1.5', role: 'group', 'aria-label': t('stem.spaceexplorer.orbit_presets_group', 'Orbital presets') },
             h('span', { className: 'text-xs font-bold text-slate-200' }, t('stem.spaceexplorer.orbit_presets_label', 'Try an orbit:')),

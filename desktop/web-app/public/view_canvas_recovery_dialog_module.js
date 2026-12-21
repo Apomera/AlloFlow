@@ -25,6 +25,11 @@ function _alloS2T(key, fallback, params) {
   }
   return out;
 }
+function _alloS2Plural(count, key, enBase, sgSuffix, plSuffix) {
+  var out = _alloS2T(key, enBase);
+  if (out === enBase) return enBase + (count === 1 ? sgSuffix : plSuffix);
+  return out;
+}
 // Auto-extracted cold-path view source. Edit this file, then rebuild its CDN module.
 
 // Extracted from AlloFlowANTI.txt (canvas-recovery-dialog).
@@ -1359,7 +1364,7 @@ function CanvasRecoveryDialogView(props) {
     count: safePdfCacheEntries.length || 1
   })), safeRecoverySnapshots.some(snapshot => snapshot?.workspace?.builderDraft) && /*#__PURE__*/React.createElement("span", {
     className: "rounded-full bg-indigo-100 px-2.5 py-1 text-indigo-900"
-  }, safeRecoverySnapshots.filter(snapshot => snapshot?.workspace?.builderDraft).length, " ", _alloS2T("canvas_recovery.ui.document_hub_draft", "Document Hub draft"), safeRecoverySnapshots.filter(snapshot => snapshot?.workspace?.builderDraft).length === 1 ? '' : 's'))), /*#__PURE__*/React.createElement("div", {
+  }, safeRecoverySnapshots.filter(snapshot => snapshot?.workspace?.builderDraft).length, " ", _alloS2Plural(safeRecoverySnapshots.filter(snapshot => snapshot?.workspace?.builderDraft).length, "canvas_recovery.ui.document_hub_draft", "Document Hub draft", '', 's')))), /*#__PURE__*/React.createElement("div", {
     className: "mt-3 space-y-2"
   }, safePdfCacheEntries.map(entry => {
     const isActive = entry.storageKey === pdfActiveRemediationStorageKey && Boolean(pdfFixResult || safeLastPdfAudit);

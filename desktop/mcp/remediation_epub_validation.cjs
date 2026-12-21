@@ -118,7 +118,7 @@ async function capabilitiesAsync(options) {
 }
 function fingerprint() {
   const { jar, ace, axePath } = resolveEpubTools();
-  const parts = [__filename, path.join(__dirname, 'remediation_ace_worker.cjs'), path.join(__dirname, 'remediation_ace_browser.cjs'), path.join(__dirname, 'remediation_epub_archive.cjs'), path.join(__dirname, 'vendor', 'manifest.json')];
+  const parts = [__filename, path.join(__dirname, 'remediation_ace_worker.cjs'), path.join(__dirname, 'remediation_ace_browser.cjs'), path.join(__dirname, 'remediation_ace_playwright_runner.cjs'), path.join(__dirname, 'remediation_epub_archive.cjs'), path.join(__dirname, 'vendor', 'manifest.json')];
   // The official MCPB packer omits conventional package-lock.json files; the
   // builder preserves their exact bytes under this explicit evidence filename.
   const lock = [path.join(__dirname, 'runtime', 'package-lock.json'), path.join(__dirname, '..', 'runtime-dependencies.lock.json'), path.join(__dirname, '..', 'package-lock.json')].find(p => fs.existsSync(p)); if (lock) parts.push(lock);
@@ -163,6 +163,192 @@ function parseAce(report) {
   const outcome=normalize(report['earl:result']?.['earl:outcome']);
   if(!['pass','fail','cantTell'].includes(outcome))throw Error('Ace did not report a recognized overall outcome.');
   return {status:outcome==='fail'||failures>0?'failed':outcome==='cantTell'||reviewFindings>0?'review-required':'passed',failures,reviewFindings,assertions,version:'1.4.6'};
+}
+/**
+ * Advisory EPUB Accessibility 1.1 schema.org metadata validator for OPF package XML.
+ * Linear-time tag scanner (no backtracking regexes); supports self-closing <meta content="..."/>,
+ * namespaced <opf:meta>/<opf:link>, multi-token rel attributes, XML entity decoding, and
+ * <meta property="dcterms:conformsTo">. Excludes refining <meta refines="#..."> from package-level checks.
+ */
+function decodeXmlEntities(raw) {
+  return String(raw || '').replace(/&(#x[0-9a-fA-F]{1,6}|#[0-9]{1,7}|lt|gt|quot|apos|amp);/g, (whole, ent) => {
+    if (ent === 'lt') return '<';
+    if (ent === 'gt') return '>';
+    if (ent === 'quot') return '"';
+    if (ent === 'apos') return "'";
+    if (ent === 'amp') return '&';
+    if (ent[0] === '#') {
+      const cp = ent[1] === 'x' || ent[1] === 'X' ? parseInt(ent.slice(2), 16) : parseInt(ent.slice(1), 10);
+      if (Number.isInteger(cp) && cp >= 0 && cp <= 0x10ffff) {
+        try { return String.fromCodePoint(cp); } catch (_) { return whole; }
+      }
+    }
+    return whole;
+  });
+}
+function parseXmlAttrs(attrText) {
+  const attrs = Object.create(null);
+  const re = /([A-Za-z_][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+  let m;
+  while ((m = re.exec(attrText)) !== null) {
+    const k = m[1].toLowerCase();
+    if (!(k in attrs)) attrs[k] = decodeXmlEntities(m[2] !== undefined ? m[2] : m[3]);
+  }
+  return attrs;
+}
+function scanXmlTagClose(xml, openIdx) {
+  let quote = '';
+  for (let i = openIdx + 1; i < xml.length; i += 1) {
+    const ch = xml[i];
+    if (quote) { if (ch === quote) quote = ''; }
+    else if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '>') return i;
+  }
+  return -1;
+}
+function inspectEpubAccessibilityMetadata(opfXml) {
+  const xml = String(opfXml || '');
+  const metaMatches = [];
+  const linkMatches = [];
+  let cursor = 0;
+  while (cursor < xml.length) {
+    const lt = xml.indexOf('<', cursor);
+    if (lt < 0) break;
+    if (xml.startsWith('<!--', lt)) {
+      const endC = xml.indexOf('-->', lt + 4);
+      cursor = endC >= 0 ? endC + 3 : xml.length;
+      continue;
+    }
+    if (xml[lt + 1] === '/' || xml[lt + 1] === '?' || xml[lt + 1] === '!') {
+      const gt = scanXmlTagClose(xml, lt);
+      cursor = gt >= 0 ? gt + 1 : xml.length;
+      continue;
+    }
+    const gt = scanXmlTagClose(xml, lt);
+    if (gt < 0) break;
+    const rawInside = xml.slice(lt + 1, gt);
+    const selfClosing = /\/\s*$/.test(rawInside);
+    const body = selfClosing ? rawInside.replace(/\/\s*$/, '') : rawInside;
+    const nameM = /^([A-Za-z_][\w:.-]*)/.exec(body);
+    if (!nameM) { cursor = gt + 1; continue; }
+    const fullName = nameM[1];
+    const localName = fullName.includes(':') ? fullName.slice(fullName.indexOf(':') + 1).toLowerCase() : fullName.toLowerCase();
+    const attrText = body.slice(nameM[0].length);
+    if (localName === 'meta') {
+      const attrs = parseXmlAttrs(attrText);
+      const prop = String(attrs.property || '').trim();
+      const refines = String(attrs.refines || '').trim();
+      let val = '';
+      if (selfClosing) {
+        val = String(attrs.content || '').trim();
+        cursor = gt + 1;
+      } else {
+        const closeRe = new RegExp(`</${fullName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*>`, 'i');
+        closeRe.lastIndex = 0;
+        const rest = xml.slice(gt + 1);
+        const cm = closeRe.exec(rest);
+        if (cm) {
+          const inner = rest.slice(0, cm.index).replace(/<[^>]*>/g, '');
+          val = decodeXmlEntities(inner).trim();
+          cursor = gt + 1 + cm.index + cm[0].length;
+        } else {
+          val = String(attrs.content || '').trim();
+          cursor = gt + 1;
+        }
+      }
+      if (prop && !refines) metaMatches.push({ prop, val });
+      continue;
+    }
+    if (localName === 'link') {
+      const attrs = parseXmlAttrs(attrText);
+      const rel = String(attrs.rel || '').trim();
+      const href = String(attrs.href || '').trim();
+      if (rel) linkMatches.push({ rel, href });
+    }
+    cursor = gt + 1;
+  }
+  const valuesOf = (prop) => metaMatches.filter((e) => e.prop.toLowerCase() === prop.toLowerCase()).map((e) => e.val).filter(Boolean);
+  const accessMode = valuesOf('schema:accessMode');
+  const accessModeSufficient = valuesOf('schema:accessModeSufficient');
+  const accessibilityFeature = valuesOf('schema:accessibilityFeature');
+  const accessibilityHazard = valuesOf('schema:accessibilityHazard');
+  const accessibilitySummary = valuesOf('schema:accessibilitySummary');
+  const conformsToLinks = linkMatches
+    .filter((l) => l.rel.toLowerCase().split(/\s+/).includes('dcterms:conformsto'))
+    .map((l) => l.href)
+    .filter(Boolean);
+  const conformsTo = Array.from(new Set([...conformsToLinks, ...valuesOf('dcterms:conformsTo')]));
+
+  const findings = [];
+  if (!accessMode.length) findings.push({ severity: 'fail', code: 'missing-access-mode', detail: 'OPF missing required schema:accessMode metadata.' });
+  if (!accessModeSufficient.length) findings.push({ severity: 'warn', code: 'missing-access-mode-sufficient', detail: 'OPF missing recommended schema:accessModeSufficient metadata.' });
+  if (!accessibilityFeature.length) findings.push({ severity: 'fail', code: 'missing-accessibility-feature', detail: 'OPF missing required schema:accessibilityFeature metadata.' });
+  if (!accessibilityHazard.length) findings.push({ severity: 'fail', code: 'missing-accessibility-hazard', detail: 'OPF missing required schema:accessibilityHazard metadata (e.g., none or unknown).' });
+  if (!accessibilitySummary.length) findings.push({ severity: 'warn', code: 'missing-accessibility-summary', detail: 'OPF missing recommended schema:accessibilitySummary description.' });
+  if (!conformsTo.length) findings.push({ severity: 'warn', code: 'missing-conforms-to', detail: 'OPF missing dcterms:conformsTo link declaration.' });
+  const VALID_HAZARDS = new Set(['none', 'noFlashingHazard', 'noMotionSimulationHazard', 'noSoundHazard', 'flashing', 'motionSimulation', 'sound', 'unknown']);
+  for (const h of accessibilityHazard) {
+    if (!VALID_HAZARDS.has(h)) findings.push({ severity: 'warn', code: 'unrecognized-accessibility-hazard', detail: `Unrecognized schema:accessibilityHazard value: "${h}".` });
+  }
+  const hasFail = findings.some((f) => f.severity === 'fail');
+  return {
+    standard: 'EPUB Accessibility 1.1 (schema.org)',
+    status: hasFail ? 'failed' : (findings.length ? 'review-required' : 'passed'),
+    metadata: { accessMode, accessModeSufficient, accessibilityFeature, accessibilityHazard, accessibilitySummary, conformsTo },
+    findings,
+  };
+}
+function readZipEntryTextBounded(zipPath, targetName, maxBytes = 2 * 1024 * 1024) {
+  const zlib = require('zlib');
+  const buf = fs.readFileSync(zipPath);
+  if (buf.length < 22) return null;
+  let eocd = -1;
+  for (let p = buf.length - 22; p >= Math.max(0, buf.length - 65557); p -= 1) {
+    if (buf.readUInt32LE(p) === 0x06054b50 && p + 22 + buf.readUInt16LE(p + 20) === buf.length) { eocd = p; break; }
+  }
+  if (eocd < 0) return null;
+  const count = buf.readUInt16LE(eocd + 10);
+  const cdStart = buf.readUInt32LE(eocd + 16);
+  let p = cdStart;
+  const want = String(targetName || '').replace(/\\/g, '/').replace(/^\/+/, '');
+  for (let i = 0; i < count; i += 1) {
+    if (p + 46 > eocd || buf.readUInt32LE(p) !== 0x02014b50) return null;
+    const method = buf.readUInt16LE(p + 10);
+    const compressed = buf.readUInt32LE(p + 20);
+    const expanded = buf.readUInt32LE(p + 24);
+    const nameLen = buf.readUInt16LE(p + 28);
+    const extraLen = buf.readUInt16LE(p + 30);
+    const commentLen = buf.readUInt16LE(p + 32);
+    const offset = buf.readUInt32LE(p + 42);
+    if (p + 46 + nameLen + extraLen + commentLen > eocd) return null;
+    const name = buf.subarray(p + 46, p + 46 + nameLen).toString('utf8');
+    p += 46 + nameLen + extraLen + commentLen;
+    if (name !== want) continue;
+    if (expanded > maxBytes || offset + 30 > cdStart) return null;
+    const lNameLen = buf.readUInt16LE(offset + 26);
+    const lExtraLen = buf.readUInt16LE(offset + 28);
+    const dataStart = offset + 30 + lNameLen + lExtraLen;
+    if (dataStart + compressed > cdStart) return null;
+    const slice = buf.subarray(dataStart, dataStart + compressed);
+    const data = method === 0 ? slice : (method === 8 ? zlib.inflateRawSync(slice, { maxOutputLength: Math.max(1, expanded) }) : null);
+    if (!data || data.length !== expanded) return null;
+    return data.toString('utf8');
+  }
+  return null;
+}
+function inspectEpubPackageMetadata(snapshotPath) {
+  try {
+    const containerXml = readZipEntryTextBounded(snapshotPath, 'META-INF/container.xml', 256 * 1024);
+    if (!containerXml) return null;
+    const rfM = /\bfull-path\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(containerXml);
+    const opfPath = rfM ? decodeXmlEntities(rfM[1] || rfM[2] || '').trim().replace(/\\/g, '/') : '';
+    if (!opfPath || opfPath.startsWith('/') || opfPath.split('/').some((seg) => seg === '..' || !seg)) return null;
+    const opfXml = readZipEntryTextBounded(snapshotPath, opfPath, 2 * 1024 * 1024);
+    if (!opfXml) return null;
+    return { opfPath, ...inspectEpubAccessibilityMetadata(opfXml) };
+  } catch (_) {
+    return null;
+  }
 }
 function killProcessTree(child, force = false) {
   if (!child) return;
@@ -415,6 +601,8 @@ async function validate(filePath,options={}) {
     if(before.size!==after.size||before.mtimeMs!==after.mtimeMs)throw Error('EPUB changed during validation snapshot.');
     // Fail closed before Java, Chromium, or any third-party archive reader runs.
     checks.archive=await archive.inspect(snapshot,{signal});log('archive: '+checks.archive.status);
+    // Advisory EPUB Accessibility 1.1 OPF discovery check (non-blocking for legacy EPUBs).
+    const accessibilityMetadata = inspectEpubPackageMetadata(snapshot);
     const r=await runtimeAsync({signal});
     const inputSha256=await fileDigest(snapshot),inputBytes=fs.statSync(snapshot).size;
     const stem=path.basename(filePath,'.epub');
@@ -454,7 +642,7 @@ async function validate(filePath,options={}) {
     });
     if(await fileDigest(filePath)!==inputSha256)throw Error('EPUB changed after its validation snapshot.');
     const reviewRequired=Object.values(checks).some(c=>c.status!=='passed');
-    return {status:reviewRequired?'review-required':'complete-for-tested-scope',reviewRequired,humanReviewRequired:true,inputSha256,inputBytes,validatedAt:new Date().toISOString(),checks,files,
+    return {status:reviewRequired?'review-required':'complete-for-tested-scope',reviewRequired,humanReviewRequired:true,inputSha256,inputBytes,validatedAt:new Date().toISOString(),checks,files,...(accessibilityMetadata?{accessibilityMetadata}:{}),
       note:'Automated EPUB format and accessibility results are bound to these bytes. Review reading order, descriptions, navigation and read-along behavior with assistive technology.'};
   }finally{
     // This directory is created by this call and contains only its private snapshots/reports.
@@ -465,4 +653,4 @@ async function validate(filePath,options={}) {
     }
   }
 }
-module.exports={validate,capabilities,capabilitiesAsync,fingerprint,parseEpubcheck,parseAce,run,runPlaywrightAxeEpubAudit,javaRuntime,javaRuntimeAsync,javaUnavailableMessage,supportsAceNode};
+module.exports={validate,capabilities,capabilitiesAsync,fingerprint,parseEpubcheck,parseAce,inspectEpubAccessibilityMetadata,run,runPlaywrightAxeEpubAudit,javaRuntime,javaRuntimeAsync,javaUnavailableMessage,supportsAceNode};

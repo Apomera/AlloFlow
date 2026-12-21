@@ -6,6 +6,95 @@
 // cholera map, Fleming's penicillin, MRSA, COVID, fecal transplants).
 (function() {
   'use strict';
+  var dishStudy = {
+      attr: 'data-microbiology-3d', rot: { x: 28, y: -18 }, fov: 32, fitSlack: 1.18,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.02); },
+      build: function(T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x061322, hc ? 0 : 0x102a43);
+        shade(0, -0.65, 0, 3.8, 3.8, 0.52);
+        // Agar gel disk + borosilicate glass Petri dish wall + rim
+        var agar = new T.Mesh(
+          new T.CylinderGeometry(2.26, 2.24, 0.24, 48),
+          new T.MeshStandardMaterial({ color: hc ? 0x080800 : 0x0e3449, emissive: hc ? 0x000000 : 0x082030, emissiveIntensity: 0.25, roughness: 0.42, metalness: 0.08 })
+        );
+        agar.position.set(0, -0.14, 0); S.model.add(agar);
+        var wall = new T.Mesh(
+          new T.CylinderGeometry(2.38, 2.34, 0.56, 48, 1, true),
+          new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xbae6fd, transparent: true, opacity: hc ? 0.26 : 0.18, side: T.DoubleSide, roughness: 0.12, metalness: 0.25, depthWrite: false })
+        );
+        wall.position.set(0, 0.08, 0); S.model.add(wall);
+        if (T.TorusGeometry) {
+          var topRim = new T.Mesh(
+            new T.TorusGeometry(2.38, 0.04, 12, 48),
+            new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x7dd3fc, emissive: hc ? 0x444400 : 0x0369a1, emissiveIntensity: 0.28, transparent: true, opacity: 0.85, roughness: 0.15, metalness: 0.3 })
+          );
+          topRim.rotation.x = Math.PI / 2; topRim.position.set(0, 0.36, 0); S.model.add(topRim);
+          var baseRim = new T.Mesh(
+            new T.TorusGeometry(2.35, 0.035, 10, 48),
+            new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x64748b, roughness: 0.35, metalness: 0.4 })
+          );
+          baseRim.rotation.x = Math.PI / 2; baseRim.position.set(0, -0.22, 0); S.model.add(baseRim);
+        }
+        // Antibiotic exposure diffusion zone ring
+        if (m.day > 0 && m.dose > 0 && T.TorusGeometry) {
+          var zr = 0.62 + (m.dose / 100) * 1.48;
+          var zone = new T.Mesh(
+            new T.TorusGeometry(zr, 0.025, 8, 48),
+            new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfbbf24, emissive: hc ? 0xffff00 : 0xd97706, emissiveIntensity: 0.65, transparent: true, opacity: 0.72 })
+          );
+          zone.rotation.x = Math.PI / 2; zone.position.set(0, 0.02, 0); S.model.add(zone);
+          var haze = new T.Mesh(
+            new T.CylinderGeometry(zr, zr, 0.03, 40),
+            new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf59e0b, transparent: true, opacity: hc ? 0.12 : 0.10, depthWrite: false })
+          );
+          haze.position.set(0, 0.005, 0); S.model.add(haze);
+        }
+        // Bacterial colonies: raised cyan domes (sensitive), crimson crystal octahedrons (resistant), subtle rings (empty)
+        var sensGeo = new T.SphereGeometry(0.088, 12, 10);
+        var resGeo = new T.OctahedronGeometry(0.112, 0);
+        var emptyGeo = T.TorusGeometry ? new T.TorusGeometry(0.056, 0.011, 6, 14) : null;
+        var sensMat = new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x22d3ee, emissive: hc ? 0x008888 : 0x0891b2, emissiveIntensity: 0.32, roughness: 0.28, metalness: 0.12 });
+        var resMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfb7185, emissive: hc ? 0x666600 : 0xbe123c, emissiveIntensity: 0.45, roughness: 0.22, metalness: 0.28 });
+        var emptyMat = new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0x64748b, transparent: true, opacity: 0.5 });
+        (m.cells || []).forEach(function(c) {
+          var cx = ((c.x - 100) / 96) * 2.08;
+          var cz = ((c.y - 100) / 96) * 2.08;
+          var sc = Math.max(0.75, Math.min(1.25, c.j || 1));
+          if (!c.a) {
+            if (emptyGeo) {
+              var er = new T.Mesh(emptyGeo, emptyMat);
+              er.rotation.x = Math.PI / 2; er.position.set(cx, -0.005, cz);
+              S.model.add(er);
+            }
+          } else if (c.r) {
+            var rc = new T.Mesh(resGeo, resMat);
+            rc.scale.set(sc, sc * 1.45, sc);
+            rc.position.set(cx, 0.095 * sc, cz);
+            S.model.add(rc);
+          } else {
+            var sd = new T.Mesh(sensGeo, sensMat);
+            sd.scale.set(sc, sc * 0.72, sc);
+            sd.position.set(cx, 0.03 * sc, cz);
+            S.model.add(sd);
+          }
+        });
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lTop = mkLbl(T, 'Round ' + m.day + '/' + m.duration + ' · ' + (m.pctRes === null ? '0 alive' : (m.pctRes + '% resistant')), { pos: [0, 1.38, -0.3], color: '#f8fafc', border: m.pctRes !== null && m.pctRes >= 30 ? '#fb7185' : '#38bdf8', height: 0.26, hc: hc });
+          if (lTop) S.model.add(lTop);
+          if (m.day > 0 && m.dose > 0) {
+            var lZone = mkLbl(T, 'Exposure ' + m.dose + '/100', { pos: [0, 0.56, 1.85], color: '#fde68a', border: '#f59e0b', height: 0.21, hc: hc });
+            if (lZone) S.model.add(lZone);
+          }
+        }
+        S.target.set(0, 0.12, 0);
+        S.fitPts = [
+          new T.Vector3(-2.55, -0.32, -2.55), new T.Vector3(2.55, -0.32, 2.55),
+          new T.Vector3(-2.45, 1.55, 2.45), new T.Vector3(2.45, 1.55, -2.45)
+        ];
+      }
+    };
   var _mbWin = typeof window !== 'undefined' ? window : null;
   function _mbPlainObj(v) { return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; }
   // ═══ Defensive StemLab guard ═══
@@ -1585,60 +1674,84 @@
       hh('div', { className: 'micro-resistance-visual-grid', id: 'micro-resistance-live-visuals' },
         hh('div', { className: 'micro-resistance-visual-card' },
           hh('div', { style: { fontSize: 14, fontWeight: 800, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4, textAlign: 'center' } }, 'Petri dish · Round ' + day + ' of ' + duration),
-          hh('svg', { id: 'micro-resistance-dish', viewBox: '0 0 200 200', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': 'Petri dish model at exposure round ' + day + '. ' + totalAlive + ' cells remain; resistant share: ' + shareText + '. Circles are sensitive cells and diamonds are resistant cells. Open rings mark unoccupied model positions.', style: { width: '100%', maxWidth: 280, display: 'block', margin: '0 auto' } },
-            hh('defs', null,
-              hh('radialGradient', { id: 'dishBg', cx: '36%', cy: '28%', r: '74%' },
-                hh('stop', { offset: '0%', stopColor: '#214d61' }),
-                hh('stop', { offset: '48%', stopColor: '#123144' }),
-                hh('stop', { offset: '86%', stopColor: '#091c2e' }),
-                hh('stop', { offset: '100%', stopColor: '#040e1c' })
+          (function() {
+            var dishSvg2d = hh('svg', { id: 'micro-resistance-dish', viewBox: '0 0 200 200', preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': 'Petri dish model at exposure round ' + day + '. ' + totalAlive + ' cells remain; resistant share: ' + shareText + '. Circles are sensitive cells and diamonds are resistant cells. Open rings mark unoccupied model positions.', style: { width: '100%', maxWidth: 280, display: 'block', margin: '0 auto' } },
+              hh('defs', null,
+                hh('radialGradient', { id: 'dishBg', cx: '36%', cy: '28%', r: '74%' },
+                  hh('stop', { offset: '0%', stopColor: '#214d61' }),
+                  hh('stop', { offset: '48%', stopColor: '#123144' }),
+                  hh('stop', { offset: '86%', stopColor: '#091c2e' }),
+                  hh('stop', { offset: '100%', stopColor: '#040e1c' })
+                ),
+                hh('radialGradient', { id: 'dishAgarSheen', cx: '30%', cy: '24%', r: '62%' },
+                  hh('stop', { offset: '0%', stopColor: '#bae6fd', stopOpacity: 0.22 }),
+                  hh('stop', { offset: '45%', stopColor: '#38bdf8', stopOpacity: 0.06 }),
+                  hh('stop', { offset: '100%', stopColor: '#0ea5e9', stopOpacity: 0 })
+                ),
+                hh('radialGradient', { id: 'dishAntibioticHalo', cx: '50%', cy: '50%', r: '50%' },
+                  hh('stop', { offset: '0%', stopColor: '#fbbf24', stopOpacity: 0.24 }),
+                  hh('stop', { offset: '65%', stopColor: '#f59e0b', stopOpacity: 0.10 }),
+                  hh('stop', { offset: '100%', stopColor: '#b45309', stopOpacity: 0 })
+                )
               ),
-              hh('radialGradient', { id: 'dishAgarSheen', cx: '30%', cy: '24%', r: '62%' },
-                hh('stop', { offset: '0%', stopColor: '#bae6fd', stopOpacity: 0.22 }),
-                hh('stop', { offset: '45%', stopColor: '#38bdf8', stopOpacity: 0.06 }),
-                hh('stop', { offset: '100%', stopColor: '#0ea5e9', stopOpacity: 0 })
+              hh('circle', { cx: 100, cy: 100, r: 96, fill: 'url(#dishBg)', stroke: '#64748b', strokeWidth: 2.2 }),
+              hh('circle', { cx: 100, cy: 100, r: 93, fill: 'url(#dishAgarSheen)', stroke: '#94a3b8', strokeWidth: 0.6, opacity: 0.7, 'aria-hidden': true }),
+              hh('circle', { cx: 100, cy: 100, r: 90, fill: 'none', stroke: '#7dd3fc', strokeWidth: 0.8, opacity: 0.34, 'aria-hidden': true }),
+              hh('circle', { cx: 100, cy: 100, r: 62, fill: 'none', stroke: '#38bdf8', strokeWidth: 0.45, strokeDasharray: '2 4', opacity: 0.18, 'aria-hidden': true }),
+              hh('g', { className: 'micro-lens-sheen micro-fx-decor', 'aria-hidden': true },
+                hh('path', { d: 'M 30 58 A 82 82 0 0 1 116 19', fill: 'none', stroke: '#e0f2fe', strokeWidth: 2.2, strokeLinecap: 'round', opacity: 0.34 }),
+                hh('path', { d: 'M 152 162 A 76 76 0 0 1 92 176', fill: 'none', stroke: '#7dd3fc', strokeWidth: 1.1, strokeLinecap: 'round', opacity: 0.20 })
               ),
-              hh('radialGradient', { id: 'dishAntibioticHalo', cx: '50%', cy: '50%', r: '50%' },
-                hh('stop', { offset: '0%', stopColor: '#fbbf24', stopOpacity: 0.24 }),
-                hh('stop', { offset: '65%', stopColor: '#f59e0b', stopOpacity: 0.10 }),
-                hh('stop', { offset: '100%', stopColor: '#b45309', stopOpacity: 0 })
-              )
-            ),
-            hh('circle', { cx: 100, cy: 100, r: 96, fill: 'url(#dishBg)', stroke: '#64748b', strokeWidth: 2.2 }),
-            hh('circle', { cx: 100, cy: 100, r: 93, fill: 'url(#dishAgarSheen)', stroke: '#94a3b8', strokeWidth: 0.6, opacity: 0.7, 'aria-hidden': true }),
-            hh('circle', { cx: 100, cy: 100, r: 90, fill: 'none', stroke: '#7dd3fc', strokeWidth: 0.8, opacity: 0.34, 'aria-hidden': true }),
-            hh('circle', { cx: 100, cy: 100, r: 62, fill: 'none', stroke: '#38bdf8', strokeWidth: 0.45, strokeDasharray: '2 4', opacity: 0.18, 'aria-hidden': true }),
-            hh('g', { className: 'micro-lens-sheen micro-fx-decor', 'aria-hidden': true },
-              hh('path', { d: 'M 30 58 A 82 82 0 0 1 116 19', fill: 'none', stroke: '#e0f2fe', strokeWidth: 2.2, strokeLinecap: 'round', opacity: 0.34 }),
-              hh('path', { d: 'M 152 162 A 76 76 0 0 1 92 176', fill: 'none', stroke: '#7dd3fc', strokeWidth: 1.1, strokeLinecap: 'round', opacity: 0.20 })
-            ),
-            day < duration && day > 0 ? hh('circle', { cx: 100, cy: 100, r: 94, fill: 'url(#dishAntibioticHalo)', className: 'micro-condenser-halo micro-fx-decor', opacity: Math.min(1, 0.35 + (dose / 100) * 0.65), 'aria-hidden': true }) : null,
-            // Concentric antimicrobial diffusion zone-of-inhibition ripples scaled with exposure strength
-            day > 0 && dose > 0 ? hh('g', { 'aria-hidden': true },
-              [0, 1, 2].map(function(ri) {
-                var zoneR = Math.round(28 + (dose / 100) * 60);
-                return hh('circle', {
-                  key: 'zone-rip-' + ri,
-                  className: 'micro-zone-ripple micro-fx-decor',
-                  cx: 100, cy: 100, r: zoneR,
-                  fill: 'none', stroke: '#fbbf24', strokeWidth: 1.1, strokeDasharray: ri === 1 ? '4 3' : undefined,
-                  style: { animationDelay: (-ri * 1.2) + 's' }
-                });
+              day < duration && day > 0 ? hh('circle', { cx: 100, cy: 100, r: 94, fill: 'url(#dishAntibioticHalo)', className: 'micro-condenser-halo micro-fx-decor', opacity: Math.min(1, 0.35 + (dose / 100) * 0.65), 'aria-hidden': true }) : null,
+              // Concentric antimicrobial diffusion zone-of-inhibition ripples scaled with exposure strength
+              day > 0 && dose > 0 ? hh('g', { 'aria-hidden': true },
+                [0, 1, 2].map(function(ri) {
+                  var zoneR = Math.round(28 + (dose / 100) * 60);
+                  return hh('circle', {
+                    key: 'zone-rip-' + ri,
+                    className: 'micro-zone-ripple micro-fx-decor',
+                    cx: 100, cy: 100, r: zoneR,
+                    fill: 'none', stroke: '#fbbf24', strokeWidth: 1.1, strokeDasharray: ri === 1 ? '4 3' : undefined,
+                    style: { animationDelay: (-ri * 1.2) + 's' }
+                  });
+                })
+              ) : null,
+              bact.map(function(b, i) {
+                if (!b.alive) return null;
+                return hh('circle', { key: 'glow-' + i, className: 'micro-colony-glow micro-fx-decor', cx: b.x, cy: b.y, r: (b.resistant ? 5.2 : 4.5) * b.jitter, fill: b.resistant ? '#fb7185' : '#22d3ee', opacity: 0.16, style: { animationDelay: ((i % 7) * -0.45) + 's' }, 'aria-hidden': true });
+              }),
+              bact.map(function(b, i) {
+                if (!b.alive) return hh('circle', { key: 'b-' + i, 'data-resistance-cell': 'unoccupied', cx: b.x, cy: b.y, r: 2, fill: 'none', stroke: '#94a3b8', strokeWidth: 0.7, opacity: 0.55 });
+                if (b.resistant) {
+                  var size = 4.4 * b.jitter;
+                  return hh('rect', { key: 'b-' + i, 'data-resistance-cell': 'resistant', x: b.x - size / 2, y: b.y - size / 2, width: size, height: size, fill: '#fb7185', stroke: '#ffe4e6', strokeWidth: 0.65, transform: 'rotate(45 ' + b.x + ' ' + b.y + ')' });
+                }
+                return hh('circle', { key: 'b-' + i, 'data-resistance-cell': 'sensitive', cx: b.x, cy: b.y, r: 2.6 * b.jitter, fill: '#22d3ee', stroke: '#a5f3fc', strokeWidth: 0.3, opacity: 0.95 });
               })
-            ) : null,
-            bact.map(function(b, i) {
-              if (!b.alive) return null;
-              return hh('circle', { key: 'glow-' + i, className: 'micro-colony-glow micro-fx-decor', cx: b.x, cy: b.y, r: (b.resistant ? 5.2 : 4.5) * b.jitter, fill: b.resistant ? '#fb7185' : '#22d3ee', opacity: 0.16, style: { animationDelay: ((i % 7) * -0.45) + 's' }, 'aria-hidden': true });
-            }),
-            bact.map(function(b, i) {
-              if (!b.alive) return hh('circle', { key: 'b-' + i, 'data-resistance-cell': 'unoccupied', cx: b.x, cy: b.y, r: 2, fill: 'none', stroke: '#94a3b8', strokeWidth: 0.7, opacity: 0.55 });
-              if (b.resistant) {
-                var size = 4.4 * b.jitter;
-                return hh('rect', { key: 'b-' + i, 'data-resistance-cell': 'resistant', x: b.x - size / 2, y: b.y - size / 2, width: size, height: size, fill: '#fb7185', stroke: '#ffe4e6', strokeWidth: 0.65, transform: 'rotate(45 ' + b.x + ' ' + b.y + ')' });
-              }
-              return hh('circle', { key: 'b-' + i, 'data-resistance-cell': 'sensitive', cx: b.x, cy: b.y, r: 2.6 * b.jitter, fill: '#22d3ee', stroke: '#a5f3fc', strokeWidth: 0.3, opacity: 0.95 });
-            })
-          ),
+            );
+            if (!window.StemLab || !window.StemLab.StudyStage) return dishSvg2d;
+            var mbHc = !!props.isContrast || (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('theme-contrast'));
+            var dishCells = bact.map(function(b) { return { x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10, a: b.alive ? 1 : 0, r: b.resistant ? 1 : 0, j: Math.round((b.jitter || 1) * 100) / 100 }; });
+            var mbSig = [day, duration, dose, totalAlive, totalRes, pctRes === null ? 'na' : pctRes, mbHc ? 1 : 0].join('|');
+            var mbCap = 'Round ' + day + ' of ' + duration + ' · ' + totalAlive + ' alive (' + totalRes + ' resistant crystals, ' + (totalAlive - totalRes) + ' sensitive domes) (drag to orbit).';
+            var mbLeg = [
+              { color: mbHc ? '#00ffff' : '#22d3ee', label: __alloMBT('stem.microbiology.study_leg_sens', 'Sensitive colony (dome)') },
+              { color: mbHc ? '#ffff00' : '#fb7185', label: __alloMBT('stem.microbiology.study_leg_res', 'Resistant colony (crystal)') },
+              { color: mbHc ? '#ffffff' : '#94a3b8', label: __alloMBT('stem.microbiology.study_leg_empty', 'Unoccupied site') },
+              { color: mbHc ? '#ffff00' : '#fbbf24', label: __alloMBT('stem.microbiology.study_leg_zone', 'Exposure zone'), line: true }
+            ];
+            var mbModel = { sig: mbSig, hc: mbHc, day: day, duration: duration, dose: dose, pctRes: pctRes, cells: dishCells };
+            return hh(window.StemLab.StudyStage, {
+              React: R, t: function(k, fb) { return __alloMBT(k, fb); }, name: 'microbiology', keepWidth: true, compareColumns: 300,
+              cfg: dishStudy, height: 'clamp(220px,30vw,300px)', contrast: mbHc,
+              editorLabel: __alloMBT('stem.microbiology.study_2d', '2D dish'),
+              title: __alloMBT('stem.microbiology.study_views', 'Petri dish culture views'),
+              views: [
+                { label: __alloMBT('stem.microbiology.study_3d', '3D Petri dish'), description: mbCap, caption: mbCap, legend: mbLeg, model: mbModel },
+                { label: __alloMBT('stem.microbiology.study_compare', 'Compare'), paired: true, description: mbCap, caption: mbCap, legend: mbLeg, model: mbModel }
+              ]
+            }, dishSvg2d);
+          })(),
           hh('div', { 'data-resistance-shape-legend': true, style: { marginTop: 10, fontSize: 14, color: 'var(--allo-stem-text, #e2e8f0)' } },
             hh('details', { 'data-resistance-shape-legend-details': 'true' },
               hh('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: 13, fontWeight: 700, color: 'inherit', textAlign: 'center' } }, 'Key (3)'),

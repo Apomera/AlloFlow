@@ -2718,6 +2718,92 @@
       document.head.appendChild(a11ySt);
     }
   })();
+  var ARITH_STUDY_CFG = {
+    attr: 'data-arith-blocks-3d', rot: { x: 38, y: -16 }, fov: 32, fitSlack: 1.18,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.58); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x0f2744);
+      var cols = m.cols || [], pcs = m.pieces || [];
+      if (!cols.length) return;
+      var W = Math.max(120, m.W || 240), H = Math.max(80, m.H || 140), u = m.unit || 6;
+      var sc = 4.4 / W;
+      var cx = W / 2, cz = H / 2;
+      var tw = W * sc, td = H * sc;
+      shade(0, -0.55, 0, Math.max(5.0, tw + 1.0), 3.0, 0.5);
+      var tray = new T.Mesh(new T.BoxGeometry(tw + 0.24, 0.14, td + 0.24), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.86 }));
+      tray.position.set(0, -0.07, 0); S.model.add(tray);
+      var colMat = new T.MeshStandardMaterial({ color: hc ? 0x0b0b0b : 0x16243d, roughness: 0.8 });
+      var rimMat = new T.MeshBasicMaterial({ color: hc ? 0xffff00 : 0x475569 });
+      var mkLbl = window.StemLab.makeStudyLabel;
+      cols.forEach(function (col) {
+        var cw = col.w * sc, ch = col.h * sc;
+        var px = (col.x + col.w / 2 - cx) * sc;
+        var pz = (col.y + col.h / 2 - cz) * sc;
+        var pad = new T.Mesh(new T.BoxGeometry(cw - 0.02, 0.04, ch - 0.02), colMat);
+        pad.position.set(px, 0.02, pz); S.model.add(pad);
+        var eGeo = new T.EdgesGeometry(new T.BoxGeometry(cw - 0.01, 0.045, ch - 0.01));
+        var eSeg = new T.LineSegments(eGeo, rimMat);
+        eSeg.position.set(px, 0.022, pz); S.model.add(eSeg);
+        if (mkLbl) {
+          var lbl = mkLbl(T, col.lbl, { pos: [px, 0.42, (col.y - cz) * sc - 0.16], color: '#f8fafc', border: hc ? '#ffff00' : '#38bdf8', height: 0.24, hc: hc });
+          if (lbl) S.model.add(lbl);
+        }
+      });
+      var cA = hc ? 0x00ffff : 0x0284c7;
+      var cB = hc ? 0xff4dff : 0x7c3aed;
+      var cN = hc ? 0xffff00 : 0xd97706;
+      var cMk = hc ? 0x00ff00 : 0xfb7185;
+      var matMap = {
+        a: new T.MeshStandardMaterial({ color: cA, emissive: cA, emissiveIntensity: hc ? 0.14 : 0.04, roughness: 0.65 }),
+        b: new T.MeshStandardMaterial({ color: cB, emissive: cB, emissiveIntensity: hc ? 0.14 : 0.05, roughness: 0.65 }),
+        'new': new T.MeshStandardMaterial({ color: cN, emissive: cN, emissiveIntensity: hc ? 0.18 : 0.08, roughness: 0.52 })
+      };
+      var edgeDark = new T.LineBasicMaterial({ color: hc ? 0x000000 : 0x0f172a });
+      var grooveMat = new T.LineBasicMaterial({ color: hc ? 0x000000 : 0x082f49 });
+      var mkMat = new T.MeshStandardMaterial({ color: cMk, emissive: cMk, emissiveIntensity: 0.72, roughness: 0.25 });
+      pcs.forEach(function (pc) {
+        var bw = Math.max(0.06, pc.w * sc * 0.94);
+        var bd = Math.max(0.06, pc.h * sc * 0.94);
+        var bh = pc.place === 0 ? Math.max(0.08, u * sc * 1.15) : (pc.place === 1 ? Math.max(0.09, u * sc * 1.18) : Math.max(0.1, u * sc * 1.12));
+        var px = (pc.x + pc.w / 2 - cx) * sc;
+        var pz = (pc.y + pc.h / 2 - cz) * sc;
+        var bGeo = new T.BoxGeometry(bw, bh, bd);
+        var mesh = new T.Mesh(bGeo, matMap[pc.src] || matMap.a);
+        mesh.position.set(px, 0.04 + bh / 2, pz);
+        S.model.add(mesh);
+        var out = new T.LineSegments(new T.EdgesGeometry(bGeo), edgeDark);
+        out.position.copy(mesh.position); S.model.add(out);
+        if (pc.place >= 1) {
+          var pts = [];
+          var yTop = 0.04 + bh + 0.004;
+          for (var gi = 1; gi < 10; gi++) {
+            var gz = pz - bd / 2 + (bd * gi) / 10;
+            pts.push(new T.Vector3(px - bw / 2, yTop, gz), new T.Vector3(px + bw / 2, yTop, gz));
+            if (pc.place === 2) {
+              var gx = px - bw / 2 + (bw * gi) / 10;
+              pts.push(new T.Vector3(gx, yTop, pz - bd / 2), new T.Vector3(gx, yTop, pz + bd / 2));
+            }
+          }
+          if (pts.length) {
+            var gGeo = new T.BufferGeometry().setFromPoints(pts);
+            S.model.add(new T.LineSegments(gGeo, grooveMat));
+          }
+        }
+        if (pc.marked) {
+          var halo = new T.Mesh(new T.BoxGeometry(bw + 0.045, 0.025, bd + 0.045), mkMat);
+          halo.position.set(px, 0.052, pz); S.model.add(halo);
+        }
+      });
+      S.target.set(0, 0.12, -0.08);
+      S.fitPts = [
+        new T.Vector3(-(tw / 2 + 0.28), -0.1, -(td / 2 + 0.45)),
+        new T.Vector3(tw / 2 + 0.28, -0.1, td / 2 + 0.28),
+        new T.Vector3(-(tw / 2 + 0.28), 0.72, td / 2 + 0.28),
+        new T.Vector3(tw / 2 + 0.28, 0.72, -(td / 2 + 0.45))
+      ];
+    }
+  };
   window.StemLab.registerTool('arithmeticStudio', {
     icon: '➕',
     label: 'Arithmetic Strategy Studio',
@@ -3819,8 +3905,7 @@
           legend.push(['b', fill(t('stem.arithmetic.blocks_legend_second', '{n} (second number)'), { n: right })]);
         }
         if (seen['new']) legend.push(['new', t('stem.arithmetic.blocks_legend_new', 'made by a trade')]);
-        return h('div', { 'data-block-mat': cfg.id || 'learn', 'data-block-step': mat.step, className: 'space-y-2' },
-          h('svg', { viewBox: '0 0 ' + mat.W + ' ' + mat.H, role: 'img', 'aria-label': label, style: { width: '100%', maxWidth: Math.min(520, Math.round(mat.W * 1.7)), display: 'block', margin: '0 auto' } },
+        var blockSvg = h('svg', { viewBox: '0 0 ' + mat.W + ' ' + mat.H, role: 'img', 'aria-label': label, style: { width: '100%', maxWidth: Math.min(520, Math.round(mat.W * 1.7)), display: 'block', margin: '0 auto' } },
             h('defs', null,
               h('pattern', { id: uid + '-hatch', width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
                 h('line', { x1: 1, y1: 0, x2: 1, y2: 4, stroke: svgLine, strokeWidth: 1.2, opacity: isContrast ? 1 : 0.5 }))),
@@ -3836,7 +3921,35 @@
             // One-time motion for the step just made; hidden at rest, in reduced motion and in high contrast.
             mat.ghosts.map(function (g, i) {
               return shape(g, 'g' + mat.step + '-' + i, { src: g.fade ? 'a' : 'new', ghost: true, className: g.fade ? 'arith-blk-gone' : 'arith-blk-ghost', style: g.fade ? undefined : { '--bx': g.dx + 'px', '--by': g.dy + 'px' } });
-            })),
+            }));
+        var blockVisual = blockSvg;
+        if (cfg.id !== 'errpic' && window.StemLab && window.StemLab.StudyStage) {
+          var hasMark = mat.pieces.some(function (pc) { return pc.marked; });
+          var bSig = [op, left, right, mat.step, mat.pieces.length, hasMark ? 1 : 0, isContrast ? 1 : 0].join('|');
+          var bModel = {
+            sig: bSig, hc: isContrast, W: mat.W, H: mat.H, unit: mat.unit,
+            cols: mat.cols.map(function (col) { return { place: col.place, count: col.count, x: col.x, y: col.y, w: col.w, h: col.h, lbl: placeCount(tr, col.place, col.count) }; }),
+            pieces: mat.pieces.map(function (pc) { return { place: pc.place, x: pc.x, y: pc.y, w: pc.w, h: pc.h, src: pc.src, marked: !!pc.marked }; })
+          };
+          var bLeg = [{ color: isContrast ? '#00ffff' : '#38bdf8', label: tr('stem.arithmetic.study_leg_a', 'First number') }];
+          if (op === 'add') bLeg.push({ color: isContrast ? '#ff4dff' : '#a78bfa', label: tr('stem.arithmetic.study_leg_b', 'Second number') });
+          if (seen['new']) bLeg.push({ color: isContrast ? '#ffff00' : '#fbbf24', label: tr('stem.arithmetic.study_leg_new', 'Made by a trade') });
+          if (hasMark) bLeg.push({ color: isContrast ? '#00ff00' : '#fb7185', label: tr('stem.arithmetic.study_leg_mark', 'Next move') });
+          blockVisual = h('div', { style: { width: '100%', minWidth: 0 } },
+            h(window.StemLab.StudyStage, {
+              React: React, t: tr, name: 'arithmetic', compareColumns: 400,
+              cfg: ARITH_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+              editorLabel: tr('stem.arithmetic.study_2d', '2D mat'),
+              title: tr('stem.arithmetic.study_views', 'Base-ten block views'),
+              views: [
+                { label: tr('stem.arithmetic.study_3d', '3D base-ten blocks'), description: label, caption: label, legend: bLeg, model: bModel },
+                { label: tr('stem.arithmetic.study_compare', 'Compare'), paired: true, description: label, caption: label, legend: bLeg, model: bModel }
+              ]
+            }, blockSvg)
+          );
+        }
+        return h('div', { 'data-block-mat': cfg.id || 'learn', 'data-block-step': mat.step, className: 'space-y-2' },
+          blockVisual,
           cfg.advance && h('p', { className: 'text-xs', 'data-block-tap-hint': true, style: { color: muted } }, t('stem.arithmetic.blocks_tap_marked', 'Tap the blocks with the dashed outline to make this move.')),
           legend.length > 0 && h('ul', { className: 'flex flex-wrap gap-x-4 gap-y-1 text-xs', 'data-block-legend': true, style: { listStyle: 'none', padding: 0, margin: 0, color: text } }, legend.map(function (item) {
             return h('li', { key: item[0], className: 'flex items-center gap-1' }, swatch(item[0]), item[1]);

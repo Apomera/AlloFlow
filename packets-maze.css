@@ -68,7 +68,7 @@
 .paper-maze-title { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--ink); }
 .paper-maze-meta { margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--muted); }
 .paper-maze-fields { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; margin: 0.7rem 0 0; font-size: 0.95rem; font-weight: 600; color: var(--ink); }
-.paper-maze-dir { margin: 0.7rem 0 0; padding: 0.55rem 0.75rem; border-left: 3px solid var(--accent); background: var(--note); font-size: 0.92rem; line-height: 1.45; }
+.paper-maze-dir { margin: 0.7rem 0 0; padding: 0.55rem 0.75rem; border-inline-start: 3px solid var(--accent); background: var(--note); font-size: 0.92rem; line-height: 1.45; }
 .paper-maze-warmup { margin: 0.85rem 0 0; padding: 0.65rem 0.85rem; border: 1px dashed var(--line-strong); border-radius: 8px; font-size: 0.96rem; line-height: 1.75; }
 .paper-maze-warmup-lbl { margin: 0 0 0.25rem; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .paper-maze-body { margin-top: 0.9rem; font-size: 1.02rem; line-height: 2; white-space: pre-wrap; }
@@ -83,8 +83,8 @@
 .paper-maze-sheet[data-print-font="atkinson"] { font-family: "Atkinson Hyperlegible", Arial, Helvetica, sans-serif; }
 .paper-maze-sheet[data-print-font="opendyslexic"] { font-family: OpenDyslexic, "Comic Sans MS", Arial, sans-serif; letter-spacing: 0.03em; word-spacing: 0.1em; }
 .paper-maze-sheet[data-print-font="andika"] { font-family: Andika, "Comic Sans MS", Arial, sans-serif; }
-.paper-maze-bilingual { margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid var(--line-strong); border-left: 4px solid var(--line-strong); background: var(--surface); color: var(--ink); }
-.paper-maze-bilingual[dir="rtl"] { direction: rtl; text-align: right; border-left: 1.5px solid var(--line-strong); border-right: 4px solid var(--line-strong); }
+.paper-maze-bilingual { margin: 8px 0 10px; padding: 8px 10px; border: 1.5px solid var(--line-strong); border-inline-start: 4px solid var(--line-strong); background: var(--surface); color: var(--ink); }
+.paper-maze-bilingual[dir="rtl"] { direction: rtl; text-align: start; }
 .ws-self-reflect { margin: 16px 0 12px; padding: 10px 12px; border: 1.5px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--ink); break-inside: avoid; page-break-inside: avoid; }
 .ws-self-reflect-head { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: var(--ink); }
 .ws-self-reflect-checks { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--ink); margin-bottom: 8px; }
@@ -187,7 +187,7 @@
   .paper-maze-sheet[data-ready="1"] { display: block !important; border: 0; padding: 0; margin: 0; background: #ffffff; color: #000000; }
   .paper-maze-title, .paper-maze-meta, .paper-maze-fields, .paper-maze-dir, .paper-maze-warmup, .paper-maze-warmup-lbl, .paper-maze-body, .paper-maze-key, .paper-maze-key h4, .paper-maze-tally, .paper-maze-key-list { color: #000000 !important; }
   .paper-maze-header { border-bottom-color: #000000; }
-  .paper-maze-dir { background: #ffffff; border-left: 3pt solid #000000; }
+  .paper-maze-dir { background: #ffffff; border-inline-start: 3pt solid #000000; }
   .paper-maze-warmup { border-color: #000000; break-inside: avoid; }
   .paper-maze-blank { background: #ffffff; border-color: #000000; }
   .paper-maze-body { font-size: 11pt; line-height: 1.9; }

@@ -66,7 +66,7 @@
 .print-cell-img { width: 2.5rem; height: 2.5rem; object-fit: contain; }
 .print-cell-lbl { font-weight: 700; font-size: 0.95rem; color: var(--ink); }
 .print-cell-bi { font-size: 0.8rem; color: var(--muted); line-height: 1.25; }
-.print-cell-role { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
+.print-cell-role { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
 
 .aac-sym-panel { margin-top: 0.6rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .aac-sym-search-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }

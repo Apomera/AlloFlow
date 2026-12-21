@@ -199,6 +199,10 @@ function assertSourceBytes(extraction, sourceFiles, { requirePlaywright = false 
     checkedFiles++;
   }
   if (includeRuntime) assertRuntimeManifest(extraction);
+  const verapdfPath = path.join(root, 'assets', 'verapdf', 'verapdf-cli.jar');
+  if (requirePlaywright || fs.existsSync(verapdfPath)) {
+    require('./build_mcpb.cjs').assertVerapdfCliIntegrity(path.join(root, 'assets'));
+  }
   return { checkedFiles };
 }
 

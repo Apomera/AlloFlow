@@ -4265,6 +4265,61 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     ].join('\n');
     document.head.appendChild(st);
   })();
+  var KL_STUDY_CFG = {
+    attr: 'data-kitchenlab-3d', rot: { x: 28, y: -20 }, fov: 32, fitSlack: 1.18,
+    lights: function(T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function(T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x16100b, hc ? 0 : 0x3b2416);
+      shade(0, -0.55, 0, 4.6, 3.0, 0.5);
+      // Warm end-grain oak butcher-block cutting board
+      var board = new T.Mesh(new T.BoxGeometry(4.4, 0.24, 2.9), new T.MeshStandardMaterial({ color: hc ? 0x222200 : 0xb08968, roughness: 0.82 }));
+      board.position.set(0, -0.14, 0); S.model.add(board);
+      var trim = new T.Mesh(new T.BoxGeometry(4.46, 0.06, 2.96), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x7f5539, roughness: 0.75 }));
+      trim.position.set(0, -0.25, 0); S.model.add(trim);
+      var col = hc ? 0x00ffff : (m.cutId === 'chiffonade' ? 0x4ade80 : 0xfb923c);
+      var pieceMat = new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: hc ? 0.28 : 0.08, roughness: 0.36, metalness: 0.04 });
+      if (m.cutId === 'julienne') {
+        var cnt = 8, sp = 0.24;
+        for (var i = 0; i < cnt; i++) {
+          var stick = new T.Mesh(new T.BoxGeometry(0.11, 0.11, 1.95), pieceMat);
+          stick.position.set((i - (cnt - 1) / 2) * sp, 0.04, 0); S.model.add(stick);
+        }
+      } else if (m.cutId === 'chiffonade') {
+        if (T.TubeGeometry && T.CatmullRomCurve3) {
+          for (var ri = 0; ri < 6; ri++) {
+            var z0 = (ri - 2.5) * 0.34;
+            var rc = new T.CatmullRomCurve3([new T.Vector3(-1.5, 0.06, z0), new T.Vector3(-0.5, 0.15, z0 + (ri % 2 === 0 ? 0.08 : -0.08)), new T.Vector3(0.5, 0.05, z0 - (ri % 2 === 0 ? 0.06 : -0.06)), new T.Vector3(1.5, 0.12, z0)]);
+            S.model.add(new T.Mesh(new T.TubeGeometry(rc, 20, 0.048, 6, false), pieceMat));
+          }
+        }
+      } else if (m.cutId === 'largeDice' || m.cutId === 'mediumDice' || m.cutId === 'smallDice' || m.cutId === 'brunoise' || m.cutId === 'mince') {
+        var n = m.cutId === 'largeDice' ? 3 : m.cutId === 'mediumDice' ? 4 : m.cutId === 'smallDice' ? 6 : m.cutId === 'brunoise' ? 8 : 10;
+        var span = 2.05, cell = span / n, sz = cell * 0.78, hgt = Math.max(0.08, sz);
+        var geo = new T.BoxGeometry(sz, hgt, sz);
+        for (var r = 0; r < n; r++) {
+          for (var c = 0; c < n; c++) {
+            var cube = new T.Mesh(geo, pieceMat);
+            cube.position.set((c - (n - 1) / 2) * cell, hgt / 2 - 0.02, (r - (n - 1) / 2) * cell);
+            S.model.add(cube);
+          }
+        }
+      } else {
+        // Rough chunks
+        [[-1.1, -0.55, 0.62, 0.34, 0.48], [-0.25, -0.62, 0.52, 0.3, 0.56], [0.85, -0.45, 0.68, 0.28, 0.4], [-0.95, 0.42, 0.56, 0.36, 0.52], [0.1, 0.5, 0.66, 0.32, 0.44], [1.0, 0.48, 0.5, 0.3, 0.54]].forEach(function(p) {
+          var ch = new T.Mesh(new T.BoxGeometry(p[2], p[3], p[4]), pieceMat);
+          ch.position.set(p[0], p[3] / 2 - 0.02, p[1]); ch.rotation.y = (p[0] + p[1]) * 0.35; S.model.add(ch);
+        });
+      }
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        var lc = mkLbl(T, m.cutName, { pos: [0, 0.88, -0.95], color: '#ffedd5', border: hc ? '#ffff00' : '#fb923c', height: 0.24, hc: hc });
+        if (lc) S.model.add(lc);
+      }
+      S.target.set(0, 0.12, 0);
+      S.fitPts = [new T.Vector3(-2.3, -0.3, -1.55), new T.Vector3(2.3, -0.3, 1.55), new T.Vector3(-2.2, 1.05, 1.45), new T.Vector3(2.2, 1.05, -1.45)];
+    }
+  };
   window.StemLab.registerTool('kitchenLab', {
     icon: '🍳',
     label: 'Kitchen Lab',
@@ -5037,14 +5092,35 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       function renderCutSvg(cut) {
         // Different shapes per cut family
         var label = cut.name + ' knife-cut diagram';
-        if (cut.id === 'largeDice') return cubeGrid(3, 28, '#fb923c', label);
-        if (cut.id === 'mediumDice') return cubeGrid(4, 22, '#fb923c', label);
-        if (cut.id === 'smallDice') return cubeGrid(6, 14, '#fb923c', label);
-        if (cut.id === 'brunoise') return cubeGrid(10, 8, '#fb923c', label);
-        if (cut.id === 'julienne') return matchsticks(8, 60, 4, '#fb923c', label);
-        if (cut.id === 'chiffonade') return ribbons(6, '#86efac', label);
-        if (cut.id === 'mince') return cubeGrid(14, 4, '#fb923c', label);
-        return roughChunks(6, '#fb923c', label);
+        var svg2d = (cut.id === 'largeDice') ? cubeGrid(3, 28, '#fb923c', label)
+          : (cut.id === 'mediumDice') ? cubeGrid(4, 22, '#fb923c', label)
+          : (cut.id === 'smallDice') ? cubeGrid(6, 14, '#fb923c', label)
+          : (cut.id === 'brunoise') ? cubeGrid(10, 8, '#fb923c', label)
+          : (cut.id === 'julienne') ? matchsticks(8, 60, 4, '#fb923c', label)
+          : (cut.id === 'chiffonade') ? ribbons(6, '#86efac', label)
+          : (cut.id === 'mince') ? cubeGrid(14, 4, '#fb923c', label)
+          : roughChunks(6, '#fb923c', label);
+        if (!window.StemLab || !window.StemLab.StudyStage) return svg2d;
+        var hcKL = !!ctx.isContrast;
+        var klSig = [cut.id, cut.name, hcKL ? 1 : 0].join('|');
+        var klCap = cut.name + ' 3D knife-cut geometry on an end-grain cutting board (drag to orbit).';
+        var klLeg = [
+          { color: hcKL ? '#00ffff' : (cut.id === 'chiffonade' ? '#4ade80' : '#fb923c'), label: __alloT('stem.kitchenlab.study_leg_cut', 'Cut pieces') },
+          { color: hcKL ? '#ffff00' : '#b08968', label: __alloT('stem.kitchenlab.study_leg_board', 'End-grain board') }
+        ];
+        var klModel = { sig: klSig, hc: hcKL, cutId: cut.id, cutName: cut.name };
+        return h('div', { style: { width: '100%', minWidth: 0 } },
+          h(window.StemLab.StudyStage, {
+            React: React, t: __alloT, name: 'kitchenlab', compareColumns: 360,
+            cfg: KL_STUDY_CFG, height: 'clamp(210px,28vw,290px)', contrast: hcKL,
+            editorLabel: __alloT('stem.kitchenlab.study_2d', '2D top view'),
+            title: __alloT('stem.kitchenlab.study_views', 'Knife cut geometry views'),
+            views: [
+              { label: __alloT('stem.kitchenlab.study_3d', '3D cutting board'), description: klCap, caption: klCap, legend: klLeg, model: klModel },
+              { label: __alloT('stem.kitchenlab.study_compare', 'Compare'), paired: true, description: klCap, caption: klCap, legend: klLeg, model: klModel }
+            ]
+          }, svg2d)
+        );
       }
       function cubeGrid(cols, size, color, label) {
         var rows = cols;

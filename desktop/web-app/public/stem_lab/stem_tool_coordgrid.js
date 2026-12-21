@@ -1107,6 +1107,73 @@ window.StemLab = window.StemLab || {
   function cgFillN(s, n) { return String(s).replace('{n}', function () { return String(n); }); }
   function cgCount(d, k) { var v = d && d[k]; return typeof v === 'number' && isFinite(v) && v > 0 ? v : 0; }
 
+  var cgStudy = {
+      attr: 'data-coordgrid-3d', rot: { x: 30, y: -22 }, fov: 32, fitSlack: 1.28,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function(T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x1e2040);
+        shade(0, -0.5, 0, 4.4, 3.6, 0.5);
+        var span = 4.6, half = span / 2;
+        var maxAbs = Math.max(1, Math.max(Math.abs(m.min), Math.abs(m.max)));
+        var mapX = function(x) { return (x / maxAbs) * (half * 0.88); };
+        var mapZ = function(y) { return -(y / maxAbs) * (half * 0.88); };
+        // Four color-coded quadrant tiles
+        var qCols = hc ? [0x003300, 0x003333, 0x333300, 0x330033] : [0x064e3b, 0x0c4a6e, 0x78350f, 0x881337];
+        [[half / 2, -half / 2, qCols[0], 'I'], [-half / 2, -half / 2, qCols[1], 'II'], [-half / 2, half / 2, qCols[2], 'III'], [half / 2, half / 2, qCols[3], 'IV']].forEach(function(q) {
+          var tile = new T.Mesh(new T.BoxGeometry(half, 0.06, half), new T.MeshStandardMaterial({ color: q[2], transparent: true, opacity: hc ? 0.55 : 0.42, roughness: 0.78 }));
+          tile.position.set(q[0], -0.05, q[1]); S.model.add(tile);
+        });
+        if (T.GridHelper) {
+          var gh = new T.GridHelper(span, Math.min(16, maxAbs * 2), hc ? 0x666600 : 0x334155, hc ? 0x333300 : 0x1e293b);
+          gh.position.set(0, -0.015, 0); S.model.add(gh);
+        }
+        var axMat = new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0xcbd5e1, roughness: 0.35 });
+        var xAx = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, span, 8), axMat); xAx.rotation.z = Math.PI / 2; xAx.position.set(0, 0.02, 0); S.model.add(xAx);
+        var yAx = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, span, 8), axMat); yAx.rotation.x = Math.PI / 2; yAx.position.set(0, 0.02, 0); S.model.add(yAx);
+        var mkLbl = window.StemLab.makeStudyLabel;
+        var mkPin = function(x, y, hex, lbl, hgt, lblOff) {
+          var px = mapX(x), pz = mapZ(y);
+          var stem = new T.Mesh(new T.CylinderGeometry(0.032, 0.032, hgt, 10), new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.35 }));
+          stem.position.set(px, hgt / 2, pz); S.model.add(stem);
+          var orb = new T.Mesh(new T.SphereGeometry(hgt > 0.6 ? 0.16 : 0.12, 18, 14), new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.55, roughness: 0.2 }));
+          orb.position.set(px, hgt, pz); S.model.add(orb);
+          if (mkLbl) {
+            var ox = (lblOff && lblOff[0]) || 0, oy = (lblOff && lblOff[1]) || 0, oz = (lblOff && lblOff[2]) || 0;
+            var sp = mkLbl(T, lbl, { pos: [px + ox, hgt + 0.34 + oy, pz + oz], color: '#f8fafc', border: '#' + hex.toString(16).padStart(6, '0'), height: 0.22, hc: hc });
+            if (sp) S.model.add(sp);
+          }
+        };
+        var sx = m.x >= 0 ? 0.15 : -0.15, sz = m.y >= 0 ? -0.12 : 0.22;
+        mkPin(m.x, m.y, hc ? 0xffff00 : 0xa855f7, '(' + m.x + ', ' + m.y + ')', 0.92, [sx, 0.04, sz]);
+        // L-shaped Manhattan walk trail from (0,0) -> (x,0) -> (x,y)
+        if (m.x !== 0) {
+          var dx = new T.Mesh(new T.BoxGeometry(Math.abs(mapX(m.x)), 0.05, 0.05), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: hc ? 0x006666 : 0x0284c7, emissiveIntensity: 0.4 }));
+          dx.position.set(mapX(m.x) / 2, 0.05, 0); S.model.add(dx);
+        }
+        if (m.y !== 0) {
+          var dy = new T.Mesh(new T.BoxGeometry(0.05, 0.05, Math.abs(mapZ(m.y))), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x22c55e, emissive: hc ? 0x006600 : 0x16a34a, emissiveIntensity: 0.4 }));
+          dy.position.set(mapX(m.x), 0.05, mapZ(m.y) / 2); S.model.add(dy);
+        }
+        if (m.refs) {
+          mkPin(m.x, -m.y, hc ? 0x00ffff : 0xef4444, '× x: (' + m.x + ', ' + (-m.y) + ')', 0.52, [sx * 2.1, -0.02, -sz * 1.4]);
+          mkPin(-m.x, m.y, hc ? 0x00ff00 : 0x3b82f6, '× y: (' + (-m.x) + ', ' + m.y + ')', 0.52, [-sx * 2.2, 0.08, sz * 1.2]);
+          mkPin(-m.x, -m.y, hc ? 0xff4dff : 0xf59e0b, '× O: (' + (-m.x) + ', ' + (-m.y) + ')', 0.42, [-sx * 2.2, -0.08, -sz * 2.8]);
+        }
+        if (mkLbl) {
+          [['I', 1.75, -1.75], ['II', -1.75, -1.75], ['III', -1.75, 1.75], ['IV', 1.75, 1.75]].forEach(function(q) {
+            var lq = mkLbl(T, q[0], { pos: [q[1], 0.16, q[2]], color: '#cbd5e1', border: '#64748b', height: 0.19, hc: hc });
+            if (lq) S.model.add(lq);
+          });
+        }
+        S.target.set(0, 0.2, 0);
+        S.fitPts = [
+          new T.Vector3(-2.45, -0.15, -2.45), new T.Vector3(2.45, -0.15, -2.45),
+          new T.Vector3(-2.45, -0.15, 2.45), new T.Vector3(2.45, -0.15, 2.45),
+          new T.Vector3(-2.45, 1.42, 2.45), new T.Vector3(2.45, 1.42, -2.45)
+        ];
+      }
+    };
   window.StemLab.registerTool('coordinate', {
     icon: '\uD83D\uDCCD', label: 'Coordinate Grid',
     _core: Object.assign({}, CG_CORE, CG_MORE),
@@ -2968,25 +3035,47 @@ window.StemLab = window.StemLab || {
             h('p', { className: 'text-[0.6875rem] font-bold text-purple-700 mb-2' },
               t('stem.coordgrid.colored_regions_are_the_four_quadrants', '🗺 Colored regions are the four quadrants. Change the focus point below to see how it moves.')
             ),
-            h('div', { className: 'flex justify-center' },
-              h('svg', {
-                viewBox: '0 0 ' + gridW + ' ' + gridH, width: '100%', preserveAspectRatio: 'xMidYMid meet',
-                style: { background: GP.surface, touchAction: 'manipulation', maxWidth: 440, height: 'auto', display: 'block' },
-                className: 'allo-cg-grid',
-                role: 'img',
-                'aria-label': fill(t('stem.coordgrid.tour_grid_label', 'Coordinate grid with the focus point at {pair}, {where}.'), { pair: pairText({ x: qtPointX, y: qtPointY }), where: quadWhere(qtPointX, qtPointY) })
-              },
-                quadOverlay,
-                gridElements,
-                reflectionEls,
-                trailEls,
-                h('g', { className: 'allo-cg-point-pulse' },
-                  h('circle', { cx: mainPx, cy: mainPy, r: 9, fill: GP.point, stroke: GP.pointStroke, strokeWidth: 2.5, className: 'allo-cg-fill' }),
-                  h('text', { x: Math.min(gridW - 70, mainPx + 12), y: Math.max(14, mainPy - 10), fontSize: 13, fontWeight: 'bold', fill: GP.point, style: { paintOrder: 'stroke', stroke: GP.surface, strokeWidth: 3 } }, pairText({ x: qtPointX, y: qtPointY }))
-                ),
-                walkerEl
-              )
-            )
+            (function() {
+              var cgSvg2d = h('div', { className: 'flex justify-center' },
+                h('svg', {
+                  viewBox: '0 0 ' + gridW + ' ' + gridH, width: '100%', preserveAspectRatio: 'xMidYMid meet',
+                  style: { background: GP.surface, touchAction: 'manipulation', maxWidth: 440, height: 'auto', display: 'block' },
+                  className: 'allo-cg-grid',
+                  role: 'img',
+                  'aria-label': fill(t('stem.coordgrid.tour_grid_label', 'Coordinate grid with the focus point at {pair}, {where}.'), { pair: pairText({ x: qtPointX, y: qtPointY }), where: quadWhere(qtPointX, qtPointY) })
+                },
+                  quadOverlay,
+                  gridElements,
+                  reflectionEls,
+                  trailEls,
+                  h('g', { className: 'allo-cg-point-pulse' },
+                    h('circle', { cx: mainPx, cy: mainPy, r: 9, fill: GP.point, stroke: GP.pointStroke, strokeWidth: 2.5, className: 'allo-cg-fill' }),
+                    h('text', { x: Math.min(gridW - 70, mainPx + 12), y: Math.max(14, mainPy - 10), fontSize: 13, fontWeight: 'bold', fill: GP.point, style: { paintOrder: 'stroke', stroke: GP.surface, strokeWidth: 3 } }, pairText({ x: qtPointX, y: qtPointY }))
+                  ),
+                  walkerEl
+                )
+              );
+              if (!window.StemLab || !window.StemLab.StudyStage) return cgSvg2d;
+              var cgSig = [qtPointX, qtPointY, qtShowReflections ? 1 : 0, gridRange.min, gridRange.max, isContrast ? 1 : 0].join('|');
+              var cgCap = 'Focus point (' + qtPointX + ', ' + qtPointY + ')' + (qtShowReflections ? ' with reflections across x, y, and origin' : '') + ' (drag to orbit).';
+              var cgLeg = [
+                { color: isContrast ? '#ffff00' : '#a855f7', label: t('stem.coordgrid.study_leg_focus', 'Focus point') },
+                { color: isContrast ? '#00ffff' : '#ef4444', label: t('stem.coordgrid.study_leg_refx', 'Reflect x-axis') },
+                { color: isContrast ? '#00ff00' : '#3b82f6', label: t('stem.coordgrid.study_leg_refy', 'Reflect y-axis') },
+                { color: isContrast ? '#ff4dff' : '#f59e0b', label: t('stem.coordgrid.study_leg_refo', 'Reflect origin') }
+              ];
+              var cgModel = { sig: cgSig, hc: isContrast, x: qtPointX, y: qtPointY, refs: !!qtShowReflections, min: gridRange.min, max: gridRange.max };
+              return h(window.StemLab.StudyStage, {
+                React: React, t: t, name: 'coordgrid', keepWidth: true, compareColumns: 400,
+                cfg: cgStudy, height: 'clamp(230px,30vw,320px)', contrast: isContrast,
+                editorLabel: t('stem.coordgrid.study_2d', '2D grid'),
+                title: t('stem.coordgrid.study_views', 'Quadrant coordinate views'),
+                views: [
+                  { label: t('stem.coordgrid.study_3d', '3D quadrants'), description: cgCap, caption: cgCap, legend: cgLeg, model: cgModel },
+                  { label: t('stem.coordgrid.study_compare', 'Compare'), paired: true, description: cgCap, caption: cgCap, legend: cgLeg, model: cgModel }
+                ]
+              }, cgSvg2d);
+            })()
           ),
 
           // Point input controls

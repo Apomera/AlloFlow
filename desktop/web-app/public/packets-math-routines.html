@@ -108,6 +108,28 @@
         </div>
         <p id="mr-mix-status" role="status"></p>
       </details>
+      <details id="mr-group">
+        <summary>Small group (optional · 2–6 learner codes)</summary>
+        <label for="mr-group-codes">Private learner codes, separated by commas</label>
+        <div class="mr-group-row">
+          <input type="text" id="mr-group-codes" autocomplete="off" maxlength="140" placeholder="e.g. Blue1, Green2, Red3" aria-describedby="mr-group-help">
+          <button type="button" class="btn btn-small" id="mr-group-clear">Clear codes</button>
+        </div>
+        <p class="hint" id="mr-group-help">Codes only — never enter student names. Leave blank for one learner. Closing this section or leaving the page clears the codes.</p>
+        <div class="mr-choices">
+          <button type="button" class="btn btn-small" id="mr-group-print">Print blank group record</button>
+          <button type="button" class="btn btn-small" id="mr-group-save">Save blank group record</button>
+        </div>
+        <p id="mr-group-status" role="status"></p>
+      </details>
+      <div class="mr-find-bar">
+        <label for="mr-find">Find a lesson</label>
+        <div class="mr-group-row">
+          <input type="search" id="mr-find" autocomplete="off" placeholder="Number (1–20) or topic, e.g. leftovers, percent">
+          <button type="button" class="btn btn-small" id="mr-find-clear" hidden>Clear search</button>
+        </div>
+        <p id="mr-find-status" class="hint" role="status"></p>
+      </div>
       <nav id="mr-topics" aria-label="Math topics"></nav>
       <div class="mr-layout">
         <div class="mr-list">
@@ -224,5 +246,11 @@
     <noscript>Turn on JavaScript to open the visual lessons.</noscript>
   </div>
 </main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-math-routines">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
 </body>
 </html>

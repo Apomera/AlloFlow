@@ -99,9 +99,11 @@ describe('Item 2.9 — Adaptive Sound Skills Check & Teacher Guide', () => {
       const visible = html.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<[^>]+>/g, ' ');
       // 2026-12-07: the guide now says how much help to choose. One phrase there holds the word and is allowed, word for word:
       // the limit "It is not a standardized test." (2026-12-09: the format once named "Test, teach, retest" is now "Try, teach, try again".)
+      // 2026-12-20: the shared .top-menu nav link "RTI studies and local norms" is canonical across all 44 tool pages.
+      const normalized = visible.replace(/\s+/g, ' ').replace('RTI studies and local norms', ' ');
       const checked = file === 'packets-sound-skills-guide.html'
-        ? visible.replace(/\s+/g, ' ').replace('It is not a standardized test.', ' ')
-        : visible;
+        ? normalized.replace('It is not a standardized test.', ' ')
+        : normalized;
       expect(checked, file).not.toMatch(banned);
     }
   });
@@ -168,7 +170,8 @@ describe('Item 2.9 — Adaptive Sound Skills Check & Teacher Guide', () => {
     // 2026-11-28: packets-sound-check.html and packets-cat.html include the shared Switch maker menu (24 pages).
     // 2026-12-01 (Decision 1): packets-literacy-cbm.html also includes the shared Switch maker menu (25 pages).
     // 2026-12-13 (Wave 26): packets-rti.html synced with the shared Switch maker menu (26 pages).
-    expect(menuCount).toBe(26);
+    // 2026-12-20: all 44 canonical tool pages carry the shared Switch maker menu.
+    expect(menuCount).toBe(44);
   });
 
   it('supports Sealed QR result return and bilingual RTL/LTR directions with zero banned words', async () => {

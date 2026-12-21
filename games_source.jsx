@@ -810,7 +810,16 @@ var GAME_HOVER_CSS = [
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-branch=\"pending\"] svg{color:#000000 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-branch=\"done\"],:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-step-num=\"true\"]{background-color:#00ff00 !important;border-color:#000000 !important;color:#000000 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-pb-branch=\"done\"] svg{color:#000000 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:is(:disabled,[aria-disabled=\"true\"]){background-color:#1e293b !important;color:#cbd5e1 !important;border:2px dashed #64748b !important;opacity:1 !important;cursor:not-allowed !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:is(:disabled,[aria-disabled=\"true\"]) *{color:#cbd5e1 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:is(:disabled,[aria-disabled=\"true\"]),:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:is(:disabled,[aria-disabled=\"true\"]):hover{background-color:#000000 !important;background-image:none !important;color:#e2e8f0 !important;border:2px dashed #94a3b8 !important;opacity:1 !important;cursor:not-allowed !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:is(:disabled,[aria-disabled=\"true\"]) *,:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:is(:disabled,[aria-disabled=\"true\"]):hover *{color:#e2e8f0 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:hover:not(:disabled):not([aria-disabled=\"true\"]):not([data-org-card-btn=\"true\"]){background-color:#00ff00 !important;background-image:none !important;color:#000000 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) :where([data-game-review=\"true\"],[data-organizer-game],[data-help-key=\"concept_sort_game\"]) button:hover:not(:disabled):not([aria-disabled=\"true\"]):not([data-org-card-btn=\"true\"]) *{color:#000000 !important;}",
   '}',
+  '[data-gm-end="4"]{inset-inline-end:1rem;}',
+  '[data-gm-end-neg="2"]{inset-inline-end:-0.5rem;}',
+  '[data-gm-rounded-s="md"]{border-start-start-radius:0.375rem;border-end-start-radius:0.375rem;}',
   '[role="dialog"] :where(button,a,summary,[role="button"],input,select,textarea,label){touch-action:manipulation;}',
   '@media (forced-colors: active){[role="dialog"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important;}}',
   '@media (prefers-reduced-motion: reduce){[role="dialog"],[role="dialog"] *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}}'
@@ -1229,19 +1238,19 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
             <Brain size={20} aria-hidden="true" /> {t('memory.title')}
           </h3>
           <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-              <span className={`inline-flex items-center gap-1 text-[0.6875rem] font-bold border px-2 py-0.5 rounded-full ${isFullscreen ? 'bg-white/10 text-slate-100 border-white/20' : 'bg-slate-100 text-slate-700 border-slate-200'}`}>
+              <span className={`inline-flex items-center gap-1 text-xs font-bold border px-2 py-0.5 rounded-full ${isFullscreen ? 'bg-white/10 text-slate-100 border-white/20' : 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                 <RefreshCw size={10} className={isFullscreen ? 'text-slate-200' : 'text-slate-600'} aria-hidden="true" /> {t('memory.moves')}: {moves}
               </span>
-              <span className={`relative inline-flex items-center gap-1 text-[0.6875rem] font-bold border px-2 py-0.5 rounded-full ${!useReducedMotion() ? 'transition-all' : ''} ${scoreDelta !== null ? (scoreDelta > 0 ? `ring-2 ring-emerald-400 ${!useReducedMotion() ? 'scale-105' : ''}` : `ring-2 ring-red-400 ${!useReducedMotion() ? 'scale-105' : ''}`) : ''} ${isFullscreen ? 'bg-indigo-500/20 text-indigo-100 border-indigo-400/40' : 'bg-indigo-100 text-indigo-700 border-indigo-200'}`}>
+              <span className={`relative inline-flex items-center gap-1 text-xs font-bold border px-2 py-0.5 rounded-full ${!useReducedMotion() ? 'transition-all' : ''} ${scoreDelta !== null ? (scoreDelta > 0 ? `ring-2 ring-emerald-400 ${!useReducedMotion() ? 'scale-105' : ''}` : `ring-2 ring-red-400 ${!useReducedMotion() ? 'scale-105' : ''}`) : ''} ${isFullscreen ? 'bg-indigo-500/20 text-indigo-100 border-indigo-400/40' : 'bg-indigo-100 text-indigo-700 border-indigo-200'}`}>
                 <Trophy size={10} className="text-yellow-500" aria-hidden="true" /> {t('memory.score')}: {score}
                 {scoreDelta !== null && (
-                  <span className={`absolute -top-5 right-0 text-[0.6875rem] font-black pointer-events-none ${scoreDelta > 0 ? 'text-emerald-500' : 'text-red-500'} ${!useReducedMotion() ? 'animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-1 duration-300' : ''}`}>
+                  <span className={`absolute -top-5 end-0 text-xs font-black pointer-events-none ${isFullscreen ? (scoreDelta > 0 ? 'text-emerald-300' : 'text-red-300') : (scoreDelta > 0 ? 'text-emerald-700' : 'text-red-700')} ${!useReducedMotion() ? 'animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-1 duration-300' : ''}`}>
                     {scoreDelta > 0 ? `+${scoreDelta}` : scoreDelta}
                   </span>
                 )}
               </span>
-              <span className={`inline-flex items-center gap-1 text-[0.6875rem] font-bold border px-2 py-0.5 rounded-full ${isFullscreen ? 'bg-emerald-500/20 text-emerald-100 border-emerald-400/40' : 'bg-emerald-100 text-emerald-700 border-emerald-200'}`}>
-                <CheckCircle2 size={10} className="text-emerald-500" aria-hidden="true" /> {t('memory.pairs')}: {matchedPairs.size}/{totalPairs}
+              <span className={`inline-flex items-center gap-1 text-xs font-bold border px-2 py-0.5 rounded-full ${isFullscreen ? 'bg-emerald-500/20 text-emerald-100 border-emerald-400/40' : 'bg-emerald-100 text-emerald-700 border-emerald-200'}`}>
+                <CheckCircle2 size={10} className={isFullscreen ? 'text-emerald-300' : 'text-emerald-700'} aria-hidden="true" /> {t('memory.pairs')}: {matchedPairs.size}/{totalPairs}
               </span>
           </div>
         </div>
@@ -1283,7 +1292,7 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
       </div>
       {!isWon && totalPairs > 0 && (
         <div className="mb-5">
-          <div className={`flex items-center justify-between text-[0.6875rem] font-bold uppercase tracking-wider mb-1.5 ${isFullscreen ? 'text-slate-300' : 'text-slate-600'}`}>
+          <div className={`flex items-center justify-between text-xs font-bold uppercase tracking-wider mb-1.5 ${isFullscreen ? 'text-slate-300' : 'text-slate-600'}`}>
             <span>{t('memory.pairs')}</span>
             <span>{progressPct}%</span>
           </div>
@@ -1328,15 +1337,15 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
             </div>
             <div className={`grid grid-cols-3 gap-2 sm:gap-3 w-full max-w-md mb-6`}>
               <div className={`rounded-xl border p-3 ${cardBg}`}>
-                <div className={`text-[0.6875rem] font-bold uppercase tracking-wider mb-1 ${labelColor}`}>{t('memory.score')}</div>
+                <div className={`text-xs font-bold uppercase tracking-wider mb-1 ${labelColor}`}>{t('memory.score')}</div>
                 <div className={`text-xl font-black ${valueColor}`}>{score}</div>
               </div>
               <div className={`rounded-xl border p-3 ${cardBg}`}>
-                <div className={`text-[0.6875rem] font-bold uppercase tracking-wider mb-1 ${labelColor}`}>{t('memory.moves')}</div>
+                <div className={`text-xs font-bold uppercase tracking-wider mb-1 ${labelColor}`}>{t('memory.moves')}</div>
                 <div className={`text-xl font-black ${valueColor}`}>{moves}</div>
               </div>
               <div className={`rounded-xl border p-3 ${cardBg}`}>
-                <div className={`text-[0.6875rem] font-bold uppercase tracking-wider mb-1 ${labelColor}`}>{_alloW2DT("games.ui.accuracy", "Accuracy")}</div>
+                <div className={`text-xs font-bold uppercase tracking-wider mb-1 ${labelColor}`}>{_alloW2DT("games.ui.accuracy", "Accuracy")}</div>
                 <div className={`text-xl font-black ${valueColor}`}>{accuracy}%</div>
               </div>
             </div>
@@ -1403,7 +1412,7 @@ const MemoryGame = React.memo(({ data, onClose, onScoreUpdate, onGameComplete, r
                       />
                     ) : (
                       <div className="w-full h-full flex justify-center overflow-y-auto custom-scrollbar px-1">
-                          <p className={`font-bold w-full my-auto leading-tight ${isMismatch ? 'text-red-900' : isMatched ? 'text-green-900' : 'text-slate-800'} ${card.isTerm ? 'text-xs sm:text-sm' : 'text-[0.6875rem] sm:text-[0.6875rem] font-normal text-slate-600 leading-snug'}`}>
+                          <p className={`font-bold w-full my-auto leading-tight ${isMismatch ? 'text-red-900' : isMatched ? 'text-green-900' : 'text-slate-800'} ${card.isTerm ? 'text-xs sm:text-sm' : 'text-xs sm:text-xs font-normal text-slate-600 leading-snug'}`}>
                             {card.content}
                           </p>
                       </div>
@@ -1469,8 +1478,8 @@ function MatchingClue({ clue, pictureMode, t }) { if (typeof t === 'function') _
   return <figure className="w-full min-w-0 flex flex-col items-center justify-center gap-1">
     {clue.image && failedImage !== clue.image
       ? <img src={clue.image} alt={clue.text} draggable={false} onError={() => setFailedImage(clue.image)} style={{ width: '100%', height: 104, objectFit: 'contain' }} />
-      : <div><span className="block text-[0.625rem] font-semibold text-slate-600">{clue.image ? gameMessage(t, 'matching.picture_unavailable', 'Picture unavailable') : gameMessage(t, 'matching.definition_clue', 'Definition clue')}</span><span>{clue.definition || clue.text}</span></div>}
-    {clue.image && clue.credit && <figcaption className="text-[0.5625rem] leading-tight text-slate-600 break-words">{clue.credit}</figcaption>}
+      : <div><span className="block text-xs font-semibold text-slate-600">{clue.image ? gameMessage(t, 'matching.picture_unavailable', 'Picture unavailable') : gameMessage(t, 'matching.definition_clue', 'Definition clue')}</span><span>{clue.definition || clue.text}</span></div>}
+    {clue.image && clue.credit && <figcaption className="text-xs leading-tight text-slate-600 break-words">{clue.credit}</figcaption>}
   </figure>;
 }
 const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, roundSize = 8 }) => {
@@ -1746,7 +1755,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
         <div className="bg-white border-b border-slate-200 p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shadow-sm no-print z-20 relative">
             <div>
                  <h3 id="matching-game-title" className="font-bold text-lg flex items-center gap-2 text-indigo-900">
-                     <GitMerge size={20} className="text-orange-500"/> {t('matching.title')}
+                     <GitMerge size={20} className="text-orange-700"/> {t('matching.title')}
                  </h3>
                  <p className="text-xs text-slate-600">{clueMode === 'pictures' ? gameMessage(t, 'matching.picture_instructions', 'Choose a word, then its picture. Words without pictures use definitions.') : t('matching.instructions')}</p>
                  <label className="flex flex-wrap items-center gap-2 mt-2 text-xs font-semibold text-slate-700">
@@ -1760,11 +1769,11 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                  <p id="matching-mode-help" className="text-xs text-slate-600 mt-1">{gameMessage(t, 'matching.mode_help', 'Changing this starts a new round.')}</p>
                  {clueMode === 'pictures' && <p className="text-xs text-slate-600 mt-1" role="status">{gameMessage(t, 'matching.pictures', 'Pictures')}: {items.filter(item => item.image).length}/{items.length}. {gameMessage(t, 'matching.picture_fallback', 'Missing or unavailable pictures use text clues.')}</p>}
                  <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                     <span className="inline-flex items-center gap-1 text-[0.6875rem] font-bold bg-slate-100 text-slate-700 border border-slate-400 px-2 py-0.5 rounded-full">
+                     <span className="inline-flex items-center gap-1 text-xs font-bold bg-slate-100 text-slate-700 border border-slate-400 px-2 py-0.5 rounded-full">
                          <GitMerge size={10} className="text-slate-600"/> {t('matching.pairs') || 'Pairs'}: {connections.length}/{items.length}
                      </span>
                      {isChecked && (
-                         <span className={`inline-flex items-center gap-1 text-[0.6875rem] font-bold border px-2 py-0.5 rounded-full ${score === items.length * 25 ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-indigo-100 text-indigo-700 border-indigo-200'} ${!useReducedMotion() ? 'animate-in motion-reduce:animate-none zoom-in duration-300' : ''}`}>
+                         <span className={`inline-flex items-center gap-1 text-xs font-bold border px-2 py-0.5 rounded-full ${score === items.length * 25 ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-indigo-100 text-indigo-700 border-indigo-200'} ${!useReducedMotion() ? 'animate-in motion-reduce:animate-none zoom-in duration-300' : ''}`}>
                              <Trophy size={10} className="text-yellow-500"/> {t('matching.score_display')}: {score} {_alloW2DT("games.ui.pts", "pts")}</span>
                      )}
                  </div>
@@ -2021,7 +2030,7 @@ const MatchingGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                  aria-valuenow={connections.length}
                              />
                          </div>
-                         <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-600 tabular-nums">{connections.length}/{items.length}</span>
+                         <span className="text-xs font-bold uppercase tracking-wider text-slate-600 tabular-nums">{connections.length}/{items.length}</span>
                      </div>
                  )}
              </div>
@@ -3213,7 +3222,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                <div className={`hidden sm:block sm:w-1/2 ${!isLeft ? 'order-1' : 'order-2'}`}></div>
                                <div data-org-dot={isWon && isStepCorrect ? 'won' : 'idle'} style={isWon && !reducedMotion ? { transitionDelay: `${Math.min(idx * 60, 600)}ms` } : undefined} className={`absolute left-3 sm:left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full border-4 border-white shadow-sm z-20 ${reducedMotion ? '' : 'transition-all duration-300'} ${isWon && isStepCorrect ? `bg-green-500 ${reducedMotion ? '' : 'scale-110'}` : 'bg-indigo-300 group-hover:bg-indigo-500'}`}>
                                    {isWon && isStepCorrect && (
-                                       <div className={`absolute -right-1 -top-1 text-green-500 opacity-75${reducedMotion ? '' : ' animate-ping motion-reduce:animate-none'}`}><CheckCircle2 size={24} aria-hidden="true"/></div>
+                                       <div className={`absolute -right-1 -top-1 text-green-700 opacity-75${reducedMotion ? '' : ' animate-ping motion-reduce:animate-none'}`}><CheckCircle2 size={24} aria-hidden="true"/></div>
                                    )}
                                </div>
                                <div className={`sm:w-1/2 ps-10 sm:ps-0 ${isLeft ? 'sm:pe-12 sm:text-end order-1' : 'sm:ps-12 sm:text-start order-2'} ${reducedMotion ? '' : 'transition-all duration-300'}`}>
@@ -3472,7 +3481,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                            )}
                                        </div>
                                        {!isWon && (
-                                           <div className="absolute top-1/2 -translate-y-1/2 right-2 text-black/15 p-1 group-hover:text-black/30">
+                                           <div className="absolute top-1/2 -translate-y-1/2 end-2 text-black/15 p-1 group-hover:text-black/30">
                                                <GripVertical size={20} aria-hidden="true" />
                                            </div>
                                        )}
@@ -4305,7 +4314,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
         )}
         {isChecked && item.currentContainer !== 'deck' && item.currentContainer !== item.categoryId && (
              <>
-               <div className="absolute -top-2 -right-2 bg-red-700 text-white rounded-full p-0.5"><X size={12}/></div>
+               <div data-gm-end-neg="2" className="absolute -top-2 -end-2 bg-red-700 text-white rounded-full p-0.5"><X size={12}/></div>
                <div className="mt-1 text-xs font-bold text-red-800 text-center leading-tight">
                  ✗ → {buckets.find(b => b.id === item.categoryId)?.label}
                </div>
@@ -4319,7 +4328,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
                  return (
                  <button type="button"
                    onClick={(e) => { e.stopPropagation(); handleExplainClick(item); }}
-                   className="mt-1 w-full min-h-6 text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-white border border-indigo-200 hover:border-indigo-400 rounded px-1.5 py-1 transition-colors"
+                   className="mt-1 w-full min-h-11 text-xs font-bold text-indigo-700 hover:text-indigo-900 bg-white border border-indigo-200 hover:border-indigo-400 rounded px-1.5 py-1 transition-colors"
                    aria-expanded={Boolean(explanations[item.id] && explanations[item.id] !== 'loading')}
                    aria-label={whyAria}
                  >
@@ -4336,7 +4345,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
         )}
         {isChecked && item.currentContainer === item.categoryId && (
              <>
-               <div className="absolute -top-2 -right-2 bg-green-700 text-white rounded-full p-0.5"><CheckCircle2 size={12}/></div>
+               <div data-gm-end-neg="2" className="absolute -top-2 -end-2 bg-green-700 text-white rounded-full p-0.5"><CheckCircle2 size={12}/></div>
                <div className="mt-1 text-xs font-bold text-green-800 text-center">✓</div>
              </>
         )}
@@ -7059,7 +7068,7 @@ const PipelineBuilderGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                     onClick={(e) => e.stopPropagation()}
                     onMouseDown={(e) => handleGripDown(e, step.id)}
                     onTouchStart={(e) => handleGripDown(e, step.id)}
-                    className="absolute top-1 right-1 z-30 p-1 rounded-lg cursor-grab active:cursor-grabbing text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-colors"
+                    className="absolute top-1 end-1 z-30 p-1 rounded-lg cursor-grab active:cursor-grabbing text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition-colors"
                     aria-label={t('games.pipeline.drag_reposition_aria') || 'Drag to reposition'}
                     title={t('games.pipeline.drag_reposition_aria') || 'Drag to reposition'}
                   >
@@ -7739,7 +7748,7 @@ const CrosswordGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onG
                  <div className="text-sm font-bold text-slate-600">
                     <div>{clues.across.length + clues.down.length} {t('games.crossword.clues')}</div>
                     {layout.placed > 0 && layout.considered > layout.placed && (
-                      <div className="mt-0.5 text-[0.6875rem] font-medium text-slate-600">
+                      <div className="mt-0.5 text-xs font-medium text-slate-600">
                         {t('games.crossword.placed_count', { placed: layout.placed, total: layout.considered })
                           || (layout.placed + ' of ' + layout.considered + ' terms fit this grid')}
                       </div>
@@ -8244,7 +8253,7 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
                 ref={bingoCloseRef}
                 type="button"
                 onClick={handleCloseBingo}
-                className="absolute top-4 right-4 min-w-11 min-h-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors motion-reduce:transition-none no-print rounded-full p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500"
+                data-gm-end="4" className="absolute top-4 end-4 min-w-11 min-h-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors motion-reduce:transition-none no-print rounded-full p-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500"
                 data-help-key="bingo_close_btn" aria-label={t('bingo.close_generator')}
             >
                 <X size={24} aria-hidden="true" />
@@ -8276,7 +8285,7 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
                                 type="checkbox"
                                 checked={settings.includeImages}
                                 onChange={(e) => setSettings({...settings, includeImages: e.target.checked})}
-                                className="rounded border-slate-300 text-rose-500 focus:ring-rose-200 h-4 w-4"
+                                className="rounded border-slate-300 text-rose-700 focus:ring-rose-200 h-4 w-4"
                                 data-help-key="bingo_images_chk" aria-label={t('bingo.include_pictures')}
                             />
                             <div className="flex items-center gap-1">
@@ -8429,7 +8438,7 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
                                     {callerQueue.slice(0, currentCallIndex + 1).reverse().map((item, i) => (
                                         <div key={currentCallIndex - i} className={`bg-white p-3 rounded border shadow-sm flex items-center justify-between motion-safe:animate-in motion-reduce:animate-none motion-safe:slide-in-from-left-2 ${i === 0 ? 'border-teal-400 ring-1 ring-teal-200' : 'border-slate-400'}`}>
                                             <span className="font-bold text-slate-800 text-sm">{item.term}</span>
-                                            <span className="text-[0.6875rem] text-slate-600 font-mono">#{currentCallIndex - i + 1}</span>
+                                            <span className="text-xs text-slate-600 font-mono">#{currentCallIndex - i + 1}</span>
                                         </div>
                                     ))}
                                     {currentCallIndex === -1 && <p className="text-center text-slate-600 text-xs py-4 italic">{t('bingo.history_empty')}</p>}
@@ -8463,7 +8472,7 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
                                         {card.map((cell, cellIdx) => (
                                             <div
                                                 key={cellIdx}
-                                                className={`border border-slate-400 flex flex-col items-center justify-center text-center p-1 text-[0.6875rem] sm:text-xs font-bold leading-tight overflow-hidden break-words ${cell.type === 'free' ? 'bg-yellow-400 text-black print:bg-black print:text-white border-yellow-500' : 'bg-slate-50 text-slate-700'}`}
+                                                className={`border border-slate-400 flex flex-col items-center justify-center text-center p-1 text-xs font-bold leading-tight overflow-hidden break-words ${cell.type === 'free' ? 'bg-yellow-400 text-black print:bg-black print:text-white border-yellow-500' : 'bg-slate-50 text-slate-700'}`}
                                             >
                                                 {cell.type === 'free' ? (
                                                     <span className="text-black font-black print:text-white">★ {t('bingo.free_space')} ★</span>
@@ -8935,7 +8944,7 @@ const StudentBingoGame = React.memo(({ data, onClose, playSound, onGameComplete 
                                     {showImages && cell.imageUrl && (
                                         <img src={cell.imageUrl} alt="" aria-hidden="true" className={`w-8 h-8 sm:w-10 sm:h-10 object-contain rounded mb-0.5 ${isMarked && cell.type !== 'free' ? 'opacity-100' : ''}`} />
                                     )}
-                                    <span style={{ overflowWrap: 'anywhere' }} className={`w-full text-[0.6875rem] sm:text-xs font-bold leading-tight break-words ${isMarked && cell.type !== 'free' ? 'opacity-100' : ''}`}>
+                                    <span style={{ overflowWrap: 'anywhere' }} className={`w-full text-xs font-bold leading-tight break-words ${isMarked && cell.type !== 'free' ? 'opacity-100' : ''}`}>
                                         {cell.text}
                                     </span>
                                     {isMarked && (
@@ -9169,7 +9178,7 @@ const WordScrambleGame = React.memo(({ data, onClose, playSound, onScoreUpdate, 
     <div ref={scrambleDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="word-scramble-title" className="fixed inset-0 z-[260] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:zoom-in-95">
         <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden flex flex-col relative max-h-[95vh] overflow-y-auto p-4 sm:p-8 text-center border-4 border-indigo-500">
             <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
-            <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
+            <div data-gm-end="4" className="absolute top-4 end-4 flex items-center gap-2 z-10">
                 <GameThemeToggle showReadingSettings={false} variant="surface" />
                 <GameReadingSettingsButton className="text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 focus-visible:ring-indigo-600" />
                 <button
@@ -9883,7 +9892,7 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
     dialog.addEventListener('keydown', onKeyDown);
     return () => dialog.removeEventListener('keydown', onKeyDown);
   }, []);
-  const choiceStyle = 'w-full min-w-0 max-w-full min-h-14 rounded-xl border-2 px-4 py-4 text-left text-base sm:text-lg font-bold break-words [overflow-wrap:anywhere] focus-visible:ring-4 focus-visible:ring-indigo-500 focus-visible:ring-offset-2';
+  const choiceStyle = 'w-full min-w-0 max-w-full min-h-14 rounded-xl border-2 px-4 py-4 text-start text-base sm:text-lg font-bold break-words [overflow-wrap:anywhere] focus-visible:ring-4 focus-visible:ring-indigo-500 focus-visible:ring-offset-2';
   return (
     <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="definition-detective-title" aria-describedby="detective-instructions"
       className="fixed inset-0 z-[260] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
@@ -9974,13 +9983,13 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
 // 'arc-5' (Story Map; rendered as 5-column row since true SVG arc + drag is
 // out of scope for v1).
 const _MultiZoneColorMap = {
-  indigo:  { panel: 'bg-indigo-50/70',  header: 'bg-indigo-600 text-white',  dot: 'text-indigo-500',  ring: 'ring-indigo-300', border: 'border-indigo-200' },
+  indigo:  { panel: 'bg-indigo-50/70',  header: 'bg-indigo-600 text-white',  dot: 'text-indigo-700',  ring: 'ring-indigo-300', border: 'border-indigo-200' },
   emerald: { panel: 'bg-emerald-50/70', header: 'bg-emerald-700 text-white', dot: 'text-emerald-500', ring: 'ring-emerald-300', border: 'border-emerald-200' },
   amber:   { panel: 'bg-amber-50/70',   header: 'bg-amber-700 text-white',   dot: 'text-amber-500',   ring: 'ring-amber-300',   border: 'border-amber-200' },
   rose:    { panel: 'bg-rose-50/70',    header: 'bg-rose-700 text-white',    dot: 'text-rose-500',    ring: 'ring-rose-300',    border: 'border-rose-200' },
-  sky:     { panel: 'bg-sky-50/70',     header: 'bg-sky-700 text-white',     dot: 'text-sky-500',     ring: 'ring-sky-300',     border: 'border-sky-200' },
+  sky:     { panel: 'bg-sky-50/70',     header: 'bg-sky-700 text-white',     dot: 'text-sky-700',     ring: 'ring-sky-300',     border: 'border-sky-200' },
   violet:  { panel: 'bg-violet-50/70',  header: 'bg-violet-600 text-white',  dot: 'text-violet-500',  ring: 'ring-violet-300',  border: 'border-violet-200' },
-  cyan:    { panel: 'bg-cyan-50/70',    header: 'bg-cyan-700 text-white',    dot: 'text-cyan-500',    ring: 'ring-cyan-300',    border: 'border-cyan-200' },
+  cyan:    { panel: 'bg-cyan-50/70',    header: 'bg-cyan-700 text-white',    dot: 'text-cyan-700',    ring: 'ring-cyan-300',    border: 'border-cyan-200' },
   red:     { panel: 'bg-red-50/70',     header: 'bg-red-700 text-white',     dot: 'text-red-500',     ring: 'ring-red-300',     border: 'border-red-200' },
 };
 const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, topicTitle = "", gameKey, gameLabel, zoneConfig, layoutMode = 'columns', captionText = "" }) => {
@@ -10146,11 +10155,11 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
           aria-pressed={selected}
           aria-label={_alloW2DT("games.ui.press_to", "{v1}, {v2}. Press to {v3}.", { v1: item.text, v2: zoneLabel, v3: selected ? 'cancel selection' : 'select and move' })}
           onClick={(event) => toggleMultiZoneSelection(event, item)}
-          className={`min-h-11 flex-1 min-w-0 rounded-l-md px-3 py-2 text-left text-xs font-medium text-slate-800 hover:bg-indigo-50/40 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 ${reducedMotion ? '' : 'transition-colors'}`}
+          data-gm-rounded-s="md" className={`min-h-11 flex-1 min-w-0 rounded-s-md px-3 py-2 text-start text-xs font-medium text-slate-800 hover:bg-indigo-50/40 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 ${reducedMotion ? '' : 'transition-colors'}`}
         >
           {item.text}
         </button>
-        <div className="flex items-center pr-1 shrink-0">
+        <div className="flex items-center pe-1 shrink-0">
           <SpeakButton text={item.text} label={_alloW2DT("games.ui.read", "Read {v1}", { v1: item.text })} size={13} />
         </div>
       </div>

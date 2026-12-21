@@ -32,4 +32,11 @@ describe('TourOverlay narrow-screen layout', () => {
     expect(source).toContain('<bdi dir="ltr">{tourProgress ?');
     expect(built).toContain('allo-tour-next-arrow');
   });
+
+  it('restores focus to the tour opener or visible Help button when closed after unmounting the Help menu', () => {
+    const header = readFileSync(resolve('view_header_source.jsx'), 'utf8');
+    expect(header).toContain('window.__alloLastTourOpener');
+    expect(source).toContain('const validOpener = storedOpener && storedOpener.isConnected ? storedOpener : null;');
+    expect(built).toContain('__alloLastTourOpener');
+  });
 });

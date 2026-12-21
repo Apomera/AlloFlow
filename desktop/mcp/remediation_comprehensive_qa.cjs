@@ -540,6 +540,7 @@ async function runFullThreeStageQa(opts) {
         pdfPath: o.pdfPath,
         pdfBase64: o.pdfBase64,
         assetsRoot: o.assetsRoot,
+        browser: o.browser || null,
       });
       const rawStage2Issues = dry && Array.isArray(dry.findings)
         ? dry.findings

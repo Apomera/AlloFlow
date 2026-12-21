@@ -26,6 +26,7 @@
     word_problem: { label: 'Word-Problem Schema Studio', href: 'packets-word-problem-teach.html', supportsWords: false, supportsLearners: true },
     fractions: { label: 'Fraction Comparison Studio', href: 'packets-fraction-teach.html', supportsWords: false, supportsLearners: true },
     manipulatives: { label: 'Visual Math Manipulatives', href: 'packets-manipulatives.html', supportsWords: false, supportsLearners: false },
+    visual_math: { label: 'Visual Math Lessons (20)', href: 'packets-math-routines.html', supportsWords: false, supportsLearners: false },
     math_check: { label: '1-Minute Math Quick Check', href: 'packets-check.html', supportsWords: false, supportsLearners: false },
     read_along: { label: 'Read-Along Practice Maker', href: 'packets-read-along.html', supportsWords: false, supportsLearners: false },
     vocab_practice: { label: 'Vocabulary Practice Maker', href: 'packets-vocab.html#practice-mode', supportsWords: false, supportsLearners: false },
@@ -795,6 +796,7 @@
       '<table><thead><tr><th>Band</th><th>Studio &amp; Page</th><th>Explicit Visual Routine</th></tr></thead><tbody>\n' +
       rows + '\n</tbody></table>\n' +
       '<p class="meta">All 14 studios connect to <code>packets-lesson-block.html</code> (12-studio Firm-Up Radar, Family Practice Notes &amp; 1-click Google Form / Paper Quiz Builder).</p>\n' +
+      '<p class="meta">Companion visual math hub: <strong>Visual Math Lessons (20)</strong> (<code>packets-math-routines.html</code>) — worked steps, small-group checks, blank group records, and large-print extra practice.</p>\n' +
       '</body>\n</html>\n';
   }
 
@@ -1328,6 +1330,10 @@
         var f = $('lb-roster-file').files && $('lb-roster-file').files[0];
         $('lb-roster-file').value = '';
         if (!f) return;
+        if (f.size > 2 * 1024 * 1024) {
+          $('lb-setup-status').textContent = 'That roster file is over 2 MB. Export a smaller roster list.';
+          return;
+        }
         f.text().then(function (txt) {
           var res = extractCodeNamesFromRoster(txt);
           if (!res.ok) { $('lb-setup-status').textContent = res.error; return; }
@@ -1513,6 +1519,10 @@
         var f = $('lb-firmup-bundle-file').files && $('lb-firmup-bundle-file').files[0];
         $('lb-firmup-bundle-file').value = '';
         if (!f) return;
+        if (f.size > 5 * 1024 * 1024) {
+          $('lb-setup-status').textContent = 'That firm-up backup is over 5 MB. Choose a smaller backup file.';
+          return;
+        }
         f.text().then(function (txt) {
           var res = importAllFirmUpQueues(txt, safeLocalStorage(win));
           if (!res.ok) { $('lb-setup-status').textContent = res.error; return; }
@@ -1784,6 +1794,10 @@
       var f = $('lb-plan-file').files && $('lb-plan-file').files[0];
       $('lb-plan-file').value = '';
       if (!f) return;
+      if (f.size > 2 * 1024 * 1024) {
+        $('lb-setup-status').textContent = 'That plan file is over 2 MB. Choose a smaller lesson plan.';
+        return;
+      }
       f.text().then(function (txt) {
         var res = parsePlanFile(txt);
         if (!res.ok) { $('lb-setup-status').textContent = res.error; return; }
@@ -1857,6 +1871,9 @@
         $('lb-complete-step').click();
       }
     });
+    if (win && typeof win.addEventListener === 'function') {
+      win.addEventListener('pagehide', stopTimer);
+    }
 
     function currentCsv() { return buildBlockLogCsv(lastSummary, {}); }
     $('lb-save-csv').addEventListener('click', function () {

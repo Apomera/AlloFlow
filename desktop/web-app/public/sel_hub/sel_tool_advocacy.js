@@ -15224,10 +15224,10 @@ var TRAUMA_INFORMED_ADVOCACY = [
               '\u201C' + buildSasScript(curSas, sasParts) + '\u201D'
             ),
             h('div', { style: { display: 'flex', gap: 8, marginTop: 12, justifyContent: 'center', flexWrap: 'wrap' } },
-              h('button', { type: 'button', 'aria-label': 'Read Aloud',
+              h('button', { type: 'button', 'aria-label': __alloT('a11y.read_aloud', 'Read Aloud'),
                 onClick: function() { speakScript(buildSasScript(curSas, sasParts)); if (soundEnabled) sfxClick(); },
                 style: { padding: '8px 16px', borderRadius: 8, border: 'none', background: _advBg(_advSolid('#3b82f6')), color: _advFg('#fff'), fontWeight: 600, fontSize: 12, cursor: 'pointer' }
-              }, '\uD83D\uDD0A Read Aloud'),
+              }, '\uD83D\uDD0A ' + __alloT('a11y.read_aloud', 'Read Aloud')),
               h('button', { type: 'button', 'aria-label': sasPracticeMode ? '\uD83C\uDFA4 Practicing...' : '\uD83C\uDFA4 Practice Mode',
                 onClick: function() { upd('sasPracticeMode', !sasPracticeMode); if (soundEnabled) sfxClick(); },
                 style: { padding: '8px 16px', borderRadius: 8, border: 'none', background: _advBg(_advSolid(sasPracticeMode ? '#22c55e' : '#f59e0b')), color: _advFg('#fff'), fontWeight: 600, fontSize: 12, cursor: 'pointer' }
@@ -15275,7 +15275,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
           ),
           // Navigation
           h('div', { style: { display: 'flex', gap: 10, justifyContent: 'center' } },
-            h('button', { type: 'button', 'aria-label': 'Previous',
+            h('button', { type: 'button', 'aria-label': __alloT('common.previous', 'Previous'),
               onClick: function() {
                 var prev = sasIdx - 1;
                 if (prev < 0) prev = sasScripts.length - 1;
@@ -15283,14 +15283,14 @@ var TRAUMA_INFORMED_ADVOCACY = [
                 if (soundEnabled) sfxClick();
               },
               style: { padding: '10px 20px', borderRadius: 10, border: 'none', background: _advBg('#334155'), color: _advFg('#f1f5f9'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
-            }, '\u2190 Previous'),
-            h('button', { type: 'button', 'aria-label': 'Next',
+            }, '\u2190 ' + __alloT('common.previous', 'Previous')),
+            h('button', { type: 'button', 'aria-label': __alloT('common.next', 'Next'),
               onClick: function() {
                 upd({ sasIdx: sasIdx + 1, sasParts: {}, sasPracticeMode: false });
                 if (soundEnabled) sfxClick();
               },
               style: { padding: '10px 20px', borderRadius: 10, border: 'none', background: _advSolid(ACCENT), color: _advFg('#fff'), fontWeight: 600, fontSize: 13, cursor: 'pointer' }
-            }, 'Next \u2192')
+            }, __alloT('common.next', 'Next') + ' \u2192')
           )
         );
       }

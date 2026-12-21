@@ -443,6 +443,98 @@
     challenges: CHALLENGES
   });
 
+  var TS_CLOCK_STUDY_CFG = {
+    attr: 'data-timeschedule-3d', rot: { x: 48, y: 0 }, fov: 32, fitSlack: 1.16,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.76); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x091326, hc ? 0 : 0x1e293b);
+      shade(0, -0.5, 0, 5.4, 3.6, 0.5);
+      // Watchmaker brushed case & raised bezel ring
+      var caseCol = hc ? 0x000000 : 0x1e293b;
+      var rimCol = hc ? 0xffff00 : 0x94a3b8;
+      var faceCol = hc ? 0x050505 : 0xf1f5f9;
+      var caseMesh = new T.Mesh(new T.CylinderGeometry(1.88, 1.96, 0.24, 48), new T.MeshStandardMaterial({ color: caseCol, roughness: 0.45, metalness: hc ? 0 : 0.45 }));
+      caseMesh.position.set(0, -0.10, 0); S.model.add(caseMesh);
+      var bezel = new T.Mesh(new T.TorusGeometry(1.84, 0.085, 16, 64), new T.MeshStandardMaterial({ color: rimCol, emissive: hc ? 0xffff00 : 0x334155, emissiveIntensity: hc ? 0.35 : 0.15, roughness: 0.28, metalness: hc ? 0 : 0.65 }));
+      bezel.rotation.x = Math.PI / 2; bezel.position.set(0, 0.04, 0); S.model.add(bezel);
+      var dial = new T.Mesh(new T.CylinderGeometry(1.76, 1.76, 0.05, 48), new T.MeshStandardMaterial({ color: faceCol, roughness: 0.72 }));
+      dial.position.set(0, 0.025, 0); S.model.add(dial);
+      // Subtle translucent elapsed-minute sector wedge (suppressed when hideTime is true)
+      var minVal = Math.max(0, Math.min(59, Number(m.minute) || 0));
+      if (!m.hideTime && minVal > 0 && T.Shape && T.ExtrudeGeometry) {
+        var sweepAngle = minVal * 6 * Math.PI / 180;
+        var sh = new T.Shape();
+        sh.moveTo(0, 0);
+        // Shape lies in XY; rotate -PI/2 around X puts +Y -> -Z (12 o'clock)
+        var segs = Math.max(6, Math.round(minVal));
+        for (var si = 0; si <= segs; si++) {
+          var a = (si / segs) * sweepAngle;
+          sh.lineTo(1.52 * Math.sin(a), 1.52 * Math.cos(a));
+        }
+        sh.lineTo(0, 0);
+        var wCol = hc ? 0x00ffff : 0x0284c7;
+        var wedge = new T.Mesh(
+          new T.ExtrudeGeometry(sh, { depth: 0.025, bevelEnabled: false }),
+          new T.MeshStandardMaterial({ color: wCol, emissive: wCol, emissiveIntensity: hc ? 0.35 : 0.22, transparent: true, opacity: hc ? 0.34 : 0.28 })
+        );
+        wedge.rotation.x = -Math.PI / 2; wedge.position.set(0, 0.056, 0); S.model.add(wedge);
+      }
+      // 60 tick marks (12 tall hour batons + 48 minute pegs)
+      for (var i = 0; i < 60; i++) {
+        var ang = i * 6 * Math.PI / 180;
+        var isHr = (i % 5 === 0);
+        var tCol = isHr ? (hc ? 0xffff00 : 0x0f172a) : (hc ? 0x00ffff : 0x64748b);
+        var tMesh = new T.Mesh(
+          new T.BoxGeometry(isHr ? 0.055 : 0.022, isHr ? 0.055 : 0.032, isHr ? 0.20 : 0.095),
+          new T.MeshStandardMaterial({ color: tCol, emissive: hc ? tCol : 0, emissiveIntensity: hc ? 0.3 : 0 })
+        );
+        var rr = isHr ? 1.56 : 1.62;
+        tMesh.position.set(rr * Math.sin(ang), 0.075, -rr * Math.cos(ang));
+        tMesh.rotation.y = -ang;
+        S.model.add(tMesh);
+      }
+      // Stacked 3D hands (hour at y=0.16, minute at y=0.25)
+      var ma = minVal * 6 * Math.PI / 180;
+      var ha = ((Number(m.hour) || 0) + minVal / 60) * 30 * Math.PI / 180;
+      var mkHand = function (len, tail, w, h, y, angle, color, em) {
+        var grp = new T.Group();
+        var mesh = new T.Mesh(
+          new T.BoxGeometry(w, h, len + tail),
+          new T.MeshStandardMaterial({ color: color, emissive: em, emissiveIntensity: hc ? 0.4 : 0.16, roughness: 0.25 })
+        );
+        mesh.position.set(0, 0, -(len - tail) / 2);
+        grp.add(mesh);
+        grp.position.set(0, y, 0);
+        grp.rotation.y = -angle;
+        S.model.add(grp);
+      };
+      mkHand(0.96, 0.20, 0.12, 0.055, 0.15, ha, hc ? 0xffff00 : 0x0f172a, hc ? 0xffff00 : 0x1e293b);
+      mkHand(1.38, 0.24, 0.075, 0.045, 0.23, ma, hc ? 0x00ffff : 0x0284c7, hc ? 0x00ffff : 0x38bdf8);
+      // Center jewel pinion
+      var pin = new T.Mesh(new T.CylinderGeometry(0.14, 0.16, 0.12, 20), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf97316, emissive: hc ? 0xffff00 : 0xea580c, emissiveIntensity: 0.3, roughness: 0.25 }));
+      pin.position.set(0, 0.25, 0); S.model.add(pin);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        [[12, 0, -1.24], [3, 1.24, 0], [6, 0, 1.24], [9, -1.24, 0]].forEach(function (n) {
+          var lb = mkLbl(T, String(n[0]), { pos: [n[1], 0.20, n[2]], color: hc ? '#ffff00' : '#f8fafc', border: hc ? '#00ffff' : '#334155', height: 0.22, hc: hc });
+          if (lb) S.model.add(lb);
+        });
+        if (!m.hideTime) {
+          var ap = mkLbl(T, m.isPm ? 'PM' : 'AM', { pos: [0, 0.14, 0.68], color: '#fef3c7', border: hc ? '#ffff00' : '#f59e0b', height: 0.17, hc: hc });
+          if (ap) S.model.add(ap);
+        }
+      }
+      S.target.set(0, 0.06, 0);
+      S.fitPts = [
+        new T.Vector3(-2.05, -0.22, -2.05),
+        new T.Vector3(2.05, -0.22, 2.05),
+        new T.Vector3(-2.05, 0.48, 2.05),
+        new T.Vector3(2.05, 0.48, -2.05)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('timeSchedule', {
     icon: '\u23F0',
     label: 'Time & Schedule Lab',
@@ -522,7 +614,7 @@
         '.time-schedule-lab--contrast [role="progressbar"]{border:1px solid #ffff00!important;background:#000!important}',
         '.time-schedule-lab--contrast [role="progressbar"]>div{background:#00ff00!important}',
         '.time-schedule-lab--contrast :focus-visible{outline:3px solid #ff0!important;outline-offset:3px!important}',
-        '.time-schedule-lab--contrast svg{background:#000!important;border:2px solid #ffff00;border-radius:12px}'
+        '.time-schedule-lab--contrast svg[role="img"]{background:#000!important;border:2px solid #ffff00;border-radius:12px}'
       ].join('');
       var announce = typeof ctx.announceToSR === 'function' ? ctx.announceToSR : function () {};
       var award = typeof ctx.awardXP === 'function' ? ctx.awardXP : function () {};
@@ -768,8 +860,7 @@
           t('stem.timeschedule.analog_clock_showing', "Analog clock showing ") + time12(value) +
           t('stem.timeschedule.minute_hand', ". Minute hand: ") + minute + t('stem.timeschedule.minutes_hour_hand', " minutes. Hour hand: ") +
           (minute ? t('stem.timeschedule.past', "past ") : t('stem.timeschedule.at', "at ")) + (hour || 12) + '.';
-        return h('figure', { className: 'm-0 flex flex-col items-center w-full' },
-          h('svg', { viewBox: '0 0 320 320', role: 'img',
+        var clockSvg = h('svg', { viewBox: '0 0 320 320', role: 'img',
             'aria-labelledby': id + '-title ' + id + '-desc',
             className: compact ? 'w-full max-w-[230px] h-auto' : 'w-full max-w-[330px] h-auto' },
             h('title', { id: id + '-title' }, hideTime ? t('stem.timeschedule.analog_clock_read_it', "Analog clock: what time does it show?") :
@@ -838,7 +929,35 @@
             !isContrast && h('circle', { className: 'ts-decor-only ts-beacon-pulse', cx: 160, cy: 160, r: 15, fill: '#f97316', opacity: 0.26 }),
             h('circle', { cx: 160, cy: 160, r: 10.5, fill: isContrast ? '#ffff00' : '#f97316',
               stroke: svgCardBg, strokeWidth: 3 }),
-            !isContrast && h('circle', { cx: 158, cy: 158, r: 2.6, fill: '#fff7ed', opacity: 0.85 })),
+            !isContrast && h('circle', { cx: 158, cy: 158, r: 2.6, fill: '#fff7ed', opacity: 0.85 }));
+        var clockViewNode = clockSvg;
+        if (!compact && window.StemLab && window.StemLab.StudyStage) {
+          var tsModel = {
+            sig: [value, hideTime ? 1 : 0, isContrast ? 1 : 0].join('|'),
+            hc: isContrast, hideTime: !!hideTime, hour: hour, minute: minute, isPm: hour24 >= 12
+          };
+          var tsCap = hideTime
+            ? '3D analog dial — read the raised hour and minute hands (drag to orbit).'
+            : '3D analog dial · ' + time12(value) + ' with elapsed-minute sector wedge (drag to orbit).';
+          var tsLeg = [
+            { color: isContrast ? '#ffff00' : '#334155', label: t('stem.timeschedule.study_leg_hour', 'Hour hand'), line: true },
+            { color: isContrast ? '#00ffff' : '#0284c7', label: t('stem.timeschedule.study_leg_min', 'Minute hand'), line: true }
+          ];
+          if (!hideTime) tsLeg.push({ color: isContrast ? '#00ffff' : '#38bdf8', label: t('stem.timeschedule.study_leg_sweep', 'Elapsed minutes') });
+          clockViewNode = h('div', { style: { width: '100%', minWidth: 0, display: 'block' } },
+            h(window.StemLab.StudyStage, {
+              React: React, t: t, name: 'timeschedule', compareColumns: 420,
+              cfg: TS_CLOCK_STUDY_CFG, height: 'clamp(240px,30vw,330px)', contrast: isContrast,
+              editorLabel: t('stem.timeschedule.study_2d', '2D clock'),
+              title: t('stem.timeschedule.study_views', 'Analog clock views'),
+              views: [
+                { label: t('stem.timeschedule.study_3d', '3D dial'), description: tsCap, caption: tsCap, legend: tsLeg, model: tsModel },
+                { label: t('stem.timeschedule.study_compare', 'Compare'), paired: true, description: tsCap, caption: tsCap, legend: tsLeg, model: tsModel }
+              ]
+            }, h('div', { className: 'flex justify-center w-full' }, clockSvg)));
+        }
+        return h('figure', { className: 'm-0 flex flex-col items-center w-full' },
+          clockViewNode,
           h('figcaption', { className: 'mt-1 text-center text-xs text-slate-600' }, readable + (d.showMinuteLabels && !compact ? ' ' + t('stem.timeschedule.hour_moves_gradually','The short hour hand moves gradually between hours as the long minute hand moves.') : ''))
         );
       }

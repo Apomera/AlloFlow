@@ -1,5 +1,13 @@
 {
   "arithmetic": {
+    "study_2d": "2D mat",
+    "study_3d": "3D base-ten blocks",
+    "study_compare": "Compare",
+    "study_views": "Base-ten block views",
+    "study_leg_a": "First number",
+    "study_leg_b": "Second number",
+    "study_leg_new": "Made by a trade",
+    "study_leg_mark": "Next move",
     "level_example": "Example: ",
     "practice_level_group": "Practice level",
     "selected": " selected.",

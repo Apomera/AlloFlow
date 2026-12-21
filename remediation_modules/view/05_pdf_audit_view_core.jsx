@@ -5302,7 +5302,7 @@ function PdfAuditView(props) {
                   </div>
                 )}
                 {pdfWebMode ? (
-                  <div className="text-left space-y-4">
+                  <div className="text-start space-y-4">
                     <h3 className="text-lg font-black text-slate-800 mb-1 text-center">{t('pdf_audit.web.heading') || '🌐 Website & HTML Accessibility'}</h3>
                     <p className="text-xs text-slate-600 text-center">{t('pdf_audit.web.static_scope_subheading') || 'Static HTML/source evidence under WCAG 2.2 AA; live behavior and external styles require review'}</p>
                     <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center">{__t("pdf_audit.ui.static_html_source_audit_only_live", "Static HTML/source audit only: live scripts, external CSS, responsive states, and interaction behavior are not evaluated. Scores are evidence, not a conformance certificate.")}</p>
@@ -5641,7 +5641,7 @@ function PdfAuditView(props) {
                     <p className="text-[11px] text-slate-600 text-center">{__t("pdf_audit.ui.both_actions_inspect_static_source_with", "Both actions inspect static source with AI, axe-core, and IBM Equal Access. Remediation produces downloadable HTML, with unresolved and out-of-scope checks retained for manual review.")}</p>
                   </div>
                 ) : pdfBatchMode ? (
-                  <div id="pdf-workspace-batch" className="text-left">
+                  <div id="pdf-workspace-batch" className="text-start">
                     {batchIngesting && <p role="status" aria-live="polite" className="mb-4 text-center text-sm font-bold text-indigo-700">{__t("pdf_audit.ui.reading_and_validating_selected_files", "Reading and validating selected files...")}</p>}
                     <h3 className="text-lg font-black text-slate-800 mb-3 text-center">{__t("pdf_audit.ui.batch_document_image_remediation", "📂 Batch Document & Image Remediation")}</h3>
 
@@ -5771,7 +5771,7 @@ function PdfAuditView(props) {
                                 <button data-help-key="pdf_audit_view_batch_row_retry_btn" type="button"
                                   onClick={() => _runBatchSelection('retry', item.id)}
                                   disabled={_modalDismissBusy || remediationReady === false}
-                                  className="text-amber-700 hover:text-amber-800 font-bold ml-1 px-2 py-1 disabled:opacity-50"
+                                  className="text-amber-700 hover:text-amber-800 font-bold ms-1 px-2 py-1 disabled:opacity-50"
                                   title={__t("pdf_audit.ui.retry_this_file_other_files_and", "Retry this file; other files and completed results are kept.")}
                                   aria-label={(__t("pdf_audit.ui.retry", "Retry") + " ") + item.fileName}
                                 >{_pdfWorkspaceText(t, 'retry', 'Retry')}</button>
@@ -6145,7 +6145,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                     ? [['speech', '🎙 Speech only'], ['visual', '🎬 Visuals only'], ['dual', '🎞 Dual-track (spoken + shown + divergences)'], ['synthesis', '📖 Synthesized narrative']]
                     : [['speech', '🎙 Speech transcript'], ['synthesis', '📖 Cleaned narrative']];
                   return (
-                    <div className="mb-4 bg-gradient-to-br from-cyan-50 to-sky-50 border-2 border-cyan-300 rounded-2xl p-4 text-left" data-help-key="pdf_audit_media_digestion_card">
+                    <div className="mb-4 bg-gradient-to-br from-cyan-50 to-sky-50 border-2 border-cyan-300 rounded-2xl p-4 text-start" data-help-key="pdf_audit_media_digestion_card">
                       <h4 className="font-black text-cyan-900 text-sm mb-1">🎙 {t('pdf_audit.media.heading') || 'Step 0: how should AlloFlow digest this recording?'}</h4>
                       <p className="text-[11px] text-slate-600 mb-2">{mp.isVideo ? (t('pdf_audit.media.video_note') || 'Video carries two tracks — what is said and what is shown — and they can diverge. Dual-track keeps them separate (with a divergence check); Synthesized weaves them into one narrative.') : (t('pdf_audit.media.audio_note') || 'The recording will be transcribed by AI — review the result for transcription errors before distributing.')}</p>
                       <div className="flex flex-col gap-1 mb-2">
@@ -6176,7 +6176,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                       }} className="px-4 py-2 bg-cyan-700 text-white rounded-xl font-bold text-xs hover:bg-cyan-800 disabled:opacity-50">
                         {mediaDigesting ? '⏳ ' + (mediaDigestProgress || (t('pdf_audit.media.digesting') || 'Digesting… (large recordings take a while)')) : '▶ ' + (t('pdf_audit.media.go') || 'Digest recording')}
                       </button>
-                      <span className="text-[10px] text-slate-500 ml-2">{t('pdf_audit.media.unlock_note') || 'The buttons below unlock once the digest is ready.'}</span>
+                      <span className="text-[10px] text-slate-500 ms-2">{t('pdf_audit.media.unlock_note') || 'The buttons below unlock once the digest is ready.'}</span>
                     </div>
                   );
                 })()}
@@ -6659,20 +6659,20 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                     }
                   }} className="w-full px-8 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl font-black text-base hover:from-indigo-700 hover:to-violet-700 transition-all motion-reduce:transition-none shadow-xl disabled:opacity-50 disabled:cursor-not-allowed">
                     {_oneClickOperationBusy ? (
-                      <><span className="animate-spin motion-reduce:animate-none inline-block mr-2" aria-hidden="true">⏳</span>{pdfAuditLoading ? (t('pdf_audit.one_click.auditing') || 'Auditing document…') : pdfFixLoading ? (pdfFixStep || t('pdf_audit.one_click.remediating') || 'Remediating document…') : pdfAutoContinueRunning ? (t('pdf_audit.one_click.verifying') || 'Verifying improvements…') : (t('pdf_audit.one_click.finishing') || 'Finishing remediation…')}<span className="block text-[11px] font-bold opacity-80 mt-0.5">{t('pdf_audit.one_click.wait') || 'Keep this window open — duplicate starts are disabled'}</span></>
+                      <><span className="animate-spin motion-reduce:animate-none inline-block me-2" aria-hidden="true">⏳</span>{pdfAuditLoading ? (t('pdf_audit.one_click.auditing') || 'Auditing document…') : pdfFixLoading ? (pdfFixStep || t('pdf_audit.one_click.remediating') || 'Remediating document…') : pdfAutoContinueRunning ? (t('pdf_audit.one_click.verifying') || 'Verifying improvements…') : (t('pdf_audit.one_click.finishing') || 'Finishing remediation…')}<span className="block text-[11px] font-bold opacity-80 mt-0.5">{t('pdf_audit.one_click.wait') || 'Keep this window open — duplicate starts are disabled'}</span></>
                     ) : (
                       <>✨ {t('pdf_audit.one_click.label') || 'Make Accessible'} <span className="block text-[11px] font-bold opacity-80 mt-0.5">{t('pdf_audit.one_click.badge') || 'fully automatic — audit, fix, verify, repeat to target'}</span></>
                     )}
                   </button>
                   <p className="text-[11px] text-slate-600 mt-2 text-center">{t('pdf_audit.one_click.desc') || 'One click runs the whole pipeline hands-free with the default settings; downloads are ready at the end. Prefer control? Use "Run Audit" below, review the results, then click Fix & Verify yourself.'}
                     {typeof startPipelineTour === 'function' && (
-                      <button type="button" onClick={() => startPipelineTour('triage')} className="ml-2 text-indigo-600 underline font-bold hover:text-indigo-800" data-help-ignore="true">✨ {t('pdf_audit.tour.triage_cta') || '60-second tour'}</button>
+                      <button type="button" onClick={() => startPipelineTour('triage')} className="ms-2 text-indigo-600 underline font-bold hover:text-indigo-800" data-help-ignore="true">✨ {t('pdf_audit.tour.triage_cta') || '60-second tour'}</button>
                     )}
                   </p>
                   {/* ADA Title II context (2026-06-10): factual, dated, cited —
                       and the DOJ rationale IS AlloFlow's design stance, so the
                       positioning writes itself without overclaiming. */}
-                  <details className="text-left mt-2 text-[11px] text-slate-500">
+                  <details className="text-start mt-2 text-[11px] text-slate-500">
                     <summary className="cursor-pointer text-center hover:text-slate-700">ℹ️ {t('pdf_audit.title2.summary') || 'Why schools are required to do this (ADA Title II)'}</summary>
                     <p className="mt-1.5 px-2">{t('pdf_audit.title2.body') || 'The US Department of Justice’s ADA Title II rule requires WCAG 2.1 AA digital accessibility from state and local government entities — including public schools, districts, and universities. In April 2026, DOJ extended the compliance deadlines to April 2027 (entities serving 50,000+) and April 2028 (smaller entities), citing in part that automated and AI remediation tools are not yet reliable enough at scale. That caution is why AlloFlow pairs AI with deterministic checks, verifies its own output, and never claims conformance without evidence — every document you fix now is one fewer at the deadline. (Informational, not legal advice.)'}</p>
                   </details>
@@ -6768,13 +6768,13 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         <button type="button" onClick={() => { window.__pdfBrandMode = 'auto'; document.querySelectorAll('[data-brand-mode]').forEach(b => b.classList.remove('ring-2','ring-indigo-400','bg-indigo-50')); document.querySelector('[data-brand-mode="auto"]')?.classList.add('ring-2','ring-indigo-400','bg-indigo-50'); }}
                           data-brand-mode="auto"
                           data-help-key="pdf_audit_view_brand_mode_auto_btn"
-                          className="px-2 py-1.5 rounded-lg border text-left transition-all ring-2 ring-indigo-400 bg-indigo-50 border-indigo-600">
+                          className="px-2 py-1.5 rounded-lg border text-start transition-all ring-2 ring-indigo-400 bg-indigo-50 border-indigo-600">
                           <div className="text-[11px] font-bold text-slate-700">{t('pdf_audit.brand.match_original') || '🎨 Match Original'}</div>
                           <div className="text-[11px] text-slate-600">{t('pdf_audit.brand.match_original_desc') || 'Extract colors from this PDF'}</div>
                         </button>
                         <label data-brand-mode="upload"
                           data-help-key="pdf_audit_view_brand_mode_upload_input"
-                          className="px-2 py-1.5 rounded-lg border text-left transition-all border-slate-200 hover:border-indigo-200 hover:bg-indigo-50 cursor-pointer">
+                          className="px-2 py-1.5 rounded-lg border text-start transition-all border-slate-200 hover:border-indigo-200 hover:bg-indigo-50 cursor-pointer">
                           <div className="text-[11px] font-bold text-slate-700">{t('pdf_audit.brand.upload_guide') || '📎 Upload Brand Guide'}</div>
                           <div className="text-[11px] text-slate-600">{t('pdf_audit.brand.upload_guide_desc') || 'Use a different doc/logo'}</div>
                           <input type="file" accept="image/*,.pdf" className="hidden" onChange={async (e) => {
@@ -6818,7 +6818,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         <button type="button" onClick={() => { window.__pdfBrandMode = 'none'; window.__pdfBrandOverride = null; document.querySelectorAll('[data-brand-mode]').forEach(b => b.classList.remove('ring-2','ring-indigo-400','bg-indigo-50')); document.querySelector('[data-brand-mode="none"]')?.classList.add('ring-2','ring-indigo-400','bg-indigo-50'); }}
                           data-brand-mode="none"
                           data-help-key="pdf_audit_view_brand_mode_none_btn"
-                          className="px-2 py-1.5 rounded-lg border text-left transition-all border-slate-200 hover:border-indigo-600 hover:bg-indigo-50">
+                          className="px-2 py-1.5 rounded-lg border text-start transition-all border-slate-200 hover:border-indigo-600 hover:bg-indigo-50">
                           <div className="text-[11px] font-bold text-slate-700">{t('pdf_audit.brand.no_branding') || '⬜ No Branding'}</div>
                           <div className="text-[11px] text-slate-600">{t('pdf_audit.brand.no_branding_desc') || 'Use default palette'}</div>
                         </button>
@@ -6844,7 +6844,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         ].map(s => (
                           <button type="button" key={s.id} onClick={() => { window.__pdfStyleSeed = s.id; window.__pdfStylePreference = s.id; document.querySelectorAll('[data-style-pref]').forEach(b => b.classList.remove('ring-2','ring-indigo-400','bg-indigo-50')); document.querySelector(`[data-style-pref="${s.id}"]`)?.classList.add('ring-2','ring-indigo-400','bg-indigo-50'); }}
                             data-style-pref={s.id}
-                            className={`px-2 py-1.5 rounded-lg border text-left transition-all ${s.id === 'professional' ? 'ring-2 ring-indigo-400 bg-indigo-50 border-indigo-600' : 'border-slate-200 hover:border-indigo-600 hover:bg-indigo-50'}`}>
+                            className={`px-2 py-1.5 rounded-lg border text-start transition-all ${s.id === 'professional' ? 'ring-2 ring-indigo-400 bg-indigo-50 border-indigo-600' : 'border-slate-200 hover:border-indigo-600 hover:bg-indigo-50'}`}>
                             <div className="text-[11px] font-bold text-slate-700">{s.label}</div>
                             <div className="text-[11px] text-slate-600">{s.desc}</div>
                           </button>
@@ -6875,7 +6875,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                           document.querySelectorAll('[data-style-pref]').forEach(b => b.classList.remove('ring-2','ring-indigo-400','bg-indigo-50'));
                                           addToast && addToast(t('toasts.custom_style') + s.name + __t("pdf_audit.ui.applied", "\" applied!"), 'success');
                                         }}
-                                          className="px-2 py-1.5 rounded-l-lg border text-left transition-all border-slate-200 hover:border-indigo-600 hover:bg-indigo-50">
+                                          className="px-2 py-1.5 rounded-l-lg border text-start transition-all border-slate-200 hover:border-indigo-600 hover:bg-indigo-50">
                                           <div className="text-[11px] font-bold text-slate-700" style={{color: s.headingColor}}>🎨 {s.name}</div>
                                           <div className="text-[11px] text-slate-600">{s.font || __t("pdf_audit.ui.custom", "Custom")}</div>
                                         </button>
@@ -6883,7 +6883,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                           var updated = {...saved}; delete updated[k];
                                           try { localStorage.setItem('alloflow_custom_styles', JSON.stringify(updated)); } catch(e) {}
                                           addToast && addToast(t('toasts.deleted') + s.name + '"', 'info');
-                                        }} className="px-1 py-1.5 border border-l-0 border-slate-200 rounded-r-lg text-[11px] text-red-800 hover:text-red-800 hover:bg-red-50">✕</button>
+                                        }} className="px-1 py-1.5 border border-s-0 border-slate-200 rounded-r-lg text-[11px] text-red-800 hover:text-red-800 hover:bg-red-50">✕</button>
                                       </div>
                                     );
                                   })}
@@ -6964,7 +6964,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                   {/* (2026-08-15, Aaron) Pre-run cache escape for diagnostics: the first Start
                       deliberately reuses the content-hash cache (it is the resume feature), so a
                       diagnostic run needs an explicit opt-out that exists BEFORE any modal opens. */}
-                  <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-600 cursor-pointer select-none mr-1" title={t('pdf_audit.fresh_run_title') || 'Skip cached audit results for this run so every step executes for real (slower; useful when diagnosing)'}>
+                  <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-600 cursor-pointer select-none me-1" title={t('pdf_audit.fresh_run_title') || 'Skip cached audit results for this run so every step executes for real (slower; useful when diagnosing)'}>
                     <input type="checkbox" checked={pdfDiagnosticFreshRun} onChange={(e) => setPdfDiagnosticFreshRun(e.target.checked)} className="accent-indigo-600" />
                     {t('pdf_audit.fresh_run') || 'Run fresh (skip cached results)'}
                   </label>
@@ -7288,7 +7288,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
 
                 {/* ── Shown during audit wait: why accessibility matters + where to get expert help
                     (2026-10-16: replaced the single-vendor Knowbility "partner" panel; no partnership exists) ── */}
-                <div className="mt-6 text-left bg-gradient-to-br from-white via-indigo-50/50 to-violet-50/40 border border-indigo-200/70 rounded-2xl p-5 space-y-3 mx-auto max-w-lg" style={{ animation: 'fadeInUp 0.9s ease-out 3s both' }}>
+                <div className="mt-6 text-start bg-gradient-to-br from-white via-indigo-50/50 to-violet-50/40 border border-indigo-200/70 rounded-2xl p-5 space-y-3 mx-auto max-w-lg" style={{ animation: 'fadeInUp 0.9s ease-out 3s both' }}>
                   {/* ── Why Accessibility Matters ── */}
                   <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl border border-amber-200 p-3 space-y-2" style={{ animation: 'fadeInUp 0.7s ease-out 5s both' }}>
                     <div className="text-[11px] font-black text-amber-800 uppercase tracking-wider flex items-center gap-1.5">{__t("pdf_audit.ui.why_digital_accessibility_matters", "⚖️ Why Digital Accessibility Matters")}</div>
@@ -7433,7 +7433,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                       ♻️ {(t('pdf_audit.cached_result_pill') || 'Cached audit') + (pdfAuditResult._auditCachedAt ? ' · ' + new Date(pdfAuditResult._auditCachedAt).toLocaleString() : '')} — {t('pdf_audit.cached_result_hint') || 'Retry Audit runs fresh'}
                       <button
                         type="button"
-                        className="underline ml-2 font-bold"
+                        className="underline ms-2 font-bold"
                         disabled={_modalWorkBusy}
                         title={t('pdf_audit.clear_cache_title') || 'Forget every cached audit/remediation result so all documents run fresh'}
                         onClick={async () => {
@@ -7693,7 +7693,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         <div className="flex justify-between text-slate-500"><span title={t('pdf_audit.score.passed_info_title') || 'Informational only — the score is deduction-based (100 minus issues), NOT this pass ratio. A check that "passed" was found present, not independently verified for quality.'}>{t('pdf_audit.score.passed_checks') || 'Checks passed (informational)'}</span><span>{passCount} ({passRate}%)</span></div>
                         <div className="flex justify-between text-red-700 font-bold"><span>{t('pdf_audit.score.issues_found') || 'Issues found'}</span><span>{totalIssues}</span></div>
                         {totalIssues > 0 && (
-                          <div className="text-[11px] text-slate-600 pl-2">{[critCount > 0 && `${critCount} critical`, seriousCount > 0 && `${seriousCount} serious`, modCount > 0 && `${modCount} moderate`, minCount > 0 && `${minCount} minor`].filter(Boolean).join(', ')}</div>
+                          <div className="text-[11px] text-slate-600 ps-2">{[critCount > 0 && `${critCount} critical`, seriousCount > 0 && `${seriousCount} serious`, modCount > 0 && `${modCount} moderate`, minCount > 0 && `${minCount} minor`].filter(Boolean).join(', ')}</div>
                         )}
                       </div>
                       {/* Two-engine scores side by side */}
@@ -7848,10 +7848,10 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                       {pdfAuditResult.critical.map((issue, i) => (
                         <li key={i} className="flex items-start gap-2 text-xs text-slate-700 bg-red-50 p-2 rounded-lg border border-red-100">
                           <span className="text-red-500 shrink-0 mt-0.5" aria-hidden="true">●</span>
-                          <div><strong>{issue.issue}</strong>{issue.wcag && <span className="text-red-700 ml-1">(WCAG {issue.wcag})</span>}{issue.count > 1 && <span className="text-slate-600 ml-1" title={__t("pdf_audit.ui.occurs_times_in_the_document", "Occurs {v1} times in the document", { v1: issue.count })}>×{issue.count}</span>}
+                          <div><strong>{issue.issue}</strong>{issue.wcag && <span className="text-red-700 ms-1">(WCAG {issue.wcag})</span>}{issue.count > 1 && <span className="text-slate-600 ms-1" title={__t("pdf_audit.ui.occurs_times_in_the_document", "Occurs {v1} times in the document", { v1: issue.count })}>×{issue.count}</span>}
                             {issue.auditorAgreement != null && pdfAuditResult.auditorCount > 1 && (
                               <span
-                                className={`ml-2 inline-block px-1.5 py-0.5 text-[10px] font-bold rounded-full ${issue.auditorAgreement === pdfAuditResult.auditorCount ? 'bg-slate-700 text-white' : issue.auditorAgreement / pdfAuditResult.auditorCount >= 0.5 ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-slate-600 border border-slate-300'}`}
+                                className={`ms-2 inline-block px-1.5 py-0.5 text-[10px] font-bold rounded-full ${issue.auditorAgreement === pdfAuditResult.auditorCount ? 'bg-slate-700 text-white' : issue.auditorAgreement / pdfAuditResult.auditorCount >= 0.5 ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-slate-600 border border-slate-300'}`}
                                 title={_agreementTooltip(issue.auditorAgreement, pdfAuditResult.auditorCount)}
                               >{issue.auditorAgreement}/{pdfAuditResult.auditorCount}</span>
                             )}
@@ -7877,10 +7877,10 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                       {(pdfAuditResult.serious || pdfAuditResult.major).map((issue, i) => (
                         <li key={i} className="flex items-start gap-2 text-xs text-slate-700 bg-orange-50 p-2 rounded-lg border border-orange-200">
                           <span className="text-orange-500 shrink-0 mt-0.5" aria-hidden="true">●</span>
-                          <div><strong>{issue.issue}</strong>{issue.wcag && <span className="text-orange-700 ml-1">(WCAG {issue.wcag})</span>}{issue.count > 1 && <span className="text-slate-600 ml-1" title={__t("pdf_audit.ui.occurs_times_in_the_document", "Occurs {v1} times in the document", { v1: issue.count })}>×{issue.count}</span>}
+                          <div><strong>{issue.issue}</strong>{issue.wcag && <span className="text-orange-700 ms-1">(WCAG {issue.wcag})</span>}{issue.count > 1 && <span className="text-slate-600 ms-1" title={__t("pdf_audit.ui.occurs_times_in_the_document", "Occurs {v1} times in the document", { v1: issue.count })}>×{issue.count}</span>}
                             {issue.auditorAgreement != null && pdfAuditResult.auditorCount > 1 && (
                               <span
-                                className={`ml-2 inline-block px-1.5 py-0.5 text-[10px] font-bold rounded-full ${issue.auditorAgreement === pdfAuditResult.auditorCount ? 'bg-slate-700 text-white' : issue.auditorAgreement / pdfAuditResult.auditorCount >= 0.5 ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-slate-600 border border-slate-300'}`}
+                                className={`ms-2 inline-block px-1.5 py-0.5 text-[10px] font-bold rounded-full ${issue.auditorAgreement === pdfAuditResult.auditorCount ? 'bg-slate-700 text-white' : issue.auditorAgreement / pdfAuditResult.auditorCount >= 0.5 ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-slate-600 border border-slate-300'}`}
                                 title={_agreementTooltip(issue.auditorAgreement, pdfAuditResult.auditorCount)}
                               >{issue.auditorAgreement}/{pdfAuditResult.auditorCount}</span>
                             )}
@@ -7903,10 +7903,10 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                       {pdfAuditResult.moderate.map((issue, i) => (
                         <li key={i} className="flex items-start gap-2 text-xs text-slate-700 bg-yellow-50 p-2 rounded-lg border border-yellow-100">
                           <span className="text-yellow-500 shrink-0 mt-0.5" aria-hidden="true">●</span>
-                          <div><strong>{issue.issue}</strong>{issue.wcag && <span className="text-yellow-700 ml-1">(WCAG {issue.wcag})</span>}{issue.count > 1 && <span className="text-slate-600 ml-1" title={__t("pdf_audit.ui.occurs_times_in_the_document", "Occurs {v1} times in the document", { v1: issue.count })}>×{issue.count}</span>}
+                          <div><strong>{issue.issue}</strong>{issue.wcag && <span className="text-yellow-700 ms-1">(WCAG {issue.wcag})</span>}{issue.count > 1 && <span className="text-slate-600 ms-1" title={__t("pdf_audit.ui.occurs_times_in_the_document", "Occurs {v1} times in the document", { v1: issue.count })}>×{issue.count}</span>}
                             {issue.auditorAgreement != null && pdfAuditResult.auditorCount > 1 && (
                               <span
-                                className={`ml-2 inline-block px-1.5 py-0.5 text-[10px] font-bold rounded-full ${issue.auditorAgreement === pdfAuditResult.auditorCount ? 'bg-slate-700 text-white' : issue.auditorAgreement / pdfAuditResult.auditorCount >= 0.5 ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-slate-600 border border-slate-300'}`}
+                                className={`ms-2 inline-block px-1.5 py-0.5 text-[10px] font-bold rounded-full ${issue.auditorAgreement === pdfAuditResult.auditorCount ? 'bg-slate-700 text-white' : issue.auditorAgreement / pdfAuditResult.auditorCount >= 0.5 ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-slate-600 border border-slate-300'}`}
                                 title={_agreementTooltip(issue.auditorAgreement, pdfAuditResult.auditorCount)}
                               >{issue.auditorAgreement}/{pdfAuditResult.auditorCount}</span>
                             )}
@@ -8930,9 +8930,9 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                       <div className="flex-1 space-y-1.5">
                                         <div className="flex items-center gap-2">
                                           <span className="text-[10px] font-bold text-slate-500 uppercase">{__t("pdf_audit.imgreview.heading", "Image")} {imgIdx + 1}</span>
-                                          {idxs.length > 1 && <span className="text-[9px] bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded font-bold" title={(t('pdf_audit.images.dup_title') || 'This exact image appears ') + idxs.length + (t('pdf_audit.images.dup_title2') || ' times in the document — one description covers every copy.')}>×{idxs.length} {t('pdf_audit.images.dup_badge') || 'copies'}</span>}
-                                          {img.isRegenerated && <span className="text-[9px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold">{t('pdf_audit.images.ai_generated_badge') || 'AI Generated'}</span>}
-                                          {img.type === 'decorative' && <span className="text-[9px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-bold">{__t("pdf_audit.ui.decorative", "Decorative")}</span>}
+                                          {idxs.length > 1 && <span className="text-xs bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded font-bold" title={(t('pdf_audit.images.dup_title') || 'This exact image appears ') + idxs.length + (t('pdf_audit.images.dup_title2') || ' times in the document — one description covers every copy.')}>×{idxs.length} {t('pdf_audit.images.dup_badge') || 'copies'}</span>}
+                                          {img.isRegenerated && <span className="text-xs bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-bold">{t('pdf_audit.images.ai_generated_badge') || 'AI Generated'}</span>}
+                                          {img.type === 'decorative' && <span className="text-xs bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-bold">{__t("pdf_audit.ui.decorative", "Decorative")}</span>}
                                         </div>
                                         <textarea
                                           defaultValue={img.description || ''}
@@ -9325,12 +9325,12 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                         </div>
                                         <div className="bg-white border border-slate-400 rounded-lg px-2 py-1.5 col-span-2 sm:col-span-4 flex items-center gap-3 flex-wrap">
                                           <div>
-                                            <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mr-1">{t('pdf_audit.verification.ground_truth') || 'Ground truth:'}</span>
+                                            <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider me-1">{t('pdf_audit.verification.ground_truth') || 'Ground truth:'}</span>
                                             <span className="text-[11px] font-mono text-slate-700">{_method}</span>
                                           </div>
                                           {_verifiedAt && (
                                             <div>
-                                              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mr-1">{__t("pdf_audit.ui.verified", "Verified:")}</span>
+                                              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider me-1">{__t("pdf_audit.ui.verified", "Verified:")}</span>
                                               <span className="text-[11px] text-slate-700">{_verifiedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                             </div>
                                           )}
@@ -9599,7 +9599,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                                   <span className="text-lg">🔍</span>
                                   <h4 id="allo-sec-recovery" className="text-sm font-bold text-slate-800">{t('pdf_audit.fidelity.heading') || 'Verify Text Fidelity'}</h4>
-                                  <span className="text-[9px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-bold uppercase">{__t("pdf_audit.ui.via", "via")} {String(method).replace('+', ' + ')}
+                                  <span className="text-xs bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-bold uppercase">{__t("pdf_audit.ui.via", "via")} {String(method).replace('+', ' + ')}
                                   </span>
                                   <button type="button"
                                     onClick={_runCheck}
@@ -9725,7 +9725,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                     <div className="relative group">
                       <button type="button" aria-haspopup="menu" className="px-4 py-3 bg-indigo-50 text-indigo-700 rounded-xl font-bold text-sm hover:bg-indigo-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5" title={t('pdf_audit.report.download_title') || 'Download audit report'}>
                         <FileDown size={14} /> {__t("pdf_audit.ui.report", "Report ▾")}</button>
-                      <div className="hidden group-hover:block group-focus-within:block absolute top-full left-0 mt-1 bg-white border border-indigo-200 rounded-xl shadow-xl z-10 min-w-[180px] overflow-hidden">
+                      <div className="hidden group-hover:block group-focus-within:block absolute top-full start-0 mt-1 bg-white border border-indigo-200 rounded-xl shadow-xl z-10 min-w-[180px] overflow-hidden">
                         <button type="button" onClick={() => {
                           let html;
                           try { html = _viewSanitizeMarkupForExport(generateAuditReportHtml(pdfAuditResult, pendingPdfFile?.name || 'document.pdf'), _docPipeline); }
@@ -9745,7 +9745,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             safeDownloadBlob(blob, `a11y-audit-${(pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '')}-${new Date().toISOString().split('T')[0]}.html`);
                             if (addToast) addToast(__t('toasts.report_popup_blocked_downloaded', 'Pop-up blocked — downloaded the report HTML instead. Open it and press Ctrl+P to save as PDF.'), 'info');
                           }
-                        }} className="w-full px-4 py-2.5 text-left text-xs font-bold text-indigo-700 hover:bg-indigo-50 transition-colors flex items-center gap-2">{__t("pdf_audit.ui.formatted_report_pdf", "📄 Formatted Report (PDF)")}</button>
+                        }} className="w-full px-4 py-2.5 text-start text-xs font-bold text-indigo-700 hover:bg-indigo-50 transition-colors flex items-center gap-2">{__t("pdf_audit.ui.formatted_report_pdf", "📄 Formatted Report (PDF)")}</button>
                         <button type="button" onClick={() => {
                           let html;
                           try { html = _viewSanitizeMarkupForExport(generateAuditReportHtml(pdfAuditResult, pendingPdfFile?.name || 'document.pdf'), _docPipeline); }
@@ -9753,7 +9753,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
                           safeDownloadBlob(blob, `a11y-audit-${(pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '')}-${new Date().toISOString().split('T')[0]}.html`);
                           if (addToast) addToast(t('toasts.html_report_downloaded'), 'success');
-                        }} className="w-full px-4 py-2.5 text-left text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2">{__t("pdf_audit.ui.html_report", "🌐 HTML Report")}</button>
+                        }} className="w-full px-4 py-2.5 text-start text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2">{__t("pdf_audit.ui.html_report", "🌐 HTML Report")}</button>
                         <button type="button" onClick={() => {
                           const reportData = { ...pdfAuditResult, fileName: pendingPdfFile?.name || 'document.pdf', auditDate: new Date().toISOString(), tool: 'AlloFlow PDF Accessibility Auditor', standard: 'WCAG 2.2 AA' };
                           const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -9763,7 +9763,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           document.body.appendChild(a); a.click(); document.body.removeChild(a);
                           setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                           if (addToast) addToast(t('toasts.json_data_exported'), 'success');
-                        }} className="w-full px-4 py-2.5 text-left text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2 border-t border-slate-100">{__t("pdf_audit.ui.json_data_research", "📊 JSON Data (research)")}</button>
+                        }} className="w-full px-4 py-2.5 text-start text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2 border-t border-slate-100">{__t("pdf_audit.ui.json_data_research", "📊 JSON Data (research)")}</button>
                       </div>
                     </div>
                     {!_remediationMode && <button type="button" disabled={_modalDismissBusy} onClick={() => { if (_modalHasActiveWork() || pdfAuditLoading) return; setPdfAuditResult(null); proceedWithPdfTransform(); }} className="px-4 py-3 bg-slate-100 text-slate-600 rounded-xl font-bold text-sm hover:bg-slate-200 transition-colors" title={t('pdf_audit.report.text_extract_title') || 'Extract text for content generation'}>{__t("pdf_audit.ui.text_extract", "Text Extract")}</button>}
@@ -9819,7 +9819,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                       </div>
 
                       {/* Chunk cards stream */}
-                      <div className="space-y-2 max-h-[480px] overflow-y-auto pr-1">
+                      <div className="space-y-2 max-h-[480px] overflow-y-auto pe-1">
                         {liveChunkStream.map((chunk, ci) => {
                           const isWorking = chunk.status === 'working';
                           const isDeferred = chunk.status === 'deferred' || chunk.incomplete === true;
@@ -10202,9 +10202,9 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                   {f.description && <span className="block font-semibold">{f.description}</span>}
                                   <span className={'block opacity-80' + (f.description ? ' mt-0.5' : '')}>
                                     <span className={f.description ? 'font-mono' : 'font-mono font-bold'}>{f.id}</span>
-                                    <span className="ml-1 px-1 py-0.5 rounded bg-white/80 border border-amber-300 text-[10px] font-bold uppercase tracking-wide">{(_rfEngineLabel[f.engine] || f.engine) + ' · ' + (_rfBucketLabel[f.bucket] || f.bucket)}</span>
-                                    {f.nodes > 0 && <span className="ml-1">{f.nodes} {f.nodes === 1 ? (t('pdf_audit.review_queue.element') || 'element') : (t('pdf_audit.review_queue.elements') || 'elements')}</span>}
-                                    {(f.wcagCriteria || []).length > 0 && <span className="ml-1">WCAG {f.wcagCriteria.join(', ')}</span>}
+                                    <span className="ms-1 px-1 py-0.5 rounded bg-white/80 border border-amber-300 text-[10px] font-bold uppercase tracking-wide">{(_rfEngineLabel[f.engine] || f.engine) + ' · ' + (_rfBucketLabel[f.bucket] || f.bucket)}</span>
+                                    {f.nodes > 0 && <span className="ms-1">{f.nodes} {f.nodes === 1 ? (t('pdf_audit.review_queue.element') || 'element') : (t('pdf_audit.review_queue.elements') || 'elements')}</span>}
+                                    {(f.wcagCriteria || []).length > 0 && <span className="ms-1">WCAG {f.wcagCriteria.join(', ')}</span>}
                                   </span>
                                   {(f.where || []).length > 0 && <span className="block mt-0.5 font-mono text-[10px] opacity-80">→ {f.where.map((w, wi) => <span key={wi}>{wi > 0 ? ' · ' : ''}“{w}”</span>)}</span>}
                                   {_triageFor(f) && <span className="block mt-0.5 text-[10px] font-bold text-indigo-900">{_triageLabel(_triageFor(f))}</span>}
@@ -10233,7 +10233,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                               {o.id === 'unsure'
                                                 ? <span className="font-bold">{o.label}</span>
                                                 : <button type="button" onClick={(event) => _setReviewAttestation(event, _rfKey(f), !!o.settles, { guide: g.id, option: o.id })} data-review-action="decide" data-review-key={_rfKey(f)} data-review-option={o.id} className={'px-1.5 py-0.5 rounded font-bold transition-colors ' + (o.settles ? 'bg-emerald-800 text-white hover:bg-emerald-900' : 'bg-indigo-700 text-white hover:bg-indigo-800')} aria-label={o.label + ': ' + f.id}>{o.label}</button>}
-                                              <span className="ml-1">{o.choose}</span>
+                                              <span className="ms-1">{o.choose}</span>
                                               <span className="block opacity-90">{'→ ' + o.then}</span>
                                             </li>
                                           ))}
@@ -10297,7 +10297,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                               <details key={g.id} id={'allo-guide-' + g.id} className="mt-1 rounded border border-slate-300 bg-white px-2 py-1 text-[11px]">
                                 <summary className="cursor-pointer font-bold">{g.title}{g.wcag && g.wcag.length ? ' (WCAG ' + g.wcag.join(', ') + ')' : ''}</summary>
                                 <p className="mt-1">{g.checkerCannot}</p>
-                                <ol className="mt-1 list-decimal pl-5 space-y-0.5">{g.lesson.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
+                                <ol className="mt-1 list-decimal ps-5 space-y-0.5">{g.lesson.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
                                 <p className="mt-1"><span className="font-bold">{t('pdf_audit.decision_guide.example_fine') || 'Fine as it is:'}</span> {g.lesson.fine}</p>
                                 <p className="mt-0.5"><span className="font-bold">{t('pdf_audit.decision_guide.example_fix') || 'Needs a change:'}</span> {g.lesson.fix}</p>
                                 {_guideWcagLine(g)}
@@ -10602,7 +10602,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           <div role="status" data-help-key="pdf_audit_verdict_strip" tabIndex={-1} className={`rounded-xl border-2 p-3 ${_sty}`}>
                             <p className="text-sm font-black"><span aria-hidden="true">{_icon} </span>{(_v.inProgress ? t('pdf_audit.verdict.in_progress_' + _v.level) : t('pdf_audit.verdict.' + _v.level)) || _v.headline}</p>
                             {_items.length > 0 && (
-                              <ul className="mt-1 ml-5 list-disc text-xs space-y-0.5">
+                              <ul className="mt-1 ms-5 list-disc text-xs space-y-0.5">
                                 {_items.slice(0, 6).map((m, i) => <li key={i}>{m}</li>)}
                                 {_items.length > 6 && <li>{'+ ' + (_items.length - 6) + ' ' + (t('pdf_audit.verdict.more') || 'more — see the panels below')}</li>}
                               </ul>
@@ -10726,7 +10726,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           )}
                           <details data-help-key="pdf_audit_dashboard_bar" className="pdf-workspace-evidence"><summary>{__t("pdf_audit.ui.detailed_evidence_review_tools", "Detailed evidence & review tools")}</summary><div className="pdf-workspace-evidence-grid" role="navigation" aria-label={t('pdf_audit.dashboard.aria') || 'Remediation results overview and section navigation'}>
                             <span className={'text-xs font-black whitespace-nowrap ' + (pdfFixResult._aiVerificationIncomplete ? 'text-slate-500' : 'text-emerald-800')} title={(pdfFixResult._aiVerificationIncomplete ? ((t('pdf_audit.dashboard.score_incomplete_title') || 'Structural/automated checks only — the AI semantic audit was throttled and did not finish, so this is NOT a verified content score.') + ' ') : '') + (t('pdf_audit.dashboard.score_title') || 'Content audit score (HTML reconstruction: AI rubric + axe), before → after. This is NOT PDF/UA conformance of the exported PDF — see the PDF/UA chip.')}>
-                              {(pdfFixResult.beforeScore ?? pdfAuditResult?.score ?? '–')} → {pdfFixResult._aiVerificationIncomplete ? (<span className="text-slate-500">{'—'}</span>) : (<>{(pdfFixResult.afterScore ?? '–')}<span className="font-normal text-slate-500">/100</span></>)} {pdfFixResult._aiVerificationIncomplete && Number.isFinite(pdfFixResult._estimatedMinimumScore) ? (<_AlloQualifier className="ml-1 px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[9px] font-bold uppercase tracking-wide" text={t('pdf_audit.dashboard.estimated_min_title') || 'Lower-confidence estimate: the lower of the last successful AI audit and the current automated checks. Complete the final audit for a verified score.'}>{t('pdf_audit.dashboard.estimated_min') || 'est. min'} {pdfFixResult._estimatedMinimumScore}/100</_AlloQualifier>) : null} {_govTag === (t('pdf_audit.dashboard.automated_tag') || 'automated') ? <_AlloQualifier className="font-normal text-slate-400 text-[9px] uppercase tracking-wide" text={t('pdf_audit.dashboard.automated_tag_title') || 'Headline governed by the automated layer (axe-core / IBM Equal Access) — the lower of the engines. The AI content rubric may be higher; see the breakdown below.'}>{_govTag}</_AlloQualifier> : <span className="font-normal text-slate-400 text-[9px] uppercase tracking-wide">{_govTag}</span>}{pdfFixResult.fidelityLimited ? <_AlloQualifier className="text-amber-600 font-bold" text={t('pdf_audit.dashboard.fidelity_limited_title') || 'Asterisk: content fidelity is limited on this run (reduced coverage or fidelity notes) — a high score must not be read as “all good”. See the fidelity panel below for the specifics.'}>*</_AlloQualifier> : null}
+                              {(pdfFixResult.beforeScore ?? pdfAuditResult?.score ?? '–')} → {pdfFixResult._aiVerificationIncomplete ? (<span className="text-slate-500">{'—'}</span>) : (<>{(pdfFixResult.afterScore ?? '–')}<span className="font-normal text-slate-500">/100</span></>)} {pdfFixResult._aiVerificationIncomplete && Number.isFinite(pdfFixResult._estimatedMinimumScore) ? (<_AlloQualifier className="ms-1 px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold uppercase tracking-wide" text={t('pdf_audit.dashboard.estimated_min_title') || 'Lower-confidence estimate: the lower of the last successful AI audit and the current automated checks. Complete the final audit for a verified score.'}>{t('pdf_audit.dashboard.estimated_min') || 'est. min'} {pdfFixResult._estimatedMinimumScore}/100</_AlloQualifier>) : null} {_govTag === (t('pdf_audit.dashboard.automated_tag') || 'automated') ? <_AlloQualifier className="font-normal text-slate-600 text-xs uppercase tracking-wide" text={t('pdf_audit.dashboard.automated_tag_title') || 'Headline governed by the automated layer (axe-core / IBM Equal Access) — the lower of the engines. The AI content rubric may be higher; see the breakdown below.'}>{_govTag}</_AlloQualifier> : <span className="font-normal text-slate-600 text-xs uppercase tracking-wide">{_govTag}</span>}{pdfFixResult.fidelityLimited ? <_AlloQualifier className="text-amber-600 font-bold" text={t('pdf_audit.dashboard.fidelity_limited_title') || 'Asterisk: content fidelity is limited on this run (reduced coverage or fidelity notes) — a high score must not be read as “all good”. See the fidelity panel below for the specifics.'}>*</_AlloQualifier> : null}
                             </span>
                             {/* #1 score↔fidelity coupling — a high accessibility number must not read as
                                 "all good" when source content may not have carried over. */}
@@ -10970,8 +10970,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         return (
                           <div className="bg-white border-2 border-violet-300 rounded-xl p-3 text-xs" role="dialog" aria-modal="false" aria-label={__t('pdf_audit.imgreview.aria', 'Review AI image description')} onKeyDown={(e) => { if (e.key === 'Escape' && !e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229) { e.preventDefault(); e.stopPropagation(); setImgReviewIdx(null); setImgReviewItems([]); } }}>
                             <div className="flex items-center justify-between mb-2">
-                              <span className="font-black text-violet-800">🔍 {__t('pdf_audit.imgreview.heading', 'Image')} {imgReviewIdx + 1} / {imgReviewItems.length} <span className="ml-2 px-1.5 py-0.5 bg-violet-100 text-violet-700 rounded font-bold uppercase text-[10px]">{it.kind}</span></span>
-                              <button type="button" onClick={() => { setImgReviewIdx(null); setImgReviewItems([]); }} className="min-h-8 min-w-8 px-2 py-1 rounded text-slate-700 hover:text-red-700 font-bold">✕ {__t('pdf_audit.imgreview.close', 'Close')}</button>
+                              <span className="font-black text-violet-800">🔍 {__t('pdf_audit.imgreview.heading', 'Image')} {imgReviewIdx + 1} / {imgReviewItems.length} <span className="ms-2 px-1.5 py-0.5 bg-violet-100 text-violet-700 rounded font-bold uppercase text-[10px]">{it.kind}</span></span>
+                              <button type="button" onClick={() => { setImgReviewIdx(null); setImgReviewItems([]); }} className="min-h-11 min-w-11 px-3 py-1.5 rounded text-slate-700 hover:text-red-700 font-bold">✕ {__t('pdf_audit.imgreview.close', 'Close')}</button>
                             </div>
                             <div className="flex gap-3 flex-wrap">
                               {it.src && <img src={it.src} alt="" className="max-h-36 max-w-[220px] object-contain border border-slate-200 rounded-lg bg-slate-50" />}
@@ -11188,7 +11188,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                       {(!_aiIncomplete && pdfFixResult._scoreIsBlended && pdfFixResult.secondEngineAudit
                         && typeof afterEa === 'number' && typeof afterAxe === 'number' && afterEa < afterAxe) ? (
                         <div className="text-center mt-1 text-[11px]">
-                          <div className="inline-block text-left max-w-xl bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                          <div className="inline-block text-start max-w-xl bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
                             <span className="text-amber-800">
                               <span className="font-bold">{(typeof afterAi === 'number' && typeof afterDet === 'number' && afterAi < afterDet) ? (t('pdf_audit.score.ea_explains_lead') || 'About the automated layer:') : (t('pdf_audit.score.ea_governs_lead') || 'Why the automated layer is the lower number:')}</span>{' '}
                               {((typeof afterAi === 'number' && typeof afterDet === 'number' && afterAi < afterDet) ? (t('pdf_audit.score.ea_explains_body') || 'axe-core scored {axe}, but the second independent WCAG engine, IBM Equal Access, scored {ea} ({n} confirmed rule failure(s)). The automated layer always reports the stricter of the two engines. The headline is governed by the lower content layer, not by this number.') : (t('pdf_audit.score.ea_governs_body') || 'axe-core scored {axe}, but the second independent WCAG engine, IBM Equal Access, scored {ea} ({n} confirmed rule failure(s)). The headline always uses the stricter of the two engines, so Equal Access governs here, not the higher axe-core number.'))
@@ -11197,7 +11197,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             {Array.isArray(pdfFixResult.secondEngineAudit.fails) && pdfFixResult.secondEngineAudit.fails.length > 0 && (
                               <details className="mt-1">
                                 <summary className="cursor-pointer font-bold text-amber-700 hover:text-amber-900">{t('pdf_audit.score.ea_fails_summary') || 'What Equal Access flagged'}</summary>
-                                <ul className="mt-0.5 space-y-0.5 text-[10px] text-amber-900 list-disc pl-4">
+                                <ul className="mt-0.5 space-y-0.5 text-[10px] text-amber-900 list-disc ps-4">
                                   {pdfFixResult.secondEngineAudit.fails.slice(0, 12).map((f, fi) => (
                                     <li key={fi}><span className="font-mono">{f.id}</span>{f.description ? (' \u2014 ' + f.description) : ''}{f.nodes > 1 ? (' (' + f.nodes + ' ' + (t('pdf_audit.score.ea_places') || 'places') + ')') : ''}</li>
                                   ))}
@@ -11249,7 +11249,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                     {pdfFixResult.issueResolution.resolved.slice(0, 12).map((i, idx) => (
                                       <li key={idx} className="flex items-start gap-1.5">
                                         <span className="text-green-600 shrink-0">✓</span>
-                                        <span><span className="font-medium">{i.issue}</span>{i.wcag && <span className="text-slate-500 ml-1">(WCAG {i.wcag})</span>}</span>
+                                        <span><span className="font-medium">{i.issue}</span>{i.wcag && <span className="text-slate-500 ms-1">(WCAG {i.wcag})</span>}</span>
                                       </li>
                                     ))}
                                     {pdfFixResult.issueResolution.resolved.length > 12 && <li className="text-slate-500 italic">+ {pdfFixResult.issueResolution.resolved.length - 12} {__t("pdf_audit.score.ea_more2", "more")}</li>}
@@ -11263,7 +11263,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                     {pdfFixResult.issueResolution.persisted.slice(0, 8).map((i, idx) => (
                                       <li key={idx} className="flex items-start gap-1.5">
                                         <span className="text-amber-600 shrink-0">↻</span>
-                                        <span><span className="font-medium">{i.issue}</span>{i.wcag && <span className="text-slate-500 ml-1">(WCAG {i.wcag})</span>}</span>
+                                        <span><span className="font-medium">{i.issue}</span>{i.wcag && <span className="text-slate-500 ms-1">(WCAG {i.wcag})</span>}</span>
                                       </li>
                                     ))}
                                     {pdfFixResult.issueResolution.persisted.length > 8 && <li className="text-slate-500 italic">+ {pdfFixResult.issueResolution.persisted.length - 8} {__t("pdf_audit.score.ea_more2", "more")}</li>}
@@ -11277,7 +11277,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                     {pdfFixResult.issueResolution.introduced.slice(0, 8).map((i, idx) => (
                                       <li key={idx} className="flex items-start gap-1.5">
                                         <span className="text-rose-600 shrink-0">⊕</span>
-                                        <span><span className="font-medium">{i.issue}</span>{i.wcag && <span className="text-slate-500 ml-1">(WCAG {i.wcag})</span>}</span>
+                                        <span><span className="font-medium">{i.issue}</span>{i.wcag && <span className="text-slate-500 ms-1">(WCAG {i.wcag})</span>}</span>
                                       </li>
                                     ))}
                                     {pdfFixResult.issueResolution.introduced.length > 8 && <li className="text-slate-500 italic">+ {pdfFixResult.issueResolution.introduced.length - 8} {__t("pdf_audit.score.ea_more2", "more")}</li>}
@@ -11690,8 +11690,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                         <span className="font-bold shrink-0">{icon}</span>
                                         <div className="flex-1 min-w-0">
                                           <span className="font-bold font-mono">{sc}</span>
-                                          {level && <span className="ml-1 px-1 py-0.5 rounded bg-white/70 border border-slate-300 text-slate-700 font-bold text-[9px] tracking-wide">{level}</span>}
-                                          {label && <span className="ml-1 opacity-80">— {label}</span>}
+                                          {level && <span className="ms-1 px-1 py-0.5 rounded bg-white/70 border border-slate-300 text-slate-700 font-bold text-xs tracking-wide">{level}</span>}
+                                          {label && <span className="ms-1 opacity-80">— {label}</span>}
                                           <div className="opacity-70 mt-0.5">
                                             {_plural(ruleCount, 'rule', 'rules')}
                                             {nodeCount > 0 && <span> · {_plural(nodeCount, 'element', 'elements')}</span>}
@@ -11711,7 +11711,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                                       <span className="font-mono font-bold">{rule.id}</span>
                                                       <span className="opacity-70"> ({rule.engine === 'ea' ? 'Equal Access' : 'axe-core'}{rule.nodes ? ', ' + _plural(rule.nodes, 'element', 'elements') : ''}{rule.impact ? ', ' + rule.impact : ''})</span>
                                                       {rule.description && <span className="opacity-90"> — {rule.description}</span>}
-                                                      {_viewSafeHttpUrl(rule.helpUrl) && <a href={_viewSafeHttpUrl(rule.helpUrl)} target="_blank" rel="noopener noreferrer" className="ml-1 font-bold underline">{t('pdf_audit.wcag_report.guidance') || 'Guidance'}</a>}
+                                                      {_viewSafeHttpUrl(rule.helpUrl) && <a href={_viewSafeHttpUrl(rule.helpUrl)} target="_blank" rel="noopener noreferrer" className="ms-1 font-bold underline">{t('pdf_audit.wcag_report.guidance') || 'Guidance'}</a>}
                                                     </span>
                                                   </li>
                                                 ))}
@@ -11997,7 +11997,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                                     </span>
                                                     {(e.where || []).length === 0
                                                     ? ' · ' + __t("pdf_audit.decision_guide.no_value_page", "Page location unavailable")
-                                                    : (e.where || []).map((w, wi) => <span key={wi} className="block pl-2">{(t('pdf_audit.decision_guide.in_original') || 'In the original (page {page}):').replace('{page}', w.page)} {w.before}<mark className="bg-yellow-200 px-0.5">{w.match}</mark>{w.after}</span>)}</li>
+                                                    : (e.where || []).map((w, wi) => <span key={wi} className="block ps-2">{(t('pdf_audit.decision_guide.in_original') || 'In the original (page {page}):').replace('{page}', w.page)} {w.before}<mark className="bg-yellow-200 px-0.5">{w.match}</mark>{w.after}</span>)}</li>
                                                 ))}
                                               </ul>
                                             )}
@@ -12009,14 +12009,14 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                                 <li key={o.id}>
                                                   {o.id === 'unsure' ? <span className="font-bold">{o.label}</span>
                                                     : <button type="button" onClick={() => _recordFidelityDecision(n.kind, g.id, o.id)} data-fidelity-decide={o.id} className={'px-1.5 py-0.5 rounded font-bold text-white ' + (o.settles ? 'bg-emerald-800 hover:bg-emerald-900' : 'bg-indigo-700 hover:bg-indigo-800')}>{o.label}</button>}
-                                                  <span className="ml-1">{o.choose}</span>
+                                                  <span className="ms-1">{o.choose}</span>
                                                   <span className="block opacity-90">{'→ ' + o.then}</span>
                                                 </li>
                                               ))}
                                             </ul>
                                             <details id={'allo-guide-' + g.id + '-content'} className="mt-1">
                                               <summary className="cursor-pointer font-bold underline text-indigo-900">{t('pdf_audit.decision_guide.lesson_link') || 'How to decide: 2-minute lesson'}</summary>
-                                              <ol className="mt-1 list-decimal pl-5 space-y-0.5">{g.lesson.steps.map((s, si) => <li key={si}>{s}</li>)}</ol>
+                                              <ol className="mt-1 list-decimal ps-5 space-y-0.5">{g.lesson.steps.map((s, si) => <li key={si}>{s}</li>)}</ol>
                                               <p className="mt-1"><span className="font-bold">{t('pdf_audit.decision_guide.example_fine') || 'Fine as it is:'}</span> {g.lesson.fine}</p>
                                               <p className="mt-0.5"><span className="font-bold">{t('pdf_audit.decision_guide.example_fix') || 'Needs a change:'}</span> {g.lesson.fix}</p>
                                             </details>
@@ -12755,7 +12755,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                   }} className="shrink-0 px-2 py-0.5 bg-white border border-rose-300 text-rose-700 rounded text-[10px] font-bold hover:bg-rose-50">{__t("pdf_audit.ui.reject_keep_image", "✗ Reject (keep image)")}</button>
                                 </div>
                                 {reconPreviewIdx === i && r.html && (
-                                  <div className="max-h-44 overflow-auto bg-white border border-purple-200 rounded-lg p-2 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-slate-300 [&_th]:bg-slate-50 [&_th]:px-2 [&_th]:py-1 [&_th]:text-left [&_td]:border [&_td]:border-slate-300 [&_td]:px-2 [&_td]:py-1 [&_caption]:font-bold [&_caption]:text-left [&_caption]:mb-1 text-[11px] text-slate-800"
+                                  <div className="max-h-44 overflow-auto bg-white border border-purple-200 rounded-lg p-2 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-slate-300 [&_th]:bg-slate-50 [&_th]:px-2 [&_th]:py-1 [&_th]:text-start [&_td]:border [&_td]:border-slate-300 [&_td]:px-2 [&_td]:py-1 [&_caption]:font-bold [&_caption]:text-start [&_caption]:mb-1 text-[11px] text-slate-800"
                                     dangerouslySetInnerHTML={{ __html: _viewSanitizeReconTableHtml(r.html) }} />
                                 )}
                                 </li>
@@ -12823,9 +12823,9 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                     const _hl = (on) => { const el = _findEl(); if (!el) return; try { el.style.outline = on ? '3px solid #6366f1' : ''; el.style.outlineOffset = on ? '2px' : ''; } catch (_) {} };
                                     return (
                                     <li key={idx} style={{ paddingLeft: (n.indent * 12) + 'px' }} className="flex items-start gap-1.5" onMouseEnter={() => _hl(true)} onMouseLeave={() => _hl(false)}>
-                                      <button type="button" onClick={() => { const el = _findEl(); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }} onFocus={() => _hl(true)} onBlur={() => _hl(false)} className="text-left hover:underline flex-1 min-w-0" title={__t("pdf_audit.ui.scroll_the_preview_to_this_element", "Scroll the preview to this element")}>
+                                      <button type="button" onClick={() => { const el = _findEl(); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }} onFocus={() => _hl(true)} onBlur={() => _hl(false)} className="text-start hover:underline flex-1 min-w-0" title={__t("pdf_audit.ui.scroll_the_preview_to_this_element", "Scroll the preview to this element")}>
                                         <span className="inline-block px-1 rounded bg-indigo-100 text-indigo-700 font-mono text-[10px] font-bold">{n.role}</span>
-                                        <span className="text-slate-600 ml-1">{n.text || __t("pdf_audit.ui.empty", "(empty)")}</span>
+                                        <span className="text-slate-600 ms-1">{n.text || __t("pdf_audit.ui.empty", "(empty)")}</span>
                                       </button>
                                       {/* ── Edit controls (2026-06-14, Adobe-parity #2): re-tag role, mark decorative, reading-order move ── */}
                                       {['H1','H2','H3','H4','H5','H6','P','BlockQuote'].includes(n.role) && (
@@ -12902,8 +12902,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             unreadable toast cascade). */}
                         {lastTaggedReport && (
                           <div role="status" aria-live="polite" className="w-full mt-2 bg-white border-2 border-indigo-300 rounded-xl p-3 text-xs relative shadow-md">
-                            <button type="button" onClick={() => setLastTaggedReport(null)} aria-label={t('pdf_audit.tagged_report.close_aria') || 'Dismiss tagged-PDF report'} className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-800 text-slate-600 font-bold">✕</button>
-                            <div className="font-black text-indigo-800 mb-1.5 pr-7">📄 {t('pdf_audit.tagged_report.heading') || 'Tagged PDF report'} <span className="font-normal text-slate-500">— {lastTaggedReport.file} · {lastTaggedReport.when}</span></div>
+                            <button type="button" onClick={() => setLastTaggedReport(null)} aria-label={t('pdf_audit.tagged_report.close_aria') || 'Dismiss tagged-PDF report'} className="absolute top-1.5 end-2 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-800 text-slate-600 font-bold">✕</button>
+                            <div className="font-black text-indigo-800 mb-1.5 pe-12">📄 {t('pdf_audit.tagged_report.heading') || 'Tagged PDF report'} <span className="font-normal text-slate-500">— {lastTaggedReport.file} · {lastTaggedReport.when}</span></div>
                             <ul className="space-y-1" role="list">
                               {lastTaggedReport.lines.map((l, i) => (
                                 <li key={i} className={'flex gap-1.5 ' + (l.tone === 'success' ? 'text-green-700' : l.tone === 'warn' ? 'text-amber-700' : l.tone === 'error' ? 'text-red-700' : 'text-slate-700')}>
@@ -13144,7 +13144,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         </button>
                         <div className="relative group">
                           <button type="button" aria-haspopup="menu" data-help-key="pdf_audit_view_report_menu_btn" className="px-4 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-bold text-sm hover:bg-slate-200 transition-colors motion-reduce:transition-none flex items-center gap-1.5">{__t("pdf_audit.ui.report_2", "📊 Report ▾")}</button>
-                          <div className="hidden group-hover:block group-focus-within:block absolute bottom-full left-0 mb-1 bg-white border border-slate-400 rounded-xl shadow-xl z-10 min-w-[220px] overflow-hidden">
+                          <div className="hidden group-hover:block group-focus-within:block absolute bottom-full start-0 mb-1 bg-white border border-slate-400 rounded-xl shadow-xl z-10 min-w-[220px] overflow-hidden">
                             {/* Tier A #2: Adobe-style PDF/UA-1 conformance report.
                                 Generates a category-by-category rule report matching
                                 Adobe Accessibility Checker's format, plus AlloFlow's
@@ -13198,7 +13198,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 warnLog('[AccessibilityReport] generation failed:', err);
                                 addToast(t('toasts.report_generation_failed') || 'Report generation failed: ' + (err?.message || 'unknown'), 'error');
                               }
-                            }} data-help-key="pdf_audit_view_adobe_report_btn" className="w-full px-4 py-2.5 text-left text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition-colors">
+                            }} data-help-key="pdf_audit_view_adobe_report_btn" className="w-full px-4 py-2.5 text-start text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition-colors">
                               {/* "?? 0" previously rendered "(0% self-check)" when the self-check simply
                                   hadn't run — a false-LOW claim on the button itself. Show the pct only
                                   when it exists. */}{__t("pdf_audit.ui.adobe_style_a11y_report", "🏛️ Adobe-style A11y Report")}{_currentTaggedValidation && typeof _currentTaggedValidation.pdfUa1Checks?.summary?.conformancePct === 'number' ? (" " + __t("pdf_audit.ui.self_check_2", "({v1}% self-check)", { v1: _currentTaggedValidation.pdfUa1Checks.summary.conformancePct })) : ''}
@@ -13444,7 +13444,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                     {_currentVisualQaResult.layoutSummary && <p>{_currentVisualQaResult.layoutSummary}</p>}
                                     {_currentVisualQaResult.altTextSummary && <p><strong>Alt-text visual check:</strong> {_currentVisualQaResult.altTextSummary}</p>}
                                     {Array.isArray(_currentVisualQaResult.findings) && _currentVisualQaResult.findings.length > 0 && (
-                                      <ul className="list-disc pl-4 space-y-0.5">
+                                      <ul className="list-disc ps-4 space-y-0.5">
                                         {_currentVisualQaResult.findings.slice(0, 8).map((vf, vi) => (
                                           <li key={vi}><strong>Page {vf.page || 'all'} · {vf.area || 'visual'} ({vf.severity || 'info'}):</strong> {vf.finding}{vf.suggestion ? ` — ${vf.suggestion}` : ''}</li>
                                         ))}
@@ -13484,7 +13484,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                     setDiffViewOpen(true);
                                     const ok = await _ensureDiffLib();
                                     if (!ok && typeof addToast === 'function') addToast(t('toasts.diff_engine_failed_load_network') || 'Diff engine failed to load', 'error');
-                                  }} data-help-key="pdf_audit_view_tierb_diff_view_btn" className="w-full px-4 py-2 text-left text-xs font-bold text-sky-700 hover:bg-sky-50 transition-colors" title={__t("pdf_audit.ui.open_the_word_level_diff_viewer", "Open the word-level diff viewer to see exactly which words are missing or added between the original source and the remediated HTML. No mutations — read-only.")}>
+                                  }} data-help-key="pdf_audit_view_tierb_diff_view_btn" className="w-full px-4 py-2 text-start text-xs font-bold text-sky-700 hover:bg-sky-50 transition-colors" title={__t("pdf_audit.ui.open_the_word_level_diff_viewer", "Open the word-level diff viewer to see exactly which words are missing or added between the original source and the remediated HTML. No mutations — read-only.")}>
                                     {'📝'} {__t("pdf_audit.ui.open_word_level_diff_view", "Open word-level Diff view (")}{residual} {__t("pdf_audit.ui.residual_to_review", "residual to review)")}</button>
                                 )}
                                 <button type="button" onClick={async () => {
@@ -13581,7 +13581,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                     setPdfFixStep && setPdfFixStep('');
                                     setTierBStage('');
                                   }
-                                }} data-help-key="pdf_audit_view_tierb_rerun_restore_btn" disabled={!!tierBStage} className="w-full px-4 py-2.5 text-left text-xs font-bold text-amber-700 hover:bg-amber-50 transition-colors disabled:opacity-50" title={__t("pdf_audit.ui.splices_residual_missing_source_word_back", "Splices {v1} residual missing source word{v2} back into the document via fuzzy context matching, then re-tags the PDF. Words that cannot be placed inline are preserved in a Content Recovery section. NEVER silent: shows residual count BEFORE and AFTER so you can see if it helped.", { v1: residual, v2: residual === 1 ? '' : 's' })}>
+                                }} data-help-key="pdf_audit_view_tierb_rerun_restore_btn" disabled={!!tierBStage} className="w-full px-4 py-2.5 text-start text-xs font-bold text-amber-700 hover:bg-amber-50 transition-colors disabled:opacity-50" title={__t("pdf_audit.ui.splices_residual_missing_source_word_back", "Splices {v1} residual missing source word{v2} back into the document via fuzzy context matching, then re-tags the PDF. Words that cannot be placed inline are preserved in a Content Recovery section. NEVER silent: shows residual count BEFORE and AFTER so you can see if it helped.", { v1: residual, v2: residual === 1 ? '' : 's' })}>
                                   {tierBStage === 'word-splice' ? __t("pdf_audit.ui.restoring_1_3_word_level_splice", "↻ Restoring (1/3): word-level splice…") :
                                    tierBStage === 'sentence-anchor' ? __t("pdf_audit.ui.restoring_2_3_sentence_anchor", "↻ Restoring (2/3): sentence-anchor…") :
                                    tierBStage === 're-tag' ? __t("pdf_audit.ui.restoring_3_3_re_tagging_pdf", "↻ Restoring (3/3): re-tagging PDF…") :
@@ -13609,7 +13609,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 safeDownloadBlob(blob, `a11y-before-after-${(pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '')}-${new Date().toISOString().split('T')[0]}.html`);
                                 addToast(__t('toasts.report_popup_blocked_downloaded', 'Pop-up blocked — downloaded the report HTML instead. Open it and press Ctrl+P to save as PDF.'), 'info');
                               }
-                            }} data-help-key="pdf_audit_view_formatted_report_btn" className="w-full px-4 py-2 text-left text-xs font-bold text-indigo-700 hover:bg-indigo-50 transition-colors">{__t("pdf_audit.ui.formatted_report_pdf", "📄 Formatted Report (PDF)")}</button>
+                            }} data-help-key="pdf_audit_view_formatted_report_btn" className="w-full px-4 py-2 text-start text-xs font-bold text-indigo-700 hover:bg-indigo-50 transition-colors">{__t("pdf_audit.ui.formatted_report_pdf", "📄 Formatted Report (PDF)")}</button>
                             <button type="button" onClick={() => {
                               const _dlAi = pdfFixResult.afterScore; const _dlAxe = pdfFixResult.axeAudit?.score ?? null; const _dlBlended = (_dlAi != null ? _dlAi : _dlAxe); const _dlVerification = _verificationForExport(pdfFixResult);
                               const full = { before: { score: pdfAuditResult?.score ?? pdfFixResult.beforeScore, audit: pdfAuditResult }, after: { score: _dlBlended, aiAudit: pdfFixResult.verificationAudit, axeCoreAudit: pdfFixResult.axeAudit || null, secondEngineAudit: pdfFixResult.secondEngineAudit || null, humanEditsAdopted: Number(pdfFixResult.humanEditsAdopted) || 0, factCorrections: pdfFixResult.factCorrections || [], factReviewSummary: pdfFixResult.factReviewSummary || null, humanReviewSignOff: pdfFixResult.humanReviewSignOff || null }, beforeScore: pdfAuditResult?.score ?? pdfFixResult.beforeScore, afterScore: _dlBlended, afterScoreVerified: _dlVerification.afterScoreVerified, verificationState: _dlVerification.verificationState, verificationReasons: _dlVerification.reasons, verificationHtmlBinding: _dlVerification.verificationHtmlBinding, verificationResult: pdfFixResult, htmlFoundations: _foundationMatrix, humanEditsAdopted: Number(pdfFixResult.humanEditsAdopted) || 0, factCorrections: pdfFixResult.factCorrections || [], factReviewSummary: pdfFixResult.factReviewSummary || null, humanReviewSignOff: pdfFixResult.humanReviewSignOff || null, summary: pdfAuditResult?.summary || '', integrityCoverage: pdfFixResult.integrityCoverage ?? null, _aiVerificationIncomplete: !!pdfFixResult._aiVerificationIncomplete, verificationCoverage: _dlVerification.coverage, requiresManualReview: _dlVerification.requiresManualReview, _slicedAudit: !!(pdfAuditResult && pdfAuditResult._slicedAudit), _beforeWasSliced: !!pdfFixResult._beforeWasSliced, _estimatedMinimumScore: Number.isFinite(pdfFixResult._estimatedMinimumScore) ? pdfFixResult._estimatedMinimumScore : null, _estimatedScoreBasis: pdfFixResult._estimatedScoreBasis || null };
@@ -13622,7 +13622,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                               document.body.appendChild(a); a.click(); document.body.removeChild(a);
                               setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                               addToast(t('toasts.html_report_downloaded'), 'success');
-                            }} data-help-key="pdf_audit_view_html_report_btn" className="w-full px-4 py-2 text-left text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors border-t border-slate-100">{__t("pdf_audit.ui.html_report", "🌐 HTML Report")}</button>
+                            }} data-help-key="pdf_audit_view_html_report_btn" className="w-full px-4 py-2 text-start text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors border-t border-slate-100">{__t("pdf_audit.ui.html_report", "🌐 HTML Report")}</button>
                             <button type="button" onClick={() => {
                               const _jsonAi = pdfFixResult.afterScore; const _jsonAxe = pdfFixResult.axeAudit?.score ?? null; const _jsonBlended = (_jsonAi != null ? _jsonAi : _jsonAxe); const _jsonVerification = _verificationForExport(pdfFixResult);
                               const full = { before: { score: pdfAuditResult?.score ?? pdfFixResult.beforeScore, audit: pdfAuditResult }, after: { score: _jsonBlended, aiAudit: pdfFixResult.verificationAudit, axeCoreAudit: pdfFixResult.axeAudit || null, secondEngineAudit: pdfFixResult.secondEngineAudit || null }, beforeScore: pdfAuditResult?.score ?? pdfFixResult.beforeScore, afterScore: _jsonBlended, afterScoreVerified: _jsonVerification.afterScoreVerified, verificationState: _jsonVerification.verificationState, verificationReasons: _jsonVerification.reasons, verificationHtmlBinding: _jsonVerification.verificationHtmlBinding, afterScoreBasis: _jsonVerification.afterScoreVerified ? 'min(content,automated) — weakest-layer governing score, NOT an average' : 'unverified (' + _jsonVerification.verificationState + '): ' + (_jsonVerification.reasons || []).join(' '), integrityCoverage: pdfFixResult.integrityCoverage ?? null, _aiVerificationIncomplete: !!pdfFixResult._aiVerificationIncomplete, verificationCoverage: _jsonVerification.coverage, requiresManualReview: _jsonVerification.requiresManualReview, _slicedAudit: !!(pdfAuditResult && pdfAuditResult._slicedAudit), _beforeWasSliced: !!pdfFixResult._beforeWasSliced, estimatedMinimumScore: Number.isFinite(pdfFixResult._estimatedMinimumScore) ? pdfFixResult._estimatedMinimumScore : null, estimatedScoreBasis: pdfFixResult._estimatedScoreBasis || null, htmlFoundations: _foundationMatrix, fileName: pendingPdfFile?.name, date: new Date().toISOString(), tool: 'AlloFlow', standard: 'WCAG 2.2 AA', engines: (() => { const _p = pdfAuditResult && (pdfAuditResult.auditorCount || (pdfAuditResult.scores && pdfAuditResult.scores.length)); return ['AI (Gemini' + (_p ? ', ' + _p + '-pass self-consistency' : '') + ')'].concat((pdfFixResult.axeAudit && typeof pdfFixResult.axeAudit.score === 'number') ? ['axe-core (Deque WCAG 2.2 AA)'] : []).concat(pdfFixResult.secondEngineAudit ? ['IBM Equal Access (WCAG 2.2 AA)'] : []); })(), issueResolution: pdfFixResult.issueResolution || null, fidelityNotes: pdfFixResult.fidelityNotes || [], fidelityLimited: !!pdfFixResult.fidelityLimited, expertReview: { needed: !!pdfFixResult.needsExpertReview, reason: pdfFixResult.expertReviewReason || null }, ocrAccuracy: pdfFixResult.ocrAccuracy || null, groundTruth: { charCount: pdfFixResult.groundTruthCharCount || null, method: pdfFixResult.groundTruthMethod || null }, remainingIssues: pdfFixResult.remainingIssues ?? null, humanReviewSignOff: pdfFixResult.humanReviewSignOff || null, factCorrections: pdfFixResult.factCorrections || [], factReviewSummary: pdfFixResult.factReviewSummary || null, preservationReview: { ...window.AlloModules.RemediationReview.evidence(pdfFixResult), acknowledgments: window.AlloModules.RemediationReview.acknowledgments(pdfFixResult.preservationAcknowledgments), decisions: typeof window.AlloModules.RemediationReview.normalizeReviewDecisions === 'function' ? window.AlloModules.RemediationReview.normalizeReviewDecisions(pdfFixResult.preservationReviewDecisions) : {} } };
@@ -13632,7 +13632,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                               document.body.appendChild(a); a.click(); document.body.removeChild(a);
                               setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                               addToast(t('toasts.json_data_exported'), 'success');
-                            }} data-help-key="pdf_audit_view_json_data_btn" className="w-full px-4 py-2 text-left text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors border-t border-slate-100">{__t("pdf_audit.ui.json_data_research", "📊 JSON Data (research)")}</button>
+                            }} data-help-key="pdf_audit_view_json_data_btn" className="w-full px-4 py-2 text-start text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors border-t border-slate-100">{__t("pdf_audit.ui.json_data_research", "📊 JSON Data (research)")}</button>
                             {/* Signed audit trail — richer JSON payload +
                                 SHA-256 hash embedded in a self-verifying HTML
                                 artifact. One file: opens in any browser to
@@ -13865,7 +13865,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                               } catch (err) {
                                 addToast(t('toasts.audit_trail_generation_failed') + (err?.message || __t("pdf_audit.ui.unknown", "unknown")), 'error');
                               }
-                            }} data-help-key="pdf_audit_view_audit_trail_signed_btn" className="w-full px-4 py-2 text-left text-xs font-bold text-indigo-700 hover:bg-indigo-50 transition-colors border-t border-slate-100">{__t("pdf_audit.ui.audit_trail_signed", "📎 Audit Trail (signed)")}</button>
+                            }} data-help-key="pdf_audit_view_audit_trail_signed_btn" className="w-full px-4 py-2 text-start text-xs font-bold text-indigo-700 hover:bg-indigo-50 transition-colors border-t border-slate-100">{__t("pdf_audit.ui.audit_trail_signed", "📎 Audit Trail (signed)")}</button>
                           </div>
                         </div>
                       </div>
@@ -14146,11 +14146,11 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
 
                           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-1 mb-0.5">{t('pdf_audit.export_menu.group_docs') || 'Documents'}</div>
                           {_inputIsPdf && (
-                            <button type="button" onClick={(e) => { const b = document.getElementById('allo-tagged-pdf-btn'); if (b) b.click(); }} className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">📄 {(t('pdf_audit.export_menu.tagged_pdf') || 'Tagged PDF').replace(/\s*[(\uFF08].*$/, '') + ' (.pdf)'}</button>
+                            <button type="button" onClick={(e) => { const b = document.getElementById('allo-tagged-pdf-btn'); if (b) b.click(); }} className="w-full text-start px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">📄 {(t('pdf_audit.export_menu.tagged_pdf') || 'Tagged PDF').replace(/\s*[(\uFF08].*$/, '') + ' (.pdf)'}</button>
                           )}
-                          <button type="button" onClick={(e) => { const b = document.getElementById('allo-export-docx'); if (b) b.click(); }} className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">📝 {t('pdf_audit.export_menu.word') || 'Word (.docx — keep editing)'}</button>
-                          <button type="button" onClick={(e) => { const b = document.getElementById('allo-export-pptx'); if (b) b.click(); }} className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">📽 {t('pdf_audit.export_menu.pptx') || 'PowerPoint (.pptx — present it)'}</button>
-                          <button type="button" onClick={(e) => { let html = pdfFixResult?.accessibleHtml; if (!html) return; try { html = _viewSanitizeMarkupForExport(html, _docPipeline); } catch (error) { addToast((t('toasts.export_security_unavailable') || 'The HTML could not be exported safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; } const blob = new Blob([html], { type: 'text/html;charset=utf-8' }); const _htmlUrl = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = _htmlUrl; a.download = (pendingPdfFile?.name || 'document').replace(/\.\w+$/, '') + '.html'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => { try { URL.revokeObjectURL(_htmlUrl); } catch (_) {} }, 1500); if (addToast) addToast(t('toasts.html_downloaded') || '🌐 HTML downloaded — opens in any browser.', 'success'); }} className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">🌐 {t('pdf_audit.export_menu.html') || 'HTML (opens anywhere, no software)'}</button>
+                          <button type="button" onClick={(e) => { const b = document.getElementById('allo-export-docx'); if (b) b.click(); }} className="w-full text-start px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">📝 {t('pdf_audit.export_menu.word') || 'Word (.docx — keep editing)'}</button>
+                          <button type="button" onClick={(e) => { const b = document.getElementById('allo-export-pptx'); if (b) b.click(); }} className="w-full text-start px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">📽 {t('pdf_audit.export_menu.pptx') || 'PowerPoint (.pptx — present it)'}</button>
+                          <button type="button" onClick={(e) => { let html = pdfFixResult?.accessibleHtml; if (!html) return; try { html = _viewSanitizeMarkupForExport(html, _docPipeline); } catch (error) { addToast((t('toasts.export_security_unavailable') || 'The HTML could not be exported safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; } const blob = new Blob([html], { type: 'text/html;charset=utf-8' }); const _htmlUrl = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = _htmlUrl; a.download = (pendingPdfFile?.name || 'document').replace(/\.\w+$/, '') + '.html'; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => { try { URL.revokeObjectURL(_htmlUrl); } catch (_) {} }, 1500); if (addToast) addToast(t('toasts.html_downloaded') || '🌐 HTML downloaded — opens in any browser.', 'success'); }} className="w-full text-start px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">🌐 {t('pdf_audit.export_menu.html') || 'HTML (opens anywhere, no software)'}</button>
 
                           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-2 mb-0.5">{t('pdf_audit.export_menu.group_access') || 'Accessible formats'}</div>
 
@@ -14284,12 +14284,12 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           )}
 
                           {/* DAISY 3 full-text talking book */}
-                          <button type="button" onClick={(e) => { _dlDaisy(); }} data-help-key="pdf_audit_alt_formats_daisy_btn" className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" title={t('pdf_audit.export_menu.daisy_title') || 'DAISY 3 (DTBook) full-text talking-book package. Open in a DAISY reader, which provides speech, braille, or large print. (For synced read-aloud audio, use Read-along below.)'}>
+                          <button type="button" onClick={(e) => { _dlDaisy(); }} data-help-key="pdf_audit_alt_formats_daisy_btn" className="w-full text-start px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" title={t('pdf_audit.export_menu.daisy_title') || 'DAISY 3 (DTBook) full-text talking-book package. Open in a DAISY reader, which provides speech, braille, or large print. (For synced read-aloud audio, use Read-along below.)'}>
                             🔊 {t('pdf_audit.export_menu.daisy') || 'DAISY talking book (full text)'}
                           </button>
 
                           {/* Read-along EPUB3 (Media Overlays) — TTS synced to text */}
-                          <button type="button" disabled={!!(moExport && moExport.status === 'running')} onClick={(e) => { _dlEpubMO(); }} data-help-key="pdf_audit_alt_formats_readalong_btn" className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" title={t('pdf_audit.export_menu.readalong_title') || 'Read-along ebook (EPUB3 Media Overlays): generates text-to-speech for each paragraph and syncs it to the text so a reading system highlights words as they’re spoken. Makes many voice calls — can take a few minutes.'}>
+                          <button type="button" disabled={!!(moExport && moExport.status === 'running')} onClick={(e) => { _dlEpubMO(); }} data-help-key="pdf_audit_alt_formats_readalong_btn" className="w-full text-start px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" title={t('pdf_audit.export_menu.readalong_title') || 'Read-along ebook (EPUB3 Media Overlays): generates text-to-speech for each paragraph and syncs it to the text so a reading system highlights words as they’re spoken. Makes many voice calls — can take a few minutes.'}>
                             📖🔊 {(moExport && moExport.status === 'running')
                               ? ((t('pdf_audit.export_menu.readalong_progress') || 'Narrating… {done}/{total}').replace('{done}', String(moExport.done)).replace('{total}', String(moExport.total)))
                               : (t('pdf_audit.export_menu.readalong') || 'Read-along ebook (synced audio)')}
@@ -14326,15 +14326,15 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           }} data-help-key="pdf_audit_alt_formats_markdown_btn" className="w-full px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">{__t("pdf_audit.ui.markdown_lms_wiki_docs", "📋 Markdown (LMS, wiki, docs)")}</button>
 
                           {/* ODT (OpenDocument) */}
-                          <button type="button" onClick={(e) => { _dlOdt(); }} data-help-key="pdf_audit_alt_formats_odt_btn" className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" title={t('pdf_audit.export_menu.odt_title') || 'OpenDocument Text — opens natively in LibreOffice and Google Docs (and Word).'}>
+                          <button type="button" onClick={(e) => { _dlOdt(); }} data-help-key="pdf_audit_alt_formats_odt_btn" className="w-full text-start px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" title={t('pdf_audit.export_menu.odt_title') || 'OpenDocument Text — opens natively in LibreOffice and Google Docs (and Word).'}>
                             📄 {t('pdf_audit.export_menu.odt') || 'ODT (LibreOffice / Google Docs)'}
                           </button>
 
                           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-2 mb-0.5">{t('pdf_audit.export_menu.group_audio') || 'Audio narration'}</div>
-                          <button type="button" onClick={(e) => { const b = document.getElementById('allo-export-audio'); if (b) { b.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); b.click(); } else if (addToast) addToast(t('toasts.audio_unavailable_now') || 'Audio is unavailable right now (a job may be running, or the voice service is off).', 'info'); }} className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" title={t('pdf_audit.export_menu.audio_title') || 'Spoken narration of the document (MP3/WAV).'}>
+                          <button type="button" onClick={(e) => { const b = document.getElementById('allo-export-audio'); if (b) { b.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); b.click(); } else if (addToast) addToast(t('toasts.audio_unavailable_now') || 'Audio is unavailable right now (a job may be running, or the voice service is off).', 'info'); }} className="w-full text-start px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" title={t('pdf_audit.export_menu.audio_title') || 'Spoken narration of the document (MP3/WAV).'}>
                             🎧 {t('pdf_audit.export_menu.audio') || 'Audio narration (standard)'}
                           </button>
-                          <button type="button" onClick={(e) => { const b = document.getElementById('allo-export-audio-sr'); if (b) { b.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); b.click(); } else if (addToast) addToast(t('toasts.audio_unavailable_now') || 'Audio is unavailable right now (a job may be running, or the voice service is off).', 'info'); }} className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" title={t('pdf_audit.export_menu.audio_sr_title') || 'Same voice, but announcing structure the way a screen reader would (heading levels, list counts, table rows, image alts).'}>
+                          <button type="button" onClick={(e) => { const b = document.getElementById('allo-export-audio-sr'); if (b) { b.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'center' }); b.click(); } else if (addToast) addToast(t('toasts.audio_unavailable_now') || 'Audio is unavailable right now (a job may be running, or the voice service is off).', 'info'); }} className="w-full text-start px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" title={t('pdf_audit.export_menu.audio_sr_title') || 'Same voice, but announcing structure the way a screen reader would (heading levels, list counts, table rows, image alts).'}>
                             🦻 {t('pdf_audit.export_menu.audio_sr') || 'Audio (screen-reader style)'}
                           </button>
                         </div>
@@ -14409,8 +14409,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                       {p.reason && <div className="text-[11px] text-slate-700">{p.reason}</div>}
                                       <div className="text-[10px] text-slate-500 truncate" title={p.preview}>“{p.preview}”</div>
                                     </div>
-                                    <button type="button" onClick={() => _applyProposal(p)} className="shrink-0 px-2 py-0.5 rounded bg-indigo-600 text-white text-[11px] font-bold hover:bg-indigo-700">{t('pdf_audit.region.suggest_apply') || 'Apply'}</button>
-                                    <button type="button" onClick={() => setRestyleProposals((prev) => prev ? prev.filter((x) => x !== p) : prev)} className="shrink-0 min-w-6 min-h-6 px-1.5 py-0.5 rounded text-slate-600 text-[11px] font-bold hover:bg-slate-100" aria-label={t('pdf_audit.region.suggest_dismiss') || 'Dismiss this suggestion'}>✕</button>
+                                    <button type="button" onClick={() => _applyProposal(p)} className="shrink-0 min-h-11 px-3 py-1.5 rounded bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">{t('pdf_audit.region.suggest_apply') || 'Apply'}</button>
+                                    <button type="button" onClick={() => setRestyleProposals((prev) => prev ? prev.filter((x) => x !== p) : prev)} className="shrink-0 min-w-11 min-h-11 inline-flex items-center justify-center rounded text-slate-600 text-xs font-bold hover:bg-slate-100" aria-label={t('pdf_audit.region.suggest_dismiss') || 'Dismiss this suggestion'}>✕</button>
                                   </li>
                                 ))}
                               </ul>
@@ -14428,7 +14428,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                       {/* Expert Workbench — Advanced Remediation Command Bar (collapsible) */}
                       <details id="allo-sec-workbench" className="bg-gradient-to-r from-slate-800 to-slate-900 border border-slate-600 rounded-xl group">
                         <summary className="cursor-pointer p-3 text-[11px] font-bold text-purple-200 uppercase tracking-widest flex items-center gap-2 list-none select-none hover:bg-slate-800/50 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-300">
-                          <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90 text-slate-300">▸</span>{__t("pdf_audit.ui.expert_workbench", "🤖 Expert Workbench")}{isAgentRunning && <span className="text-[11px] text-amber-300 animate-pulse motion-reduce:animate-none ml-1">Running...</span>}
+                          <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90 text-slate-300">▸</span>{__t("pdf_audit.ui.expert_workbench", "🤖 Expert Workbench")}{isAgentRunning && <span className="text-[11px] text-amber-300 animate-pulse motion-reduce:animate-none ms-1">Running...</span>}
                           <span className="ml-auto text-[10px] text-slate-300 font-normal normal-case tracking-normal">{agentActivityLog.length > 0 ? `${agentActivityLog.length} event${agentActivityLog.length === 1 ? '' : 's'}` : 'idle'}</span>
                         </summary>
                         <div className="px-3 pb-3 space-y-2">
@@ -15391,7 +15391,7 @@ Return ONLY the plain-language summary.`, false));
           onKeyDown={(e) => { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { e.stopPropagation(); _cancelRemediationOperationPrefix('preview-'); setPdfPreviewOpen(false); } }}>
           <div className="flex flex-1 m-4 gap-0 animate-in motion-reduce:animate-none fade-in duration-200">
             {/* Left panel: controls */}
-            <div className="w-72 bg-white rounded-l-2xl border-2 border-r-0 border-indigo-600 p-4 flex flex-col gap-3 overflow-y-auto shrink-0">
+            <div className="w-72 bg-white rounded-l-2xl border-2 border-e-0 border-indigo-600 p-4 flex flex-col gap-3 overflow-y-auto shrink-0">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-indigo-800">{__t("pdf_audit.ui.preview_edit_2", "♿ Preview & Edit")}</h3>
                 <button type="button" onClick={() => { _cancelRemediationOperationPrefix('preview-'); setPdfPreviewOpen(false); }} className="p-1 hover:bg-slate-100 rounded-lg transition-colors" aria-label={t('pdf_audit.preview.close_aria') || 'Close preview'}>
@@ -15545,7 +15545,7 @@ Return ONLY the plain-language summary.`, false));
                         <div className="text-[10px] font-bold text-slate-600">{wc.items.length} {t('export_preview.writing.suggestions') || 'suggestion(s)'}{wc.capped ? (" " + __t("pdf_audit.ui.first_150_shown", "(first 150 shown)")) : ''} — {t('export_preview.writing.suggestions_note') || 'nothing is changed unless you Apply it'}:</div>
                         {wc.items.map((item, ii) => (
                           <div key={ii} className="bg-white border border-slate-200 rounded-lg p-1.5 text-[11px]">
-                            <button type="button" onClick={() => _locate(item, true)} className="text-left w-full hover:underline" title={t('export_preview.writing.locate_title') || 'Scroll the preview to this spot'}>
+                            <button type="button" onClick={() => _locate(item, true)} className="text-start w-full hover:underline" title={t('export_preview.writing.locate_title') || 'Scroll the preview to this spot'}>
                               <span className="text-slate-700">{item.message}</span>
                               <span className="block text-slate-500 italic mt-0.5">{item.snippet}</span>
                             </button>
@@ -15570,7 +15570,7 @@ Return ONLY the plain-language summary.`, false));
                 <div className="grid grid-cols-2 gap-1">
                   {Object.entries(STYLE_SEEDS).filter(([, s]) => s.cssVars || s.name === 'Match Original').map(([key, s]) => (
                     <button type="button" key={key} onClick={() => { setPdfPreviewTheme(key); setTimeout(() => updatePdfPreview(key), 50); }}
-                      className={`text-[11px] font-bold px-2 py-1.5 rounded-lg border transition-all text-left ${pdfPreviewTheme === key ? 'border-indigo-400 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-300' : 'border-slate-200 text-slate-600 hover:border-indigo-600'}`}>
+                      className={`text-[11px] font-bold px-2 py-1.5 rounded-lg border transition-all text-start ${pdfPreviewTheme === key ? 'border-indigo-400 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-300' : 'border-slate-200 text-slate-600 hover:border-indigo-600'}`}>
                       {s.emoji} {s.name}{s.wcagLevel === 'AAA' ? ' ♿' : ''}
                     </button>
                   ))}
@@ -15978,13 +15978,13 @@ Return ONLY the plain-language summary.`, false));
               </button>
               {pdfPreviewA11yInspect && (
                 <div className="text-[11px] text-slate-600 space-y-0.5 bg-slate-50 rounded-lg p-2">
-                  <div><span className="inline-block w-3 h-2 bg-violet-600 rounded mr-1"></span> {t('pdf_audit.a11y_inspect.headings') || 'Headings (H1-H6)'}</div>
-                  <div><span className="inline-block w-3 h-2 bg-blue-600 rounded mr-1"></span> {t('pdf_audit.a11y_inspect.images') || 'Images + alt text'}</div>
-                  <div><span className="inline-block w-3 h-2 bg-emerald-600 rounded mr-1"></span> {t('pdf_audit.a11y_inspect.tables') || 'Tables + headers'}</div>
-                  <div><span className="inline-block w-3 h-2 bg-cyan-600 rounded mr-1"></span> {t('pdf_audit.a11y_inspect.figures') || 'Figures + captions'}</div>
-                  <div><span className="inline-block w-3 h-2 bg-green-600 rounded mr-1"></span> {t('pdf_audit.a11y_inspect.main_landmark') || 'Main landmark'}</div>
-                  <div><span className="inline-block w-3 h-2 bg-orange-600 rounded mr-1"></span> {t('pdf_audit.a11y_inspect.aria_roles') || 'ARIA roles'}</div>
-                  <div><span className="inline-block w-3 h-2 bg-slate-900 rounded mr-1"></span> {t('pdf_audit.a11y_inspect.reading_order') || 'Reading order (#1, #2 … — the order a screen reader walks the blocks)'}</div>
+                  <div><span className="inline-block w-3 h-2 bg-violet-600 rounded me-1"></span> {t('pdf_audit.a11y_inspect.headings') || 'Headings (H1-H6)'}</div>
+                  <div><span className="inline-block w-3 h-2 bg-blue-600 rounded me-1"></span> {t('pdf_audit.a11y_inspect.images') || 'Images + alt text'}</div>
+                  <div><span className="inline-block w-3 h-2 bg-emerald-600 rounded me-1"></span> {t('pdf_audit.a11y_inspect.tables') || 'Tables + headers'}</div>
+                  <div><span className="inline-block w-3 h-2 bg-cyan-600 rounded me-1"></span> {t('pdf_audit.a11y_inspect.figures') || 'Figures + captions'}</div>
+                  <div><span className="inline-block w-3 h-2 bg-green-600 rounded me-1"></span> {t('pdf_audit.a11y_inspect.main_landmark') || 'Main landmark'}</div>
+                  <div><span className="inline-block w-3 h-2 bg-orange-600 rounded me-1"></span> {t('pdf_audit.a11y_inspect.aria_roles') || 'ARIA roles'}</div>
+                  <div><span className="inline-block w-3 h-2 bg-slate-900 rounded me-1"></span> {t('pdf_audit.a11y_inspect.reading_order') || 'Reading order (#1, #2 … — the order a screen reader walks the blocks)'}</div>
                 </div>
               )}
 
@@ -17798,7 +17798,7 @@ Return ONLY the plain-language summary.`, false));
                                 const dispLabel = _bt(block.label);
                                 return (
                                   <button key={'recent-' + label} type="button" data-allo-pick="1" onClick={() => _insertBlock(block)}
-                                    className="text-[11px] font-bold text-indigo-700 px-1.5 py-2 bg-indigo-50 border border-indigo-200 rounded-lg hover:border-indigo-300 hover:bg-indigo-100 transition-colors text-left min-h-[36px]"
+                                    className="text-[11px] font-bold text-indigo-700 px-1.5 py-2 bg-indigo-50 border border-indigo-200 rounded-lg hover:border-indigo-300 hover:bg-indigo-100 transition-colors text-start min-h-[36px]"
                                     aria-label={__t("pdf_audit.ui.insert", "Insert {v1}", { v1: dispLabel })} title={__t("pdf_audit.ui.insert", "Insert {v1}", { v1: dispLabel })}>
                                     {block.icon} {dispLabel}
                                   </button>
@@ -17825,7 +17825,7 @@ Return ONLY the plain-language summary.`, false));
                                     const dispLabel = _bt(block.label);
                                     return (
                                       <button key={block.label} type="button" data-allo-pick="1" onClick={() => _insertBlock(block)}
-                                        className="text-[11px] font-bold text-slate-600 px-1.5 py-2 bg-white border border-slate-400 rounded-lg hover:border-indigo-300 hover:text-indigo-700 hover:bg-indigo-50 transition-colors text-left min-h-[36px]"
+                                        className="text-[11px] font-bold text-slate-600 px-1.5 py-2 bg-white border border-slate-400 rounded-lg hover:border-indigo-300 hover:text-indigo-700 hover:bg-indigo-50 transition-colors text-start min-h-[36px]"
                                         aria-label={__t("pdf_audit.ui.insert", "Insert {v1}", { v1: dispLabel })} title={__t("pdf_audit.ui.insert", "Insert {v1}", { v1: dispLabel })}>
                                         {block.icon} {dispLabel}
                                       </button>
@@ -17836,7 +17836,7 @@ Return ONLY the plain-language summary.`, false));
                             </div>
                           );
                         })}
-                        <div className="text-[9px] text-slate-600 italic px-1 pt-0.5" aria-hidden="true">{__t("pdf_audit.ui.home_end_to_navigate_enter_to", "↑↓←→ Home End to navigate · Enter to insert")}</div>
+                        <div className="text-xs text-slate-600 italic px-1 pt-0.5" aria-hidden="true">{__t("pdf_audit.ui.home_end_to_navigate_enter_to", "↑↓←→ Home End to navigate · Enter to insert")}</div>
                       </div>
                     );
                   })()}
@@ -17975,7 +17975,7 @@ Return ONLY the plain-language summary.`, false));
                               doc.open(); doc.write(html); doc.close();
                               try { doc.designMode = 'on'; } catch(e) {}
                               addToast(t('toasts.template_2') + tmpl.name + __t("pdf_audit.ui.applied_click_any_text_to_edit", "\" applied — click any text to edit"), 'success');
-                            }} className="w-full text-[11px] font-bold text-amber-700 py-1.5 bg-amber-50 border border-amber-600 rounded-lg hover:bg-amber-100 transition-colors text-left px-2 flex items-center justify-between">
+                            }} className="w-full text-[11px] font-bold text-amber-700 py-1.5 bg-amber-50 border border-amber-600 rounded-lg hover:bg-amber-100 transition-colors text-start px-2 flex items-center justify-between">
                               <span>📐 {tmpl.name}</span>
                               <span className="text-[11px] text-amber-700">{tmpl.structure?.filter(s => s && s.type === 'heading').length || 0} {__t("pdf_audit.audio.sections", "sections")}</span>
                             </button>
@@ -18260,7 +18260,7 @@ Return ONLY the plain-language summary.`, false));
                       el.textContent = wm.label;
                       doc.body.appendChild(el);
                       addToast(t('toasts.watermark') + wm.label + __t("pdf_audit.ui.added_click_again_to_remove", "\" added — click again to remove"), 'success');
-                    }} className="w-full text-[11px] font-bold text-slate-600 py-1.5 bg-white border border-slate-400 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 transition-colors text-left px-2"
+                    }} className="w-full text-[11px] font-bold text-slate-600 py-1.5 bg-white border border-slate-400 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 transition-colors text-start px-2"
                       aria-label={__t("pdf_audit.ui.toggle_watermark", "Toggle {v1} watermark", { v1: wm.label })}>
                       🔒 {wm.label}
                     </button>
@@ -18282,7 +18282,7 @@ Return ONLY the plain-language summary.`, false));
                         el.textContent = stamp.icon + ' ' + stamp.label;
                         doc.body.appendChild(el);
                         addToast(t('toasts.version_stamp_added'), 'success');
-                      }} className="w-full text-[11px] font-bold text-slate-600 py-1 bg-white border border-slate-400 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 transition-colors text-left px-2 mb-0.5">
+                      }} className="w-full text-[11px] font-bold text-slate-600 py-1 bg-white border border-slate-400 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 transition-colors text-start px-2 mb-0.5">
                         {stamp.icon} {stamp.label}
                       </button>
                     ))}
@@ -18516,10 +18516,10 @@ Return ONLY the plain-language summary.`, false));
                           />
                         </button>
                         {img.count > 1 && (
-                          <span className="absolute bottom-0 left-0 text-[9px] bg-slate-700/90 text-white px-1 rounded-tr font-bold" title={(__t("pdf_audit.ui.this_image_appears", "This image appears") + " ") + img.count + (" " + __t("pdf_audit.ui.times_in_the_document_likely_a", "times in the document (likely a recurring header/logo)"))}>×{img.count}</span>
+                          <span className="absolute bottom-0 start-0 text-xs bg-slate-700/90 text-white px-1 rounded-tr font-bold" title={(__t("pdf_audit.ui.this_image_appears", "This image appears") + " ") + img.count + (" " + __t("pdf_audit.ui.times_in_the_document_likely_a", "times in the document (likely a recurring header/logo)"))}>×{img.count}</span>
                         )}
                         {img.isRegenerated && (
-                          <span className="absolute top-0 right-0 text-[8px] bg-violet-600 text-white px-1 rounded-bl">AI</span>
+                          <span className="absolute top-0 end-0 text-xs bg-violet-600 text-white px-1 rounded-bl">AI</span>
                         )}
                       </div>
                     ))}
@@ -18825,7 +18825,7 @@ Return ONLY the plain-language summary.`, false));
                 <div className="border-b border-violet-300 bg-violet-50 p-3 space-y-2" role="region" aria-label={t('pdf_audit.smart_table.region') || 'Smart table builder'}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-black text-violet-800">📊✨ {t('pdf_audit.smart_table.heading') || 'Smart table — paste data, get an accessible table'}</span>
-                    <button type="button" onClick={() => { _cancelRemediationOperationKind('smart-table'); setSmartTableOpen(false); }} className="min-h-6 min-w-6 inline-flex items-center justify-center rounded text-violet-700 hover:text-violet-950 font-bold px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700" aria-label={t('pdf_audit.smart_table.close') || 'Close smart table builder'}>✕</button>
+                    <button type="button" onClick={() => { _cancelRemediationOperationKind('smart-table'); setSmartTableOpen(false); }} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded text-violet-700 hover:text-violet-950 font-bold px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700" aria-label={t('pdf_audit.smart_table.close') || 'Close smart table builder'}>✕</button>
                   </div>
                   <textarea aria-label={t('pdf_audit.smart_table.data_aria') || 'Raw table data to structure'} value={smartTableData} onChange={(e) => setSmartTableData(e.target.value)} rows={4}
                     placeholder={t('pdf_audit.smart_table.data_ph') || 'Paste your data — anything works: rows copied from email, lesson notes, CSV, a messy list…'}
@@ -18849,7 +18849,7 @@ Return ONLY the plain-language summary.`, false));
                 <div id="allo-region-editor" className="border-b border-indigo-300 bg-indigo-50 p-3 space-y-2" role="region" aria-label={t('pdf_audit.region.editor_aria') || 'Selected-region editor'}>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-black text-indigo-800">▭ {t('pdf_audit.region.editor_heading') || 'Selected region'}{_rgn.tag ? (' · <' + _rgn.tag + '>') : ''}</span>
-                    <button type="button" onClick={() => _setIssueEdit((prev) => { const n = { ...prev }; delete n['__region__']; return n; })} className="min-h-6 min-w-6 inline-flex items-center justify-center rounded text-indigo-700 hover:text-indigo-950 font-bold px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" aria-label={t('pdf_audit.region.editor_close') || 'Clear region selection'}>✕</button>
+                    <button type="button" onClick={() => _setIssueEdit((prev) => { const n = { ...prev }; delete n['__region__']; return n; })} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded text-indigo-700 hover:text-indigo-950 font-bold px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" aria-label={t('pdf_audit.region.editor_close') || 'Clear region selection'}>✕</button>
                   </div>
                   {_rgn.preview && (<div className="text-[11px] text-indigo-700 bg-white/70 border border-indigo-200 rounded px-2 py-1 truncate" title={_rgn.preview}>“{_rgn.preview}”</div>)}
                   <input aria-label={t('pdf_audit.region.intent_aria') || 'Describe the change for this selected block'} value={_rgn.intent || ''} onChange={(e) => { const v = e.target.value; _setIssueEdit((prev) => ({ ...prev, ['__region__']: { ...prev['__region__'], intent: v } })); }}

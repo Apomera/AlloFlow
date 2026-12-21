@@ -188,7 +188,8 @@ describe('Wave 57: Static invariants, Classroom UDL Defaults bar & Calm Hub Disc
     expect([...formSel.options].map((o) => o.value)).toEqual(['A', 'B', 'C', 'mix']);
     // 2026-12-01 Wave 69: unified 10-language UDL home-language selector (added so, ht, sw, fa).
     // 2026-12-09: + Lingala, Kinyarwanda, Kirundi, Pashto (their pack directions are in BILINGUAL_FALLBACK now).
-    expect([...langSel.options].map((o) => o.value)).toEqual(['', 'es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps']);
+    // 2026-12-20: expanded to 22 home languages (+ uk, ru, hi, bn, ur, ne, ko, tl).
+    expect([...langSel.options].map((o) => o.value)).toEqual(['', 'es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl']);
     expect(resetBtn && resetBtn.getAttribute('type')).toBe('button');
 
     // Every select has an explicit label

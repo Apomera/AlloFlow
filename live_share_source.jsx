@@ -4969,7 +4969,7 @@ const LIVE_SHARE_THEME_CSS = `
 .theme-contrast .allo-live-share-card { background: #000 !important; border: 2px solid #fff !important; color: #fff !important; }
 .theme-contrast .allo-live-share-dialog :is([data-live-share-workspace-card], [data-live-share-workspace-draft-preview], [data-live-share-peer-resource], .bg-slate-50, .bg-slate-100, .bg-indigo-100, .bg-emerald-100, .bg-amber-100) { background: #000 !important; border: 1px solid #fff !important; color: #fff !important; }
 .theme-contrast .allo-live-share-dialog .bg-white > span { color: #000 !important; }
-.theme-contrast .allo-live-share-dialog button:is(.bg-indigo-700, .bg-emerald-700) { background: #facc15 !important; border: 2px solid #facc15 !important; color: #000 !important; }
+.theme-contrast .allo-live-share-dialog button:is(.bg-indigo-700, .bg-emerald-700):not(:disabled):not([aria-disabled="true"]) { background: #facc15 !important; border: 2px solid #facc15 !important; color: #000 !important; }
 .theme-contrast .allo-live-share-input { background: #000 !important; border: 2px solid #facc15 !important; color: #fff !important; }
 .theme-contrast .allo-live-share-soft-btn { background: #000 !important; border: 2px solid #facc15 !important; color: #fef08a !important; }
 .theme-contrast [data-live-share-student-bar] .allo-live-share-student-strip,
@@ -4978,7 +4978,7 @@ const LIVE_SHARE_THEME_CSS = `
 .theme-contrast [data-live-share-student-workspace] { background: #000 !important; border-color: #facc15 !important; color: #fff !important; }
 .theme-contrast [data-live-share-student-workspace] :is(strong, p, span, label, div) { color: #fff !important; }
 .theme-contrast [data-live-share-student-workspace] :is(.allo-live-share-card, [data-live-share-student-workspace-card], .bg-indigo-100, .bg-slate-50) { background: #000 !important; border: 2px solid #fff !important; color: #fff !important; }
-.theme-contrast [data-live-share-student-workspace] button:is(.bg-indigo-700, .bg-emerald-700) { background: #facc15 !important; border: 2px solid #facc15 !important; color: #000 !important; }
+.theme-contrast [data-live-share-student-workspace] button:is(.bg-indigo-700, .bg-emerald-700):not(:disabled):not([aria-disabled="true"]) { background: #facc15 !important; border: 2px solid #facc15 !important; color: #000 !important; }
 .theme-contrast [data-live-share-student-bar] .allo-live-share-student-chip { background: #000 !important; border: 2px solid #facc15 !important; color: #fef08a !important; }
 .allo-live-share-color-swatch { border: 2px solid rgba(15, 23, 42, 0.25); }
 .allo-live-share-color-swatch[aria-pressed="true"] { border-color: #0f172a; box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0f172a; }
@@ -4989,6 +4989,18 @@ const LIVE_SHARE_THEME_CSS = `
 .allo-live-share-color-dot { border: 1.5px solid rgba(15, 23, 42, 0.28); }
 .theme-dark .allo-live-share-color-dot { border: 1.5px solid rgba(255, 255, 255, 0.78); }
 .theme-contrast .allo-live-share-color-dot { border: 1.5px solid #ffffff !important; }
+[data-ls-end="3"] { inset-inline-end: 0.75rem; }
+[data-ls-end="4"] { inset-inline-end: 1rem; }
+[data-ls-end="5"] { inset-inline-end: 1.25rem; }
+[data-ls-pe-14] { padding-inline-end: 3.5rem; }
+:is(.theme-dark, html.dark, [data-reading-theme="dark"]) :is(.allo-live-share-dialog, [data-live-share-student-workspace], [data-live-share-student-bar]) button:is(:disabled, [aria-disabled="true"]) { background: #0f172a !important; border: 1px dashed #64748b !important; color: #94a3b8 !important; opacity: 1 !important; }
+:is(.theme-dark, html.dark, [data-reading-theme="dark"]) :is(.allo-live-share-dialog, [data-live-share-student-workspace], [data-live-share-student-bar]) button:is(:disabled, [aria-disabled="true"]) * { color: #94a3b8 !important; }
+:is(.theme-contrast, [data-reading-theme="highContrast"]) :is(.allo-live-share-dialog, [data-live-share-student-workspace], [data-live-share-student-bar]) button:hover:not(:disabled):not([aria-disabled="true"]) { background: #facc15 !important; border-color: #facc15 !important; color: #000 !important; }
+:is(.theme-contrast, [data-reading-theme="highContrast"]) :is(.allo-live-share-dialog, [data-live-share-student-workspace], [data-live-share-student-bar]) button:hover:not(:disabled):not([aria-disabled="true"]) * { color: #000 !important; }
+:is(.theme-contrast, [data-reading-theme="highContrast"]) :is(.allo-live-share-dialog, [data-live-share-student-workspace], [data-live-share-student-bar]) button:is(.bg-indigo-700, .bg-emerald-700, [aria-pressed="true"]):hover:not(:disabled):not([aria-disabled="true"]) { background: #000 !important; border-color: #facc15 !important; color: #fef08a !important; outline: 2px solid #fff !important; outline-offset: 1px !important; }
+:is(.theme-contrast, [data-reading-theme="highContrast"]) :is(.allo-live-share-dialog, [data-live-share-student-workspace], [data-live-share-student-bar]) button:is(.bg-indigo-700, .bg-emerald-700, [aria-pressed="true"]):hover:not(:disabled):not([aria-disabled="true"]) * { color: #fef08a !important; }
+:is(.theme-contrast, [data-reading-theme="highContrast"]) :is(.allo-live-share-dialog, [data-live-share-student-workspace], [data-live-share-student-bar]) button:is(:disabled, [aria-disabled="true"]) { background: #000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }
+:is(.theme-contrast, [data-reading-theme="highContrast"]) :is(.allo-live-share-dialog, [data-live-share-student-workspace], [data-live-share-student-bar]) button:is(:disabled, [aria-disabled="true"]) * { color: #cbd5e1 !important; }
 `;
 
 function _lsSvgToDataUrl(svgText) {
@@ -6143,7 +6155,7 @@ function LiveSharePanel(props) {
         data-live-share-shortcuts-popover
         role="dialog"
         aria-label={tr('live_share.shortcuts_heading', 'Keyboard shortcuts')}
-        className="allo-live-share-dialog fixed right-4 top-16 z-[10070] w-80 max-w-[calc(100vw-2rem)] rounded-2xl border-2 border-indigo-400 bg-white p-4 text-xs text-slate-900 shadow-2xl no-print"
+        data-ls-end="4" className="allo-live-share-dialog fixed end-4 top-16 z-[10070] w-80 max-w-[calc(100vw-2rem)] rounded-2xl border-2 border-indigo-400 bg-white p-4 text-xs text-slate-900 shadow-2xl no-print"
       >
         <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
           <h3 className="text-sm font-black text-indigo-950">{tr('live_share.shortcuts_heading', 'Keyboard shortcuts')}</h3>
@@ -6273,7 +6285,7 @@ function LiveSharePanel(props) {
             data-live-share-dock-collapsed="true"
             role="region"
             aria-label={tx('live_share.dock_aria', 'Live Class Share active controls')}
-            className="fixed bottom-3 right-3 z-[10040] no-print"
+            data-ls-end="3" className="fixed bottom-3 end-3 z-[10040] no-print"
           >
             <button
               type="button"
@@ -6330,7 +6342,7 @@ function LiveSharePanel(props) {
           data-help-key="live_share_dock"
           role="region"
           aria-label={tx('live_share.dock_aria', 'Live Class Share active controls')}
-          className="allo-live-share-dialog fixed bottom-20 right-4 z-[10040] flex flex-wrap items-center gap-2 rounded-2xl border-2 border-emerald-500 bg-white px-3.5 py-2.5 shadow-2xl no-print"
+          data-ls-end="4" className="allo-live-share-dialog fixed bottom-20 end-4 z-[10040] flex flex-wrap items-center gap-2 rounded-2xl border-2 border-emerald-500 bg-white px-3.5 py-2.5 shadow-2xl no-print"
         >
           <span className="inline-flex items-center gap-1.5 text-xs font-black text-emerald-800">
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
@@ -6347,7 +6359,7 @@ function LiveSharePanel(props) {
                 data-live-share-dock-hands
                 onClick={() => setMinimized(false)}
                 title={`${raisedNames} — ${tx('live_share.click_open_roster', 'click to open roster')}`}
-                className="min-h-8 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-black text-amber-950 hover:bg-amber-200"
+                className="min-h-11 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-black text-amber-950 hover:bg-amber-200"
               >
                 ✋ {raisedCount}
               </button>
@@ -6361,7 +6373,7 @@ function LiveSharePanel(props) {
                 data-live-share-dock-pace
                 onClick={() => setMinimized(false)}
                 title={`${paceNames} — ${tx('live_share.click_open_roster', 'click to open roster')}`}
-                className="min-h-8 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-black text-amber-950 hover:bg-amber-200"
+                className="min-h-11 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-black text-amber-950 hover:bg-amber-200"
               >
                 ⏳ {tx('live_share.pace_dock_badge', '{count} need time', { count: needsMoreTimeCount })}
               </button>
@@ -6496,7 +6508,7 @@ function LiveSharePanel(props) {
             data-live-share-projector-close
             data-help-key="live_share_project_qr"
             onClick={closeProjector}
-            className="absolute right-5 top-5 min-h-11 rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-sm font-bold text-white hover:bg-white/20"
+            data-ls-end="5" className="absolute end-5 top-5 min-h-11 rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-sm font-bold text-white hover:bg-white/20"
           >
             {tx('live_share.projector_close', 'Close projector view (Esc)')}
           </button>
@@ -6532,7 +6544,7 @@ function LiveSharePanel(props) {
                   data-live-share-projector-unlock
                   data-help-key="live_share_lock_room"
                   onClick={() => hubRef.current && hubRef.current.setRoomLocked && hubRef.current.setRoomLocked(false)}
-                  className="min-h-8 rounded-lg bg-amber-700 px-3 py-1 font-bold text-white hover:bg-amber-800"
+                  className="min-h-11 rounded-lg bg-amber-700 px-3 py-1 font-bold text-white hover:bg-amber-800"
                 >
                   {tx('live_share.unlock_now', 'Unlock room')}
                 </button>
@@ -6551,7 +6563,7 @@ function LiveSharePanel(props) {
       {renderTeacherShortcutsPopover()}
       <div role="dialog" aria-modal="true" aria-labelledby="live-share-title" data-live-share-panel data-help-key="live_share_panel" className="fixed inset-0 z-[10050] flex items-center justify-center bg-black/70 p-4 no-print">
         <div className="allo-docsuite allo-live-share-dialog relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl space-y-4">
-          <div className="absolute right-3 top-3 flex items-center gap-1">
+          <div data-ls-end="3" className="absolute end-3 top-3 flex items-center gap-1">
             {isLive && (
               <>
                 <button
@@ -6587,7 +6599,7 @@ function LiveSharePanel(props) {
             </button>
           </div>
 
-          <div className="pr-14">
+          <div data-ls-pe-14="" className="pe-14">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-emerald-900">
               {tx('live_share.direct_badge', 'Zero-Storage Direct P2P')}
             </div>
@@ -6721,7 +6733,7 @@ function LiveSharePanel(props) {
                         setTimeout(() => setRelayLinkCopied(false), 2000);
                       }
                     }}
-                    className="allo-live-share-soft-btn shrink-0 min-h-8 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                    className="allo-live-share-soft-btn shrink-0 min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                   >
                     {relayLinkCopied ? tx('live_share.relay_link_copied', '✓ Setup link copied') : tx('live_share.copy_relay_link', 'Copy teacher setup link')}
                   </button>
@@ -6805,7 +6817,7 @@ function LiveSharePanel(props) {
                             setTimeout(() => setSelfTestCopied(false), 2000);
                           }
                         }}
-                        className="allo-live-share-soft-btn shrink-0 min-h-8 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                        className="allo-live-share-soft-btn shrink-0 min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                       >
                         {selfTestCopied ? tx('live_share.report_copied', '✓ Report copied') : tx('live_share.copy_it_report', 'Copy IT report')}
                       </button>
@@ -6940,7 +6952,7 @@ function LiveSharePanel(props) {
                       </span>
                     )}
                     {_lsFormatRemaining(hubState.expiresAt) && (
-                      <span data-live-share-ttl-pill className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                      <span data-live-share-ttl-pill className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">
                         ⏱ {tx('live_share.auto_clears_in', 'Auto-clears in')} {_lsFormatRemaining(hubState.expiresAt)}
                       </span>
                     )}
@@ -7070,7 +7082,7 @@ function LiveSharePanel(props) {
                         type="button"
                         data-live-share-audience-reset
                         onClick={handleClearRecipientSelection}
-                        className="allo-live-share-soft-btn min-h-8 rounded-lg border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                        className="allo-live-share-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
                       >
                         {tx('live_share.target_whole_class', 'Whole class ({count})', { count: verifiedCount })}
                       </button>
@@ -7241,7 +7253,7 @@ function LiveSharePanel(props) {
                       data-live-share-timer-preset={mins}
                       disabled={verifiedCount === 0}
                       onClick={() => hubRef.current && hubRef.current.startTimer && hubRef.current.startTimer(mins * 60_000)}
-                      className="allo-live-share-soft-btn min-h-8 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-800 hover:bg-indigo-50 disabled:opacity-50"
+                      className="allo-live-share-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-800 hover:bg-indigo-50 disabled:opacity-50"
                     >
                       {mins}m
                     </button>
@@ -7252,7 +7264,7 @@ function LiveSharePanel(props) {
                         type="button"
                         data-live-share-timer-extend
                         onClick={() => hubRef.current && hubRef.current.extendTimer && hubRef.current.extendTimer(60_000)}
-                        className="allo-live-share-soft-btn min-h-8 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                        className="allo-live-share-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                       >
                         +1m
                       </button>
@@ -7260,7 +7272,7 @@ function LiveSharePanel(props) {
                         type="button"
                         data-live-share-timer-clear
                         onClick={() => hubRef.current && hubRef.current.clearTimer && hubRef.current.clearTimer()}
-                        className="allo-live-share-soft-btn min-h-8 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-900 hover:bg-rose-100"
+                        className="allo-live-share-soft-btn min-h-11 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-900 hover:bg-rose-100"
                       >
                         {tx('live_share.clear_timer', 'Clear')}
                       </button>
@@ -7282,7 +7294,7 @@ function LiveSharePanel(props) {
                         data-live-share-toggle-pulse-names
                         aria-pressed={hidePulseNames}
                         onClick={() => setHidePulseNames(v => !v)}
-                        className="allo-live-share-soft-btn min-h-8 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                        className="allo-live-share-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                       >
                         {hidePulseNames ? tx('live_share.show_names', '👁 Show names') : tx('live_share.hide_names', '🙈 Hide names')}
                       </button>
@@ -7290,7 +7302,7 @@ function LiveSharePanel(props) {
                         type="button"
                         data-live-share-pulse-close
                         onClick={() => hubRef.current && hubRef.current.clearPulsePrompt && hubRef.current.clearPulsePrompt()}
-                        className="allo-live-share-soft-btn min-h-8 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                        className="allo-live-share-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                       >
                         {tx('live_share.close_checkin', 'Close check-in')}
                       </button>
@@ -7409,7 +7421,7 @@ function LiveSharePanel(props) {
                             type="button"
                             data-live-share-pulse-starter={pIdx}
                             onClick={() => setPulseQuestionInput(qPrompt)}
-                            className="allo-live-share-soft-btn min-h-7 rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-indigo-900 hover:bg-indigo-100"
+                            className="allo-live-share-soft-btn min-h-11 rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-indigo-900 hover:bg-indigo-100"
                           >
                             {isRecent ? '🕒 ' : ''}{qPrompt}
                           </button>
@@ -7850,7 +7862,7 @@ function LiveSharePanel(props) {
                     </strong>
                     {hubState.activeGroupWorkspace && (
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span data-live-share-workspace-submitted-count className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-950">
+                        <span data-live-share-workspace-submitted-count className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-950">
                           {hubState.activeGroupWorkspace.submittedCount}/{hubState.activeGroupWorkspace.groups.length} {tx('live_share.submitted_short', 'submitted')}
                         </span>
                         <button
@@ -7858,7 +7870,7 @@ function LiveSharePanel(props) {
                           data-live-share-workspace-lock-all
                           aria-pressed={Boolean(hubState.activeGroupWorkspace.locked)}
                           onClick={() => hubRef.current && hubRef.current.setGroupWorkspaceLocked && hubRef.current.setGroupWorkspaceLocked(!hubState.activeGroupWorkspace.locked)}
-                          className={`min-h-8 rounded-lg border px-2.5 py-0.5 text-[11px] font-bold ${hubState.activeGroupWorkspace.locked ? 'border-amber-500 bg-amber-400 text-amber-950' : 'allo-live-share-soft-btn border-indigo-300 bg-white text-indigo-900 hover:bg-indigo-100'}`}
+                          className={`min-h-11 rounded-lg border px-2.5 py-0.5 text-[11px] font-bold ${hubState.activeGroupWorkspace.locked ? 'border-amber-500 bg-amber-400 text-amber-950' : 'allo-live-share-soft-btn border-indigo-300 bg-white text-indigo-900 hover:bg-indigo-100'}`}
                         >
                           {hubState.activeGroupWorkspace.locked ? tx('live_share.unlock_all_workspaces', '🔓 Unlock all') : tx('live_share.pause_all_workspaces', '🔒 Pause all')}
                         </button>
@@ -7866,7 +7878,7 @@ function LiveSharePanel(props) {
                           type="button"
                           data-live-share-workspace-close
                           onClick={() => hubRef.current && hubRef.current.closeGroupWorkspace && hubRef.current.closeGroupWorkspace()}
-                          className="allo-live-share-soft-btn min-h-8 rounded-lg border border-rose-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-rose-900 hover:bg-rose-50"
+                          className="allo-live-share-soft-btn min-h-11 rounded-lg border border-rose-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-rose-900 hover:bg-rose-50"
                         >
                           {tx('live_share.close_workspaces_btn', 'Close workspaces')}
                         </button>
@@ -7936,7 +7948,7 @@ function LiveSharePanel(props) {
                               </div>
                               <div className="flex items-center gap-1">
                                 {gb.submittedAt > 0 && (
-                                  <span data-live-share-workspace-board-submitted={gb.groupId} className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-950">
+                                  <span data-live-share-workspace-board-submitted={gb.groupId} className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-950">
                                     ✓ {tx('live_share.submitted_badge', 'Submitted')}
                                   </span>
                                 )}
@@ -7945,7 +7957,7 @@ function LiveSharePanel(props) {
                                   data-live-share-workspace-lock-group={gb.groupId}
                                   aria-pressed={Boolean(gb.groupLocked)}
                                   onClick={() => hubRef.current && hubRef.current.setGroupWorkspaceLocked && hubRef.current.setGroupWorkspaceLocked(!gb.groupLocked, gb.groupId)}
-                                  className="allo-live-share-soft-btn min-h-7 rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 text-[10px] font-bold text-slate-800 hover:bg-slate-100"
+                                  className="allo-live-share-soft-btn min-h-11 rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs font-bold text-slate-800 hover:bg-slate-100"
                                 >
                                   {gb.groupLocked ? '🔓' : '🔒'}
                                 </button>
@@ -7961,14 +7973,14 @@ function LiveSharePanel(props) {
                                       <span className="font-black text-indigo-900">[{_lsColumnLabel(card.column, tx)}]</span>{' '}
                                       <strong>{card.author}:</strong>{' '}
                                       <span>{card.quarantined ? tx('live_share.workspace_quarantined', '⚠️ Held for private teacher safety review (hidden from teammates)') : card.text}</span>
-                                      {card.votes && card.votes.length > 0 && <span className="ml-1 font-bold text-emerald-800">👍{card.votes.length}</span>}
+                                      {card.votes && card.votes.length > 0 && <span className="ms-1 font-bold text-emerald-800">👍{card.votes.length}</span>}
                                     </div>
                                     <button
                                       type="button"
                                       data-live-share-workspace-remove-card={card.id}
                                       onClick={() => hubRef.current && hubRef.current.removeWorkspaceCard && hubRef.current.removeWorkspaceCard(gb.groupId, card.id)}
                                       aria-label={tx('live_share.remove_named_card', 'Remove card from {group}', { group: gb.groupName })}
-                                      className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold text-slate-500 hover:bg-rose-100 hover:text-rose-800"
+                                      className="shrink-0 rounded px-1.5 py-0.5 text-xs font-bold text-slate-500 hover:bg-rose-100 hover:text-rose-800"
                                     >
                                       ✕
                                     </button>
@@ -8002,7 +8014,7 @@ function LiveSharePanel(props) {
                         type="button"
                         data-live-share-clear-selection
                         onClick={handleClearRecipientSelection}
-                        className="allo-live-share-soft-btn min-h-8 rounded-lg border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                        className="allo-live-share-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                       >
                         {tx('live_share.clear_selected', 'Clear selected')} ({selectedVerifiedPeerIds.length})
                       </button>
@@ -8012,7 +8024,7 @@ function LiveSharePanel(props) {
                         type="button"
                         data-live-share-clear-all-pace
                         onClick={() => hubRef.current && hubRef.current.clearAllNeedsMoreTime && hubRef.current.clearAllNeedsMoreTime()}
-                        className="allo-live-share-soft-btn min-h-8 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-950 hover:bg-amber-100"
+                        className="allo-live-share-soft-btn min-h-11 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-950 hover:bg-amber-100"
                       >
                         {tx('live_share.clear_all_pace', 'Clear all pace signals ({count})', { count: needsMoreTimeCount })}
                       </button>
@@ -8022,7 +8034,7 @@ function LiveSharePanel(props) {
                         type="button"
                         data-live-share-lower-all-hands
                         onClick={() => hubRef.current && hubRef.current.lowerAllHands && hubRef.current.lowerAllHands()}
-                        className="allo-live-share-soft-btn min-h-8 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-950 hover:bg-amber-100"
+                        className="allo-live-share-soft-btn min-h-11 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-950 hover:bg-amber-100"
                       >
                         {tx('live_share.lower_all_hands', 'Lower all hands')} ({raisedCount})
                       </button>
@@ -8162,14 +8174,14 @@ function LiveSharePanel(props) {
                             {peer.handRaised && <span role="img" aria-label={tx('live_share.hand_raised_aria', 'Hand raised')}>✋</span>}
                             <span><bdi>{peer.codename}</bdi></span>
                             {peer.needsMoreTime && (
-                              <span data-live-share-peer-needs-time={peer.peerId} className="inline-flex items-center gap-1 rounded-full border border-amber-400 bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-950">
+                              <span data-live-share-peer-needs-time={peer.peerId} className="inline-flex items-center gap-1 rounded-full border border-amber-400 bg-amber-100 px-2 py-0.5 text-xs font-black text-amber-950">
                                 <span>{tx('live_share.needs_more_time_badge', '⏳ Needs more time')}</span>
                                 <button
                                   type="button"
                                   data-live-share-clear-pace={peer.peerId}
                                   onClick={() => hubRef.current && hubRef.current.clearNeedsMoreTime && hubRef.current.clearNeedsMoreTime(peer.peerId)}
                                   aria-label={tx('live_share.clear_pace_aria', 'Clear need more time signal for {name}', { name: peer.codename })}
-                                  className="ml-0.5 rounded px-1 py-0.5 text-[10px] font-black text-amber-950 hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                                  className="ms-1 rounded px-1 py-0.5 text-xs font-black text-amber-950 hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
                                 >
                                   {tx('common.clear', 'Clear')}
                                 </button>
@@ -8179,13 +8191,13 @@ function LiveSharePanel(props) {
                               <span
                                 data-live-share-peer-resource={peer.peerId}
                                 title={peer.lastResourceTitle}
-                                className="max-w-[130px] truncate rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700"
+                                className="max-w-[130px] truncate rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700"
                               >
                                 📄 {peer.lastResourceTitle}
                               </span>
                             )}
                             {peer.answerCount > 0 && (
-                              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black text-indigo-900">
+                              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-black text-indigo-900">
                                 {peer.answerCount} {tx('live_share.ans_short', 'ans')}
                               </span>
                             )}
@@ -8197,7 +8209,7 @@ function LiveSharePanel(props) {
                                 value={peer.groupId || ''}
                                 onChange={(e) => hubRef.current && hubRef.current.assignPeerToGroup && hubRef.current.assignPeerToGroup(peer.peerId, e.target.value)}
                                 aria-label={tx('live_share.assign_named_student', 'Assign group for {name}', { name: peer.codename })}
-                                className="allo-live-share-input min-h-8 rounded-lg border border-indigo-300 bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-950"
+                                className="allo-live-share-input min-h-11 rounded-lg border border-indigo-300 bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-950"
                               >
                                 <option value="">{tx('live_share.no_group_option', 'No group')}</option>
                                 {p2pGroups.map((grp) => (
@@ -8211,7 +8223,7 @@ function LiveSharePanel(props) {
                                 data-live-share-send-peer={peer.peerId}
                                 onClick={() => handlePushToPeer(peer)}
                                 title={tx('live_share.send_peer_title', 'Send the selected lesson privately to this student only')}
-                                className="allo-live-share-soft-btn min-h-8 rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-950 hover:bg-emerald-100"
+                                className="allo-live-share-soft-btn min-h-11 rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-950 hover:bg-emerald-100"
                               >
                                 {tx('live_share.send_one_btn', 'Send')}
                               </button>
@@ -8221,18 +8233,18 @@ function LiveSharePanel(props) {
                                 type="button"
                                 data-live-share-lower-hand={peer.peerId}
                                 onClick={() => hubRef.current && hubRef.current.lowerHand && hubRef.current.lowerHand(peer.peerId)}
-                                className="allo-live-share-soft-btn min-h-8 rounded-lg border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-950 hover:bg-amber-100"
+                                className="allo-live-share-soft-btn min-h-11 rounded-lg border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-950 hover:bg-amber-100"
                               >
                                 {tx('live_share.lower_hand', 'Lower hand')}
                               </button>
                             )}
-                            <span className={`rounded-full border px-2 py-0.5 text-[10px] font-black ${badge.cls}`}>
+                            <span className={`rounded-full border px-2 py-0.5 text-xs font-black ${badge.cls}`}>
                               {badge.label}
                             </span>
                             <button
                               type="button"
                               onClick={() => hubRef.current && hubRef.current.removePeer(peer.peerId)}
-                              className="allo-live-share-soft-btn min-h-8 rounded-lg border border-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-800"
+                              className="allo-live-share-soft-btn min-h-11 rounded-lg border border-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-800"
                             >
                               {tx('live_share.remove_peer', 'Remove')}
                             </button>
@@ -8254,10 +8266,10 @@ function LiveSharePanel(props) {
                       <li key={row.id || idx} className="allo-live-share-card flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px]">
                         <div className="min-w-0 flex-1">
                           <strong className="text-slate-900">{row.codename || tx('live_share.learner_label', 'Learner')}</strong>
-                          <span className="ml-1.5 text-slate-700">{_lsFormatAnswerPreview(row.payload)}</span>
+                          <span className="ms-1 text-slate-700">{_lsFormatAnswerPreview(row.payload)}</span>
                         </div>
                         {(row.receivedAt || row.at) && (
-                          <span className="shrink-0 font-mono text-[10px] text-slate-500">
+                          <span className="shrink-0 font-mono text-xs text-slate-500">
                             {new Date(row.receivedAt || row.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         )}
@@ -8705,7 +8717,7 @@ function LiveShareStudentJoin(props) {
         data-live-share-student-shortcuts-popover
         role="dialog"
         aria-label={tr('live_share.shortcuts_heading', 'Keyboard shortcuts')}
-        className="allo-live-share-dialog fixed right-3 top-14 z-[10070] w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl border-2 border-emerald-400 bg-white p-4 text-xs text-slate-900 shadow-2xl no-print"
+        data-ls-end="3" className="allo-live-share-dialog fixed end-3 top-14 z-[10070] w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl border-2 border-emerald-400 bg-white p-4 text-xs text-slate-900 shadow-2xl no-print"
       >
         <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
           <h3 className="text-sm font-black text-emerald-950">{tr('live_share.shortcuts_heading', 'Keyboard shortcuts')}</h3>
@@ -8746,7 +8758,7 @@ function LiveShareStudentJoin(props) {
         {studentShortcutsPopover}
         {barCollapsed && !isReconnecting ? (
           <div data-live-share-student-bar data-live-share-student-bar-collapsed="true" className="no-print">
-            <div className="fixed top-2 right-3 z-40 flex items-center gap-1 rounded-full border border-emerald-400 bg-emerald-50/95 px-2 py-1 text-[11px] font-bold text-emerald-950 shadow-md backdrop-blur-sm allo-live-share-student-strip">
+            <div data-ls-end="3" className="fixed top-2 end-3 z-40 flex items-center gap-1 rounded-full border border-emerald-400 bg-emerald-50/95 px-2 py-1 text-[11px] font-bold text-emerald-950 shadow-md backdrop-blur-sm allo-live-share-student-strip">
               <span
                 className="inline-block h-2 w-2 rounded-full bg-emerald-600"
                 title={`${tx('live_share.room_label', 'Room')} ${clientState.code} · ${transportTooltip}`}
@@ -8759,7 +8771,7 @@ function LiveShareStudentJoin(props) {
                   data-live-share-student-timer
                   role="timer"
                   aria-live="off"
-                  className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-black ${clientState.activeTimer.endsAt - studentTimerNow <= 30000 ? 'bg-amber-200 text-amber-950' : 'bg-indigo-100 text-indigo-950'}`}
+                  className={`rounded-full px-1.5 py-0.5 font-mono text-xs font-black ${clientState.activeTimer.endsAt - studentTimerNow <= 30000 ? 'bg-amber-200 text-amber-950' : 'bg-indigo-100 text-indigo-950'}`}
                 >
                   ⏱ {clientState.activeTimer.endsAt <= studentTimerNow
                     ? tx('live_share.times_up', "Time's up")
@@ -8773,7 +8785,7 @@ function LiveShareStudentJoin(props) {
                 onClick={() => clientRef.current && clientRef.current.setHandRaised(!clientState.handRaised)}
                 title={clientState.handRaised ? tx('live_share.hand_raised_btn', '✋ Hand raised') : tx('live_share.raise_hand_btn', '✋ Raise hand')}
                 aria-label={clientState.handRaised ? tx('live_share.hand_raised_btn', '✋ Hand raised') : tx('live_share.raise_hand_btn', '✋ Raise hand')}
-                className={`min-h-7 rounded-full border px-2 py-0.5 text-[11px] font-bold ${clientState.handRaised ? 'border-amber-500 bg-amber-400 text-amber-950' : 'allo-live-share-student-chip border-emerald-300 bg-white text-emerald-900 hover:bg-emerald-100'}`}
+                className={`min-h-11 rounded-full border px-2 py-0.5 text-[11px] font-bold ${clientState.handRaised ? 'border-amber-500 bg-amber-400 text-amber-950' : 'allo-live-share-student-chip border-emerald-300 bg-white text-emerald-900 hover:bg-emerald-100'}`}
               >
                 ✋
               </button>
@@ -8795,7 +8807,7 @@ function LiveShareStudentJoin(props) {
                 onClick={() => setBarCollapsed(false)}
                 title={tx('live_share.expand_student_bar', 'Expand Live Share bar')}
                 aria-label={tx('live_share.expand_student_bar', 'Expand Live Share bar')}
-                className="allo-live-share-student-chip min-h-7 min-w-7 inline-flex items-center justify-center rounded-full border border-emerald-300 bg-white px-1.5 text-[11px] font-black text-emerald-900 hover:bg-emerald-100"
+                className="allo-live-share-student-chip min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-emerald-300 bg-white px-1.5 text-[11px] font-black text-emerald-900 hover:bg-emerald-100"
               >
                 <span aria-hidden="true">▾</span>
               </button>
@@ -8831,7 +8843,7 @@ function LiveShareStudentJoin(props) {
                         }}
                         placeholder={clientState.myPulseChoice ? tx('live_share.short_answer_sent_placeholder', 'Sent! Type again to update your reply…') : tx('live_share.short_answer_placeholder', 'Type your 1-sentence answer…')}
                         aria-label={tx('live_share.short_answer_aria', 'Short answer response')}
-                        className="allo-live-share-input min-h-8 flex-1 rounded-xl border border-indigo-300 bg-white px-2.5 py-1 text-xs text-slate-900"
+                        className="allo-live-share-input min-h-11 flex-1 rounded-xl border border-indigo-300 bg-white px-2.5 py-1 text-xs text-slate-900"
                       />
                       <button
                         type="button"
@@ -8842,12 +8854,12 @@ function LiveShareStudentJoin(props) {
                           clientRef.current && clientRef.current.sendPulseReply && clientRef.current.sendPulseReply(pulseTextDraft);
                           setPulseTextDraft('');
                         }}
-                        className="min-h-8 rounded-xl bg-indigo-700 px-3 py-1 font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                        className="min-h-11 rounded-xl bg-indigo-700 px-3 py-1 font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
                       >
                         {clientState.myPulseChoice ? tx('live_share.update_reply', 'Update') : tx('live_share.send_reply', 'Send')}
                       </button>
                       {clientState.myPulseChoice && (
-                        <span data-live-share-pulse-sent-badge className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-950">
+                        <span data-live-share-pulse-sent-badge className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-950">
                           ✓ {tx('live_share.sent_short', 'Sent')}
                         </span>
                       )}
@@ -8917,7 +8929,7 @@ function LiveShareStudentJoin(props) {
                   data-live-share-student-workspace-toggle
                   aria-expanded={workspaceOpen}
                   onClick={() => setWorkspaceOpen(v => !v)}
-                  className={`min-h-7 rounded-full border px-2.5 py-0.5 text-[11px] font-black ${workspaceOpen ? 'border-indigo-700 bg-indigo-700 text-white' : 'allo-live-share-student-chip border-indigo-400 bg-indigo-50 text-indigo-950 hover:bg-indigo-100'}`}
+                  className={`min-h-11 rounded-full border px-2.5 py-0.5 text-[11px] font-black ${workspaceOpen ? 'border-indigo-700 bg-indigo-700 text-white' : 'allo-live-share-student-chip border-indigo-400 bg-indigo-50 text-indigo-950 hover:bg-indigo-100'}`}
                 >
                   🤝 {tx('live_share.group_workspace_btn', 'Group Workspace')} ({(clientState.groupWorkspace.cards || []).length})
                 </button>
@@ -8972,7 +8984,7 @@ function LiveShareStudentJoin(props) {
                 </>
               )}
               {receivedItems.length > 1 && !isFollowingTeacher && (
-                <div data-live-share-student-pack-switcher className="flex flex-wrap items-center gap-1 pl-1">
+                <div data-live-share-student-pack-switcher className="flex flex-wrap items-center gap-1 ps-1">
                   {receivedItems.map((rec) => {
                     const isActive = rec.id === activeItemId;
                     const isUnread = !isActive && unreadIds.includes(rec.id);
@@ -8987,7 +8999,7 @@ function LiveShareStudentJoin(props) {
                           setUnreadIds((prev) => prev.filter(id => id !== rec.id));
                           onResource(rec.item, { open: true, quiet: false });
                         }}
-                        className={`inline-flex min-h-7 max-w-[150px] items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${isActive ? 'border-indigo-600 bg-indigo-700 text-white' : isUnread ? 'border-emerald-500 bg-emerald-100 text-emerald-950 hover:bg-emerald-200' : 'allo-live-share-student-chip border-emerald-300 bg-white text-emerald-950 hover:bg-emerald-100'}`}
+                        className={`inline-flex min-h-11 max-w-[150px] items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${isActive ? 'border-indigo-600 bg-indigo-700 text-white' : isUnread ? 'border-emerald-500 bg-emerald-100 text-emerald-950 hover:bg-emerald-200' : 'allo-live-share-student-chip border-emerald-300 bg-white text-emerald-950 hover:bg-emerald-100'}`}
                       >
                         {isUnread && (
                           <span data-live-share-student-unread={rec.id} className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-600 animate-pulse motion-reduce:animate-none" role="img" aria-label={tx('live_share.new_badge', 'New')} />
@@ -9005,7 +9017,7 @@ function LiveShareStudentJoin(props) {
                   type="button"
                   data-live-share-reconnect-now
                   onClick={() => clientRef.current && clientRef.current.reconnectNow && clientRef.current.reconnectNow()}
-                  className="allo-live-share-student-chip min-h-7 rounded-lg border border-amber-500 bg-white px-2.5 py-0.5 font-bold text-amber-950 hover:bg-amber-100"
+                  className="allo-live-share-student-chip min-h-11 rounded-lg border border-amber-500 bg-white px-2.5 py-0.5 font-bold text-amber-950 hover:bg-amber-100"
                 >
                   {tx('live_share.reconnect_now', 'Reconnect now')}
                 </button>
@@ -9034,7 +9046,7 @@ function LiveShareStudentJoin(props) {
               <button
                 type="button"
                 onClick={() => { clientRef.current && clientRef.current.disconnect(); onExit(); }}
-                className="allo-live-share-student-chip min-h-7 rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 font-bold text-slate-700 hover:bg-slate-100"
+                className="allo-live-share-student-chip min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 font-bold text-slate-700 hover:bg-slate-100"
               >
                 {tx('live_share.leave_btn', 'Leave')}
               </button>
@@ -9099,7 +9111,7 @@ function LiveShareStudentJoin(props) {
                   <button
                     type="button"
                     onClick={() => setWorkspaceOpen(false)}
-                    className="allo-live-share-soft-btn min-h-8 rounded-lg border border-indigo-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                    className="allo-live-share-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                   >
                     {tx('live_share.hide_workspace_btn', 'Hide workspace')}
                   </button>
@@ -9192,7 +9204,7 @@ function LiveShareStudentJoin(props) {
                           return (
                             <li key={card.id} data-live-share-student-workspace-card={card.id} className="allo-live-share-card flex items-start justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs">
                               <div className="min-w-0 flex-1">
-                                <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-black text-indigo-900">{_lsColumnLabel(card.column, tx)}</span>{' '}
+                                <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-xs font-black text-indigo-900">{_lsColumnLabel(card.column, tx)}</span>{' '}
                                 <strong className="text-slate-900"><bdi>{card.author}</bdi>:</strong>{' '}
                                 <span className="text-slate-800">{card.text}</span>
                               </div>
@@ -9203,7 +9215,7 @@ function LiveShareStudentJoin(props) {
                                     data-live-share-student-workspace-vote={card.id}
                                     aria-pressed={voted}
                                     onClick={() => clientRef.current && clientRef.current.toggleWorkspaceCardVote && clientRef.current.toggleWorkspaceCardVote(card.id)}
-                                    className={`min-h-7 rounded-md border px-2 py-0.5 text-[11px] font-bold ${voted ? 'border-emerald-700 bg-emerald-700 text-white' : 'allo-live-share-soft-btn border-slate-300 bg-white text-slate-800'}`}
+                                    className={`min-h-11 rounded-md border px-2 py-0.5 text-[11px] font-bold ${voted ? 'border-emerald-700 bg-emerald-700 text-white' : 'allo-live-share-soft-btn border-slate-300 bg-white text-slate-800'}`}
                                   >
                                     👍 {(card.votes || []).length}
                                   </button>
@@ -9213,7 +9225,7 @@ function LiveShareStudentJoin(props) {
                                       data-live-share-student-workspace-delete={card.id}
                                       onClick={() => clientRef.current && clientRef.current.removeOwnWorkspaceCard && clientRef.current.removeOwnWorkspaceCard(card.id)}
                                       aria-label={tx('live_share.remove_own_card_aria', 'Remove my card')}
-                                      className="allo-live-share-soft-btn min-h-7 rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-600 hover:text-rose-800"
+                                      className="allo-live-share-soft-btn min-h-11 rounded-md border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-600 hover:text-rose-800"
                                     >
                                       ✕
                                     </button>
@@ -9326,7 +9338,7 @@ function LiveShareStudentJoin(props) {
                     {clientState.myPulseChoice ? tx('live_share.update_reply', 'Update') : tx('live_share.send_reply', 'Send')}
                   </button>
                   {clientState.myPulseChoice && (
-                    <span data-live-share-pulse-sent-badge className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-950">
+                    <span data-live-share-pulse-sent-badge className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-950">
                       ✓ {tx('live_share.sent_short', 'Sent')}
                     </span>
                   )}

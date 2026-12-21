@@ -4813,6 +4813,70 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
   // Tool Registration
   // ═══════════════════════════════════════════
 
+  var ORATORY_STUDY_CFG = {
+    attr: 'data-oratory-3d', rot: { x: 20, y: -18 }, fov: 32, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1021, hc ? 0 : 0x2e1065);
+      shade(0, -0.55, 0, 5.4, 3.2, 0.5);
+      var base = new T.Mesh(new T.BoxGeometry(4.5, 0.14, 1.4), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+      base.position.set(0, -0.07, 0); S.model.add(base);
+      var pace = Math.max(0.5, Math.min(2.0, Number(m.pace) || 1.0));
+      var pitchOff = Math.max(0, Math.min(200, Number(m.pitchHz) || 100));
+      var volDb = Math.max(-12, Math.min(12, Number(m.volume) || 0));
+      var normPitch = pitchOff / 200;
+      var amp = 0.24 + ((volDb + 12) / 24) * 0.52;
+      var baseY = 0.65 + normPitch * 1.15;
+      var cWave = hc ? 0x00ffff : (parseInt(String(m.wave || '#34d399').replace('#', ''), 16) || 0x34d399);
+      var cPeak = hc ? 0xffff00 : 0xfde047;
+      var cBase = hc ? 0xff4dff : 0x94a3b8;
+      // Baseline pitch glass rail
+      var bRail = new T.Mesh(new T.BoxGeometry(4.2, 0.032, 0.9), new T.MeshStandardMaterial({ color: cBase, emissive: cBase, emissiveIntensity: hc ? 0.35 : 0.12, transparent: true, opacity: hc ? 0.5 : 0.24 }));
+      bRail.position.set(0, baseY, 0); S.model.add(bRail);
+      // 3D prosody harmonic wave ribbon (3 depth slices for lush volumetric resonance)
+      var pts = [], prevY = null, prevPP = null, prevX = null, steps = 64;
+      for (var i = 0; i <= steps; i++) {
+        var u = i / steps;
+        var x = (u - 0.5) * 4.0;
+        var env = 0.35 + 0.65 * Math.sin(u * Math.PI);
+        var ph = u * Math.PI * 2 * (1.6 * pace);
+        var y = Math.max(0.12, Math.min(2.35, baseY + env * amp * (Math.sin(ph) * 0.72 + Math.sin(ph * 2.1 + 0.7) * 0.28)));
+        pts.push(new T.Vector3(x, y, 0));
+        if (i >= 2 && prevY > prevPP && prevY > y && prevY > baseY + 0.12) {
+          var bead = new T.Mesh(new T.SphereGeometry(0.068, 12, 10), new T.MeshStandardMaterial({ color: cPeak, emissive: cPeak, emissiveIntensity: 0.65 }));
+          bead.position.set(prevX, prevY, 0.16); S.model.add(bead);
+        }
+        prevPP = prevY; prevY = y; prevX = x;
+      }
+      var sh = new T.Shape();
+      sh.moveTo(pts[0].x, 0.04);
+      pts.forEach(function (p) { sh.lineTo(p.x, p.y); });
+      sh.lineTo(pts[pts.length - 1].x, 0.04);
+      sh.closePath();
+      var rib = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 0.32, bevelEnabled: false }), new T.MeshStandardMaterial({ color: cWave, emissive: cWave, emissiveIntensity: hc ? 0.25 : 0.12, transparent: true, opacity: hc ? 0.62 : 0.34, roughness: 0.38 }));
+      rib.position.z = -0.16; S.model.add(rib);
+      S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 64, 0.052, 10, false), new T.MeshStandardMaterial({ color: cWave, emissive: cWave, emissiveIntensity: hc ? 0.55 : 0.32, roughness: 0.22 })));
+      // Back ghost echo wave
+      var backPts = pts.map(function (p) { return new T.Vector3(p.x, 0.08 + (p.y - 0.08) * 0.82, -0.38); });
+      S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(backPts), 48, 0.025, 8, false), new T.MeshStandardMaterial({ color: cBase, emissive: cBase, emissiveIntensity: 0.15, transparent: true, opacity: 0.5 })));
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        var hdr = mkLbl(T, m.hdrTxt || 'Prosody Wave', { pos: [0, 2.48, -0.2], color: '#f8fafc', border: hc ? '#ffff00' : '#a855f7', height: 0.22, hc: hc });
+        if (hdr) S.model.add(hdr);
+        var bLbl = mkLbl(T, '+' + Math.round(pitchOff) + ' Hz', { pos: [-2.42, baseY, 0.12], color: '#e2e8f0', border: hc ? '#ff4dff' : '#94a3b8', height: 0.17, hc: hc });
+        if (bLbl) S.model.add(bLbl);
+      }
+      S.target.set(-0.08, 1.0, 0);
+      S.fitPts = [
+        new T.Vector3(-2.78, -0.35, -0.78),
+        new T.Vector3(2.42, -0.35, 0.85),
+        new T.Vector3(-2.78, 2.75, 0.82),
+        new T.Vector3(2.42, 2.75, -0.78)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('oratory', {
     icon: '\uD83D\uDDE3\uFE0F',
     label: 'Oratory Lab',
@@ -9175,7 +9239,31 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
                 ),
                 h('p', { className: 'text-[0.75rem] leading-relaxed m-0' }, t('stem.oratory.adjust_pitch_offset_pacing_volume_disc', 'Adjust pitch offset, pacing, volume. Discrete 4-tempo classification. No score, no reveal.')),
                 // Live reactive SVG prosody waveform simulator
-                renderProsodySimSvg(h, iq, tm.wave, isDark, isContrast, t('stem.oratory.live_acoustic_preview', 'Live Acoustic Delivery Preview'), simAriaLabel),
+                (function () {
+                  var orSvg = renderProsodySimSvg(h, iq, tm.wave, isDark, isContrast, t('stem.oratory.live_acoustic_preview', 'Live Acoustic Delivery Preview'), simAriaLabel);
+                  if (!window.StemLab || !window.StemLab.StudyStage) return orSvg;
+                  var orHdr = '~' + estSimWpm + ' WPM · +' + iq.pitch + ' Hz · ' + (iq.volume >= 0 ? '+' : '') + iq.volume + ' dB';
+                  var orSig = [iq.pitch, iq.pace, iq.volume, tempo, isContrast ? 1 : 0].join('|');
+                  var orModel = { sig: orSig, hc: isContrast, pitchHz: iq.pitch, pace: iq.pace, volume: iq.volume, wave: tm.wave, hdrTxt: orHdr };
+                  var orCap = '3D acoustic prosody wave · ' + orHdr + ' (drag to orbit).';
+                  var orLeg = [
+                    { color: isContrast ? '#00ffff' : tm.wave, label: t('stem.oratory.study_leg_wave', 'Voice prosody'), line: true },
+                    { color: isContrast ? '#ffff00' : '#fde047', label: t('stem.oratory.study_leg_peaks', 'Stress peaks') },
+                    { color: isContrast ? '#ff4dff' : '#94a3b8', label: t('stem.oratory.study_leg_base', 'Baseline pitch'), line: true }
+                  ];
+                  return h('div', { style: { width: '100%', minWidth: 0 } },
+                    h(window.StemLab.StudyStage, {
+                      React: React, t: t, name: 'oratory', compareColumns: 400,
+                      cfg: ORATORY_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+                      editorLabel: t('stem.oratory.study_2d', '2D waveform'),
+                      title: t('stem.oratory.study_views', 'Prosody waveform views'),
+                      views: [
+                        { label: t('stem.oratory.study_3d', '3D prosody wave'), description: orCap, caption: orCap, legend: orLeg, model: orModel },
+                        { label: t('stem.oratory.study_compare', 'Compare'), paired: true, description: orCap, caption: orCap, legend: orLeg, model: orModel }
+                      ]
+                    }, orSvg)
+                  );
+                })(),
                 h('div', { className: 'p-3 rounded-lg text-center', style: isContrast ? { background: '#000000', border: '2px solid #ffff00' } : { background: tm.bg, border: '2px solid ' + tm.border } },
                   h('div', { className: 'text-base font-black', style: { color: isContrast ? '#ffff00' : tm.color } }, tm.label),
                   h('div', { className: 'text-[0.6875rem] mt-1 font-medium', style: { color: isContrast ? '#ffffff' : '#1e293b' } }, tm.desc)

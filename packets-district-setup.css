@@ -62,18 +62,18 @@
 .ds-pf-item {
   padding: 0.55rem 0.8rem;
   border-radius: 10px;
-  border-left: 4px solid var(--accent, #124e45);
+  border-inline-start: 4px solid var(--accent, #124e45);
   background: var(--note, #f1f5f9);
   font-size: 0.92rem;
 }
 .ds-pf-pass {
-  border-left-color: #15803d;
+  border-inline-start-color: #15803d;
 }
 .ds-pf-warn {
-  border-left-color: #b45309;
+  border-inline-start-color: #b45309;
 }
 .ds-pf-fail {
-  border-left-color: #991b1b;
+  border-inline-start-color: #991b1b;
 }
 .ds-diff-box {
   margin: 0.75rem 0 1rem;

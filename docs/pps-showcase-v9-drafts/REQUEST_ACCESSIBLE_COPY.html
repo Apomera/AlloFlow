@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:;">
+<title>Request an Accessible Copy or Translation — Portland Public Schools (v9 Template)</title>
+<style>
+  :root {
+    --navy: #0f2942;
+    --teal: #0d6e6e;
+    --text: #0f172a;
+    --muted: #334155;
+    --border: #cbd5e1;
+    --bg: #f8fafc;
+    --error: #991b1b;
+    --error-bg: #fef2f2;
+    --ok: #14532d;
+    --ok-bg: #f0fdf4;
+    --info: #1e3a8a;
+    --info-bg: #eff6ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--navy);
+    color: #ffffff;
+    padding: 0.65rem 1rem;
+    font-weight: 700;
+    text-decoration: none;
+    z-index: 1000;
+  }
+  .skip-link:focus { left: 0.5rem; top: 0.5rem; outline: 3px solid #ffd166; }
+  header {
+    background: linear-gradient(135deg, #0f2942, #0d6e6e);
+    color: #ffffff;
+    padding: 1.75rem 1.25rem;
+    border-bottom: 4px solid #f4c44e;
+  }
+  .wrap { max-width: 800px; margin: 0 auto; }
+  header h1 { margin: 0 0 0.35rem; font-size: 1.65rem; line-height: 1.2; }
+  header p { margin: 0; color: #e2e8f0; font-size: 0.96rem; max-width: 70ch; }
+  main { max-width: 800px; margin: 1.5rem auto 3rem; padding: 0 1.25rem; }
+  nav.top-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin-bottom: 1rem; font-size: 0.92rem; }
+  a { color: #005082; font-weight: 600; }
+  .card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.4rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .notice {
+    background: var(--info-bg);
+    border: 1px solid #93c5fd;
+    border-left: 5px solid #1d4ed8;
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    font-size: 0.91rem;
+    color: var(--info);
+    margin-bottom: 1.25rem;
+  }
+  .error-summary {
+    display: none;
+    background: var(--error-bg);
+    border: 1px solid #fca5a5;
+    border-left: 5px solid var(--error);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    color: var(--error);
+    margin-bottom: 1rem;
+  }
+  .error-summary h2 { margin: 0 0 0.35rem; font-size: 1rem; color: var(--error); }
+  .error-summary ul { margin: 0; padding-left: 1.25rem; }
+  .error-summary a { color: var(--error); }
+  label { display: block; font-weight: 700; font-size: 0.92rem; color: var(--navy); margin: 0.9rem 0 0.28rem; }
+  .hint { display: block; font-size: 0.83rem; color: var(--muted); margin: 0 0 0.35rem; }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="url"], select, textarea {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #64748b;
+    border-radius: 6px;
+    font: inherit;
+    font-size: 0.95rem;
+    background: #ffffff;
+    color: var(--text);
+  }
+  [aria-invalid="true"] { border-color: var(--error); border-width: 2px; background: #fffafb; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+    outline: 3px solid var(--teal);
+    outline-offset: 2px;
+  }
+  fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem 1rem; margin: 1rem 0; }
+  legend { font-weight: 700; color: var(--navy); padding: 0 0.4rem; }
+  .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.45rem; margin-top: 0.35rem; }
+  .checks label { display: flex; align-items: center; gap: 0.45rem; font-weight: 500; margin: 0; color: var(--text); }
+  .checks input[type="checkbox"] { width: 1.1rem; height: 1.1rem; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.1rem; }
+  .btn {
+    background: var(--navy);
+    color: #ffffff;
+    border: 1px solid var(--navy);
+    padding: 0.7rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+  .btn:hover { background: #163a5c; }
+  .btn.secondary { background: #ffffff; color: var(--navy); }
+  .btn.secondary:hover { background: #f1f5f9; }
+  .status {
+    display: none;
+    margin-top: 1rem;
+    padding: 1rem 1.1rem;
+    border-radius: 8px;
+    background: var(--ok-bg);
+    border: 1px solid #86efac;
+    border-left: 5px solid #15803d;
+    color: var(--ok);
+    font-size: 0.92rem;
+  }
+  .status pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: #ffffff;
+    border: 1px solid #bbf7d0;
+    border-radius: 6px;
+    padding: 0.75rem;
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.84rem;
+    margin: 0.65rem 0;
+  }
+  code { background: #e2e8f0; padding: 0.08rem 0.35rem; border-radius: 4px; color: #0f172a; }
+  @media print {
+    header { background: #0f2942 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .skip-link, nav.top-links, .btn-row button { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <p style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.25rem;color:#fde68a">ADA Title II (28 CFR &sect; 35.160) &amp; Title VI Language Access &middot; v9 Template</p>
+    <h1>Request an Accessible Copy or Translation</h1>
+    <p>Need an archived board packet, older flyer, queued document, or form in an accessible format or another language? Any requested document <strong>jumps to the front of the human-review queue</strong>.</p>
+  </div>
+</header>
+
+<main id="main-content">
+  <nav class="top-links" aria-label="Showcase navigation">
+    <a href="00_START_HERE.html">&larr; Back to PPS Accessibility Showcase</a>
+    <a href="03_TRIAGE_AND_MULTI_YEAR_ROADMAP.html">Triage &amp; Multi-Year Roadmap</a>
+  </nav>
+
+  <div class="notice" role="note">
+    <strong>District Deployment Template:</strong> Pairs with a clearly labeled pre&ndash;April 26, 2027 <strong>DOJ Archive</strong> (<code>28 CFR &sect; 35.201</code>) so PPS can fulfill on-request alternate formats &amp; translations promptly under <code>28 CFR &sect; 35.160</code>. Wire this form to the district&rsquo;s Communications / Accessibility inbox or Finalsite Form handler and verify all emails, phones, and target turnaround times (<code>[CONFIRM WITH PPS]</code>) before going live. <strong>No student records (IEPs, grades, private data) should be submitted here.</strong>
+  </div>
+
+  <form id="reqForm" class="card" novalidate aria-label="Request an accessible document or translation">
+    <h2 style="margin:0 0 0.35rem;font-size:1.2rem;color:var(--navy)">Document, Format &amp; Priority Request</h2>
+    <p style="margin:0 0 0.75rem;font-size:0.9rem;color:var(--muted)">Fields marked * are required. Provide <strong>either an email address or a phone number</strong> (you do not need both). Draft response target: same/next business day for urgent items; within 2 business days for standard items <code>[CONFIRM WITH PPS]</code>.</p>
+
+    <div id="errorSummary" class="error-summary" role="alert" aria-labelledby="errorSummaryTitle" tabindex="-1">
+      <h2 id="errorSummaryTitle">Please fix the following before preparing your request:</h2>
+      <ul id="errorList"></ul>
+    </div>
+
+    <label for="docTitle">Document Title or Description *</label>
+    <input id="docTitle" name="docTitle" type="text" required aria-required="true" placeholder="e.g., May 2025 Finance Committee Packet or School Handbook">
+
+    <label for="docUrl">Web Page or File Link (optional)</label>
+    <input id="docUrl" name="docUrl" type="url" placeholder="https://www.portlandschools.org/...">
+
+    <label for="urgency">Urgency / Deadline *</label>
+    <span id="urgencyHint" class="hint">Proposed pull-forward queue targets <code>[CONFIRM WITH PPS]</code>: urgent 1&ndash;2 business days; standard 3&ndash;5 business days.</span>
+    <select id="urgency" name="urgency" aria-describedby="urgencyHint">
+      <option value="Standard (3-5 business days target; archived or queued doc)">Standard &mdash; 3&ndash;5 business days target</option>
+      <option value="Urgent / time-sensitive (health, IEP/504, discipline, enrollment deadline)">Urgent / time-sensitive &mdash; health, IEP/504, discipline, or deadline (1&ndash;2 business days target)</option>
+      <option value="Large or specialized (100+ pages, Grade 2/Nemeth Braille, legal translation)">Large or specialized &mdash; 100+ pages, certified Braille, or legal translation (written ETA)</option>
+    </select>
+
+    <fieldset>
+      <legend>Preferred Accessible Format(s)</legend>
+      <span class="hint">Leave blank to receive both Accessible Web Page (HTML) and Tagged PDF/UA-2.</span>
+      <div class="checks">
+        <label><input type="checkbox" name="fmt" value="Accessible Web Page (HTML)"> Accessible Web Page (HTML)</label>
+        <label><input type="checkbox" name="fmt" value="Tagged PDF/UA-2"> Tagged PDF/UA-2</label>
+        <label><input type="checkbox" name="fmt" value="Large Print (18pt+)"> Large Print (18pt+)</label>
+        <label><input type="checkbox" name="fmt" value="Accessible Word (.docx)"> Accessible Word (.docx)</label>
+        <label><input type="checkbox" name="fmt" value="Audio Read-Along (MP3, where voice available)"> Audio Read-Along (MP3)</label>
+        <label><input type="checkbox" name="fmt" value="UEB Braille (.brf)"> UEB Braille (.brf &mdash; specify Grade 1 or Grade 2/Nemeth in notes)</label>
+        <label><input type="checkbox" name="fmt" value="EPUB 3 E-Book"> EPUB 3 E-Book</label>
+      </div>
+    </fieldset>
+
+    <label for="lang">Preferred Language</label>
+    <select id="lang" name="lang">
+      <option value="English">English</option>
+      <option value="Arabic (العربية)">Arabic (العربية)</option>
+      <option value="Persian / Dari (فارسی / دری)">Persian / Dari (فارسی / دری)</option>
+      <option value="Spanish (Español)">Spanish (Español)</option>
+      <option value="French (Français)">French (Français)</option>
+      <option value="Portuguese (Português)">Portuguese (Português)</option>
+      <option value="Somali (Soomaali)">Somali (Soomaali)</option>
+      <option value="Lingala (Lingála)">Lingala (Lingála)</option>
+      <option value="Kinyarwanda (Ikinyarwanda)">Kinyarwanda (Ikinyarwanda)</option>
+      <option value="Acholi (Luo)">Acholi (Luo)</option>
+      <option value="Vietnamese (Tiếng Việt)">Vietnamese (Tiếng Việt)</option>
+      <option value="Khmer (ខ្មែរ)">Khmer (ខ្មែរ)</option>
+      <option value="Other (specify in notes)">Other (specify in notes)</option>
+    </select>
+
+    <label for="reqName">Your Name *</label>
+    <input id="reqName" name="reqName" type="text" required aria-required="true" autocomplete="name">
+
+    <fieldset>
+      <legend>How Should We Reach You? * (provide email, phone, or both)</legend>
+      <label for="reqEmail" style="margin-top:0.25rem;">Email Address</label>
+      <input id="reqEmail" name="reqEmail" type="email" autocomplete="email" placeholder="you@example.org">
+
+      <label for="reqPhone">Phone Number (voice or SMS; Maine Relay 711 supported)</label>
+      <input id="reqPhone" name="reqPhone" type="tel" autocomplete="tel" placeholder="(207) 555-0100">
+    </fieldset>
+
+    <label for="notes">Additional Notes (deadline date, assistive technology used, Braille code, or issue noticed)</label>
+    <textarea id="notes" name="notes" rows="3"></textarea>
+
+    <div class="btn-row">
+      <button type="submit" class="btn">Prepare Accessible Request</button>
+      <button type="reset" class="btn secondary" id="resetBtn">Clear Form</button>
+    </div>
+
+    <div id="statusBox" class="status" role="status" aria-live="polite" tabindex="-1">
+      <p id="statusHeading" style="margin:0 0 0.35rem;font-weight:700;"></p>
+      <p id="statusNote" style="margin:0 0 0.5rem;"></p>
+      <pre id="statusPreview"></pre>
+      <div class="btn-row" style="margin-top:0.5rem;">
+        <a id="mailtoLink" class="btn" href="#">Open in Email Client &rarr;</a>
+        <button type="button" class="btn secondary" id="copyBtn">Copy Request Text</button>
+        <button type="button" class="btn secondary" id="printBtn">Print Summary</button>
+      </div>
+      <p id="copyStatus" style="margin:0.5rem 0 0;font-size:0.85rem;" aria-live="polite"></p>
+    </div>
+  </form>
+
+  <section class="card" aria-label="Alternative contact methods">
+    <h2 style="margin:0 0 0.45rem;font-size:1.1rem;color:var(--navy)">Prefer to Request by Phone or In Person?</h2>
+    <p style="margin:0;font-size:0.92rem;color:var(--muted)">Portland Public Schools Central Office &middot; 353 Cumberland Avenue, Portland, ME 04101 &middot; Main Line: <a href="tel:2078748100">(207) 874-8100</a> (Maine Relay 711) &middot; Multilingual &amp; Multicultural Center: <a href="tel:2078748135">(207) 874-8135</a>. <code>[CONFIRM WITH PPS]</code></p>
+    <p style="margin:0.45rem 0 0;font-size:0.85rem;color:var(--muted)">Routing address placeholder for template email link: <code>communications@portlandschools.org</code> <code>[CONFIRM WITH PPS]</code>.</p>
+  </section>
+</main>
+
+<script>
+(function() {
+  var form = document.getElementById('reqForm');
+  var errorSummary = document.getElementById('errorSummary');
+  var errorList = document.getElementById('errorList');
+  var statusBox = document.getElementById('statusBox');
+  var statusHeading = document.getElementById('statusHeading');
+  var statusNote = document.getElementById('statusNote');
+  var statusPreview = document.getElementById('statusPreview');
+  var mailtoLink = document.getElementById('mailtoLink');
+  var copyBtn = document.getElementById('copyBtn');
+  var copyStatus = document.getElementById('copyStatus');
+  var printBtn = document.getElementById('printBtn');
+  var resetBtn = document.getElementById('resetBtn');
+  var lastSummary = '';
+
+  function clearErrors() {
+    errorSummary.style.display = 'none';
+    while (errorList.firstChild) errorList.removeChild(errorList.firstChild);
+    ['docTitle', 'reqName', 'reqEmail', 'reqPhone', 'docUrl'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.removeAttribute('aria-invalid');
+    });
+  }
+
+  function addError(targetId, message) {
+    var el = document.getElementById(targetId);
+    if (el) el.setAttribute('aria-invalid', 'true');
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '#' + targetId;
+    a.textContent = message;
+    a.addEventListener('click', function(ev) {
+      ev.preventDefault();
+      if (el) el.focus();
+    });
+    li.appendChild(a);
+    errorList.appendChild(li);
+  }
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    clearErrors();
+    statusBox.style.display = 'none';
+    copyStatus.textContent = '';
+
+    var docTitle = document.getElementById('docTitle').value.trim();
+    var docUrl = document.getElementById('docUrl').value.trim();
+    var urgency = document.getElementById('urgency').value;
+    var lang = document.getElementById('lang').value;
+    var reqName = document.getElementById('reqName').value.trim();
+    var reqEmail = document.getElementById('reqEmail').value.trim();
+    var reqPhone = document.getElementById('reqPhone').value.trim();
+    var notes = document.getElementById('notes').value.trim();
+
+    var errors = 0;
+    if (!docTitle) { addError('docTitle', 'Enter a document title or description.'); errors++; }
+    if (docUrl && !/^https?:\/\//i.test(docUrl)) { addError('docUrl', 'Enter a valid link starting with https:// or http://, or leave it blank.'); errors++; }
+    if (!reqName) { addError('reqName', 'Enter your name.'); errors++; }
+    if (!reqEmail && !reqPhone) {
+      addError('reqEmail', 'Provide either an email address or a phone number so PPS can follow up.');
+      var ph = document.getElementById('reqPhone');
+      if (ph) ph.setAttribute('aria-invalid', 'true');
+      errors++;
+    } else if (reqEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(reqEmail)) {
+      addError('reqEmail', 'Enter a valid email address, or clear it and provide a phone number.');
+      errors++;
+    }
+
+    if (errors > 0) {
+      errorSummary.style.display = 'block';
+      errorSummary.focus();
+      return;
+    }
+
+    var fmts = Array.prototype.slice.call(document.querySelectorAll('input[name="fmt"]:checked')).map(function(c) { return c.value; });
+    if (!fmts.length) fmts = ['Accessible Web Page (HTML)', 'Tagged PDF/UA-2'];
+
+    var lines = [
+      'Accessible Document / Translation Request (28 CFR 35.160 — Pull-Forward Priority)',
+      'Document: ' + docTitle,
+      'Link: ' + (docUrl || 'Not provided'),
+      'Urgency: ' + urgency,
+      'Requested Format(s): ' + fmts.join(', '),
+      'Preferred Language: ' + lang,
+      'Requester: ' + reqName,
+      'Email: ' + (reqEmail || 'Not provided'),
+      'Phone: ' + (reqPhone || 'Not provided'),
+      'Notes: ' + (notes || 'None')
+    ];
+    lastSummary = lines.join('\n');
+
+    statusHeading.textContent = 'Request prepared — ready to send or copy.';
+    statusNote.textContent = 'In live district deployment, this submits directly to PPS Communications / Accessibility. For now, open it in your email client or copy/print the text below.';
+    statusPreview.textContent = lastSummary;
+    mailtoLink.href = 'mailto:communications@portlandschools.org?subject=' +
+      encodeURIComponent('Accessible Document Request: ' + docTitle) +
+      '&body=' + encodeURIComponent(lastSummary);
+    statusBox.style.display = 'block';
+    statusBox.focus();
+  });
+
+  copyBtn.addEventListener('click', function() {
+    if (!lastSummary) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastSummary).then(function() {
+        copyStatus.textContent = 'Request text copied to clipboard.';
+      }, function() {
+        copyStatus.textContent = 'Clipboard unavailable — select and copy the text box above.';
+      });
+    } else {
+      copyStatus.textContent = 'Clipboard unavailable — select and copy the text box above.';
+    }
+  });
+
+  printBtn.addEventListener('click', function() { window.print(); });
+  resetBtn.addEventListener('click', function() {
+    clearErrors();
+    statusBox.style.display = 'none';
+    copyStatus.textContent = '';
+    lastSummary = '';
+  });
+})();
+</script>
+</body>
+</html>

@@ -192,8 +192,13 @@ html[data-theme="dark"] .wc-correction, html[data-reading-theme="dark"] .wc-corr
 html[data-theme="dark"] .wc-diff-banner, html[data-reading-theme="dark"] .wc-diff-banner,
 html[data-theme="dark"] .wc-tile-changed, html[data-reading-theme="dark"] .wc-tile-changed { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
 html[data-theme="dark"] .wc-student-chip[aria-pressed="false"], html[data-reading-theme="dark"] .wc-student-chip[aria-pressed="false"] { background: #3f1515; border-color: #fca5a5; color: #fecaca; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .wc-student-chip[aria-pressed="false"] { background: #000000; border-color: #ff8080; color: #ff8080; }
 @media (forced-colors: active) {
   .wc-stage-card, .wc-tile, .wc-diff-banner, .wc-correction, .wc-stat, .wc-student-chip {
     border: 2px solid CanvasText;
   }
+}
+@media print {
+  header.top, footer.foot, .wc-stage-top button, .studio-shortcut-opt, .wc-audio-controls, .wc-controls, .wc-kbd-hint, [data-studio-kbd-ref], .actions { display: none !important; }
+  .wc-stage-card { break-inside: avoid; border-color: #000000 !important; background: #ffffff !important; color: #000000 !important; }
 }

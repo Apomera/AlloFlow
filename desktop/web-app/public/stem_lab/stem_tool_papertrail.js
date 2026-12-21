@@ -2312,7 +2312,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
       '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="background: rgb(255, 241, 242)"]{background:#341320!important;border-color:rgba(251,113,133,0.52)!important;}',
       '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="background: rgb(236, 253, 245)"]{background:#0b2d23!important;border-color:rgba(52,211,153,0.50)!important;}',
       '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="background: rgb(226, 232, 240)"]{background:#334155!important;}',
-      '.theme-dark:not(.theme-contrast) .allo-pt-shell :is(h1,h2,h3,h4,p,div,span,strong,li,label,button):not(.allo-pt-btn-primary){color:#f1f5f9!important;}',
+      '.theme-dark:not(.theme-contrast) .allo-pt-shell :is(h1,h2,h3,h4,p,div,span,strong,li,label,button):not(.allo-pt-btn-primary):not([data-study-stage]):not([data-study-stage] *){color:#f1f5f9!important;}',
       '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="color: rgb(71, 85, 105)"]{color:#cbd5e1!important;}',
       '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="color: rgb(146, 64, 14)"]{color:#fcd34d!important;}',
       '.theme-dark:not(.theme-contrast) .allo-pt-shell [style*="color: rgb(159, 18, 57)"]{color:#fda4af!important;}',
@@ -2334,6 +2334,54 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
     ].join('\n');
     document.head.appendChild(st);
   })();
+
+  var PT_READY_STUDY_CFG = {
+    attr: 'data-papertrail-3d', rot: { x: 24, y: -18 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.74); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x16110a, hc ? 0 : 0x2c2114);
+      shade(0, -0.5, 0, 5.8, 3.6, 0.5);
+      // Warm archival desk slab
+      var desk = new T.Mesh(new T.BoxGeometry(4.6, 0.14, 2.5), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x1f1912, roughness: 0.88 }));
+      desk.position.set(0, -0.07, 0); S.model.add(desk);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var bars = Array.isArray(m.bars) ? m.bars : [];
+      var palette = hc ? [0x00ffff, 0xffff00, 0x00ff00, 0xff4dff] : [0xd97706, 0xf59e0b, 0x10b981, 0xf43f5e];
+      var borderHex = hc ? ['#00ffff', '#ffff00', '#00ff00', '#ff4dff'] : ['#d97706', '#f59e0b', '#10b981', '#f43f5e'];
+      var trackLen = 3.2;
+      bars.forEach(function (b, i) {
+        var z = (i - (bars.length - 1) / 2) * 0.54;
+        var col = palette[i % palette.length];
+        var pct = Math.max(0, Math.min(1, Number(b.pct) || 0));
+        // Frosted trough shell
+        var trough = new T.Mesh(new T.BoxGeometry(trackLen, 0.24, 0.30), new T.MeshStandardMaterial({ color: hc ? 0x111111 : 0x3b3124, transparent: true, opacity: hc ? 0.5 : 0.42, roughness: 0.7 }));
+        trough.position.set(0.25, 0.12, z); S.model.add(trough);
+        // Illuminated progress bar
+        var fw = Math.max(pct > 0 ? 0.14 : 0.04, trackLen * pct);
+        var fill = new T.Mesh(new T.BoxGeometry(fw, 0.28 + pct * 0.22, 0.26), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: pct > 0 ? (hc ? 0.38 : 0.24) : 0.06, roughness: 0.3 }));
+        fill.position.set(0.25 - trackLen / 2 + fw / 2, (0.28 + pct * 0.22) / 2, z); S.model.add(fill);
+        if (mkLbl) {
+          var shortLbl = String(b.label || '').split(' ')[0];
+          var lb = mkLbl(T, shortLbl + ' ' + String(b.val || ''), { pos: [-1.88, 0.36, z], color: '#fef3c7', border: borderHex[i % borderHex.length], height: 0.15, hc: hc });
+          if (lb) S.model.add(lb);
+        }
+      });
+      // Brass tick rails at 25/50/75/100%
+      [0.25, 0.5, 0.75, 1].forEach(function (f) {
+        var gx = 0.25 - trackLen / 2 + trackLen * f;
+        var tk = new T.Mesh(new T.BoxGeometry(0.018, 0.05, 2.25), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xd6c3a3, emissive: hc ? 0xffff00 : 0x92400e, emissiveIntensity: 0.2 }));
+        tk.position.set(gx, 0.03, 0); S.model.add(tk);
+      });
+      S.target.set(-0.22, 0.25, 0);
+      S.fitPts = [
+        new T.Vector3(-2.78, -0.22, -1.45),
+        new T.Vector3(2.22, -0.22, 1.45),
+        new T.Vector3(-2.78, 0.92, 1.45),
+        new T.Vector3(2.22, 0.92, -1.45)
+      ];
+    }
+  };
 
   window.StemLab.registerTool('paperTrail', {
     icon: '\uD83D\uDDC4\uFE0F',
@@ -2993,7 +3041,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
           { id: 'wrk', label: __alloT('stem.paperTrail.meter_work', 'Work Rights Cases'), val: workDoneCount + '/' + WORK_SCENARIOS.length, pct: workPct, color: KIND.danger.bar, hi: isContrast ? '#ffff00' : '#f43f5e' }
         ];
         var trackX = 152, trackW = 304;
-        return h('svg', {
+        var ptReady2d = h('svg', {
           viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img',
           'aria-label': __alloT('stem.paperTrail.readiness_aria', 'PaperTrail readiness progress across documents, decoded fields, pressure scenarios, and work rights'),
           style: { display: 'block', maxWidth: 680, height: 'auto' }
@@ -3055,6 +3103,29 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
             );
           })
         );
+        if (!(window.StemLab && window.StemLab.StudyStage)) return ptReady2d;
+        var ptModel = {
+          sig: [bars.map(function (b) { return b.val; }).join('|'), isContrast ? 1 : 0].join('~'),
+          hc: isContrast,
+          bars: bars.map(function (b) { return { label: b.label, val: b.val, pct: b.pct }; })
+        };
+        var ptCap = '3D archival readiness deck across documents, decoded fields, pressure shields, and work rights (drag to orbit).';
+        var ptLeg = [
+          { color: isContrast ? '#00ffff' : '#d97706', label: __alloT('stem.paperTrail.study_leg_docs', 'Documents & fields') },
+          { color: isContrast ? '#00ff00' : '#10b981', label: __alloT('stem.paperTrail.study_leg_shield', 'Pressure shields') },
+          { color: isContrast ? '#ff4dff' : '#f43f5e', label: __alloT('stem.paperTrail.study_leg_work', 'Work rights') }
+        ];
+        return h('div', { style: { width: '100%', minWidth: 0 } },
+          h(window.StemLab.StudyStage, {
+            React: React, t: __alloT, name: 'papertrail', compareColumns: 420,
+            cfg: PT_READY_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+            editorLabel: __alloT('stem.paperTrail.study_2d', '2D meters'),
+            title: __alloT('stem.paperTrail.study_views', 'Readiness views'),
+            views: [
+              { label: __alloT('stem.paperTrail.study_3d', '3D readiness deck'), description: ptCap, caption: ptCap, legend: ptLeg, model: ptModel },
+              { label: __alloT('stem.paperTrail.study_compare', 'Compare'), paired: true, description: ptCap, caption: ptCap, legend: ptLeg, model: ptModel }
+            ]
+          }, ptReady2d));
       }
 
       // Visual SVG: Decorative Archival Document Provenance Blueprint for `doc` view

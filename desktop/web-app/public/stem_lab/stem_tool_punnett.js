@@ -2846,6 +2846,61 @@ window.StemLab = window.StemLab || {
   _pnDeepFreeze(_punnettEngineObj);
   try { window.__punnettPure = _punnettEngineObj; } catch (_e2) {}
 
+  var punStudy = {
+      attr: 'data-punnett-3d', rot: { x: 38, y: -26 }, fov: 33, fitSlack: 1.22,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function(T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x1e2548);
+        shade(0, -0.58, 0, 3.8, 3.2, 0.52);
+        var board = new T.Mesh(
+          new T.BoxGeometry(4.5, 0.14, 4.5),
+          new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x132036, roughness: 0.85, metalness: 0.12 })
+        );
+        board.position.set(0, -0.45, 0); S.model.add(board);
+        var mkLbl = window.StemLab.makeStudyLabel;
+        var xs = [-0.62, 0.88], zs = [-0.52, 0.98];
+        // Parent header pedestals (Parent 2 across top, Parent 1 down left)
+        (m.p2 || []).forEach(function(g2, c) {
+          var hd = new T.Mesh(new T.BoxGeometry(1.22, 0.22, 0.62), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x2563eb, emissive: hc ? 0x004444 : 0x1d4ed8, emissiveIntensity: 0.3, roughness: 0.35 }));
+          hd.position.set(xs[c], -0.26, -1.68); S.model.add(hd);
+          if (mkLbl) {
+            var lp = mkLbl(T, g2, { pos: [xs[c], 0.38, -1.82], color: '#dbeafe', border: '#3b82f6', height: 0.25, hc: hc });
+            if (lp) S.model.add(lp);
+          }
+        });
+        (m.p1 || []).forEach(function(g1, r) {
+          var hd = new T.Mesh(new T.BoxGeometry(0.62, 0.22, 1.22), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x7c3aed, emissive: hc ? 0x444400 : 0x6d28d9, emissiveIntensity: 0.3, roughness: 0.35 }));
+          hd.position.set(-1.68, -0.26, zs[r]); S.model.add(hd);
+          if (mkLbl) {
+            var lp = mkLbl(T, g1, { pos: [-1.82, 0.28, zs[r]], color: '#ede9fe', border: '#8b5cf6', height: 0.25, hc: hc });
+            if (lp) S.model.add(lp);
+          }
+        });
+        // 2x2 raised offspring towers (height scales with genotype frequency across the 4 squares!)
+        (m.cells || []).forEach(function(cell) {
+          var hgt = 0.28 + (cell.freq / 4) * 1.15;
+          var colHex = hc
+            ? (cell.phen === 'Dominant' ? 0x00ff00 : cell.phen === 'Recessive' ? 0xffffff : 0xffff00)
+            : (cell.phen === 'Dominant' ? 0x10b981 : cell.phen === 'Recessive' ? 0xf43f5e : 0xf59e0b);
+          var tower = new T.Mesh(
+            new T.BoxGeometry(1.18, hgt, 1.18),
+            new T.MeshStandardMaterial({ color: colHex, emissive: colHex, emissiveIntensity: hc ? 0.22 : 0.16, roughness: 0.3, metalness: 0.18 })
+          );
+          tower.position.set(xs[cell.c], -0.38 + hgt / 2, zs[cell.r]);
+          S.model.add(tower);
+          if (mkLbl) {
+            var lg = mkLbl(T, cell.g + ' · ' + cell.freq + '/4', { pos: [xs[cell.c], -0.38 + hgt + 0.32, zs[cell.r]], color: '#f8fafc', border: cell.phen === 'Dominant' ? '#10b981' : cell.phen === 'Recessive' ? '#f43f5e' : '#f59e0b', height: 0.24, hc: hc });
+            if (lg) S.model.add(lg);
+          }
+        });
+        S.target.set(0.05, 0.05, -0.05);
+        S.fitPts = [
+          new T.Vector3(-2.15, -0.52, -2.15), new T.Vector3(2.15, -0.52, 2.15),
+          new T.Vector3(-2.1, 1.55, 2.1), new T.Vector3(2.1, 1.55, -2.1)
+        ];
+      }
+    };
   window.StemLab.registerTool('punnett', {
     icon: '\uD83D\uDC30', label: 'Punnett Square Lab',
     desc: 'Genetics lab: crosses, pedigrees, population genetics, DNA translation',
@@ -5064,7 +5119,35 @@ window.StemLab = window.StemLab || {
                 )
               ),
 
-              punCrossStage(h, stageModel),
+              (function() {
+                var punStage2d = punCrossStage(h, stageModel);
+                if (!window.StemLab || !window.StemLab.StudyStage) return punStage2d;
+                var pCells = [];
+                for (var pr = 0; pr < grid.length; pr++) {
+                  for (var pc = 0; pc < grid[pr].length; pc++) {
+                    var gg = grid[pr][pc];
+                    pCells.push({ r: pr, c: pc, g: gg, phen: phenotype(gg), freq: counts[gg] || 1 });
+                  }
+                }
+                var pSig = [parent1Gametes.join(','), parent2Gametes.join(','), pCells.map(function(x) { return x.g + ':' + x.phen; }).join(','), isContrastNow ? 1 : 0].join('|');
+                var pCap = '3D Punnett towers (' + parent1Gametes.join('/') + ' × ' + parent2Gametes.join('/') + '): tower height shows each genotype’s share out of 4 (drag to orbit).';
+                var pLeg = [
+                  { color: isContrastNow ? '#00ff00' : '#10b981', label: __alloT('stem.punnett.study_leg_dom', 'Dominant') },
+                  { color: isContrastNow ? '#ffff00' : '#f59e0b', label: __alloT('stem.punnett.study_leg_mid', 'Blended / Codominant') },
+                  { color: isContrastNow ? '#ffffff' : '#f43f5e', label: __alloT('stem.punnett.study_leg_rec', 'Recessive') }
+                ];
+                var pModel = { sig: pSig, hc: isContrastNow, p1: parent1Gametes.slice(0, 2), p2: parent2Gametes.slice(0, 2), cells: pCells };
+                return h('div', { className: 'mb-3' }, h(window.StemLab.StudyStage, {
+                  React: React, t: function(k, fb) { return __alloT(k, fb); }, name: 'punnett', keepWidth: true, compareColumns: 380,
+                  cfg: punStudy, height: 'clamp(230px,30vw,310px)', contrast: isContrastNow,
+                  editorLabel: __alloT('stem.punnett.study_2d', '2D matrix'),
+                  title: __alloT('stem.punnett.study_views', 'Punnett square views'),
+                  views: [
+                    { label: __alloT('stem.punnett.study_3d', '3D genotype towers'), description: pCap, caption: pCap, legend: pLeg, model: pModel },
+                    { label: __alloT('stem.punnett.study_compare', 'Compare'), paired: true, description: pCap, caption: pCap, legend: pLeg, model: pModel }
+                  ]
+                }, punStage2d));
+              })(),
 
               h('section', {
                 'data-punnett-cross-focus': 'true',

@@ -289,31 +289,14 @@ describe('Wave 4 Results Dashboard', () => {
     // and two were renamed (Maze Reading, STEM quick checks).
     // 2026-12-10: the same 21 links, now in subject order (reading, vocabulary and writing, math and STEM, life skills, packs, results),
     // preserving the 2026-12-09 plain-language names.
-    expect(menuLinks).toEqual([
-      ['packets-make.html', 'Phonics & Sounds'],
-      ['packets-sound-check.html', 'Sound Skills Check'],
-      ['packets-cat.html', 'Word Reading Check'],
-      ['packets-symbol-runner.html', 'Quick Naming'],
-      ['packets-maze.html', 'Maze Reading'],
-      ['packets-read-along.html', 'Read-Along'],
-      ['packets-vocab.html', 'Vocabulary'],
-      ['packets-choice.html', 'Choice, Sort & Write'],
-      ['packets-present-export.html', 'Present & print'],
-      ['packets-math-practice.html', 'Math Fact Practice'],
-      ['packets-check.html', 'Math Check'],
-      ['packets-manipulatives.html', 'Visual Math Manipulatives'],
-      ['packets-stem-lab.html', 'STEM quick checks'],
-      ['packets-life-skills.html', 'Life Skills & Transition'],
-      ['packets-aac.html', 'AAC Boards'],
-      ['packets-sel.html', 'Focus & Calm-Down Tools'],
-      ['packets-packs.html', 'Starter Pack Library'],
-      ['packets-playlist.html', 'Unit Playlists'],
-      ['packets-compile.html', 'Bring In from AlloFlow'],
-      ['packets-results.html', 'Add up results'],
-      // 2026-12-14: 22 links since cf737513fd (2026-12-12) put the RTI page in this page's own Results group.
-      ['packets-rti.html', 'RTI pilot studies'],
-      ['packets-qr.html#scan', 'Collect results by QR code'],
-    ]);
+    // 2026-12-20: packets-results.html carries all 44 canonical TOP_MENU_GROUPS links from packets-page.js.
+    const topMenuMatch = /var TOP_MENU_GROUPS = (\[[\s\S]*?\n  \]);/.exec(read('packets-page.js'));
+    expect(topMenuMatch).toBeTruthy();
+    const canonicalLinks = new Function('return (' + topMenuMatch[1] + ');')().flatMap((g) => g.links);
+    expect(menuLinks.length).toBe(44);
+    expect(menuLinks).toEqual(canonicalLinks);
+    expect(menuLinks).toContainEqual(['packets-results.html', 'Add up results']);
+    expect(menuLinks).toContainEqual(['packets-rti.html', 'RTI studies and local norms']);
     const css = read('packets-results.css');
     expect(css.slice(css.indexOf('@media print'))).toMatch(/\.check-missed-fold > summary/);
     expect(css.slice(0, css.indexOf('@media print'))).not.toMatch(/#[0-9a-f]{3,8}\b/i);

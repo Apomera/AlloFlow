@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">
+<title>High School STEM &amp; MathML Capability Demo (Synthetic Samples) — PPS Pilot v9</title>
+<style>
+  :root {
+    --navy: #0f2942;
+    --teal: #0d6e6e;
+    --text: #0f172a;
+    --muted: #334155;
+    --border: #cbd5e1;
+    --bg: #f8fafc;
+    --green: #14532d;
+    --green-bg: #f0fdf4;
+    --red: #7f1d1d;
+    --red-bg: #fef2f2;
+    --amber: #78350f;
+    --amber-bg: #fffbeb;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.58;
+  }
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--navy);
+    color: #ffffff;
+    padding: 0.65rem 1rem;
+    font-weight: 700;
+  }
+  .skip-link:focus { left: 0.5rem; top: 0.5rem; outline: 3px solid #ffd166; }
+  header {
+    background: linear-gradient(135deg, #0f2942, #0d6e6e);
+    color: #ffffff;
+    padding: 1.75rem 1.25rem;
+    border-bottom: 4px solid #f4c44e;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  header h1 { margin: 0 0 0.35rem; font-size: 1.62rem; line-height: 1.22; }
+  header p { margin: 0; color: #e2e8f0; font-size: 0.95rem; max-width: 74ch; }
+  .back {
+    color: #fde68a;
+    font-size: 0.86rem;
+    font-weight: 700;
+    text-decoration: underline;
+    display: inline-block;
+    margin-bottom: 0.45rem;
+  }
+  a:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  header a:focus-visible { outline: 3px solid #ffd166; }
+  main { max-width: 960px; margin: 1.4rem auto 2.5rem; padding: 0 1.25rem; }
+  .notice {
+    background: var(--amber-bg);
+    border: 1px solid #fcd34d;
+    border-left: 5px solid #b45309;
+    color: var(--amber);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    font-size: 0.92rem;
+    margin-bottom: 1.15rem;
+  }
+  section.card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.45rem;
+    margin-bottom: 1.15rem;
+  }
+  h2 { margin: 0 0 0.5rem; font-size: 1.18rem; color: var(--navy); }
+  .math-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--teal);
+    border-radius: 8px;
+    padding: 1rem 1.2rem;
+    margin: 0.7rem 0;
+    font-size: 1.25rem;
+    overflow-x: auto;
+  }
+  .spoken {
+    background: var(--green-bg);
+    border: 1px solid #86efac;
+    border-radius: 6px;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.9rem;
+    color: var(--green);
+    margin: 0.5rem 0 0;
+  }
+  .bad {
+    background: var(--red-bg);
+    border: 1px solid #fca5a5;
+    border-radius: 6px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.88rem;
+    color: var(--red);
+    margin: 0.45rem 0 0;
+  }
+  .btn {
+    display: inline-block;
+    padding: 0.55rem 0.95rem;
+    border-radius: 8px;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 0.9rem;
+    background: var(--navy);
+    color: #ffffff;
+    border: 1px solid var(--navy);
+    margin: 0.25rem 0.45rem 0 0;
+  }
+  .btn.alt { background: #ffffff; color: var(--navy); }
+  code { background: #e2e8f0; padding: 0.06rem 0.32rem; border-radius: 4px; color: #0f172a; font-size: 0.9em; }
+  @page { margin: 0.5in; }
+  @media print {
+    header { background: #0f2942 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    section.card { break-inside: avoid; }
+    .skip-link, .back, .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header>
+  <div class="wrap">
+    <a class="back" href="00_START_HERE.html">&larr; Back to Main PPS Showcase</a>
+    <h1>High School STEM Accessibility Capability Demo</h1>
+    <p>Native semantic MathML (with <code>alttext</code> fallback) for structural screen-reader navigation, Speech Rule Engine (SRE) spoken labels, and ISO 14289-2 PDF/UA-2 <code>/Formula /AF</code> examples.</p>
+  </div>
+</header>
+
+<main id="main-content">
+  <div class="notice" role="note">
+    <strong>Synthetic Capability Demo &mdash; Not an Audited PPS Classroom File:</strong> These four sample equations represent typical Algebra II, AP Calculus, Physics, and AP Statistics notation to illustrate native MathML output. Real district worksheets and exams still require human review with the target assistive technology (e.g., NVDA + MathCAT, JAWS, VoiceOver) and Nemeth/UEB math Braille verification by a TVI where required.
+  </div>
+
+  <section class="card no-print" aria-labelledby="why-stem">
+    <h2 id="why-stem">Why Native MathML Matters</h2>
+    <p style="margin:0 0 0.65rem">Standard PDF tools flatten equations into images or garbled symbol fragments (<code>x = -b &plusmn; v b2 - 4ac / 2a</code>). Using native <code>&lt;math&gt;</code> elements <strong>without</strong> an overriding parent <code>role="math" aria-label</code> wrapper allows modern screen readers to navigate inside fractions, exponents, integrals, and radicals term-by-term instead of reading one flat string.</p>
+    <a class="btn" href="STEM_MATH_DEMO_UA2.pdf">Download Sample PDF/UA-2 with /Formula /AF</a>
+    <a class="btn alt" href="00_START_HERE.html">&larr; Back to PPS Showcase</a>
+  </section>
+
+  <section class="card" aria-labelledby="eq-1">
+    <h2 id="eq-1">1. Algebra II &mdash; Quadratic Formula</h2>
+    <div class="math-box">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="x equals the fraction with numerator negative b plus or minus the square root of b squared minus 4 a c, and denominator 2 a">
+        <mi>x</mi><mo>=</mo>
+        <mfrac>
+          <mrow><mo>&#x2212;</mo><mi>b</mi><mo>&#x00B1;</mo><msqrt><msup><mi>b</mi><mn>2</mn></msup><mo>&#x2212;</mo><mn>4</mn><mi>a</mi><mi>c</mi></msqrt></mrow>
+          <mrow><mn>2</mn><mi>a</mi></mrow>
+        </mfrac>
+      </math>
+    </div>
+    <p class="spoken"><strong>Target spoken readout (SRE / MathCAT):</strong> &ldquo;x equals the fraction with numerator negative b plus or minus the square root of b squared minus 4 a c, and denominator 2 a.&rdquo;</p>
+    <p class="bad"><strong>Typical untagged PDF readout:</strong> &ldquo;x equals minus b plus-minus b 2 minus 4 a c 2 a&rdquo; (loses fraction bar and square-root scope).</p>
+  </section>
+
+  <section class="card" aria-labelledby="eq-2">
+    <h2 id="eq-2">2. AP Calculus AB/BC &mdash; Fundamental Theorem of Calculus</h2>
+    <div class="math-box">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="The definite integral from a to b of f of x d x equals capital F of b minus capital F of a">
+        <msubsup><mo>&#x222B;</mo><mi>a</mi><mi>b</mi></msubsup>
+        <mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mspace width="0.167em"/><mi>d</mi><mi>x</mi>
+        <mo>=</mo>
+        <mi>F</mi><mo>(</mo><mi>b</mi><mo>)</mo><mo>&#x2212;</mo><mi>F</mi><mo>(</mo><mi>a</mi><mo>)</mo>
+      </math>
+    </div>
+    <p class="spoken"><strong>Target spoken readout:</strong> &ldquo;The definite integral from a to b of f of x d x equals capital F of b minus capital F of a.&rdquo;</p>
+  </section>
+
+  <section class="card" aria-labelledby="eq-3">
+    <h2 id="eq-3">3. High School Physics &mdash; Kinematics &amp; Newton&rsquo;s Second Law</h2>
+    <div class="math-box">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="Delta x equals v sub 0 times t plus one half a times t squared">
+        <mo>&#x0394;</mo><mi>x</mi><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mi>t</mi><mo>+</mo>
+        <mfrac><mn>1</mn><mn>2</mn></mfrac><mi>a</mi><msup><mi>t</mi><mn>2</mn></msup>
+      </math>
+    </div>
+    <p class="spoken"><strong>Kinematics readout:</strong> &ldquo;Delta x equals v sub 0 times t plus one half a times t squared.&rdquo;</p>
+    <div class="math-box">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="F sub net equals m times a">
+        <msub><mi>F</mi><mtext>net</mtext></msub><mo>=</mo><mi>m</mi><mi>a</mi>
+      </math>
+    </div>
+    <p class="spoken"><strong>Newton&rsquo;s Second Law readout:</strong> &ldquo;F sub net equals m times a.&rdquo;</p>
+  </section>
+
+  <section class="card" aria-labelledby="eq-4">
+    <h2 id="eq-4">4. AP Statistics &mdash; Sample Standard Deviation</h2>
+    <div class="math-box">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="s equals the square root of the fraction with numerator the sum from i equals 1 to n of the quantity x sub i minus x bar squared, and denominator n minus 1">
+        <mi>s</mi><mo>=</mo>
+        <msqrt>
+          <mfrac>
+            <mrow><munderover><mo>&#x2211;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msup><mrow><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>&#x2212;</mo><mover><mi>x</mi><mo>&#x00AF;</mo></mover><mo>)</mo></mrow><mn>2</mn></msup></mrow>
+            <mrow><mi>n</mi><mo>&#x2212;</mo><mn>1</mn></mrow>
+          </mfrac>
+        </msqrt>
+      </math>
+    </div>
+    <p class="spoken"><strong>Target spoken readout:</strong> &ldquo;s equals the square root of the fraction with numerator the sum from i equals 1 to n of the quantity x sub i minus x bar squared, and denominator n minus 1.&rdquo;</p>
+  </section>
+</main>
+</body>
+</html>

@@ -1,9 +1,9 @@
 {
   "name": "alloflow-mcp-runtime",
-  "version": "0.13.8",
+  "version": "0.14.0",
   "private": true,
   "description": "Pinned browser, DOM fast-export, and EPUB accessibility validation runtime for the local MCP connector",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -11,16 +11,15 @@
     "@daisy/ace-cli": "1.4.6",
     "extract-zip": "file:disabled-extract-zip",
     "jsdom": "29.1.0",
-    "playwright": "1.60.0"
+    "playwright": "1.60.0",
+    "puppeteer": "file:disabled-puppeteer"
   },
   "overrides": {
-    "@daisy/ace-axe-runner-puppeteer": {
-      "puppeteer": "25.16.0"
-    },
     "@daisy/ace-config": {
       "conf": "10.2.0"
     },
     "extract-zip": "$extract-zip",
+    "puppeteer": "$puppeteer",
     "ws": "8.23.1"
   }
 }

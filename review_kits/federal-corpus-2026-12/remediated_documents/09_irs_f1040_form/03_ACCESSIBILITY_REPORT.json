@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0",
+  "createdAt": "2026-12-21T01:34:48.930Z",
+  "complianceClaim": false,
+  "verdict": "pdf_generated_validation_passed_review_required",
+  "source": {
+    "basename": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 220237,
+    "kind": "pdf",
+    "sha256": "3d31c226df0d189ced80e039d01cf0f8820c1019681a0f0ca6264de277b7e982"
+  },
+  "artifacts": {
+    "accessibleHtml": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdf": "02_ACCESSIBLE_TAGGED_PDF_UA1.pdf"
+  },
+  "checks": {
+    "pdfUaValidation": {
+      "compliant": true,
+      "failedRuleCount": 0,
+      "failedChecks": 0,
+      "passedRules": 106,
+      "passedChecks": 58958,
+      "failedRules": [],
+      "processExitCode": 0,
+      "standard": "PDF/UA-1",
+      "status": "completed",
+      "validator": "veraPDF"
+    },
+    "axeWcag22AA": {
+      "violations": 0,
+      "passes": 21,
+      "violationIds": [],
+      "status": "completed"
+    },
+    "matterhorn": {
+      "ok": true,
+      "passed": 11,
+      "total": 11
+    },
+    "taggedPdfGeneration": {
+      "bytes": 294047,
+      "sha256": "419ac7c0aa69f318681268ee79310dba6edbd7258c3c9bd0b5076aabcca81ff3",
+      "status": "completed"
+    },
+    "humanSourceComparison": {
+      "status": "required"
+    }
+  },
+  "manualReview": [
+    "Born-digital IRS Form 1040 (2 pp) contains 229 interactive AcroForm fields in 00_ORIGINAL_SOURCE.pdf; this rebuilt PDF/UA-1 and HTML companion preserve structured layout and tables for reading and screen-reader navigation, NOT interactive fillable form widgets.",
+    "Compare every line label, checkbox prompt, and field instruction against 00_ORIGINAL_SOURCE.pdf before use."
+  ]
+}

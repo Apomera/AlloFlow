@@ -58,7 +58,6 @@ function _ensureInfoModalA11yCss() {
     + RT + ' ' + R + ' [role="tab"][aria-selected="true"]{background-color:var(--allo-rt-surface,#faf3e0)!important;border-bottom-color:var(--allo-rt-accent,#4338ca)!important;color:var(--allo-rt-fg,#1f2937)!important}'
     + RT + ' ' + R + ' :where(button:not([role="tab"]),a):where(' + SOLID_EX + '){color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}'
     + RT + ' ' + R + ' :where(button:not([role="tab"])[class*="bg-"]' + SOLID_EX + '){background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important}'
-    + RT + ' ' + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]) button{background-color:rgba(15,23,42,0.38)!important;color:#ffffff!important;border:1px solid rgba(255,255,255,0.4)!important}'
     + RT + ' ' + R + ' :where(input,select,textarea){background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#94a3b8)!important}'
     + RT + ' ' + R + ' :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#475569)!important;opacity:1!important}'
     + RT + ' ' + R + ' kbd{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border:1px solid var(--allo-rt-border,#94a3b8)!important}'
@@ -72,7 +71,9 @@ function _ensureInfoModalA11yCss() {
     + DK + ' ' + R + ' [role="tablist"]{background-color:#1e293b!important;border-color:#334155!important}'
     + DK + ' ' + R + ' [role="tab"]{color:#cbd5e1!important;background-color:transparent!important}'
     + DK + ' ' + R + ' [role="tab"][aria-selected="true"]{background-color:#0f172a!important;color:#f8fafc!important;border-bottom-color:#818cf8!important}'
-    + DK + ' ' + R + ' button:not([role="tab"])' + SOLID_EX + '{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#475569!important}'
+    + DK + ' ' + R + ' button:not([role="tab"]):not(:disabled):not([aria-disabled="true"])' + SOLID_EX + '{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#475569!important}'
+    + DK + ' ' + R + ' button:is(:disabled,[aria-disabled="true"]){background-color:#0f172a!important;background-image:none!important;color:#94a3b8!important;border:1px dashed #64748b!important;opacity:1!important}'
+    + DK + ' ' + R + ' button:is(:disabled,[aria-disabled="true"]) *{color:#94a3b8!important}'
     + DK + ' ' + R + ' :where(input,select,textarea){background-color:#020617!important;color:#f8fafc!important;border-color:#475569!important}'
     + DK + ' ' + R + ' :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}'
     + DK + ' ' + R + ' kbd{background-color:#0f172a!important;color:#f8fafc!important;border:1px solid #64748b!important}'
@@ -87,10 +88,16 @@ function _ensureInfoModalA11yCss() {
     + HC + ' ' + R + ' [role="tab"]{background-color:#000000!important;color:#ffffff!important;border:1px solid #ffff00!important}'
     + HC + ' ' + R + ' [role="tab"][aria-selected="true"]{background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}'
     + HC + ' ' + R + ' [role="tab"][aria-selected="true"] *{color:#000000!important}'
-    + HC + ' ' + R + ' button:not([role="tab"]){background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}'
-    + HC + ' ' + R + ' button:not([role="tab"]) *{color:#ffff00!important}'
-    + HC + ' ' + R + ' button:not([role="tab"]):is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}'
-    + HC + ' ' + R + ' button:not([role="tab"]):is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"]) *{color:#000000!important}'
+    + HC + ' ' + R + ' button:not([role="tab"]):not(:disabled):not([aria-disabled="true"]){background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}'
+    + HC + ' ' + R + ' button:not([role="tab"]):not(:disabled):not([aria-disabled="true"]) *{color:#ffff00!important}'
+    + HC + ' ' + R + ' button:not([role="tab"]):is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"]):not(:disabled):not([aria-disabled="true"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}'
+    + HC + ' ' + R + ' button:not([role="tab"]):is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"]):not(:disabled):not([aria-disabled="true"]) *{color:#000000!important}'
+    + HC + ' ' + R + ' button:not([role="tab"]):hover:not(:disabled):not([aria-disabled="true"]),' + HC + ' ' + R + ' [role="tab"]:hover:not(:disabled):not([aria-disabled="true"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}'
+    + HC + ' ' + R + ' button:not([role="tab"]):hover:not(:disabled):not([aria-disabled="true"]) *,' + HC + ' ' + R + ' [role="tab"]:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000!important}'
+    + HC + ' ' + R + ' button:not([role="tab"]):is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"]):hover:not(:disabled):not([aria-disabled="true"]){background-color:#000000!important;color:#ffff00!important;border-color:#ffff00!important;outline:2px solid #ffffff!important;outline-offset:1px!important}'
+    + HC + ' ' + R + ' button:not([role="tab"]):is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"]):hover:not(:disabled):not([aria-disabled="true"]) *{color:#ffff00!important}'
+    + HC + ' ' + R + ' button:is(:disabled,[aria-disabled="true"]){background-color:#000000!important;background-image:none!important;color:#cbd5e1!important;border:2px dashed #94a3b8!important;opacity:1!important}'
+    + HC + ' ' + R + ' button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1!important}'
     + HC + ' ' + R + ' :where(input,select,textarea){background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}'
     + HC + ' ' + R + ' :where(input,textarea)::placeholder{color:#e2e8f0!important;opacity:1!important}'
     + HC + ' ' + R + ' :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}'
@@ -2070,7 +2077,7 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t, hubId, guides 
                   className={'min-h-11 inline-flex items-center gap-1.5 text-xs font-medium rounded-full px-3 py-1.5 border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ' + (isSelected ? 'bg-sky-700 text-white border-sky-700 shadow-sm' : 'bg-white text-slate-700 border-sky-200 hover:border-sky-500 hover:bg-sky-50')}
                 >
                   <AtlasHighlight text={label} query={query} />
-                  <span aria-hidden="true" className={'text-[10px] font-bold ' + (isSelected ? 'text-sky-100' : 'text-sky-700')}>&#8599;</span>
+                  <span aria-hidden="true" className={'text-xs font-bold ' + (isSelected ? 'text-sky-100' : 'text-sky-700')}>&#8599;</span>
                 </button>
               </span>
             );
@@ -2153,7 +2160,7 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t, hubId, guides 
                         aria-label={fmtInfo(t('about.atlas_link_open_aria') || 'Open {tool} on its own', { tool: label })}
                         className="min-h-11 inline-flex items-center justify-center rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
                       >
-                        {t('about.atlas_open') || 'Open'} <span aria-hidden="true" className="ml-1">&#8599;</span>
+                        {t('about.atlas_open') || 'Open'} <span aria-hidden="true" className="ms-1">&#8599;</span>
                       </a>
                     </div>
                   </li>
@@ -2292,7 +2299,7 @@ function AtlasLandscape({ hubs, onChooseHub, t }) {
                 ? (t('about.atlas_region_aria_one') || '{hub}: {count} catalog entries in 1 area. Open directory.')
                 : (t('about.atlas_region_aria_many') || '{hub}: {count} catalog entries across {areas} areas. Open directory.'), { hub: visual.name, count: hub.total, areas: catCount })}
               onClick={() => onChooseHub(hub.hub)}
-              className={'min-h-11 text-left rounded-xl border ' + visual.border + ' bg-gradient-to-br ' + visual.surface + ' p-3 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ' + (isLastOdd ? 'sm:col-span-2 sm:w-[calc(50%-0.3125rem)] sm:justify-self-center' : '')}
+              className={'min-h-11 text-start rounded-xl border ' + visual.border + ' bg-gradient-to-br ' + visual.surface + ' p-3 shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all motion-reduce:transform-none motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ' + (isLastOdd ? 'sm:col-span-2 sm:w-[calc(50%-0.3125rem)] sm:justify-self-center' : '')}
             >
               <span className="flex items-start gap-2.5">
                 <span className="text-xl leading-none" aria-hidden="true">{hub.icon}</span>
@@ -2551,7 +2558,7 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId, init
               </span>
             </div>
             <div className="relative">
-              <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600">&#x1F50E;</span>
+              <span aria-hidden="true" className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-600">&#x1F50E;</span>
               <input
                 id="atlas-search-input"
                 type="search"
@@ -2568,14 +2575,14 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId, init
                 }}
                 aria-describedby="atlas-search-status"
                 placeholder={t('about.atlas_search_placeholder') || 'Try “fractions”, “self-regulation”, or “research”…'}
-                className="w-full min-h-11 appearance-none rounded-lg border border-slate-300 bg-slate-50 pl-9 pr-12 py-2 text-sm text-slate-800 placeholder:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:border-indigo-600"
+                className="w-full min-h-11 appearance-none rounded-lg border border-slate-300 bg-slate-50 ps-9 pe-12 py-2 text-sm text-slate-800 placeholder:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:border-indigo-600"
               />
               {atlasQuery && (
                 <button
                   type="button"
                   onClick={clearSearch}
                   aria-label={t('about.atlas_search_clear_aria') || 'Clear Atlas search'}
-                  className="absolute right-0 top-0 min-h-11 min-w-11 flex items-center justify-center rounded-r-lg text-slate-600 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600"
+                  className="absolute end-0 top-0 min-h-11 min-w-11 flex items-center justify-center rounded-r-lg text-slate-600 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600"
                 >
                   <span aria-hidden="true">&times;</span>
                 </button>
@@ -3329,7 +3336,7 @@ function InfoModal({
             <div className="space-y-6 text-slate-700" data-about-home="true">
               {/* What AlloFlow is, at a glance, its version and licence, and where to get help. */}
               <section className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-teal-50 p-4 sm:p-5 shadow-sm" aria-labelledby="about-alloflow-heading">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">{t('about.hero_eyebrow') || 'Free, open source, built on Universal Design for Learning'}</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-indigo-700">{t('about.hero_eyebrow') || 'Free, open source, built on Universal Design for Learning'}</p>
                 <h4 id="about-alloflow-heading" className="mt-1 text-xl font-extrabold leading-tight text-indigo-950">{t('about.intro_heading') || 'What AlloFlow is'}</h4>
                 <p className="mt-2 text-sm leading-relaxed">
                   {t('about.intro_body') || 'AlloFlow is a free, open-source toolkit for differentiated teaching. Teachers turn one source into adapted texts, glossaries, activities, and assessments, and students use the same tools with built-in reading and language supports. Many tools work without AI, and some work offline.'}
@@ -3346,7 +3353,7 @@ function InfoModal({
                           className="group w-full h-full min-h-11 rounded-xl border border-indigo-100 bg-white/80 px-2 py-2 text-center hover:border-indigo-300 hover:bg-white transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                         >
                           <span className="block text-xl font-extrabold tabular-nums text-indigo-800">{value}</span>
-                          <span className="block text-[11px] font-semibold leading-tight text-slate-600 group-hover:text-indigo-800">{label}</span>
+                          <span className="block text-xs font-semibold leading-tight text-slate-600 group-hover:text-indigo-800">{label}</span>
                           <span className="sr-only"> ({sr})</span>
                         </button>
                       </li>
@@ -3398,7 +3405,7 @@ function InfoModal({
                       type="button"
                       data-about-start={id}
                       onClick={onClick}
-                      className={(wide ? 'sm:col-span-2 ' : '') + 'group min-h-11 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left shadow-sm hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600'}
+                      className={(wide ? 'sm:col-span-2 ' : '') + 'group min-h-11 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-start shadow-sm hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600'}
                     >
                       <span className="shrink-0 rounded-lg bg-indigo-100 p-2 text-indigo-700"><Icon size={18} aria-hidden="true" /></span>
                       <span className="min-w-0 flex-1">
@@ -3414,7 +3421,7 @@ function InfoModal({
               {/* UDL: CAST's definition, the goal, then the three principles in CAST's order (why, what, how). */}
               <section aria-labelledby="about-udl-heading" className="space-y-3">
                 <h4 id="about-udl-heading" className="text-base font-bold text-slate-900">{t('about.what_is_udl') || 'What is UDL?'}</h4>
-                <div className="rounded-r-xl border-l-4 border-indigo-400 bg-indigo-50 px-4 py-3">
+                <div className="rounded-r-xl border-s-4 border-indigo-400 bg-indigo-50 px-4 py-3">
                   <blockquote><p className="text-sm leading-relaxed text-slate-800">{t('about.udl_definition') || 'Universal Design for Learning (UDL) is a framework to improve and optimize teaching and learning for all people based on scientific insights into how humans learn.'}</p></blockquote>
                   <p className="mt-1 text-xs font-semibold text-slate-600">{t('about.udl_definition_source') || 'CAST, the nonprofit that publishes the UDL Guidelines'}</p>
                 </div>
@@ -3470,7 +3477,7 @@ function InfoModal({
                         </div>
                         <h5 className="font-bold text-slate-800 text-sm">{title}</h5>
                       </div>
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">{tagline}</p>
+                      <p className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">{tagline}</p>
                       <p className="text-xs text-slate-600 mb-2 leading-relaxed">{desc}</p>
                       <ul className="space-y-0.5 text-xs text-slate-700 list-none -mx-2">
                         {points.map(([label, text, guide], index) => (
@@ -3480,7 +3487,7 @@ function InfoModal({
                                 type="button"
                                 data-about-guide-link={guide}
                                 onClick={() => openFeatureFromAbout(guide)}
-                                className="group w-full min-h-11 flex items-start gap-1.5 rounded-lg px-2 py-1.5 text-left hover:bg-white/80 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                className="group w-full min-h-11 flex items-start gap-1.5 rounded-lg px-2 py-1.5 text-start hover:bg-white/80 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                               >
                                 <span aria-hidden="true" className={'font-bold shrink-0 ' + tone[2]}>✓</span>
                                 <span className="min-w-0 flex-1"><strong className="underline decoration-dotted underline-offset-2 group-hover:decoration-solid">{label}</strong> {text}<span className="sr-only"> ({t('about.udl_point_guide_sr') || 'opens its guide'})</span></span>
@@ -3647,7 +3654,7 @@ function InfoModal({
                             <span aria-hidden="true">{emoji}</span> {label}
                           </h6>
                           {React.createElement(field === 'steps' ? 'ol' : 'ul', {
-                            className: 'space-y-1.5 text-xs pl-4 ' + (field === 'steps' ? 'list-decimal ' : 'list-disc ') + body,
+                            className: 'space-y-1.5 text-xs ps-4 ' + (field === 'steps' ? 'list-decimal ' : 'list-disc ') + body,
                           }, (selectedFeature[field] || []).map((item, idx) => (
                             <li key={idx} className="leading-snug">{item}</li>
                           )))}
@@ -3661,7 +3668,7 @@ function InfoModal({
                       <h5 className="font-bold text-slate-800 text-xs uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
                         <span aria-hidden="true">🔧</span> {t('about.fg_options') || 'Choices you can make'}
                       </h5>
-                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 list-none pl-1">
+                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 list-none ps-1">
                         {selectedFeature.options.map((item, idx) => (
                           <li key={idx} className="flex items-start gap-2 leading-tight">
                             <span aria-hidden="true" className="w-1.5 h-1.5 bg-indigo-500 rounded-full shrink-0 mt-1.5"/>
@@ -3691,7 +3698,7 @@ function InfoModal({
                       type="button"
                       data-feature-step="prev"
                       onClick={() => stepToFeature(prevFeature)}
-                      className="min-h-11 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                      className="min-h-11 flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-start hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                     >
                       <ArrowLeft size={16} className="shrink-0 text-indigo-600" aria-hidden="true" />
                       <span className="min-w-0">
@@ -3705,7 +3712,7 @@ function InfoModal({
                       type="button"
                       data-feature-step="next"
                       onClick={() => stepToFeature(nextFeature)}
-                      className="min-h-11 flex items-center justify-end gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-right hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                      className="min-h-11 flex items-center justify-end gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-end hover:border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                     >
                       <span className="min-w-0">
                         <span className="block text-xs text-slate-600">{t('about.fg_next') || 'Next guide'}<span className="sr-only">:</span></span>
@@ -3735,7 +3742,7 @@ function InfoModal({
                 <label htmlFor="feature-guide-search" className="block text-xs font-bold text-slate-700 mb-1.5">{t('about.fg_search_label') || 'Search the guides'}</label>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
-                    <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none" aria-hidden="true" />
+                    <Search size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-600 pointer-events-none" aria-hidden="true" />
                     <input
                       id="feature-guide-search"
                       type="search"
@@ -3751,7 +3758,7 @@ function InfoModal({
                         }
                       }}
                       placeholder={t('about.fg_search_placeholder') || 'Search by tool, category, or purpose…'}
-                      className="w-full min-h-11 rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm text-slate-800 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full min-h-11 rounded-lg border border-slate-300 bg-white ps-9 pe-3 py-2 text-sm text-slate-800 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
                   {featureQuery && (
@@ -3814,7 +3821,7 @@ function InfoModal({
                             key={feature.id}
                             data-feature-guide-key={feature.id}
                             onClick={(event) => openFeatureDetails(feature, categoryTitle, event.currentTarget)}
-                            className={`w-full min-h-11 p-3 rounded-lg border hover:shadow-md transition-all motion-reduce:transition-none cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${colorClass}`}
+                            className={`w-full min-h-11 p-3 rounded-lg border hover:shadow-md transition-all motion-reduce:transition-none cursor-pointer text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${colorClass}`}
                           >
                             <span className="font-bold flex items-center gap-2 mb-1 text-sm">
                               <IconComponent size={16} aria-hidden="true"/> {feature.title}

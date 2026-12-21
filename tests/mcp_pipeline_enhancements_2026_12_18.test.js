@@ -1612,7 +1612,7 @@ describe('AlloFlow Remediation MCP Enhancements (2026-12-18)', () => {
     const idxHtml = fs.readFileSync(portal.indexPath, 'utf8');
     expect(idxHtml).toContain('--brand:#0f2942;');
     expect(idxHtml).not.toContain('NaN');
-    expect(idxHtml).toContain('>Original</span>');
+    expect(idxHtml).toContain('class="pill unverified">Baseline unavailable</span>');
     const portalAlphaDir = path.join(tmp, 'portal-r21-alpha');
     const portalAlpha = ShowcaseBuilder.buildOrganizationShowcasePortal({
       outputDir: portalAlphaDir,

@@ -397,6 +397,7 @@ function validateExtractedBundle(bundleDir, expectedVersion = null) {
   if (expectedVersion && manifest.version !== expectedVersion) {
     throw new Error(`Extracted MCPB version ${manifest.version} does not match requested version ${expectedVersion}.`);
   }
+  verifyVendorManifestIfPresent(root);
 
   return {
     bundleDir: root,
@@ -625,7 +626,7 @@ async function ensureBundle({
         expectedSha = parseSha256Sums(fs.readFileSync(sumsPath, 'utf8'), BUNDLE_FILENAME);
       }
       const bundleUrl = releaseAssetUrl(version, BUNDLE_FILENAME);
-      log(`Downloading AlloFlow Remediation MCP v${version} (~84 MB, one-time)…`);
+      log(`Downloading AlloFlow Remediation MCP v${version} (one-time release download)…`);
       await downloadToFile(bundleUrl, downloadedBundlePath, { maxBytes: MAX_BUNDLE_BYTES });
       const actualSha = sha256File(downloadedBundlePath);
       if (actualSha !== expectedSha) {
@@ -657,6 +658,147 @@ async function ensureBundle({
   });
 }
 
+function verifyVendorManifestIfPresent(bundleDir) {
+  const vendorRoot = path.join(path.resolve(bundleDir), 'server', 'vendor');
+  const manifestPath = path.join(vendorRoot, 'manifest.json');
+  if (!fs.existsSync(manifestPath)) return { checked: 0 };
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+  if (!manifest || manifest.schema !== 1 || !Array.isArray(manifest.files)) return { checked: 0 };
+  let checked = 0;
+  for (const entry of manifest.files) {
+    if (!entry || typeof entry.path !== 'string' || entry.path.startsWith('/') || entry.path.includes('..')
+      || !/^[A-Za-z0-9._/-]+$/.test(entry.path) || !Number.isSafeInteger(entry.bytes) || !/^[a-f0-9]{64}$/.test(entry.sha256)) {
+      throw new Error('Unsafe vendor manifest entry in cached bundle: ' + JSON.stringify(entry));
+    }
+    const target = path.resolve(vendorRoot, ...entry.path.split('/'));
+    if (!target.startsWith(vendorRoot + path.sep)) throw new Error('Vendor manifest entry escapes vendor root: ' + entry.path);
+    const st = fs.lstatSync(target);
+    if (st.isSymbolicLink() || !st.isFile()) throw new Error('Cached vendor file missing or unsafe: ' + entry.path);
+    if (entry.normalize === 'lf') continue; // text notice normalized only at stage time
+    if (st.size !== entry.bytes) throw new Error('Cached vendor file size mismatch: ' + entry.path);
+    if (sha256File(target) !== entry.sha256) throw new Error('Cached vendor file SHA-256 mismatch: ' + entry.path);
+    checked += 1;
+  }
+  return { checked };
+}
+
+function isInstallLockActive(cacheRoot, lockKey) {
+  const lockPath = path.join(cacheRoot, `.install-${lockKey}.lock`);
+  if (!fs.existsSync(lockPath)) return false;
+  try {
+    const st = fs.lstatSync(lockPath);
+    if (!st.isFile() || st.isSymbolicLink()) return false;
+    const info = JSON.parse(fs.readFileSync(lockPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    const ageMs = Date.now() - (Number(info && info.startedAt) || st.mtimeMs);
+    if (ageMs > 10 * 60 * 1000) return false;
+    if (info && info.pid && !isProcessAlive(info.pid)) return false;
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function acquirePruneLockSync(cacheRoot) {
+  const lockPath = path.join(cacheRoot, '.install-prune.lock');
+  const payload = JSON.stringify({ pid: process.pid, startedAt: Date.now() }) + '\n';
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const fd = fs.openSync(lockPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+      try { fs.writeSync(fd, payload); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+      return () => { try { fs.rmSync(lockPath, { force: true }); } catch (_) {} };
+    } catch (err) {
+      if (!err || err.code !== 'EEXIST') throw err;
+      if (attempt === 0 && !isInstallLockActive(cacheRoot, 'prune')) {
+        try { fs.rmSync(lockPath, { force: true }); } catch (_) {}
+        continue;
+      }
+      throw new Error('Another cache prune operation is already running: ' + lockPath);
+    }
+  }
+  throw new Error('Could not acquire cache prune lock: ' + lockPath);
+}
+
+function pruneCache(cacheRoot, { keepVersions = 1, activeVersion = PKG.version, dryRun = false } = {}) {
+  if (typeof keepVersions !== 'number' || !Number.isInteger(keepVersions) || keepVersions < 0) {
+    throw new Error(`Invalid keepVersions value "${String(keepVersions)}" (expected a non-negative integer).`);
+  }
+  const root = path.resolve(cacheRoot || defaultCacheRoot());
+  if (!fs.existsSync(root)) return { cacheRoot: root, removed: [], kept: [], freedBytes: 0, dryRun: Boolean(dryRun) };
+  const keep = keepVersions;
+  const releaseLock = dryRun ? null : acquirePruneLockSync(root);
+  try {
+    const allDirs = fs.readdirSync(root, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && !e.isSymbolicLink());
+    const versionEntries = allDirs
+      .filter((e) => /^v\d+\.\d+\.\d+/.test(e.name))
+      .map((e) => {
+        const full = path.join(root, e.name);
+        const version = e.name.slice(1);
+        let mtimeMs = 0;
+        try { mtimeMs = fs.statSync(full).mtimeMs; } catch (_) {}
+        return { name: e.name, version, full, mtimeMs };
+      })
+      .sort((a, b) => b.mtimeMs - a.mtimeMs);
+    const localEntries = allDirs
+      .filter((e) => /^local-[a-f0-9]{16}$/i.test(e.name))
+      .map((e) => {
+        const full = path.join(root, e.name);
+        let mtimeMs = 0;
+        try { mtimeMs = fs.statSync(full).mtimeMs; } catch (_) {}
+        return { name: e.name, full, mtimeMs };
+      })
+      .sort((a, b) => b.mtimeMs - a.mtimeMs);
+    const STALE_TEMP_AGE_MS = 10 * 60 * 1000;
+    const now = Date.now();
+    const staleTempEntries = allDirs
+      .filter((e) => /^\.staging-/.test(e.name) || /\.old-\d+-\d+$/.test(e.name))
+      .map((e) => {
+        const full = path.join(root, e.name);
+        let mtimeMs = now;
+        try { mtimeMs = fs.statSync(full).mtimeMs; } catch (_) {}
+        return { name: e.name, full, mtimeMs };
+      })
+      .filter((e) => (now - e.mtimeMs) > STALE_TEMP_AGE_MS);
+
+    const kept = [];
+    const toRemove = [];
+    const activeEntries = versionEntries.filter((e) => e.version === activeVersion);
+    const otherEntries = versionEntries.filter((e) => e.version !== activeVersion);
+    for (const ent of activeEntries) kept.push(ent);
+    for (const ent of otherEntries) {
+      if (kept.length < keep || isInstallLockActive(root, ent.name)) kept.push(ent);
+      else toRemove.push(ent);
+    }
+    // Retain at most `keep` most recent local-<sha16> bundles (or 0 when keep === 0), skipping actively locked dirs.
+    for (const ent of localEntries) {
+      if ((localEntries.indexOf(ent) < keep && keep > 0) || isInstallLockActive(root, ent.name)) kept.push(ent);
+      else toRemove.push(ent);
+    }
+    for (const ent of staleTempEntries) toRemove.push(ent);
+
+    const removed = [];
+    let freedBytes = 0;
+    const dirBytes = (dir) => {
+      let sum = 0;
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (e.isSymbolicLink()) continue;
+        const p = path.join(dir, e.name);
+        if (e.isDirectory()) sum += dirBytes(p);
+        else if (e.isFile()) { try { sum += fs.statSync(p).size; } catch (_) {} }
+      }
+      return sum;
+    };
+    for (const ent of toRemove) {
+      try { freedBytes += dirBytes(ent.full); } catch (_) {}
+      if (!dryRun) fs.rmSync(ent.full, { recursive: true, force: true });
+      removed.push(ent.name);
+    }
+    return { cacheRoot: root, removed, kept: kept.map((k) => k.name), freedBytes, dryRun: Boolean(dryRun) };
+  } finally {
+    if (releaseLock) releaseLock();
+  }
+}
+
 module.exports = {
   PKG,
   REPO_SLUG,
@@ -673,7 +815,9 @@ module.exports = {
   parseSha256Sums,
   sha256File,
   extractZipSafe,
+  verifyVendorManifestIfPresent,
   validateExtractedBundle,
+  pruneCache,
   swapDirAtomic,
   resolveCheckoutBundle,
   readCachedBundleIfValid,

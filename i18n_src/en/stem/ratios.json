@@ -1,5 +1,9 @@
 {
   "ratios": {
+    "study_2d": "2D tape",
+    "study_3d": "3D unit blocks",
+    "study_compare": "Compare",
+    "study_views": "Ratio tape diagram views",
     "unit_want_named_got_percent": "Check the unit: this question asks for {unit}, not a percent.",
     "unit_want_named_got_dollars": "Check the unit: this question asks for {unit}, not dollars.",
     "unit_want_number_got_percent": "Check the unit: this question asks for a plain number, not a percent.",

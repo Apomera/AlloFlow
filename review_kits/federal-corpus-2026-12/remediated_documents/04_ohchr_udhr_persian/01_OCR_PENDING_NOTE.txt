@@ -1,0 +1,5 @@
+OCR / VISION REVIEW PENDING — Persian / Farsi (fa, RTL)
+Source PDF: 00_ORIGINAL_SOURCE.pdf (12 pages, 874,332 bytes, 11 scanned page images).
+Reason: Image-based scan containing only 56 stray Latin characters across pages 1-10 (no extractable Persian Unicode text).
+Required next step: Run Persian OCR + qualified native-language reviewer verification (RTL bidi ordering, digits, punctuation) before generating accessible HTML or tagged PDF.
+No text has been fabricated.

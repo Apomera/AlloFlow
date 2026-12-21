@@ -116,7 +116,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       '.theme-contrast [data-stem-tool-shell="gisStudio"] .gis-emblem-box, .theme-contrast [data-stem-tool-shell="gisStudio"] .gis-subject-badge, .theme-contrast [data-stem-tool-shell="gisStudio"] .gis-telemetry-pill, .theme-contrast [data-stem-tool-shell="gisStudio"] .gis-pipeline-strip { background: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="gisStudio"] .gis-starter-label { color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="gisStudio"] .gis-starter-chip, .theme-contrast [data-stem-tool-shell="gisStudio"] .gis-nav-btn { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
-      '.theme-contrast [data-stem-tool-shell="gisStudio"] .gis-starter-chip[data-active="true"], .theme-contrast [data-stem-tool-shell="gisStudio"] .gis-nav-btn[aria-current="page"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }'
+      '.theme-contrast [data-stem-tool-shell="gisStudio"] .gis-starter-chip[data-active="true"], .theme-contrast [data-stem-tool-shell="gisStudio"] .gis-nav-btn[aria-current="page"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }',
+      '.gis-workflow-details { margin-top: 8px; border-top: 1px solid rgba(94,234,212,0.22); padding-top: 6px; }',
+      '.gis-workflow-details > summary { cursor: pointer; font-size: 11px; font-weight: 700; color: #99f6e4; list-style-position: inside; min-height: 32px; display: list-item; padding: 3px 0; }',
+      '.gis-nav-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(94,234,212,0.18); }',
+      '@media (max-width: 640px) { .gis-hero-deck { padding: 10px 12px; margin-bottom: 10px; border-radius: 14px; } .gis-hero-top { gap: 8px; } .gis-hero-identity { gap: 10px; flex: 1 1 200px; } .gis-emblem-box { width: 40px; height: 40px; border-radius: 10px; } .gis-emblem-box svg { width: 28px; height: 28px; } .gis-hero-deck h1 { font-size: 20px !important; margin: 1px 0 2px !important; } .gis-hero-tagline { font-size: 11.5px !important; } .gis-telemetry-strip { margin-top: 6px; padding-top: 6px; gap: 5px; } .gis-pipeline-strip { margin-top: 6px; padding: 5px 6px; } .gis-starter-bar { margin-top: 6px; padding-top: 6px; } .gis-nav-strip { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: thin; } .gis-nav-strip .gis-nav-btn { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px !important; font-size: 12px; } }',
+      '.theme-contrast [data-stem-tool-shell="gisStudio"] .gis-workflow-details > summary { color: #ffff00 !important; }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -6537,7 +6542,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
         function mapView() {
           return h('div', { style: { display: 'grid', gap: 14 } },
-            h('details', { open: true, style: Object.assign({}, panel, { padding: 14 }) },
+            h('details', { style: Object.assign({}, panel, { padding: '10px 14px' }) },
               h('summary', { style: { cursor: 'pointer', color: '#f0fdfa', fontSize: 15, fontWeight: 900 } }, __alloT('stem.gisstudio.ui_start_a_first_investigation', 'Start a first investigation')),
               h('p', { style: { margin: '9px 0', color: '#b7d2df', fontSize: 12, lineHeight: 1.5 } }, __alloT('stem.gisstudio.ui_use_this_short_path_to_move_from_a_map_pattern', 'Use this short path to move from a map pattern to a defensible evidence handoff.')),
               h('ol', { style: { margin: '0 0 11px', paddingLeft: 22, color: '#dbeafe', fontSize: 11, lineHeight: 1.65 } },
@@ -9297,44 +9302,47 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     h('span', { style: { color: '#5eead4', fontSize: 11, fontWeight: 800, letterSpacing: '.09em' } }, gisText.kicker)
                   ),
                   h('h1', { style: { margin: '2px 0 4px', color: '#f0fdfa', fontSize: 25, lineHeight: 1.2 } }, gisText.title),
-                  h('p', { style: { margin: 0, color: '#cfe8f3', fontSize: 12.5, lineHeight: 1.45 } }, gisText.tagline)
+                  h('p', { className: 'gis-hero-tagline', style: { margin: 0, color: '#cfe8f3', fontSize: 12.5, lineHeight: 1.45 } }, gisText.tagline)
                 )
               ),
               h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
-                h('button', { type: 'button', onClick: addCurrentViewToStory, className: 'gis-nav-btn', style: Object.assign({}, control, { cursor: 'pointer', fontWeight: 700 }) }, gisText.addStory)
+                h('button', { type: 'button', onClick: addCurrentViewToStory, className: 'gis-nav-btn', style: Object.assign({}, control, { cursor: 'pointer', fontWeight: 700, padding: '7px 11px', fontSize: 12 }) }, gisText.addStory)
               )
             ),
-            // Live non-spoiler telemetry strip
-            h('div', { className: 'gis-telemetry-strip' },
-              h('span', { className: 'gis-telemetry-pill' }, '\uD83D\uDDFA\uFE0F ' + __alloT('stem.gisstudio.telemetry_region', 'Region: ') + localizedRegionLabel(activeRegionPack)),
-              h('span', { className: 'gis-telemetry-pill' }, '\uD83D\uDCCD ' + records.length + ' ' + __alloT('stem.gisstudio.telemetry_points', 'Locations') + (geoFeatures.length ? (' · ' + geoFeatures.length + ' ' + __alloT('stem.gisstudio.telemetry_polygons', 'Polygons')) : '')),
-              h('span', { className: 'gis-telemetry-pill' }, '\uD83C\uDF10 ' + __alloT('stem.gisstudio.telemetry_projection', 'Projection: ') + projection),
-              h('span', { className: 'gis-telemetry-pill' }, '\uD83D\uDEF0\uFE0F ' + basemapBadge)
-            ),
-            // Spatial Data Workflow Schematic (inline SVG, >=10.5px labels, reactive stage highlight)
-            h('div', { className: 'gis-pipeline-strip' },
-              h('svg', {
-                viewBox: '0 0 580 62', role: 'img',
-                'aria-label': __alloT('stem.gisstudio.a11y_spatial_workflow_diagram', 'GIS spatial analysis workflow: Acquire and project coordinates, map and classify layers across space and time, then analyze patterns and compose evidence reports'),
-                style: { width: '100%', maxHeight: 66, height: 'auto', display: 'block' }
-              },
-                h('line', { className: 'gis-flow-dash', x1: 174, y1: 31, x2: 208, y2: 31, stroke: '#5eead4', strokeWidth: 2, strokeDasharray: '5 4' }),
-                h('line', { className: 'gis-flow-dash', x1: 372, y1: 31, x2: 406, y2: 31, stroke: '#38bdf8', strokeWidth: 2, strokeDasharray: '5 4', style: { animationDelay: '-0.8s' } }),
-                h('rect', { x: 8, y: 9, width: 166, height: 44, rx: 10, fill: gisStage === 'acquire' ? 'rgba(20,184,166,0.34)' : 'rgba(15,48,64,0.6)', stroke: gisStage === 'acquire' ? '#5eead4' : '#3f6b82', strokeWidth: gisStage === 'acquire' ? 2 : 1.3 }),
-                gisStage === 'acquire' && h('circle', { className: 'gis-beacon-pulse', cx: 22, cy: 22, r: 4.5, fill: '#5eead4', opacity: 0.45 }),
-                gisStage === 'acquire' && h('circle', { cx: 22, cy: 22, r: 2.5, fill: '#5eead4' }),
-                h('text', { x: 91, y: 27, textAnchor: 'middle', fill: '#f0fdfa', fontSize: 11.5, fontWeight: 800 }, __alloT('stem.gisstudio.flow_acquire_title', '1. Acquire & Project')),
-                h('text', { x: 91, y: 43, textAnchor: 'middle', fill: '#bae6fd', fontSize: 10.5 }, __alloT('stem.gisstudio.flow_acquire_sub', 'CRS · CSV · GeoJSON')),
-                h('rect', { x: 208, y: 9, width: 164, height: 44, rx: 10, fill: gisStage === 'map' ? 'rgba(14,165,233,0.32)' : 'rgba(15,48,64,0.6)', stroke: gisStage === 'map' ? '#38bdf8' : '#3f6b82', strokeWidth: gisStage === 'map' ? 2 : 1.3 }),
-                gisStage === 'map' && h('circle', { className: 'gis-beacon-pulse', cx: 222, cy: 22, r: 4.5, fill: '#38bdf8', opacity: 0.45 }),
-                gisStage === 'map' && h('circle', { cx: 222, cy: 22, r: 2.5, fill: '#38bdf8' }),
-                h('text', { x: 290, y: 27, textAnchor: 'middle', fill: '#f0fdfa', fontSize: 11.5, fontWeight: 800 }, __alloT('stem.gisstudio.flow_map_title', '2. Map & Classify')),
-                h('text', { x: 290, y: 43, textAnchor: 'middle', fill: '#bae6fd', fontSize: 10.5 }, __alloT('stem.gisstudio.flow_map_sub', 'Layers · Compare · Raster')),
-                h('rect', { x: 406, y: 9, width: 166, height: 44, rx: 10, fill: gisStage === 'analyze' ? 'rgba(245,158,11,0.28)' : 'rgba(15,48,64,0.6)', stroke: gisStage === 'analyze' ? '#fbbf24' : '#3f6b82', strokeWidth: gisStage === 'analyze' ? 2 : 1.3 }),
-                gisStage === 'analyze' && h('circle', { className: 'gis-beacon-pulse', cx: 420, cy: 22, r: 4.5, fill: '#fbbf24', opacity: 0.45 }),
-                gisStage === 'analyze' && h('circle', { cx: 420, cy: 22, r: 2.5, fill: '#fbbf24' }),
-                h('text', { x: 489, y: 27, textAnchor: 'middle', fill: '#f0fdfa', fontSize: 11.5, fontWeight: 800 }, __alloT('stem.gisstudio.flow_analyze_title', '3. Analyze & Compose')),
-                h('text', { x: 489, y: 43, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5 }, __alloT('stem.gisstudio.flow_analyze_sub', 'Missions · Story · Evidence'))
+            h('details', { className: 'gis-workflow-details', 'data-gis-workflow-details': 'true' },
+              h('summary', null, localizedRegionLabel(activeRegionPack) + ' · ' + records.length + ' ' + __alloT('stem.gisstudio.telemetry_points', 'Locations') + ' · ' + projection + ' · ' + basemapBadge),
+              // Live non-spoiler telemetry strip
+              h('div', { className: 'gis-telemetry-strip' },
+                h('span', { className: 'gis-telemetry-pill' }, '\uD83D\uDDFA\uFE0F ' + __alloT('stem.gisstudio.telemetry_region', 'Region: ') + localizedRegionLabel(activeRegionPack)),
+                h('span', { className: 'gis-telemetry-pill' }, '\uD83D\uDCCD ' + records.length + ' ' + __alloT('stem.gisstudio.telemetry_points', 'Locations') + (geoFeatures.length ? (' · ' + geoFeatures.length + ' ' + __alloT('stem.gisstudio.telemetry_polygons', 'Polygons')) : '')),
+                h('span', { className: 'gis-telemetry-pill' }, '\uD83C\uDF10 ' + __alloT('stem.gisstudio.telemetry_projection', 'Projection: ') + projection),
+                h('span', { className: 'gis-telemetry-pill' }, '\uD83D\uDEF0\uFE0F ' + basemapBadge)
+              ),
+              // Spatial Data Workflow Schematic (inline SVG, >=10.5px labels, reactive stage highlight)
+              h('div', { className: 'gis-pipeline-strip' },
+                h('svg', {
+                  viewBox: '0 0 580 62', role: 'img',
+                  'aria-label': __alloT('stem.gisstudio.a11y_spatial_workflow_diagram', 'GIS spatial analysis workflow: Acquire and project coordinates, map and classify layers across space and time, then analyze patterns and compose evidence reports'),
+                  style: { width: '100%', maxHeight: 66, height: 'auto', display: 'block' }
+                },
+                  h('line', { className: 'gis-flow-dash', x1: 174, y1: 31, x2: 208, y2: 31, stroke: '#5eead4', strokeWidth: 2, strokeDasharray: '5 4' }),
+                  h('line', { className: 'gis-flow-dash', x1: 372, y1: 31, x2: 406, y2: 31, stroke: '#38bdf8', strokeWidth: 2, strokeDasharray: '5 4', style: { animationDelay: '-0.8s' } }),
+                  h('rect', { x: 8, y: 9, width: 166, height: 44, rx: 10, fill: gisStage === 'acquire' ? 'rgba(20,184,166,0.34)' : 'rgba(15,48,64,0.6)', stroke: gisStage === 'acquire' ? '#5eead4' : '#3f6b82', strokeWidth: gisStage === 'acquire' ? 2 : 1.3 }),
+                  gisStage === 'acquire' && h('circle', { className: 'gis-beacon-pulse', cx: 22, cy: 22, r: 4.5, fill: '#5eead4', opacity: 0.45 }),
+                  gisStage === 'acquire' && h('circle', { cx: 22, cy: 22, r: 2.5, fill: '#5eead4' }),
+                  h('text', { x: 91, y: 27, textAnchor: 'middle', fill: '#f0fdfa', fontSize: 11.5, fontWeight: 800 }, __alloT('stem.gisstudio.flow_acquire_title', '1. Acquire & Project')),
+                  h('text', { x: 91, y: 43, textAnchor: 'middle', fill: '#bae6fd', fontSize: 10.5 }, __alloT('stem.gisstudio.flow_acquire_sub', 'CRS · CSV · GeoJSON')),
+                  h('rect', { x: 208, y: 9, width: 164, height: 44, rx: 10, fill: gisStage === 'map' ? 'rgba(14,165,233,0.32)' : 'rgba(15,48,64,0.6)', stroke: gisStage === 'map' ? '#38bdf8' : '#3f6b82', strokeWidth: gisStage === 'map' ? 2 : 1.3 }),
+                  gisStage === 'map' && h('circle', { className: 'gis-beacon-pulse', cx: 222, cy: 22, r: 4.5, fill: '#38bdf8', opacity: 0.45 }),
+                  gisStage === 'map' && h('circle', { cx: 222, cy: 22, r: 2.5, fill: '#38bdf8' }),
+                  h('text', { x: 290, y: 27, textAnchor: 'middle', fill: '#f0fdfa', fontSize: 11.5, fontWeight: 800 }, __alloT('stem.gisstudio.flow_map_title', '2. Map & Classify')),
+                  h('text', { x: 290, y: 43, textAnchor: 'middle', fill: '#bae6fd', fontSize: 10.5 }, __alloT('stem.gisstudio.flow_map_sub', 'Layers · Compare · Raster')),
+                  h('rect', { x: 406, y: 9, width: 166, height: 44, rx: 10, fill: gisStage === 'analyze' ? 'rgba(245,158,11,0.28)' : 'rgba(15,48,64,0.6)', stroke: gisStage === 'analyze' ? '#fbbf24' : '#3f6b82', strokeWidth: gisStage === 'analyze' ? 2 : 1.3 }),
+                  gisStage === 'analyze' && h('circle', { className: 'gis-beacon-pulse', cx: 420, cy: 22, r: 4.5, fill: '#fbbf24', opacity: 0.45 }),
+                  gisStage === 'analyze' && h('circle', { cx: 420, cy: 22, r: 2.5, fill: '#fbbf24' }),
+                  h('text', { x: 489, y: 27, textAnchor: 'middle', fill: '#f0fdfa', fontSize: 11.5, fontWeight: 800 }, __alloT('stem.gisstudio.flow_analyze_title', '3. Analyze & Compose')),
+                  h('text', { x: 489, y: 43, textAnchor: 'middle', fill: '#fde68a', fontSize: 10.5 }, __alloT('stem.gisstudio.flow_analyze_sub', 'Missions · Story · Evidence'))
+                )
               )
             ),
             // One-click GIS starter workflow chips (44px touch targets, hidden when teacher-locked)
@@ -9359,7 +9367,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 )
               )
             ),
-            h('nav', { 'aria-label': gisText.sections, style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 12, paddingTop: 10, borderTop: '1px solid rgba(94,234,212,0.18)' } },
+            h('nav', { className: 'gis-nav-strip', 'aria-label': gisText.sections },
               tabs.map(function (item) {
                 var active = tab === item[0];
                 return h('button', { key: item[0], type: 'button', className: 'gis-nav-btn', onClick: function () { go(item[0]); }, 'aria-current': active ? 'page' : undefined, style: { padding: '9px 12px', borderRadius: 9, border: '1px solid ' + (active ? '#5eead4' : '#36586b'), background: active ? '#0f766e' : '#102536', color: '#fff', fontWeight: 800, cursor: 'pointer' } }, item[1]);

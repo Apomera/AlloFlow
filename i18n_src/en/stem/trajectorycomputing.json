@@ -1,5 +1,12 @@
 {
   "trajectorycomputing": {
+    "study_2d": "2D chart",
+    "study_3d": "3D flight arc",
+    "study_compare": "Compare",
+    "study_views": "Trajectory views",
+    "study_leg_base": "Baseline arc",
+    "study_leg_alt": "Comparison arc",
+    "study_leg_zone": "Target zone",
     "step": "Step",
     "substitution": "Substitution",
     "entered": "Entered",

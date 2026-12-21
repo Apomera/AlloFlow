@@ -964,7 +964,7 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
 
     // Doc 14: StudentAnalytics My Learning Journey
     const saJourneyBody = sliceBetween(saRaw, "const growthCard = (label, startVal, endVal, unit) => {", "const blob = new Blob");
-    const saJourneyHtml = docFn('saEscapeReportText', 't', 'date', 'hasHistory', 'snapshots', 'dateRangeLabel', 'first', 'latest', 'snapshotWsAccuracy', 'level', 'xp', 'avgQuizScore', 'totalActivities', 'wsAccuracy', 'wsFirstTryAccuracy', 'badgeCount', 'badges', 'masteredPhonemes', '_acWsText', '_acWsReportTablesHtml', 'sessionData', 'wsHistory', `${saJourneyBody}\nreturn html;`)(
+    const saJourneyHtml = docFn('saEscapeReportText', 't', 'date', 'hasHistory', 'snapshots', 'dateRangeLabel', 'first', 'latest', 'snapshotWsAccuracy', 'level', 'xp', 'avgQuizScore', 'totalActivities', 'wsAccuracy', 'wsFirstTryAccuracy', 'badgeCount', 'badgeNames', 'badges', 'masteredPhonemes', '_acWsText', '_acWsReportTablesHtml', 'sessionData', 'wsHistory', `${saJourneyBody}\nreturn html;`)(
       esc, (k) => k === 'learner.my_learning_journey' ? 'My Learning Journey' : k,
       'April 12, 2026', true,
       [{ date: '2026-04-01', quizAvg: 75, totalActivities: 4, wsAccuracy: 78 }, { date: '2026-04-12', quizAvg: 92, totalActivities: 10, wsAccuracy: 94 }],
@@ -972,7 +972,7 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
       { date: '2026-04-01', quizAvg: 75, totalActivities: 4, wsAccuracy: 78 },
       { date: '2026-04-12', quizAvg: 92, totalActivities: 10, wsAccuracy: 94 },
       (snap) => snap.wsAccuracy,
-      4, 430, 92, 10, 94, 88, 1, { 'Watershed Explorer': true }, [['sh', { mastered: true }]],
+      4, 430, 92, 10, 94, 88, 1, ['Watershed Explorer'], { 'Watershed Explorer': true }, [['sh', { mastered: true }]],
       (_, __, fb) => fb, () => '', {}, []
     );
 

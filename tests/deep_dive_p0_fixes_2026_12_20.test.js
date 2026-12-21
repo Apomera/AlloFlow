@@ -308,7 +308,7 @@ describe('Deep-dive P0 fixes (2026-12-20)', () => {
   it('review_kits stay link-clean, parity-synced, and free of 350-doc drift', () => {
     const kitsRoot = path.join(ROOT, 'review_kits');
     const kits = fs.readdirSync(kitsRoot).filter((d) => fs.statSync(path.join(kitsRoot, d)).isDirectory());
-    expect(kits.length).toBe(10);
+    expect(kits.length).toBe(12);
 
     for (const k of kits) {
       const idx = path.join(kitsRoot, k, 'index.html');

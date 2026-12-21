@@ -66,6 +66,9 @@
     if (activeAudioEl) { try { activeAudioEl.pause(); } catch (_) {} activeAudioEl = null; }
     try { if (root && root.speechSynthesis) root.speechSynthesis.cancel(); } catch (_) {}
   }
+  if (root && typeof root.addEventListener === 'function') {
+    try { root.addEventListener('pagehide', stopAudio); } catch (_) {}
+  }
 
   function playRecordedUri(uri, opts) {
     if (!uri || typeof uri !== 'string' || uri.indexOf('data:audio/') !== 0 || !root || typeof root.Audio !== 'function') return false;
@@ -306,6 +309,7 @@
       + '    speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(String(txt));\n'
       + '    u.voice = v; u.rate = slow ? 0.75 : 1.0; if(cb) u.onend = cb; speechSynthesis.speak(u);\n'
       + '  }\n'
+      + '  window.addEventListener("pagehide", function(){ if(activeClip){ activeClip.pause(); activeClip = null; } if(window.speechSynthesis) speechSynthesis.cancel(); });\n'
       + '  function playTiles(tiles, container){\n'
       + '    var i = 0, btns = container.querySelectorAll(".tile");\n'
       + '    function next(){\n'

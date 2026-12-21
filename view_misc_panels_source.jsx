@@ -188,6 +188,10 @@ function _ensureMiscPanelsA11yCss() {
   const SOLID_EX = ':not([role="img"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-indigo-9"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-purple-6"]):not([class*="bg-purple-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-green-6"]):not([class*="bg-green-7"]):not([class*="bg-teal-7"]):not([class*="bg-cyan-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-rose-6"]):not([class*="bg-rose-7"]):not([class*="bg-amber-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]):not([class*="from-indigo-6"]):not([class*="from-indigo-7"]):not([class*="from-violet-6"]):not([class*="from-violet-7"]):not([class*="from-purple-6"]):not([class*="from-purple-7"]):not([class*="from-slate-8"]):not([class*="from-slate-9"])';
   style.textContent =
     R + ' button,' + R + ' a,' + R + ' summary,' + R + ' [role="button"],' + R + ' input,' + R + ' select,' + R + ' textarea{touch-action:manipulation}' +
+    R + ' [data-group-modal-header]{padding-inline-end:4rem}' +
+    R + ' [data-group-modal-title]{flex-basis:16rem}' +
+    R + ' [data-group-modal-close]{inset-inline-end:1rem}' +
+    '@media (min-width:640px){' + R + ' [data-group-modal-header]{padding-inline-end:1.25rem}}' +
     R + ' :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
     '@media (forced-colors: active){' + R + ' :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
     '@media (prefers-reduced-motion: reduce){' + R + ',' + R + ' *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' +
@@ -195,7 +199,7 @@ function _ensureMiscPanelsA11yCss() {
     /* Reading themes (warm, cream, sage, sky, dim) */
     RT + ' ' + R + '{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}' +
     RT + ' ' + R + ' .allo-tour-controls{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important}' +
-    RT + ' ' + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,output,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]' + SOLID_EX + '{background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}' +
+    RT + ' ' + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,output,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]:not([data-diff-swatch])' + SOLID_EX + '{background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}' +
     RT + ' ' + R + ' :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-purple-6"]):not([class*="bg-purple-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-rose-6"]):not([class*="bg-rose-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]){color:var(--allo-rt-fg,#1f2937)!important}' +
     RT + ' ' + R + ' :where([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-purple-6"],[class*="bg-purple-7"],[class*="from-indigo-6"],[class*="from-indigo-7"],[class*="from-violet-6"],[class*="from-violet-7"]){background-color:#4338ca!important;color:#ffffff!important}' +
     RT + ' ' + R + ' :where([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-purple-6"],[class*="bg-purple-7"],[class*="from-indigo-6"],[class*="from-indigo-7"],[class*="from-violet-6"],[class*="from-violet-7"]) *{color:#ffffff!important}' +
@@ -211,7 +215,7 @@ function _ensureMiscPanelsA11yCss() {
     /* Dark mode */
     DK + ' ' + R + '{background-color:#0f172a!important;color:#f1f5f9!important;border-color:#334155!important}' +
     DK + ' ' + R + ' .allo-tour-controls{background-color:#0f172a!important;color:#f1f5f9!important}' +
-    DK + ' ' + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,output,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]' + SOLID_EX + '{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#334155!important}' +
+    DK + ' ' + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,output,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]:not([data-diff-swatch])' + SOLID_EX + '{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#334155!important}' +
     DK + ' ' + R + ' :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white){color:#e2e8f0!important}' +
     DK + ' ' + R + ' :where([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-purple-6"],[class*="bg-purple-7"],[class*="from-indigo-6"],[class*="from-indigo-7"],[class*="from-violet-6"],[class*="from-violet-7"]){background-color:#3730a3!important;color:#ffffff!important}' +
     DK + ' ' + R + ' :where([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-purple-6"],[class*="bg-purple-7"],[class*="from-indigo-6"],[class*="from-indigo-7"],[class*="from-violet-6"],[class*="from-violet-7"]) *{color:#ffffff!important}' +
@@ -220,6 +224,14 @@ function _ensureMiscPanelsA11yCss() {
     DK + ' ' + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#b91c1c!important;color:#ffffff!important}' +
     DK + ' ' + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#ffffff!important}' +
     DK + ' ' + R + ' button' + SOLID_EX + '{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#475569!important}' +
+    DK + ' ' + R + ' button:disabled{background-color:#0f172a!important;border:1px dashed #64748b!important;color:#94a3b8!important;opacity:1!important}' +
+    DK + ' ' + R + ' ins.bg-emerald-100{background-color:#064e3b!important;color:#ecfdf5!important}' +
+    DK + ' ' + R + ' del.bg-rose-100,' + DK + ' ' + R + ' del.bg-rose-200{background-color:#881337!important;color:#fff1f2!important}' +
+    DK + ' ' + R + ' del.bg-amber-100{background-color:#78350f!important;color:#fef3c7!important}' +
+    DK + ' ' + R + ' del sup{color:#fecdd3!important}' +
+    DK + ' ' + R + ' [data-diff-swatch="add"]{background-color:#064e3b!important;border-color:#34d399!important}' +
+    DK + ' ' + R + ' [data-diff-swatch="del"]{background-color:#881337!important;border-color:#fb7185!important}' +
+    DK + ' ' + R + ' [data-diff-swatch="same"]{background-color:#334155!important;border-color:#94a3b8!important}' +
     DK + ' ' + R + ' :where(input,select,textarea){background-color:#020617!important;color:#f8fafc!important;border-color:#475569!important}' +
     DK + ' ' + R + ' :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}' +
     DK + ' ' + R + ' kbd{background-color:#0f172a!important;color:#f8fafc!important;border:1px solid #64748b!important}' +
@@ -228,14 +240,25 @@ function _ensureMiscPanelsA11yCss() {
     /* High Contrast */
     HC + ' ' + R + '{background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}' +
     HC + ' ' + R + ' .allo-tour-controls{background-color:#000000!important;color:#ffffff!important}' +
-    HC + ' ' + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,output,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]:not([role="img"]){background-color:#000000!important;background-image:none!important;color:#ffffff!important;border-color:#ffff00!important}' +
+    HC + ' ' + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,output,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]:not([role="img"]):not([data-diff-swatch]){background-color:#000000!important;background-image:none!important;color:#ffffff!important;border-color:#ffff00!important}' +
     HC + ' ' + R + ' :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,label,legend,summary,span,strong,em,small,code,kbd,output,div):not([role="img"]){color:#ffffff!important}' +
     HC + ' ' + R + ' strong[class~="bg-yellow-400"]{background-color:#ffff00!important;color:#000000!important}' +
     HC + ' ' + R + ' a{color:#ffff00!important;text-decoration:underline!important}' +
     HC + ' ' + R + ' button{background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}' +
     HC + ' ' + R + ' button *{color:#ffff00!important}' +
-    HC + ' ' + R + ' button:is([aria-pressed="true"],[aria-checked="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-purple-6"],[class*="bg-purple-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' +
-    HC + ' ' + R + ' button:is([aria-pressed="true"],[aria-checked="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-purple-6"],[class*="bg-purple-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]) *{color:#000000!important}' +
+    HC + ' ' + R + ' button:hover:not(:disabled){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' +
+    HC + ' ' + R + ' button:hover:not(:disabled) *{color:#000000!important}' +
+    HC + ' ' + R + ' button:not(:disabled):is([aria-pressed="true"],[aria-checked="true"],[aria-current="page"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-purple-6"],[class*="bg-purple-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' +
+    HC + ' ' + R + ' button:not(:disabled):is([aria-pressed="true"],[aria-checked="true"],[aria-current="page"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-purple-6"],[class*="bg-purple-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#000000!important}' +
+    HC + ' ' + R + ' button:disabled{background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}' +
+    HC + ' ' + R + ' button:disabled *{color:#cbd5e1!important}' +
+    HC + ' ' + R + ' ins{background-color:#000000!important;color:#86efac!important;border-bottom:2px solid #86efac!important}' +
+    HC + ' ' + R + ' del{background-color:#000000!important;color:#fca5a5!important;text-decoration:line-through!important}' +
+    HC + ' ' + R + ' del.bg-amber-100{background-color:#000000!important;color:#fde047!important;border:1px solid #fde047!important}' +
+    HC + ' ' + R + ' del sup{color:#fca5a5!important}' +
+    HC + ' ' + R + ' [data-diff-swatch="add"]{background-color:#86efac!important;border-color:#86efac!important}' +
+    HC + ' ' + R + ' [data-diff-swatch="del"]{background-color:#fca5a5!important;border-color:#fca5a5!important}' +
+    HC + ' ' + R + ' [data-diff-swatch="same"]{background-color:#ffffff!important;border-color:#ffffff!important}' +
     HC + ' ' + R + ' :where(input,select,textarea){background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}' +
     HC + ' ' + R + ' :where(input,textarea)::placeholder{color:#e2e8f0!important;opacity:1!important}' +
     HC + ' ' + R + ' :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}' +
@@ -826,31 +849,31 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
                     <button type="button"
                       key={g}
                       onClick={() => _onTryGranularityChange(g)}
-                      className={`px-3 py-1 font-bold transition-colors ${diffGranularity === g ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
+                      className={`min-h-11 px-3 py-1 font-bold transition-colors ${diffGranularity === g ? 'bg-indigo-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
                       aria-pressed={diffGranularity === g}
                     >{g.charAt(0).toUpperCase() + g.slice(1)}</button>
                   ))}
                 </div>
                 {_chunks && (
-                  <div className="flex items-center gap-3 ml-2 text-xs">
-                    <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-emerald-200 border border-emerald-400" /> <span className="font-bold text-emerald-700">{_ins.toLocaleString()}</span> {dvText('added', 'added')}</span>
-                    <span className="inline-flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-rose-200 border border-rose-400" /> <span className="font-bold text-rose-700">{_del.toLocaleString()}</span> {dvText('removed', 'removed')}</span>
-                    <span className="inline-flex items-center gap-1 text-slate-600"><span className="w-3 h-3 rounded-sm bg-slate-100 border border-slate-400" /> <span className="font-bold">{_same.toLocaleString()}</span> {dvText('unchanged', 'unchanged')}</span>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs min-w-0">
+                    <span className="inline-flex items-center gap-1"><span data-diff-swatch="add" aria-hidden="true" className="w-3 h-3 rounded-sm bg-emerald-200 border border-emerald-400" /> <span className="font-bold text-emerald-700">{_ins.toLocaleString()}</span> {dvText('added', 'added')}</span>
+                    <span className="inline-flex items-center gap-1"><span data-diff-swatch="del" aria-hidden="true" className="w-3 h-3 rounded-sm bg-rose-200 border border-rose-400" /> <span className="font-bold text-rose-700">{_del.toLocaleString()}</span> {dvText('removed', 'removed')}</span>
+                    <span className="inline-flex items-center gap-1 text-slate-600"><span data-diff-swatch="same" aria-hidden="true" className="w-3 h-3 rounded-sm bg-slate-100 border border-slate-400" /> <span className="font-bold">{_same.toLocaleString()}</span> {dvText('unchanged', 'unchanged')}</span>
                     {_rejCount > 0 && (
-                      <span className="inline-flex items-center gap-1 ml-1 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded font-bold text-amber-800">
+                      <span className="inline-flex items-center gap-1 ms-1 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded font-bold text-amber-800">
                         {dvText('rejected_count', '{count} rejected', { count: _rejCount.toLocaleString() })}
-                        <button type="button" onClick={_undoAllRejections} className="ml-1 underline hover:no-underline text-amber-900" title={t('diff_view.undo_all_tooltip') || 'Undo every rejection in this view'}>{t('diff_view.undo_all_button') || 'undo all'}</button>
+                        <button type="button" onClick={_undoAllRejections} className="ms-1 min-h-11 inline-flex items-center px-1.5 underline hover:no-underline text-amber-900" title={t('diff_view.undo_all_tooltip') || 'Undo every rejection in this view'}>{t('diff_view.undo_all_button') || 'undo all'}</button>
                       </span>
                     )}
                     {_ocrEnabled && _ocrHighCount > 0 && (
-                      <span className="inline-flex items-center gap-1 ml-1 bg-rose-200 border border-rose-500 px-1.5 py-0.5 rounded font-bold text-rose-900" title={dvText('ocr_high_title', "Tokens that both Tesseract and Vision OCR saw in the source but that don't appear in the remediated final — high-confidence accidental drops.")}>
+                      <span className="inline-flex items-center gap-1 ms-1 bg-rose-200 border border-rose-500 px-1.5 py-0.5 rounded font-bold text-rose-900" title={dvText('ocr_high_title', "Tokens that both Tesseract and Vision OCR saw in the source but that don't appear in the remediated final — high-confidence accidental drops.")}>
                         <span aria-hidden="true">✓✓</span>
                         <span className="sr-only">{dvText('ocr_high_sr', 'Both OCR engines agreed:')}</span>
                         <span>{dvText('ocr_high_count', '{count} likely dropped', { count: _ocrHighCount.toLocaleString() })}</span>
                       </span>
                     )}
                     {_ocrEnabled && _ocrMedCount > 0 && (
-                      <span className="inline-flex items-center gap-1 ml-1 bg-amber-100 border border-amber-400 px-1.5 py-0.5 rounded font-bold text-amber-800" title={dvText('ocr_med_title', 'Tokens that ONE OCR engine saw but the other did not — could be a hallucination by the engine that saw it, or a real miss by the other. Review.')}>
+                      <span className="inline-flex items-center gap-1 ms-1 bg-amber-100 border border-amber-400 px-1.5 py-0.5 rounded font-bold text-amber-800" title={dvText('ocr_med_title', 'Tokens that ONE OCR engine saw but the other did not — could be a hallucination by the engine that saw it, or a real miss by the other. Review.')}>
                         <span aria-hidden="true">✓?</span>
                         <span className="sr-only">{dvText('ocr_med_sr', 'One OCR engine only:')}</span>
                         <span>{dvText('ocr_med_count', '{count} needs review', { count: _ocrMedCount.toLocaleString() })}</span>
@@ -858,8 +881,8 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
                     )}
                   </div>
                 )}
-                <div className="ml-auto text-xs text-slate-600">
-                  <span className="font-mono">{_src.length.toLocaleString()}</span> → <span className="font-mono">{_fin.length.toLocaleString()}</span> {dvText('chars_label', 'chars')}
+                <div className="ms-auto text-xs text-slate-600">
+                  <bdi dir="ltr"><span className="font-mono">{_src.length.toLocaleString()}</span> → <span className="font-mono">{_fin.length.toLocaleString()}</span></bdi> {dvText('chars_label', 'chars')}
                 </div>
               </div>
               <div
@@ -893,7 +916,7 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
                         setDiffChunks(null);
                         if (typeof setDiffRebuildNonce === 'function') setDiffRebuildNonce(n => n + 1);
                       }}
-                      className="shrink-0 px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white rounded-md font-bold text-[12px]"
+                      className="shrink-0 min-h-11 px-3 py-1.5 bg-amber-700 hover:bg-amber-800 text-white rounded-md font-bold text-[12px]"
                       title={t('diff_view.rebuild_tooltip') || 'Clear the diff cache and recompute chunks against the current source ↔ remediated pair.'}
                     >{t('diff_view.rebuild_button') || 'Rebuild diff'}</button>
                   </div>
@@ -917,18 +940,19 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
                           key={item.id}
                           type="button"
                           onClick={() => _scrollToChunk(item.id)}
-                          className="px-2 py-0.5 text-[12px] font-mono bg-white text-rose-900 border border-rose-400 rounded hover:bg-rose-100 hover:ring-1 hover:ring-rose-500"
+                          className="min-h-11 px-2.5 py-1 text-[12px] font-mono bg-white text-rose-900 border border-rose-400 rounded hover:bg-rose-100 hover:ring-1 hover:ring-rose-500"
                           title={dvText('token_scroll_title', 'Click to scroll to this token in the diff')}
                         >{String(item.value).trim().slice(0, 40)}{String(item.value).length > 40 ? '…' : ''}</button>
                       ))}
                       {_ocrHighList.length > 100 && (
-                        <span className="text-xs text-rose-700 self-center ml-1">{dvText('ocr_panel_more', '…and {count} more in the diff below', { count: _ocrHighList.length - 100 })}</span>
+                        <span className="text-xs text-rose-700 self-center ms-1">{dvText('ocr_panel_more', '…and {count} more in the diff below', { count: _ocrHighList.length - 100 })}</span>
                       )}
                     </div>
                   </details>
                 )}
                 {diffLibReady && _chunks && (
                   <pre
+                    dir="auto"
                     className="whitespace-pre-wrap font-sans text-[13px] leading-relaxed text-slate-800 bg-white rounded-lg p-4 border border-slate-400"
                     onMouseUp={_onDiffMouseUp}
                   >
@@ -978,7 +1002,7 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
                             onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDiffChunk(c.id); } }}
                             className={`${_delCls} rounded px-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${baseCls}`}
                             title={_delTitle}
-                          >{c.value}{_ocrTag && _ocrTag.ocrConfidence === 'high' && (<sup aria-hidden="true" className="text-[8px] ml-0.5 text-rose-700">✓✓</sup>)}</del>
+                          >{c.value}{_ocrTag && _ocrTag.ocrConfidence === 'high' && (<sup aria-hidden="true" className="text-xs ms-0.5 text-rose-700">✓✓</sup>)}</del>
                         );
                       }
                       return (<span key={c.id} data-chunk-id={c.id}>{c.value}</span>);
@@ -1029,7 +1053,7 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
                   <button type="button"
                     onClick={_revertLastApply}
                     disabled={applyingRemarkup}
-                    className="ml-auto min-h-11 px-3 py-1.5 bg-white border border-slate-400 hover:bg-slate-100 disabled:opacity-60 text-slate-800 rounded-md font-bold inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700"
+                    className="ms-auto min-h-11 px-3 py-1.5 bg-white border border-slate-400 hover:bg-slate-100 disabled:opacity-60 text-slate-800 rounded-md font-bold inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700"
                     title={t('diff_view.revert_tooltip') || 'Restore the accessible HTML to the state before your last Apply & Export'}
                   >
                     <span aria-hidden="true">↶ </span>{dvText('revert_button', 'Revert last Apply')}
@@ -1040,7 +1064,7 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
                     onClick={_applyAndExport}
                     disabled={applyingRemarkup}
                     aria-busy={applyingRemarkup ? 'true' : undefined}
-                    className={(_canRevert ? '' : 'ml-auto ') + 'min-h-11 px-3 py-1.5 bg-indigo-700 hover:bg-indigo-800 disabled:opacity-60 text-white rounded-md font-bold inline-flex items-center gap-1.5 shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-1'}
+                    className={(_canRevert ? '' : 'ms-auto ') + 'min-h-11 px-3 py-1.5 bg-indigo-700 hover:bg-indigo-800 disabled:opacity-60 text-white rounded-md font-bold inline-flex items-center gap-1.5 shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-1'}
                     title={t('diff_view.apply_export_tooltip') || "Apply rejections via text surgery (preserves all markup, instant, no Gemini call). Falls back to Gemini round-trip only if surgery can't map some chunks."}
                   >
                     {applyingRemarkup ? <><RefreshCw size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> {dvText('applying', 'Applying…')}</> : <><span aria-hidden="true">✓ </span>{dvText('apply_export_button', 'Apply & Export ({count})', { count: _rejCount })}</>}
@@ -1050,7 +1074,7 @@ function PdfDiffViewer(props) { if (props && typeof props.t === 'function') _all
             </div>
             {diffConfirmation && (
               <div role="presentation" className="fixed inset-0 z-[320] bg-slate-950/70 flex items-center justify-center p-4">
-                <div ref={diffConfirmRef} role="alertdialog" aria-modal="true" aria-labelledby="allo-diff-confirm-title" aria-describedby="allo-diff-confirm-message" tabIndex={-1}
+                <div ref={diffConfirmRef} data-misc-panel="true" role="alertdialog" aria-modal="true" aria-labelledby="allo-diff-confirm-title" aria-describedby="allo-diff-confirm-message" tabIndex={-1}
                   onKeyDown={(event) => {
                     event.stopPropagation();
                     if (event.key === 'Escape') { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; event.preventDefault(); finishDiffConfirmation(false); return; }
@@ -1240,8 +1264,8 @@ function GroupSessionModal(props) { if (props && typeof props.t === 'function') 
             onClick={e => { const allow = groupBackdropDownRef.current !== false; groupBackdropDownRef.current = null; if (e.target === e.currentTarget && allow) handleSetShowGroupModalToFalse(); }}
             data-help-key="group_modal_container">
             <div ref={groupDialogRef} tabIndex={-1} onKeyDown={containGroupFocus} className="bg-white rounded-2xl shadow-2xl w-[95vw] h-[90vh] relative animate-in motion-reduce:animate-none zoom-in-95 duration-200 flex flex-col overflow-hidden" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="group-session-title" aria-describedby="group-session-description" data-misc-panel="true">
-                <div className="flex flex-wrap items-center justify-between gap-3 p-5 border-b border-slate-200 bg-gradient-to-r from-purple-50 to-indigo-50 flex-shrink-0">
-                    <div className="flex items-center gap-4">
+                <div data-group-modal-header className="flex flex-wrap items-start justify-between gap-3 p-5 pe-16 sm:pe-5 border-b border-slate-200 bg-gradient-to-r from-purple-50 to-indigo-50 flex-shrink-0 relative">
+                    <div data-group-modal-title className="flex items-center gap-4 min-w-0 flex-1 basis-[16rem]">
                         <div className="bg-purple-600 p-3 rounded-xl shadow-md" aria-hidden="true">
                             <Users size={28} className="text-white" aria-hidden="true" />
                         </div>
@@ -1276,7 +1300,7 @@ function GroupSessionModal(props) { if (props && typeof props.t === 'function') 
                             <Plus size={18} aria-hidden="true" /> {t('groups.add_button') || 'Add Group'}
                         </button>
                     </div>
-                    <button ref={groupCloseRef} type="button" onClick={handleSetShowGroupModalToFalse} className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-white/80 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-700" aria-label={t('common.close') || 'Close'}>
+                    <button ref={groupCloseRef} data-group-modal-close type="button" onClick={handleSetShowGroupModalToFalse} className="shrink-0 sm:static absolute top-4 end-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-white/80 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-700" aria-label={t('common.close') || 'Close'}>
                         <X size={24} aria-hidden="true"/>
                     </button>
                 </div>
@@ -1285,8 +1309,8 @@ function GroupSessionModal(props) { if (props && typeof props.t === 'function') 
                         <div className="flex items-center gap-2 mb-3">
                             <FileText size={16} className="text-indigo-600" aria-hidden="true" />
                             <h3 className="text-sm font-bold text-indigo-700 uppercase tracking-wider">{t('groups.resource_library') || 'Resource Library'}</h3>
-                            <span className="text-xs text-slate-600 ml-2">{gsText('resource_count', '({count} items)', { count: sessionData.resources?.length || 0 })}</span>
-                            <span className="text-xs text-purple-700 ml-auto italic flex items-center gap-1">
+                            <span className="text-xs text-slate-600 ms-2">{gsText('resource_count', '({count} items)', { count: sessionData.resources?.length || 0 })}</span>
+                            <span className="text-xs text-purple-700 ms-auto italic flex items-center gap-1">
                                 <GripVertical size={12} aria-hidden="true" /> {t('groups.drag_to_reorder') || 'Drag or use Move earlier/later'}
                             </span>
                         </div>
@@ -1384,7 +1408,7 @@ function GroupSessionModal(props) { if (props && typeof props.t === 'function') 
                             <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
                                 <Layers size={14} aria-hidden="true" /> {t('groups.active_groups') || 'Active Groups'}
                             </h3>
-                            <div className="flex-1 space-y-3 overflow-y-auto custom-scrollbar pr-1" data-help-key="group_active_list">
+                            <div className="flex-1 space-y-3 overflow-y-auto custom-scrollbar pe-1" data-help-key="group_active_list">
                                 {sessionData.groups && activeSessionGroups.map(([gid, group]) => (
                                     <div key={gid} className="bg-white p-4 rounded-xl border border-slate-400 shadow-sm hover:shadow-md transition-shadow motion-reduce:transition-none">
                                         <div className="flex justify-between items-center mb-3">
@@ -1799,7 +1823,7 @@ function FluencyModePanel(props) { if (props && typeof props.t === 'function') _
                             )}
                             </>)}
                             {evidenceSummary && (
-                                <div className={`mb-4 rounded-xl border p-3 text-left ${evidenceSummary.benchmarkReady ? 'bg-emerald-50 border-emerald-200' : 'bg-sky-50 border-sky-200'}`}>
+                                <div className={`mb-4 rounded-xl border p-3 text-start ${evidenceSummary.benchmarkReady ? 'bg-emerald-50 border-emerald-200' : 'bg-sky-50 border-sky-200'}`}>
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="text-xs font-black text-slate-700 uppercase tracking-wide">{flText('evidence_title', 'Recent reading evidence')}</div>
                                         <div className="text-xs font-bold text-slate-700">
@@ -1916,7 +1940,7 @@ function FluencyModePanel(props) { if (props && typeof props.t === 'function') _
                             })()}
                             {fluencyFeedback && (
                                 <div className="mb-6 animate-in motion-reduce:animate-none slide-in-from-bottom-2 fade-in">
-                                    <div className="flex items-start gap-2 text-left bg-indigo-50 p-3 rounded-lg border border-indigo-100">
+                                    <div className="flex items-start gap-2 text-start bg-indigo-50 p-3 rounded-lg border border-indigo-100">
                                         <div className="bg-indigo-100 p-1.5 rounded-full text-indigo-600 mt-0.5 shrink-0" aria-hidden="true"><Sparkles size={14} aria-hidden="true"/></div>
                                         <div className="text-sm text-indigo-900 leading-relaxed font-medium">
                                             {fluencyFeedback}
@@ -1925,7 +1949,7 @@ function FluencyModePanel(props) { if (props && typeof props.t === 'function') _
                                 </div>
                             )}
                             <div className={`mb-4 rounded-xl border p-3 flex flex-wrap items-center justify-between gap-3 ${fluencyResult.review?.status === 'reviewed' ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'}`}>
-                                <div className="text-left">
+                                <div className="text-start">
                                     <div className="text-xs font-black text-slate-700 uppercase tracking-wide">
                                         {fluencyResult.review?.status === 'reviewed'
                                             ? flText('record_reviewed', 'Teacher-reviewed running record')
@@ -1947,7 +1971,7 @@ function FluencyModePanel(props) { if (props && typeof props.t === 'function') _
                                     <button
                                         type="button"
                                         onClick={beginFluencyReview}
-                                        className="px-3 py-2 rounded-lg text-xs font-bold bg-white text-indigo-700 border border-indigo-300 hover:bg-indigo-50"
+                                        className="min-h-11 px-3 py-2 rounded-lg text-xs font-bold bg-white text-indigo-700 border border-indigo-300 hover:bg-indigo-50"
                                         aria-label={flText('review_button_aria', 'Review and correct the automated running record')}
                                     >
                                         {flText('review_button', 'Review word classifications')}
@@ -1956,7 +1980,7 @@ function FluencyModePanel(props) { if (props && typeof props.t === 'function') _
                             </div>
                             {isReviewingFluency && fluencyReviewDraft && (
                                 <div className="w-full rounded-xl border border-indigo-200 bg-white p-4" data-help-key="fluency_teacher_review">
-                                    <p className="text-xs text-slate-600 mb-3 text-left">
+                                    <p className="text-xs text-slate-600 mb-3 text-start">
                                         {flText('review_intro', 'Listen again when possible. Change only classifications you can verify; the automated result remains in the audit trail.')}
                                     </p>
                                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
@@ -1992,7 +2016,7 @@ function FluencyModePanel(props) { if (props && typeof props.t === 'function') _
                                             </div>
                                         ))}
                                     </div>
-                                    <div className="grid sm:grid-cols-2 gap-3 mt-4 text-left">
+                                    <div className="grid sm:grid-cols-2 gap-3 mt-4 text-start">
                                         <label className="text-xs font-bold text-slate-700">
                                             {flText('inserted_words', 'Inserted words')}
                                             <input
@@ -2011,7 +2035,7 @@ function FluencyModePanel(props) { if (props && typeof props.t === 'function') _
                                             />
                                         </label>
                                     </div>
-                                    <label className="block text-xs font-bold text-slate-700 mt-3 text-left">
+                                    <label className="block text-xs font-bold text-slate-700 mt-3 text-start">
                                         {flText('review_note', 'Review note')}
                                         <textarea
                                             value={fluencyReviewDraft.note}
@@ -2024,14 +2048,14 @@ function FluencyModePanel(props) { if (props && typeof props.t === 'function') _
                                         <button
                                             type="button"
                                             onClick={() => { setIsReviewingFluency(false); setFluencyReviewDraft(null); }}
-                                            className="px-3 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"
+                                            className="min-h-11 px-3 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"
                                         >
                                             {t('common.cancel') || 'Cancel'}
                                         </button>
                                         <button
                                             type="button"
                                             onClick={commitFluencyReview}
-                                            className="px-3 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700"
+                                            className="min-h-11 px-3 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700"
                                         >
                                             {flText('save_review', 'Save reviewed record')}
                                         </button>
@@ -2131,7 +2155,7 @@ function FluencyModePanel(props) { if (props && typeof props.t === 'function') _
                                 </div>
                              )}
                              {partnerMode && partnerPhase === 'setup' && fluencyStatus !== 'complete' && (
-                                <div className="mb-6 rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-left" data-fluency-partner-setup>
+                                <div className="mb-6 rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-start" data-fluency-partner-setup>
                                     <p className="text-sm font-semibold text-indigo-950">{flText('partner_intro', 'Read aloud while a partner follows along. No recording is made.')}</p>
                                     <p className="text-xs text-slate-700 mt-1">{flText('partner_practice_note', 'Practice score from a partner check. Benchmark scoring belongs to your teacher.')}</p>
                                     <label className="mt-3 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-700">
@@ -2496,12 +2520,12 @@ function SurpriseTopicLauncher(props) { if (props && typeof props.t === 'functio
     <div data-misc-panel="true" className="rounded border border-violet-200 bg-violet-50/70 p-2 text-xs text-slate-700">
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={rollTheDice} disabled={surpriseState === 'loading'}
-          className="rounded bg-violet-700 px-2 py-1 font-bold text-white hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-50">
+          className="min-h-11 rounded bg-violet-700 px-3 py-1 font-bold text-white hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-50">
           {surpriseState === 'loading' ? _alloS2T("misc_panels.ui.drawing", "Drawing…") : _alloS2T("misc_panels.ui.surprise_me", "✨ Surprise me")}
         </button>
         <span className="text-slate-600">{_alloS2T("misc_panels.ui.a_standard", "a standard")}{gradeLevel ? ' for ' + gradeLevel : ''}{_alloS2T("misc_panels.ui.at_random", ", at random")}</span>
         <button type="button" onClick={() => setSeedOpen(!seedOpen)} aria-expanded={seedOpen}
-          className="ml-auto underline text-violet-800 hover:text-violet-900">
+          className="ms-auto min-h-11 inline-flex items-center underline text-violet-800 hover:text-violet-900">
           {seedOpen ? _alloS2T("misc_panels.ui.hide", "Hide") : _alloS2T("misc_panels.ui.start_from_a_standard_or_idea", "Start from a standard or idea")}
         </button>
       </div>
@@ -2516,14 +2540,14 @@ function SurpriseTopicLauncher(props) { if (props && typeof props.t === 'functio
           className="flex-grow rounded border border-violet-300 p-1.5 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 outline-none"
         />
         <button type="button" onClick={resolveAndPropose} disabled={surpriseState === 'loading' || !surpriseQuery.trim()}
-          className="rounded bg-violet-700 px-2 py-1 font-bold text-white hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-50">
+          className="min-h-11 rounded bg-violet-700 px-3 py-1 font-bold text-white hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-50">
           {surpriseState === 'loading' ? _alloS2T("misc_panels.ui.proposing", "Proposing…") : _alloS2T("misc_panels.ui.propose_3_directions", "Propose 3 directions")}
         </button>
       </div>}
       {resolution && resolution.status === 'ambiguous' && (
         <div role="status" className="mt-1">{_alloS2T("misc_panels.ui.multiple_exact_matches_choose_one", "Multiple exact matches — choose one:")}{(resolution.candidates || []).slice(0, 4).map((candidate) => (
             <button type="button" key={candidate.id} onClick={() => chooseCandidate(candidate)}
-              className="ml-1 rounded border border-violet-300 bg-white px-1.5 py-0.5 font-bold hover:bg-violet-100">
+              className="ms-1 mt-1 min-h-11 rounded border border-violet-300 bg-white px-2.5 py-1 font-bold hover:bg-violet-100">
               {candidate.code} · {candidate.framework || candidate.jurisdiction || candidate.id}
             </button>
           ))}
@@ -2536,7 +2560,7 @@ function SurpriseTopicLauncher(props) { if (props && typeof props.t === 'functio
       {resolution && resolution.status === 'not-found' && (resolution.candidates || []).length > 0 && (
         <div role="status" className="mt-1">{_alloS2T("misc_panels.ui.closest_standards_in_the_loaded_snapshots", "Closest standards in the loaded snapshots — pick one to ground the proposals:")}{(resolution.candidates || []).slice(0, 4).map((candidate) => (
             <button type="button" key={candidate.id} onClick={() => chooseCandidate(candidate)}
-              className="ml-1 mt-1 rounded border border-violet-300 bg-white px-1.5 py-0.5 text-left font-bold hover:bg-violet-100">
+              className="ms-1 mt-1 min-h-11 rounded border border-violet-300 bg-white px-2.5 py-1 text-start font-bold hover:bg-violet-100">
               {candidate.code}<span className="font-normal"> · {plainStandardText(candidate.label || candidate.text, 60)}</span>
             </button>
           ))}
@@ -2549,7 +2573,7 @@ function SurpriseTopicLauncher(props) { if (props && typeof props.t === 'functio
       {resolution && resolution.status === 'not-found' && !(resolution.candidates || []).length && (
         <div role="status" className="mt-1">{_alloS2T("misc_panels.ui.no_word_for_word_match_in", "No word-for-word match in the loaded snapshots, so I asked the AI which standard this is. If it turns out to be a")} <strong>{_alloS2T("misc_panels.ui.context_word", "context")}</strong> {_alloS2T("misc_panels.ui.rather_than_a_skill_a_gecko", "rather than a skill — a gecko, a World Cup, a school garden — put it in the topic field above and choose a standard; the proposals will use it as the hook.")}<div className="mt-1">
             <button type="button" onClick={askForCodes} disabled={codeState === 'loading'}
-              className="rounded border border-violet-400 bg-white px-2 py-1 font-bold hover:bg-violet-100 disabled:opacity-50">
+              className="min-h-11 rounded border border-violet-400 bg-white px-3 py-1 font-bold hover:bg-violet-100 disabled:opacity-50">
               {codeState === 'loading' ? _alloS2T("misc_panels.ui.looking", "Looking…") : _alloS2T("misc_panels.ui.ask_again", "Ask again")}
             </button>
           </div>
@@ -2561,7 +2585,7 @@ function SurpriseTopicLauncher(props) { if (props && typeof props.t === 'functio
       {codeState === 'done' && codeHits.length > 0 && (
         <div role="status" className="mt-1">{_alloS2T("misc_panels.ui.found_in_the_loaded_snapshots_pick", "Found in the loaded snapshots — pick one to ground the proposals:")}{codeHits.map((hit) => (
             <button type="button" key={hit.match.id} onClick={() => chooseCandidate(hit.match)}
-              className="ml-1 mt-1 rounded border border-violet-300 bg-white px-1.5 py-0.5 text-left font-bold hover:bg-violet-100">
+              className="ms-1 mt-1 min-h-11 rounded border border-violet-300 bg-white px-2.5 py-1 text-start font-bold hover:bg-violet-100">
               {hit.match.code}<span className="font-normal"> · {plainStandardText(hit.match.label, 55)}</span>
             </button>
           ))}
@@ -2575,7 +2599,7 @@ function SurpriseTopicLauncher(props) { if (props && typeof props.t === 'functio
         <div role="status" className="mt-1 text-slate-600">{_alloS2T("misc_panels.ui.also_suggested_but", "Also suggested, but")} <strong>{_alloS2T("misc_panels.ui.not_in_the_loaded_snapshots", "not in the loaded snapshots")}</strong> {_alloS2T("misc_panels.ui.unverified_check_before_relying_on_it", "— unverified, check before relying on it:")}{codeMisses.map((miss) => (
             <button type="button" key={miss.code}
               onClick={() => { if (setStandardInputValue) setStandardInputValue(miss.code); if (addToast) addToast(_mpCopy(t, 'surprise_topic.code_prefilled', 'Code {code} prefilled in Universal Settings — verify it before use.').replace('{code}', miss.code), 'info'); }}
-              className="ml-1 mt-1 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-bold hover:bg-slate-100">
+              className="ms-1 mt-1 min-h-11 rounded border border-slate-300 bg-white px-2.5 py-1 font-bold hover:bg-slate-100">
               {miss.code}
             </button>
           ))}
@@ -2653,7 +2677,7 @@ function SourceDuplicateChoice({ info, onChoose, text }) {
     dialog.addEventListener('keydown', keydown);
     return () => { dialog.removeEventListener('keydown', keydown); if (previous && previous.isConnected) previous.focus(); };
   }, [onChoose]);
-  return <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={text('input.my_sources_duplicate_title', 'A document with this name is already saved')} className="my-2 rounded-lg border-2 border-purple-400 bg-white p-3 space-y-2">
+  return <div ref={dialogRef} data-misc-panel="true" role="dialog" aria-modal="true" aria-label={text('input.my_sources_duplicate_title', 'A document with this name is already saved')} className="my-2 rounded-lg border-2 border-purple-400 bg-white p-3 space-y-2">
     <p className="text-sm font-bold text-purple-900">{text('input.my_sources_duplicate_title', 'A document with this name is already saved')}</p>
     <p className="text-xs text-slate-700">{info.incoming.title || info.incoming.fileName}</p>
     <p className="text-xs text-slate-700">{info.identical ? text('input.my_sources_duplicate_identical', 'This file has the same contents as the saved document.') : text('input.my_sources_duplicate_different', 'This file has different contents. Choose how to save it.')}</p>
@@ -2875,11 +2899,11 @@ function SourceTranscriptChooser({ snapshot, packet, disabled, sourceText, onApp
         const number = candidates.findIndex(item => item.id === candidate.id) + 1;
         return <div key={candidate.id} data-transcript-candidate={candidate.id}>
           <label className="flex gap-2 items-center min-h-11 text-xs">
-            <input type="checkbox" checked={chosen.includes(candidate.id)} disabled={disabled || !chosen.includes(candidate.id) && chosen.length >= capacity}
+            <input type="checkbox" className="shrink-0" checked={chosen.includes(candidate.id)} disabled={disabled || !chosen.includes(candidate.id) && chosen.length >= capacity}
               onChange={event => { setError(''); setChosen(previous => event.target.checked ? [...previous, candidate.id] : previous.filter(id => id !== candidate.id)); }} />
             <span>{label('input.research_transcript_keep', 'Keep excerpt {number}', { number })} <span className="text-slate-600">{candidate.locatorLabel}</span></span>
           </label>
-          <p className="whitespace-pre-wrap break-words border-l-2 border-indigo-200 pl-2">{candidate.passage}</p>
+          <p className="whitespace-pre-wrap break-words border-s-2 border-indigo-200 ps-2">{candidate.passage}</p>
         </div>;
       })}</div>
       <div className="flex flex-wrap items-center gap-2">
@@ -3162,13 +3186,13 @@ function SourceResearchReviewPanel({ topic, includeWeb, includeDocuments, docume
     <button ref={findControl} type="button" className={button} disabled={disabled || !ready || !(includeWeb || includeDocuments && libraryReady || researchConfig?.urls?.length)} onClick={() => run('prepare', { includeWeb, includeDocuments })}>
       {sourceText('input.review_find', 'Find sources to review')}
     </button>
-    {includeDocuments && <button type="button" className={button + ' ml-1'} disabled={disabled || !ready || !libraryReady} onClick={() => run('documents', { includeDocuments: true })}>{sourceText('input.review_refresh_documents', 'Refresh document passages')}</button>}
+    {includeDocuments && <button type="button" className={button + ' ms-1'} disabled={disabled || !ready || !libraryReady} onClick={() => run('documents', { includeDocuments: true })}>{sourceText('input.review_refresh_documents', 'Refresh document passages')}</button>}
     {groups.length > 0 && <ul className="space-y-2">{groups.map(group => <li key={group.key}
       className={'border border-slate-200 rounded p-3 space-y-2 ' + (group.items.some(item => item.included) ? 'bg-white' : 'bg-slate-50')}
       data-research-id={group.key} data-research-excluded={!group.items.some(item => item.included)}>
       <div className="flex gap-2 items-start">
       <label className="flex gap-2 items-start min-h-11 cursor-pointer min-w-0 flex-1">
-        <input type="checkbox" className="mt-1" checked={group.items.some(item => item.included) && group.items.every(item => item.included || item.passage.length < 20 || !eligible(item))}
+        <input type="checkbox" className="mt-1 shrink-0" checked={group.items.some(item => item.included) && group.items.every(item => item.included || item.passage.length < 20 || !eligible(item))}
           aria-label={sourceText('input.research_use_for_writing', 'Use source for writing: ' + group.title, { title: group.title })}
           ref={node => { if (node) { sourceControls.current.set(group.key, node); node.indeterminate = group.items.some(item => item.included) && group.items.some(item => !item.included && item.passage.length >= 20 && eligible(item)); } else sourceControls.current.delete(group.key); }}
           aria-checked={group.items.some(item => item.included) && group.items.some(item => !item.included && item.passage.length >= 20 && eligible(item)) ? 'mixed' : group.items.some(item => item.included)}
@@ -3182,7 +3206,7 @@ function SourceResearchReviewPanel({ topic, includeWeb, includeDocuments, docume
       </div>
       {group.items.some(item => item.included) && (group.summary || group.claims?.length > 0) && <div data-research-highlights>
         <strong className="text-xs">{sourceText('input.research_highlights', 'Source highlights')}</strong>
-        {group.claims?.length > 0 ? <ul className="list-disc pl-4 space-y-1">{group.claims.slice(0, 2).map((claim, index) => <li key={index} className="break-words whitespace-pre-wrap">
+        {group.claims?.length > 0 ? <ul className="list-disc ps-4 space-y-1">{group.claims.slice(0, 2).map((claim, index) => <li key={index} className="break-words whitespace-pre-wrap">
           {claim.text}{(claim.evidenceIds || []).map(id => {
             const number = group.items.findIndex(item => item.id === id) + 1;
             if (!number) return null;
@@ -3213,7 +3237,7 @@ function SourceResearchReviewPanel({ topic, includeWeb, includeDocuments, docume
       {reviewApi?.transcriptPassages && reviewApi?.replaceTranscriptPassages && transcriptEntries.filter(entry => entry.url === sourceReviewVideoUrl(group.url)).map(snapshot => <SourceTranscriptChooser key={sourceReviewTranscriptKey(snapshot)} snapshot={snapshot} packet={visiblePacket} disabled={disabled} sourceText={sourceText} onApply={applyTranscript} />)}
       {!group.items.some(eligible) && <p className="text-amber-900 text-xs">{sourceText('input.review_stale_document', 'This document is no longer selected, available, or unchanged. Refresh document passages before including it.')}</p>}
       {group.items.some(item => item.kind !== 'web' || item.evidenceType === 'Pasted text') && <label className="flex gap-2 items-start min-h-11 py-2 cursor-pointer text-xs">
-        <input type="checkbox" className="mt-0.5" checked={group.items.every(item => item.shareWithStudents === true)} disabled={disabled} onChange={event => share(group.key, event.target.checked)} />
+        <input type="checkbox" className="mt-0.5 shrink-0" checked={group.items.every(item => item.shareWithStudents === true)} disabled={disabled} onChange={event => share(group.key, event.target.checked)} />
         <span>{sourceText('input.research_show_student_details', 'Show source name and excerpts to students')}</span>
       </label>}
       {group.items.some(item => item.kind !== 'web' || item.evidenceType === 'Pasted text') && <p className="text-xs text-slate-600">{sourceText('input.research_student_reading_notice', 'This controls source details, not information included in the reading.')}</p>}
@@ -3221,13 +3245,13 @@ function SourceResearchReviewPanel({ topic, includeWeb, includeDocuments, docume
         {group.relevance?.matchedTerms?.length > 0 && <p className="text-xs text-slate-600 mb-3 break-words">{sourceText('input.research_matched_terms', 'Matching topic words')}: {group.relevance.matchedTerms.join(', ')}</p>}
         <div className="space-y-3">{group.items.map((item, index) => <div key={item.id}>
           <label className="flex gap-2 items-center min-h-11 cursor-pointer">
-            <input type="checkbox" checked={item.included} disabled={disabled || item.passage.length < 20 || !eligible(item)} onChange={event => editPassage(item.id, event.target.checked)} />
+            <input type="checkbox" className="shrink-0" checked={item.included} disabled={disabled || item.passage.length < 20 || !eligible(item)} onChange={event => editPassage(item.id, event.target.checked)} />
             <span>{sourceText('input.research_include_passage', 'Include passage {number}', { number: index + 1 }).replace('{number}', String(index + 1))}</span>
           </label>
           <p className="text-xs text-slate-600">[{index + 1}] {item.evidenceType}{item.locatorLabel ? ' · ' + item.locatorLabel : ''}</p>
           <blockquote id={passagePrefix + '-' + item.id} data-research-passage={item.id} tabIndex={-1}
             ref={node => { if (node) passageNodes.current.set(item.id, node); else passageNodes.current.delete(item.id); }}
-            className="border-l-2 border-indigo-200 pl-2 whitespace-pre-wrap break-words rounded focus:outline focus:outline-2 focus:outline-indigo-600">{item.passage || (sourceReviewVideoUrl(group.url) ? sourceText('input.research_video_link_only', 'No readable video transcript was returned.') : sourceText('input.review_link_only', 'A link was found, but no readable passage was returned. Read the page or paste a passage before including it.'))}</blockquote>
+            className="border-s-2 border-indigo-200 ps-2 whitespace-pre-wrap break-words rounded focus:outline focus:outline-2 focus:outline-indigo-600">{item.passage || (sourceReviewVideoUrl(group.url) ? sourceText('input.research_video_link_only', 'No readable video transcript was returned.') : sourceText('input.review_link_only', 'A link was found, but no readable passage was returned. Read the page or paste a passage before including it.'))}</blockquote>
           {item.evidenceType === 'Search snippet' && !group.items.some(passage => passage.evidenceType === (sourceReviewVideoUrl(group.url) ? 'AI video transcript' : 'Page excerpt')) && <p className="text-xs mt-2">{sourceReviewVideoUrl(group.url) ? sourceText('input.research_video_snippet', 'Search snippet only; the video has not been transcribed.') : sourceText('input.research_snippet', 'Search snippet only; the full page has not been read.')}</p>}
           {item.evidenceType === 'Source-linked AI note' && <p className="text-xs mt-2">{sourceReviewVideoUrl(group.url) ? sourceText('input.research_video_ai_note', 'AI-linked notes, not a video transcript.') : sourceText('input.review_ai_note', 'This is an AI summary linked to this source, not a verbatim page excerpt. Open the source to check it.')}</p>}
           {item.evidenceType === 'AI video transcript' && <p className="text-xs mt-2">{sourceText('input.research_video_transcript_note', 'AI-generated transcript, not verified captions. It may contain transcription errors.')}</p>}
@@ -3245,8 +3269,8 @@ function SourceResearchReviewPanel({ topic, includeWeb, includeDocuments, docume
         {typedVideo && <fieldset className="space-y-2 min-w-0" disabled={disabled}>
           <legend className="text-xs font-medium">{sourceText('input.research_video_scope', 'Video range')}</legend>
           <div className="flex flex-wrap gap-x-4">
-            <label className="inline-flex gap-2 items-center min-h-11"><input type="radio" name={passagePrefix + '-video-scope'} checked={videoScope !== 'clip'} onChange={() => updateDraft({ videoScope: 'whole' })} />{sourceText('input.research_whole_video', 'Whole video')}</label>
-            <label className="inline-flex gap-2 items-center min-h-11"><input type="radio" name={passagePrefix + '-video-scope'} checked={videoScope === 'clip'} disabled={!clipReady} onChange={() => updateDraft({ videoScope: 'clip' })} />{sourceText('input.research_clip', 'Clip')}</label>
+            <label className="inline-flex gap-2 items-center min-h-11"><input type="radio" className="shrink-0" name={passagePrefix + '-video-scope'} checked={videoScope !== 'clip'} onChange={() => updateDraft({ videoScope: 'whole' })} />{sourceText('input.research_whole_video', 'Whole video')}</label>
+            <label className="inline-flex gap-2 items-center min-h-11"><input type="radio" className="shrink-0" name={passagePrefix + '-video-scope'} checked={videoScope === 'clip'} disabled={!clipReady} onChange={() => updateDraft({ videoScope: 'clip' })} />{sourceText('input.research_clip', 'Clip')}</label>
           </div>
           {linkedStart !== null && videoScope !== 'clip' && <div className="flex flex-wrap items-center gap-2 text-xs">
             <span>{sourceText('input.research_linked_start', 'Link starts at {time}. Whole video selected.', { time: sourceReviewVideoTime(linkedStart) }).replace('{time}', sourceReviewVideoTime(linkedStart))}</span>
@@ -3274,7 +3298,7 @@ function SourceResearchReviewPanel({ topic, includeWeb, includeDocuments, docume
     </details>
     {visiblePacket?.activity?.length > 0 && <details><summary className="min-h-11 py-3 cursor-pointer font-medium">{sourceText('input.review_activity', 'Research activity')}</summary>
       <p className="text-xs">{sourceText('input.review_activity_hint', 'This record shows searches, retrieved evidence, selection changes, and errors.')}</p>
-      <ol className="list-decimal pl-5 space-y-2 mt-2">{visiblePacket.activity.map((entry, index) => <li key={index} className="break-words"><time dateTime={entry.at} className="text-xs text-slate-600">{new Date(entry.at).toLocaleTimeString()}</time> {entry.detail}</li>)}</ol>
+      <ol className="list-decimal ps-5 space-y-2 mt-2">{visiblePacket.activity.map((entry, index) => <li key={index} className="break-words"><time dateTime={entry.at} className="text-xs text-slate-600">{new Date(entry.at).toLocaleTimeString()}</time> {entry.detail}</li>)}</ol>
     </details>}
     <p className="text-xs">{sourceText('input.research_claims_note', 'Excerpts describe what each source says; they are not independently verified facts. Writing uses your included sources without additional searches.')}</p>
     </div>
@@ -3725,7 +3749,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                                 type="button"
                                 data-source-grade-everywhere="true"
                                 onClick={() => setUniversalGrade(sourceLevel)}
-                                className="shrink-0 rounded-md border border-slate-400 bg-white px-2.5 py-1.5 font-bold text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                                className="min-h-11 shrink-0 rounded-md border border-slate-400 bg-white px-2.5 py-1.5 font-bold text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                               >
                                 {gradeNote('input.grade_use_everywhere', 'Use {source} for everything')}
                               </button>
@@ -3733,7 +3757,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                               <button
                                 type="button"
                                 onClick={() => setSourceLevel(sourceGradeMismatch.instructionalGrade)}
-                                className="shrink-0 rounded-md border border-slate-400 bg-white px-2.5 py-1.5 font-bold text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                                className="min-h-11 shrink-0 rounded-md border border-slate-400 bg-white px-2.5 py-1.5 font-bold text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                               >
                                 {gradeNote('input.grade_use_other', 'Use {other}')}
                               </button>
@@ -3742,7 +3766,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                         </div>
                       )}
                       <details className="bg-slate-50 p-2.5 rounded-lg border border-slate-300 group/sgstd" data-help-key="source_settings_standards" open={targetStandards.length > 0 || undefined}>
-                            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-slate-700 select-none [&::-webkit-details-marker]:hidden">
+                            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-slate-700 select-none [&::-webkit-details-marker]:hidden">
                                 <span className="flex items-center gap-1.5">
                                     <CheckCircle size={12} className="text-green-600 shrink-0"/> {isIndependentMode ? t('wizard.learning_goal_header') : t('standards.target_standard')}
                                 </span>
@@ -3757,13 +3781,15 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                                 <div className="flex bg-white rounded-md border border-slate-400 p-0.5 shadow-sm">
                                     <button type="button"
                                         onClick={handleSetStandardModeToAi}
-                                        className={`px-2 py-0.5 text-xs font-bold rounded transition-colors ${standardMode === 'ai' ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:text-slate-900'}`}
+                                        aria-pressed={standardMode === 'ai'}
+                                        className={`min-h-11 px-3 py-1 text-xs font-bold rounded transition-colors ${standardMode === 'ai' ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:text-slate-900'}`}
                                     >
                                         {t('standards.ai_match')}
                                     </button>
                                     <button type="button"
                                         onClick={handleSetStandardModeToManual}
-                                        className={`px-2 py-0.5 text-xs font-bold rounded transition-colors ${standardMode === 'manual' ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:text-slate-600'}`}
+                                        aria-pressed={standardMode === 'manual'}
+                                        className={`min-h-11 px-3 py-1 text-xs font-bold rounded transition-colors ${standardMode === 'manual' ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:text-slate-900'}`}
                                     >
                                         {t('standards.manual')}
                                     </button>
@@ -3779,13 +3805,13 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                                     <p className="text-xs text-indigo-900/80">
                                       {t('standards.finder_grade_note', { grade: finderGrade }) || `Searching for ${finderGrade} standards. Change the Target Level above to search a different grade.`}
                                     </p>
-                                    <div className="flex gap-2">
+                                    <div className="flex gap-2 items-center">
                                         <input aria-label={t('common.standards_region_optional')}
                                             type="text"
                                             value={aiStandardRegion}
                                             onChange={(e) => setAiStandardRegion(e.target.value)}
                                             placeholder={t('standards.region_optional')}
-                                            className="w-1/3 text-xs border border-slate-400 rounded p-1.5 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none transition-shadow duration-300"
+                                            className="w-24 sm:w-1/3 min-w-0 min-h-11 text-xs border border-slate-400 rounded p-2 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none transition-shadow duration-300"
                                         />
                                         <input aria-label={t('common.enter_ai_standard_query')}
                                             type="text"
@@ -3797,17 +3823,17 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                                               if (!e.repeat) standardsSearchButton.current?.click();
                                             }}
                                             placeholder={t('standards.finder_placeholder')}
-                                            className="flex-grow text-xs border border-slate-400 rounded p-1.5 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none transition-shadow duration-300"
+                                            className="flex-1 min-w-0 min-h-11 text-xs border border-slate-400 rounded p-2 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none transition-shadow duration-300"
                                         />
                                         <button type="button"
                                             aria-label={t('standards.search_button_title') || 'Find relevant standards'}
                                             ref={standardsSearchButton}
                                             onClick={() => handleFindStandards(finderGrade)}
                                             disabled={!aiStandardQuery.trim() || isFindingStandards || !aiTextAvailable}
-                                            className="bg-indigo-600 hover:bg-indigo-700 text-white p-1.5 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                            className="shrink-0 min-w-11 min-h-11 inline-flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                             title={aiDisabledTitle || t('standards.search_button_title')}
                                         >
-                                            {isFindingStandards ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" aria-hidden="true"/> : <Search size={14} aria-hidden="true"/>}
+                                            {isFindingStandards ? <RefreshCw size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true"/> : <Search size={16} aria-hidden="true"/>}
                                         </button>
                                     </div>
                                     {suggestedStandards.length > 0 && (
@@ -3824,7 +3850,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                                                             addToast(t('standards.toast_max_limit'), "error");
                                                         }
                                                     }}
-                                                    className="w-full text-left p-2 hover:bg-indigo-50 transition-colors motion-reduce:transition-none group"
+                                                    className="w-full text-start p-2 hover:bg-indigo-50 transition-colors motion-reduce:transition-none group"
                                                 >
                                                     <span className="flex justify-between items-start gap-1">
                                                         <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-1 rounded border border-indigo-100">{std.code}</span>
@@ -3851,12 +3877,12 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                                         onChange={(e) => setStandardInputValue(e.target.value)}
                                         onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') handleAddStandard(); }}
                                         placeholder={t('standards.manual_placeholder')}
-                                        className="flex-grow text-sm border-slate-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none transition-shadow duration-300 p-1.5"
+                                        className="min-h-11 flex-grow text-sm border-slate-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none transition-shadow duration-300 p-1.5"
                                     />
                                     <button type="button" aria-label={t('common.add')}
                                         onClick={handleAddStandard}
                                         disabled={!standardInputValue.trim() || targetStandards.length >= 3}
-                                        className="bg-indigo-100 text-indigo-700 p-1.5 rounded-md hover:bg-indigo-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="min-w-11 min-h-11 inline-flex items-center justify-center bg-indigo-100 text-indigo-700 p-1.5 rounded-md hover:bg-indigo-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                         title={t('standards.add_button')}
                                     >
                                         <Plus size={16} />
@@ -3867,12 +3893,12 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                         {targetStandards.length > 0 && (
                             <div className="flex flex-wrap gap-2 mt-2">
                                 {targetStandards.map((std, idx) => (
-                                    <span key={idx} className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200 animate-in motion-reduce:animate-none slide-in-from-left-1 max-w-full">
+                                    <span key={idx} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200 animate-in motion-reduce:animate-none slide-in-from-left-1 max-w-full">
                                         <span className="truncate" title={std}>{std}</span>
                                         <button type="button"
                                             aria-label={t('common.close')}
                                             onClick={() => handleRemoveStandard(idx)}
-                                            className="hover:text-green-900 ml-1 shrink-0"
+                                            className="min-w-11 min-h-11 inline-flex items-center justify-center hover:text-green-900 ms-1 shrink-0"
                                             title={t('standards.remove_button')}
                                         >
                                             <X size={10} />
@@ -3928,7 +3954,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                                 title={title}
                                 aria-pressed={active}
                                 onClick={() => setSourceLength(val)}
-                                className={`min-h-8 rounded-md border px-2 py-0.5 text-xs font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm' : 'border-indigo-200 bg-white text-indigo-900 hover:bg-indigo-50'}`}
+                                className={`min-h-11 min-w-11 rounded-md border px-2.5 py-1 text-xs font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm' : 'border-indigo-200 bg-white text-indigo-900 hover:bg-indigo-50'}`}
                               >
                                 {val}
                               </button>
@@ -3955,7 +3981,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                                   type="checkbox"
                                   checked={researchConfig.enabled}
                                   onChange={event => commitConfig({ ...researchConfig, enabled: event.target.checked })}
-                                  className="w-4 h-4 text-purple-600 border-purple-300 rounded focus:ring-purple-500 cursor-pointer"
+                                  className="w-4 h-4 shrink-0 text-purple-600 border-purple-300 rounded focus:ring-purple-500 cursor-pointer"
                               />
                               <label htmlFor="includeCitations" className="text-xs font-bold text-purple-900 cursor-pointer select-none flex items-center gap-1.5">
                                   <Search size={12} className="text-purple-600"/> {sourceText('input.research_toggle', 'Research')}
@@ -3981,7 +4007,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                           ].map(([mode, label]) => {
                             const selected = mode === 'off' ? !draftConfig.enabled : (draftConfig.enabled && draftConfig.mode === mode);
                             return <label key={mode} className={'flex min-h-11 items-center gap-2 border rounded p-2 text-sm cursor-pointer ' + (selected ? 'border-indigo-500 bg-indigo-50 text-indigo-900 font-semibold' : 'border-slate-300 text-slate-800')}>
-                              <input type="radio" name="source-research-mode" value={mode} checked={selected} onChange={() => setDraftConfig(mode === 'off' ? { ...draftConfig, enabled: false } : { ...draftConfig, mode, enabled: true })} />{label}
+                              <input type="radio" className="shrink-0" name="source-research-mode" value={mode} checked={selected} onChange={() => setDraftConfig(mode === 'off' ? { ...draftConfig, enabled: false } : { ...draftConfig, mode, enabled: true })} />{label}
                             </label>;
                           })}</div>
                         </fieldset>
@@ -3996,7 +4022,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                         <div className="flex flex-col gap-2 border-t border-slate-200 pt-3">
                           <h3 className="text-sm font-bold text-slate-900">{sourceText('input.research_documents', 'Documents')}</h3>
                           {ownSourceLoading && <p role="status" className="text-xs text-purple-700">{sourceText('input.my_sources_loading', 'Loading saved documents…')}</p>}
-                          {ownSourceReadError && <div className="ml-6 space-y-1">
+                          {ownSourceReadError && <div className="ms-6 space-y-1">
                               <p role="alert" className="text-xs text-amber-900">{sourceText('input.my_sources_load_failed', 'Saved documents could not be loaded. Your selections have been kept. Retry loading, or continue with web search.')}</p>
                               {ownSourcesLoaded && <p className="text-xs text-slate-600">{sourceText('input.my_sources_last_loaded', 'Showing the last successfully loaded document list.')}</p>}
                               <button type="button" onClick={() => setOwnSourceReadAttempt(value => value + 1)} disabled={ownSourceControlsBusy || ownSourceLoading} className="min-h-11 px-3 rounded border border-purple-400 bg-white text-sm font-bold text-purple-900 disabled:opacity-50">{sourceText('input.my_sources_retry_loading', 'Retry loading documents')}</button>
@@ -4007,7 +4033,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                               the only way in. Extraction runs in this browser through Lumen's
                               adapter — a document's bytes never leave the device. */}
                           {ownSourceCount !== null && (
-                              <div className={'ml-6 ' + (ownSourceCount > 0 ? 'pt-1' : 'pt-1.5 border-t border-purple-200/70')}>
+                              <div className={'ms-6 ' + (ownSourceCount > 0 ? 'pt-1' : 'pt-1.5 border-t border-purple-200/70')}>
                                   <label
                                       htmlFor="ownSourcesImport"
                                       className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-purple-900 cursor-pointer select-none rounded focus-within:ring-2 focus-within:ring-purple-500"
@@ -4035,7 +4061,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                                   </p>}
                                   {ownSourceList.length > 0 && <p className="text-xs text-purple-700">{sourceText('input.my_sources_lesson_selection', 'Include or exclude documents for this lesson. Saved documents remain available in other workspaces.')}</p>}
                                   {ownSourceImportFailures.length > 0 && (
-                                      <ul className="text-xs text-amber-900 leading-relaxed list-disc ml-4">
+                                      <ul className="text-xs text-amber-900 leading-relaxed list-disc ms-4">
                                           {ownSourceImportFailures.map((failure, index) => (
                                               <li key={index}>{failure}</li>
                                           ))}
@@ -4109,11 +4135,11 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                         <fieldset className="border-t border-slate-200 pt-3 space-y-1" disabled={ownSourceControlsBusy}>
                           <legend className="text-sm font-bold">{sourceText('input.research_writing', 'Writing')}</legend>
                           <label className="flex items-center gap-2 min-h-11 text-sm font-medium">
-                            <input type="checkbox" checked={draftConfig.reviewBeforeWriting} onChange={event => setDraftConfig({ ...draftConfig, reviewBeforeWriting: event.target.checked })} />
+                            <input type="checkbox" className="shrink-0" checked={draftConfig.reviewBeforeWriting} onChange={event => setDraftConfig({ ...draftConfig, reviewBeforeWriting: event.target.checked })} />
                             {sourceText('input.review_before_writing', 'Review sources before writing')}
                           </label>
                           <label className="flex items-center gap-2 min-h-11 text-sm font-medium">
-                            <input id="documentsOnly" type="checkbox" checked={draftConfig.exactQuotes} onChange={event => setDraftConfig({ ...draftConfig, exactQuotes: event.target.checked })} />
+                            <input id="documentsOnly" type="checkbox" className="shrink-0" checked={draftConfig.exactQuotes} onChange={event => setDraftConfig({ ...draftConfig, exactQuotes: event.target.checked })} />
                             {sourceText('input.research_exact_quotes', 'Exact quotations only')}
                           </label>
                           {draftConfig.exactQuotes && <p className="text-xs text-slate-600">{sourceText('input.research_quotes_hint', 'Keeps the wording of retrieved passages. Tone and reading level do not rewrite quotations.')}</p>}
@@ -4158,7 +4184,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                         onClick={submitSource}
                         disabled={confirmReplace || !aiTextAvailable || (reviewBeforeWriting ? ownSourceControlsBusy || !sourceTopic.trim() : !canGenerateSource)} aria-busy={isGeneratingSource}
                         title={aiDisabledTitle}
-                        className="w-full bg-violet-700 text-white text-sm font-medium py-2 rounded-md hover:bg-violet-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="w-full min-h-11 bg-violet-700 text-white text-sm font-medium py-2 rounded-md hover:bg-violet-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                       >
                         {isGeneratingSource ? <RefreshCw className="animate-spin motion-reduce:animate-none" size={14} /> : <Pencil size={14} />}
                         <span role={isGeneratingSource ? 'status' : undefined} aria-live="polite" aria-atomic="true">{isGeneratingSource ? (generationStep || t('input.writing')) : reviewBeforeWriting ? sourceText('input.research_review_sources', 'Review sources') : sourceText('input.write_new_passage', 'Write a new source passage')}</span>
@@ -4365,7 +4391,14 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
       const idx = trapStack.indexOf(trap);
       if (idx !== -1) trapStack.splice(idx, 1);
       if (tourTrapRef.current === trap) tourTrapRef.current = null;
-      if (wasTop && previouslyFocused && previouslyFocused.isConnected && typeof previouslyFocused.focus === 'function') previouslyFocused.focus();
+      if (wasTop) {
+        const storedOpener = (() => { try { const el = window.__alloLastTourOpener; window.__alloLastTourOpener = null; return el; } catch (_) { return null; } })();
+        const validPrev = previouslyFocused && previouslyFocused.isConnected && previouslyFocused !== document.body && previouslyFocused !== document.documentElement ? previouslyFocused : null;
+        const validOpener = storedOpener && storedOpener.isConnected ? storedOpener : null;
+        const fallback = () => Array.from(document.querySelectorAll('[data-help-menu-toggle], [data-help-key="header_settings_toggle"]')).find((el) => el.getClientRects && el.getClientRects().length && typeof el.focus === 'function') || null;
+        const target = validPrev || validOpener || fallback();
+        if (target && typeof target.focus === 'function') target.focus();
+      }
     };
   }, [runTour, !!tourRect]);
   React.useEffect(() => {
@@ -4870,7 +4903,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                             };
                             if (cleanLine.startsWith('> ')) {
                                 return (
-                                   <div key={i} className={`border-l-4 p-3 my-1 italic rounded-r-lg text-sm ${isContrast ? 'border-yellow-400 bg-black text-yellow-200' : isDark ? 'border-indigo-400 bg-slate-800/80 text-slate-200' : 'border-slate-300 bg-slate-50 text-slate-600'}`}>
+                                   <div key={i} className={`border-s-4 p-3 my-1 italic rounded-r-lg text-sm ${isContrast ? 'border-yellow-400 bg-black text-yellow-200' : isDark ? 'border-indigo-400 bg-slate-800/80 text-slate-200' : 'border-slate-300 bg-slate-50 text-slate-600'}`}>
                                      {formatText(cleanLine.substring(1).trim())}
                                    </div>
                                 );
@@ -4918,7 +4951,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                                 {activeTourStep?.title || ''}
                             </span>
                         </div>
-                        <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+                        <div className="flex items-center gap-1.5 shrink-0 ms-auto">
                             {canReadAloud && (
                                 <button type="button"
                                     data-help-ignore="true"
@@ -5217,7 +5250,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                                         links[idx - 1].focus();
                                     }
                                 }}
-                                className="allo-tour-copy flex flex-col gap-3 min-h-0 flex-1 overflow-y-auto pr-1"
+                                className="allo-tour-copy flex flex-col gap-3 min-h-0 flex-1 overflow-y-auto pe-1"
                             >
                                 <div className="flex items-center gap-2 shrink-0">
                                     <label htmlFor="allo-tour-index-search" className="sr-only">{_alloS2T("misc_panels.ui.filter_tour_elements", "Filter tour elements")}</label>
@@ -5290,15 +5323,15 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                                                                     data-tour-index-link={item.id}
                                                                     aria-current={isCurrent ? 'step' : undefined}
                                                                     onClick={(e) => { e.preventDefault(); setShowTourIndex(false); tourNavigator.onJump(item.index); }}
-                                                                    className={`flex items-start gap-2.5 rounded-xl border px-3 py-2 text-left no-underline transition-colors ${linkClass}`}
+                                                                    className={`flex items-start gap-2.5 rounded-xl border px-3 py-2 text-start no-underline transition-colors ${linkClass}`}
                                                                 >
-                                                                    <span className={`mt-0.5 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-black ${isContrast ? (isCurrent ? 'bg-black text-yellow-400' : 'bg-yellow-400 text-black') : isDark ? (isCurrent ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-200') : (isCurrent ? 'bg-indigo-700 text-white' : 'bg-slate-200 text-slate-700')}`}>
+                                                                    <span className={`mt-0.5 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-xs font-black ${isContrast ? (isCurrent ? 'bg-black text-yellow-400' : 'bg-yellow-400 text-black') : isDark ? (isCurrent ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-200') : (isCurrent ? 'bg-indigo-700 text-white' : 'bg-slate-200 text-slate-700')}`}>
                                                                         {item.index + 1}
                                                                     </span>
                                                                     <span className="min-w-0 flex-1 flex flex-col gap-0.5">
                                                                         <span className="flex items-center gap-1.5 text-sm font-bold leading-snug">
                                                                             <span className="truncate">{item.title}</span>
-                                                                            {isCurrent && <span className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-black uppercase ${isContrast ? 'bg-black text-yellow-400' : isDark ? 'bg-indigo-600 text-white' : 'bg-indigo-700 text-white'}`}>{_alloS2T("misc_panels.ui.here", "Here")}</span>}
+                                                                            {isCurrent && <span className={`shrink-0 rounded px-1.5 py-0.5 text-xs font-black uppercase ${isContrast ? 'bg-black text-yellow-400' : isDark ? 'bg-indigo-600 text-white' : 'bg-indigo-700 text-white'}`}>{_alloS2T("misc_panels.ui.here", "Here")}</span>}
                                                                             {!isCurrent && isVisited && <span role="img" aria-label={_alloS2T("misc_panels.ui.visited", "Visited")} className="shrink-0 text-xs font-black opacity-80">✓</span>}
                                                                         </span>
                                                                         {item.summary && (
@@ -5374,7 +5407,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                             })()}
                             {relatedTourLinks.length > 0 && (
                                 <div data-tour-related-links="true" className={`mt-2 pt-3 border-t flex flex-col gap-1.5 ${isContrast ? 'border-yellow-400/60' : isDark ? 'border-slate-700' : 'border-slate-200'}`}>
-                                    <span className={`text-[11px] font-black uppercase tracking-wider ${isContrast ? 'text-yellow-400' : isDark ? 'text-indigo-300' : 'text-indigo-700'}`}>{_alloS2T("misc_panels.ui.related_steps", "Related steps")}</span>
+                                    <span className={`text-xs font-black uppercase tracking-wider ${isContrast ? 'text-yellow-400' : isDark ? 'text-indigo-300' : 'text-indigo-700'}`}>{_alloS2T("misc_panels.ui.related_steps", "Related steps")}</span>
                                     <div className="flex flex-wrap gap-1.5">
                                         {relatedTourLinks.map((rel) => (
                                             <a
@@ -5413,8 +5446,8 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                     ) : (
                         <>
                             <div className="flex flex-col items-start gap-0.5">
-                                <button type="button" data-help-ignore="true" onClick={closeTourOverlay} className={`min-h-11 px-2 -ml-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${isContrast ? 'text-yellow-300 hover:bg-yellow-400/15 focus-visible:ring-yellow-300' : isDark ? 'text-slate-300 hover:text-white hover:bg-slate-800 focus-visible:ring-indigo-300' : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:ring-indigo-700'}`}>{t('tour.exit') || 'Exit tour'}</button>
-                                <span aria-hidden="true" className={`text-[11px] font-medium ${isContrast ? 'text-yellow-300/80' : isDark ? 'text-slate-400' : 'text-slate-500'}`}>{tourNavigator ? _alloS2T("misc_panels.ui.i_index_m_peek_esc", "← / → · I index · M peek · Esc") : _alloS2T("misc_panels.ui.m_peek_esc", "← / → · M peek · Esc")}</span>
+                                <button type="button" data-help-ignore="true" onClick={closeTourOverlay} className={`min-h-11 px-2 -ms-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${isContrast ? 'text-yellow-300 hover:bg-yellow-400/15 focus-visible:ring-yellow-300' : isDark ? 'text-slate-300 hover:text-white hover:bg-slate-800 focus-visible:ring-indigo-300' : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:ring-indigo-700'}`}>{t('tour.exit') || 'Exit tour'}</button>
+                                <span aria-hidden="true" className={`text-xs font-medium ${isContrast ? 'text-yellow-300/80' : isDark ? 'text-slate-400' : 'text-slate-500'}`}>{tourNavigator ? _alloS2T("misc_panels.ui.i_index_m_peek_esc", "← / → · I index · M peek · Esc") : _alloS2T("misc_panels.ui.m_peek_esc", "← / → · M peek · Esc")}</span>
                             </div>
                             <div className="flex gap-2">
                                 <button type="button"
@@ -5611,16 +5644,16 @@ function VolumeBuilderView(props) { if (props && typeof props.t === 'function') 
                                         <button type="button" onClick={() => setCubeScale(s => Math.max(0.4, s - 0.15))} className="min-w-11 min-h-11 rounded-full bg-white border border-emerald-300 text-emerald-800 font-bold text-sm hover:bg-emerald-100 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 flex items-center justify-center" aria-label={t('volume_builder.zoom_out_aria') || 'Zoom out'}><span aria-hidden="true">−</span></button>
                                         <span className="text-xs text-emerald-800 font-mono w-10 text-center font-bold">{Math.round(cubeScale * 100)}%</span>
                                         <button type="button" onClick={() => setCubeScale(s => Math.min(2.5, s + 0.15))} className="min-w-11 min-h-11 rounded-full bg-white border border-emerald-300 text-emerald-800 font-bold text-sm hover:bg-emerald-100 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 flex items-center justify-center" aria-label={t('volume_builder.zoom_in_aria') || 'Zoom in'}><span aria-hidden="true">+</span></button>
-                                        <button type="button" onClick={() => { setCubeRotation({ x: -25, y: -35 }); setCubeScale(1.0); }} className="ml-1 min-w-11 min-h-11 px-2.5 py-1 rounded-md bg-white border border-emerald-300 text-emerald-800 font-bold text-xs hover:bg-emerald-100 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 inline-flex items-center justify-center" aria-label={t('volume_builder.reset_view_aria') || 'Reset view'}><span aria-hidden="true">↺</span></button>
+                                        <button type="button" onClick={() => { setCubeRotation({ x: -25, y: -35 }); setCubeScale(1.0); }} className="ms-1 min-w-11 min-h-11 px-2.5 py-1 rounded-md bg-white border border-emerald-300 text-emerald-800 font-bold text-xs hover:bg-emerald-100 transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 inline-flex items-center justify-center" aria-label={t('volume_builder.reset_view_aria') || 'Reset view'}><span aria-hidden="true">↺</span></button>
                                     </div>
                                 </div>
                                 <div role="group" aria-label={t('volume_builder.rotate_group_aria') || 'Rotate 3D volume'} className="flex flex-wrap items-center gap-1.5">
-                                    <span className="text-xs font-bold text-emerald-900 mr-1">{t('volume_builder.rotate_label') || 'Rotate:'}</span>
+                                    <span className="text-xs font-bold text-emerald-900 me-1">{t('volume_builder.rotate_label') || 'Rotate:'}</span>
                                     <button type="button" onClick={() => setCubeRotation(prev => ({ ...prev, y: prev.y - 15 }))} className="min-h-11 rounded-lg border border-emerald-300 bg-white px-3 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700" aria-label={t('volume_builder.rotate_left_aria') || 'Rotate volume left'}>{t('volume_builder.rotate_left') || 'Left'}</button>
                                     <button type="button" onClick={() => setCubeRotation(prev => ({ ...prev, y: prev.y + 15 }))} className="min-h-11 rounded-lg border border-emerald-300 bg-white px-3 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700" aria-label={t('volume_builder.rotate_right_aria') || 'Rotate volume right'}>{t('volume_builder.rotate_right') || 'Right'}</button>
                                     <button type="button" onClick={() => setCubeRotation(prev => ({ ...prev, x: Math.max(-80, prev.x - 10) }))} className="min-h-11 rounded-lg border border-emerald-300 bg-white px-3 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700" aria-label={t('volume_builder.tilt_up_aria') || 'Tilt volume up'}>{t('volume_builder.tilt_up') || 'Up'}</button>
                                     <button type="button" onClick={() => setCubeRotation(prev => ({ ...prev, x: Math.min(10, prev.x + 10) }))} className="min-h-11 rounded-lg border border-emerald-300 bg-white px-3 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700" aria-label={t('volume_builder.tilt_down_aria') || 'Tilt volume down'}>{t('volume_builder.tilt_down') || 'Down'}</button>
-                                    <output className="ml-auto text-xs font-mono text-emerald-800" aria-live="polite">{vbText('orientation_status', 'Tilt {tilt} degrees, turn {turn} degrees, zoom {zoom} percent', { tilt: Math.round(cubeRotation.x), turn: Math.round(cubeRotation.y), zoom: Math.round(cubeScale * 100) })}</output>
+                                    <output className="ms-auto text-xs font-mono text-emerald-800" aria-live="polite">{vbText('orientation_status', 'Tilt {tilt} degrees, turn {turn} degrees, zoom {zoom} percent', { tilt: Math.round(cubeRotation.x), turn: Math.round(cubeRotation.y), zoom: Math.round(cubeScale * 100) })}</output>
                                 </div>
                                 <p className="text-xs text-emerald-900">{t('volume_builder.help_caption') || 'Use the rotate and zoom buttons, or drag and scroll, to inspect rectangular prisms and L-blocks (5.MD.3-5).'}</p>
                                 {/* Shape selector — toggle between a solid rectangular prism
@@ -5741,7 +5774,7 @@ function VolumeBuilderView(props) { if (props && typeof props.t === 'function') 
                                             <div className="text-xs text-slate-600">{vbHideAnswer ? vbText('unit_cubes_hidden', 'How many unit cubes?') : vbText(volume === 1 ? 'unit_cubes_one' : 'unit_cubes_other', volume === 1 ? '{count} unit cube' : '{count} unit cubes', { count: volume })}</div>
                                         </div>
                                         <div className="text-center">
-                                            <div className="text-xs font-bold text-teal-700 uppercase tracking-wider mb-1">{t('stem.surface_area')}{isLBlock && <span className="ml-1 text-xs font-normal text-teal-700">{t('volume_builder.surface_area_approx') || '(approx — full prism)'}</span>}</div>
+                                            <div className="text-xs font-bold text-teal-700 uppercase tracking-wider mb-1">{t('stem.surface_area')}{isLBlock && <span className="ms-1 text-xs font-normal text-teal-700">{t('volume_builder.surface_area_approx') || '(approx — full prism)'}</span>}</div>
                                             <div className="text-lg font-bold text-teal-800">
                                                 SA {isLBlock ? '≈ ' : '= '}<span className="text-2xl text-teal-600">{surfaceArea}</span>
                                             </div>

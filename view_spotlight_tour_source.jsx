@@ -675,7 +675,7 @@ function SpotlightTourView(props) {
                            </button>
                          </div>
                      </div>
-                     <div id="spotlight-message-body" data-help-key="spotlight_tour_body" className={`text-sm leading-relaxed space-y-3 relative z-10 max-h-[60vh] overflow-y-auto pr-2 ${isDark ? 'text-slate-200 custom-scrollbar-dark' : isContrast ? 'text-yellow-200' : 'text-slate-700'}`}>
+                     <div id="spotlight-message-body" data-help-key="spotlight_tour_body" className={`text-sm leading-relaxed space-y-3 relative z-10 max-h-[60vh] overflow-y-auto pe-2 ${isDark ? 'text-slate-200 custom-scrollbar-dark' : isContrast ? 'text-yellow-200' : 'text-slate-700'}`}>
                           {_msgText.split(/\r?\n/).map((line, i) => {
                                     const cleanLine = line.trim();
                                     if (!cleanLine) return <div key={i} className="h-2" />;
@@ -1264,7 +1264,7 @@ function HelpModeBanner({
         }`}
       >
         <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden="true" className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-black ${theme === 'contrast' ? 'bg-yellow-400 text-black' : 'bg-amber-400 text-slate-950'}`}>?</span>
+          <span aria-hidden="true" className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-xs font-black ${theme === 'contrast' ? 'bg-yellow-400 text-black' : 'bg-amber-400 text-slate-950'}`}>?</span>
           <span>{t('help_mode.banner_text') || 'Help Mode — click any control to see what it does'}</span>
         </span>
         <div className="flex items-center gap-1.5">
@@ -1294,7 +1294,7 @@ function HelpModeBanner({
               }
               setRunTour(true);
             }}
-            className={`min-h-9 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 ${
+            className={`min-h-11 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 ${
               theme === 'contrast'
                 ? 'border-yellow-400 bg-yellow-400 text-black hover:bg-yellow-300 focus-visible:ring-yellow-300'
                 : theme === 'dark'
@@ -1309,7 +1309,7 @@ function HelpModeBanner({
             data-help-ignore="true"
             data-help-banner-exit="true"
             onClick={onExit}
-            className={`min-h-9 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 ${
+            className={`min-h-11 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 ${
               theme === 'contrast'
                 ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15 focus-visible:ring-yellow-300'
                 : theme === 'dark'

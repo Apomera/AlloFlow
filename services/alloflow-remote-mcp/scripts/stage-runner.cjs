@@ -31,6 +31,7 @@ const {
 } = require(runnerServerPath);
 const baseSourceFiles = [
   'desktop/mcp/remediation_headless_driver.cjs',
+  'desktop/mcp/source_masthead_extractor.cjs',
   'desktop/mcp/remediation_verification.cjs',
   'desktop/mcp/remediation_narration_plan.cjs',
   'desktop/mcp/zip_writer.cjs',

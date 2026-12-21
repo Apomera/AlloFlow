@@ -58,11 +58,13 @@ function currentEngineDigest(env) {
   // Mirrors checkpointEngineFiles() in the server: the sibling helpers are part of the engine identity.
   const files = [
     SERVER,
+    ...['agent_core_stdio_security.cjs', 'zip_writer.cjs', 'connector_version.cjs'].map((name) => join(dirname(SERVER), name)),
     DRIVER_PATH,
-    ...['remediation_chromium_pdf.cjs', 'remediation_acroform_overlay.cjs', 'remediation_batch_index.cjs', 'remediation_pdf_core.cjs', 'offline_export_shims.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'remediation_gemini_tts.cjs', 'remediation_comprehensive_qa.cjs', 'multilingual_translation_kit.cjs', 'accessibility_tree_speech_dryrun.cjs', 'remediation_before_after.cjs', 'remediation_bundle_export.cjs', 'remediation_showcase_builder.cjs', 'remediation_google_intake.cjs', 'remediation_active_content_sanitizer.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_ace_worker.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_browser.cjs'].map((name) => join(dirname(SERVER), name)),
+    ...['remediation_chromium_pdf.cjs', 'remediation_acroform_overlay.cjs', 'remediation_batch_index.cjs', 'remediation_pdf_core.cjs', 'offline_export_shims.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'remediation_gemini_tts.cjs', 'remediation_comprehensive_qa.cjs', 'multilingual_translation_kit.cjs', 'accessibility_tree_speech_dryrun.cjs', 'remediation_before_after.cjs', 'remediation_bundle_export.cjs', 'remediation_showcase_builder.cjs', 'remediation_google_intake.cjs', 'remediation_active_content_sanitizer.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_ace_worker.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_browser.cjs', 'remediation_ace_playwright_runner.cjs', 'source_masthead_extractor.cjs'].map((name) => join(dirname(SERVER), name)),
     ...(existsSync(join(dirname(SERVER), 'remediation_node_exporters.cjs')) ? [join(dirname(SERVER), 'remediation_node_exporters.cjs')] : []),
     ...Driver.MODULE_FILES.map((name) => join(Driver.ASSETS_ROOT, name)),
     ...(existsSync(join(Driver.ASSETS_ROOT, 'document_exporters_module.js')) ? [join(Driver.ASSETS_ROOT, 'document_exporters_module.js')] : []),
+    ...(existsSync(join(Driver.ASSETS_ROOT, 'view_pdf_audit_module.js')) ? [join(Driver.ASSETS_ROOT, 'view_pdf_audit_module.js')] : []),
     ...['document_runtime_integrity.json', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js'].map((name) => join(Driver.ASSETS_ROOT, name)),
     vendorManifest,
   ];

@@ -68,6 +68,9 @@ agreements cover the provider and account used for the selected path — or scru
 - `outline_accessible_html` and `edit_accessible_html` send nothing anywhere. They read an accessible HTML file from your disk,
   parse it in a local headless browser page that loads no network resource and runs no model, and `edit_accessible_html` writes
   a new `<name>-edited.html` and a small `-edits.json` log beside it. They never change the input file.
+- `check_document_facts` and `apply_text_correction` run strictly locally with no model call or network egress. They flag numeric, date, and privacy-sensitivity passages for human review and record a single human-confirmed wording correction with a hash-bound edit log.
+- `export_alt_format` (`format: "before_after"` or `format: "bundle"` with optional low-vision reading controls), `generate_conformance_report` (`format: "html" | "earl" | "sarif" | "openacr"`), and bundled `remediation_compliance_exports.cjs` (EARL 1.0 JSON-LD, SARIF 2.1.0, OpenACR draft JSON, and `alloflow.doc_validation.v1` normalizers) run strictly offline with zero telemetry or network egress. Generated HTML views enforce strict `Content-Security-Policy` headers, and advisory compliance exports never certify legal conformance.
+- `alloflow-remediation-mcp doctor --support-bundle <path>` writes a zero-egress local diagnostics JSON using `O_NOFOLLOW` symlink checks, redacting home directory paths to `~` and never including API keys, document text, or prompts.
 - A run on a scanned PDF also writes `<name>-scan-reading.json` beside its other outputs: the machine reading of each page
   (its text and word positions), which holds the same text as the accessible HTML. It stays on your disk; it is what lets
   `pdf_finalize_edited_html` tag an edited version of the scan later without a model. Delete it with the other outputs.

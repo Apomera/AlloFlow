@@ -30,6 +30,33 @@ function tr(key, fallback, params, tFn) {
 var _alloFocusTrigger = null;
 function alloSaveFocus() { _alloFocusTrigger = typeof document !== 'undefined' ? document.activeElement : null; }
 function alloRestoreFocus() { if (_alloFocusTrigger && _alloFocusTrigger.isConnected !== false && typeof _alloFocusTrigger.focus === 'function') { try { _alloFocusTrigger.focus(); } catch(e) {} _alloFocusTrigger = null; } }
+function _ensureTeacherA11yCss() {
+  if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+  if (document.getElementById('allo-teacher-a11y-css')) return;
+  const style = document.createElement('style');
+  style.id = 'allo-teacher-a11y-css';
+  style.textContent =
+    '[data-teacher-surface] :where(button,summary,input,select,textarea,a,[role="tab"],[role="button"]){touch-action:manipulation}' +
+    '[data-td-rounded-e="sm"]{border-start-end-radius:0.25rem;border-end-end-radius:0.25rem}' +
+    '[data-td-rounded-e="md"]{border-start-end-radius:0.375rem;border-end-end-radius:0.375rem}' +
+    '[data-td-me="4"]{margin-inline-end:1rem}' +
+    '[data-td-end-neg="1"]{inset-inline-end:-0.25rem}' +
+    '@media (min-width:640px){[data-td-sm-ms-auto]{margin-inline-start:auto}[data-td-sm-ps="2"]{padding-inline-start:0.5rem}}' +
+    '@media (min-width:1024px){[data-td-lg-end="4"]{inset-inline-end:1rem}[data-td-lg-pe="40"]{padding-inline-end:10rem}}' +
+    ':is(.theme-dark,[data-reading-theme="dark"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) :focus-visible{outline:2px solid #818cf8 !important;outline-offset:2px !important}' +
+    ':is(.theme-dark,[data-reading-theme="dark"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) button:is(:disabled,[aria-disabled="true"]){background-color:#1e293b !important;color:#cbd5e1 !important;border:2px dashed #64748b !important;opacity:1 !important;cursor:not-allowed !important;box-shadow:none !important}' +
+    ':is(.theme-dark,[data-reading-theme="dark"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1 !important}' +
+    ':is(.theme-dark,[data-reading-theme="dark"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) :where(input,select,textarea):disabled{background-color:#1e293b !important;color:#cbd5e1 !important;border-color:#64748b !important;opacity:1 !important}' +
+    ':is(.theme-dark,[data-reading-theme="dark"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) :where(input,textarea)::placeholder{color:#94a3b8 !important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) button:is(:disabled,[aria-disabled="true"]),:is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) button:is(:disabled,[aria-disabled="true"]):hover{background-color:#000000 !important;background-image:none !important;color:#e2e8f0 !important;border:2px dashed #94a3b8 !important;opacity:1 !important;cursor:not-allowed !important;box-shadow:none !important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) button:is(:disabled,[aria-disabled="true"]) *,:is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) button:is(:disabled,[aria-disabled="true"]):hover *{color:#e2e8f0 !important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) button:hover:not(:disabled):not([aria-disabled="true"]){background-color:#00ff00 !important;background-image:none !important;color:#000000 !important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) button:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000 !important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-teacher-surface],[data-concept-quest-student="true"]) :where(input,textarea)::placeholder{color:#cbd5e1 !important}';
+  document.head.appendChild(style);
+}
+try { _ensureTeacherA11yCss(); } catch (_) {}
 function _teacherSafeJsonReviver(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }
 function _teacherAiReady(fn, kind) {
   if (!fn || typeof fn !== 'function' || fn._alloQrBlocked) return false;
@@ -1749,20 +1776,20 @@ function TeacherPacketReview({ roster, setRoster }) {
     applied: 'Already set', changed: 'Current settings differ from the original'
   };
   return <details className="mt-2 rounded-lg bg-white px-3 py-1" data-packets-review="">
-    <summary className="min-h-9 cursor-pointer py-2 font-bold">{_alloW2DT('teacher.ui.packet_changes_title', 'Review changes from Packets')}</summary>
+    <summary className="min-h-11 cursor-pointer py-2 font-bold">{_alloW2DT('teacher.ui.packet_changes_title', 'Review changes from Packets')}</summary>
     <p>{_alloW2DT('teacher.ui.packet_changes_help', 'Open the changes file for this class. Check each code name and select the changes to keep. Only practice focus and preferred difficulty can change.')}</p>
     <label className="my-2 block font-bold">{_alloW2DT('teacher.ui.packet_changes_open', 'Open changes file')}
-      <input type="file" accept=".json,application/json" onChange={open} className="mt-1 block min-h-10 w-full max-w-full text-sm font-normal" />
+      <input type="file" accept=".json,application/json" onChange={open} className="mt-1 block min-h-11 w-full max-w-full text-sm font-normal" />
     </label>
     <p role="status">{message || (rows.length ? _alloW2DT('teacher.ui.packet_changes_count', '{ready} ready · {skipped} skipped · {selected} selected',
       { ready: ready.length, skipped: rows.length - ready.length, selected: selected.length }) : '')}</p>
     {rows.length > 0 && <div className="my-2 space-y-2">
-      {ready.length > 1 && <label className="flex min-h-9 items-center gap-2 font-bold">
+      {ready.length > 1 && <label className="flex min-h-11 items-center gap-2 font-bold">
         <input type="checkbox" checked={selected.length === ready.length}
           onChange={event => setReview({ ...review, selected: event.target.checked ? ready.map(row => row.code) : [] })} />
         {_alloW2DT('teacher.ui.packet_changes_all', 'Select all ready changes')}
       </label>}
-      {rows.map((row, index) => <label key={index} className="flex min-h-10 items-center gap-2 border-t border-indigo-100 py-2">
+      {rows.map((row, index) => <label key={index} className="flex min-h-11 items-center gap-2 border-t border-indigo-100 py-2">
         <input type="checkbox" disabled={!!row.issue} checked={!row.issue && review.selected.includes(row.code)}
           onChange={event => setReview({ ...review, selected: event.target.checked
             ? [...review.selected, row.code] : review.selected.filter(code => code !== row.code) })} />
@@ -1775,9 +1802,9 @@ function TeacherPacketReview({ roster, setRoster }) {
         </span>
       </label>)}
       <div className="flex flex-wrap gap-2">
-        <button type="button" data-packets-apply="" className="min-h-10 rounded-lg bg-indigo-700 px-3 font-bold text-white disabled:opacity-50"
+        <button type="button" data-packets-apply="" className="min-h-11 rounded-lg bg-indigo-700 px-3 font-bold text-white disabled:opacity-50"
           disabled={!selected.length} onClick={apply}>{_alloW2DT('teacher.ui.packet_changes_apply', 'Apply selected changes')} ({selected.length})</button>
-        <button type="button" className="min-h-10 rounded-lg border border-indigo-300 bg-white px-3 font-bold text-indigo-900 hover:bg-indigo-100"
+        <button type="button" className="min-h-11 rounded-lg border border-indigo-300 bg-white px-3 font-bold text-indigo-900 hover:bg-indigo-100"
           onClick={() => { setReview(null); setMessage(_alloW2DT('teacher.ui.packet_changes_cancelled', 'No settings changed.')); }}>
           {_alloW2DT('teacher.ui.packet_changes_cancel', 'Cancel')}
         </button>
@@ -1816,7 +1843,7 @@ function TeacherPacketLearningSettings({ roster, setRoster, codes, target, setTa
       return alloEnsureTeacherRosterIdentity({ ...previous, packetSettings });
     });
   };
-  const control = 'mt-1 block w-full min-w-0 min-h-10 rounded-lg border border-indigo-300 bg-white px-2 text-sm font-normal text-slate-900 focus:ring-2 focus:ring-indigo-500';
+  const control = 'mt-1 block w-full min-w-0 min-h-11 rounded-lg border border-indigo-300 bg-white px-2 text-sm font-normal text-slate-900 focus:ring-2 focus:ring-indigo-500';
   const field = (name, label) => {
     const options = teacherPacketChoices[name];
     const entries = options ? Object.entries(options) : name === 'count'
@@ -1850,7 +1877,7 @@ function TeacherPacketLearningSettings({ roster, setRoster, codes, target, setTa
     </div>
     <p>{_alloW2DT('teacher.ui.packet_options_note', 'Each activity uses the closest available difficulty. Some have a fixed length. Students can switch back to English.')}</p>
     <details key={target}>
-      <summary className="min-h-9 cursor-pointer py-2 font-bold">{_alloW2DT('teacher.ui.packet_supports', 'Reading supports')}</summary>
+      <summary className="min-h-11 cursor-pointer py-2 font-bold">{_alloW2DT('teacher.ui.packet_supports', 'Reading supports')}</summary>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{Object.entries(teacherPacketSupports).map(([name, label]) => field(name, label))}</div>
     </details>
   </div>;
@@ -2424,13 +2451,13 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
           onBlur={() => commitPrivateLabel(codename)}
           onKeyDown={event => { if (!event || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Enter') { event.preventDefault(); commitPrivateLabel(codename); } else if (event.key === 'Escape') { event.preventDefault(); setEditingLabelFor(null); setLabelDraft(''); } }}
           aria-label={(_alloW2DT("teacher.ui.private_label_for", "Private label for") + " ") + codename + (" " + _alloW2DT("teacher.ui.this_device_only", "(this device only)"))}
-          className={`min-h-9 w-28 rounded-lg border px-2 text-xs focus:outline-none focus:ring-2 ${tone === 'amber' ? 'border-amber-300 focus:ring-amber-300 text-amber-900' : 'border-indigo-300 focus:ring-indigo-300 text-indigo-900'}`} />
+          className={`min-h-11 w-28 rounded-lg border px-2 text-xs focus:outline-none focus:ring-2 ${tone === 'amber' ? 'border-amber-300 focus:ring-amber-300 text-amber-900' : 'border-indigo-300 focus:ring-indigo-300 text-indigo-900'}`} />
       );
     }
     return (
       <button type="button" onClick={() => beginPrivateLabelEdit(codename)} title={_alloW2DT("teacher.ui.private_label_stays_on_this_device", "Private label: stays on this device, never exported or shared")}
         aria-label={(label ? (_alloW2DT("teacher.ui.edit_private_label_for", "Edit private label for") + " ") : (_alloW2DT("teacher.ui.add_private_label_for", "Add private label for") + " ")) + codename}
-        className={`min-h-9 rounded-lg border border-dashed px-2 text-xs font-semibold ${tone === 'amber' ? 'border-amber-300 text-amber-900 hover:bg-amber-100' : 'border-indigo-300 text-indigo-900 hover:bg-indigo-100'}`}>
+        className={`min-h-11 rounded-lg border border-dashed px-2 text-xs font-semibold ${tone === 'amber' ? 'border-amber-300 text-amber-900 hover:bg-amber-100' : 'border-indigo-300 text-indigo-900 hover:bg-indigo-100'}`}>
         {label || _alloW2DT("teacher.ui.label", "+ label")}
       </button>
     );
@@ -2470,7 +2497,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
     groupIds.forEach(id => addPacketList(groups[id].name, getStudentsInGroup(id)));
   }
   const packetSettingsButton = name => allowPacketSettings && (
-    <button type="button" className="min-h-9 rounded-lg border border-indigo-200 bg-white px-2 font-bold text-indigo-800 hover:bg-indigo-100"
+    <button type="button" className="min-h-11 rounded-lg border border-indigo-200 bg-white px-2 font-bold text-indigo-800 hover:bg-indigo-100"
       aria-label={_alloW2DT('teacher.ui.packet_edit_student', 'Learning settings for {code}', { code: name })}
       onClick={() => {
         setPacketTarget('student:' + name);
@@ -2904,7 +2931,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             aria-label={label}
             aria-valuetext={`${(value || 1).toFixed(2)}x`}
             className="flex-1 accent-indigo-500" />
-          <span className="text-slate-600 font-mono w-10 text-right">{(value || 1).toFixed(2)}x</span>
+          <span className="text-slate-600 font-mono w-10 text-end">{(value || 1).toFixed(2)}x</span>
         </div>
       ) : type === 'toggle' ? (
         <button type="button" onClick={() => handleUpdateGroupProfile(gId, field, !value)}
@@ -2920,7 +2947,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
     </div>
   );
   return (
-    <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={cicoOpen ? "teacher-cico-title" : "teacher-roster-panel-title"} className="fixed inset-0 z-[260] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-200">
+    <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={cicoOpen ? "teacher-cico-title" : "teacher-roster-panel-title"} data-teacher-surface="roster" className="fixed inset-0 z-[260] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-200">
       {cicoOpen && <CicoCardsView rosterKey={rosterKey} onBack={() => setCicoOpen(false)} />}
       <div style={cicoOpen ? { display: 'none' } : undefined} className="bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-2xl w-full h-[100dvh] sm:h-auto sm:max-h-[85vh] flex flex-col border-0 sm:border-2 border-indigo-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 min-w-0">
         <div className="flex items-start justify-between gap-3 p-4 sm:p-5 border-b border-slate-100">
@@ -3007,7 +3034,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             <Layers size={14} /> {t('roster.batch_generate') || 'Differentiate by Group'}
           </button>
           {activeSessionCode && (
-            <button type="button" data-help-key="roster_sync_session_btn" onClick={onSyncToSession} disabled={!rosterKey || groupIds.length === 0} title={_alloW2DT("teacher.ui.update_this_live_sessions_group_choices", "Update this live session's group choices and differentiation settings from the roster.")} className="px-3 py-1.5 bg-purple-50 text-purple-700 rounded-lg text-xs font-bold hover:bg-purple-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 ml-auto">
+            <button type="button" data-help-key="roster_sync_session_btn" onClick={onSyncToSession} disabled={!rosterKey || groupIds.length === 0} title={_alloW2DT("teacher.ui.update_this_live_sessions_group_choices", "Update this live session's group choices and differentiation settings from the roster.")} className="px-3 py-1.5 bg-purple-50 text-purple-700 rounded-lg text-xs font-bold hover:bg-purple-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 ms-auto">
               <RefreshCw size={14} /> {t('roster.sync_session') || 'Sync to Live Session'}
             </button>
           )}
@@ -3029,32 +3056,32 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                 value={alloNormalizeTeacherReadingTheme(rosterKey?.readingThemeDefault, 'default')}
                 onChange={event => setRosterKey(previous => ({ ...alloEnsureTeacherRosterIdentity(previous || { groups: {}, students: {} }), readingThemeDefault: alloNormalizeTeacherReadingTheme(event.target.value, 'default') }))}
                 aria-label={_alloW2DT("teacher.ui.class_reading_theme_default", "Class reading theme default")}
-                className="min-h-9 rounded-lg border border-slate-400 bg-white px-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                className="min-h-11 rounded-lg border border-slate-400 bg-white px-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400"
               >
                 {ALLO_TEACHER_READING_THEME_OPTIONS.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
               </select>
             </label>
           </div>
           {!!packetLists.length && <details key={rosterKey.classId} ref={packetDetailsRef} data-help-key="roster_packets_class_list" className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-950" data-packets-class-list="">
-            <summary className="min-h-9 cursor-pointer py-2 font-bold">{_alloW2DT("teacher.ui.packets_class_list", "Packets class list")} · {_alloW2DT('teacher.ui.packets_learning_settings', 'Learning settings')}</summary>
+            <summary className="min-h-11 cursor-pointer py-2 font-bold">{_alloW2DT("teacher.ui.packets_class_list", "Packets class list")} · {_alloW2DT('teacher.ui.packets_learning_settings', 'Learning settings')}</summary>
             <TeacherPacketReview roster={rosterKey} setRoster={setRosterKey} />
             <TeacherPacketLearningSettings roster={rosterKey} setRoster={setRosterKey} codes={sortCodenames(studentCodenames.slice())}
               target={packetTarget} setTarget={setPacketTarget} targetRef={packetTargetRef} />
             <form onSubmit={savePacketList} className="mt-2 flex flex-wrap items-center gap-2 border-t border-indigo-200 pt-3">
               <label className="flex w-full flex-wrap items-center gap-2 font-bold">{_alloW2DT("teacher.ui.packets_save_for", "Save for")}
-                <select name="packetGroup" className="min-h-10 max-w-full rounded border border-indigo-300 bg-white px-2">
+                <select name="packetGroup" className="min-h-11 max-w-full rounded border border-indigo-300 bg-white px-2">
                   {packetLists.map((list, index) => <option key={index} value={index}>{list.label}</option>)}
                 </select>
               </label>
               <p className="w-full">{_alloW2DT("teacher.ui.packets_list_hint", "Save up to 40 code names at a time for Packets. Check that they contain no real names. Keep the list with your teacher files.")}</p>
-              <button type="submit" className="min-h-10 rounded-lg border border-indigo-300 bg-white px-3 font-bold text-indigo-900 hover:bg-indigo-100">{_alloW2DT("teacher.ui.packets_save_list", "Save class list")} (.txt)</button>
-              <button type="button" data-packets-save-settings="" onClick={event => savePacketList(event, true)} className="min-h-10 rounded-lg bg-indigo-700 px-3 font-bold text-white hover:bg-indigo-800">{_alloW2DT('teacher.ui.packets_save_settings', 'Save with learning settings')} (.json)</button>
+              <button type="submit" className="min-h-11 rounded-lg border border-indigo-300 bg-white px-3 font-bold text-indigo-900 hover:bg-indigo-100">{_alloW2DT("teacher.ui.packets_save_list", "Save class list")} (.txt)</button>
+              <button type="button" data-packets-save-settings="" onClick={event => savePacketList(event, true)} className="min-h-11 rounded-lg bg-indigo-700 px-3 font-bold text-white hover:bg-indigo-800">{_alloW2DT('teacher.ui.packets_save_settings', 'Save with learning settings')} (.json)</button>
               <p>{_alloW2DT('teacher.ui.packets_open_settings', 'For personalized practice, open the JSON file in Packets → Make for my class. The text file holds only code names. Both files are for teachers only.')}</p>
             </form>
           </details>}
           <details className="rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2 text-xs text-slate-700">
             <summary className="cursor-pointer font-bold text-indigo-800">{_alloW2DT("teacher.ui.how_does_this_roster_connect_to", "How does this roster connect to AlloFlow?")}</summary>
-            <ul className="mt-2 ml-4 list-disc space-y-1">
+            <ul className="mt-2 ms-4 list-disc space-y-1">
               <li>{_alloW2DT("teacher.ui.use_codenames_only_never_enter_student", "Use codenames only. Never enter student names or other identifying information in the digital roster.")}</li>
               <li>{_alloW2DT("teacher.ui.groups_provide_reusable_differentiation_sett", "Groups provide reusable differentiation settings and can be synced to an active live session.")}</li>
               <li>{_alloW2DT("teacher.ui.matching_codenames_are_assigned_to_their", "Matching codenames are assigned to their roster group automatically when students join.")}</li>
@@ -3097,8 +3124,8 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               <h3 id="classroom-handoff-title" className="text-sm font-black text-blue-950">{_alloW2DT("teacher.ui.roster_from_google_classroom", "Roster from Google Classroom")}</h3>
               <p className="mt-1 text-xs text-blue-950">{replaceRosterMessage(pendingHandoff.groupsCount, pendingHandoff.studentsCount, 'Google Classroom')}{pendingHandoff.mode === 'link' ? (" " + _alloW2DT("teacher.ui.this_class_will_also_be_linked", "This class will also be linked to Google Classroom on this device, so later syncs keep every codename.")) : ''}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={() => cancelPendingHandoff()} className="min-h-10 rounded-lg border border-blue-300 bg-white px-3 text-xs font-bold text-blue-900 hover:bg-blue-100">{_alloW2DT("teacher.ui.cancel", "Cancel")}</button>
-                <button type="button" onClick={confirmPendingHandoff} className="min-h-10 rounded-lg bg-blue-700 px-3 text-xs font-bold text-white hover:bg-blue-800">{_alloW2DT("teacher.ui.replace_roster", "Replace roster")}</button>
+                <button type="button" onClick={() => cancelPendingHandoff()} className="min-h-11 rounded-lg border border-blue-300 bg-white px-3 text-xs font-bold text-blue-900 hover:bg-blue-100">{_alloW2DT("teacher.ui.cancel", "Cancel")}</button>
+                <button type="button" onClick={confirmPendingHandoff} className="min-h-11 rounded-lg bg-blue-700 px-3 text-xs font-bold text-white hover:bg-blue-800">{_alloW2DT("teacher.ui.replace_roster", "Replace roster")}</button>
               </div>
             </section>
           )}
@@ -3115,16 +3142,16 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               <h3 id="roster-update-preview-title" className="text-sm font-black text-indigo-950">{_alloW2DT("teacher.ui.review_roster_update", "Review roster update")}</h3>
               <p className="mt-1 text-xs text-indigo-950">{rosterUpdatePreview.matchedCount} {_alloW2DT("teacher.ui.existing_identities_match_current_groups_lea", "existing identities match. Current groups, learner IDs, codenames, preferences, history, seating, goals and submission keys stay in place. New codenames start unassigned.")}</p>
               <p className="mt-2 text-xs font-bold text-slate-800">{_alloW2DT("teacher.ui.add", "Add")} {rosterUpdatePreview.additions.length} {_alloW2DT("teacher.ui.codenames", "codenames")}</p>
-              {rosterUpdatePreview.additions.length > 0 && <ul className="mt-1 max-h-32 overflow-y-auto list-disc pl-5 text-xs text-slate-800">{rosterUpdatePreview.additions.map(entry => <li key={entry.learnerId}><span className="font-bold">{entry.codename}</span><span className="block break-all font-mono">{entry.learnerId}</span></li>)}</ul>}
-              {rosterUpdatePreview.matches.length > 0 && <details className="mt-2 text-xs text-slate-800"><summary className="cursor-pointer font-bold">{_alloW2DT("teacher.ui.review", "Review")} {rosterUpdatePreview.matchedCount} {_alloW2DT("teacher.ui.unchanged_identity_bindings", "unchanged identity bindings")}</summary><ul className="mt-1 max-h-32 overflow-y-auto list-disc pl-5">{rosterUpdatePreview.matches.map(entry => <li key={entry.learnerId}><span className="font-bold">{entry.codename}</span><span className="block break-all font-mono">{entry.learnerId}</span></li>)}</ul></details>}
+              {rosterUpdatePreview.additions.length > 0 && <ul className="mt-1 max-h-32 overflow-y-auto list-disc ps-5 text-xs text-slate-800">{rosterUpdatePreview.additions.map(entry => <li key={entry.learnerId}><span className="font-bold">{entry.codename}</span><span className="block break-all font-mono">{entry.learnerId}</span></li>)}</ul>}
+              {rosterUpdatePreview.matches.length > 0 && <details className="mt-2 text-xs text-slate-800"><summary className="cursor-pointer font-bold">{_alloW2DT("teacher.ui.review", "Review")} {rosterUpdatePreview.matchedCount} {_alloW2DT("teacher.ui.unchanged_identity_bindings", "unchanged identity bindings")}</summary><ul className="mt-1 max-h-32 overflow-y-auto list-disc ps-5">{rosterUpdatePreview.matches.map(entry => <li key={entry.learnerId}><span className="font-bold">{entry.codename}</span><span className="block break-all font-mono">{entry.learnerId}</span></li>)}</ul></details>}
               <p className="mt-2 text-xs font-bold text-amber-950">{_alloW2DT("teacher.ui.absent_from_this_file", "Absent from this file:")} {rosterUpdatePreview.retainedAbsences.length}{_alloW2DT("teacher.ui.keep_these_codenames_and_all_their", ". Keep these codenames and all their work for teacher review.")}</p>
-              {rosterUpdatePreview.retainedAbsences.length > 0 && <ul className="mt-1 max-h-32 overflow-y-auto list-disc pl-5 text-xs text-amber-950">{rosterUpdatePreview.retainedAbsences.map(entry => <li key={entry.learnerId}>{entry.codename}</li>)}</ul>}
-              {rosterUpdatePreview.conflicts.length > 0 && <div role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 p-3 text-xs text-red-950"><p className="font-bold">{_alloW2DT("teacher.ui.update_blocked_resolve_these_identity_confli", "Update blocked: resolve these identity conflicts in the source file.")}</p><ul className="mt-1 max-h-40 overflow-y-auto list-disc pl-5">{rosterUpdatePreview.conflicts.map((conflict, index) => <li key={conflict.code + index}>{conflict.codename ? conflict.codename + ': ' : ''}{conflict.message}</li>)}</ul></div>}
+              {rosterUpdatePreview.retainedAbsences.length > 0 && <ul className="mt-1 max-h-32 overflow-y-auto list-disc ps-5 text-xs text-amber-950">{rosterUpdatePreview.retainedAbsences.map(entry => <li key={entry.learnerId}>{entry.codename}</li>)}</ul>}
+              {rosterUpdatePreview.conflicts.length > 0 && <div role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 p-3 text-xs text-red-950"><p className="font-bold">{_alloW2DT("teacher.ui.update_blocked_resolve_these_identity_confli", "Update blocked: resolve these identity conflicts in the source file.")}</p><ul className="mt-1 max-h-40 overflow-y-auto list-disc ps-5">{rosterUpdatePreview.conflicts.map((conflict, index) => <li key={conflict.code + index}>{conflict.codename ? conflict.codename + ': ' : ''}{conflict.message}</li>)}</ul></div>}
               <p className="mt-3 text-xs text-slate-700">{_alloW2DT("teacher.ui.use_a_version_4_alloflow_export", "Use a version 4 AlloFlow export for this same class with reviewed stable learner IDs. A Google Classroom sync of a linked class reproduces the same learner IDs; an unlinked Classroom download has new IDs and cannot refresh an existing class. Imported settings and history are ignored by this update.")}</p>
               {rosterUpdatePreview.canApply && <label className="mt-3 flex items-start gap-2 text-xs font-bold text-indigo-950"><input type="checkbox" checked={rosterUpdateAcknowledged} onChange={event => setRosterUpdateAcknowledged(event.target.checked)} className="mt-0.5" /><span>{_alloW2DT("teacher.ui.i_reviewed_these_exact_codename_and", "I reviewed these exact codename and learner ID bindings and approve the additions. Absent learners will stay in the roster.")}</span></label>}
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" onClick={cancelRosterUpdate} className="min-h-10 rounded-lg border border-indigo-300 bg-white px-3 text-xs font-bold text-indigo-900 hover:bg-indigo-100">{_alloW2DT("teacher.ui.cancel_update", "Cancel update")}</button>
-                <button type="button" onClick={confirmRosterUpdate} disabled={!rosterUpdatePreview.canApply || !rosterUpdateAcknowledged || !!rosterUpdateCompletion} className="min-h-10 rounded-lg bg-indigo-700 px-3 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-40">{_alloW2DT("teacher.ui.confirm_safe_update", "Confirm safe update")}</button>
+                <button type="button" onClick={cancelRosterUpdate} className="min-h-11 rounded-lg border border-indigo-300 bg-white px-3 text-xs font-bold text-indigo-900 hover:bg-indigo-100">{_alloW2DT("teacher.ui.cancel_update", "Cancel update")}</button>
+                <button type="button" onClick={confirmRosterUpdate} disabled={!rosterUpdatePreview.canApply || !rosterUpdateAcknowledged || !!rosterUpdateCompletion} className="min-h-11 rounded-lg bg-indigo-700 px-3 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-40">{_alloW2DT("teacher.ui.confirm_safe_update", "Confirm safe update")}</button>
               </div>
             </section>
           )}
@@ -3132,8 +3159,8 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             <section className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2" aria-label={_alloW2DT("teacher.ui.roster_import_recovery", "Roster import recovery")}>
               <p className="text-xs font-bold text-amber-950">{_alloW2DT("teacher.ui.the_pre_import_roster", "The pre-import roster (")}{rosterImportUndo.groupCount} {_alloW2DT("teacher.ui.groups", "groups,")} {rosterImportUndo.studentCount} {_alloW2DT("teacher.ui.codenames_is_available_until_another_import", "codenames) is available until another import, dismissal, or page reload. It is kept in memory only.")}</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" onClick={handleRestoreRosterImport} className="min-h-10 rounded-lg bg-amber-800 px-3 text-xs font-bold text-white hover:bg-amber-900">{_alloW2DT("teacher.ui.restore_previous_roster_2", "Restore previous roster")}</button>
-                <button type="button" onClick={() => { setRosterImportUndo(null); announceRoster('Previous roster recovery dismissed.'); }} className="min-h-10 rounded-lg border border-amber-400 bg-white px-3 text-xs font-bold text-amber-900 hover:bg-amber-100">{_alloW2DT("teacher.ui.dismiss", "Dismiss")}</button>
+                <button type="button" onClick={handleRestoreRosterImport} className="min-h-11 rounded-lg bg-amber-800 px-3 text-xs font-bold text-white hover:bg-amber-900">{_alloW2DT("teacher.ui.restore_previous_roster_2", "Restore previous roster")}</button>
+                <button type="button" onClick={() => { setRosterImportUndo(null); announceRoster('Previous roster recovery dismissed.'); }} className="min-h-11 rounded-lg border border-amber-400 bg-white px-3 text-xs font-bold text-amber-900 hover:bg-amber-100">{_alloW2DT("teacher.ui.dismiss", "Dismiss")}</button>
               </div>
             </section>
           )}
@@ -3144,22 +3171,22 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                   <h3 id="roster-print-options-title" className="text-sm font-black text-cyan-950">{_alloW2DT("teacher.ui.print_worksheet_options", "Print worksheet options")}</h3>
                   <p className="mt-1 text-xs text-cyan-900">{_alloW2DT("teacher.ui.choose_the_blank_column_layout_before", "Choose the blank-column layout before opening the print dialog.")}</p>
                 </div>
-                <button type="button" onClick={() => setShowPrintOptions(false)} className="min-h-9 min-w-9 rounded-full hover:bg-cyan-100" aria-label={_alloW2DT("teacher.ui.close_worksheet_options", "Close worksheet options")}><X size={16} className="mx-auto" /></button>
+                <button type="button" onClick={() => setShowPrintOptions(false)} className="min-h-11 min-w-11 rounded-full hover:bg-cyan-100" aria-label={_alloW2DT("teacher.ui.close_worksheet_options", "Close worksheet options")}><X size={16} className="mx-auto" /></button>
               </div>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <label className="text-xs font-bold text-cyan-950">{_alloW2DT("teacher.ui.location_column", "Location column")}<select value={printLocationPosition} onChange={event => setPrintLocationPosition(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
+                <label className="text-xs font-bold text-cyan-950">{_alloW2DT("teacher.ui.location_column", "Location column")}<select value={printLocationPosition} onChange={event => setPrintLocationPosition(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
                     <option value="after-name">{_alloW2DT("teacher.ui.after_student_name", "After student name")}</option>
                     <option value="before-name">{_alloW2DT("teacher.ui.before_student_name", "Before student name")}</option>
                     <option value="hidden">{_alloW2DT("teacher.ui.do_not_print_location", "Do not print location")}</option>
                   </select>
                 </label>
-                <label className="text-xs font-bold text-cyan-950">{_alloW2DT("teacher.ui.writing_space", "Writing space")}<select value={printRowSize} onChange={event => setPrintRowSize(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
+                <label className="text-xs font-bold text-cyan-950">{_alloW2DT("teacher.ui.writing_space", "Writing space")}<select value={printRowSize} onChange={event => setPrintRowSize(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
                     <option value="compact">{_alloW2DT("teacher.ui.compact_8_mm", "Compact · 8 mm")}</option>
                     <option value="standard">{_alloW2DT("teacher.ui.standard_12_mm", "Standard · 12 mm")}</option>
                     <option value="large">{_alloW2DT("teacher.ui.large_16_mm", "Large · 16 mm")}</option>
                   </select>
                 </label>
-                <label className="text-xs font-bold text-cyan-950">{_alloW2DT("teacher.ui.order", "Order")}<select value={printSortBy} onChange={event => setPrintSortBy(event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
+                <label className="text-xs font-bold text-cyan-950">{_alloW2DT("teacher.ui.order", "Order")}<select value={printSortBy} onChange={event => setPrintSortBy(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-900">
                     <option value="codename">{_alloW2DT("teacher.ui.codename", "Codename")}</option>
                     <option value="group">{_alloW2DT("teacher.ui.group_then_codename_prints_group_labels", "Group, then codename (prints group labels)")}</option>
                   </select>
@@ -3167,14 +3194,14 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               </div>
               <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs text-cyan-900">{_alloW2DT("teacher.ui.these_options_are_temporary_names_and", "These options are temporary. Names and locations remain handwritten and are never stored in AlloFlow.")}</p>
-                <button type="button" onClick={handlePrintRosterWorksheet} disabled={!studentCodenames.length} className="min-h-10 shrink-0 rounded-lg bg-cyan-800 px-3 text-xs font-bold text-white hover:bg-cyan-900 disabled:opacity-40"><Printer size={14} className="mr-1 inline" /> {_alloW2DT("teacher.ui.print_with_these_options", "Print with these options")}</button>
+                <button type="button" onClick={handlePrintRosterWorksheet} disabled={!studentCodenames.length} className="min-h-11 shrink-0 rounded-lg bg-cyan-800 px-3 text-xs font-bold text-white hover:bg-cyan-900 disabled:opacity-40"><Printer size={14} className="me-1 inline" /> {_alloW2DT("teacher.ui.print_with_these_options", "Print with these options")}</button>
               </div>
             </section>
           )}
           {showBatchConfig && (
             <section className="rounded-xl border-2 border-amber-300 bg-amber-50 p-4" aria-labelledby="roster-batch-title">
-              <div className="flex items-start justify-between gap-3"><div><h3 id="roster-batch-title" className="text-sm font-black text-amber-950">{_alloW2DT("teacher.ui.differentiate_by_group", "Differentiate by group")}</h3><p className="mt-1 text-xs text-amber-900">{_alloW2DT("teacher.ui.create_the_selected_resource_types_for", "Create the selected resource types for every roster group.")}</p></div><button type="button" onClick={() => setShowBatchConfig(false)} className="min-h-9 min-w-9 rounded-full hover:bg-amber-100" aria-label={_alloW2DT("teacher.ui.close_batch_configuration", "Close batch configuration")}><X size={16} className="mx-auto" /></button></div>
-              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">{Object.keys(batchTypes).map(type => <label key={type} className="flex min-h-10 items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 text-xs font-bold text-amber-950"><input type="checkbox" checked={!!batchTypes[type]} onChange={event => setBatchTypes(previous => ({ ...previous, [type]: event.target.checked }))} /> {type.replace(/-/g, ' ')}</label>)}</div>
+              <div className="flex items-start justify-between gap-3"><div><h3 id="roster-batch-title" className="text-sm font-black text-amber-950">{_alloW2DT("teacher.ui.differentiate_by_group", "Differentiate by group")}</h3><p className="mt-1 text-xs text-amber-900">{_alloW2DT("teacher.ui.create_the_selected_resource_types_for", "Create the selected resource types for every roster group.")}</p></div><button type="button" onClick={() => setShowBatchConfig(false)} className="min-h-11 min-w-11 rounded-full hover:bg-amber-100" aria-label={_alloW2DT("teacher.ui.close_batch_configuration", "Close batch configuration")}><X size={16} className="mx-auto" /></button></div>
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">{Object.keys(batchTypes).map(type => <label key={type} className="flex min-h-11 items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 text-xs font-bold text-amber-950"><input type="checkbox" checked={!!batchTypes[type]} onChange={event => setBatchTypes(previous => ({ ...previous, [type]: event.target.checked }))} /> {type.replace(/-/g, ' ')}</label>)}</div>
               {batchStatus && <p role="alert" className="mt-2 text-xs font-bold text-red-700">{batchStatus}</p>}
               <div className="mt-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2"><button type="button" onClick={() => setShowBatchConfig(false)} className="min-h-11 rounded-lg border border-slate-400 px-4 text-sm font-bold">{_alloW2DT("teacher.ui.cancel", "Cancel")}</button><button type="button" onClick={handleRunBatchGenerate} disabled={!!_teacherAiDoor(t)?.disabled} className="min-h-11 rounded-lg bg-amber-700 px-4 text-sm font-bold text-white disabled:opacity-50">{_alloW2DT("teacher.ui.generate_for", "Generate for")} {groupIds.length} {_alloW2DT("teacher.ui.group", "group")}{groupIds.length === 1 ? '' : 's'}</button></div>
             </section>
@@ -3199,7 +3226,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               <div key={gId} className="border border-slate-400 rounded-xl overflow-hidden transition-all motion-reduce:transition-none hover:border-indigo-200">
                 <button type="button" data-help-key="roster_group_card" onClick={() => setExpandedGroup(isExpanded ? null : gId)}
                   aria-expanded={isExpanded} aria-controls={'roster-group-' + gId}
-                  className="w-full flex items-center gap-3 p-3 bg-slate-50 hover:bg-slate-100 transition-colors motion-reduce:transition-none text-left">
+                  className="w-full flex items-center gap-3 p-3 bg-slate-50 hover:bg-slate-100 transition-colors motion-reduce:transition-none text-start">
                   <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: group.color || '#4F46E5' }} />
                   <div className="flex-1 min-w-0">
                     <div className="font-bold text-sm text-slate-800 truncate">{group.name}</div>
@@ -3248,7 +3275,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                                 {rosterKey.progressHistory[name].length}s
                               </span>
                             )}
-                            <select value={students[name] || ''} onChange={event => handleMoveStudent(name, event.target.value)} aria-label={(_alloW2DT("teacher.ui.move", "Move") + " ") + name + ' to group'} className="min-h-9 max-w-[10rem] rounded-lg border border-indigo-300 bg-white px-2 text-xs text-indigo-900"><option value="">{_alloW2DT("teacher.ui.unassigned", "Unassigned")}</option>{groupIds.map(id => <option key={id} value={id}>{groups[id].name}</option>)}</select>
+                            <select value={students[name] || ''} onChange={event => handleMoveStudent(name, event.target.value)} aria-label={(_alloW2DT("teacher.ui.move", "Move") + " ") + name + ' to group'} className="min-h-11 max-w-[10rem] rounded-lg border border-indigo-300 bg-white px-2 text-xs text-indigo-900"><option value="">{_alloW2DT("teacher.ui.unassigned", "Unassigned")}</option>{groupIds.map(id => <option key={id} value={id}>{groups[id].name}</option>)}</select>
                             <button type="button" onClick={() => setReadingPreferencesStudent(name)} className="w-9 h-9 inline-flex items-center justify-center rounded-full hover:bg-indigo-100 hover:text-indigo-900 transition-colors motion-reduce:transition-none" aria-label={(_alloW2DT("teacher.ui.edit_reading_preferences_for", "Edit reading preferences for") + " ") + name} title={_alloW2DT("teacher.ui.reading_preferences", "Reading preferences")}>
                               <span aria-hidden="true">★</span>
                             </button>
@@ -3262,7 +3289,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                       <button type="button" onClick={() => onApplyGroup(gId)} className="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold hover:bg-indigo-700 transition-colors motion-reduce:transition-none flex items-center gap-1.5">
                         <Sparkles size={12} /> {t('roster.apply_to_generator') || 'Apply to Generator'}
                       </button>
-                      <button type="button" onClick={() => handleRemoveGroup(gId)} className="px-3 py-1.5 bg-red-50 text-red-800 rounded-lg text-xs font-bold hover:bg-red-100 transition-colors motion-reduce:transition-none sm:ml-auto flex items-center gap-1.5">
+                      <button type="button" onClick={() => handleRemoveGroup(gId)} data-td-sm-ms-auto="" className="px-3 py-1.5 bg-red-50 text-red-800 rounded-lg text-xs font-bold hover:bg-red-100 transition-colors motion-reduce:transition-none sm:ms-auto flex items-center gap-1.5">
                         <Trash2 size={12} /> {t('roster.delete_group') || 'Delete Group'}
                       </button>
                     </div>
@@ -3296,7 +3323,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
            <div className="mt-4 pt-4 border-t border-slate-100">
              <div className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                <Users size={14} /> {t('roster.manage_students') || 'Manage Students'}
-               <span className="ml-auto text-xs font-medium normal-case tracking-normal text-slate-600">{studentCodenames.length}/{ALLO_ROSTER_MAX_STUDENTS}</span>
+               <span className="ms-auto text-xs font-medium normal-case tracking-normal text-slate-600">{studentCodenames.length}/{ALLO_ROSTER_MAX_STUDENTS}</span>
              </div>
              <div className="flex flex-col gap-2">
                <p className="text-xs text-slate-700">{_alloW2DT("teacher.ui.add_a_codename_only_use_the", "Add a codename only. Use the printable worksheet for a private handwritten name and location mapping.")}</p>
@@ -3315,24 +3342,24 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                          <option value="">{t('codenames.pick_animal') || '— Animal —'}</option>
                          {rosterAnimals.map(a => <option key={a} value={a}>{a}</option>)}
                        </select>
-                       <button type="button" onClick={randomizeRosterName} title={t('common.randomize') || 'Randomize'} aria-label={t('common.randomize') || 'Randomize codename'} className="min-h-10 min-w-10 p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600">
+                       <button type="button" onClick={randomizeRosterName} title={t('common.randomize') || 'Randomize'} aria-label={t('common.randomize') || 'Randomize codename'} className="min-h-11 min-w-11 p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600">
                          <RefreshCw size={12} />
                        </button>
                      </div>
                    </div>
                  <select value={newStudentGroup} onChange={e => setNewStudentGroup(e.target.value)}
                    aria-label={t('roster.assign_group') || 'Assign to group'}
-                   className="w-full sm:w-auto min-h-10 px-2 py-1.5 rounded-lg border border-slate-400 text-xs focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+                   className="w-full sm:w-auto min-h-11 px-2 py-1.5 rounded-lg border border-slate-400 text-xs focus:ring-2 focus:ring-indigo-400 focus:outline-none">
                    <option value="">{t('roster.unassigned') || 'Unassigned'}</option>
                    {groupIds.map(gId => <option key={gId} value={gId}>{groups[gId].name}</option>)}
                  </select>
                  <button type="button" onClick={handleAddStudent} disabled={!rosterAdjIsValid || !rosterAnimalIsValid || studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS} title={studentCodenames.length >= ALLO_ROSTER_MAX_STUDENTS ? (_alloW2DT("teacher.ui.maximum", "Maximum") + " ") + ALLO_ROSTER_MAX_STUDENTS + (" " + _alloW2DT("teacher.ui.codenames_reached", "codenames reached")) : undefined}
-                   className="w-full sm:w-auto min-h-10 px-3 py-1.5 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 flex items-center justify-center gap-1">
+                   className="w-full sm:w-auto min-h-11 px-3 py-1.5 bg-teal-700 text-white rounded-lg text-xs font-bold hover:bg-teal-800 transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 flex items-center justify-center gap-1">
                    <Plus size={14} /> {t('roster.add_student') || 'Add'}
                  </button>
                </div>
                {rosterAdjIsValid && rosterAnimalIsValid && (
-                 <div className="text-xs text-teal-600 font-medium pl-1">
+                 <div className="text-xs text-teal-600 font-medium ps-1">
                    <span>{_alloW2DT("teacher.ui.codename_2", "Codename:")} <strong>{rosterAdj} {rosterAnimal}</strong></span>
                  </div>
                )}
@@ -3349,20 +3376,20 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                     {renderPrivateLabel(name, 'amber')}
                     {packetSettingsButton(name)}
                     {rosterKey?.progressHistory?.[name]?.length > 0 && (
-                      <span className="text-xs bg-amber-100 text-amber-800 px-1 py-0.5 rounded-full font-mono ml-0.5" title={_alloW2DT("teacher.ui.sessions", "{v1} sessions", { v1: rosterKey.progressHistory[name].length })}>
+                      <span className="text-xs bg-amber-100 text-amber-800 px-1 py-0.5 rounded-full font-mono ms-0.5" title={_alloW2DT("teacher.ui.sessions", "{v1} sessions", { v1: rosterKey.progressHistory[name].length })}>
                         {rosterKey.progressHistory[name].length}s
                       </span>
                     )}
                     <select onChange={e => handleMoveStudent(name, e.target.value)} value={students[name] || ''}
                       aria-label={(_alloW2DT("teacher.ui.move", "Move") + " ") + name + ' to group'}
-                      className="min-h-9 max-w-[10rem] rounded-lg border border-amber-300 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer text-amber-800 ml-1">
+                      className="min-h-11 max-w-[10rem] rounded-lg border border-amber-300 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer text-amber-800 ms-1">
                       <option value="">{_alloW2DT("teacher.ui.unassigned", "Unassigned")}</option>
                       {groupIds.map(gId => <option key={gId} value={gId}>{groups[gId].name}</option>)}
                     </select>
                     <button type="button" onClick={() => setReadingPreferencesStudent(name)} className="w-9 h-9 inline-flex items-center justify-center rounded-full hover:bg-amber-100 hover:text-amber-950 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600" aria-label={(_alloW2DT("teacher.ui.edit_reading_preferences_for", "Edit reading preferences for") + " ") + name} title={_alloW2DT("teacher.ui.reading_preferences", "Reading preferences")}>
                       <span aria-hidden="true">★</span>
                     </button>
-                    <button type="button" onClick={() => handleRemoveStudent(name)} className="min-h-9 rounded-lg border border-red-200 px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600" aria-label={(_alloW2DT("teacher.ui.delete", "Delete") + " ") + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster"))}>{_alloW2DT("teacher.ui.delete", "Delete")}</button>
+                    <button type="button" onClick={() => handleRemoveStudent(name)} className="min-h-11 rounded-lg border border-red-200 px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600" aria-label={(_alloW2DT("teacher.ui.delete", "Delete") + " ") + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster"))}>{_alloW2DT("teacher.ui.delete", "Delete")}</button>
                   </span>
                 ))}
               </div>
@@ -3382,11 +3409,11 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                     <h3 id="roster-reading-preferences-title" className="text-sm font-black text-violet-950">{_alloW2DT("teacher.ui.reading_preferences_2", "Reading preferences ·")} {readingPreferencesStudent}</h3>
                     <p className="mt-1 text-xs text-violet-800">{_alloW2DT("teacher.ui.use_neutral_preferences_only_the_learner", "Use neutral preferences only. The learner can privately change these choices at any time.")}</p>
                   </div>
-                  <button type="button" onClick={() => setReadingPreferencesStudent(null)} className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-full bg-white text-violet-800 hover:bg-violet-100 focus:outline-none focus:ring-2 focus:ring-violet-500" aria-label={_alloW2DT("teacher.ui.close_reading_preferences", "Close reading preferences")}>
+                  <button type="button" onClick={() => setReadingPreferencesStudent(null)} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full bg-white text-violet-800 hover:bg-violet-100 focus:outline-none focus:ring-2 focus:ring-violet-500" aria-label={_alloW2DT("teacher.ui.close_reading_preferences", "Close reading preferences")}>
                     <X size={14} />
                   </button>
                 </div>
-                <label className="mt-3 block text-xs font-bold text-violet-950">{_alloW2DT("teacher.ui.preferred_reading_theme", "Preferred reading theme")}<select value={preference.readingTheme || ''} onChange={event => handleSetLearnerReadingTheme(readingPreferencesStudent, event.target.value)} className="mt-1 min-h-10 w-full rounded-lg border border-violet-300 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                <label className="mt-3 block text-xs font-bold text-violet-950">{_alloW2DT("teacher.ui.preferred_reading_theme", "Preferred reading theme")}<select value={preference.readingTheme || ''} onChange={event => handleSetLearnerReadingTheme(readingPreferencesStudent, event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-violet-300 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500">
                     <option value="">{_alloW2DT("teacher.ui.use_group_class_default", "Use group/class default (")}{fallbackLabel})</option>
                     {ALLO_TEACHER_READING_THEME_OPTIONS.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
                   </select>
@@ -3397,13 +3424,13 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                   <div className="mt-2 flex flex-wrap gap-2">
                     {ALLO_TEACHER_READING_THEME_OPTIONS.map(option => {
                       const selected = favorites.includes(option.id);
-                      return <button type="button" key={option.id} onClick={() => handleToggleLearnerReadingFavorite(readingPreferencesStudent, option.id)} aria-pressed={selected} className={`min-h-9 rounded-full border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${selected ? 'border-violet-700 bg-violet-700 text-white' : 'border-violet-300 bg-white text-violet-900 hover:bg-violet-100'}`}>{selected ? '★ ' : '☆ '}{option.label}</button>;
+                      return <button type="button" key={option.id} onClick={() => handleToggleLearnerReadingFavorite(readingPreferencesStudent, option.id)} aria-pressed={selected} className={`min-h-11 rounded-full border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${selected ? 'border-violet-700 bg-violet-700 text-white' : 'border-violet-300 bg-white text-violet-900 hover:bg-violet-100'}`}>{selected ? '★ ' : '☆ '}{option.label}</button>;
                     })}
                   </div>
                 </fieldset>
                 <div className="mt-3 flex items-center justify-between gap-3 border-t border-violet-200 pt-3">
                   <span className="text-xs text-violet-800">{_alloW2DT("teacher.ui.choice_priority_learner_saved_preference_gro", "Choice priority: learner → saved preference → group → class → device.")}</span>
-                  <button type="button" onClick={() => handleResetLearnerReadingPreference(readingPreferencesStudent)} className="min-h-9 shrink-0 rounded-lg border border-violet-300 bg-white px-3 text-xs font-bold text-violet-900 hover:bg-violet-100">{_alloW2DT("teacher.ui.reset_to_defaults", "Reset to defaults")}</button>
+                  <button type="button" onClick={() => handleResetLearnerReadingPreference(readingPreferencesStudent)} className="min-h-11 shrink-0 rounded-lg border border-violet-300 bg-white px-3 text-xs font-bold text-violet-900 hover:bg-violet-100">{_alloW2DT("teacher.ui.reset_to_defaults", "Reset to defaults")}</button>
                 </div>
               </section>
             );
@@ -3413,7 +3440,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               <summary className="cursor-pointer font-bold text-sm text-cyan-900">{_alloW2DT("teacher.ui.saved_session_history", "Saved session history (")}{rosterKey.sessionHistory.length})</summary>
               <div role="group" className="mt-3 rounded-lg border border-cyan-100 bg-white p-2" aria-label={_alloW2DT("teacher.ui.saved_session_history_filters", "Saved session history filters")}>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <label className="text-xs font-bold text-cyan-900">{_alloW2DT("teacher.ui.focus", "Focus")}<select value={sessionHistoryFocus} onChange={event => setSessionHistoryFocus(event.target.value)} className="mt-1 min-h-9 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-800" aria-label={_alloW2DT("teacher.ui.filter_saved_sessions_by_follow_up", "Filter saved sessions by follow-up focus")}>
+                  <label className="text-xs font-bold text-cyan-900">{_alloW2DT("teacher.ui.focus", "Focus")}<select value={sessionHistoryFocus} onChange={event => setSessionHistoryFocus(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-800" aria-label={_alloW2DT("teacher.ui.filter_saved_sessions_by_follow_up", "Filter saved sessions by follow-up focus")}>
                       <option value="all">{_alloW2DT("teacher.ui.all_saved_sessions", "All saved sessions")}</option>
                       <option value="follow_up">{_alloW2DT("teacher.ui.needs_follow_up", "Needs follow-up")}</option>
                       <option value="revision">{_alloW2DT("teacher.ui.revision_opportunities", "Revision opportunities")}</option>
@@ -3421,7 +3448,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                       <option value="planned">{_alloW2DT("teacher.ui.has_follow_up_plan", "Has follow-up plan")}</option>
                     </select>
                   </label>
-                  <label className="text-xs font-bold text-cyan-900">{_alloW2DT("teacher.ui.activity", "Activity")}<select value={sessionHistoryActivityKind} onChange={event => setSessionHistoryActivityKind(event.target.value)} className="mt-1 min-h-9 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-800" aria-label={_alloW2DT("teacher.ui.filter_saved_sessions_by_activity_type", "Filter saved sessions by activity type")}>
+                  <label className="text-xs font-bold text-cyan-900">{_alloW2DT("teacher.ui.activity", "Activity")}<select value={sessionHistoryActivityKind} onChange={event => setSessionHistoryActivityKind(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-cyan-300 bg-white px-2 text-xs text-slate-800" aria-label={_alloW2DT("teacher.ui.filter_saved_sessions_by_activity_type", "Filter saved sessions by activity type")}>
                       <option value="all">{_alloW2DT("teacher.ui.all_activity_types", "All activity types")}</option>
                       {sessionActivityKinds.map(kind => <option key={kind} value={kind}>{kind.replace(/_/g, ' ')}</option>)}
                     </select>
@@ -3439,7 +3466,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                     </summary>
                     <div className="mt-2 text-xs text-slate-600 space-y-1">
                       <div className="flex justify-end">
-                        <button type="button" onClick={() => downloadRosterSessionEvidenceCsv(session)} className="min-h-9 rounded-lg border border-cyan-300 bg-cyan-50 px-2 py-1 text-xs font-bold text-cyan-900 hover:bg-cyan-100" aria-label={_alloW2DT("teacher.ui.download_this_privacy_safe_session_evidence", "Download this privacy-safe session evidence report as CSV")}>{_alloW2DT("teacher.ui.download_evidence_csv", "Download evidence CSV")}</button>
+                        <button type="button" onClick={() => downloadRosterSessionEvidenceCsv(session)} className="min-h-11 rounded-lg border border-cyan-300 bg-cyan-50 px-2 py-1 text-xs font-bold text-cyan-900 hover:bg-cyan-100" aria-label={_alloW2DT("teacher.ui.download_this_privacy_safe_session_evidence", "Download this privacy-safe session evidence report as CSV")}>{_alloW2DT("teacher.ui.download_evidence_csv", "Download evidence CSV")}</button>
                       </div>
                       {typeof session.durationMinutes === 'number' && <p>{_alloW2DT("teacher.ui.duration", "Duration:")} {session.durationMinutes} {_alloW2DT("teacher.ui.min", "min")}</p>}
                       <div className="rounded-lg border border-violet-100 bg-violet-50/60 p-2" data-session-follow-up-planner={session.id}>
@@ -3455,7 +3482,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                           />
                           <span className="mt-1 block font-normal text-violet-700">{_alloW2DT("teacher.ui.use_codenames_only_this_note_is", "Use codenames only. This note is stored on this device and included in roster backups.")}</span>
                         </label>
-                        <button type="button" onClick={() => saveSessionNote(session)} className="min-h-9 rounded-lg border border-violet-300 bg-white px-2 text-xs font-bold text-violet-900">{_alloW2DT("teacher.ui.save_codename_note", "Save codename note")}</button>
+                        <button type="button" onClick={() => saveSessionNote(session)} className="min-h-11 rounded-lg border border-violet-300 bg-white px-2 text-xs font-bold text-violet-900">{_alloW2DT("teacher.ui.save_codename_note", "Save codename note")}</button>
                         {(() => {
                           const draft = planDraftFor(session);
                           const savedPlan = normalizeRosterSessionFollowUpPlan(session.followUpPlan);
@@ -3471,12 +3498,12 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                             <div className="mt-2 border-t border-violet-100 pt-2">
                               {safeFollowUpResources.length === 0 && <p className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">{_alloW2DT("teacher.ui.create_or_restore_a_student_safe", "Create or restore a student-safe resource in History to prepare this follow-up. Any saved plan remains available to review or clear.")}</p>}
                               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                <label className="text-xs font-bold text-slate-700">{_alloW2DT("teacher.ui.existing_resource", "Existing resource")}<select value={draft.resourceId} disabled={safeFollowUpResources.length === 0 || liveSending} onChange={event => setSessionPlanDrafts(previous => ({ ...previous, [session.id]: { ...draft, resourceId: event.target.value } }))} aria-label={(_alloW2DT("teacher.ui.choose_follow_up_resource_for_session", "Choose follow-up resource for session") + " ") + session.id} className="mt-1 min-h-9 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-800 disabled:bg-slate-100">
+                                <label className="text-xs font-bold text-slate-700">{_alloW2DT("teacher.ui.existing_resource", "Existing resource")}<select value={draft.resourceId} disabled={safeFollowUpResources.length === 0 || liveSending} onChange={event => setSessionPlanDrafts(previous => ({ ...previous, [session.id]: { ...draft, resourceId: event.target.value } }))} aria-label={(_alloW2DT("teacher.ui.choose_follow_up_resource_for_session", "Choose follow-up resource for session") + " ") + session.id} className="mt-1 min-h-11 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-800 disabled:bg-slate-100">
                                     {safeFollowUpResources.length === 0 && <option value="">{_alloW2DT("teacher.ui.no_student_safe_resources_in_history", "No student-safe resources in History")}</option>}
                                     {safeFollowUpResources.map(item => <option key={item.id} value={item.id}>{item.title || item.type || _alloW2DT("teacher.ui.untitled_resource", "Untitled resource")}</option>)}
                                   </select>
                                 </label>
-                                <label className="text-xs font-bold text-slate-700">{_alloW2DT("teacher.ui.planned_audience", "Planned audience")}<select value={draft.audienceKey} disabled={liveSending} onChange={event => setSessionPlanDrafts(previous => ({ ...previous, [session.id]: { ...draft, audienceKey: event.target.value } }))} aria-label={(_alloW2DT("teacher.ui.choose_follow_up_audience_for_session", "Choose follow-up audience for session") + " ") + session.id} className="mt-1 min-h-9 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-800">
+                                <label className="text-xs font-bold text-slate-700">{_alloW2DT("teacher.ui.planned_audience", "Planned audience")}<select value={draft.audienceKey} disabled={liveSending} onChange={event => setSessionPlanDrafts(previous => ({ ...previous, [session.id]: { ...draft, audienceKey: event.target.value } }))} aria-label={(_alloW2DT("teacher.ui.choose_follow_up_audience_for_session", "Choose follow-up audience for session") + " ") + session.id} className="mt-1 min-h-11 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-800">
                                     <option value="class">{_alloW2DT("teacher.ui.whole_class", "Whole class")}</option>
                                     {supportCohorts.map(cohort => <option key={cohort.code} value={'cohort:' + cohort.code}>{cohort.label} ({cohort.count})</option>)}
                                   </select>
@@ -3485,12 +3512,12 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                               <p className="mt-2 text-xs text-slate-600">{_alloW2DT("teacher.ui.planned_audience_is_a_private_distribution", "Planned audience is a private distribution reminder. Prepared links are shareable, not recipient-restricted. When a live session is active, the explicit live action below re-resolves current recipients before using the existing class or individual delivery controls.")}</p>
                               {planDirty && <p role="status" className="mt-2 text-xs font-bold text-amber-800">{_alloW2DT("teacher.ui.save_your_plan_changes_before_opening", "Save your plan changes before opening, assigning, or presenting this resource.")}</p>}
                               <div className="mt-2 flex flex-wrap gap-2">
-                                <button type="button" onClick={() => saveSessionPlan(session)} disabled={safeFollowUpResources.length === 0 || liveSending} className="min-h-9 rounded-lg border border-violet-300 bg-violet-100 px-2 text-xs font-bold text-violet-900 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.save_follow_up_plan", "Save follow-up plan")}</button>
-                                {savedResource && typeof onOpenFollowUpResource === 'function' && <button type="button" onClick={() => onOpenFollowUpResource(savedResource)} disabled={planDirty || liveSending} className="min-h-9 rounded-lg border border-sky-300 bg-sky-50 px-2 text-xs font-bold text-sky-900 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.open_planned_resource", "Open planned resource")}</button>}
-                                {savedResource && typeof onPrepareFollowUpAssignment === 'function' && <button type="button" onClick={() => onPrepareFollowUpAssignment(savedResource)} disabled={planDirty || liveSending} className="min-h-9 rounded-lg border border-emerald-300 bg-emerald-50 px-2 text-xs font-bold text-emerald-900 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.prepare_assignment_link", "Prepare assignment link")}</button>}
-                                {canSendToLive && <button type="button" onClick={() => sendSessionPlanToLive(session)} disabled={liveActionInFlight} aria-label={liveActionLabel + (" " + _alloW2DT("teacher.ui.from_saved_follow_up_plan", "from saved follow-up plan"))} className="min-h-9 rounded-lg border border-fuchsia-300 bg-fuchsia-50 px-2 text-xs font-bold text-fuchsia-900 disabled:cursor-not-allowed disabled:opacity-50">{liveSending ? (savedPlan.audience === 'cohort' ? _alloW2DT("teacher.ui.assigning", "Assigning…") : _alloW2DT("teacher.ui.presenting", "Presenting…")) : liveActionLabel}</button>}
-                                {savedPlan && <button type="button" onClick={() => setSessionPlanStatus(session, savedPlan.status === 'completed' ? 'planned' : 'completed')} disabled={planDirty || liveSending} className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50">{savedPlan.status === 'completed' ? _alloW2DT("teacher.ui.reopen_plan", "Reopen plan") : _alloW2DT("teacher.ui.mark_complete", "Mark complete")}</button>}
-                                {savedPlan && <button type="button" onClick={() => clearSessionPlan(session)} disabled={liveSending} className="min-h-9 rounded-lg border border-rose-200 bg-white px-2 text-xs font-bold text-rose-700 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.clear_plan", "Clear plan")}</button>}
+                                <button type="button" onClick={() => saveSessionPlan(session)} disabled={safeFollowUpResources.length === 0 || liveSending} className="min-h-11 rounded-lg border border-violet-300 bg-violet-100 px-2 text-xs font-bold text-violet-900 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.save_follow_up_plan", "Save follow-up plan")}</button>
+                                {savedResource && typeof onOpenFollowUpResource === 'function' && <button type="button" onClick={() => onOpenFollowUpResource(savedResource)} disabled={planDirty || liveSending} className="min-h-11 rounded-lg border border-sky-300 bg-sky-50 px-2 text-xs font-bold text-sky-900 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.open_planned_resource", "Open planned resource")}</button>}
+                                {savedResource && typeof onPrepareFollowUpAssignment === 'function' && <button type="button" onClick={() => onPrepareFollowUpAssignment(savedResource)} disabled={planDirty || liveSending} className="min-h-11 rounded-lg border border-emerald-300 bg-emerald-50 px-2 text-xs font-bold text-emerald-900 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.prepare_assignment_link", "Prepare assignment link")}</button>}
+                                {canSendToLive && <button type="button" onClick={() => sendSessionPlanToLive(session)} disabled={liveActionInFlight} aria-label={liveActionLabel + (" " + _alloW2DT("teacher.ui.from_saved_follow_up_plan", "from saved follow-up plan"))} className="min-h-11 rounded-lg border border-fuchsia-300 bg-fuchsia-50 px-2 text-xs font-bold text-fuchsia-900 disabled:cursor-not-allowed disabled:opacity-50">{liveSending ? (savedPlan.audience === 'cohort' ? _alloW2DT("teacher.ui.assigning", "Assigning…") : _alloW2DT("teacher.ui.presenting", "Presenting…")) : liveActionLabel}</button>}
+                                {savedPlan && <button type="button" onClick={() => setSessionPlanStatus(session, savedPlan.status === 'completed' ? 'planned' : 'completed')} disabled={planDirty || liveSending} className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50">{savedPlan.status === 'completed' ? _alloW2DT("teacher.ui.reopen_plan", "Reopen plan") : _alloW2DT("teacher.ui.mark_complete", "Mark complete")}</button>}
+                                {savedPlan && <button type="button" onClick={() => clearSessionPlan(session)} disabled={liveSending} className="min-h-11 rounded-lg border border-rose-200 bg-white px-2 text-xs font-bold text-rose-700 disabled:cursor-not-allowed disabled:opacity-50">{_alloW2DT("teacher.ui.clear_plan", "Clear plan")}</button>}
                               </div>
                               {savedPlan && <p className="mt-2 text-xs text-violet-800"><span className="font-bold">{savedPlan.status === 'completed' ? _alloW2DT("teacher.ui.completed", "Completed") : _alloW2DT("teacher.ui.planned", "Planned")}:</span> {savedPlan.resourceTitle} · {savedPlan.cohortLabel}{!savedResource ? (" " + _alloW2DT("teacher.ui.resource_no_longer_available_in_history", "· resource no longer available in History")) : ''}</p>}
                             </div>
@@ -3522,7 +3549,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                             <p><span className="font-bold">{_alloW2DT("teacher.ui.group_patterns", "Group patterns:")}</span> {session.insightBrief.groups.filter(group => group.followUpCount > 0).map(group => `${groups[group.groupId]?.name || group.groupId}: ${group.followUpCount} follow-up`).join(' · ')}</p>
                           )}
                           {Array.isArray(session.insightBrief.nextMoves) && session.insightBrief.nextMoves.length > 0 && (
-                            <ul className="mt-1 list-disc pl-4">
+                            <ul className="mt-1 list-disc ps-4">
                               {session.insightBrief.nextMoves.map(move => <li key={move.code}>{move.label}</li>)}
                             </ul>
                           )}
@@ -3546,7 +3573,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               <span>{groupIds.length} {_alloW2DT("teacher.ui.group", "group")}{groupIds.length !== 1 ? 's' : ''}</span>
               <span>{Object.keys(students).length} {_alloW2DT("teacher.ui.student", "student")}{Object.keys(students).length !== 1 ? 's' : ''}</span>
               <span>{getUnassigned().length} {_alloW2DT("teacher.ui.unassigned_2", "unassigned")}</span>
-              {rosterStorageError ? <span role="alert" className="sm:ml-auto flex items-center gap-1 font-bold text-red-700"><AlertTriangle size={12} /> {rosterStorageError}</span> : <span className="sm:ml-auto flex items-center gap-1"><ShieldCheck size={10} className="text-green-500" /> {_alloW2DT("teacher.ui.saved_on_this_device_codenames_only", "Saved on this device · codenames only")}</span>}
+              {rosterStorageError ? <span role="alert" data-td-sm-ms-auto="" className="sm:ms-auto flex items-center gap-1 font-bold text-red-700"><AlertTriangle size={12} /> {rosterStorageError}</span> : <span data-td-sm-ms-auto="" className="sm:ms-auto flex items-center gap-1"><ShieldCheck size={10} className="text-green-700" /> {_alloW2DT("teacher.ui.saved_on_this_device_codenames_only", "Saved on this device · codenames only")}</span>}
             </div>
           )}
         </div>
@@ -3966,11 +3993,11 @@ const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessio
               const lockedSuffix = isLocked ? tr('room_locked_suffix', ', locked until more concept sigils are earned') : '';
               const currentSuffix = isCurrent ? tr('room_current_suffix', ', current room') : '';
               const clearedSuffix = isCleared && !isCurrent ? tr('room_cleared_suffix', ', cleared') : '';
-              return <button key={room.id} type="button" data-help-key="concept_quest_map_vote" disabled={!isAdjacent || isLocked || quest.phase !== 'explore' || escapeState.isPaused || isSubmitting} onClick={() => writeChoice('questVotes', room.id)} style={{ left: `clamp(3.5rem, ${room.x}%, calc(100% - 3.5rem))`, top: `${room.y}%` }} className={`min-h-20 min-w-0 break-words sm:absolute sm:min-h-14 sm:w-24 sm:-translate-x-1/2 sm:-translate-y-1/2 rounded-xl border-2 p-1 text-center text-xs font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${isCurrent ? 'border-yellow-300 bg-yellow-500 text-slate-900' : isMyVote ? 'border-yellow-300 bg-indigo-700 ring-2 ring-yellow-300 text-white' : isAdjacent && !isLocked ? 'border-cyan-300 bg-indigo-800 hover:bg-indigo-700' : isVisited ? 'border-emerald-500 bg-slate-800' : 'border-slate-600 bg-slate-900 text-slate-300'} disabled:cursor-default`} aria-pressed={isMyVote} aria-current={isCurrent ? 'location' : undefined} aria-label={tr('room_aria', '{name}, {kind}{locked}{current}', { name: room.name, kind: tr(`room_kind_${room.kind}`, room.kind), locked: lockedSuffix, current: currentSuffix }) + clearedSuffix}><span className="block text-xl" aria-hidden="true">{isLocked ? '🔒' : room.emoji}{isCleared && !isCurrent ? ' ✓' : ''}</span>{room.name}{quest.phase === 'explore' && isAdjacent && roomVoteCount > 0 && <span className="mt-0.5 block text-[10px] font-black text-yellow-200">({roomVoteCount})</span>}</button>;
+              return <button key={room.id} type="button" data-help-key="concept_quest_map_vote" disabled={!isAdjacent || isLocked || quest.phase !== 'explore' || escapeState.isPaused || isSubmitting} onClick={() => writeChoice('questVotes', room.id)} style={{ left: `clamp(3.5rem, ${room.x}%, calc(100% - 3.5rem))`, top: `${room.y}%` }} className={`min-h-20 min-w-0 break-words sm:absolute sm:min-h-14 sm:w-24 sm:-translate-x-1/2 sm:-translate-y-1/2 rounded-xl border-2 p-1 text-center text-xs font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${isCurrent ? 'border-yellow-300 bg-yellow-500 text-slate-900' : isMyVote ? 'border-yellow-300 bg-indigo-700 ring-2 ring-yellow-300 text-white' : isAdjacent && !isLocked ? 'border-cyan-300 bg-indigo-800 hover:bg-indigo-700' : isVisited ? 'border-emerald-500 bg-slate-800' : 'border-slate-600 bg-slate-900 text-slate-300'} disabled:cursor-default`} aria-pressed={isMyVote} aria-current={isCurrent ? 'location' : undefined} aria-label={tr('room_aria', '{name}, {kind}{locked}{current}', { name: room.name, kind: tr(`room_kind_${room.kind}`, room.kind), locked: lockedSuffix, current: currentSuffix }) + clearedSuffix}><span className="block text-xl" aria-hidden="true">{isLocked ? '🔒' : room.emoji}{isCleared && !isCurrent ? ' ✓' : ''}</span>{room.name}{quest.phase === 'explore' && isAdjacent && roomVoteCount > 0 && <span className="mt-0.5 block text-xs font-black text-yellow-200">({roomVoteCount})</span>}</button>;
             })}
           </div>
           <div className="mt-3 rounded-xl bg-indigo-950/60 p-3"><p className="font-bold"><span aria-hidden="true">{currentRoom?.emoji} </span>{currentRoom?.name}</p><p className="text-sm text-indigo-100">{tr('concept_label', 'Concept: {concept}', { concept: currentRoom?.concept || '' })}</p>
-            <div className="mt-3"><p className="mb-2 text-sm font-bold">{tr('choose_role', 'Choose a party role')}</p><div className="grid grid-cols-2 gap-2">{(quest.roles || engine.ROLES || []).map(role => <button key={role.id} type="button" data-help-key="concept_quest_party_role" disabled={!!myAction || isSubmitting || escapeState.isPaused || !['explore', 'battle'].includes(quest.phase)} onClick={() => { setAbilityId(role.abilityId); writeChoice('questRoles', role.id); }} aria-pressed={myRole === role.id} className={`min-h-14 rounded-lg border p-2 text-left text-xs focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${myRole === role.id ? 'border-emerald-300 bg-emerald-900' : 'border-slate-600 bg-slate-800 hover:bg-slate-700/80'}`}><strong><span aria-hidden="true">{role.emoji} </span>{gameLabel(role, 'role')}</strong><span className="mt-1 block text-slate-200">{gameLabel(role, 'role', 'description')}</span></button>)}</div></div>
+            <div className="mt-3"><p className="mb-2 text-sm font-bold">{tr('choose_role', 'Choose a party role')}</p><div className="grid grid-cols-2 gap-2">{(quest.roles || engine.ROLES || []).map(role => <button key={role.id} type="button" data-help-key="concept_quest_party_role" disabled={!!myAction || isSubmitting || escapeState.isPaused || !['explore', 'battle'].includes(quest.phase)} onClick={() => { setAbilityId(role.abilityId); writeChoice('questRoles', role.id); }} aria-pressed={myRole === role.id} className={`min-h-14 rounded-lg border p-2 text-start text-xs focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${myRole === role.id ? 'border-emerald-300 bg-emerald-900' : 'border-slate-600 bg-slate-800 hover:bg-slate-700/80'}`}><strong><span aria-hidden="true">{role.emoji} </span>{gameLabel(role, 'role')}</strong><span className="mt-1 block text-slate-200">{gameLabel(role, 'role', 'description')}</span></button>)}</div></div>
             {quest.phase === 'explore' && <div className="mt-3"><p className="mb-2 text-sm">{tr('vote_instruction', 'Vote for a connected room. Earn {count} concept sigils to unlock the Mastery Gate.', { count: neededSigils })}</p><div className="flex flex-wrap gap-2">{adjacent.map(room => { const locked = room.kind === 'boss' && (quest.sigils || []).length < (neededSigils); const count = voteCountsByRoom[room.id] || 0; const isCleared = clearedIds.has(room.id); return <button key={room.id} type="button" data-help-key="concept_quest_map_vote" disabled={isSubmitting || escapeState.isPaused || locked} onClick={() => writeChoice('questVotes', room.id)} aria-pressed={myVote === room.id} className={`min-h-11 rounded-lg px-3 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 disabled:opacity-50 ${myVote === room.id ? 'bg-yellow-400 text-slate-950' : 'bg-indigo-700 hover:bg-indigo-600 text-white'}`}><span aria-hidden="true">{locked ? '🔒' : room.emoji} </span>{room.name}{isCleared ? ' ✓' : ''}{count > 0 ? ` (${count})` : ''}</button>; })}</div>{myVote && <p role="status" className="mt-2 text-sm text-yellow-200">{tr('vote_recorded', 'Your vote is recorded.')}</p>}</div>}
           </div>
         </section>
@@ -3985,14 +4012,14 @@ const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessio
             <fieldset disabled={!!myAction || isSubmitting || escapeState.isPaused} className="min-w-0 space-y-3"><legend className="max-w-full whitespace-pre-wrap break-words font-bold">{_cqLiveMd().inline(currentRoom.challenge.prompt)}</legend>
               {currentRoom.challenge.question_en && <p data-concept-quest-question-translation className="whitespace-pre-wrap break-words text-sm italic text-slate-300">{_cqLiveMd().inline(currentRoom.challenge.question_en)}</p>}
               {currentRoom.challenge.imageUrl && <img data-concept-quest-question-image src={currentRoom.challenge.imageUrl} alt={currentRoom.challenge.imageAltText || tr('no_image_description', 'No visual description provided.')} loading="lazy" decoding="async" className="max-h-72 w-full rounded-lg bg-white object-contain" />}
-              <div className="grid grid-cols-2 gap-2">{(quest.abilities || []).map(ability => { const hasSynergy = myRoleObj?.abilityId === ability.id; return <button type="button" key={ability.id} data-help-key="concept_quest_ability_select" onClick={() => { manualAbilityScopeRef.current = actionScope; setAbilityId(ability.id); }} aria-pressed={abilityId === ability.id} className={`min-h-16 rounded-lg border p-2 text-left text-xs focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${abilityId === ability.id ? 'border-cyan-300 bg-cyan-900' : 'border-slate-600 bg-slate-800 hover:bg-slate-700/80'}`}><span className="font-black"><span aria-hidden="true">{ability.emoji} </span>{gameLabel(ability, 'ability')}</span>{hasSynergy && <span data-cq-role-synergy-badge className="ml-1 inline-block rounded bg-amber-400/25 px-1.5 py-0.5 text-[10px] font-black text-amber-200">★ +1</span>}<span className="mt-1 block text-slate-200">{gameLabel(ability, 'ability', 'description')}</span></button>; })}</div>
+              <div className="grid grid-cols-2 gap-2">{(quest.abilities || []).map(ability => { const hasSynergy = myRoleObj?.abilityId === ability.id; return <button type="button" key={ability.id} data-help-key="concept_quest_ability_select" onClick={() => { manualAbilityScopeRef.current = actionScope; setAbilityId(ability.id); }} aria-pressed={abilityId === ability.id} className={`min-h-16 rounded-lg border p-2 text-start text-xs focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${abilityId === ability.id ? 'border-cyan-300 bg-cyan-900' : 'border-slate-600 bg-slate-800 hover:bg-slate-700/80'}`}><span className="font-black"><span aria-hidden="true">{ability.emoji} </span>{gameLabel(ability, 'ability')}</span>{hasSynergy && <span data-cq-role-synergy-badge className="ms-1 inline-block rounded bg-amber-400/25 px-1.5 py-0.5 text-xs font-black text-amber-200">★ +1</span>}<span className="mt-1 block text-slate-200">{gameLabel(ability, 'ability', 'description')}</span></button>; })}</div>
               {peerRoster.length > 2 && <p data-cq-shared-turn className="text-xs text-slate-200">{tr('shared_turn_note', 'Your class shares each turn: hits, healing, and shields depend on the share of correct answers.')}</p>}
-              <div className="space-y-2">{currentRoom.challenge.options.map((option, index) => <label key={index} data-help-key="concept_quest_answer_choice" className={`flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border p-2 text-sm ${answerIndex === index ? 'border-yellow-300 bg-yellow-950' : 'border-slate-600 bg-slate-800 hover:bg-slate-700/70'}`}><input type="radio" name="concept-quest-answer" checked={answerIndex === index} onChange={() => setAnswerIndex(index)} className="mt-1 h-4 w-4 shrink-0 accent-yellow-400"/><span className="min-w-0 flex-1 whitespace-pre-wrap break-words"><span className="mr-2 font-bold">{String.fromCharCode(65 + index)}.</span>{' '}{_cqLiveMd().inline(option)}{currentRoom.challenge.options_en?.[index] && <span data-concept-quest-option-translation={index} className="mt-1 block text-sm italic text-slate-300">{_cqLiveMd().inline(currentRoom.challenge.options_en[index])}</span>}{currentRoom.challenge.optionImageUrls?.[index] && <img data-concept-quest-option-image={index} src={currentRoom.challenge.optionImageUrls[index]} alt={currentRoom.challenge.optionImageAltTexts?.[index] || tr('no_image_description', 'No visual description provided.')} loading="lazy" decoding="async" className="mt-2 max-h-40 w-full rounded bg-white object-contain"/>}</span></label>)}</div>
-              {peerRoster.length > 0 && <div data-cq-peer-support data-help-key="concept_quest_peer_support" className="rounded-xl border border-sky-500/40 bg-sky-950/50 p-3"><p className="font-bold text-sky-100">{tr('support_teammate', 'Support a teammate')}</p><p className="text-xs text-sky-200">{tr('support_optional', 'Optional: a correct response can help one classmate this turn.')}</p><div className="mt-2 grid grid-cols-3 gap-1.5">{(quest.supports || engine.SUPPORTS || []).map(support => <button key={support.id} type="button" onClick={() => setSupportId(support.id)} aria-pressed={supportId === support.id} className={`min-h-11 rounded-lg border p-1.5 text-left text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 ${supportId === support.id ? 'border-sky-300 bg-sky-800 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700'}`}><span className="block font-bold"><span aria-hidden="true">{support.emoji} </span>{gameLabel(support, 'support')}</span><span className="mt-0.5 block text-[10px] font-normal text-sky-100">{gameLabel(support, 'support', 'description')}</span></button>)}</div><label className="mt-2 block text-xs font-bold text-sky-100">{tr('teammate', 'Teammate')}<select value={supportTargetUid} onChange={event => setSupportTargetUid(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-sky-400 bg-slate-900 p-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"><option value="">{tr('no_assist', 'No assist this turn')}</option>{peerRoster.map(peer => <option key={peer.uid} value={peer.uid}>{peer.name || tr('classmate', 'Classmate')}</option>)}</select></label></div>}
+              <div className="space-y-2">{currentRoom.challenge.options.map((option, index) => <label key={index} data-help-key="concept_quest_answer_choice" className={`flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border p-2 text-sm ${answerIndex === index ? 'border-yellow-300 bg-yellow-950' : 'border-slate-600 bg-slate-800 hover:bg-slate-700/70'}`}><input type="radio" name="concept-quest-answer" checked={answerIndex === index} onChange={() => setAnswerIndex(index)} className="mt-1 h-4 w-4 shrink-0 accent-yellow-400"/><span className="min-w-0 flex-1 whitespace-pre-wrap break-words"><span className="me-2 font-bold">{String.fromCharCode(65 + index)}.</span>{' '}{_cqLiveMd().inline(option)}{currentRoom.challenge.options_en?.[index] && <span data-concept-quest-option-translation={index} className="mt-1 block text-sm italic text-slate-300">{_cqLiveMd().inline(currentRoom.challenge.options_en[index])}</span>}{currentRoom.challenge.optionImageUrls?.[index] && <img data-concept-quest-option-image={index} src={currentRoom.challenge.optionImageUrls[index]} alt={currentRoom.challenge.optionImageAltTexts?.[index] || tr('no_image_description', 'No visual description provided.')} loading="lazy" decoding="async" className="mt-2 max-h-40 w-full rounded bg-white object-contain"/>}</span></label>)}</div>
+              {peerRoster.length > 0 && <div data-cq-peer-support data-help-key="concept_quest_peer_support" className="rounded-xl border border-sky-500/40 bg-sky-950/50 p-3"><p className="font-bold text-sky-100">{tr('support_teammate', 'Support a teammate')}</p><p className="text-xs text-sky-200">{tr('support_optional', 'Optional: a correct response can help one classmate this turn.')}</p><div className="mt-2 grid grid-cols-3 gap-1.5">{(quest.supports || engine.SUPPORTS || []).map(support => <button key={support.id} type="button" onClick={() => setSupportId(support.id)} aria-pressed={supportId === support.id} className={`min-h-11 rounded-lg border p-1.5 text-start text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 ${supportId === support.id ? 'border-sky-300 bg-sky-800 text-white' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700'}`}><span className="block font-bold"><span aria-hidden="true">{support.emoji} </span>{gameLabel(support, 'support')}</span><span className="mt-0.5 block text-xs font-normal text-sky-100">{gameLabel(support, 'support', 'description')}</span></button>)}</div><label className="mt-2 block text-xs font-bold text-sky-100">{tr('teammate', 'Teammate')}<select value={supportTargetUid} onChange={event => setSupportTargetUid(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-sky-400 bg-slate-900 p-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"><option value="">{tr('no_assist', 'No assist this turn')}</option>{peerRoster.map(peer => <option key={peer.uid} value={peer.uid}>{peer.name || tr('classmate', 'Classmate')}</option>)}</select></label></div>}
               <button type="button" data-help-key="concept_quest_commit_turn" onClick={() => answerIndex != null && writeChoice('questActions', { abilityId, roleId: myRole || '', answerIndex, submittedAt: Date.now(), ...(quest.actionSchema === 1 ? { turnKey } : {}), ...(supportTargetUid ? { supportId, supportTargetUid } : {}) })} disabled={answerIndex == null} className="min-h-12 w-full rounded-xl bg-emerald-700 px-4 py-2 font-black text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 disabled:opacity-50">{tr('commit_turn', 'Commit turn')}</button>
             </fieldset>{myAction && <div role="status" className="mt-3 rounded-lg bg-emerald-950 p-2.5 text-center text-sm text-emerald-100"><p className="font-bold">{tr('committed_notice', 'Turn committed. Discuss your reasoning while the co-GM resolves the round.')}</p>{talkPromptByAbility[myAction.abilityId] && <p className="mt-1 text-xs text-emerald-200">{talkPromptByAbility[myAction.abilityId]}</p>}</div>}
           </div>}
-          {quest.phase === 'complete' && <div className="rounded-2xl border-2 border-yellow-300 bg-emerald-950 p-6 text-center" role="status"><div className="text-6xl" aria-hidden="true">🏆</div><h3 className="text-2xl font-black">{tr('gate_cleared', 'Mastery Gate cleared!')}</h3><p>{tr('class_won', 'The class won by combining its ideas.')}</p>{debrief && <>{debrief.completeHistory === false && <p data-concept-quest-history-limit className="mt-3 text-sm text-emerald-100">{tr('history_limit', 'This older save no longer contains its earliest rounds. These totals include the available saved rounds and all new rounds.')}</p>}<div className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3"><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.accuracy}%</strong>{tr('accuracy', 'Accuracy')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.combos}</strong>{tr('combos', 'Combos')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.roleSynergies}</strong>{tr('role_synergies', 'Role synergies')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.peerAssists}</strong>{tr('peer_assists', 'Peer assists')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.puzzlesSolved}</strong>{tr('puzzles', 'Puzzles')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.rounds}</strong>{tr('rounds', 'Rounds')}</span></div>{debrief.strongestConcept && <p className="mt-3 text-sm text-emerald-100">{tr('strongest_concept', 'Strongest concept: {concept} ({accuracy}%)', { concept: debrief.strongestConcept.concept, accuracy: debrief.strongestConcept.accuracy })}</p>}{debrief.needsReview && <p className="mt-1 text-sm text-amber-200">{tr('worth_revisiting', 'Worth revisiting together: {concept} ({accuracy}%)', { concept: debrief.needsReview.concept, accuracy: debrief.needsReview.accuracy })}</p>}{Array.isArray(debrief.conceptBreakdown) && debrief.conceptBreakdown.length > 0 && <ul className="mt-3 grid grid-cols-1 gap-1.5 text-left text-xs sm:grid-cols-2">{debrief.conceptBreakdown.map(entry => <li key={entry.concept} className="flex items-center justify-between gap-2 rounded-lg bg-emerald-900/70 px-2.5 py-1.5"><span>{entry.concept}</span><strong>{entry.accuracy}%</strong></li>)}</ul>}</>}</div>}
+          {quest.phase === 'complete' && <div className="rounded-2xl border-2 border-yellow-300 bg-emerald-950 p-6 text-center" role="status"><div className="text-6xl" aria-hidden="true">🏆</div><h3 className="text-2xl font-black">{tr('gate_cleared', 'Mastery Gate cleared!')}</h3><p>{tr('class_won', 'The class won by combining its ideas.')}</p>{debrief && <>{debrief.completeHistory === false && <p data-concept-quest-history-limit className="mt-3 text-sm text-emerald-100">{tr('history_limit', 'This older save no longer contains its earliest rounds. These totals include the available saved rounds and all new rounds.')}</p>}<div className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3"><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.accuracy}%</strong>{tr('accuracy', 'Accuracy')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.combos}</strong>{tr('combos', 'Combos')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.roleSynergies}</strong>{tr('role_synergies', 'Role synergies')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.peerAssists}</strong>{tr('peer_assists', 'Peer assists')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.puzzlesSolved}</strong>{tr('puzzles', 'Puzzles')}</span><span className="rounded-lg bg-emerald-900 p-2"><strong className="block text-xl">{debrief.rounds}</strong>{tr('rounds', 'Rounds')}</span></div>{debrief.strongestConcept && <p className="mt-3 text-sm text-emerald-100">{tr('strongest_concept', 'Strongest concept: {concept} ({accuracy}%)', { concept: debrief.strongestConcept.concept, accuracy: debrief.strongestConcept.accuracy })}</p>}{debrief.needsReview && <p className="mt-1 text-sm text-amber-200">{tr('worth_revisiting', 'Worth revisiting together: {concept} ({accuracy}%)', { concept: debrief.needsReview.concept, accuracy: debrief.needsReview.accuracy })}</p>}{Array.isArray(debrief.conceptBreakdown) && debrief.conceptBreakdown.length > 0 && <ul className="mt-3 grid grid-cols-1 gap-1.5 text-start text-xs sm:grid-cols-2">{debrief.conceptBreakdown.map(entry => <li key={entry.concept} className="flex items-center justify-between gap-2 rounded-lg bg-emerald-900/70 px-2.5 py-1.5"><span>{entry.concept}</span><strong>{entry.accuracy}%</strong></li>)}</ul>}</>}</div>}
           {quest.phase === 'defeat' && <div className="rounded-2xl border-2 border-rose-400 bg-rose-950 p-6 text-center" role="alert"><h3 className="text-2xl font-black">{tr('regroup_title', 'The party needs a regroup')}</h3><p className="mt-1 text-sm text-rose-100">{tr('regroup_body_rally', 'Ask your teacher to Rally (+3 HP) or use a healing item to revive the party—this is a team regroup, not an individual loss.')}</p></div>}
           <div className="rounded-2xl border border-slate-700 bg-slate-900 p-4"><h3 className="font-black">{tr('shared_inventory', 'Shared inventory')}</h3>{quest.inventory.length ? <ul className="mt-2 space-y-2 text-sm">{quest.inventory.map((item, index) => <li key={`${item.id}-${index}`} className="rounded-lg bg-slate-800 p-2"><span aria-hidden="true">{item.emoji} </span><strong>{item.name}</strong> — {item.description}</li>)}</ul> : <p className="mt-2 text-sm text-slate-300">{tr('inventory_empty', 'Items awarded or generated by the teacher appear here.')}</p>}</div>
         </section>
@@ -4497,7 +4524,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
     } finally { submissionRef.current = false; setIsSubmitting(false); }
   };
   const renderLiveDebrief = () => puzzles.length > 0 && (
-    <details open data-live-escape-debrief className="mt-6 w-full max-w-2xl mx-auto text-left rounded-2xl border border-white/20 bg-slate-900/80 p-4 text-slate-100">
+    <details open data-live-escape-debrief className="mt-6 w-full max-w-2xl mx-auto text-start rounded-2xl border border-white/20 bg-slate-900/80 p-4 text-slate-100">
       <summary className="cursor-pointer font-bold text-sm text-indigo-200 select-none">
         {alloLiveEscapeText(t, 'escape_room.debrief_heading', 'What You Solved & Learned')} ({solvedPuzzlesSet.size}/{puzzles.length})
       </summary>
@@ -4524,7 +4551,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
   if ((!escapeState.isActive && !escapeState.isGameOver) || !escapeState.room) return null;
   if (!userTeam) {
     return (
-      <div ref={escapeStateScreenRef} tabIndex={-1} role="status" aria-live="polite" aria-busy="true" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] bg-gradient-to-br from-purple-900 via-slate-900 to-indigo-900 flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
+      <div ref={escapeStateScreenRef} tabIndex={-1} role="status" aria-live="polite" aria-busy="true" data-teacher-surface="escape-student" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] bg-gradient-to-br from-purple-900 via-slate-900 to-indigo-900 flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
         <div className="text-center text-white">
           <RefreshCw className="w-12 h-12 animate-spin motion-reduce:animate-none mx-auto mb-4 text-purple-300" aria-hidden="true" />
           <p className="text-xl font-bold">{t('escape_room.waiting_host')}</p>
@@ -4534,7 +4561,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
   }
   if ((escapeState.isGameOver || roomTimedOut || teamGameOver) && !teamEscaped) {
     return (
-      <div ref={escapeStateScreenRef} tabIndex={-1} role="alert" aria-labelledby="escape-room-game-over-title" aria-describedby="escape-room-game-over-description" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] overflow-y-auto bg-gradient-to-br from-red-900 via-slate-900 to-gray-900 flex items-center justify-center p-6 focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
+      <div ref={escapeStateScreenRef} tabIndex={-1} role="alert" aria-labelledby="escape-room-game-over-title" aria-describedby="escape-room-game-over-description" data-teacher-surface="escape-student" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] overflow-y-auto bg-gradient-to-br from-red-900 via-slate-900 to-gray-900 flex items-center justify-center p-6 focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
         <div className="w-full max-w-2xl text-center text-white animate-in motion-reduce:animate-none zoom-in duration-500 my-auto">
           <div className="text-8xl mb-4 animate-pulse motion-reduce:animate-none" aria-hidden="true">💀</div>
           <h2 id="escape-room-game-over-title" className="text-5xl font-black mb-4 text-red-300">{t('escape_room.game_over')}</h2>
@@ -4557,7 +4584,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
       alloLiveEscapeProgress(escapeState.teamProgress?.[team], puzzles).isEscaped
     ).length === 1;
     return (
-      <div ref={escapeStateScreenRef} tabIndex={-1} role="status" aria-labelledby="escape-room-escaped-title" aria-describedby="escape-room-escaped-description" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] overflow-y-auto bg-gradient-to-br from-green-900 via-emerald-900 to-teal-900 flex items-center justify-center p-6 focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
+      <div ref={escapeStateScreenRef} tabIndex={-1} role="status" aria-labelledby="escape-room-escaped-title" aria-describedby="escape-room-escaped-description" data-teacher-surface="escape-student" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] overflow-y-auto bg-gradient-to-br from-green-900 via-emerald-900 to-teal-900 flex items-center justify-center p-6 focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
         <ConfettiEffect isActive={showConfetti} />
         <div className="w-full max-w-2xl text-center text-white animate-in motion-reduce:animate-none zoom-in duration-500 my-auto">
           <div className="text-8xl mb-4 animate-bounce motion-reduce:animate-none" aria-hidden="true">{isFirstToEscape ? '🏆' : '🎉'}</div>
@@ -4580,7 +4607,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
   const currentPuzzle = selectedPuzzle ? puzzles.find(p => p.linkedObjectId === selectedPuzzle || p.id === selectedPuzzle) : null;
   const hintSupport = alloLiveEscapeHints(currentPuzzle, teamProgress);
   return (
-    <div ref={escapeMainRef} tabIndex={-1} role="region" aria-labelledby="escape-room-active-title" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] bg-gradient-to-br from-slate-900 via-purple-900 to-indigo-900 overflow-auto focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
+    <div ref={escapeMainRef} tabIndex={-1} role="region" aria-labelledby="escape-room-active-title" data-teacher-surface="escape-student" className="fixed top-0 right-0 bottom-0 left-0 z-[9999] bg-gradient-to-br from-slate-900 via-purple-900 to-indigo-900 overflow-auto focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white">
       <div className="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-sm border-b border-purple-500/30 p-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center gap-3">
@@ -4615,14 +4642,14 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
               </div>
             )}
             <div className={`px-3 py-1.5 rounded-full font-mono font-bold ${escapeState.timerEnabled !== false && timeRemaining < 60 ? 'bg-red-600 text-white animate-pulse motion-reduce:animate-none' : 'bg-slate-700 text-white'}`} data-help-key="escape_room_timer">
-              <Clock size={14} className="inline mr-1" aria-hidden="true" />
+              <Clock size={14} className="inline me-1" aria-hidden="true" />
               {escapeState.timerEnabled === false ? t('common.time_limit') + ': ' + t('common.off') : formatTime(timeRemaining)}
             </div>
             {!selectedPuzzle && renderTimeSupport()}
           </div>
         </div>
       </div>
-      <div className="relative mx-4 mt-4 lg:fixed lg:right-4 lg:top-24 bg-slate-800/80 backdrop-blur-sm rounded-xl p-4 border border-purple-500/30 z-40" data-help-key="escape_room_leaderboard">
+      <div data-td-lg-end="4" className="relative mx-4 mt-4 lg:fixed lg:end-4 lg:top-24 bg-slate-800/80 backdrop-blur-sm rounded-xl p-4 border border-purple-500/30 z-40" data-help-key="escape_room_leaderboard">
         <h4 className="text-xs font-bold text-slate-300 uppercase mb-3">{t('escape_room.live_progress')}</h4>
         {allTeams.map(team => {
           const progress = alloLiveEscapeProgress(escapeState.teamProgress?.[team], puzzles);
@@ -4644,7 +4671,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
           );
         })}
       </div>
-      <div className="max-w-4xl mx-auto p-4 sm:p-6 mt-4 lg:pr-40">
+      <div data-td-lg-pe="40" className="max-w-4xl mx-auto p-4 sm:p-6 mt-4 lg:pe-40">
         <p className="text-center text-purple-200 mb-6 italic">{escapeState.room?.description}</p>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
           {objects.map((obj, idx) => {
@@ -4743,7 +4770,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
                     key={idx}
                     onClick={() => handleSubmitAnswer(currentPuzzle.id, idx, 'mcq')}
                     data-help-key="escape_room_mcq_option"
-                    className="w-full min-h-11 text-left p-4 bg-slate-700 hover:bg-purple-700 rounded-xl text-white font-medium transition-colors motion-reduce:transition-none border-2 border-transparent hover:border-purple-400"
+                    className="w-full min-h-11 text-start p-4 bg-slate-700 hover:bg-purple-700 rounded-xl text-white font-medium transition-colors motion-reduce:transition-none border-2 border-transparent hover:border-purple-400"
                   >
                     <span className="inline-block w-8 font-bold text-purple-200">{String.fromCharCode(65+idx)}.</span>
                     {_quizLiveMd().inline(opt)}
@@ -4986,7 +5013,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
                           aria-pressed={isSelected}
                           disabled={isMatched}
                           aria-label={isMatched ? `${_quizLiveMd().plain(item)} - ${t('escape_room.matched') || 'matched'}` : isSelected ? `${_quizLiveMd().plain(item)} - ${t('escape_room.selected') || 'selected'}` : _quizLiveMd().plain(item)}
-                          className={`w-full min-h-11 p-3 rounded-lg text-left font-medium transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-purple-400 ${
+                          className={`w-full min-h-11 p-3 rounded-lg text-start font-medium transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-purple-400 ${
                             isMatched ? 'bg-green-700 text-white opacity-60' :
                             isSelected ? 'bg-purple-600 text-white ring-2 ring-purple-300' :
                             'bg-slate-700 text-white hover:bg-slate-600'
@@ -5010,7 +5037,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
                           aria-pressed={isSelected}
                           disabled={isMatched}
                           aria-label={isMatched ? `${_quizLiveMd().plain(item)} - ${t('escape_room.matched') || 'matched'}` : isSelected ? `${_quizLiveMd().plain(item)} - ${t('escape_room.selected') || 'selected'}` : _quizLiveMd().plain(item)}
-                          className={`w-full min-h-11 p-3 rounded-lg text-left font-medium transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-purple-400 ${
+                          className={`w-full min-h-11 p-3 rounded-lg text-start font-medium transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-purple-400 ${
                             isMatched ? 'bg-green-700 text-white opacity-60' :
                             isSelected ? 'bg-purple-600 text-white ring-2 ring-purple-300' :
                             'bg-slate-700 text-white hover:bg-slate-600'
@@ -5063,7 +5090,7 @@ const ClassicStudentEscapeRoomOverlay = React.memo(({ sessionData, user, activeS
               pauseDialogRef.current?.focus();
             }
           }}
-          className="fixed top-0 right-0 bottom-0 left-0 z-[10001] bg-black/80 flex items-center justify-center backdrop-blur-sm focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white"
+          data-teacher-surface="escape-student" className="fixed top-0 right-0 bottom-0 left-0 z-[10001] bg-black/80 flex items-center justify-center backdrop-blur-sm focus:outline-none focus:ring-4 focus:ring-inset focus:ring-white"
         >
           <div className="text-center text-white animate-pulse motion-reduce:animate-none">
             <div className="text-8xl mb-6">⏸️</div>
@@ -5338,7 +5365,7 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
   };
   if (!escapeState.isActive && !escapeState.isGameOver) return null;
   return (
-    <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-2xl p-4 border-2 border-purple-200 shadow-lg mb-4">
+    <div data-teacher-surface="escape-teacher" className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-2xl p-4 border-2 border-purple-200 shadow-lg mb-4">
       {controlError && <p role="alert" className="mb-3 rounded-lg bg-red-100 p-3 text-red-900">{controlError}</p>}
       <p role="status" aria-live="polite" className={controlNotice ? 'mb-3 font-bold text-purple-900' : 'sr-only'}>{controlNotice}</p>
       <p role="status" aria-live="polite" className={timeRequests.length && escapeState.timerEnabled !== false ? 'mb-3 rounded-lg bg-amber-100 p-3 font-bold text-amber-950' : 'sr-only'}>{timeRequests.length > 0 && escapeState.timerEnabled !== false ? alloLiveEscapeText(t, 'escape_room.time_requests_notice', '{count} learner(s) requested a slower pace. Add time or turn the time limit off.', { count: timeRequests.length }) : ''}</p>
@@ -5373,7 +5400,7 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
             {studentsAssigned} {alloLiveEscapeText(t, 'common.students', 'students')} · {t('escape_room.teams_competing', { count: allTeams.length })}
           </span>
           <span className={`px-3 py-1 rounded-full font-mono font-bold text-sm ${escapeState.timerEnabled !== false && timeRemaining < 60 ? 'bg-red-600 text-white' : 'bg-slate-700 text-white'}`}>
-            <Clock size={12} className="inline mr-1" aria-hidden="true" />
+            <Clock size={12} className="inline me-1" aria-hidden="true" />
             {escapeState.timerEnabled === false ? turnOffText : formatTime(timeRemaining)}
           </span>
           <button type="button" data-escape-add-time onClick={handleAddTime} disabled={controlBusy || escapeState.isGameOver || escapeState.timerEnabled === false || timeRemaining <= 0} className="min-h-11 rounded-full border border-purple-400 bg-white px-3 py-2 text-sm font-bold text-purple-900 focus:ring-4 focus:ring-purple-300 disabled:opacity-50">{addTimeText}</button>
@@ -5434,12 +5461,12 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
               {(canRevive || canPushHint) && (
                 <div className="mt-2 pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
                   {canRevive && (
-                    <button type="button" data-escape-revive-team={team} disabled={controlBusy} onClick={() => handleReviveTeam(team, progress)} className="min-h-9 rounded-lg border border-emerald-400 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100 disabled:opacity-50">
+                    <button type="button" data-escape-revive-team={team} disabled={controlBusy} onClick={() => handleReviveTeam(team, progress)} className="min-h-11 rounded-lg border border-emerald-400 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100 disabled:opacity-50">
                       {progress.isGameOver ? alloLiveEscapeText(t, 'escape_room.revive_team', 'Revive (+1 life)') : alloLiveEscapeText(t, 'escape_room.add_life', '+1 life')}
                     </button>
                   )}
                   {canPushHint && (
-                    <button type="button" data-escape-push-hint={team} disabled={controlBusy} onClick={() => handlePushTeamHint(team, progress)} className="min-h-9 rounded-lg border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-50">
+                    <button type="button" data-escape-push-hint={team} disabled={controlBusy} onClick={() => handlePushTeamHint(team, progress)} className="min-h-11 rounded-lg border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-50">
                       {alloLiveEscapeText(t, 'escape_room.push_hint', 'Push hint')}
                     </button>
                   )}
@@ -5471,7 +5498,7 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
                 return (
                   <div key={uid} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 px-2.5 py-1.5">
                     <span className="truncate font-medium text-slate-800">{studentName}</span>
-                    <select aria-label={`${alloLiveEscapeText(t, 'escape_room.reassign_student', 'Reassign team for')} ${studentName}`} value={currentTeam} disabled={controlBusy} onChange={(e) => handleReassignStudent(uid, e.target.value)} className="min-h-9 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800">
+                    <select aria-label={`${alloLiveEscapeText(t, 'escape_room.reassign_student', 'Reassign team for')} ${studentName}`} value={currentTeam} disabled={controlBusy} onChange={(e) => handleReassignStudent(uid, e.target.value)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-800">
                       {allTeams.map(teamOption => <option key={teamOption} value={teamOption}>{teamOption}</option>)}
                     </select>
                   </div>
@@ -6005,7 +6032,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
             ) : (
               <div role="status" className="w-full min-h-24 mb-6 rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center px-4 text-center text-xs text-slate-600">{_alloW2DT("teacher.ui.responses_are_present_but_this_item", "Responses are present, but this item has no safe aggregate categories to display.")}</div>
             )}
-            <div className="flex-grow overflow-y-auto pr-1 custom-scrollbar space-y-2">
+            <div className="flex-grow overflow-y-auto pe-1 custom-scrollbar space-y-2">
                 {detailedStats.map((stat, i) => (
                     <div
                         key={i}
@@ -6015,7 +6042,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                             : 'bg-white border-slate-100 hover:border-indigo-200'
                         }`}
                     >
-                        <div className="flex items-center gap-3 overflow-hidden mr-4">
+                        <div data-td-me="4" className="flex items-center gap-3 overflow-hidden me-4">
                             <span className={`font-black w-6 h-6 flex items-center justify-center rounded shrink-0 ${
                                 phase === 'revealed' && !liveQuestionSummary.unscored && stat.isCorrect ? 'bg-green-200 text-green-800' : 'bg-indigo-100 text-indigo-700'
                             }`}>
@@ -6044,7 +6071,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                     style={{ width: `${stat.percent}%` }}
                                 ></div>
                             </div>
-                            <div className="text-right min-w-[50px]">
+                            <div className="text-end min-w-[50px]">
                                 <div className="font-black text-slate-800 text-sm">{stat.value}</div>
                                 <div className="text-xs text-slate-600 font-mono">{stat.percent}%</div>
                             </div>
@@ -6422,7 +6449,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
             return (q && (q.question || q.text)) || '';
         };
         return (
-            <div className="mt-5 w-full max-w-sm mx-auto text-left bg-black/30 rounded-xl p-3 max-h-48 overflow-y-auto">
+            <div className="mt-5 w-full max-w-sm mx-auto text-start bg-black/30 rounded-xl p-3 max-h-48 overflow-y-auto">
                 <div className="text-xs font-black uppercase tracking-widest text-white/80 mb-2">{t('quiz.boss.debrief_title') || 'Battle debrief — accuracy by question'}</div>
                 {log.map((e, i) => (
                     <div key={i} className="mb-1.5" title={qText(e.questionIndex)}>
@@ -6431,13 +6458,13 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                             <div className="flex-1 h-2.5 bg-white/15 rounded-full overflow-hidden">
                                 <div className={`h-full ${e.accuracy >= 70 ? 'bg-emerald-400' : e.accuracy >= 40 ? 'bg-amber-400' : 'bg-rose-500'}`} style={{ width: `${Math.max(4, e.accuracy)}%` }}></div>
                             </div>
-                            <span className="text-xs font-bold text-white w-9 text-right shrink-0">{e.accuracy}%</span>
+                            <span className="text-xs font-bold text-white w-9 text-end shrink-0">{e.accuracy}%</span>
                             {log.length > 1 && e === worst && e.accuracy < 70 && (
                                 <span className="text-xs font-black text-rose-200 bg-rose-900/60 border border-rose-400/40 rounded px-1 py-0.5 shrink-0" title={t('quiz.boss.debrief_reteach_title') || 'Lowest accuracy — a reteach candidate'}>{t('quiz.boss.debrief_reteach') || 'reteach?'}</span>
                             )}
                         </div>
                         {e.topMisconception && e.accuracy < 80 && (
-                            <div className="mt-0.5 pl-9 text-[11px] text-amber-200 truncate" data-boss-debrief-misconception="true">
+                            <div className="mt-0.5 ps-9 text-xs text-amber-200 truncate" data-boss-debrief-misconception="true">
                                 Top distractor: {e.topMisconception.label ? `${e.topMisconception.label} — ` : ''}{e.topMisconception.text} ({e.topMisconception.percent}%)
                             </div>
                         )}
@@ -6531,7 +6558,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
     const availableResources = generatedContent?.data?.resources || [];
     const activeGroups = useMemo(() => Object.entries(groups).filter(([_, g]) => g !== null), [groups]);
     return (
-        <div className="bg-white rounded-2xl shadow-xl border border-slate-400 overflow-hidden mb-6 animate-in motion-reduce:animate-none slide-in-from-top-4 duration-500" aria-busy={quizBusy}>
+        <div data-teacher-surface="live-quiz" className="bg-white rounded-2xl shadow-xl border border-slate-400 overflow-hidden mb-6 animate-in motion-reduce:animate-none slide-in-from-top-4 duration-500" aria-busy={quizBusy}>
             {quizError && <p role="alert" className="m-3 rounded-lg bg-red-100 p-3 font-bold text-red-900">{quizError}</p>}
             {quizBusy && <p role="status" className="px-4 py-2 text-indigo-900">{_alloW2DT("teacher.ui.updating_the_live_quiz", "Updating the live quiz…")}</p>}
             <div className="bg-indigo-900 text-white p-4 flex justify-between items-center flex-wrap gap-4">
@@ -6606,7 +6633,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                   ? _alloW2DT("teacher.ui.accuracy_scoring_plus_a_confidence_check", "Accuracy scoring plus a confidence check. Confidence never changes points; it is diagnostic only.")
                   : _alloW2DT("teacher.ui.accuracy_uses_correctness_and_configured_par", "Accuracy uses correctness and configured partial credit only. Response speed never changes points.")}
                 {liveQuestionSummary.unscored && (
-                  <span className="ml-1 font-black text-purple-800">{_alloW2DT("teacher.ui.this_prompt_remains_distribution_only", "This prompt remains distribution-only.")}</span>
+                  <span className="ms-1 font-black text-purple-800">{_alloW2DT("teacher.ui.this_prompt_remains_distribution_only", "This prompt remains distribution-only.")}</span>
                 )}
             </div>
             {planCriteria.length > 0 && liveQuizMode !== 'pre-check' && criterionRollup && criterionRollup.byConcept && (
@@ -6631,7 +6658,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
             <details open className="bg-slate-50 border-b border-slate-200" data-live-quiz-roster-drawer="true">
                 <summary className="px-4 py-2.5 text-xs font-bold text-slate-700 uppercase tracking-wider cursor-pointer select-none hover:bg-slate-100 flex items-center justify-between gap-2">
                     <span>{t('groups.title')} &amp; {t('groups.roster_title')} ({totalStudents})</span>
-                    <span className="text-[11px] font-medium normal-case tracking-normal text-slate-600">Collapse before projecting to keep student names private</span>
+                    <span className="text-xs font-medium normal-case tracking-normal text-slate-600">Collapse before projecting to keep student names private</span>
                 </summary>
                 <div className="p-4 pt-2 flex flex-col md:flex-row gap-4">
                     <div className="flex-1">
@@ -6779,7 +6806,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                             )}
                         </div>
                     </div>
-                    <div className="flex-[2] border-l border-slate-200 pl-4">
+                    <div className="flex-[2] border-s border-slate-200 ps-4">
                         <h4 className="text-xs font-bold text-slate-600 uppercase mb-2">{t('groups.roster_title')}</h4>
                         <div className="bg-white rounded border border-slate-400 p-3 max-h-52 overflow-y-auto custom-scrollbar">
                             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
@@ -6864,7 +6891,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              />
                                          )}
                                          <p className="text-xs font-semibold text-slate-700">
-                                             <span className="mr-1 font-black text-indigo-700">{String.fromCharCode(65 + optionIndex)}.</span>
+                                             <span className="me-1 font-black text-indigo-700">{String.fromCharCode(65 + optionIndex)}.</span>
                                              {_quizLiveMd().inline(option)}
                                          </p>
                                      </div>
@@ -6911,7 +6938,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                                  value={rule.then.groupId || ''}
                                                  onChange={e => updateQuizRoutingRule(rule.id, { then: { groupId: e.target.value } })}
                                                  aria-label={_alloW2DT("teacher.ui.destination_group", "Destination group")}
-                                                 className="min-h-9 border border-slate-300 rounded px-2 py-1 text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                                 className="min-h-11 border border-slate-300 rounded px-2 py-1 text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                              >
                                                <option value="">{_alloW2DT("teacher.ui.pick_group", "— pick group —")}</option>
                                                {groupEntriesForRouting.map(([gid, g]) => <option key={gid} value={gid}>{g.name || gid}</option>)}
@@ -6919,10 +6946,10 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              <button type="button"
                                                  onClick={() => removeQuizRoutingRule(rule.id)}
                                                  aria-label={_alloW2DT("teacher.ui.remove_confidence_rule", "Remove confidence rule")}
-                                                 className="ml-auto min-h-9 min-w-9 inline-flex items-center justify-center px-2 py-1 text-red-700 hover:bg-red-50 rounded border border-red-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                                                 className="ms-auto min-h-11 min-w-11 inline-flex items-center justify-center px-2 py-1 text-red-700 hover:bg-red-50 rounded border border-red-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                                              >✕</button>
                                            </div>
-                                           <div className="text-xs text-slate-600 italic pl-1">{_alloW2DT("teacher.ui.screening_heuristic_not_a_measurement_fires", "Screening heuristic, not a measurement: fires only when ≥2 of these items match the pattern (with a confidence report). Use it to start a conversation, not to label a learner.")}</div>
+                                           <div className="text-xs text-slate-600 italic ps-1">{_alloW2DT("teacher.ui.screening_heuristic_not_a_measurement_fires", "Screening heuristic, not a measurement: fires only when ≥2 of these items match the pattern (with a confidence report). Use it to start a conversation, not to label a learner.")}</div>
                                          </div>
                                        );
                                      }
@@ -6936,15 +6963,15 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                                {String(rule.when.aggregate)} {_alloW2DT("teacher.ui.of_items", "of items")} {across.map(i => `Q${i + 1}`).join(', ') || _alloW2DT("teacher.ui.none", "(none)")} {rule.when.predicate} {String(rule.when.value)}
                                              </span>
                                              {across.length < 2 && (
-                                               <span className="ml-1 text-xs text-red-700 italic">{_alloW2DT("teacher.ui.needs_2_items_to_fire", "— needs ≥2 items to fire")}</span>
+                                               <span className="ms-1 text-xs text-red-700 italic">{_alloW2DT("teacher.ui.needs_2_items_to_fire", "— needs ≥2 items to fire")}</span>
                                              )}
                                              <button type="button"
                                                  onClick={() => removeQuizRoutingRule(rule.id)}
                                                  aria-label={_alloW2DT("teacher.ui.remove_aggregation_rule", "Remove aggregation rule")}
-                                                 className="ml-auto min-h-9 min-w-9 inline-flex items-center justify-center px-2 py-1 text-red-700 hover:bg-red-50 rounded border border-red-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                                                 className="ms-auto min-h-11 min-w-11 inline-flex items-center justify-center px-2 py-1 text-red-700 hover:bg-red-50 rounded border border-red-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                                              >✕</button>
                                            </div>
-                                           <div className="text-xs text-slate-600 italic pl-1">{_alloW2DT("teacher.ui.aggregation_rule_editing_lands_in_a", "Aggregation-rule editing lands in a future update. Pre-authored or AI-generated rules can be deleted but not edited inline yet.")}</div>
+                                           <div className="text-xs text-slate-600 italic ps-1">{_alloW2DT("teacher.ui.aggregation_rule_editing_lands_in_a", "Aggregation-rule editing lands in a future update. Pre-authored or AI-generated rules can be deleted but not edited inline yet.")}</div>
                                          </div>
                                        );
                                      }
@@ -6956,7 +6983,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              aria-label={_alloW2DT("teacher.ui.predicate", "Predicate")}
                                              value={rule.when.predicate}
                                              onChange={(e) => updateQuizRoutingRule(rule.id, { when: { predicate: e.target.value } })}
-                                             className="min-h-9 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                             className="min-h-11 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                          >
                                              <option value="eq">{_alloW2DT("teacher.ui.is", "is")}</option>
                                              <option value="in">{_alloW2DT("teacher.ui.is_one_of", "is one of")}</option>
@@ -6989,7 +7016,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                                  aria-label={t('teacher.quiz_routing.answer_option_aria') || 'Answer option'}
                                                  value={Array.isArray(rule.when.value) ? (rule.when.value[0] || '') : (rule.when.value || '')}
                                                  onChange={(e) => updateQuizRoutingRule(rule.id, { when: { value: e.target.value } })}
-                                                 className="min-h-9 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                                 className="min-h-11 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                              >
                                                  <option value="">{_alloW2DT("teacher.ui.pick_option", "— pick option —")}</option>
                                                  {(question?.options || []).map((opt, oi) => (
@@ -7002,7 +7029,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                              aria-label={t('teacher.quiz_routing.target_group_aria') || 'Target group'}
                                              value={rule.then.groupId || ''}
                                              onChange={(e) => updateQuizRoutingRule(rule.id, { then: { groupId: e.target.value } })}
-                                             className="min-h-9 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                             className="min-h-11 px-2 py-1 border border-slate-300 rounded text-xs bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                          >
                                              <option value="">{_alloW2DT("teacher.ui.pick_group", "— pick group —")}</option>
                                              {groupEntriesForRouting.map(([gid, g]) => (
@@ -7012,7 +7039,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                          <button type="button"
                                              onClick={() => removeQuizRoutingRule(rule.id)}
                                              aria-label={t('teacher.quiz_routing.remove_rule_aria') || 'Remove rule'}
-                                             className="ml-auto min-h-9 min-w-9 inline-flex items-center justify-center px-2 py-1 text-red-700 hover:bg-red-50 rounded border border-red-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                                             className="ms-auto min-h-11 min-w-11 inline-flex items-center justify-center px-2 py-1 text-red-700 hover:bg-red-50 rounded border border-red-200 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                                          >✕</button>
                                        </div>
                                        {/* Conditional resource visibility — fail-open. Checked items hide for
@@ -7024,7 +7051,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                                ? _alloW2DT("teacher.ui.also_hide_resource", "→ Also hide {v1} resource{v2}", { v1: hiddenIds.length, v2: hiddenIds.length === 1 ? '' : 's' })
                                                : _alloW2DT("teacher.ui.also_hide_resources_optional", "→ Also hide resources (optional)")}
                                            </summary>
-                                           <div className="mt-1 pl-2 pt-1 border-t border-amber-100 space-y-0.5 max-h-32 overflow-y-auto">
+                                           <div className="mt-1 ps-2 pt-1 border-t border-amber-100 space-y-0.5 max-h-32 overflow-y-auto">
                                              <p className="text-xs text-slate-600 italic mb-1">{_alloW2DT("teacher.ui.students_whose_answer_matches_this_rule", "Students whose answer matches this rule won't see the checked resources in their history panel. Other students still see everything.")}</p>
                                              {hideableResources.map(item => {
                                                const isChecked = hiddenIds.indexOf(item.id) !== -1;
@@ -7063,19 +7090,19 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                      <button type="button"
                                          onClick={addQuizRoutingRule}
                                          disabled={groupEntriesForRouting.length === 0}
-                                         className={`text-xs font-bold px-2 py-1 rounded border border-dashed ${groupEntriesForRouting.length === 0 ? 'border-slate-300 text-slate-400 cursor-not-allowed' : 'border-amber-500 text-amber-800 hover:bg-amber-100'}`}
+                                         className={`text-xs font-bold px-2 py-1 rounded border border-dashed ${groupEntriesForRouting.length === 0 ? 'border-slate-300 text-slate-600 opacity-75 cursor-not-allowed' : 'border-amber-500 text-amber-800 hover:bg-amber-100'}`}
                                      >{_alloW2DT("teacher.ui.add_rule", "+ Add rule")}</button>
                                      <button type="button"
                                          onClick={() => addConfidencePatternRule('fragile')}
                                          disabled={groupEntriesForRouting.length === 0 || _gradableIdxs.length < 2}
                                          title={_alloW2DT("teacher.ui.route_students_who_are_getting_answers", "Route students who are getting answers right while reporting 'I guessed' (≥2 items) — consolidation support, not a label")}
-                                         className={`text-xs font-bold px-2 py-1 rounded border border-dashed ${(groupEntriesForRouting.length === 0 || _gradableIdxs.length < 2) ? 'border-slate-300 text-slate-400 cursor-not-allowed' : 'border-sky-500 text-sky-800 hover:bg-sky-100'}`}
+                                         className={`text-xs font-bold px-2 py-1 rounded border border-dashed ${(groupEntriesForRouting.length === 0 || _gradableIdxs.length < 2) ? 'border-slate-300 text-slate-600 opacity-75 cursor-not-allowed' : 'border-sky-500 text-sky-800 hover:bg-sky-100'}`}
                                      >{_alloW2DT("teacher.ui.fragile_knowledge_rule", "+ 🌱 Fragile-knowledge rule")}</button>
                                      <button type="button"
                                          onClick={() => addConfidencePatternRule('confident-wrong')}
                                          disabled={groupEntriesForRouting.length === 0 || _gradableIdxs.length < 2}
                                          title={_alloW2DT("teacher.ui.route_students_who_are_answering_wrong", "Route students who are answering wrong while reporting 'I knew it' (≥2 items) — misconception conference list")}
-                                         className={`text-xs font-bold px-2 py-1 rounded border border-dashed ${(groupEntriesForRouting.length === 0 || _gradableIdxs.length < 2) ? 'border-slate-300 text-slate-400 cursor-not-allowed' : 'border-sky-500 text-sky-800 hover:bg-sky-100'}`}
+                                         className={`text-xs font-bold px-2 py-1 rounded border border-dashed ${(groupEntriesForRouting.length === 0 || _gradableIdxs.length < 2) ? 'border-slate-300 text-slate-600 opacity-75 cursor-not-allowed' : 'border-sky-500 text-sky-800 hover:bg-sky-100'}`}
                                      >{_alloW2DT("teacher.ui.misconception_rule", "+ 🧭 Misconception rule")}</button>
                                    </div>
                                  )}
@@ -7170,7 +7197,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                          </p>
                                      )}
                                      <div role="group" className="mb-3 flex flex-wrap justify-center gap-2" aria-label={t('concept_quest.boss_pacing_aria')}><button type="button" disabled={bossPacingLocked} onClick={() => handleBossPacingAdjustment('rally')} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 rounded-lg bg-emerald-700 px-3 text-xs font-bold text-white">{t('concept_quest.boss_rally_class_hp')}</button><button type="button" disabled={bossPacingLocked} onClick={() => handleBossPacingAdjustment('soften')} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 rounded-lg bg-indigo-700 px-3 text-xs font-bold text-white">{t('concept_quest.boss_expose_weakness')}</button><button type="button" disabled={bossPacingLocked} onClick={() => handleBossPacingAdjustment('intensify')} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 rounded-lg border border-red-300 bg-white px-3 text-xs font-bold text-red-800">{t('concept_quest.boss_intensify_monster')}</button></div>
-                                     <details className="mb-3 w-full max-w-sm rounded-xl border border-purple-200 bg-purple-50 p-3 text-left"><summary className="cursor-pointer text-sm font-black text-purple-900">🎲 {t('concept_quest.boss_event_workshop')}</summary><p className="mt-1 text-xs text-purple-700">{t('concept_quest.ai_draft_notice')}</p><textarea aria-label={t('concept_quest.boss_event_direction_label')} maxLength={500} value={bossGmPrompt} onChange={event => setBossGmPrompt(event.target.value)} rows={2} placeholder={t('concept_quest.boss_event_placeholder')} className="mt-2 w-full rounded-lg border border-purple-300 p-2 text-sm" /><div className="mt-2 flex gap-2"><button type="button" onClick={createBossGmDraft} className="min-h-11 flex-1 rounded-lg border border-purple-300 bg-white text-xs font-bold text-purple-800">{t('concept_quest.manual_draft')}</button><button type="button" disabled={bossGmBusy} onClick={generateBossGmDraft} className="min-h-11 flex-1 rounded-lg bg-purple-700 text-xs font-bold text-white disabled:opacity-50">{bossGmBusy ? t('concept_quest.boss_drafting') : t('concept_quest.ai_draft')}</button></div>{bossGmDraft && <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2"><label className="text-xs font-bold text-slate-700">{t('concept_quest.draft_title_label')}<input value={bossGmDraft.title} onChange={event => setBossGmDraft({ ...bossGmDraft, title: event.target.value })} className="mt-1 min-h-11 w-full rounded border border-amber-300 p-2" /></label><label className="mt-2 block text-xs font-bold text-slate-700">{t('concept_quest.description')}<textarea value={bossGmDraft.description} onChange={event => setBossGmDraft({ ...bossGmDraft, description: event.target.value })} rows={2} className="mt-1 w-full rounded border border-amber-300 p-2" /></label><p className="mt-1 text-xs text-amber-900">{t('concept_quest.boss_effect')} <strong>{t(`concept_quest.boss_effect_${bossGmDraft.effect}`)}</strong> · {t('concept_quest.boss_strength', { amount: bossGmDraft.amount })}</p><div className="mt-2 flex gap-2"><button type="button" onClick={() => setBossGmDraft(null)} className="min-h-11 flex-1 rounded-lg bg-slate-200 text-xs font-bold">{t('concept_quest.discard')}</button><button type="button" disabled={bossPacingLocked} onClick={publishBossGmDraft} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 flex-1 rounded-lg bg-emerald-700 text-xs font-bold text-white">{t('concept_quest.boss_publish_event')}</button></div></div>}</details>
+                                     <details className="mb-3 w-full max-w-sm rounded-xl border border-purple-200 bg-purple-50 p-3 text-start"><summary className="cursor-pointer text-sm font-black text-purple-900">🎲 {t('concept_quest.boss_event_workshop')}</summary><p className="mt-1 text-xs text-purple-700">{t('concept_quest.ai_draft_notice')}</p><textarea aria-label={t('concept_quest.boss_event_direction_label')} maxLength={500} value={bossGmPrompt} onChange={event => setBossGmPrompt(event.target.value)} rows={2} placeholder={t('concept_quest.boss_event_placeholder')} className="mt-2 w-full rounded-lg border border-purple-300 p-2 text-sm" /><div className="mt-2 flex gap-2"><button type="button" onClick={createBossGmDraft} className="min-h-11 flex-1 rounded-lg border border-purple-300 bg-white text-xs font-bold text-purple-800">{t('concept_quest.manual_draft')}</button><button type="button" disabled={bossGmBusy} onClick={generateBossGmDraft} className="min-h-11 flex-1 rounded-lg bg-purple-700 text-xs font-bold text-white disabled:opacity-50">{bossGmBusy ? t('concept_quest.boss_drafting') : t('concept_quest.ai_draft')}</button></div>{bossGmDraft && <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2"><label className="text-xs font-bold text-slate-700">{t('concept_quest.draft_title_label')}<input value={bossGmDraft.title} onChange={event => setBossGmDraft({ ...bossGmDraft, title: event.target.value })} className="mt-1 min-h-11 w-full rounded border border-amber-300 p-2" /></label><label className="mt-2 block text-xs font-bold text-slate-700">{t('concept_quest.description')}<textarea value={bossGmDraft.description} onChange={event => setBossGmDraft({ ...bossGmDraft, description: event.target.value })} rows={2} className="mt-1 w-full rounded border border-amber-300 p-2" /></label><p className="mt-1 text-xs text-amber-900">{t('concept_quest.boss_effect')} <strong>{t(`concept_quest.boss_effect_${bossGmDraft.effect}`)}</strong> · {t('concept_quest.boss_strength', { amount: bossGmDraft.amount })}</p><div className="mt-2 flex gap-2"><button type="button" onClick={() => setBossGmDraft(null)} className="min-h-11 flex-1 rounded-lg bg-slate-200 text-xs font-bold">{t('concept_quest.discard')}</button><button type="button" disabled={bossPacingLocked} onClick={publishBossGmDraft} className="disabled:opacity-50 disabled:cursor-not-allowed min-h-11 flex-1 rounded-lg bg-emerald-700 text-xs font-bold text-white">{t('concept_quest.boss_publish_event')}</button></div></div>}</details>
                                      <div className={`w-full max-w-sm bg-slate-300 h-8 rounded-full border-4 relative overflow-hidden shadow-inner mb-2 ${bossStats.currentHP > 0 && (bossStats.currentHP / bossStats.maxHP) < 0.25 ? 'border-red-500 animate-pulse motion-reduce:animate-none' : 'border-slate-400'}`}>
                                          <div
                                             role="progressbar" aria-label={t('concept_quest.monster_health_label')} aria-valuemin={0} aria-valuemax={bossStats.maxHP || 1} aria-valuenow={Math.min(bossStats.maxHP || 1, Math.max(0, bossStats.currentHP || 0))} aria-valuetext={`${Math.round(bossStats.currentHP)} / ${bossStats.maxHP} ${t('quiz.hp')}`}
@@ -7234,7 +7261,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                                      ></div>
                                                      <span className="mt-2 text-xs font-bold uppercase text-slate-700">{t(`quiz.teams.${team.toLowerCase()}`)}</span>
                                                      {phase === 'revealed' && roundStat && roundStat.teamSize > 0 && (
-                                                         <span className="text-[11px] font-mono text-slate-600" data-team-participation={team}>{roundStat.responded || 0}/{roundStat.teamSize}</span>
+                                                         <span className="text-xs font-mono text-slate-600" data-team-participation={team}>{roundStat.responded || 0}/{roundStat.teamSize}</span>
                                                      )}
                                                      {phase === 'revealed' && roundStat?.points > 0 && (
                                                          <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-yellow-300 text-indigo-950 text-xs font-black px-2 py-1 rounded shadow-sm animate-bounce motion-reduce:animate-none whitespace-nowrap z-10">
@@ -8688,7 +8715,7 @@ const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
           <h4 className="text-xs font-bold text-violet-700 uppercase tracking-wider mb-2">📓 {t('dashboard.cross_misconceptions.notebook_label') || 'Note-taking field gaps'}</h4>
           <ul className="space-y-2">
             {signals.noteTaking.slice(0, 6).map((s, i) => (
-              <li key={i} className="bg-orange-50 border-l-4 border-orange-400 rounded-r-md p-3">
+              <li key={i} data-td-rounded-e="md" className="bg-orange-50 border-s-4 border-orange-400 rounded-e-md p-3">
                 <div className="flex justify-between items-baseline gap-2">
                   <span className="text-sm font-bold text-orange-900">{s.template}: {s.fieldLabel}</span>
                   <span className="text-xs font-bold text-orange-700 bg-white border border-orange-300 px-2 py-0.5 rounded whitespace-nowrap">{s.missingPct}{_alloW2DT("teacher.ui.missing", "% missing")}</span>
@@ -8704,7 +8731,7 @@ const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
           <h4 className="text-xs font-bold text-indigo-700 uppercase tracking-wider mb-2">✍️ {t('dashboard.cross_misconceptions.frames_label') || 'Sentence-frame response gaps'}</h4>
           <ul className="space-y-2">
             {signals.sentenceFrames.slice(0, 5).map((s, i) => (
-              <li key={i} className="bg-indigo-50 border-l-4 border-indigo-400 rounded-r-md p-3">
+              <li key={i} data-td-rounded-e="md" className="bg-indigo-50 border-s-4 border-indigo-400 rounded-e-md p-3">
                 <div className="flex justify-between items-baseline gap-2">
                   <span className="text-sm font-bold text-indigo-900 truncate">{s.generationTitle}</span>
                   <span className="text-xs font-bold text-indigo-700 bg-white border border-indigo-300 px-2 py-0.5 rounded whitespace-nowrap">{s.missingPct}{_alloW2DT("teacher.ui.blank", "% blank")}</span>
@@ -8720,7 +8747,7 @@ const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
           <h4 className="text-xs font-bold text-rose-700 uppercase tracking-wider mb-2">🃏 {t('dashboard.cross_misconceptions.concept_sort_label') || 'Concept Sort misplacement patterns'}</h4>
           <ul className="space-y-2">
             {signals.conceptSort.slice(0, 6).map((s, i) => (
-              <li key={i} className="bg-rose-50 border-l-4 border-rose-400 rounded-r-md p-3">
+              <li key={i} data-td-rounded-e="md" className="bg-rose-50 border-s-4 border-rose-400 rounded-e-md p-3">
                 <div className="flex justify-between items-baseline gap-2">
                   <span className="text-sm font-bold text-rose-900 truncate">"{s.itemText}{_alloW2DT("teacher.ui.placed_in", "\" → placed in \"")}{s.placedLabel}"</span>
                   <span className="text-xs font-bold text-rose-700 bg-white border border-rose-300 px-2 py-0.5 rounded whitespace-nowrap">{s.count}× ({s.missPct}%)</span>
@@ -8736,7 +8763,7 @@ const CrossToolMisconceptionsSection = React.memo(({ dashboardData, t }) => {
           <h4 className="text-xs font-bold text-purple-700 uppercase tracking-wider mb-2">🗺️ Adventure Writing Misconceptions</h4>
           <ul className="space-y-2">
             {signals.adventureWriting.slice(0, 6).map((s, i) => (
-              <li key={i} className="bg-purple-50 border-l-4 border-purple-400 rounded-r-md p-3">
+              <li key={i} data-td-rounded-e="md" className="bg-purple-50 border-s-4 border-purple-400 rounded-e-md p-3">
                 <div className="flex justify-between items-baseline gap-2">
                   <span className="text-sm font-bold text-purple-900">{s.text}</span>
                   <span className="text-xs font-bold text-purple-700 bg-white border border-purple-300 px-2 py-0.5 rounded whitespace-nowrap">{s.count}/{s.totalStudents} students ({s.pct}%)</span>
@@ -8789,12 +8816,12 @@ const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAd
           <div className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1.5">
               💬 {t('dashboard.comments.label') || 'Teacher notes'}
               {list.length > 0 && <span className="text-slate-600 normal-case font-normal">({list.length})</span>}
-              <span className="ml-auto text-slate-600 normal-case font-normal italic">{t('dashboard.comments.privacy_note') || 'Private to you — never shared with student'}</span>
+              <span className="ms-auto text-slate-600 normal-case font-normal italic">{t('dashboard.comments.privacy_note') || 'Private to you — never shared with student'}</span>
           </div>
           {list.length > 0 && (
               <ul className="space-y-2 mb-3">
                   {list.map(c => (
-                      <li key={c.id} className="bg-amber-50/50 border-l-4 border-amber-400 rounded-r-md p-2 group">
+                      <li key={c.id} data-td-rounded-e="md" className="bg-amber-50/50 border-s-4 border-amber-400 rounded-e-md p-2 group">
                           <div className="flex items-start justify-between gap-2">
                               <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap flex-1">{c.text}</div>
                               <button type="button"
@@ -9021,9 +9048,9 @@ const SocraticMasteryReviewCard = React.memo(({ item, studentName, studentId, te
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-socratic-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -9104,13 +9131,13 @@ const SocraticMasteryReviewCard = React.memo(({ item, studentName, studentId, te
 
       {cfg.misconceptionFlag && (
         <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-950">
-          <strong className="uppercase tracking-wider text-rose-800 mr-1">Misconception Flag:</strong>
+          <strong className="uppercase tracking-wider text-rose-800 me-1">Misconception Flag:</strong>
           <span>{cfg.misconceptionFlag}</span>
         </div>
       )}
       {cfg.nextStep && (
         <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-950">
-          <strong className="uppercase tracking-wider text-amber-800 mr-1">Recommended Next Step:</strong>
+          <strong className="uppercase tracking-wider text-amber-800 me-1">Recommended Next Step:</strong>
           <span>{cfg.nextStep}</span>
         </div>
       )}
@@ -9271,9 +9298,9 @@ const DbqReviewCard = React.memo(({ item, studentName, studentId, studentRespons
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-dbq-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -9607,9 +9634,9 @@ const ActivityReviewCard = React.memo(({ item, studentName, studentId, studentRe
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-activity-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -9654,15 +9681,15 @@ const ActivityReviewCard = React.memo(({ item, studentName, studentId, studentRe
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-bold text-slate-800">{idx + 1}. {p.question}</span>
               <div className="flex items-center gap-1">
-                <span className="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                   {p.kind === 'jigsaw' ? 'Jigsaw Check' : (p.depth || 'Discussion')}
                 </span>
-                {p.hasReasoning && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">✓ Reasoning</span>}
-                {p.isNonEffort && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300">⚠️ Non-effort</span>}
-                {p.verbatimCopyWarning && <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">⚠️ Verbatim copy</span>}
+                {p.hasReasoning && <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">✓ Reasoning</span>}
+                {p.isNonEffort && <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300">⚠️ Non-effort</span>}
+                {p.verbatimCopyWarning && <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">⚠️ Verbatim copy</span>}
               </div>
             </div>
-            <p className="whitespace-pre-wrap text-slate-700 bg-slate-50 border-l-2 border-indigo-400 px-2.5 py-1.5 rounded-r">
+            <p data-td-rounded-e="sm" className="whitespace-pre-wrap text-slate-700 bg-slate-50 border-s-2 border-indigo-400 px-2.5 py-1.5 rounded-e">
               {p.response || '(No student response recorded yet.)'}
             </p>
             {p.answerKey && (
@@ -10253,9 +10280,9 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-sentence-frames-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -10296,14 +10323,14 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
 
       <div className="p-3 rounded-lg bg-white border border-slate-200 space-y-2">
         <div className="text-xs font-bold uppercase tracking-wider text-slate-600">Assembled Student Draft</div>
-        <div className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-rose-400 px-3 py-2 rounded-r">
+        <div data-td-rounded-e="sm" className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-rose-400 px-3 py-2 rounded-e">
           {audit.assembled || '(No student writing recorded yet.)'}
         </div>
         {audit.usedWordBank.length > 0 && (
           <div className="flex flex-wrap items-center gap-1 pt-1">
-            <span className="text-[11px] font-bold text-slate-600 mr-1">Word Bank Used:</span>
+            <span className="text-xs font-bold text-slate-600 me-1">Word Bank Used:</span>
             {audit.usedWordBank.map((w, i) => (
-              <span key={i} className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">{w}</span>
+              <span key={i} className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">{w}</span>
             ))}
           </div>
         )}
@@ -10451,9 +10478,9 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-math-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -10498,7 +10525,7 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-bold text-slate-800">{row.index + 1}. {row.title}</span>
               <div className="flex flex-wrap items-center gap-1">
-                <span className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded-full border ${
+                <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full border ${
                   row.verdict === 'correct' ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                     : row.verdict === 'partial' ? 'bg-amber-50 text-amber-800 border-amber-200'
                     : row.verdict === 'incorrect' ? 'bg-rose-50 text-rose-800 border-rose-200'
@@ -10507,29 +10534,29 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
                   {row.verdict ? `${row.verdict}${row.score !== null ? ` · ${row.score}%` : ''}` : 'Unchecked'}
                 </span>
                 {row.hintsUsed > 0 && (
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
                     {row.hintsUsed} hint{row.hintsUsed === 1 ? '' : 's'}
                   </span>
                 )}
                 {row.solutionViewed && (
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200">
                     Solution viewed
                   </span>
                 )}
                 {Array.isArray(row.capsApplied) && row.capsApplied.includes('form_mismatch_cap') && (
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300" data-testid={`teacher-math-row-form-mismatch-${row.index}`}>
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300" data-testid={`teacher-math-row-form-mismatch-${row.index}`}>
                     ⚠️ Form mismatch
                   </span>
                 )}
                 {row.nonEffort === true && (
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300" data-testid={`teacher-math-row-noneffort-${row.index}`}>
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300" data-testid={`teacher-math-row-noneffort-${row.index}`}>
                     ⚠️ Non-effort
                   </span>
                 )}
               </div>
             </div>
             {row.question && <p className="text-slate-700">{row.question}</p>}
-            <div className="whitespace-pre-wrap font-mono text-slate-800 bg-slate-50 border-l-2 border-indigo-400 px-2.5 py-1.5 rounded-r">
+            <div data-td-rounded-e="sm" className="whitespace-pre-wrap font-mono text-slate-800 bg-slate-50 border-s-2 border-indigo-400 px-2.5 py-1.5 rounded-e">
               {row.studentWork || '(No student work entered yet.)'}
             </div>
             {row.feedback && (
@@ -10543,7 +10570,7 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
                 <div className="mt-1 bg-emerald-50/70 border border-emerald-200 rounded px-2.5 py-1.5 space-y-1">
                   {row.answer && <p><strong>Verified Answer:</strong> {row.answer}</p>}
                   {Array.isArray(row.steps) && row.steps.length > 0 && (
-                    <ol className="list-decimal pl-4 space-y-0.5">
+                    <ol className="list-decimal ps-4 space-y-0.5">
                       {row.steps.map((st, sIdx) => (
                         <li key={sIdx}>{st?.explanation || st?.latex || String(st || '')}</li>
                       ))}
@@ -10689,9 +10716,9 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-concept-sort-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -10732,7 +10759,7 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
 
       <div className="p-3 rounded-lg bg-white border border-slate-200 space-y-2">
         <div className="text-xs font-bold uppercase tracking-wider text-slate-600">Student Sorting Rule &amp; Reasoning</div>
-        <p className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-violet-400 px-3 py-2 rounded-r">
+        <p data-td-rounded-e="sm" className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-violet-400 px-3 py-2 rounded-e">
           {reasoningText || '(No student sorting explanation recorded yet.)'}
         </p>
       </div>
@@ -10905,9 +10932,9 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-timeline-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -10948,14 +10975,14 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
 
       <div className="p-3 rounded-lg bg-white border border-slate-200 space-y-2">
         <div className="text-xs font-bold uppercase tracking-wider text-slate-600">Student Order &amp; Causation Reasoning</div>
-        <p className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-blue-400 px-3 py-2 rounded-r">
+        <p data-td-rounded-e="sm" className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-blue-400 px-3 py-2 rounded-e">
           {reasoningText || '(No student sequence explanation recorded yet.)'}
         </p>
         {audit.matchedSteps.length > 0 && (
           <div className="flex flex-wrap items-center gap-1 pt-1">
-            <span className="text-[11px] font-bold text-slate-600 mr-1">Steps Cited:</span>
+            <span className="text-xs font-bold text-slate-600 me-1">Steps Cited:</span>
             {audit.matchedSteps.map((st, idx) => (
-              <span key={idx} className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
+              <span key={idx} className="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
                 #{st.index} {st.label}
               </span>
             ))}
@@ -10966,7 +10993,7 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
       {items.length > 0 && (
         <details className="text-xs text-emerald-900">
           <summary className="cursor-pointer font-bold">Teacher reference sequence ({items.length} steps)</summary>
-          <ol className="mt-1.5 list-decimal pl-5 bg-emerald-50/70 border border-emerald-200 rounded p-2.5 space-y-1">
+          <ol className="mt-1.5 list-decimal ps-5 bg-emerald-50/70 border border-emerald-200 rounded p-2.5 space-y-1">
             {items.map((it, idx) => (
               <li key={idx}><strong>{it.date || `Step ${idx + 1}`}:</strong> {it.event || ''}</li>
             ))}
@@ -11868,9 +11895,9 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-quiz-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -11922,7 +11949,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
           <div key={row.index} className="p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-bold text-slate-800">{row.index + 1}. {row.question}</span>
-              <span className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded-full border ${
+              <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full border ${
                 row.status === 'correct' ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                   : row.status === 'incorrect' ? 'bg-rose-50 text-rose-800 border-rose-200'
                   : row.status === 'partially-correct' ? 'bg-amber-50 text-amber-800 border-amber-200'
@@ -11932,7 +11959,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
                 {statusLabel(row.status)}
               </span>
             </div>
-            <div className="whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-teal-500 px-2.5 py-1.5 rounded-r">
+            <div data-td-rounded-e="sm" className="whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-teal-500 px-2.5 py-1.5 rounded-e">
               {row.studentAnswer || '(No student response recorded.)'}
             </div>
             {(row.answerKey || row.explanation) && (
@@ -12063,9 +12090,9 @@ const OutlineReviewCard = React.memo(({ item, studentName, studentId, studentRes
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-outline-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -12109,11 +12136,11 @@ const OutlineReviewCard = React.memo(({ item, studentName, studentId, studentRes
           <div key={idx} className="p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1">
             <div className="font-bold text-orange-950">{idx + 1}. {branch.title}</div>
             {branch.items.length > 0 ? (
-              <ul className="list-disc pl-4 text-slate-700 space-y-0.5">
+              <ul className="list-disc ps-4 text-slate-700 space-y-0.5">
                 {branch.items.map((pt, pIdx) => <li key={pIdx}>{pt}</li>)}
               </ul>
             ) : (
-              <p className="text-slate-500 italic">(No sub-points recorded)</p>
+              <p className="text-slate-600 italic">(No sub-points recorded)</p>
             )}
           </div>
         ))}
@@ -12124,7 +12151,7 @@ const OutlineReviewCard = React.memo(({ item, studentName, studentId, studentRes
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-black uppercase tracking-wider text-indigo-950">Student Organizer Reflection ({reflection.wordCount} words)</span>
             {reflection.verbatimCopyWarning && (
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300" data-testid="teacher-outline-copy-flag">
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-300" data-testid="teacher-outline-copy-flag">
                 ⚠️ Verbatim Diagram Copy Flagged
               </span>
             )}
@@ -12269,9 +12296,9 @@ const AppliedChallengeReviewCard = React.memo(({ item, studentName, studentId, t
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-applied-challenge-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -12330,7 +12357,7 @@ const AppliedChallengeReviewCard = React.memo(({ item, studentName, studentId, t
           </div>
         )}
         <div className="font-bold uppercase tracking-wider text-slate-600">Student Response</div>
-        <p className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-l-2 border-amber-500 px-3 py-2 rounded-r">
+        <p data-td-rounded-e="sm" className="text-sm font-serif whitespace-pre-wrap text-slate-800 bg-slate-50 border-s-2 border-amber-500 px-3 py-2 rounded-e">
           {audit.responseText || '(No student response recorded yet.)'}
         </p>
         {audit.revisionText && (
@@ -12621,9 +12648,9 @@ const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOv
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-notebook-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-800">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-800">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -12658,7 +12685,7 @@ const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOv
             <button type="submit" data-help-key="review_card_save_grade" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-notebook-override-save">{gradeText('save', 'Save Grade')}</button>
             <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">{gradeText('common.cancel', 'Cancel')}</button>
             {(teacherOverride?.score || teacherOverride?.note) && (
-              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">{gradeText('clear', 'Clear Override')}</button>
+              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ms-auto">{gradeText('clear', 'Clear Override')}</button>
             )}
           </div>
         </form>
@@ -12674,7 +12701,7 @@ const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOv
             <p>Out-of-range paragraph citations referenced: {audit.outOfRangeParagraphs.map(n => `¶${n}`).join(', ')} (alignment rubric capped &le; 1).</p>
           )}
           {audit.capsApplied.length > 0 && (
-            <p className="text-[11px] font-mono text-amber-900">Caps applied: {audit.capsApplied.join(', ')}</p>
+            <p className="text-xs font-mono text-amber-900">Caps applied: {audit.capsApplied.join(', ')}</p>
           )}
         </div>
       )}
@@ -12858,9 +12885,9 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-memory-aid-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-800">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-800">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -12895,7 +12922,7 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
             <button type="submit" data-help-key="review_card_save_grade" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-memory-aid-override-save">{gradeText('save', 'Save Grade')}</button>
             <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">{gradeText('common.cancel', 'Cancel')}</button>
             {(teacherOverride?.score || teacherOverride?.note) && (
-              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">{gradeText('clear', 'Clear Override')}</button>
+              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ms-auto">{gradeText('clear', 'Clear Override')}</button>
             )}
           </div>
         </form>
@@ -12919,9 +12946,9 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-bold text-slate-800">{idx + 1}. {card.target}</span>
               <div className="flex flex-wrap items-center gap-1">
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">{card.type}</span>
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">{card.type}</span>
                 {card.status && (
-                  <span className={`text-[11px] font-bold uppercase px-2 py-0.5 rounded-full border ${
+                  <span className={`text-xs font-bold uppercase px-2 py-0.5 rounded-full border ${
                     card.status === 'aligned' ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                       : card.status === 'needs-check' ? 'bg-amber-100 text-amber-900 border-amber-300'
                       : 'bg-slate-100 text-slate-700 border-slate-200'
@@ -12930,7 +12957,7 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
                   </span>
                 )}
                 {card.verbatimCopyWarning && (
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300" data-testid={`teacher-memory-aid-card-verbatim-${idx}`}>
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300" data-testid={`teacher-memory-aid-card-verbatim-${idx}`}>
                     ⚠️ Verbatim copy
                   </span>
                 )}
@@ -12939,11 +12966,11 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
             {card.essentialFacts.length > 0 && (
               <p className="text-slate-600"><strong>Required Facts:</strong> {card.essentialFacts.join(' · ')}</p>
             )}
-            <div className="whitespace-pre-wrap text-slate-800 bg-teal-50/50 border-l-2 border-teal-500 px-2.5 py-1.5 rounded-r">
+            <div data-td-rounded-e="sm" className="whitespace-pre-wrap text-slate-800 bg-teal-50/50 border-s-2 border-teal-500 px-2.5 py-1.5 rounded-e">
               <strong>Student Cue:</strong> {card.studentDraft || (card.hasVisual ? '(Visual cue supplied)' : '(No cue drafted yet.)')}
             </div>
             {card.studentReasoning && (
-              <div className="whitespace-pre-wrap text-slate-800 bg-sky-50/50 border-l-2 border-sky-400 px-2.5 py-1.5 rounded-r">
+              <div data-td-rounded-e="sm" className="whitespace-pre-wrap text-slate-800 bg-sky-50/50 border-s-2 border-sky-400 px-2.5 py-1.5 rounded-e">
                 <strong>Reasoning:</strong> {card.studentReasoning}
               </div>
             )}
@@ -13054,9 +13081,9 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-glossary-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-800">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-800">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -13091,7 +13118,7 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
             <button type="submit" data-help-key="review_card_save_grade" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-glossary-override-save">{gradeText('save', 'Save Grade')}</button>
             <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">{gradeText('common.cancel', 'Cancel')}</button>
             {(teacherOverride?.score || teacherOverride?.note) && (
-              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">{gradeText('clear', 'Clear Override')}</button>
+              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ms-auto">{gradeText('clear', 'Clear Override')}</button>
             )}
           </div>
         </form>
@@ -13102,7 +13129,7 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
           <div key={idx} className="p-2.5 rounded-lg bg-white border border-slate-200 text-xs">
             <div className="font-bold text-slate-900 flex items-center justify-between gap-1">
               <span>{entry.term}</span>
-              {entry.mastered && <span className="text-emerald-700 text-[11px] font-bold">✓ Mastered</span>}
+              {entry.mastered && <span className="text-emerald-700 text-xs font-bold">✓ Mastered</span>}
             </div>
             {entry.definition && <p className="text-slate-700 mt-0.5">{entry.definition}</p>}
           </div>
@@ -13340,9 +13367,9 @@ const AdaptedReadingReviewCard = React.memo(({ item, studentName, studentId, stu
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-adapted-reading-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-800">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-800">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -13377,7 +13404,7 @@ const AdaptedReadingReviewCard = React.memo(({ item, studentName, studentId, stu
             <button type="submit" data-help-key="review_card_save_grade" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-adapted-reading-override-save">{gradeText('save', 'Save Grade')}</button>
             <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">{gradeText('common.cancel', 'Cancel')}</button>
             {(teacherOverride?.score || teacherOverride?.note) && (
-              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">{gradeText('clear', 'Clear Override')}</button>
+              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ms-auto">{gradeText('clear', 'Clear Override')}</button>
             )}
           </div>
         </form>
@@ -13388,7 +13415,7 @@ const AdaptedReadingReviewCard = React.memo(({ item, studentName, studentId, stu
           {audit.checkRows.map((row, idx) => (
             <div key={idx} className="p-2.5 rounded-lg bg-white border border-slate-200 text-xs">
               <div className="font-bold text-slate-800">{row.question}</div>
-              <p className="text-slate-700 mt-0.5">{row.answer || <em className="text-slate-500">No response recorded</em>}</p>
+              <p className="text-slate-700 mt-0.5">{row.answer || <em className="text-slate-600">No response recorded</em>}</p>
             </div>
           ))}
         </div>
@@ -13499,9 +13526,9 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-directions-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-800">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-800">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -13536,7 +13563,7 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
             <button type="submit" data-help-key="review_card_save_grade" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-directions-override-save">{gradeText('save', 'Save Grade')}</button>
             <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">{gradeText('common.cancel', 'Cancel')}</button>
             {(teacherOverride?.score || teacherOverride?.note) && (
-              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">{gradeText('clear', 'Clear Override')}</button>
+              <button type="button" data-help-key="review_card_clear_override" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ms-auto">{gradeText('clear', 'Clear Override')}</button>
             )}
           </div>
         </form>
@@ -13626,16 +13653,16 @@ const StoryForgeReviewCard = React.memo(({ item, studentName, studentId, teacher
         </button>
       </div>
 
-      <div className="text-[11px] font-semibold text-slate-600">
+      <div className="text-xs font-semibold text-slate-600">
         UDL Policy: {audit.udlMechanicsPolicy}
       </div>
 
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-storyforge-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -13892,7 +13919,7 @@ const ClassCrossToolInsightsSection = React.memo(({ students, onJumpToNeedsSuppo
           <div key={tile.label} className={`p-3.5 rounded-xl border text-center ${tile.tone}`}>
             <div className="text-2xl font-black">{tile.val}</div>
             <div className="text-xs font-bold uppercase tracking-wider mt-0.5">{tile.label}</div>
-            <div className="text-[11px] opacity-80 mt-0.5">{tile.sub}</div>
+            <div className="text-xs opacity-80 mt-0.5">{tile.sub}</div>
           </div>
         ))}
       </div>
@@ -14117,9 +14144,9 @@ const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, 
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-persona-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -14165,12 +14192,12 @@ const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-bold text-teal-900">Response as {entry.speaker || 'Figure'}</span>
                 {entry.evidenceFound && (
-                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold text-emerald-800">✓ Verified in source</span>
+                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-bold text-emerald-800">✓ Verified in source</span>
                 )}
               </div>
               {entry.question && <p className="text-slate-600"><strong>Prompt:</strong> {entry.question}</p>}
               {entry.answer && <p className="text-slate-800 whitespace-pre-wrap leading-relaxed">{entry.answer}</p>}
-              {entry.evidence && <blockquote className="border-l-2 border-teal-400 pl-2.5 italic text-slate-700">“{entry.evidence}”</blockquote>}
+              {entry.evidence && <blockquote className="border-s-2 border-teal-400 ps-2.5 italic text-slate-700">“{entry.evidence}”</blockquote>}
             </div>
           ))}
           {roleSwap.selfCheck && (
@@ -14232,7 +14259,7 @@ const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, 
           {evCheck && Array.isArray(evCheck.matchedSourceQuotes) && evCheck.matchedSourceQuotes.length > 0 && (
             <div className="p-3 rounded-lg bg-teal-50/70 border border-teal-200 text-xs text-teal-950">
               <strong className="uppercase tracking-wider text-teal-800 block mb-1">Verified Lesson Quotes Cited</strong>
-              <ul className="list-disc pl-4 space-y-1">
+              <ul className="list-disc ps-4 space-y-1">
                 {evCheck.matchedSourceQuotes.map((q, i) => <li key={i}>“{q}”</li>)}
               </ul>
             </div>
@@ -14246,7 +14273,7 @@ const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, 
           )}
           {rubric?.nextStep && (
             <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-950">
-              <strong className="uppercase tracking-wider text-amber-800 mr-1">Recommended Next Step:</strong>
+              <strong className="uppercase tracking-wider text-amber-800 me-1">Recommended Next Step:</strong>
               <span>{rubric.nextStep}</span>
             </div>
           )}
@@ -14398,9 +14425,9 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-adv-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 me-2">{gradeText('final', 'Teacher Final Grade')}:</span>
             <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
-            {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
+            {teacherOverride.note && <span className="ms-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
           <button type="button" data-help-key="review_card_grade_override" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
@@ -14442,45 +14469,45 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
       {portfolio.hasRubricData ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           <div className="p-3 rounded-lg bg-indigo-50 border border-indigo-200">
-            <div className="text-[11px] font-bold uppercase text-indigo-700">AI Rubric Avg</div>
+            <div className="text-xs font-bold uppercase text-indigo-700">AI Rubric Avg</div>
             <div className="text-xl font-black text-indigo-900">{portfolio.avgOverallScore.toFixed(2)}<span className="text-xs font-semibold text-indigo-700"> / 4</span></div>
-            <div className="text-[11px] text-indigo-700">{portfolio.ratedTurnCount} graded turn{portfolio.ratedTurnCount === 1 ? '' : 's'}</div>
+            <div className="text-xs text-indigo-700">{portfolio.ratedTurnCount} graded turn{portfolio.ratedTurnCount === 1 ? '' : 's'}</div>
           </div>
           {(portfolio.criterionAverages || []).map((c) => (
             <div key={c.id} className="p-3 rounded-lg bg-white border border-slate-200">
-              <div className="text-[11px] font-bold text-slate-600 leading-tight">{c.name}{c.coachingOnly ? ' (Coaching)' : ''}</div>
-              <div className="text-lg font-black text-slate-800 mt-0.5">{c.average.toFixed(1)}<span className="text-xs font-semibold text-slate-500"> / 4</span></div>
+              <div className="text-xs font-bold text-slate-600 leading-tight">{c.name}{c.coachingOnly ? ' (Coaching)' : ''}</div>
+              <div className="text-lg font-black text-slate-800 mt-0.5">{c.average.toFixed(1)}<span className="text-xs font-semibold text-slate-600"> / 4</span></div>
             </div>
           ))}
           <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
-            <div className="text-[11px] font-bold uppercase text-emerald-700">Revisions</div>
+            <div className="text-xs font-bold uppercase text-emerald-700">Revisions</div>
             <div className="text-lg font-black text-emerald-900">{portfolio.improvedOnRevisionCount} / {portfolio.revisedCount}</div>
-            <div className="text-[11px] text-emerald-700">improved drafts</div>
+            <div className="text-xs text-emerald-700">improved drafts</div>
           </div>
           {portfolio.choiceEvaluatedCount > 0 && (
             <div className="p-3 rounded-lg bg-sky-50 border border-sky-200" data-testid="teacher-adv-choice-accuracy-tile">
-              <div className="text-[11px] font-bold uppercase text-sky-700">Optimal Choices</div>
+              <div className="text-xs font-bold uppercase text-sky-700">Optimal Choices</div>
               <div className="text-lg font-black text-sky-900">{portfolio.choiceOptimalCount} / {portfolio.choiceEvaluatedCount}</div>
-              <div className="text-[11px] text-sky-700">evaluated decisions</div>
+              <div className="text-xs text-sky-700">evaluated decisions</div>
             </div>
           )}
         </div>
       ) : portfolio.choiceEvaluatedCount > 0 ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           <div className="p-3 rounded-lg bg-sky-50 border border-sky-200" data-testid="teacher-adv-choice-accuracy-tile">
-            <div className="text-[11px] font-bold uppercase text-sky-700">Optimal Choices</div>
+            <div className="text-xs font-bold uppercase text-sky-700">Optimal Choices</div>
             <div className="text-xl font-black text-sky-900">{portfolio.choiceOptimalCount} / {portfolio.choiceEvaluatedCount}</div>
-            <div className="text-[11px] text-sky-700">{Math.round((portfolio.choiceOptimalCount / portfolio.choiceEvaluatedCount) * 100)}% evidence-optimal</div>
+            <div className="text-xs text-sky-700">{Math.round((portfolio.choiceOptimalCount / portfolio.choiceEvaluatedCount) * 100)}% evidence-optimal</div>
           </div>
           <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-            <div className="text-[11px] font-bold uppercase text-slate-600">Decisions Recorded</div>
+            <div className="text-xs font-bold uppercase text-slate-600">Decisions Recorded</div>
             <div className="text-xl font-black text-slate-800">{portfolio.totalTurnCount}</div>
-            <div className="text-[11px] text-slate-600">Story Level {portfolio.level}</div>
+            <div className="text-xs text-slate-600">Story Level {portfolio.level}</div>
           </div>
           <div className={`p-3 rounded-lg border ${(portfolio.choiceMisconceptionCount || 0) > 0 ? 'bg-rose-50 border-rose-200' : 'bg-emerald-50 border-emerald-200'}`}>
-            <div className={`text-[11px] font-bold uppercase ${(portfolio.choiceMisconceptionCount || 0) > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>Misconception Traps</div>
+            <div className={`text-xs font-bold uppercase ${(portfolio.choiceMisconceptionCount || 0) > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>Misconception Traps</div>
             <div className={`text-xl font-black ${(portfolio.choiceMisconceptionCount || 0) > 0 ? 'text-rose-900' : 'text-emerald-900'}`}>{portfolio.choiceMisconceptionCount || 0}</div>
-            <div className={`text-[11px] ${(portfolio.choiceMisconceptionCount || 0) > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>distractors triggered</div>
+            <div className={`text-xs ${(portfolio.choiceMisconceptionCount || 0) > 0 ? 'text-rose-700' : 'text-emerald-700'}`}>distractors triggered</div>
           </div>
         </div>
       ) : (
@@ -14553,30 +14580,30 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
                   data-help-key="review_card_turn_evidence"
                   onClick={() => toggleTurn(turn.turnNumber)}
                   aria-expanded={isOpen}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100 flex flex-wrap items-center justify-between gap-2 text-left transition-colors motion-reduce:transition-none"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100 flex flex-wrap items-center justify-between gap-2 text-start transition-colors motion-reduce:transition-none"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-black text-slate-800">Turn {turn.turnNumber}</span>
                     {turn.writingTask?.archetypeLabel && (
-                      <span className="text-[11px] font-bold bg-purple-50 text-purple-800 border border-purple-200 px-2 py-0.5 rounded-full">{turn.writingTask.archetypeLabel}</span>
+                      <span className="text-xs font-bold bg-purple-50 text-purple-800 border border-purple-200 px-2 py-0.5 rounded-full">{turn.writingTask.archetypeLabel}</span>
                     )}
                     {turn.drafts.length >= 2 && (
-                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${turn.improvedOnRevision ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200'}`}>
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${turn.improvedOnRevision ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-700 border-slate-200'}`}>
                         {turn.drafts.length} drafts{turn.improvedOnRevision ? ' · Improved' : ''}
                       </span>
                     )}
                     {r && (r.verbatimCopyWarning || (Array.isArray(r.capsApplied) && r.capsApplied.includes('verbatim_copy_cap'))) && (
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300" data-testid={`teacher-adv-turn-verbatim-${turn.turnNumber}`}>
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300" data-testid={`teacher-adv-turn-verbatim-${turn.turnNumber}`}>
                         ⚠️ Verbatim
                       </span>
                     )}
                     {r && Array.isArray(r.capsApplied) && r.capsApplied.includes('scene_echo_cap') && (
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300" data-testid={`teacher-adv-turn-scene-echo-${turn.turnNumber}`}>
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full border bg-amber-100 text-amber-950 border-amber-300" data-testid={`teacher-adv-turn-scene-echo-${turn.turnNumber}`}>
                         ⚠️ Scene echo
                       </span>
                     )}
                     {r && Array.isArray(r.invalidCitations) && r.invalidCitations.length > 0 && (
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300" data-testid={`teacher-adv-turn-badcite-${turn.turnNumber}`}>
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full border bg-rose-100 text-rose-900 border-rose-300" data-testid={`teacher-adv-turn-badcite-${turn.turnNumber}`}>
                         ⚠️ Bad ¶ ({r.invalidCitations.map(n => '¶' + n).join(', ')})
                       </span>
                     )}
@@ -14591,26 +14618,26 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
                         {ce.tierLabel || ce.tier}{ce.readingAnchor ? ` · ${ce.readingAnchor}` : ''}
                       </span>
                     ) : null}
-                    <span className="text-xs text-slate-500 font-bold">{isOpen ? '▾' : '▸'}</span>
+                    <span className="text-xs text-slate-600 font-bold">{isOpen ? '▾' : '▸'}</span>
                   </div>
                 </button>
                 {isOpen && (
                   <div className="p-3.5 space-y-3 text-xs border-t border-slate-200">
                     {turn.writingTask?.prompt && (
-                      <div className="p-2.5 rounded-md bg-indigo-50/70 border-l-4 border-indigo-500 text-slate-800">
-                        <div className="font-bold text-indigo-900 uppercase text-[11px] mb-0.5">Assigned Writing Task</div>
+                      <div className="p-2.5 rounded-md bg-indigo-50/70 border-s-4 border-indigo-500 text-slate-800">
+                        <div className="font-bold text-indigo-900 uppercase text-xs mb-0.5">Assigned Writing Task</div>
                         <div>{turn.writingTask.prompt}</div>
                       </div>
                     )}
                     <div className="p-2.5 rounded-md bg-slate-50 border border-slate-200 text-slate-900 whitespace-pre-wrap">
-                      <div className="font-bold text-slate-600 uppercase text-[11px] mb-1">Student Response ({studentName || 'Student'})</div>
-                      {turn.responseText || <span className="italic text-slate-500">No text captured.</span>}
+                      <div className="font-bold text-slate-600 uppercase text-xs mb-1">Student Response ({studentName || 'Student'})</div>
+                      {turn.responseText || <span className="italic text-slate-600">No text captured.</span>}
                     </div>
                     {ce && (ce.rationale || turn.optionalRationaleText) && (
                       <div className="p-2.5 rounded-md bg-sky-50 border border-sky-200 text-sky-950 space-y-1">
-                        <div className="font-bold text-sky-900 uppercase text-[11px]">Decision Diagnosis{ce.readingAnchor ? ` (${ce.readingAnchor})` : ''}</div>
+                        <div className="font-bold text-sky-900 uppercase text-xs">Decision Diagnosis{ce.readingAnchor ? ` (${ce.readingAnchor})` : ''}</div>
                         {ce.rationale && <div>{ce.rationale}</div>}
-                        {turn.optionalRationaleText && <div className="border-l-2 border-sky-400 pl-2 text-slate-700"><strong>Student Rationale:</strong> {turn.optionalRationaleText}</div>}
+                        {turn.optionalRationaleText && <div className="border-s-2 border-sky-400 ps-2 text-slate-700"><strong>Student Rationale:</strong> {turn.optionalRationaleText}</div>}
                       </div>
                     )}
                     {turn.drafts.length >= 2 && (
@@ -14618,7 +14645,7 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
                         <summary className="cursor-pointer font-bold text-indigo-700">Compare Drafts ({turn.drafts.length} attempts)</summary>
                         <div className="mt-2 space-y-2">
                           {turn.drafts.map((dr, dIdx) => (
-                            <div key={dIdx} className="p-2 bg-white rounded border-l-4 border-slate-400">
+                            <div key={dIdx} className="p-2 bg-white rounded border-s-4 border-slate-400">
                               <div className="font-bold text-slate-700">
                                 Draft {dIdx + 1}{dr.weightedScore ? ` · AI Est ${Number(dr.weightedScore).toFixed(2)}/4` : ''}
                               </div>
@@ -14643,7 +14670,7 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
                     )}
                     {turn.evidenceChecks && turn.evidenceChecks.length > 0 && (
                       <div>
-                        <div className="font-bold text-slate-700 uppercase text-[11px] mb-1">Source Evidence Verification</div>
+                        <div className="font-bold text-slate-700 uppercase text-xs mb-1">Source Evidence Verification</div>
                         <ul className="space-y-1">
                           {turn.evidenceChecks.map((ec, eIdx) => {
                             const tone = ec.status === 'accurate' ? 'bg-emerald-100 text-emerald-800'
@@ -14651,7 +14678,7 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
                               : 'bg-rose-100 text-rose-800';
                             return (
                               <li key={eIdx} className="flex items-start gap-1.5">
-                                <span className={`px-1.5 py-0.5 rounded font-bold uppercase text-[10px] shrink-0 ${tone}`}>
+                                <span className={`px-1.5 py-0.5 rounded font-bold uppercase text-xs shrink-0 ${tone}`}>
                                   {String(ec.status || '').replace(/_/g, ' ')}{ec.paragraphRef ? ` ${ec.paragraphRef}` : ''}
                                 </span>
                                 <span className="text-slate-700">
@@ -14665,8 +14692,8 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
                     )}
                     {r && Array.isArray(r.grammarIssues) && r.grammarIssues.length > 0 && (
                       <div className="p-2 rounded bg-amber-50/70 border border-amber-200">
-                        <div className="font-bold text-amber-900 uppercase text-[11px] mb-1">Grammar &amp; Conventions Notes</div>
-                        <ul className="list-disc pl-4 space-y-0.5 text-amber-950">
+                        <div className="font-bold text-amber-900 uppercase text-xs mb-1">Grammar &amp; Conventions Notes</div>
+                        <ul className="list-disc ps-4 space-y-0.5 text-amber-950">
                           {r.grammarIssues.map((g, gIdx) => (
                             <li key={gIdx}><strong>{g.issue}</strong>{g.hint ? ` — ${g.hint}` : ''}</li>
                           ))}
@@ -14748,7 +14775,7 @@ const ClassAdventureWritingSection = React.memo(({ adventureWriting, analytics, 
           <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
             <div className="text-3xl font-black text-emerald-800">{aw.revisionImprovementRate !== null ? `${aw.revisionImprovementRate}%` : '—'}</div>
             <div className="text-xs font-bold uppercase text-emerald-700 mt-1">Revisions Improved</div>
-            <div className="text-[11px] text-emerald-700 mt-0.5">{aw.totalImproved} of {aw.totalRevisions} drafts</div>
+            <div className="text-xs text-emerald-700 mt-0.5">{aw.totalImproved} of {aw.totalRevisions} drafts</div>
           </div>
           <div className={`p-4 rounded-xl border text-center ${aw.misreadStudentCount > 0 ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200'}`}>
             <div className={`text-3xl font-black ${aw.misreadStudentCount > 0 ? 'text-rose-800' : 'text-slate-700'}`}>{aw.misreadStudentCount}</div>
@@ -14759,7 +14786,7 @@ const ClassAdventureWritingSection = React.memo(({ adventureWriting, analytics, 
           <div className="p-4 rounded-xl bg-sky-50 border border-sky-200 text-center" data-testid="teacher-class-choice-accuracy">
             <div className="text-3xl font-black text-sky-800">{aw.choiceOptimalRate}%</div>
             <div className="text-xs font-bold uppercase text-sky-700 mt-1">Optimal Choices</div>
-            <div className="text-[11px] text-sky-700 mt-0.5">{aw.totalChoicesOptimal} of {aw.totalChoicesEvaluated} decisions</div>
+            <div className="text-xs text-sky-700 mt-0.5">{aw.totalChoicesOptimal} of {aw.totalChoicesEvaluated} decisions</div>
           </div>
         )}
       </div>
@@ -15011,7 +15038,7 @@ Return ONLY JSON:
         </div>}
       </div>
       {agg.feedbackRequests > 0 && (
-        <div className="bg-emerald-50 border-l-4 border-emerald-400 rounded-r-md p-3 mb-4 text-sm">
+        <div data-td-rounded-e="md" className="bg-emerald-50 border-s-4 border-emerald-400 rounded-e-md p-3 mb-4 text-sm">
           <span className="font-bold text-emerald-800">💬 {agg.feedbackRequests} {_alloW2DT("teacher.ui.ai_feedback_request", "AI-feedback request")}{agg.feedbackRequests === 1 ? '' : 's'}</span>
           <span className="text-emerald-700"> {_alloW2DT("teacher.ui.across_the_class_a_useful_proxy", "across the class. A useful proxy for metacognitive engagement (students who request feedback are practicing self-assessment).")}</span>
         </div>
@@ -15054,7 +15081,7 @@ Return ONLY JSON:
             </div>
           )}
           {Array.isArray(insights.patterns) && insights.patterns.map((p, i) => (
-            <div key={i} className="bg-white border-l-4 border-violet-400 rounded-r-md p-3">
+            <div key={i} data-td-rounded-e="md" className="bg-white border-s-4 border-violet-400 rounded-e-md p-3">
               <div className="text-sm font-black text-violet-800 mb-1">{p.title}</div>
               <div className="text-sm text-slate-700 leading-relaxed mb-2">{p.observation}</div>
               <div className="text-xs bg-violet-50 border border-violet-200 rounded p-2 text-violet-900">
@@ -15348,7 +15375,7 @@ const LearnerProgressView = React.memo(({
                                 <div className="flex items-center gap-1">
                                     <span className="text-lg">🔥</span>
                                     <div>
-                                        <div className="text-sm font-black text-orange-600">{wordSoundsScore.streak} {_alloW2DT("teacher.ui.streak", "Streak")}</div>
+                                        <div className="text-sm font-black text-orange-800">{wordSoundsScore.streak} {_alloW2DT("teacher.ui.streak", "Streak")}</div>
                                         <div className="text-xs text-orange-700 font-bold uppercase">{progressText('learner.current_run', 'Current Run')}</div>
                                     </div>
                                 </div>
@@ -15366,11 +15393,11 @@ const LearnerProgressView = React.memo(({
                                     else break;
                                 }
                                 return dayStreak >= 2 ? (
-                                    <div className="flex items-center gap-1 ml-auto">
+                                    <div className="flex items-center gap-1 ms-auto">
                                         <span className="text-lg">📅</span>
                                         <div>
-                                            <div className="text-sm font-black text-red-600">{dayStreak} {_alloW2DT("teacher.ui.days", "Days")}</div>
-                                            <div className="text-xs text-red-600 font-bold uppercase">{progressText('learner.daily_streak', 'Daily Streak')}</div>
+                                            <div className="text-sm font-black text-red-700">{dayStreak} {_alloW2DT("teacher.ui.days", "Days")}</div>
+                                            <div className="text-xs text-red-700 font-bold uppercase">{progressText('learner.daily_streak', 'Daily Streak')}</div>
                                         </div>
                                     </div>
                                 ) : null;
@@ -15594,14 +15621,14 @@ const LearnerProgressView = React.memo(({
                 if (weekXP.length === 0 && weekWords.length === 0) return null;
                 return (
                     <div className="bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl border border-emerald-100 p-5">
-                        <h3 className="text-xs font-bold text-emerald-600 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                        <h3 className="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-3 flex items-center gap-1.5">
                             <Calendar size={14} /> {_alloW2DT("teacher.ui.this_weeks_progress", "This Week's Progress")}</h3>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
                             <div className="bg-white rounded-xl p-3 text-center border border-emerald-100">
                                 <div className="text-lg font-black text-emerald-700">{weekTotalXP}</div>
                                 <div className="text-xs font-bold text-emerald-700 uppercase">{progressText('learner.xp_this_week', 'XP This Week')}</div>
                                 {xpDelta !== 0 && (
-                                    <div className={`text-xs font-bold mt-0.5 ${xpDelta > 0 ? 'text-green-500' : 'text-red-400'}`}>
+                                    <div className={`text-xs font-bold mt-0.5 ${xpDelta > 0 ? 'text-green-700' : 'text-red-700'}`}>
                                         {xpDelta > 0 ? '↑' : '↓'} {Math.abs(xpDelta)} {_alloW2DT("teacher.ui.vs_last_week", "vs last week")}</div>
                                 )}
                             </div>
@@ -17237,7 +17264,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
   }, [dashboardData, runtimeCrisisAlerts]);
   return (
     <div
-        className="fixed inset-0 z-[200] bg-slate-100 flex flex-col animate-in motion-reduce:animate-none fade-in duration-300"
+        data-teacher-surface="dashboard" className="fixed inset-0 z-[200] bg-slate-100 flex flex-col animate-in motion-reduce:animate-none fade-in duration-300"
         ref={modalRef}
         role="dialog"
         aria-modal="true"
@@ -17268,7 +17295,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 {dashboardData.length > 0 && (<>
                     <button type="button"
                         onClick={handleExportCSV} data-help-key="dashboard_export_csv_btn"
-                        className="text-xs font-bold text-green-800 hover:text-green-800 hover:bg-green-50 px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-green-200 shadow-sm flex items-center gap-1"
+                        className="text-xs font-bold text-green-800 hover:text-green-800 hover:bg-green-50 px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-green-200 shadow-sm min-h-11 flex items-center gap-1"
                         title={t('dashboard.export_csv_tooltip')}
                         aria-label={t('dashboard.export_csv_tooltip')}
                     >
@@ -17276,7 +17303,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     </button>
                     <button type="button"
                         onClick={handleExportResearchPDF} data-help-key="dashboard_export_research_btn"
-                        className="text-xs font-bold text-purple-800 hover:text-purple-800 hover:bg-purple-50 px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-purple-200 shadow-sm flex items-center gap-1"
+                        className="text-xs font-bold text-purple-800 hover:text-purple-800 hover:bg-purple-50 px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-purple-200 shadow-sm min-h-11 flex items-center gap-1"
                         title={t('research.export_apa_title')}
                         aria-label={t('teacher.research.export_btn_aria') || 'Export Research Report'}
                     >
@@ -17286,7 +17313,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 {dashboardData.length > 0 && (
                     <button type="button"
                         onClick={handleClearAll} data-help-key="dashboard_clear_all_btn"
-                        className="text-xs font-bold text-red-500 hover:text-red-700 hover:bg-red-50 px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-transparent hover:border-red-100"
+                        className="text-xs font-bold text-red-700 hover:text-red-700 hover:bg-red-50 min-h-11 inline-flex items-center px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-transparent hover:border-red-100"
                         title={t('dashboard.reset_tooltip')}
                         aria-label={t('dashboard.reset_tooltip')}
                     >
@@ -17295,7 +17322,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 )}
                 <button type="button"
                 onClick={onClose}
-                className="p-2 rounded-full text-slate-600 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none shrink-0"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:bg-slate-100 focus:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors motion-reduce:transition-none shrink-0"
                 autoFocus
                 aria-label={t('common.close_dashboard')}
                 >
@@ -17307,25 +17334,25 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
               <div role="tablist" aria-label={t('dashboard.sections') || 'Dashboard sections'} className="flex px-3 sm:px-6 gap-4 sm:gap-6 overflow-x-auto whitespace-nowrap">
                   <button type="button" ref={element => { dashboardTabRefs.current.students = element; }} role="tab" id="teacher-dashboard-tab-students" aria-selected={activeTab === 'students'} aria-controls="teacher-dashboard-panel-students" tabIndex={activeTab === 'students' ? 0 : -1} onKeyDown={event => handleDashboardTabKeyDown(event, 'students')}
                       onClick={() => setActiveTab('students')}
-                      className={`pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'students' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
+                      className={`min-h-11 pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'students' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
                   >
                       {t('dashboard.tab_students')} ({dashboardData.length})
                   </button>
                   <button type="button" ref={element => { dashboardTabRefs.current.insights = element; }} role="tab" id="teacher-dashboard-tab-insights" aria-selected={activeTab === 'insights'} aria-controls="teacher-dashboard-panel-insights" tabIndex={activeTab === 'insights' ? 0 : -1} onKeyDown={event => handleDashboardTabKeyDown(event, 'insights')}
                       onClick={() => setActiveTab('insights')}
-                      className={`pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'insights' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
+                      className={`min-h-11 pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'insights' ? 'border-indigo-600 text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
                   >
                       {t('dashboard.tab_insights')}
                   </button>
                   <button type="button" ref={element => { dashboardTabRefs.current.behavior = element; }} role="tab" id="teacher-dashboard-tab-behavior" aria-selected={activeTab === 'behavior'} aria-controls="teacher-dashboard-panel-behavior" tabIndex={activeTab === 'behavior' ? 0 : -1} onKeyDown={event => handleDashboardTabKeyDown(event, 'behavior')}
                       onClick={() => setActiveTab('behavior')}
-                      className={`pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'behavior' ? 'border-orange-600 text-orange-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
+                      className={`min-h-11 pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'behavior' ? 'border-orange-600 text-orange-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
                   >
                       🔍 {t('behavior_lens.hub.title') || 'Behavior'}
                   </button>
                   <button type="button" ref={element => { dashboardTabRefs.current.stems = element; }} role="tab" id="teacher-dashboard-tab-stems" aria-selected={activeTab === 'stems'} aria-controls="teacher-dashboard-panel-stems" tabIndex={activeTab === 'stems' ? 0 : -1} onKeyDown={event => handleDashboardTabKeyDown(event, 'stems')}
                       onClick={() => setActiveTab('stems')}
-                      className={`pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'stems' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
+                      className={`min-h-11 pb-3 text-sm font-bold border-b-2 transition-all motion-reduce:transition-none shrink-0 ${activeTab === 'stems' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-600 hover:text-slate-700'}`}
                   >{_alloW2DT("teacher.ui.stem_stations", "🔬 STEM Stations")}</button>
               </div>
           )}
@@ -17361,7 +17388,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                         {selectedStudent.studentNickname.charAt(0).toUpperCase()}
                                     </div>
                                     {gradedIds.has(selectedStudent.id) && (
-                                        <div className="absolute -bottom-1 -right-1 bg-green-700 text-white rounded-full p-0.5 border-2 border-white shadow-sm">
+                                        <div data-td-end-neg="1" className="absolute -bottom-1 -end-1 bg-green-700 text-white rounded-full p-0.5 border-2 border-white shadow-sm">
                                             <CheckCircle2 size={12} />
                                         </div>
                                     )}
@@ -17378,7 +17405,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                     {(() => {
                                         const p = _tdGetStudentAdventurePortfolio(selectedStudent);
                                         return p && p.hasRubricData && p.avgOverallScore !== null
-                                            ? <span className="ml-1 bg-white/80 text-indigo-800 px-1.5 py-0.5 rounded-full border border-purple-200">{p.avgOverallScore.toFixed(2)}/4 ({p.ratedTurnCount} tasks)</span>
+                                            ? <span className="ms-1 bg-white/80 text-indigo-800 px-1.5 py-0.5 rounded-full border border-purple-200">{p.avgOverallScore.toFixed(2)}/4 ({p.ratedTurnCount} tasks)</span>
                                             : null;
                                     })()}
                                  </span>
@@ -17622,7 +17649,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                 </span>
                             </div>
                             {item.meta && (
-                                <p className="text-sm text-slate-600 italic border-l-2 border-slate-200 pl-3 mb-4">
+                                <p className="text-sm text-slate-600 italic border-s-2 border-slate-200 ps-3 mb-4">
                                     {item.meta}
                                 </p>
                             )}
@@ -17690,7 +17717,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                     <div className="p-3 rounded-lg bg-white border border-slate-200 text-sm whitespace-pre-wrap text-slate-800 leading-relaxed">{summaryText}</div>
                                                 )}
                                                 {takeaways.length > 0 && (
-                                                    <ul className="list-disc pl-5 space-y-1 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg p-3">
+                                                    <ul className="list-disc ps-5 space-y-1 text-xs text-slate-700 bg-white border border-slate-200 rounded-lg p-3">
                                                         {takeaways.map((tk, tIdx) => <li key={tIdx}>{typeof tk === 'string' ? tk : (tk?.text || tk?.point || '')}</li>)}
                                                     </ul>
                                                 )}
@@ -17981,7 +18008,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                              if (filteredCount === 0) return null;
                              return (
                                  <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap bg-slate-50 border border-slate-200 rounded-xl p-2" data-help-key="dashboard_bulk_actions_toolbar">
-                                     <span className="text-xs sm:text-xs font-bold text-slate-600 uppercase tracking-wider pl-1 sm:pl-2 pr-1 w-full sm:w-auto">
+                                     <span data-td-sm-ps="2" className="text-xs sm:text-xs font-bold text-slate-600 uppercase tracking-wider ps-1 sm:ps-2 pe-1 w-full sm:w-auto">
                                          {t('dashboard.bulk.label') || 'Bulk actions'} ({filteredCount}):
                                      </span>
                                      <button type="button"
@@ -18067,7 +18094,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                      placeholder="Search students or support flags..."
                                      aria-label="Search students or support flags"
                                      data-testid="teacher-roster-search"
-                                     className="w-full min-h-9 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                     className="w-full min-h-11 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                                  />
                              </div>
                              <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 shrink-0">
@@ -18077,7 +18104,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                      onChange={(e) => setStudentSort(e.target.value)}
                                      aria-label="Sort students"
                                      data-testid="teacher-roster-sort"
-                                     className="min-h-9 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                     className="min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                                  >
                                      <option value="default">Default order</option>
                                      <option value="priority">Support priority first</option>
@@ -18117,14 +18144,14 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                              ))}
                          </div>
                          <div className="bg-white rounded-2xl shadow-sm border border-slate-400 overflow-x-auto">
-                             <table className="w-full text-left text-sm text-slate-600 min-w-[600px]">
+                             <table className="w-full text-start text-sm text-slate-600 min-w-[600px]">
                                  <thead className="bg-slate-50 text-xs uppercase font-bold text-slate-600">
                                      <tr>
                                          <th scope="col" className="p-4">{t('dashboard.header_nickname')}</th>
                                          <th scope="col" className="p-4">{t('dashboard.header_date')}</th>
                                          <th scope="col" className="p-4">{t('dashboard.header_progress')}</th>
                                          <th scope="col" className="p-4">{t('dashboard.header_level')}</th>
-                                         <th scope="col" className="p-4 text-right">{t('dashboard.header_actions')}</th>
+                                         <th scope="col" className="p-4 text-end">{t('dashboard.header_actions')}</th>
                                      </tr>
                                  </thead>
                                  <tbody className="divide-y divide-slate-100">
@@ -18139,25 +18166,25 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                              {student.studentNickname.charAt(0).toUpperCase()}
                                                          </div>
                                                          {isGraded && (
-                                                             <div className="absolute -bottom-1 -right-1 bg-green-700 text-white rounded-full p-0.5 border border-white shadow-sm">
+                                                             <div data-td-end-neg="1" className="absolute -bottom-1 -end-1 bg-green-700 text-white rounded-full p-0.5 border border-white shadow-sm">
                                                                  <CheckCircle2 size={8} />
                                                              </div>
                                                          )}
                                                      </div>
                                                      {student.studentNickname}
-                                                     {isGraded && <span className="text-xs font-bold text-green-700 bg-green-100 px-1.5 py-0.5 rounded ml-2 uppercase tracking-wider">{t('dashboard.table.graded')}</span>}
+                                                     {isGraded && <span className="text-xs font-bold text-green-700 bg-green-100 px-1.5 py-0.5 rounded ms-2 uppercase tracking-wider">{t('dashboard.table.graded')}</span>}
                                                  
-                                                      {student.probeHistory && Object.keys(student.probeHistory).length > 0 && <span className="text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded ml-1 border border-amber-200" title={Object.values(student.probeHistory).flat().length + (" " + _alloW2DT("teacher.ui.probes_2", "probes"))}>📊</span>}
-                                                      {student.surveyResponses && student.surveyResponses.length > 0 && <span className="text-xs font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded ml-1 border border-purple-200" title={student.surveyResponses.length + (" " + _alloW2DT("teacher.ui.surveys_2", "surveys"))}>📝</span>}
-                                                      {student.sessionCounter > 0 && <span className="text-xs font-bold text-cyan-700 bg-cyan-50 px-1.5 py-0.5 rounded ml-1 border border-cyan-200" title={student.sessionCounter + (" " + _alloW2DT("teacher.ui.sessions_3", "sessions"))}>🔄</span>}
+                                                      {student.probeHistory && Object.keys(student.probeHistory).length > 0 && <span className="text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded ms-1 border border-amber-200" title={Object.values(student.probeHistory).flat().length + (" " + _alloW2DT("teacher.ui.probes_2", "probes"))}>📊</span>}
+                                                      {student.surveyResponses && student.surveyResponses.length > 0 && <span className="text-xs font-bold text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded ms-1 border border-purple-200" title={student.surveyResponses.length + (" " + _alloW2DT("teacher.ui.surveys_2", "surveys"))}>📝</span>}
+                                                      {student.sessionCounter > 0 && <span className="text-xs font-bold text-cyan-700 bg-cyan-50 px-1.5 py-0.5 rounded ms-1 border border-cyan-200" title={student.sessionCounter + (" " + _alloW2DT("teacher.ui.sessions_3", "sessions"))}>🔄</span>}
                                                       {(() => {
                                                           const noteCount = (student.history || []).filter(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart')).length;
-                                                          return noteCount > 0 ? <span className="text-xs font-bold text-violet-700 bg-violet-50 px-1.5 py-0.5 rounded ml-1 border border-violet-200" title={noteCount + (" " + _alloW2DT("teacher.ui.notebook_entries_notes_anchor_charts", "notebook entries (notes + anchor charts)"))}>📓</span> : null;
+                                                          return noteCount > 0 ? <span className="text-xs font-bold text-violet-700 bg-violet-50 px-1.5 py-0.5 rounded ms-1 border border-violet-200" title={noteCount + (" " + _alloW2DT("teacher.ui.notebook_entries_notes_anchor_charts", "notebook entries (notes + anchor charts)"))}>📓</span> : null;
                                                       })()}
                                                       {(() => {
                                                           // Count teacher comments across all this student's resources
                                                           const commentCount = Array.from(teacherComments.keys()).filter(k => k.startsWith(`${_notesStudentId(student)}:`)).reduce((sum, k) => sum + (teacherComments.get(k) || []).length, 0);
-                                                          return commentCount > 0 ? <span className="text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded ml-1 border border-amber-200" title={commentCount + (" " + _alloW2DT("teacher.ui.private_teacher_notes_on_this_students", "private teacher notes on this student's work"))}>💬</span> : null;
+                                                          return commentCount > 0 ? <span className="text-xs font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded ms-1 border border-amber-200" title={commentCount + (" " + _alloW2DT("teacher.ui.private_teacher_notes_on_this_students", "private teacher notes on this student's work"))}>💬</span> : null;
                                                       })()}
                                                   </td>
                                                  <td className="p-4 text-slate-600 font-mono text-xs">
@@ -18237,7 +18264,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                              })()}
                                                      </div>
                                                  </td>
-                                                 <td className="p-4 text-right">
+                                                 <td className="p-4 text-end">
                                                      <button type="button"
                                                         onClick={() => {
                                                             setSelectedStudentId(student.id);
@@ -18483,17 +18510,17 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                         React.createElement('div', { className: 'grid grid-cols-2 md:grid-cols-4 gap-4' },
                                             React.createElement('div', { className: 'bg-amber-50 rounded-xl p-4 text-center border border-amber-100' },
                                                 React.createElement('div', { className: 'text-3xl font-black text-amber-700' }, allProbes.length),
-                                                React.createElement('div', { className: 'text-xs font-bold text-amber-500 uppercase mt-1' }, t('dashboard.insights.total_probes'))),
+                                                React.createElement('div', { className: 'text-xs font-bold text-amber-800 uppercase mt-1' }, t('dashboard.insights.total_probes'))),
                                             React.createElement('div', { className: 'bg-amber-50 rounded-xl p-4 text-center border border-amber-100' },
                                                 React.createElement('div', { className: 'text-3xl font-black text-amber-700' }, studentsWithProbes),
-                                                React.createElement('div', { className: 'text-xs font-bold text-amber-500 uppercase mt-1' }, t('dashboard.insights.students_assessed'))),
+                                                React.createElement('div', { className: 'text-xs font-bold text-amber-800 uppercase mt-1' }, t('dashboard.insights.students_assessed'))),
                                             (() => {
                                                 const wcpmProbes = allProbes.filter(p => !p?.invalid && _tdHasMeasure(p?.wcpm) && Number(p.wcpm) >= 0);
                                                 if (wcpmProbes.length === 0) return null;
                                                 const avgWcpm = Math.round(wcpmProbes.reduce((s,p) => s + Number(p.wcpm), 0) / wcpmProbes.length);
                                                 return React.createElement('div', { className: 'bg-amber-50 rounded-xl p-4 text-center border border-amber-100' },
                                                     React.createElement('div', { className: 'text-3xl font-black text-amber-700' }, avgWcpm),
-                                                    React.createElement('div', { className: 'text-xs font-bold text-amber-500 uppercase mt-1' }, t('dashboard.insights.avg_wcpm')));
+                                                    React.createElement('div', { className: 'text-xs font-bold text-amber-800 uppercase mt-1' }, t('dashboard.insights.avg_wcpm')));
                                             })(),
                                             (() => {
                                                 const dcpmProbes = allProbes.filter(p => !p?.invalid && _tdHasMeasure(p?.dcpm) && Number(p.dcpm) >= 0);
@@ -18501,7 +18528,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                 const avgDcpm = Math.round(dcpmProbes.reduce((s,p) => s + Number(p.dcpm), 0) / dcpmProbes.length);
                                                 return React.createElement('div', { className: 'bg-amber-50 rounded-xl p-4 text-center border border-amber-100' },
                                                     React.createElement('div', { className: 'text-3xl font-black text-amber-700' }, avgDcpm),
-                                                    React.createElement('div', { className: 'text-xs font-bold text-amber-500 uppercase mt-1' }, t('dashboard.insights.avg_dcpm')));
+                                                    React.createElement('div', { className: 'text-xs font-bold text-amber-800 uppercase mt-1' }, t('dashboard.insights.avg_dcpm')));
                                             })(),
                                             (() => {
                                                 const accuracyValues = allProbes.map(_tdProbeAccuracy).filter(value => value !== null);
@@ -18509,7 +18536,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                 const avgAcc = Math.round(accuracyValues.reduce((sum, value) => sum + value, 0) / accuracyValues.length);
                                                 return React.createElement('div', { className: 'bg-amber-50 rounded-xl p-4 text-center border border-amber-100' },
                                                     React.createElement('div', { className: 'text-3xl font-black text-amber-700' }, avgAcc + '%'),
-                                                    React.createElement('div', { className: 'text-xs font-bold text-amber-500 uppercase mt-1' }, t('dashboard.insights.avg_accuracy')));
+                                                    React.createElement('div', { className: 'text-xs font-bold text-amber-800 uppercase mt-1' }, t('dashboard.insights.avg_accuracy')));
                                             })()
                                         )
                                     ),
@@ -18520,10 +18547,10 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                         React.createElement('div', { className: 'grid grid-cols-2 md:grid-cols-4 gap-4 mb-4' },
                                             React.createElement('div', { className: 'bg-purple-50 rounded-xl p-4 text-center border border-purple-100' },
                                                 React.createElement('div', { className: 'text-3xl font-black text-purple-700' }, allSurveys.length),
-                                                React.createElement('div', { className: 'text-xs font-bold text-purple-500 uppercase mt-1' }, t('dashboard.insights.total_responses'))),
+                                                React.createElement('div', { className: 'text-xs font-bold text-purple-700 uppercase mt-1' }, t('dashboard.insights.total_responses'))),
                                             React.createElement('div', { className: 'bg-purple-50 rounded-xl p-4 text-center border border-purple-100' },
                                                 React.createElement('div', { className: 'text-3xl font-black text-purple-700' }, studentsWithSurveys),
-                                                React.createElement('div', { className: 'text-xs font-bold text-purple-500 uppercase mt-1' }, t('dashboard.insights.respondents')))
+                                                React.createElement('div', { className: 'text-xs font-bold text-purple-700 uppercase mt-1' }, t('dashboard.insights.respondents')))
                                         ),
                                         (() => {
                                             const tamIds = ['perceived_usefulness', 'ease_of_use', 'intention'];
@@ -18559,17 +18586,17 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                         React.createElement('div', { className: 'grid grid-cols-2 md:grid-cols-3 gap-4' },
                                             React.createElement('div', { className: 'bg-emerald-50 rounded-xl p-4 text-center border border-emerald-100' },
                                                 React.createElement('div', { className: 'text-3xl font-black text-emerald-700' }, sessions.total ?? 'N/A'),
-                                                React.createElement('div', { className: 'text-xs font-bold text-emerald-500 uppercase mt-1' }, t('dashboard.insights.total_sessions'))),
+                                                React.createElement('div', { className: 'text-xs font-bold text-emerald-800 uppercase mt-1' }, t('dashboard.insights.total_sessions'))),
                                             React.createElement('div', { className: 'bg-emerald-50 rounded-xl p-4 text-center border border-emerald-100' },
                                                 React.createElement('div', { className: 'text-3xl font-black text-emerald-700' }, 
                                                     sessions.average),
-                                                React.createElement('div', { className: 'text-xs font-bold text-emerald-500 uppercase mt-1' }, t('dashboard.insights.avg_per_student'))),
+                                                React.createElement('div', { className: 'text-xs font-bold text-emerald-800 uppercase mt-1' }, t('dashboard.insights.avg_per_student'))),
                                             (() => {
                                                 const totalFidelity = dashboardData.reduce((sum, s) => sum + (s.fidelityLog ? s.fidelityLog.length : 0), 0);
                                                 if (totalFidelity === 0) return null;
                                                 return React.createElement('div', { className: 'bg-emerald-50 rounded-xl p-4 text-center border border-emerald-100' },
                                                     React.createElement('div', { className: 'text-3xl font-black text-emerald-700' }, totalFidelity),
-                                                    React.createElement('div', { className: 'text-xs font-bold text-emerald-500 uppercase mt-1' }, t('dashboard.insights.fidelity_records')));
+                                                    React.createElement('div', { className: 'text-xs font-bold text-emerald-800 uppercase mt-1' }, t('dashboard.insights.fidelity_records')));
                                             })()
                                         )
                                     ),
@@ -18602,7 +18629,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                                                     React.createElement('span', null, '🟢 ≥100 WCPM'),
                                                     React.createElement('span', null, '🟡 60-99 WCPM'),
                                                     React.createElement('span', null, '🔴 <60 WCPM'),
-                                                    React.createElement('span', { className: 'ml-auto font-bold' }, sorted.length + ' probes plotted')
+                                                    React.createElement('span', { className: 'ms-auto font-bold' }, sorted.length + ' probes plotted')
                                                 )
                                             );
                                         })()
@@ -18957,7 +18984,7 @@ const CicoCardsView = ({ rosterKey, onBack }) => {
   };
   const btn = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-indigo-400';
   return (
-    <div data-help-key="cico_cards_panel" className="bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-2xl w-full h-[100dvh] sm:h-auto sm:max-h-[85vh] flex flex-col border-0 sm:border-2 border-indigo-100" data-cico-view>
+    <div data-help-key="cico_cards_panel" data-teacher-surface="cico" className="bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-2xl w-full h-[100dvh] sm:h-auto sm:max-h-[85vh] flex flex-col border-0 sm:border-2 border-indigo-100" data-cico-view>
       <div className="flex items-start justify-between gap-3 p-4 sm:p-5 border-b border-slate-100">
         <div>
           <h2 id="teacher-cico-title" className="text-lg font-black text-slate-800 flex items-center gap-2"><Award size={20} className="text-indigo-500" /> {_alloW2DT("teacher.ui.daily_check_in_cards", "Daily check-in cards")}</h2>
@@ -19004,9 +19031,9 @@ const CicoCardsView = ({ rosterKey, onBack }) => {
         <div className="overflow-x-auto">
           <table data-help-key="cico_rating_grid" className="text-xs border-collapse" data-cico-grid>
             <caption className="sr-only">{codenameByLearner[active]} {_alloW2DT("teacher.ui.ratings_for", "ratings for")} {date}{_alloW2DT("teacher.ui.2_met_the_expectation_1_partly", ": 2 met the expectation, 1 partly, 0 not yet. Choose a rating again to clear it.")}</caption>
-            <thead><tr><th scope="col" className="text-left p-1 text-slate-600">{_alloW2DT("teacher.ui.expectation", "Expectation")}</th>{cls.settings.periods.map((p, pi) => <th scope="col" key={pi} className="p-1 text-slate-700 font-bold whitespace-nowrap">{p}</th>)}</tr></thead>
+            <thead><tr><th scope="col" className="text-start p-1 text-slate-600">{_alloW2DT("teacher.ui.expectation", "Expectation")}</th>{cls.settings.periods.map((p, pi) => <th scope="col" key={pi} className="p-1 text-slate-700 font-bold whitespace-nowrap">{p}</th>)}</tr></thead>
             <tbody>{cls.settings.expectations.map((ex, ei) => (
-              <tr key={ei}><th scope="row" className="text-left p-1 text-slate-800 font-bold whitespace-nowrap">{ex}</th>
+              <tr key={ei}><th scope="row" className="text-start p-1 text-slate-800 font-bold whitespace-nowrap">{ex}</th>
                 {cls.settings.periods.map((p, pi) => { const value = day.ratings[pi + ':' + ei]; return (
                   <td key={pi} className="p-1"><div role="radiogroup" aria-label={ex + ', ' + p} className="flex gap-0.5">
                     {[2, 1, 0].map(n => <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={n + (n === 1 ? (" " + _alloW2DT("teacher.ui.point", "point")) : (" " + _alloW2DT("teacher.ui.points", "points")))} onClick={() => setRating(pi, ei, n)} className={'w-7 h-7 rounded-md font-black border focus:outline-none focus:ring-2 focus:ring-indigo-400 ' + (value === n ? (n === 2 ? 'bg-emerald-700 text-white border-emerald-800' : n === 1 ? 'bg-amber-400 text-slate-900 border-amber-500' : 'bg-slate-600 text-white border-slate-700') : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50')}>{n}</button>)}
@@ -19022,8 +19049,8 @@ const CicoCardsView = ({ rosterKey, onBack }) => {
           <h3 className="text-sm font-black text-slate-800">{_alloW2DT("teacher.ui.last", "Last")} {trend.length || 10} {_alloW2DT("teacher.ui.rated_days", "rated days")} {trend.length > 0 && <span className="font-semibold text-slate-600">{_alloW2DT("teacher.ui.goal_met_on", "· goal met on")} {metDays} {_alloW2DT("teacher.ui.of", "of")} {trend.length}</span>}</h3>
           {trend.length ? <ul className="mt-2 space-y-1">{trend.map(row => (
             <li key={row.date} className="flex items-center gap-2 text-xs"><span className="w-20 text-slate-700">{row.date}</span>
-              <span className="relative flex-1 h-3 rounded bg-slate-100" aria-hidden="true"><span className={'absolute left-0 top-0 h-3 rounded ' + (row.met ? 'bg-emerald-600' : 'bg-amber-500')} style={{ width: row.pct + '%' }} /><span className="absolute top-0 h-3 border-l-2 border-slate-800" style={{ left: cls.settings.goalPct + '%' }} /></span>
-              <span className="w-24 text-right text-slate-800 font-bold">{row.pct}%{row.met ? (" " + _alloW2DT("teacher.ui.met_2", "· met")) : ''}</span></li>))}</ul>
+              <span className="relative flex-1 h-3 rounded bg-slate-100" aria-hidden="true"><span className={'absolute start-0 top-0 h-3 rounded ' + (row.met ? 'bg-emerald-600' : 'bg-amber-500')} style={{ width: row.pct + '%' }} /><span className="absolute top-0 h-3 border-s-2 border-slate-800" style={{ left: cls.settings.goalPct + '%' }} /></span>
+              <span className="w-24 text-end text-slate-800 font-bold">{row.pct}%{row.met ? (" " + _alloW2DT("teacher.ui.met_2", "· met")) : ''}</span></li>))}</ul>
             : <p className="text-xs text-slate-600 mt-1">{_alloW2DT("teacher.ui.ratings_you_enter_will_build_a", "Ratings you enter will build a trend here.")}</p>}
         </div>
         <div className="flex flex-wrap gap-2">

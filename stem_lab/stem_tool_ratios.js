@@ -3474,6 +3474,54 @@
   }
   function plainObject(value) { return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; }
 
+  var rtStudy = {
+      attr: 'data-ratios-3d', rot: { x: 24, y: -20 }, fov: 32, fitSlack: 1.2,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function(T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x1b2447);
+        shade(0, -0.55, 0, 4.4, 3.0, 0.5);
+        var nRows = m.rows.length;
+        var depth = Math.max(2.0, nRows * 1.15 + 0.4);
+        var plate = new T.Mesh(new T.BoxGeometry(5.6, 0.1, depth), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x111f36, roughness: 0.86 }));
+        plate.position.set(0, -0.22, 0); S.model.add(plate);
+        var unitW = Math.min(0.66, 4.2 / Math.max(1, m.maxU));
+        var startX = -((m.maxU * unitW) / 2) + 0.45;
+        var mkLbl = window.StemLab.makeStudyLabel;
+        var pal3d = hc ? [0x00ffff, 0x00ff00, 0xffff00] : [0x6366f1, 0x10b981, 0xf59e0b];
+        m.rows.forEach(function(row, ri) {
+          var z = -((nRows - 1) * 0.5) * 1.12 + ri * 1.12;
+          var hex = pal3d[ri % pal3d.length];
+          var mat = new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: hc ? 0.25 : 0.18, roughness: 0.26, metalness: 0.22 });
+          if (m.boxes && row.units <= 24) {
+            var blockGeo = new T.BoxGeometry(unitW * 0.9, 0.62, 0.68);
+            for (var ui = 0; ui < row.units; ui++) {
+              var bx = startX + (ui + 0.5) * unitW;
+              var blk = new T.Mesh(blockGeo, mat);
+              blk.position.set(bx, 0.14, z); S.model.add(blk);
+            }
+          } else if (row.units > 0) {
+            var barW = row.units * unitW;
+            var bar = new T.Mesh(new T.BoxGeometry(barW, 0.62, 0.68), mat);
+            bar.position.set(startX + barW / 2, 0.14, z); S.model.add(bar);
+          }
+          if (mkLbl) {
+            var rowMidX = startX + Math.max(0.45, row.units * unitW * 0.5);
+            var rl = mkLbl(T, row.label + ' · ' + row.units + (row.text ? (' (' + row.text + ')') : ''), { pos: [rowMidX, 0.72, z + (ri === 0 ? -0.1 : 0.14)], color: '#f8fafc', border: row.color || '#6366f1', height: 0.22, hc: hc });
+            if (rl) S.model.add(rl);
+          }
+        });
+        if (mkLbl && m.unitText) {
+          var lu = mkLbl(T, '1 unit = ' + m.unitText, { pos: [0.3, 1.18, -depth / 2 + 0.3], color: '#fef3c7', border: '#f59e0b', height: 0.23, hc: hc });
+          if (lu) S.model.add(lu);
+        }
+        S.target.set(0.15, 0.18, 0);
+        S.fitPts = [
+          new T.Vector3(-2.9, -0.3, -depth / 2 - 0.2), new T.Vector3(2.9, -0.3, depth / 2 + 0.2),
+          new T.Vector3(-2.8, 1.38, depth / 2 + 0.2), new T.Vector3(2.8, 1.38, -depth / 2 - 0.2)
+        ];
+      }
+    };
   window.StemLab.registerTool('ratioLab', {
     _engine: _ratioPureEngine,
     icon: '➗',
@@ -3961,8 +4009,7 @@
         if (spec.unitText === '?') description += ' ' + t('stem.ratios.tape_unit_unknown', 'The value of one unit is the unknown to find.');
         else if (spec.unitText) description += ' ' + fill(t('stem.ratios.tape_unit_known', 'Each unit is worth {unit}.'), { unit: spec.unitText });
         if (spec.totalText) description += ' ' + spec.totalText + '.';
-        return h('figure', { className: 'space-y-2', 'data-ratio-tape': idBase },
-          tapePhone ? h(fitWidthComponent(React), { fallback: 260, render: function(boxWidth) { return phoneTapeSvg(Math.max(120, Math.min(420, boxWidth)), spec, maxUnits, boxes, colors, titleId, descId, description); } }) :
+        var tape2d = tapePhone ? h(fitWidthComponent(React), { fallback: 260, render: function(boxWidth) { return phoneTapeSvg(Math.max(120, Math.min(420, boxWidth)), spec, maxUnits, boxes, colors, titleId, descId, description); } }) :
           h('svg', { viewBox: '0 0 ' + tapeW + ' ' + height, role: 'img', 'aria-labelledby': titleId + ' ' + descId, style: { width: '100%', maxWidth: 560, display: 'block' } },
             h('title', { id: titleId }, spec.title || t('stem.ratios.tape_title', 'Tape diagram')),
             h('desc', { id: descId }, description),
@@ -3992,7 +4039,27 @@
                 row.text && h('text', { x: layout.valueX, y: y + 21, fill: text, fontSize: 12, fontWeight: 700, 'data-tape-value': rowIndex }, row.text));
             }),
             spec.totalText && h('text', { x: barStart, y: height - 8, fill: text, fontSize: 12, fontWeight: 700, 'aria-hidden': 'true' }, spec.totalText)
-          ),
+          );
+        var tapeView = tape2d;
+        if (window.StemLab && window.StemLab.StudyStage && spec.rows.length > 0 && maxUnits > 0) {
+          var rtRows = spec.rows.map(function(r, idx) { return { label: String(r.label || ('Part ' + (idx + 1))), units: Math.max(0, Number(r.units) || 0), text: r.text ? String(r.text) : '', color: colors[idx % colors.length] }; });
+          var rtSig = [idBase, maxUnits, boxes ? 1 : 0, spec.unitText || '', isContrast ? 1 : 0, rtRows.map(function(r) { return r.label + ':' + r.units + ':' + r.text; }).join(',')].join('|');
+          var rtCap = rtRows.map(function(r) { return r.label + ' (' + r.units + ' units)'; }).join(' vs ') + (spec.unitText === '?' ? ' · unit value unknown' : (spec.unitText ? ' · 1 unit = ' + spec.unitText : '')) + ' (drag to orbit).';
+          var rtLeg = rtRows.map(function(r, idx) { return { color: isContrast ? ['#00ffff', '#00ff00', '#ffff00'][idx % 3] : ['#6366f1', '#10b981', '#f59e0b'][idx % 3], label: r.label }; });
+          var rtModel = { sig: rtSig, hc: isContrast, rows: rtRows, maxU: maxUnits, boxes: !!boxes, unitText: spec.unitText ? String(spec.unitText) : '' };
+          tapeView = h(window.StemLab.StudyStage, {
+            React: React, t: t, name: 'ratios', keepWidth: true, compareColumns: 380,
+            cfg: rtStudy, height: 'clamp(210px,28vw,290px)', contrast: isContrast,
+            editorLabel: t('stem.ratios.study_2d', '2D tape'),
+            title: t('stem.ratios.study_views', 'Ratio tape diagram views'),
+            views: [
+              { label: t('stem.ratios.study_3d', '3D unit blocks'), description: rtCap, caption: rtCap, legend: rtLeg, model: rtModel },
+              { label: t('stem.ratios.study_compare', 'Compare'), paired: true, description: rtCap, caption: rtCap, legend: rtLeg, model: rtModel }
+            ]
+          }, tape2d);
+        }
+        return h('figure', { className: 'space-y-2', 'data-ratio-tape': idBase },
+          tapeView,
           !boxes && h('p', { className: 'text-xs', style: { color: muted } }, t('stem.ratios.tape_too_many_units', 'There are too many units to draw one by one, so each part is drawn as one bar of the right length.'))
         );
       }

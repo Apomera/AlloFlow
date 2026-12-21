@@ -3368,6 +3368,74 @@ window.StemLab = window.StemLab || {
   // Tool Registration
   // ═══════════════════════════════════════════════════════
 
+  var sirStudy = {
+      attr: 'data-epidemic-sir-3d', rot: { x: 24, y: -24 }, fov: 33, fitSlack: 1.18,
+      lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.96); },
+      build: function (T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x071422, hc ? 0 : 0x162c44);
+        shade(0, -0.04, 0, 4.4, 2.8, 0.52);
+        var floor = new T.Mesh(new T.BoxGeometry(6.6, 0.08, 3.6), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0c1e32, roughness: 0.9 }));
+        floor.position.set(0, -0.04, 0); S.model.add(floor);
+        if (T.GridHelper) {
+          var g = new T.GridHelper(6.4, 10, hc ? 0xffff00 : 0x1f4062, hc ? 0x555500 : 0x12263c);
+          g.position.y = 0.002; g.scale.set(1, 1, 0.52); S.model.add(g);
+        }
+        var pts = m.pts || [];
+        var n = pts.length;
+        var xOf = function (i) { return -2.9 + (i / Math.max(1, n - 1)) * 5.8; };
+        var yOf = function (pct) { return Math.max(0.02, (Math.max(0, Math.min(100, pct)) / 100) * 2.2); };
+        function addRibbon(key, z, hex, op) {
+          var pos = [];
+          var curvePts = [];
+          for (var i = 0; i < n - 1; i++) {
+            var x0 = xOf(i), x1 = xOf(i + 1);
+            var y0 = yOf(pts[i][key]), y1 = yOf(pts[i + 1][key]);
+            pos.push(x0, 0, z, x1, 0, z, x1, y1, z, x0, 0, z, x1, y1, z, x0, y0, z);
+          }
+          for (var j = 0; j < n; j++) curvePts.push(new T.Vector3(xOf(j), yOf(pts[j][key]), z));
+          var geo = new T.BufferGeometry();
+          geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+          geo.computeVertexNormals();
+          var mesh = new T.Mesh(geo, new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.22, transparent: true, opacity: op, side: T.DoubleSide, roughness: 0.45 }));
+          S.model.add(mesh);
+          if (T.TubeGeometry && T.CatmullRomCurve3) {
+            var tube = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(curvePts), Math.min(64, n * 2), 0.048, 8, false), new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.55, roughness: 0.25 }));
+            S.model.add(tube);
+          }
+        }
+        addRibbon('R', -1.05, hc ? 0x00ff00 : 0x10b981, 0.52);
+        addRibbon('I', 0.0, hc ? 0xffff00 : 0xef4444, 0.68);
+        addRibbon('S', 1.05, hc ? 0x00ffff : 0x3b82f6, 0.50);
+        // Peak infected beacon pillar
+        var maxDay = pts[n - 1] ? (pts[n - 1].day || 1) : 1;
+        var pkX = -2.9 + Math.min(1, Math.max(0, m.peakDay / Math.max(1, maxDay))) * 5.8;
+        var pkY = yOf(m.peakI);
+        var post = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, pkY, 8), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0xfde047, emissive: hc ? 0xffffff : 0xfbbf24, emissiveIntensity: 0.6 }));
+        post.position.set(pkX, pkY / 2, 0); S.model.add(post);
+        var cap = new T.Mesh(new T.SphereGeometry(0.095, 14, 12), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0xfef08a, emissive: hc ? 0xffffff : 0xfacc15, emissiveIntensity: 0.8 }));
+        cap.position.set(pkX, pkY, 0); S.model.add(cap);
+        // Optional ghost previous-run I curve for direct "flatten the curve" comparison!
+        if (Array.isArray(m.prevI) && m.prevI.length > 2 && T.TubeGeometry && T.CatmullRomCurve3) {
+          var gPts = m.prevI.map(function (v, idx) { return new T.Vector3(-2.9 + (idx / Math.max(1, m.prevI.length - 1)) * 5.8, yOf(v), 0); });
+          var gTube = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(gPts), Math.min(48, gPts.length), 0.028, 6, false), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0xcbd5e1, emissive: 0x475569, emissiveIntensity: 0.3, transparent: true, opacity: 0.65 }));
+          S.model.add(gTube);
+        }
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lR = mkLbl(T, 'R (Recovered)', { pos: [2.15, yOf(pts[n - 1].R) + 0.34, -1.05], color: '#6ee7b7', border: '#10b981', height: 0.24, hc: hc });
+          var lI = mkLbl(T, 'Peak I ' + m.peakI.toFixed(1) + '% (d' + m.peakDay + ')', { pos: [pkX, pkY + 0.36, 0], color: '#fecaca', border: '#ef4444', height: 0.26, hc: hc });
+          var lS = mkLbl(T, 'S (Susceptible)', { pos: [-2.05, yOf(pts[0].S) + 0.28, 1.05], color: '#bfdbfe', border: '#3b82f6', height: 0.24, hc: hc });
+          var lR0 = mkLbl(T, 'R\u2080=' + m.r0.toFixed(1) + ' · Vax ' + m.vax + '%', { pos: [2.05, 0.26, 1.55], color: '#fef08a', border: '#f59e0b', height: 0.22, hc: hc });
+          if (lR) S.model.add(lR); if (lI) S.model.add(lI); if (lS) S.model.add(lS); if (lR0) S.model.add(lR0);
+        }
+        S.target.set(0, 0.65, 0);
+        S.fitPts = [
+          new T.Vector3(-3.3, 0, -1.6), new T.Vector3(3.3, 0, 1.6),
+          new T.Vector3(-3.1, 2.35, 1.4), new T.Vector3(3.1, 2.35, -1.4)
+        ];
+      }
+    };
   window.StemLab.registerTool('epidemicSim', {
     title: 'Epidemic Modeling Lab',
     label: 'Epidemic Modeling Lab',
@@ -6298,7 +6366,32 @@ window.StemLab = window.StemLab || {
                 stochasticSummary && h('span', { className: 'text-xs text-slate-600' }, epiFill(__alloT('stem.epidemic.ensemble_note', 'Thin lines: {k} runs with chance. Shaded band: the middle 80% of them. In a big population they nearly overlap, because luck evens out. Try a Population of 1,000 (More settings).'), { k: stochasticSummary.runs }))
               )
             ),
-            renderSVGChart(sirData, ['S', 'I', 'R'], 700, 280, lastRunData, stochasticSummary ? stochasticSummary.data : null)
+            (function () {
+              var sir2d = renderSVGChart(sirData, ['S', 'I', 'R'], 700, 280, lastRunData, stochasticSummary ? stochasticSummary.data : null);
+              if (!window.StemLab || !window.StemLab.StudyStage || !Array.isArray(sirData) || sirData.length < 2) return sir2d;
+              var epiHC = !!ctx.isContrast;
+              var step = Math.max(1, Math.floor(sirData.length / 55));
+              var sampled = sirData.filter(function (_, i) { return i % step === 0 || i === sirData.length - 1; }).map(function (r) { return { day: r.day, S: r.S, I: r.I, R: r.R }; });
+              var prevI = Array.isArray(lastRunData) && lastRunData.length > 2 ? lastRunData.filter(function (_, i) { return i % Math.max(1, Math.floor(lastRunData.length / 40)) === 0; }).map(function (r) { return r.I; }) : null;
+              var eSig = [r0.toFixed(2), vaccRate, infectPeriod, Math.round(peakI * 10), peakDay, prevI ? prevI.length : 0, epiHC ? 1 : 0].join('|');
+              var eCap = 'R\u2080 = ' + r0.toFixed(1) + ' · Vaccinated ' + vaccRate + '% · Peak infected ' + peakI.toFixed(1) + '% on Day ' + peakDay + ' (drag to compare S, I, R waves).';
+              var eLegend = [
+                { color: epiHC ? '#00ffff' : '#3b82f6', label: __alloT('stem.epidemic.study_leg_s', 'Susceptible (S)') },
+                { color: epiHC ? '#ffff00' : '#ef4444', label: __alloT('stem.epidemic.study_leg_i', 'Infected (I)') },
+                { color: epiHC ? '#00ff00' : '#10b981', label: __alloT('stem.epidemic.study_leg_r', 'Recovered (R)') },
+                { color: epiHC ? '#ffffff' : '#fde047', label: __alloT('stem.epidemic.study_leg_peak', 'Peak marker') }
+              ];
+              return h(window.StemLab.StudyStage, {
+                React: React, t: ctx.t, name: 'epidemicsir', keepWidth: true, compareColumns: 420,
+                cfg: sirStudy, height: 'clamp(240px,32vw,330px)', contrast: epiHC,
+                editorLabel: __alloT('stem.epidemic.study_2d', '2D curves'),
+                title: __alloT('stem.epidemic.study_views', 'SIR epidemic curve views'),
+                views: [
+                  { label: __alloT('stem.epidemic.study_3d', '3D SIR landscape'), description: eCap, caption: eCap, legend: eLegend, model: { sig: eSig, hc: epiHC, pts: sampled, prevI: prevI, peakI: peakI, peakDay: peakDay, r0: r0, vax: vaccRate } },
+                  { label: __alloT('stem.epidemic.study_compare', 'Compare'), paired: true, description: eCap, caption: eCap, legend: eLegend, model: { sig: eSig, hc: epiHC, pts: sampled, prevI: prevI, peakI: peakI, peakDay: peakDay, r0: r0, vax: vaccRate } }
+                ]
+              }, sir2d);
+            })()
           ),
           // Stats
           h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2' },
@@ -6630,7 +6723,32 @@ window.StemLab = window.StemLab || {
             })()
           ),
           h('div', { className: glassCard },
-            renderSVGChart(sirData, ['S', 'I', 'R'], 700, 280, lastRunData, stochasticSummary ? stochasticSummary.data : null)
+            (function () {
+              var sir2d = renderSVGChart(sirData, ['S', 'I', 'R'], 700, 280, lastRunData, stochasticSummary ? stochasticSummary.data : null);
+              if (!window.StemLab || !window.StemLab.StudyStage || !Array.isArray(sirData) || sirData.length < 2) return sir2d;
+              var epiHC = !!ctx.isContrast;
+              var step = Math.max(1, Math.floor(sirData.length / 55));
+              var sampled = sirData.filter(function (_, i) { return i % step === 0 || i === sirData.length - 1; }).map(function (r) { return { day: r.day, S: r.S, I: r.I, R: r.R }; });
+              var prevI = Array.isArray(lastRunData) && lastRunData.length > 2 ? lastRunData.filter(function (_, i) { return i % Math.max(1, Math.floor(lastRunData.length / 40)) === 0; }).map(function (r) { return r.I; }) : null;
+              var eSig = [r0.toFixed(2), vaccRate, infectPeriod, Math.round(peakI * 10), peakDay, prevI ? prevI.length : 0, epiHC ? 1 : 0].join('|');
+              var eCap = 'R\u2080 = ' + r0.toFixed(1) + ' · Vaccinated ' + vaccRate + '% · Peak infected ' + peakI.toFixed(1) + '% on Day ' + peakDay + ' (drag to compare S, I, R waves).';
+              var eLegend = [
+                { color: epiHC ? '#00ffff' : '#3b82f6', label: __alloT('stem.epidemic.study_leg_s', 'Susceptible (S)') },
+                { color: epiHC ? '#ffff00' : '#ef4444', label: __alloT('stem.epidemic.study_leg_i', 'Infected (I)') },
+                { color: epiHC ? '#00ff00' : '#10b981', label: __alloT('stem.epidemic.study_leg_r', 'Recovered (R)') },
+                { color: epiHC ? '#ffffff' : '#fde047', label: __alloT('stem.epidemic.study_leg_peak', 'Peak marker') }
+              ];
+              return h(window.StemLab.StudyStage, {
+                React: React, t: ctx.t, name: 'epidemicsir', keepWidth: true, compareColumns: 420,
+                cfg: sirStudy, height: 'clamp(240px,32vw,330px)', contrast: epiHC,
+                editorLabel: __alloT('stem.epidemic.study_2d', '2D curves'),
+                title: __alloT('stem.epidemic.study_views', 'SIR epidemic curve views'),
+                views: [
+                  { label: __alloT('stem.epidemic.study_3d', '3D SIR landscape'), description: eCap, caption: eCap, legend: eLegend, model: { sig: eSig, hc: epiHC, pts: sampled, prevI: prevI, peakI: peakI, peakDay: peakDay, r0: r0, vax: vaccRate } },
+                  { label: __alloT('stem.epidemic.study_compare', 'Compare'), paired: true, description: eCap, caption: eCap, legend: eLegend, model: { sig: eSig, hc: epiHC, pts: sampled, prevI: prevI, peakI: peakI, peakDay: peakDay, r0: r0, vax: vaccRate } }
+                ]
+              }, sir2d);
+            })()
           ),
           h('div', { className: 'grid grid-cols-2 gap-2' },
             h('div', { className: glassCard + ' text-center' },

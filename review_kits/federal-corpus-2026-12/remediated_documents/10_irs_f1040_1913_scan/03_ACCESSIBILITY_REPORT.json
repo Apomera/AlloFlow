@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0",
+  "createdAt": "2026-12-21T01:34:57.449Z",
+  "complianceClaim": false,
+  "verdict": "pdf_generated_validation_passed_review_required",
+  "source": {
+    "basename": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 129985,
+    "kind": "pdf",
+    "sha256": "7bb00943803f5cecc34782145cd75dfd8feaa07a1c4daadeab2689f0980f810b"
+  },
+  "artifacts": {
+    "accessibleHtml": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdf": "02_ACCESSIBLE_TAGGED_PDF_UA1.pdf"
+  },
+  "checks": {
+    "pdfUaValidation": {
+      "compliant": true,
+      "failedRuleCount": 0,
+      "failedChecks": 0,
+      "passedRules": 106,
+      "passedChecks": 37663,
+      "failedRules": [],
+      "processExitCode": 0,
+      "standard": "PDF/UA-1",
+      "status": "completed",
+      "validator": "veraPDF"
+    },
+    "axeWcag22AA": {
+      "violations": 0,
+      "passes": 20,
+      "violationIds": [],
+      "status": "completed"
+    },
+    "matterhorn": {
+      "ok": true,
+      "passed": 11,
+      "total": 11
+    },
+    "taggedPdfGeneration": {
+      "bytes": 153540,
+      "sha256": "faa9c9ef2ee19cca4c8388c3699c149b4429b7f64cf5bafcbca4dabb03a02479",
+      "status": "completed"
+    },
+    "humanSourceComparison": {
+      "status": "required"
+    }
+  },
+  "manualReview": [
+    "Despite the legacy \"_scan\" folder name, 00_ORIGINAL_SOURCE.pdf (4 pp) is a born-digital vector/text PDF with 0 raster images and 15,814 chars of embedded text.",
+    "Verify historical tax wording, brackets, and line references against 00_ORIGINAL_SOURCE.pdf during human review."
+  ]
+}

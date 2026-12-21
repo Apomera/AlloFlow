@@ -265,8 +265,14 @@ html[data-theme="dark"] .mt-reveal-box, html[data-reading-theme="dark"] .mt-reve
 html[data-theme="dark"] .mt-fix-box, html[data-reading-theme="dark"] .mt-fix-box { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
 html[data-theme="dark"] .mt-chip[data-mark="got"], html[data-reading-theme="dark"] .mt-chip[data-mark="got"] { background: #064e3b; border-color: #34d399; color: #d1fae5; }
 html[data-theme="dark"] .mt-chip[data-mark="not"], html[data-reading-theme="dark"] .mt-chip[data-mark="not"] { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .mt-chip[data-mark="got"] { background: #000000; border-color: #00ff66; color: #00ff66; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .mt-chip[data-mark="not"] { background: #000000; border-color: #ff8080; color: #ff8080; border-style: dashed; }
 @media (forced-colors: active) {
   .mt-stage-card, .mt-tile, .mt-reveal-box, .mt-fix-box, .mt-firmup-box, .mt-chip, .mt-stat {
     border: 2px solid CanvasText;
   }
+}
+@media print {
+  header.top, footer.foot, .mt-score-row, .studio-shortcut-opt, .mt-controls, .mt-kbd-hint, [data-studio-kbd-ref], .actions { display: none !important; }
+  .mt-stage-card { break-inside: avoid; border-color: #000000 !important; background: #ffffff !important; color: #000000 !important; }
 }

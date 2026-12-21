@@ -489,6 +489,7 @@
       if (!/\.(json|csv)$/i.test(entry.name || '')) continue;
       try {
         var f = await entry.getFile();
+        if (typeof f.size === 'number' && f.size > 16 * 1024 * 1024) continue;
         var text = await f.text();
         files.push({
           name: String(entry.name),
@@ -771,19 +772,51 @@
       });
     }
 
+    async function copyTextSafe(text) {
+      if (!text) return false;
+      try {
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        if (doc && doc.body && typeof doc.execCommand === 'function') {
+          var ta = doc.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.className = 'sr-only';
+          doc.body.appendChild(ta);
+          ta.select();
+          var ok = doc.execCommand('copy');
+          ta.remove();
+          return !!ok;
+        }
+      } catch (_) {}
+      return false;
+    }
+
     if (copyCodeBtn) {
       copyCodeBtn.addEventListener('click', async function () {
-        if (!state.generatedCode || !navigator.clipboard) return;
-        await navigator.clipboard.writeText(state.generatedCode);
-        if (scriptStatusEl) scriptStatusEl.textContent = 'Script copied. Now paste it into your Apps Script project (step 2).';
+        if (!state.generatedCode) return;
+        var ok = await copyTextSafe(state.generatedCode);
+        if (scriptStatusEl) {
+          scriptStatusEl.textContent = ok
+            ? 'Script copied. Now paste it into your Apps Script project (step 2).'
+            : 'Could not copy automatically. Select the script text below and press Ctrl+C (or Cmd+C).';
+        }
       });
     }
 
     if (copyManifestBtn) {
       copyManifestBtn.addEventListener('click', async function () {
-        if (!state.generatedManifest || !navigator.clipboard) return;
-        await navigator.clipboard.writeText(state.generatedManifest);
-        if (scriptStatusEl) scriptStatusEl.textContent = 'Settings file copied. Paste it over appsscript.json in your Apps Script project.';
+        if (!state.generatedManifest) return;
+        var ok = await copyTextSafe(state.generatedManifest);
+        if (scriptStatusEl) {
+          scriptStatusEl.textContent = ok
+            ? 'Settings file copied. Paste it over appsscript.json in your Apps Script project.'
+            : 'Could not copy automatically. Select the settings file text below and press Ctrl+C (or Cmd+C).';
+        }
       });
     }
 
@@ -839,6 +872,10 @@
         var file = connFile.files && connFile.files[0];
         connFile.value = '';
         if (!file) return;
+        if (typeof file.size === 'number' && file.size > 1024 * 1024) {
+          say('That connection file is over 1 MB. Choose a Mailbox Lite connection JSON file.');
+          return;
+        }
         var parsed = null;
         try { parsed = safeJsonParse(await file.text()); } catch (_) { parsed = null; }
         if (!parsed || parsed.kind !== 'alloflow-mailbox-connection/1' || !useConnection(parsed.url, parsed.adminToken, 'your connection file')) {
@@ -933,9 +970,11 @@
 
     if (copyLinkBtn) {
       copyLinkBtn.addEventListener('click', async function () {
-        if (!studentLinkInput || !studentLinkInput.value || !navigator.clipboard) return;
-        await navigator.clipboard.writeText(studentLinkInput.value);
-        say('Copied student turn-in link. Students open this link, choose their activity file, and finished work sends automatically.');
+        if (!studentLinkInput || !studentLinkInput.value) return;
+        var ok = await copyTextSafe(studentLinkInput.value);
+        say(ok
+          ? 'Copied student turn-in link. Students open this link, choose their activity file, and finished work sends automatically.'
+          : 'Could not copy automatically. Select the turn-in link above and press Ctrl+C (or Cmd+C).');
       });
     }
 
@@ -970,6 +1009,9 @@
       updateFolderUi();
       renderReceived();
     });
+    if (root && typeof root.addEventListener === 'function') {
+      root.addEventListener('pagehide', stopPolling);
+    }
   }
 
   var api = {

@@ -23,7 +23,11 @@ function partialPdfEvidence(validation, expectedProfile) {
   const status = String(validation.jobEndStatus).slice(0, 40);
   const counted = passed !== null && failed !== null;
   const fmt = v => v.toLocaleString('en-US');
-  const profileLabel = expectedProfile === 'ua2' ? 'PDF/UA-2' : 'PDF/UA-1';
+  const profileLabel = expectedProfile === 'ua2'
+    ? 'PDF/UA-2'
+    : (expectedProfile === 'ua1'
+      ? 'PDF/UA-1'
+      : ((VERAPDF_FLAVOUR_META && VERAPDF_FLAVOUR_META[expectedProfile] && VERAPDF_FLAVOUR_META[expectedProfile].standard) || String(expectedProfile)));
   const error = new Error('veraPDF stopped before it finished checking this PDF (job end status: ' + status + '). '
     + (counted
       ? 'The PDF was only partly checked: ' + fmt(passed + failed) + ' checks ran (' + fmt(passed) + ' passed, ' + fmt(failed) + ' failed) before veraPDF stopped'
@@ -53,34 +57,61 @@ const PDF_UA_PROFILES = Object.freeze({
     profileNames: Object.freeze(['PDF/UA-2 + Tagged PDF validation profile', 'PDF/UA-2 validation profile']),
   }),
 });
+const WTPDF_PROFILES = Object.freeze({
+  wt1a: Object.freeze({
+    standard: 'WTPDF 1.0 Accessibility (wt1a)',
+    profileNames: Object.freeze(['WTPDF 1.0 Accessibility validation profile']),
+  }),
+  wt1r: Object.freeze({
+    standard: 'WTPDF 1.0 Reuse (wt1r)',
+    profileNames: Object.freeze(['WTPDF 1.0 Reuse validation profile']),
+  }),
+});
+const VERAPDF_VALIDATION_FLAVOURS = Object.freeze(['ua1', 'ua2', 'wt1a', 'wt1r']);
+const VERAPDF_FLAVOUR_META = Object.freeze({
+  ...PDF_UA_PROFILES,
+  ...WTPDF_PROFILES,
+});
 function resolveExpectedPdfUaProfile(options) {
   const raw = options && options.profile;
   if (raw === undefined || raw === 'ua1') return 'ua1';
   if (raw === 'ua2') return 'ua2';
   invalidPdfEvidence('unsupported PDF/UA validation profile: ' + String(raw));
 }
-// The CLI is invoked on exactly one immutable PDF with --flavour ua1 (or ua2 when explicitly requested).
+function resolveVerapdfFlavour(options) {
+  const raw = options && options.profile;
+  if (raw === undefined || raw === 'ua1') return 'ua1';
+  if (VERAPDF_VALIDATION_FLAVOURS.includes(raw)) return raw;
+  invalidPdfEvidence('unsupported veraPDF validation flavour: ' + String(raw));
+}
+// The CLI is invoked on exactly one immutable PDF with --flavour ua1 (or ua2/wt1a/wt1r when explicitly requested).
 // Missing counts, extra jobs, wrong profile, and unsuccessful exits cannot constitute passing evidence.
 // veraPDF 1.30.2 exits 1 for a completed noncompliant report; retain that failure.
-function parsePdfUaCliReport(parsed, exitCode, options) {
-  const expectedProfile = resolveExpectedPdfUaProfile(options);
-  const allowedProfileNames = PDF_UA_PROFILES[expectedProfile].profileNames;
+function parseVerapdfCliReport(parsed, exitCode, options) {
+  const expectedFlavour = resolveVerapdfFlavour(options);
+  const flavourMeta = VERAPDF_FLAVOUR_META[expectedFlavour];
+  const allowedProfileNames = flavourMeta.profileNames;
   const report = parsed && parsed.report;
   const jobs = report && report.jobs;
   const validations = Array.isArray(jobs) && jobs.length === 1 && jobs[0] && jobs[0].validationResult;
   const validation = Array.isArray(validations) && validations.length === 1 && validations[0];
-  if (validation && typeof validation === 'object' && validation.jobEndStatus !== undefined && validation.jobEndStatus !== 'normal') partialPdfEvidence(validation, expectedProfile);
+  if (validation && typeof validation === 'object' && validation.jobEndStatus !== undefined && validation.jobEndStatus !== 'normal') partialPdfEvidence(validation, expectedFlavour);
   if (!validation || typeof validation.compliant !== 'boolean' || !validation.details)
     invalidPdfEvidence('the report does not hold exactly one validation result with a compliance flag and details');
   if (exitCode !== 0 && !(exitCode === 1 && validation.compliant === false))
     invalidPdfEvidence('veraPDF exited with code ' + exitCode + ', which does not match its report');
   if (validation.profileName !== undefined && !allowedProfileNames.includes(validation.profileName))
-    invalidPdfEvidence('the report used a profile other than ' + (expectedProfile === 'ua2' ? 'PDF/UA-2' : 'PDF/UA-1'));
+    invalidPdfEvidence('the report used a profile other than ' + flavourMeta.standard);
   const counts = pdfCounts(validation.details, validation.compliant);
   const summaries = validation.details.ruleSummaries;
   if (summaries !== undefined && !Array.isArray(summaries)) invalidPdfEvidence('the rule summaries are malformed');
   if (validation.compliant && (summaries || []).some(rule => rule && rule.ruleStatus === 'FAILED')) invalidPdfEvidence('a passing report lists a failed rule');
-  return { report, validation, counts, profile: expectedProfile };
+  return { report, validation, counts, profile: expectedFlavour, standard: flavourMeta.standard };
+}
+// Strict PDF/UA-only wrapper (ua1 | ua2) so remediation honesty gates never accept WTPDF Reuse (wt1r) as PDF/UA.
+function parsePdfUaCliReport(parsed, exitCode, options) {
+  const expectedProfile = resolveExpectedPdfUaProfile(options);
+  return parseVerapdfCliReport(parsed, exitCode, { profile: expectedProfile });
 }
 // Shared by the remote producer and public sanitizer. Every executed result is
 // bound to emitted bytes and the expected profile (default ua1); unavailable/not-run outcomes remain explicit.
@@ -988,4 +1019,4 @@ function applyLookalikeCorrections(text,corrections){
   }
   return s;
 }
-module.exports={findLookalikeCorrections,applyLookalikeCorrections,isPersonReleasableHold,normalizeWordingDifferences,coverageReleaseFingerprint,coverageReleaseStatus,applyCoverageRelease,retryValidatorTimeoutOnce,compactVerificationEvidence,pdfUaEvidence,applyPdfDeliveryEvidence,explainDelivery,colourMeaningCues,normalizeDecisionGuides,auditChecks,parsePdfUaCliReport,normalizePdfUaValidation,pdfDeliveryState,normalizeCandidateRejectionEvidence,CANDIDATE_REJECTION_SCHEMA,selectStratifiedVisualQaPages,formatVisualQaPageRanges,normalizeAiVisualQa};
+module.exports={findLookalikeCorrections,applyLookalikeCorrections,isPersonReleasableHold,normalizeWordingDifferences,coverageReleaseFingerprint,coverageReleaseStatus,applyCoverageRelease,retryValidatorTimeoutOnce,compactVerificationEvidence,pdfUaEvidence,applyPdfDeliveryEvidence,explainDelivery,colourMeaningCues,normalizeDecisionGuides,auditChecks,PDF_UA_PROFILES,WTPDF_PROFILES,VERAPDF_VALIDATION_FLAVOURS,VERAPDF_FLAVOUR_META,resolveExpectedPdfUaProfile,resolveVerapdfFlavour,parseVerapdfCliReport,parsePdfUaCliReport,normalizePdfUaValidation,pdfDeliveryState,normalizeCandidateRejectionEvidence,CANDIDATE_REJECTION_SCHEMA,selectStratifiedVisualQaPages,formatVisualQaPageRanges,normalizeAiVisualQa};

@@ -1,5 +1,13 @@
 {
   "companionplanting": {
+    "study_leg_canopy": "Canopy / foliage",
+    "study_leg_pollinator": "Pollinator bloom / ready",
+    "study_leg_moisture": "Soil moisture zone",
+    "study_leg_nodules": "N-fixing root nodules",
+    "study_25d": "2.5D garden",
+    "study_views": "Garden cutaway views",
+    "study_3d": "3D bed cutaway",
+    "study_compare": "Compare",
     "a11y_planning_mode": "Planning mode",
     "a11y_increase_moisture_by_25_percent": "Increase moisture by 25 percent",
     "a11y_soil_is_already_saturated": "Soil is already saturated",

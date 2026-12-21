@@ -669,6 +669,73 @@
     }
   }
 
+  var TL_DEEP_STUDY_CFG = {
+    attr: 'data-timeline-3d', rot: { x: 24, y: -16 }, fov: 32, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x090f1d, hc ? 0 : 0x1e1b4b);
+      shade(0, -0.55, 0, 5.8, 3.4, 0.5);
+      var base = new T.Mesh(new T.BoxGeometry(5.0, 0.14, 1.9), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+      base.position.set(0, -0.07, 0); S.model.add(base);
+      var sx = function (x) { return (x / 540 - 0.5) * 4.4; };
+      var cLin = hc ? 0xffff00 : 0xfda4af;
+      var cLog = hc ? 0x00ffff : 0x38bdf8;
+      // Back linear axis rail (z = -0.55)
+      var linRail = new T.Mesh(new T.BoxGeometry(4.5, 0.055, 0.09), new T.MeshStandardMaterial({ color: cLin, emissive: cLin, emissiveIntensity: hc ? 0.35 : 0.18 }));
+      linRail.position.set(0, 0.16, -0.55); S.model.add(linRail);
+      // Front log10 axis rail (z = +0.42)
+      var logRail = new T.Mesh(new T.BoxGeometry(4.5, 0.055, 0.09), new T.MeshStandardMaterial({ color: cLog, emissive: cLog, emissiveIntensity: hc ? 0.35 : 0.18 }));
+      logRail.position.set(0, 0.16, 0.42); S.model.add(logRail);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var evs = m.events || [];
+      evs.forEach(function (ev, idx) {
+        var col = hc ? [0x00ffff, 0xff4dff, 0xffff00, 0x00ff00][idx % 4] : (parseInt(String(ev.color || '#38bdf8').replace('#', ''), 16) || 0x38bdf8);
+        var em = new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: hc ? 0.35 : 0.22, roughness: 0.3 });
+        var xLin = sx(ev.linX), xLog = sx(ev.logX);
+        var hPill = 0.28 + idx * 0.34;
+        // Linear dot clustered at right edge!
+        var dLin = new T.Mesh(new T.SphereGeometry(0.085, 14, 12), em);
+        dLin.position.set(xLin, 0.24, -0.55); S.model.add(dLin);
+        // Log10 pillar rising cleanly by order of magnitude
+        var pLog = new T.Mesh(new T.CylinderGeometry(0.05, 0.065, hPill, 12), em);
+        pLog.position.set(xLog, 0.16 + hPill / 2, 0.42); S.model.add(pLog);
+        var orb = new T.Mesh(new T.SphereGeometry(0.095, 14, 12), em);
+        orb.position.set(xLog, 0.16 + hPill, 0.42); S.model.add(orb);
+        // Connector ribbon between Linear cluster and expanded Log10 position
+        var cv = new T.QuadraticBezierCurve3(
+          new T.Vector3(xLin, 0.22, -0.55),
+          new T.Vector3((xLin + xLog) / 2, 0.38 + idx * 0.08, -0.06),
+          new T.Vector3(xLog, 0.22, 0.42)
+        );
+        S.model.add(new T.Mesh(new T.TubeGeometry(cv, 20, 0.018, 6, false), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.2, transparent: true, opacity: hc ? 0.72 : 0.48 })));
+        if (mkLbl) {
+          var lx = idx === 0 ? xLog + 0.34 : xLog;
+          var el = mkLbl(T, ev.lbl, { pos: [lx, 0.39 + hPill, 0.42], color: '#f8fafc', border: hc ? '#ffff00' : ev.color, height: 0.165, hc: hc });
+          if (el) S.model.add(el);
+        }
+      });
+      // Thin guide stem linking Linear rail up to its raised label (avoids crossing pillars)
+      var linStem = new T.Mesh(
+        new T.CylinderGeometry(0.012, 0.012, 0.98, 6),
+        new T.MeshStandardMaterial({ color: cLin, emissive: cLin, emissiveIntensity: hc ? 0.3 : 0.15, transparent: true, opacity: hc ? 0.8 : 0.55 })
+      );
+      linStem.position.set(1.35, 0.68, -0.55); S.model.add(linStem);
+      if (mkLbl) {
+        var ll = mkLbl(T, 'Linear (4.5B yr → Now)', { pos: [1.35, 1.32, -0.55], color: '#fecdd3', border: hc ? '#ffff00' : '#fda4af', height: 0.185, hc: hc });
+        if (ll) S.model.add(ll);
+        var lg = mkLbl(T, 'Log₁₀ scale (10× per step)', { pos: [0, -0.22, 0.96], color: '#bae6fd', border: hc ? '#00ffff' : '#38bdf8', height: 0.185, hc: hc });
+        if (lg) S.model.add(lg);
+      }
+      S.target.set(0, 0.68, -0.05);
+      S.fitPts = [
+        new T.Vector3(-2.75, -0.45, -1.25),
+        new T.Vector3(2.75, -0.45, 1.15),
+        new T.Vector3(-2.75, 2.35, 0.95),
+        new T.Vector3(2.75, 2.35, -1.25)
+      ];
+    }
+  };
   window.StemLab.registerTool('timelineStudio', {
     icon: '🕰️',
     label: 'Timeline Studio',
@@ -1332,12 +1399,39 @@
               var labelY = (idx % 2 === 0) ? 108 : 140;
               return h('g', { key: 'log-' + ev.id },
                 h('circle', { cx: cx, cy: 118, r: 5.5, fill: isContrast ? '#00ffff' : ev.color, stroke: '#000000', strokeWidth: 1.2 }),
-                h('text', { x: cx, y: labelY, textAnchor: 'middle', fontSize: 9.2, fontWeight: 'bold', fill: isContrast ? '#ffffff' : '#e2e8f0' }, deepEventLabels[ev.id] || ev.label)
+                h('text', { x: cx, y: labelY, textAnchor: ev.logX < 50 ? 'start' : (ev.logX > 490 ? 'end' : 'middle'), fontSize: 9.2, fontWeight: 'bold', fill: isContrast ? '#ffffff' : '#e2e8f0' }, deepEventLabels[ev.id] || ev.label)
               );
             }),
             h('text', { x: 300, y: 156, textAnchor: 'middle', fontSize: 9.5, fill: isContrast ? '#ffff00' : '#cbd5e1' },
               __alloT('stem.timeline.focus_decade_lbl', 'Focus decade: 10^') + deepFocusExp + ' (' + focusYears.toLocaleString() + ' ' + __alloT('stem.timeline.years_ago', 'years ago') + ')')
           );
+
+          var deepView = deepSvg;
+          if (window.StemLab && window.StemLab.StudyStage) {
+            var tlSig = [deepFocusExp, isContrast ? 1 : 0].join('|');
+            var tlModel = {
+              sig: tlSig, hc: isContrast,
+              events: scaled.map(function (ev) { return { lbl: deepEventLabels[ev.id] || ev.label, linX: ev.linearX, logX: ev.logX, color: ev.color }; })
+            };
+            var tlCap = '3D deep-time comparison · linear vs log₁₀ years ago (drag to orbit).';
+            var tlLeg = [
+              { color: isContrast ? '#ffff00' : '#fda4af', label: __alloT('stem.timeline.study_leg_rail', 'Time axis'), line: true },
+              { color: isContrast ? '#00ffff' : '#38bdf8', label: __alloT('stem.timeline.study_leg_evt', 'Events') },
+              { color: isContrast ? '#00ff00' : '#34d399', label: __alloT('stem.timeline.study_leg_span', 'Selected span') }
+            ];
+            deepView = h('div', { style: { width: '100%', minWidth: 0 } },
+              h(window.StemLab.StudyStage, {
+                React: React, t: __alloT, name: 'timeline', compareColumns: 420,
+                cfg: TL_DEEP_STUDY_CFG, height: 'clamp(220px,29vw,320px)', contrast: isContrast,
+                editorLabel: __alloT('stem.timeline.study_2d', '2D timeline'),
+                title: __alloT('stem.timeline.study_views', 'Timeline views'),
+                views: [
+                  { label: __alloT('stem.timeline.study_3d', '3D history ribbon'), description: tlCap, caption: tlCap, legend: tlLeg, model: tlModel },
+                  { label: __alloT('stem.timeline.study_compare', 'Compare'), paired: true, description: tlCap, caption: tlCap, legend: tlLeg, model: tlModel }
+                ]
+              }, deepSvg)
+            );
+          }
 
           var deepChoices = [
             { id: 'middle', label: __alloT('stem.timeline.deep_opt_mid', 'Near the middle of Earth’s history') },
@@ -1360,7 +1454,7 @@
                 className: 'w-full'
               })
             ),
-            deepSvg,
+            deepView,
             h('div', { className: 'sr-only' },
               h('table', { 'aria-label': __alloT('stem.timeline.deep_table_aria', 'Linear versus logarithmic deep-time positions') },
                 h('thead', null, h('tr', null,

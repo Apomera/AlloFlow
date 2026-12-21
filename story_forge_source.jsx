@@ -22,7 +22,7 @@ function _alloE2T(key, fallback, params) {
   if (document.getElementById('allo-sf-focus-css')) return;
   var st = document.createElement('style');
   st.id = 'allo-sf-focus-css';
-  st.textContent = '.sf-modal-root :is(button,a[href],input,select,textarea,summary,[role="button"],[role="tab"]){touch-action:manipulation}.sf-modal-root :is(button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])):focus-visible{outline:3px solid #fff!important;outline-offset:2px!important;box-shadow:0 0 0 5px #0f172a!important;border-radius:6px}@media (forced-colors:active){.sf-modal-root :is(button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])):focus-visible{outline-color:Highlight!important;box-shadow:none!important}}@media (prefers-reduced-motion:reduce){.sf-modal-root,.sf-modal-root *,.sf-modal-root *::before,.sf-modal-root *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}';
+  st.textContent = '.sf-modal-root :is(button,a[href],input,select,textarea,summary,[role="button"],[role="tab"]){touch-action:manipulation}.sf-modal-root :is(button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])):focus-visible{outline:3px solid #fff!important;outline-offset:2px!important;box-shadow:0 0 0 5px #0f172a!important;border-radius:6px}@media (forced-colors:active){.sf-modal-root :is(button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])):focus-visible{outline-color:Highlight!important;box-shadow:none!important}}@media (prefers-reduced-motion:reduce){.sf-modal-root,.sf-modal-root *,.sf-modal-root *::before,.sf-modal-root *::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}:is(.sf-modal-root.theme-dark,.theme-dark .sf-modal-root,.sf-modal-root[data-reading-theme="dark"]) button:is(:disabled,[aria-disabled="true"]){background-color:#1e293b!important;color:#cbd5e1!important;border:2px dashed #64748b!important;opacity:1!important;cursor:not-allowed!important;box-shadow:none!important}:is(.sf-modal-root.theme-dark,.theme-dark .sf-modal-root,.sf-modal-root[data-reading-theme="dark"]) button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1!important}:is(.sf-modal-root.theme-dark,.theme-dark .sf-modal-root,.sf-modal-root[data-reading-theme="dark"]) :where(input,select,textarea):disabled{background-color:#1e293b!important;color:#cbd5e1!important;border-color:#64748b!important;opacity:1!important}:is(.sf-modal-root.theme-dark,.theme-dark .sf-modal-root,.sf-modal-root[data-reading-theme="dark"]) :where(input,textarea)::placeholder{color:#94a3b8!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]) button:is(:disabled,[aria-disabled="true"]),:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]) button:is(:disabled,[aria-disabled="true"]):hover{background-color:#000000!important;background-image:none!important;color:#e2e8f0!important;border:2px dashed #94a3b8!important;opacity:1!important;cursor:not-allowed!important;box-shadow:none!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]) button:is(:disabled,[aria-disabled="true"]) *,:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]) button:is(:disabled,[aria-disabled="true"]):hover *{color:#e2e8f0!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]) button:hover:not(:disabled):not([aria-disabled="true"]){background-color:#00ff00!important;background-image:none!important;color:#000000!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]) button:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000!important}:is(.sf-modal-root.theme-contrast,.theme-contrast .sf-modal-root,.sf-modal-root[data-reading-theme="highContrast"]) :where(input,textarea)::placeholder{color:#cbd5e1!important}';
   if (document.head) document.head.appendChild(st);
 })();
 
@@ -9437,9 +9437,9 @@ const comicAltCoverageLabel = layoutMode === 'comic'
         <div role="alert" data-sf-crisis-alert="true" className="mx-4 mt-3 rounded-xl border-2 border-red-600 bg-red-50 px-4 py-3 text-sm font-semibold text-red-950 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-sm">
           <span>{sfCrisisNotice}</span>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <a href="tel:988" className="inline-flex items-center min-h-9 px-3 rounded-lg bg-red-700 text-white text-xs font-bold no-underline">Call or Text 988</a>
-            <a href="sms:741741" className="inline-flex items-center min-h-9 px-3 rounded-lg border border-red-600 bg-white text-red-900 text-xs font-bold no-underline">Text HOME to 741741</a>
-            <button type="button" onClick={() => setSfCrisisNotice('')} className="min-h-9 px-3 rounded-lg border border-red-400 bg-white text-red-900 text-xs font-semibold">Dismiss</button>
+            <a href="tel:988" className="inline-flex items-center min-h-11 px-3 rounded-lg bg-red-700 text-white text-xs font-bold no-underline">Call or Text 988</a>
+            <a href="sms:741741" className="inline-flex items-center min-h-11 px-3 rounded-lg border border-red-600 bg-white text-red-900 text-xs font-bold no-underline">Text HOME to 741741</a>
+            <button type="button" onClick={() => setSfCrisisNotice('')} className="min-h-11 px-3 rounded-lg border border-red-400 bg-white text-red-900 text-xs font-semibold">Dismiss</button>
           </div>
         </div>
       )}
@@ -9465,7 +9465,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
               <h3 id="sf-restore-title" className="text-lg font-black text-slate-800 mb-2">{t("ui_common.continue_where_left")}</h3>
               <p id="sf-restore-description" className="text-sm text-slate-600">{ta('a11y.storyforge_ui_a_saved_project_is_waiting_review')}</p>
             </div>
-            <dl id="sf-restore-summary" data-sf-restore-summary className="mt-4 grid grid-cols-1 gap-2 rounded-xl border border-rose-100 bg-rose-50/50 p-3 text-left text-xs sm:grid-cols-2">
+            <dl id="sf-restore-summary" data-sf-restore-summary className="mt-4 grid grid-cols-1 gap-2 rounded-xl border border-rose-100 bg-rose-50/50 p-3 text-start text-xs sm:grid-cols-2">
               <div className="min-w-0 sm:col-span-2"><dt className="font-bold uppercase tracking-wide text-rose-700">{ta('a11y.storyforge_ui_saved_project')}</dt><dd data-sf-recovery-project-title className="mt-1 truncate text-sm font-black text-slate-900">{recoverySummary.title}</dd></div>
               <div><dt className="font-bold uppercase tracking-wide text-rose-700">{ta('a11y.storyforge_ui_artifact')}</dt><dd data-sf-recovery-artifact-label className="mt-1 font-bold text-slate-800">{recoverySummary.artifactLabel}</dd></div>
               <div><dt className="font-bold uppercase tracking-wide text-rose-700">{ta('a11y.storyforge_ui_resume_safely_at')}</dt><dd data-sf-recovery-phase-label className="mt-1 font-bold text-slate-800">{recoverySummary.resumePhaseLabel}</dd></div>
@@ -9607,7 +9607,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
               <BookOpen size={15} aria-hidden="true" />
               <span>{ta('a11y.storyforge_ui_project')}</span>
             </summary>
-            <div className="sf-project-menu-panel absolute right-0 z-[260] mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-200 bg-white p-3 text-slate-800 shadow-2xl" role="group" aria-label={ta('a11y.storyforge_attr_project_actions')}>
+            <div className="sf-project-menu-panel absolute end-0 z-[260] mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-200 bg-white p-3 text-slate-800 shadow-2xl" role="group" aria-label={ta('a11y.storyforge_attr_project_actions')}>
               <div className="border-b border-slate-200 px-2 pb-3">
                 <p className="truncate text-sm font-black" data-sf-project-menu-title>{storyTitle.trim() || _alloE2T("story_forge.ui.untitled", "Untitled {v1}", { v1: artifactType === 'comic' ? 'comic' : 'story' })}</p>
                 <p className="mt-0.5 text-xs text-slate-600">{ta(artifactType === 'comic' ? 'a11y.storyforge_ui_comic' : 'a11y.storyforge_ui_story')} · {phaseLabel(phaseIdx)} · {draftSaveLabel}</p>
@@ -9615,15 +9615,15 @@ const comicAltCoverageLabel = layoutMode === 'comic'
               {draftHydrationState === 'awaiting' ? (
                 <div className="mt-3 space-y-2">
                   <p className="px-2 text-xs leading-relaxed text-amber-800">{ta('a11y.storyforge_ui_a_saved_project_is_waiting_restore')}</p>
-                  <button type="button" data-sf-project-menu-restore onClick={restoreDraft} className="flex min-h-11 w-full items-center gap-2 rounded-lg bg-amber-700 px-3 py-2 text-left text-xs font-bold text-white hover:bg-amber-800"><RefreshCw size={14} aria-hidden="true" /> {ta('a11y.storyforge_ui_restore_saved_project')}</button>
-                  <button type="button" data-sf-project-menu-recovery-options onClick={() => setShowRestorePrompt(true)} className="min-h-11 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-left text-xs font-bold text-amber-900 hover:bg-amber-50">{ta('a11y.storyforge_ui_review_recovery_options')}</button>
+                  <button type="button" data-sf-project-menu-restore onClick={restoreDraft} className="flex min-h-11 w-full items-center gap-2 rounded-lg bg-amber-700 px-3 py-2 text-start text-xs font-bold text-white hover:bg-amber-800"><RefreshCw size={14} aria-hidden="true" /> {ta('a11y.storyforge_ui_restore_saved_project')}</button>
+                  <button type="button" data-sf-project-menu-recovery-options onClick={() => setShowRestorePrompt(true)} className="min-h-11 w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-start text-xs font-bold text-amber-900 hover:bg-amber-50">{ta('a11y.storyforge_ui_review_recovery_options')}</button>
                 </div>
               ) : (
                 <div className="mt-3 grid gap-2">
-                  <button type="button" data-sf-project-menu-save onClick={() => void persistDraftToStorage({ announce: true })} disabled={projectMutationBusy || draftHydrationState !== 'ready' || draftSaveState === 'saving'} className="flex min-h-11 w-full items-center gap-2 rounded-lg bg-rose-600 px-3 py-2 text-left text-xs font-bold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"><Save size={14} aria-hidden="true" /> {ta('a11y.storyforge_ui_save_project_now')}</button>
-                  <button type="button" data-sf-project-menu-export onClick={() => void exportStoryForgeProject()} disabled={draftHydrationState !== 'ready'} className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"><Download size={14} aria-hidden="true" /> {ta('a11y.storyforge_ui_export_backup')}</button>
-                  <button type="button" data-sf-project-menu-import onClick={importDraftJSON} disabled={projectMutationBusy || draftHydrationState !== 'ready'} className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"><RefreshCw size={14} aria-hidden="true" /> {ta('a11y.storyforge_ui_import_project')}</button>
-                  <button type="button" data-sf-project-menu-checkpoint onClick={() => void saveRevisionCheckpoint()} disabled={projectMutationBusy || draftHydrationState !== 'ready' || draftSaveState === 'saving'} className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"><Star size={14} aria-hidden="true" /> {ta('a11y.storyforge_ui_save_checkpoint')}</button>
+                  <button type="button" data-sf-project-menu-save onClick={() => void persistDraftToStorage({ announce: true })} disabled={projectMutationBusy || draftHydrationState !== 'ready' || draftSaveState === 'saving'} className="flex min-h-11 w-full items-center gap-2 rounded-lg bg-rose-600 px-3 py-2 text-start text-xs font-bold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"><Save size={14} aria-hidden="true" /> {ta('a11y.storyforge_ui_save_project_now')}</button>
+                  <button type="button" data-sf-project-menu-export onClick={() => void exportStoryForgeProject()} disabled={draftHydrationState !== 'ready'} className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-start text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"><Download size={14} aria-hidden="true" /> {ta('a11y.storyforge_ui_export_backup')}</button>
+                  <button type="button" data-sf-project-menu-import onClick={importDraftJSON} disabled={projectMutationBusy || draftHydrationState !== 'ready'} className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-start text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"><RefreshCw size={14} aria-hidden="true" /> {ta('a11y.storyforge_ui_import_project')}</button>
+                  <button type="button" data-sf-project-menu-checkpoint onClick={() => void saveRevisionCheckpoint()} disabled={projectMutationBusy || draftHydrationState !== 'ready' || draftSaveState === 'saving'} className="flex min-h-11 w-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-start text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"><Star size={14} aria-hidden="true" /> {ta('a11y.storyforge_ui_save_checkpoint')}</button>
                 </div>
               )}
               {draftHydrationState === 'ready' && (
@@ -9636,7 +9636,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                   <p className="mt-2 text-xs text-slate-600">{ux('checkpoint_restore_help', 'Restoring saves your current version first, so you can undo it.')}</p>
                   {revisionHistory.length === 0 ? <p className="mt-2 text-xs text-slate-600">{ux('no_checkpoints', 'No checkpoints yet. Name one above, then choose Save checkpoint.')}</p> : (
                     <ul className="mt-2 space-y-1">{revisionHistory.slice(0, 6).map(revision => (
-                      <li key={revision.id}><button type="button" data-sf-menu-checkpoint={revision.id} disabled={projectMutationBusy || isProcessing} onClick={event => { const menu = event.currentTarget.closest('details'); if (menu) menu.open = false; void restoreRevisionCheckpoint(revision); }} className="min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-left text-xs text-slate-800 hover:bg-slate-100 disabled:opacity-50">
+                      <li key={revision.id}><button type="button" data-sf-menu-checkpoint={revision.id} disabled={projectMutationBusy || isProcessing} onClick={event => { const menu = event.currentTarget.closest('details'); if (menu) menu.open = false; void restoreRevisionCheckpoint(revision); }} className="min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-start text-xs text-slate-800 hover:bg-slate-100 disabled:opacity-50">
                         <span className="block font-bold">{revision.label}</span><span className="block mt-1">{new Date(revision.savedAt).toLocaleString()}</span>
                       </button></li>
                     ))}</ul>
@@ -9653,7 +9653,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
             data-help-key="story_forge_save_btn"
             onClick={() => draftHydrationState === 'awaiting' ? setShowRestorePrompt(true) : persistDraftToStorage({ announce: true })}
             disabled={draftHydrationState === 'checking' || draftSaveState === 'saving'}
-            className={`sf-draft-save min-h-9 min-w-9 px-2 sm:px-3 rounded-lg border border-white/30 text-xs font-bold transition-colors motion-reduce:transition-none flex items-center justify-center gap-1.5 disabled:opacity-70 ${draftSaveState === 'error' ? 'bg-red-950/40 hover:bg-red-950/55' : 'bg-white/15 hover:bg-white/25'}`}
+            className={`sf-draft-save min-h-11 min-w-11 px-2 sm:px-3 rounded-lg border border-white/30 text-xs font-bold transition-colors motion-reduce:transition-none flex items-center justify-center gap-1.5 disabled:opacity-70 ${draftSaveState === 'error' ? 'bg-red-950/40 hover:bg-red-950/55' : 'bg-white/15 hover:bg-white/25'}`}
             style={{ minWidth: '36px', minHeight: '36px' }}
             aria-label={`${draftSaveLabel}. ${draftSaveDescription}`}
             title={draftSaveDescription}
@@ -9788,7 +9788,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                 type="button"
                 data-sf-focusable
                 onClick={() => resolveReadinessIssue(primaryReadinessIssue)}
-                className={`sf-health-action min-w-0 sm:max-w-xs rounded-lg border px-3 py-2 text-left text-xs font-bold flex items-center gap-2 ${projectReadiness.blockers.length ? 'border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100' : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'}`}
+                className={`sf-health-action min-w-0 sm:max-w-xs rounded-lg border px-3 py-2 text-start text-xs font-bold flex items-center gap-2 ${projectReadiness.blockers.length ? 'border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100' : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'}`}
                 title={primaryReadinessIssue.detail}
               >
                 <span className="min-w-0 flex-1">
@@ -9845,12 +9845,12 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                   <p className="mt-2 text-sm text-indigo-900">{ux('lesson_preserves', 'Your scenes, writing, dialogue, and artwork stay intact. Applying saves a checkpoint first.')}</p>
                   {lessonImportProposal.kind === 'plan' && <>
                     <p className="mt-2 text-sm text-slate-800">{ux('lesson_prompts', 'These planning prompts replace the prompts for matching sections. Extra authored sections are kept.')}</p>
-                    <ol className="my-3 list-decimal space-y-2 pl-5 text-sm text-slate-800">{lessonImportProposal.suggestions.map((item, index) => <li key={index}>{item.scaffoldFrame}</li>)}</ol>
+                    <ol className="my-3 list-decimal space-y-2 ps-5 text-sm text-slate-800">{lessonImportProposal.suggestions.map((item, index) => <li key={index}>{item.scaffoldFrame}</li>)}</ol>
                     {lessonImportProposal.total > maxParagraphs && <p className="text-sm font-bold text-amber-900">{ux('lesson_limit', 'Only the first {0} sections fit in this project.').replace('{0}', maxParagraphs)}</p>}
                   </>}
                   {lessonImportProposal.kind === 'vocabulary' && <>
                     <p className="mt-2 text-sm text-slate-800">{ux('lesson_vocab', 'New goals are added. Existing goals and definitions are kept; duplicates are skipped. Projects support up to 64 goals.')}</p>
-                    <ul className="my-3 list-disc pl-5 text-sm text-slate-800">{lessonImportProposal.terms.map((item, index) => <li key={index}>{item.term}</li>)}</ul>
+                    <ul className="my-3 list-disc ps-5 text-sm text-slate-800">{lessonImportProposal.terms.map((item, index) => <li key={index}>{item.term}</li>)}</ul>
                   </>}
                   {lessonImportProposal.kind === 'prompt' && <>
                     {storyPrompt && <p className="mt-3 text-sm text-slate-700"><strong>{ux('current_idea', 'Current starting idea')}: </strong>{storyPrompt}</p>}
@@ -9921,7 +9921,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                           onClick={() => selectWritingView(key)}
                           aria-pressed={writingView === key}
                           title={item.desc}
-                          className={'p-2.5 rounded-xl border-2 text-left transition-all motion-reduce:transition-none ' + (
+                          className={'p-2.5 rounded-xl border-2 text-start transition-all motion-reduce:transition-none ' + (
                             writingView === key
                               ? 'border-blue-500 bg-blue-50 text-blue-700 shadow-sm'
                               : 'border-slate-200 text-slate-600 hover:border-blue-300'
@@ -9945,7 +9945,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                           onClick={() => setComicPageLayout(key)}
                           aria-pressed={comicPageLayout === key}
                           title={item.desc}
-                          className={`p-2.5 rounded-xl border-2 text-left transition-all motion-reduce:transition-none ${
+                          className={`p-2.5 rounded-xl border-2 text-start transition-all motion-reduce:transition-none ${
                             comicPageLayout === key ? 'border-blue-500 bg-blue-50 text-blue-700 shadow-md' : 'border-slate-200 text-slate-600 hover:border-blue-300'
                           }`}
                         >
@@ -10044,7 +10044,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                 className="w-full flex items-center justify-between px-5 py-3 bg-slate-50 border-2 border-slate-200 rounded-2xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-colors motion-reduce:transition-none"
                 aria-expanded={showAdvancedConfig}
               >
-                <span className="flex items-center gap-2 text-left"><Palette size={16} /> {_alloE2T("story_forge.ui.optional_setup_assignment", "Optional setup & assignment")}</span>
+                <span className="flex items-center gap-2 text-start"><Palette size={16} /> {_alloE2T("story_forge.ui.optional_setup_assignment", "Optional setup & assignment")}</span>
                 <span className={`transition-transform motion-reduce:transition-none ${showAdvancedConfig ? 'rotate-180' : ''}`}>▼</span>
               </button>
               <p className="-mt-4 px-2 text-xs text-slate-600">{ta('a11y.storyforge_ui_story_shape_art_language_starting_idea')}</p>
@@ -10069,7 +10069,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                         onClick={() => setStoryShape(active ? '' : key)}
                         aria-pressed={active}
                         aria-label={ta('a11y.storyforge_aria_story_shape').replace('{0}', shapeLabel(key)).replace('{1}', shapeDesc(key))}
-                        className={`min-h-11 p-2.5 rounded-xl border-2 text-left transition-all motion-reduce:transition-none ${active ? 'border-violet-500 bg-violet-50 shadow-md' : 'border-slate-200 hover:border-violet-300'}`}
+                        className={`min-h-11 p-2.5 rounded-xl border-2 text-start transition-all motion-reduce:transition-none ${active ? 'border-violet-500 bg-violet-50 shadow-md' : 'border-slate-200 hover:border-violet-300'}`}
                       >
                         <div className="flex items-center justify-between gap-1 mb-1">
                           <span className={`text-xs font-bold ${active ? 'text-violet-700' : 'text-slate-600'}`}>{sh.emoji} {shapeLabel(key)}</span>
@@ -10167,7 +10167,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                         <button type="button"
                           key={si}
                           onClick={() => setStoryPrompt(starter)}
-                          className={`w-full text-left text-xs p-2.5 rounded-lg border transition-all motion-reduce:transition-none ${
+                          className={`w-full text-start text-xs p-2.5 rounded-lg border transition-all motion-reduce:transition-none ${
                             storyPrompt === starter ? 'bg-amber-100 border-amber-400 text-amber-800 font-bold' : 'bg-white border-slate-200 text-slate-600 hover:border-amber-300 hover:bg-amber-50'
                           }`}
                         >
@@ -10214,7 +10214,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                   <h3 className="text-2xl font-black text-slate-800">{artifactType === 'comic' ? _alloE2T("story_forge.ui.draft_your_comic", "Draft your comic") : _alloE2T("story_forge.ui.draft_your_story", "Draft your story")}</h3>
                   <p className="text-slate-600 text-sm mt-1">
                     {artifactType === 'comic' ? _alloE2T("story_forge.ui.build_one_clear_panel_beat_at", "Build one clear panel beat at a time") : _alloE2T("story_forge.ui.build_one_clear_scene_at_a", "Build one clear scene at a time")}
-                    {revisionSnapshot && <span className="text-indigo-500 ml-2">{_alloE2T("story_forge.ui.draft_2", "Draft #")}{draftCount} {_alloE2T("story_forge.ui.revising", "— revising!")}</span>}
+                    {revisionSnapshot && <span className="text-indigo-700 ms-2">{_alloE2T("story_forge.ui.draft_2", "Draft #")}{draftCount} {_alloE2T("story_forge.ui.revising", "— revising!")}</span>}
                   </p>
                 </div>
                 <div className="flex gap-2 items-center flex-wrap sm:justify-end">
@@ -10256,14 +10256,14 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                     </div>
                   ))}
                   <button type="button" data-sf-apply-comic-edit onClick={() => void applyComicEditProposal()} disabled={isProcessing || projectMutationBusy} className="mt-3 min-h-11 rounded-lg bg-indigo-700 px-4 py-2 font-bold text-white disabled:opacity-50">{ux('apply_comic_edit', 'Apply suggestions')}</button>
-                  <button type="button" onClick={() => setComicEditProposal(null)} className="mt-3 ml-2 min-h-11 rounded-lg border border-indigo-400 px-4 py-2 font-bold text-indigo-900">{ux('discard_comic_edit', 'Keep my version')}</button>
+                  <button type="button" onClick={() => setComicEditProposal(null)} className="mt-3 ms-2 min-h-11 rounded-lg border border-indigo-400 px-4 py-2 font-bold text-indigo-900">{ux('discard_comic_edit', 'Keep my version')}</button>
                 </section>
               )}
               {planProposal && (
                 <section ref={planPreviewRef} tabIndex={-1} aria-labelledby="sf-plan-preview-title" className="rounded-2xl border-2 border-indigo-300 bg-indigo-50 p-4">
                   <h4 id="sf-plan-preview-title" className="font-bold text-indigo-900">{ux('plan_preview', 'Preview plan suggestions')}</h4>
                   <p className="mt-1 text-sm text-indigo-900">{ux('plan_preserves', 'Applying updates planning prompts only. Your scenes, writing, dialogue, and artwork stay intact. A checkpoint is saved first.')}</p>
-                  <ol className="my-3 list-decimal space-y-2 pl-5 text-sm text-slate-800">{planProposal.suggestions.map((item, i) => <li key={i}>{item.scaffoldFrame}</li>)}</ol>
+                  <ol className="my-3 list-decimal space-y-2 ps-5 text-sm text-slate-800">{planProposal.suggestions.map((item, i) => <li key={i}>{item.scaffoldFrame}</li>)}</ol>
                   <div className="flex flex-wrap gap-2">
                     <button type="button" onClick={() => void applyPlanProposal()} disabled={isProcessing} className="min-h-11 rounded-lg bg-indigo-700 px-4 py-2 font-bold text-white disabled:opacity-50">{ux('apply_plan', 'Apply plan')}</button>
                     <button type="button" onClick={() => setPlanProposal(null)} className="min-h-11 rounded-lg border border-slate-400 bg-white px-4 py-2 font-bold text-slate-800">{ux('keep_draft', 'Keep current plan')}</button>
@@ -10288,7 +10288,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                   {timerActive ? (
                     <div className="flex items-center gap-2 bg-rose-100 border border-rose-300 rounded-full px-3 py-1">
                       <span className={`text-xs font-black tabular-nums ${timerDuration - timerSeconds <= 30 ? 'text-red-600 animate-pulse motion-reduce:animate-none' : 'text-rose-700'}`}>{formatTime(timerSeconds)}</span>
-                      <button type="button" onClick={() => { setTimerActive(false); clearTimeout(timerRef.current); }} className="text-xs font-bold text-rose-500 hover:text-rose-700">{t("ui_common.stop")}</button>
+                      <button type="button" onClick={() => { setTimerActive(false); clearTimeout(timerRef.current); }} className="text-xs font-bold text-rose-700 hover:text-rose-700">{t("ui_common.stop")}</button>
                     </div>
                   ) : (
                     <div className="flex bg-slate-100 rounded-full p-0.5">
@@ -10405,12 +10405,12 @@ const comicAltCoverageLabel = layoutMode === 'comic'
               {/* Grammar overall tip */}
               {grammarResults._overallTip && (
                 <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex items-start gap-2">
-                  <Sparkles size={14} aria-hidden="true" className="text-emerald-500 mt-0.5 shrink-0" />
+                  <Sparkles size={14} aria-hidden="true" className="text-emerald-700 mt-0.5 shrink-0" />
                   <div>
                     <div className="text-xs font-bold text-emerald-600 uppercase tracking-widest">{t("ui_common.writing_coach_tip")}</div>
                     <p className="text-xs text-emerald-800 mt-0.5">{bt(grammarResults._overallTip)}</p>
                   </div>
-                  <button type="button" onClick={() => setGrammarResults({})} aria-label={t('common.close') || 'Close'} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-emerald-700 hover:text-emerald-600 hover:bg-emerald-100/70 ml-auto shrink-0 focus-visible:ring-2 focus-visible:ring-emerald-600"><X size={14} aria-hidden="true" /></button>
+                  <button type="button" onClick={() => setGrammarResults({})} aria-label={t('common.close') || 'Close'} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-emerald-700 hover:text-emerald-600 hover:bg-emerald-100/70 ms-auto shrink-0 focus-visible:ring-2 focus-visible:ring-emerald-600"><X size={14} aria-hidden="true" /></button>
                 </div>
               )}
 
@@ -10447,7 +10447,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                             catch (err) { console.warn('Clipboard write failed:', err); if (addToast) addToast(ta('a11y.storyforge_toast_couldn_t_copy_please_copy_manually').replace('{0}', v.term), 'error'); }
                           }}
                         >
-                          {used ? <CheckCircle2 size={11} className="inline mr-1" /> : <span aria-hidden="true" className="inline-block w-2 h-2 rounded-full bg-rose-300 mr-1.5" />}
+                          {used ? <CheckCircle2 size={11} className="inline me-1" /> : <span aria-hidden="true" className="inline-block w-2 h-2 rounded-full bg-rose-300 me-1.5" />}
                           {v.term}
                         </button>
                         {/* Word-bank definition — revealed on hover AND keyboard focus */}
@@ -10508,7 +10508,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                                 key={p.id}
                                 type="button"
                                 onClick={jumpToPanel}
-                                className={`text-left rounded-xl border-2 p-3 transition-colors motion-reduce:transition-none hover:border-blue-300 hover:bg-blue-50/50 ${focusMode && focusParagraphIdx === idx ? 'border-blue-500 bg-blue-50' : 'border-slate-200 bg-slate-50/50'}`}
+                                className={`text-start rounded-xl border-2 p-3 transition-colors motion-reduce:transition-none hover:border-blue-300 hover:bg-blue-50/50 ${focusMode && focusParagraphIdx === idx ? 'border-blue-500 bg-blue-50' : 'border-slate-200 bg-slate-50/50'}`}
                                 aria-label={ta('a11y.storyforge_aria_jump_to_comic_panel').replace('{0}', idx + 1)}
                               >
                                 <div className="flex items-center justify-between gap-2 mb-2">
@@ -10862,7 +10862,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                       </div>
                       {/* Sound effect */}
                       <div className="flex items-center gap-2">
-                        <label className="text-xs font-bold text-red-500 uppercase tracking-widest">{ta('a11y.storyforge_ui_sfx')}</label>
+                        <label className="text-xs font-bold text-red-700 uppercase tracking-widest">{ta('a11y.storyforge_ui_sfx')}</label>
                         <input
                           type="text"
                           value={(panelDialogue[p.id] || {}).sfx || ''}
@@ -11054,7 +11054,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                             'bg-slate-100 text-slate-600'
                           }`}>{issue.type === 'show_dont_tell' ? 'show' : issue.type?.replace('_', ' ') || 'tip'}</span>
                           <div className="flex-1">
-                            {issue.original && <span className="line-through text-slate-600 mr-1">"{issue.original}"</span>}
+                            {issue.original && <span className="line-through text-slate-600 me-1">"{issue.original}"</span>}
                             {issue.suggestion && <span className="text-emerald-700 font-bold">→ "{issue.suggestion}"</span>}
                             {issue.tip && <div className="text-slate-600 mt-0.5">{issue.tip}</div>}
                           </div>
@@ -11132,7 +11132,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
               })}</details>}
               {(coverArt || coverArtLoading) && (
                 <div className="bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-200 rounded-2xl p-4 text-center">
-                  <div className="text-xs font-bold text-purple-500 uppercase tracking-widest mb-2">{ta('a11y.storyforge_ui_cover_art')}</div>
+                  <div className="text-xs font-bold text-purple-700 uppercase tracking-widest mb-2">{ta('a11y.storyforge_ui_cover_art')}</div>
                   {coverArtLoading ? (
                     <div className="w-48 h-48 mx-auto bg-purple-100 rounded-xl flex items-center justify-center border-2 border-dashed border-purple-300">
                       <RefreshCw size={32} className="text-purple-700 animate-spin motion-reduce:animate-none" />
@@ -11251,7 +11251,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                             key={row.key}
                             type="button"
                             onClick={() => focusComicProofTarget(target?.page || 1, target?.id)}
-                            className="rounded-lg border border-cyan-200 bg-cyan-50/60 px-3 py-2 text-left hover:bg-cyan-100"
+                            className="rounded-lg border border-cyan-200 bg-cyan-50/60 px-3 py-2 text-start hover:bg-cyan-100"
                             aria-label={row.label + (target ? (" " + _alloE2T("story_forge.ui.for_panel", "for panel") + " ") + target.number : '')}
                             title={target ? (_alloE2T("story_forge.ui.focus_panel", "Focus panel") + " ") + target.number : _alloE2T("story_forge.ui.review_continuity_audit", "Review continuity audit")}
                           >
@@ -11454,7 +11454,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                               type="button"
                               onClick={() => updateComicPrintSafety('format', key)}
                               aria-pressed={printSafety.format === key}
-                              className={`px-3 py-2 rounded-lg text-xs font-bold border text-left transition-all motion-reduce:transition-none ${printSafety.format === key ? 'bg-emerald-700 border-emerald-700 text-white shadow-sm' : 'bg-white border-emerald-100 text-slate-700 hover:border-emerald-300'}`}
+                              className={`px-3 py-2 rounded-lg text-xs font-bold border text-start transition-all motion-reduce:transition-none ${printSafety.format === key ? 'bg-emerald-700 border-emerald-700 text-white shadow-sm' : 'bg-white border-emerald-100 text-slate-700 hover:border-emerald-300'}`}
                               title={`${item.trim} · ${item.safe}`}
                             >
                               {item.label}
@@ -11689,7 +11689,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                         type="button"
                         onClick={() => setComicPreviewPage(page.page)}
                         aria-pressed={comicPreviewPage === page.page}
-                        className={`sf-page-nav-button h-9 min-w-9 rounded-md border text-xs font-black ${comicPreviewPage === page.page ? 'border-fuchsia-300 bg-fuchsia-700 text-white' : 'border-slate-600 bg-slate-900 text-slate-200 hover:bg-slate-800'}`}
+                        className={`sf-page-nav-button min-h-11 min-w-11 rounded-md border text-xs font-black ${comicPreviewPage === page.page ? 'border-fuchsia-300 bg-fuchsia-700 text-white' : 'border-slate-600 bg-slate-900 text-slate-200 hover:bg-slate-800'}`}
                       >
                         {page.page}
                       </button>
@@ -11768,7 +11768,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                       ) : illustrations[p.id]?.imageUrl ? (
                         <div className="relative group">
                           <img src={illustrations[p.id].imageUrl} alt={illustrations[p.id].altText || panelThumbnails[p.id]?.altText || _alloE2T("story_forge.ui.illustration", "Illustration {v1}", { v1: idx + 1 })} className="w-full rounded-xl shadow-md border border-purple-100" />
-                          <div className="absolute top-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity motion-reduce:transition-none">
+                          <div className="absolute top-1 end-1 flex gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity motion-reduce:transition-none">
                             {illustrations[p.id]?.previousImageUrl && (
                               <button type="button"
                                 onClick={() => undoIllustration(p.id)}
@@ -11824,7 +11824,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                       ) : illustrations[p.id]?.error ? (
                         <div className="w-full h-28 bg-red-50 rounded-xl flex flex-col items-center justify-center border-2 border-dashed border-red-200 gap-1">
                           <span className="text-red-600 text-lg">{'\u26A0\uFE0F'}</span>
-                          <span className="text-xs font-bold text-red-500">{t("ui_common.generation_failed")}</span>
+                          <span className="text-xs font-bold text-red-700">{t("ui_common.generation_failed")}</span>
                           <button type="button"
                             onClick={() => { setIllustrations(prev => ({ ...prev, [p.id]: {} })); illustrateParagraph(p.id, getIllustrationSourceText(p), idx); }}
                             disabled={isProcessing}
@@ -11839,7 +11839,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                             className="w-full h-28 bg-purple-50 rounded-xl flex flex-col items-center justify-center border-2 border-dashed border-purple-200 hover:border-purple-400 hover:bg-purple-100 transition-colors motion-reduce:transition-none disabled:opacity-40 cursor-pointer"
                           >
                             <ImageIcon size={24} className="text-purple-700 mb-1" />
-                            <span className="text-xs font-bold text-purple-500">{_alloE2T("story_forge.ui.auto_generate", "Auto-Generate")}</span>
+                            <span className="text-xs font-bold text-purple-700">{_alloE2T("story_forge.ui.auto_generate", "Auto-Generate")}</span>
                           </button>
                           <button type="button"
                             onClick={() => generateImagePrompt(p.id, getIllustrationSourceText(p), idx)}
@@ -11888,7 +11888,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
               </div>
 
               <details data-sf-narration-settings data-help-key="story_forge_narration_settings" className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4">
-                <summary className="cursor-pointer rounded-lg text-sm font-black text-indigo-800 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">{_alloE2T("story_forge.ui.narration_settings", "Narration settings")} <span className="ml-1 font-medium text-indigo-600">{ta('a11y.storyforge_ui_voice_and_character_voices')}</span>
+                <summary className="cursor-pointer rounded-lg text-sm font-black text-indigo-800 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">{_alloE2T("story_forge.ui.narration_settings", "Narration settings")} <span className="ms-1 font-medium text-indigo-600">{ta('a11y.storyforge_ui_voice_and_character_voices')}</span>
                 </summary>
                 <div className="mt-4 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -11908,12 +11908,12 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                   </div>
                   {characters.length > 0 && (
                     <div>
-                      <div className="text-xs font-bold text-indigo-500 uppercase tracking-widest mb-2">{ta('a11y.storyforge_ui_character_voices')}</div>
+                      <div className="text-xs font-bold text-indigo-700 uppercase tracking-widest mb-2">{ta('a11y.storyforge_ui_character_voices')}</div>
                       <div className="flex flex-wrap gap-3">
                         {characters.map((c, i) => (
                           <div key={i} className="bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs">
                             <span className="font-bold text-indigo-800">{c.name}</span>
-                            <span className="text-slate-600 ml-2">{ta('a11y.storyforge_ui_voice').replace('{0}', c.voice)}</span>
+                            <span className="text-slate-600 ms-2">{ta('a11y.storyforge_ui_voice').replace('{0}', c.voice)}</span>
                           </div>
                         ))}
                       </div>
@@ -12043,7 +12043,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                             </div>
                           )}
                           {fluencyResult.prosody && (
-                            <div className="flex gap-2 ml-auto">
+                            <div className="flex gap-2 ms-auto">
                               {[{k:'pacing',l:'Pace'},{k:'expression',l:'Expr'},{k:'phrasing',l:'Phrase'}].map(({k,l}) => (
                                 <div key={k} className="text-center">
                                   <div className="text-sm font-bold text-slate-700">{fluencyResult.prosody[k]}/5</div>
@@ -12183,7 +12183,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                 <div data-sf-feedback-notice role="status" className="rounded-xl border border-indigo-200 bg-indigo-50 p-4">
                   <p className="text-sm text-indigo-900">{feedbackNotice}</p>
                   <button type="button" onClick={gradeStory} disabled={!sfTextAi || isProcessing} className="mt-2 min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{ux('retry_feedback', 'Retry feedback')}</button>
-                  {!isCurrentDraftReviewed && <button type="button" onClick={() => { setSelfAssessmentSubmitted(false); setFeedbackNotice(''); }} className="mt-2 ml-2 min-h-11 rounded-lg border border-indigo-400 bg-white px-4 py-2 text-sm font-bold text-indigo-900">{ux('return_selfcheck', 'Return to self-check')}</button>}
+                  {!isCurrentDraftReviewed && <button type="button" onClick={() => { setSelfAssessmentSubmitted(false); setFeedbackNotice(''); }} className="mt-2 ms-2 min-h-11 rounded-lg border border-indigo-400 bg-white px-4 py-2 text-sm font-bold text-indigo-900">{ux('return_selfcheck', 'Return to self-check')}</button>}
                 </div>
               )}
               {coachNotice && <p data-sf-coach-notice role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">{coachNotice}</p>}
@@ -12262,7 +12262,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                               <div className="flex-1 h-4 bg-slate-100 rounded-full overflow-hidden">
                                 <div className={`h-full rounded-full transition-all motion-reduce:transition-none ${isStrongest ? 'bg-teal-500' : isMissing ? 'bg-amber-400' : 'bg-rose-300'}`} style={{ width: `${pct}%` }} />
                               </div>
-                              <div className="text-xs text-slate-700 font-bold w-8 text-right">{n}</div>
+                              <div className="text-xs text-slate-700 font-bold w-8 text-end">{n}</div>
                               {isStrongest && <span className="text-xs font-bold text-teal-700 bg-teal-100 px-1.5 py-0.5 rounded-full">{_alloE2T("story_forge.ui.strongest", "strongest")}</span>}
                               {isMissing && <span className="text-xs font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded-full">{_alloE2T("story_forge.ui.missing", "missing")}</span>}
                             </div>
@@ -12456,7 +12456,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                                 <div className="flex-1 h-3.5 bg-slate-100 rounded-full overflow-hidden">
                                   <div className={`h-full rounded-full ${isOverused ? 'bg-amber-400' : 'bg-orange-300'}`} style={{ width: `${pct}%` }} />
                                 </div>
-                                <div className="text-xs text-slate-700 font-bold w-8 text-right">{n}</div>
+                                <div className="text-xs text-slate-700 font-bold w-8 text-end">{n}</div>
                                 {isOverused && <span className="text-xs font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded-full">{_alloE2T("story_forge.ui.overused_2", "overused")}</span>}
                               </div>
                             );
@@ -12640,7 +12640,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                         <>
                           <span className={`text-xs font-bold ${wordDelta > 0 ? 'text-green-700' : wordDelta < 0 ? 'text-red-700' : 'text-slate-600'}`}>
                             {wordDelta > 0 ? '+' : ''}{wordDelta} {_alloE2T("story_forge.ui.words", "words")}</span>
-                          <span className={`text-xs font-bold ${vocabDelta > 0 ? 'text-green-600' : vocabDelta < 0 ? 'text-red-500' : 'text-slate-600'}`}>
+                          <span className={`text-xs font-bold ${vocabDelta > 0 ? 'text-green-700' : vocabDelta < 0 ? 'text-red-700' : 'text-slate-600'}`}>
                             {vocabDelta > 0 ? '+' : ''}{vocabDelta} {_alloE2T("story_forge.ui.vocab_terms", "vocab terms")}</span>
                           {readingLevel && revisionSnapshot.grade && (
                             <span className="text-xs font-bold text-indigo-600">{_alloE2T("story_forge.ui.grade_level", "Grade level:")} {revisionSnapshot.grade} → {readingLevel.grade}
@@ -12729,7 +12729,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                                   onChange={(e) => { const nv = parseInt(e.target.value, 10); setValenceByPara(prev => ({ ...prev, [p.id]: nv })); }}
                                   aria-label={ta('a11y.storyforge_aria_fortune_for_paragraph_from_5_bad_to').replace('{0}', i + 1)}
                                   className="flex-1 accent-violet-600" />
-                                <span className="text-xs text-slate-600 w-6 text-right tabular-nums">{v > 0 ? '+' + v : v}</span>
+                                <span className="text-xs text-slate-600 w-6 text-end tabular-nums">{v > 0 ? '+' + v : v}</span>
                               </div>
                             );
                           })}
@@ -13021,7 +13021,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                           <button
                             type="button"
                             onClick={() => focusComicProofTarget(row.page)}
-                            className="flex w-full items-center justify-between gap-2 text-left"
+                            className="flex w-full items-center justify-between gap-2 text-start"
                             aria-label={(_alloE2T("story_forge.ui.review_export_proof_for_page", "Review export proof for page") + " ") + row.page}
                             title={(_alloE2T("story_forge.ui.jump_to_page", "Jump to page") + " ") + row.page + (" " + _alloE2T("story_forge.ui.preview", "preview"))}
                           >
@@ -13036,7 +13036,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                                   key={row.page + '-' + issue.key}
                                   type="button"
                                   onClick={() => focusComicProofTarget(row.page, target?.id)}
-                                  className="flex w-full items-center justify-between gap-2 rounded-md border border-rose-200 bg-white/70 px-2 py-1 text-left text-xs text-rose-800 hover:bg-white"
+                                  className="flex w-full items-center justify-between gap-2 rounded-md border border-rose-200 bg-white/70 px-2 py-1 text-start text-xs text-rose-800 hover:bg-white"
                                   aria-label={issue.label + (target ? (" " + _alloE2T("story_forge.ui.for_panel", "for panel") + " ") + target.number : (" " + _alloE2T("story_forge.ui.on_page", "on page") + " ") + row.page)}
                                   title={target ? (_alloE2T("story_forge.ui.focus_panel", "Focus panel") + " ") + target.number : (_alloE2T("story_forge.ui.review_page", "Review page") + " ") + row.page}
                                 >

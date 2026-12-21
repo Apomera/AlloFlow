@@ -1068,6 +1068,141 @@
   });
   window.GraphCalcPure = GraphCalcPure;
 
+  // Tiny pure recursive-descent evaluator fallback when math.js isn't loaded yet (zero eval/new Function).
+  function gcFallbackEval(raw, xVal, scope) {
+    var s = String(raw || '').replace(/\s+/g, '').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/(\d)([xXa-c(])/g, '$1*$2').replace(/\^/g, '**');
+    var i = 0, ch = function () { return s[i] || ''; };
+    function expr() {
+      var v = term();
+      while (ch() === '+' || ch() === '-') { var op = s[i++]; v = op === '+' ? v + term() : v - term(); }
+      return v;
+    }
+    function term() {
+      var v = pow();
+      while (ch() === '*' || ch() === '/') {
+        if (s[i] === '*' && s[i + 1] === '*') break;
+        var op = s[i++]; v = op === '*' ? v * pow() : v / pow();
+      }
+      return v;
+    }
+    function pow() {
+      var b = unary();
+      if (s[i] === '*' && s[i + 1] === '*') { i += 2; return Math.pow(b, pow()); }
+      return b;
+    }
+    function unary() {
+      if (ch() === '+') { i++; return unary(); }
+      if (ch() === '-') { i++; return -unary(); }
+      return atom();
+    }
+    function atom() {
+      if (ch() === '(') { i++; var v = expr(); if (ch() === ')') i++; return v; }
+      var numM = s.slice(i).match(/^\d+(?:\.\d+)?/);
+      if (numM) { i += numM[0].length; return parseFloat(numM[0]); }
+      var idM = s.slice(i).match(/^[a-zA-Z]+/);
+      if (idM) {
+        var name = idM[0].toLowerCase(); i += name.length;
+        if (ch() === '(') {
+          i++; var arg = expr(); if (ch() === ')') i++;
+          var fn = { sin: Math.sin, cos: Math.cos, tan: Math.tan, abs: Math.abs, sqrt: Math.sqrt, exp: Math.exp, ln: Math.log, log: Math.log10 }[name];
+          return fn ? fn(arg) : NaN;
+        }
+        if (name === 'x') return xVal;
+        if (name === 'pi') return Math.PI;
+        if (name === 'e') return Math.E;
+        if (scope && Object.prototype.hasOwnProperty.call(scope, name) && Number.isFinite(Number(scope[name]))) return Number(scope[name]);
+        return NaN;
+      }
+      return NaN;
+    }
+    try { var res = expr(); return (i === s.length && Number.isFinite(res)) ? res : NaN; } catch (_) { return NaN; }
+  }
+
+  var GC_STUDY_CFG = {
+    attr: 'data-graphcalc-3d', rot: { x: 24, y: -22 }, fov: 32, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var xmin = m.xmin, xmax = m.xmax, ymin = m.ymin, ymax = m.ymax;
+      var xr = xmax - xmin || 1, yr = ymax - ymin || 1;
+      var px = function (x) { return ((x - xmin) / xr - 0.5) * 4.2; };
+      var py = function (y) { return 0.12 + ((y - ymin) / yr) * 2.3; };
+      var y0 = Math.max(0.12, Math.min(2.42, py(0)));
+      var x0 = Math.max(-2.1, Math.min(2.1, px(0)));
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x090f1d, hc ? 0 : 0x1e1b4b);
+      shade(0, -0.55, 0, 5.4, 3.2, 0.5);
+      // Deck + back coordinate grid
+      var deck = new T.Mesh(new T.BoxGeometry(4.5, 0.12, 1.8), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.86 }));
+      deck.position.set(0, -0.06, 0); S.model.add(deck);
+      var gPts = [];
+      for (var gi = 0; gi <= 4; gi++) {
+        var frac = gi / 4;
+        var gx = (frac - 0.5) * 4.2, gy = 0.12 + frac * 2.3;
+        gPts.push(new T.Vector3(gx, 0.12, -0.58), new T.Vector3(gx, 2.42, -0.58));
+        gPts.push(new T.Vector3(-2.1, gy, -0.58), new T.Vector3(2.1, gy, -0.58));
+      }
+      S.model.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(gPts), new T.LineBasicMaterial({ color: hc ? 0x444444 : 0x334155 })));
+      var axM = new T.MeshBasicMaterial({ color: hc ? 0xffff00 : 0x94a3b8 });
+      if (ymin <= 0 && ymax >= 0) {
+        var xa = new T.Mesh(new T.BoxGeometry(4.24, 0.025, 0.03), axM);
+        xa.position.set(0, y0, -0.56); S.model.add(xa);
+      }
+      if (xmin <= 0 && xmax >= 0) {
+        var ya = new T.Mesh(new T.BoxGeometry(0.025, 2.34, 0.03), axM);
+        ya.position.set(x0, 1.27, -0.56); S.model.add(ya);
+      }
+      // Curves fanned cleanly along Z
+      var hcCols = [0x00ffff, 0xff4dff, 0xffff00, 0x00ff00];
+      (m.curves || []).forEach(function (cv, ci) {
+        var zPos = (ci - (m.curves.length - 1) / 2) * 0.34;
+        var cHex = hc ? hcCols[ci % hcCols.length] : (parseInt(String(cv.color || '#38bdf8').replace('#', ''), 16) || 0x38bdf8);
+        var tMat = new T.MeshStandardMaterial({ color: cHex, emissive: cHex, emissiveIntensity: hc ? 0.52 : 0.3, roughness: 0.22 });
+        var wMat = new T.MeshStandardMaterial({ color: cHex, emissive: cHex, emissiveIntensity: hc ? 0.2 : 0.08, transparent: true, opacity: hc ? 0.45 : 0.22, side: T.DoubleSide });
+        var seg = [];
+        var flush = function () {
+          if (seg.length > 1) {
+            var v3 = seg.map(function (pt) { return new T.Vector3(px(pt[0]), py(pt[1]), zPos); });
+            S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(v3), Math.max(12, v3.length * 2), 0.044, 8, false), tMat));
+            if (ci === 0) {
+              var sh = new T.Shape();
+              sh.moveTo(v3[0].x, y0);
+              v3.forEach(function (v) { sh.lineTo(v.x, v.y); });
+              sh.lineTo(v3[v3.length - 1].x, y0);
+              sh.closePath();
+              var wMesh = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 0.14, bevelEnabled: false }), wMat);
+              wMesh.position.z = zPos - 0.07; S.model.add(wMesh);
+            }
+          }
+          seg = [];
+        };
+        (cv.pts || []).forEach(function (pt) {
+          if (pt && Number.isFinite(pt[1]) && pt[1] >= ymin - yr * 0.1 && pt[1] <= ymax + yr * 0.1) {
+            seg.push([pt[0], Math.max(ymin, Math.min(ymax, pt[1]))]);
+          } else { flush(); }
+        });
+        flush();
+      });
+      if (m.trace && Number.isFinite(m.trace.y) && m.trace.y >= ymin && m.trace.y <= ymax) {
+        var trOrb = new T.Mesh(new T.SphereGeometry(0.11, 16, 12), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfde047, emissive: hc ? 0xffff00 : 0xf59e0b, emissiveIntensity: 0.72 }));
+        trOrb.position.set(px(m.trace.x), py(m.trace.y), 0.18); S.model.add(trOrb);
+      }
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        var xl = mkLbl(T, 'x [' + xmin + ', ' + xmax + ']', { pos: [0, -0.22, 0.85], color: '#cbd5e1', border: hc ? '#ffff00' : '#475569', height: 0.175, hc: hc });
+        if (xl) S.model.add(xl);
+        var yl = mkLbl(T, 'y [' + ymin + ', ' + ymax + ']', { pos: [-2.42, 2.38, -0.52], color: '#cbd5e1', border: hc ? '#ffff00' : '#475569', height: 0.175, hc: hc });
+        if (yl) S.model.add(yl);
+      }
+      S.target.set(-0.08, 1.15, -0.05);
+      S.fitPts = [
+        new T.Vector3(-2.78, -0.45, -0.82),
+        new T.Vector3(2.42, -0.45, 0.98),
+        new T.Vector3(-2.78, 2.68, 0.85),
+        new T.Vector3(2.42, 2.68, -0.78)
+      ];
+    }
+  };
+
   /* ═══════════════════════════════════════════════════════════
      Register Tool
      ═══════════════════════════════════════════════════════════ */
@@ -3065,19 +3200,64 @@
                 style: { position: 'absolute', top: 4, right: 8, zIndex: 20, width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(15,23,42,0.88)', border: '1px solid ' + gcBorder, color: '#f8fafc', fontSize: 15, fontWeight: 700, cursor: 'pointer' }
               }, h('span', { 'aria-hidden': 'true' }, '⛶')),
               // The accessible name is built from the selected function's key features.
-              h('canvas', { ref: canvasRef, role: 'img', 'data-a11y-static': 'true', 'aria-describedby': 'graphcalc-canvas-desc', 'aria-label': __alloT('stem.graphcalc.interactive_graphing_calculator_visual', 'Interactive graphing calculator visualization') + (gaInfo ? '. ' + (gaRows.length > 1 ? gcFill(__alloT('stem.graphcalc.ga_rows_graphed', '{n} functions are graphed.'), { n: gaRows.length }) + ' ' : '') + gaInfo.desc.short : '') + gcCanvasNotes(), style: { width: '100%', flex: 1, minHeight: 240, background: gcPal ? gcPal.bg : 'var(--allo-stem-canvas, #0f172a)', cursor: d.traceMode || rocShow ? 'crosshair' : 'default', touchAction: d.traceMode || rocShow ? 'none' : 'auto' },
-                onPointerDown: function(e) {
-                  if (!d.traceMode && !rocShow) return;
-                  try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
-                  if (d.traceMode) { updateTraceFromPointer(e); return; }
-                  _gcRocDrag = null; var mx = canvasMathX(e); if (mx !== null) gcRocPointer(mx);
-                },
-                onPointerMove: function(e) {
-                  if (e.pointerType === 'mouse' && e.buttons !== 1) return;
-                  if (d.traceMode) { updateTraceFromPointer(e); return; }
-                  if (rocShow && _gcRocDrag) { var mx = canvasMathX(e); if (mx !== null) gcRocPointer(mx); }
-                },
-                onPointerUp: function() { _gcRocDrag = null; }, onPointerCancel: function() { _gcRocDrag = null; } }), h('p', { id: 'graphcalc-canvas-desc', className: 'sr-only' }, __alloT('stem.graphcalc.a11y_canvas_static_description', 'The graph is drawn as a picture. Turn on Trace mode and use the Trace x slider to read each point of the curve aloud as a number.')),
+              (function () {
+                var gcCanvas2d = h('canvas', { ref: canvasRef, role: 'img', 'data-a11y-static': 'true', 'aria-describedby': 'graphcalc-canvas-desc', 'aria-label': __alloT('stem.graphcalc.interactive_graphing_calculator_visual', 'Interactive graphing calculator visualization') + (gaInfo ? '. ' + (gaRows.length > 1 ? gcFill(__alloT('stem.graphcalc.ga_rows_graphed', '{n} functions are graphed.'), { n: gaRows.length }) + ' ' : '') + gaInfo.desc.short : '') + gcCanvasNotes(), style: { width: '100%', flex: 1, minHeight: 240, background: gcPal ? gcPal.bg : 'var(--allo-stem-canvas, #0f172a)', cursor: d.traceMode || rocShow ? 'crosshair' : 'default', touchAction: d.traceMode || rocShow ? 'none' : 'auto' },
+                  onPointerDown: function(e) {
+                    if (!d.traceMode && !rocShow) return;
+                    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+                    if (d.traceMode) { updateTraceFromPointer(e); return; }
+                    _gcRocDrag = null; var mx = canvasMathX(e); if (mx !== null) gcRocPointer(mx);
+                  },
+                  onPointerMove: function(e) {
+                    if (e.pointerType === 'mouse' && e.buttons !== 1) return;
+                    if (d.traceMode) { updateTraceFromPointer(e); return; }
+                    if (rocShow && _gcRocDrag) { var mx = canvasMathX(e); if (mx !== null) gcRocPointer(mx); }
+                  },
+                  onPointerUp: function() { _gcRocDrag = null; }, onPointerCancel: function() { _gcRocDrag = null; } });
+                if (!window.StemLab || !window.StemLab.StudyStage || !gaRows.length) return gcCanvas2d;
+                var hcGc = !!ctx.isContrast;
+                var scopeGc = {};
+                if (d.sliderA != null) scopeGc.a = d.sliderA;
+                if (d.sliderB != null) scopeGc.b = d.sliderB;
+                if (d.sliderC != null) scopeGc.c = d.sliderC;
+                var curves3 = gaRows.slice(0, 4).map(function (ri) {
+                  var ex = funcs[ri].expr, col = gcCurveStyle(ri).color, compiled = null;
+                  if (window.math && window.math.compile) { try { compiled = window.math.compile(gcCleanExpr(ex)); } catch (_) {} }
+                  var pts = [];
+                  for (var si = 0; si <= 80; si++) {
+                    var xv = win.xmin + (si / 80) * (win.xmax - win.xmin), yv = NaN;
+                    if (compiled) { try { var rv = compiled.evaluate(Object.assign({}, scopeGc, { x: xv })); yv = typeof rv === 'number' ? rv : NaN; } catch (_) {} }
+                    else yv = gcFallbackEval(gcCleanExpr(ex), xv, scopeGc);
+                    pts.push([xv, yv]);
+                  }
+                  return { color: col, pts: pts, expr: ex };
+                });
+                var trObj = null;
+                if (d.traceMode && Number.isFinite(d.traceX) && curves3[0]) {
+                  var near = curves3[0].pts.reduce(function (best, pt) { return (!best || Math.abs(pt[0] - d.traceX) < Math.abs(best[0] - d.traceX)) ? pt : best; }, null);
+                  if (near && Number.isFinite(near[1])) trObj = { x: near[0], y: near[1] };
+                }
+                var gcSig = [curves3.map(function (c) { return c.expr; }).join(','), win.xmin, win.xmax, win.ymin, win.ymax, d.sliderA, d.sliderB, d.sliderC, trObj ? trObj.x.toFixed(1) : '', hcGc ? 1 : 0].join('|');
+                var gcModel = { sig: gcSig, hc: hcGc, xmin: win.xmin, xmax: win.xmax, ymin: win.ymin, ymax: win.ymax, curves: curves3, trace: trObj };
+                var gcCap = '3D curve stage · ' + curves3.map(function (c) { return c.expr; }).join(', ') + ' (drag to orbit).';
+                var gcLeg = [
+                  { color: hcGc ? '#00ffff' : (curves3[0].color || '#38bdf8'), label: __alloT('stem.graphcalc.study_leg_curve', 'Plotted curves'), line: true },
+                  { color: hcGc ? '#00ffff' : '#38bdf8', label: __alloT('stem.graphcalc.study_leg_area', 'Area to y = 0') }
+                ];
+                if (trObj) gcLeg.push({ color: hcGc ? '#ffff00' : '#fde047', label: __alloT('stem.graphcalc.study_leg_trace', 'Trace point') });
+                return h('div', { style: { width: '100%', minWidth: 0 } },
+                  h(window.StemLab.StudyStage, {
+                    React: React, t: __alloT, name: 'graphcalc', compareColumns: 400,
+                    cfg: GC_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: hcGc,
+                    editorLabel: __alloT('stem.graphcalc.study_2d', '2D graph'),
+                    title: __alloT('stem.graphcalc.study_views', 'Graphing views'),
+                    views: [
+                      { label: __alloT('stem.graphcalc.study_3d', '3D curve stage'), description: gcCap, caption: gcCap, legend: gcLeg, model: gcModel },
+                      { label: __alloT('stem.graphcalc.study_compare', 'Compare'), paired: true, description: gcCap, caption: gcCap, legend: gcLeg, model: gcModel }
+                    ]
+                  }, gcCanvas2d)
+                );
+              })(), h('p', { id: 'graphcalc-canvas-desc', className: 'sr-only' }, __alloT('stem.graphcalc.a11y_canvas_static_description', 'The graph is drawn as a picture. Turn on Trace mode and use the Trace x slider to read each point of the curve aloud as a number.')),
               // Describe and Hear: text summary, sonification and keyboard stepping (shared core).
               h('div', { 'data-graphcalc-access': true, style: { padding: '8px 12px', background: gcPanel, borderTop: '1px solid ' + gcBorder, color: gcText, fontSize: '12px' } },
                 gaRows.length > 1 ? h('label', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', fontWeight: 700, marginBottom: '6px' } }, __alloT('stem.graphcalc.ga_function_select', 'Function to describe'),

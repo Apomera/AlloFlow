@@ -1367,6 +1367,52 @@ window.StemLab = window.StemLab || {
     return GRID_MEMO.C;
   }
 
+  var amStudy = {
+      attr: 'data-areamodel-3d', rot: { x: 30, y: -20 }, fov: 32, fitSlack: 1.18,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 0.62); },
+      build: function(T, S, m) {
+        var parseHex = function(s, fb) { var mm = /^#([0-9a-f]{6})$/i.exec(String(s || '')); return mm ? parseInt(mm[1], 16) : fb; };
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1224, hc ? 0 : 0x1e2948);
+        shade(0, -0.55, 0, 4.4, 3.2, 0.5);
+        var plinth = new T.Mesh(new T.BoxGeometry(m.sw + 0.5, 0.12, m.sd + 0.5), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+        plinth.position.set(0, -0.1, 0); S.model.add(plinth);
+        var hcPal = [0x00ffff, 0x00ff00, 0xffff00, 0xff4dff];
+        var mkLbl = window.StemLab.makeStudyLabel;
+        m.slabs.forEach(function(sb, idx) {
+          var hgt = sb.act ? 0.68 : 0.38;
+          var col = hc ? (sb.act ? 0xffff00 : hcPal[idx % hcPal.length]) : parseHex(sb.hex, 0x60a5fa);
+          var mat = new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: hc ? (sb.act ? 0.34 : 0.18) : (sb.act ? 0.24 : 0.03), roughness: 0.56, metalness: 0.04 });
+          var mesh = new T.Mesh(new T.BoxGeometry(sb.w, hgt, sb.d), mat);
+          mesh.position.set(sb.x, hgt / 2 - 0.04, sb.z); S.model.add(mesh);
+          if (sb.act) {
+            var ring = new T.Mesh(new T.BoxGeometry(sb.w + 0.08, 0.05, sb.d + 0.08), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0xfbbf24, emissive: hc ? 0x008800 : 0xd97706, emissiveIntensity: 0.65 }));
+            ring.position.set(sb.x, 0.01, sb.z); S.model.add(ring);
+          }
+          if (mkLbl && sb.text) {
+            var sp = mkLbl(T, sb.text, { pos: [sb.x, hgt + 0.26, sb.z], color: '#f8fafc', border: sb.act ? (hc ? '#00ff00' : '#fbbf24') : '#94a3b8', height: sb.act ? 0.24 : 0.2, hc: hc });
+            if (sp) S.model.add(sp);
+          }
+        });
+        if (mkLbl) {
+          m.xh.forEach(function(xh) {
+            var lx = mkLbl(T, xh.t, { pos: [xh.x, 0.22, -m.sd / 2 - 0.6], color: '#e2e8f0', border: '#64748b', height: 0.22, hc: hc });
+            if (lx) S.model.add(lx);
+          });
+          m.yh.forEach(function(yh) {
+            var ly = mkLbl(T, yh.t, { pos: [-m.sw / 2 - 0.62, 0.22, yh.z], color: '#e2e8f0', border: '#64748b', height: 0.22, hc: hc });
+            if (ly) S.model.add(ly);
+          });
+        }
+        var hw = m.sw / 2 + 0.55, hd = m.sd / 2 + 0.55;
+        S.target.set(-0.08, 0.16, 0);
+        S.fitPts = [
+          new T.Vector3(-hw, -0.16, -hd), new T.Vector3(hw, -0.16, -hd),
+          new T.Vector3(-hw, -0.16, hd), new T.Vector3(hw, -0.16, hd),
+          new T.Vector3(-hw, 1.05, hd), new T.Vector3(hw, 1.05, -hd)
+        ];
+      }
+    };
   window.StemLab.registerTool('areamodel', {
     icon: '🟧', label: 'Area Model',
     desc: 'Multiplication as area: arrays, the distributive property, partial products with whole numbers and decimals, fraction side lengths, algebra tiles and a bridge to the standard algorithm.',
@@ -2530,7 +2576,7 @@ window.StemLab = window.StemLab || {
           activeCols[ci] = true; activeRows[ri] = true;
         });
         var bracketHi = isContrast ? '#00ff00' : (isDark ? '#fbbf24' : '#d97706');
-        return h('svg', { viewBox: '0 0 ' + g.vbW + ' ' + g.vbH, role: 'img', 'aria-labelledby': pre + '-title ' + pre + '-desc',
+        var svg2d = h('svg', { viewBox: '0 0 ' + g.vbW + ' ' + g.vbH, role: 'img', 'aria-labelledby': pre + '-title ' + pre + '-desc',
             style: opts.fit ? { width: '100%', height: 'auto', display: 'block', background: C.svgBg, borderRadius: 10 } : { width: '100%', maxHeight: 340, background: C.svgBg, borderRadius: 10 },
             'data-partial-model': true, 'data-across': g.across ? 'true' : undefined },
           h('title', { id: pre + '-title' }, opts.title || t('stem.areamodel.partial_rectangles', 'Tens-and-ones area model')),
@@ -2625,6 +2671,57 @@ window.StemLab = window.StemLab || {
           g.yParts.map(function(p, i) { return g.yh[i] ? h('text', { key: 'rt' + i, x: 54, y: 45 + g.ys[i] + g.yh[i] / 2, textAnchor: 'end', fill: C.ink, fontSize: fs, fontWeight: 800 }, fmt(p.v)) : null; }),
           opts.extra || null,
           g.notToScale && !opts.noteOutside && h('text', { x: 65, y: g.noteY, fill: C.sub, fontSize: 12, fontWeight: 700 }, t('stem.areamodel.not_to_scale', 'Some thin parts are drawn wider than scale so you can see them.')));
+        return opts.noStudy ? svg2d : wrapBoxStudy(svg2d, a, b, opts, bm, g, looks);
+      }
+      function wrapBoxStudy(node2d, a, b, opts, bm, g, looks) {
+        opts = opts || {};
+        bm = bm || opts.model || CORE.boxModel(a, b);
+        g = g || opts.geom || boxGeom(bm, opts.across);
+        looks = looks || (opts.regionLook ? bm.boxes.map(function(bx) { return opts.regionLook(bx); }) : null);
+        if (!window.StemLab || !window.StemLab.StudyStage || !bm || !bm.boxes || !bm.boxes.length || !g.totW || !g.totH) return node2d;
+        var sel = opts.selected;
+        var scale = 4.5 / Math.max(g.totW, g.totH, 1);
+        var spanW = g.totW * scale, spanD = g.totH * scale;
+        var slabData = bm.boxes.map(function(bx) {
+          var r = g.box(bx);
+          if (!r.w || !r.h) return null;
+          var isAct = sel === bx.index || (opts.litBoxes && opts.litBoxes.indexOf(bx.index) >= 0);
+          var lk = looks ? looks[bx.index] : null;
+          var rawHex = lk && lk.fill ? lk.fill : FILLS[bx.index % FILLS.length];
+          var txt = lk && lk.text ? String(lk.text) : '';
+          return {
+            i: bx.index,
+            x: ((r.x - 65) + r.w / 2) * scale - spanW / 2,
+            z: ((r.y - 40) + r.h / 2) * scale - spanD / 2,
+            w: Math.max(0.18, r.w * scale * 0.94),
+            d: Math.max(0.18, r.h * scale * 0.94),
+            hex: rawHex,
+            act: !!isAct,
+            text: txt
+          };
+        }).filter(Boolean);
+        var xHdrs = g.xParts.map(function(p, j) { return g.xw[j] ? { t: fmt(p.v), x: (g.xs[j] + g.xw[j] / 2) * scale - spanW / 2 } : null; }).filter(Boolean);
+        var yHdrs = g.yParts.map(function(p, i) { return g.yh[i] ? { t: fmt(p.v), z: (g.ys[i] + g.yh[i] / 2) * scale - spanD / 2 } : null; }).filter(Boolean);
+        var parseHex = function(s, fallback) {
+          var m = /^#([0-9a-f]{6})$/i.exec(String(s || ''));
+          return m ? parseInt(m[1], 16) : fallback;
+        };
+        var amSig = [a, b, spanW.toFixed(2), spanD.toFixed(2), isContrast ? 1 : 0, slabData.map(function(s) { return s.i + ':' + s.w.toFixed(2) + ':' + s.d.toFixed(2) + ':' + (s.act ? 1 : 0) + ':' + s.hex + ':' + s.text; }).join(',')].join('|');
+        var amCap = fmt(a) + ' × ' + fmt(b) + ' split into ' + slabData.length + ' partial-product slab' + (slabData.length === 1 ? '' : 's') + ' (drag to orbit).';
+        var amLeg = [{ color: isContrast ? '#00ff00' : '#fbbf24', label: t('stem.areamodel.study_leg_sel', 'Selected region') }];
+        var amModel = { sig: amSig, hc: isContrast, sw: spanW, sd: spanD, slabs: slabData, xh: xHdrs, yh: yHdrs };
+        return h('div', { style: { width: '100%', minWidth: 0 } },
+          h(window.StemLab.StudyStage, {
+            React: React, t: t, name: 'areamodel', keepWidth: true, compareColumns: 380,
+            cfg: amStudy, height: 'clamp(220px,28vw,300px)', contrast: isContrast,
+            editorLabel: t('stem.areamodel.study_2d', '2D model'),
+            title: t('stem.areamodel.study_views', 'Area model views'),
+            views: [
+              { label: t('stem.areamodel.study_3d', '3D partial slabs'), description: amCap, caption: amCap, legend: amLeg, model: amModel },
+              { label: t('stem.areamodel.study_compare', 'Compare'), paired: true, description: amCap, caption: amCap, legend: amLeg, model: amModel }
+            ]
+          }, node2d)
+        );
       }
 
       // ═══ VIEW: BASIC GRID (one tab stop, arrow keys inside) ═══
@@ -3095,9 +3192,11 @@ window.StemLab = window.StemLab || {
             hasCuts && h('p', { style: { fontSize: 13, margin: 0, color: C.ink } }, fillMode
               ? t('stem.areamodel.cut_hint_challenge_v2', 'Drag a cut line, or use the arrow keys on its handle, to split a side another way. Moving a cut clears your boxes, and each area stays hidden until you type it.')
               : t('stem.areamodel.cut_hint', 'Drag a cut line, or use the arrow keys on its handle, to split a side another way. The partial products change to match.')),
-            h('div', { 'data-cut-wrap': true, style: { position: 'relative', width: '100%', maxWidth: maxW, margin: '0 auto' } },
-              renderBoxSvg(a, b, { idPrefix: 'am-partial', model: bm, geom: geom, fit: true, selected: selected, onSelect: selectPartial, desc: desc, regionLook: regionLook, extra: lines, noteOutside: true }),
-              handles),
+            wrapBoxStudy(
+              h('div', { 'data-cut-wrap': true, style: { position: 'relative', width: '100%', maxWidth: maxW, margin: '0 auto' } },
+                renderBoxSvg(a, b, { idPrefix: 'am-partial', model: bm, geom: geom, fit: true, selected: selected, onSelect: selectPartial, desc: desc, regionLook: regionLook, extra: lines, noteOutside: true, noStudy: true }),
+                handles),
+              a, b, { model: bm, geom: geom, across: geom.across, selected: selected, litBoxes: undefined, regionLook: regionLook }),
             geom.notToScale && h('p', { 'data-not-to-scale': true, style: { fontSize: 12, fontWeight: 700, color: C.sub, margin: 0, textAlign: 'center' } }, t('stem.areamodel.not_to_scale', 'Some thin parts are drawn wider than scale so you can see them.')),
             wrongs.length > 0 && h('ul', { 'data-region-notes': true, style: { margin: 0, paddingLeft: 18, color: C.bad, fontSize: 13, fontWeight: 700, lineHeight: 1.4 } },
               wrongs.map(function(bx) { return h('li', { key: 'rn' + bx.index }, fill(t('stem.areamodel.region_note', '{label}: {note}'), { label: bx.label.replace('×', ' × '), note: mistakeText(boxSt(bx)) })); })),

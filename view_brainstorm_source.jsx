@@ -32,7 +32,7 @@ function ensureBrainstormPolishCss() {
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:#4338ca!important;border-color:#a5b4fc!important;color:#ffffff!important}',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#ffffff!important}',
-    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled{background-color:#1e293b!important;border:1px dashed #475569!important;color:#94a3b8!important;opacity:1!important}',
+    '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled{background-color:#1e293b!important;border:1px dashed #64748b!important;color:#94a3b8!important;opacity:1!important}',
     '  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled :where(span,svg){color:#94a3b8!important}',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"]{color-scheme:dark;color:#ffff00}',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(div,p,details,fieldset,table,thead,tbody,th,td,span)[class*="bg-"]{background-color:#000000!important;background-image:none!important;border-color:#ffff00!important;color:#ffff00!important}',
@@ -43,6 +43,10 @@ function ensureBrainstormPolishCss() {
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] :where(input,textarea)::placeholder{color:#cbd5e1!important;opacity:1!important}',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled){background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000000!important}',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):not(:disabled) :where(span,svg){color:#000000!important}',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:hover:not(:disabled){background-color:#ffff00!important;border-color:#ffff00!important;color:#000000!important}',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:hover:not(:disabled) :where(span,svg){color:#000000!important}',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):hover:not(:disabled){background-color:#000000!important;border-color:#ffff00!important;color:#ffff00!important;outline:2px solid #ffffff!important;outline-offset:1px!important}',
+    '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:is([aria-pressed="true"],[class*="bg-yellow-700"]):hover:not(:disabled) :where(span,svg){color:#ffff00!important}',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled{background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}',
     '  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-help-key="brainstorm_panel"][data-help-key="brainstorm_panel"] button:disabled :where(span,svg){color:#cbd5e1!important}',
     '}',
@@ -675,7 +679,7 @@ function ActivityArtifactSummary(props) {
   return (
     <div className="mb-3">
       <div role="group" className="flex flex-wrap items-center gap-1.5" aria-label={(t('brainstorm.resource_status') || 'Activity resources') + ': ' + readyCount + '/' + definitions.length}>
-        <span className="text-xs font-black uppercase tracking-wider text-slate-600 mr-1">{t('brainstorm.resource_status') || 'Resources'}</span>
+        <span className="text-xs font-black uppercase tracking-wider text-slate-600 me-1">{t('brainstorm.resource_status') || 'Resources'}</span>
         {pills}
         {generationMeta && generationMeta.attempts > 1 ? (
           <span className="text-xs font-bold rounded-full border px-2 py-0.5 border-amber-200 bg-amber-50 text-amber-800" title={t('brainstorm.recovered_tip') || 'The activity response was repaired automatically after an incomplete first response.'}>
@@ -812,7 +816,7 @@ function DiscussionKitBody(props) {
         return (
           <div key={setIdx} className="mb-3">
             <h5 className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">{_bsOwn(depthLabels, set.depth) || set.depth || ''}</h5>
-            <ol className="list-decimal ml-5 text-sm text-slate-700 space-y-1">
+            <ol className="list-decimal ms-5 text-sm text-slate-700 space-y-1">
               {qs.map(function (q, qIdx) { return <li key={qIdx}>{bt(activityDisplayText(q))}{field(activityResponseKey(item, 'question', q), activityDisplayText(q))}</li>; })}
             </ol>
           </div>
@@ -866,7 +870,7 @@ function DiscussionKitBody(props) {
       {isTeacherMode && lookFors.length ? (
         <div className="text-xs text-slate-600 mb-3">
           <strong className="block uppercase tracking-wider text-xs mb-1">{t('brainstorm.look_fors') || 'Participation look-fors'}</strong>
-          <ul className="list-disc ml-4 space-y-0.5">
+          <ul className="list-disc ms-4 space-y-0.5">
             {lookFors.map(function (l, lIdx) { return <li key={lIdx}>{bt(activityDisplayText(l))}</li>; })}
           </ul>
         </div>
@@ -949,7 +953,7 @@ function JigsawBody(props) {
               {keyPoints.length ? (
                 <div className="bg-emerald-50/60 border border-emerald-100 rounded-lg p-2.5 mb-2">
                   <strong className="block text-xs uppercase tracking-wider text-emerald-900 mb-1">{t('brainstorm.teach_back_points') || 'When you teach your group, cover:'}</strong>
-                  <ul className="list-disc ml-4 text-xs space-y-0.5">
+                  <ul className="list-disc ms-4 text-xs space-y-0.5">
                     {keyPoints.map(function (p, pIdx) { return <li key={pIdx}>{bt(activityDisplayText(p))}</li>; })}
                   </ul>
                 </div>
@@ -957,7 +961,7 @@ function JigsawBody(props) {
               {checkQs.length ? (
                 <div className="text-xs text-slate-600">
                   <strong className="block uppercase tracking-wider text-xs mb-1">{t('brainstorm.teach_back_questions') || 'Check your group understood:'}</strong>
-                  <ol className="list-decimal ml-4 space-y-0.5">
+                  <ol className="list-decimal ms-4 space-y-0.5">
                     {checkQs.map(function (q, qIdx) { return <li key={qIdx}>{bt(activityDisplayText(q))}</li>; })}
                   </ol>
                 </div>
@@ -991,7 +995,7 @@ function JigsawBody(props) {
             ) : null}
           </div>
           {answering ? <ActivityAnswersNote t={t} studentWorkStatus={props.studentWorkStatus} hasAnswers={checksDone > 0} onRetrySave={props.onRetrySave} /> : null}
-          <ol className="list-decimal ml-5 text-sm text-slate-700 space-y-1">
+          <ol className="list-decimal ms-5 text-sm text-slate-700 space-y-1">
             {checks.map(function (c, aIdx) { return <li key={aIdx}>{bt(activityDisplayText(c && c.q))}{answering ? <ActivityResponseField t={t} answers={props.answers} onAnswer={props.onAnswer} responseKey={activityResponseKey(item, 'check', c && c.q)} question={activityDisplayText(c && c.q)} /> : null}</li>; })}
           </ol>
           {isTeacherMode ? (
@@ -999,7 +1003,7 @@ function JigsawBody(props) {
               <summary className="cursor-pointer list-none inline-flex min-h-11 items-center gap-2 text-xs font-bold text-violet-700 hover:bg-violet-50 px-3 py-1.5 rounded-full border border-violet-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                 <ListChecks size={14} aria-hidden="true"/> {t('brainstorm.answer_key') || 'Answer key (teacher only)'}
               </summary>
-              <ol className="list-decimal ml-5 text-xs text-slate-600 mt-2 space-y-1">
+              <ol className="list-decimal ms-5 text-xs text-slate-600 mt-2 space-y-1">
                 {checks.map(function (c, aIdx) { return <li key={aIdx}>{bt(activityDisplayText(c && c.answer))}</li>; })}
               </ol>
             </details>
@@ -1373,7 +1377,7 @@ function BrainstormView(props) {
                                                  <summary className="min-h-11 inline-flex items-center gap-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50 px-4 py-1.5 rounded-full border border-emerald-200 cursor-pointer list-none transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                                                      <FileText size={14} aria-hidden="true" />
                                                      {t('brainstorm.student_worksheet') || 'Student Worksheet'}
-                                                     <span className="text-emerald-800 ml-0.5 group-open:rotate-180 transition-transform motion-reduce:transition-none" aria-hidden="true">▾</span>
+                                                     <span className="text-emerald-800 ms-1 group-open:rotate-180 transition-transform motion-reduce:transition-none" aria-hidden="true">▾</span>
                                                  </summary>
                                                  <div className="mt-2 bg-emerald-50/40 rounded-lg p-4 text-sm text-slate-700 border border-emerald-200" data-help-key="brainstorm_worksheet">
                                                      {_bsSafeCoverUrl(idea.coverImage) && (
@@ -1449,7 +1453,7 @@ function BrainstormView(props) {
                                              <summary className="min-h-11 inline-flex items-center gap-2 text-xs font-bold text-violet-700 hover:bg-violet-50 px-4 py-1.5 rounded-full border border-violet-200 cursor-pointer list-none transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                                                  <ListChecks size={14} aria-hidden="true" />
                                                  {activityDisplayText(idea.rubric.title) || t('brainstorm.activity_rubric_title') || 'Activity Rubric'}
-                                                 <span className="text-violet-800 ml-0.5 group-open:rotate-180 transition-transform motion-reduce:transition-none" aria-hidden="true">&#9662;</span>
+                                                 <span className="text-violet-800 ms-1 group-open:rotate-180 transition-transform motion-reduce:transition-none" aria-hidden="true">&#9662;</span>
                                              </summary>
                                              <div tabIndex={isTeacherMode && isEditingBrainstorm ? undefined : 0} role={isTeacherMode && isEditingBrainstorm ? undefined : 'region'} aria-label={isTeacherMode && isEditingBrainstorm ? undefined : (activityDisplayText(idea.rubric.title) || t('brainstorm.activity_rubric_title') || 'Activity Rubric')} className="mt-2 overflow-x-auto rounded-lg border border-violet-200" data-help-key="brainstorm_rubric">
                                                  {isTeacherMode && isEditingBrainstorm && typeof handleBrainstormChange === 'function' ? (

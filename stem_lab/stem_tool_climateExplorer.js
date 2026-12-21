@@ -1075,6 +1075,73 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
 
   if (!window.StemLab || !window.StemLab.registerTool) return;
 
+  var kcStudy = {
+      attr: 'data-keeling-3d', rot: { x: 20, y: -24 }, fov: 32, fitSlack: 1.2,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function(T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x071224, hc ? 0 : 0x162b4d);
+        shade(0, -1.25, 0, 4.4, 3.0, 0.5);
+        var base = new T.Mesh(new T.BoxGeometry(6.2, 0.08, 3.0), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0d2137, roughness: 0.88 }));
+        base.position.set(0, -1.18, 0); S.model.add(base);
+        if (T.GridHelper) {
+          var grid = new T.GridHelper(6.0, 12, hc ? 0x444400 : 0x1e3a5f, hc ? 0x222200 : 0x142842);
+          grid.scale.set(1, 1, 0.48); grid.position.set(0, -1.13, 0); S.model.add(grid);
+        }
+        var y0 = 1958, y1 = 2024;
+        var xOf = function(yr) { return ((yr - y0) / (y1 - y0) - 0.5) * 5.6; };
+        var drawSeries = function(list, valKey, vMin, vMax, zOff, hex, maxH) {
+          var verts = [], crest = [];
+          for (var i = 0; i < list.length; i++) {
+            var px = xOf(list[i].y);
+            var py = -1.12 + Math.max(0.02, (list[i][valKey] - vMin) / (vMax - vMin)) * maxH;
+            crest.push(new T.Vector3(px, py, zOff));
+            if (i < list.length - 1) {
+              var nx = xOf(list[i + 1].y);
+              var ny = -1.12 + Math.max(0.02, (list[i + 1][valKey] - vMin) / (vMax - vMin)) * maxH;
+              verts.push(px, -1.12, zOff, nx, -1.12, zOff, nx, ny, zOff, px, -1.12, zOff, nx, ny, zOff, px, py, zOff);
+            }
+          }
+          var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(verts, 3)); geo.computeVertexNormals();
+          S.model.add(new T.Mesh(geo, new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.22, transparent: true, opacity: hc ? 0.65 : 0.46, side: T.DoubleSide, depthWrite: false })));
+          if (T.TubeGeometry && T.CatmullRomCurve3 && crest.length >= 2) {
+            S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(crest), 48, 0.055, 8, false), new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.55, roughness: 0.22 })));
+          }
+          crest.forEach(function(pt, idx) {
+            if (idx === 0 || idx === crest.length - 1 || idx % 4 === 0) {
+              var dot = new T.Mesh(new T.SphereGeometry(0.072, 12, 10), new T.MeshStandardMaterial({ color: hc ? 0xffffff : hex, emissive: hex, emissiveIntensity: 0.7 }));
+              dot.position.copy(pt); S.model.add(dot);
+            }
+          });
+        };
+        // Back ribbon: CO2 ppm (300..440)
+        drawSeries(m.co2, 'v', 300, 440, -0.78, hc ? 0x00ffff : 0x38bdf8, 2.25);
+        // 400 ppm reference bar along CO2 ribbon
+        var y400 = -1.12 + ((400 - 300) / 140) * 2.25;
+        var ref400 = new T.Mesh(new T.BoxGeometry(5.65, 0.025, 0.04), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x94a3b8, transparent: true, opacity: 0.75 }));
+        ref400.position.set(0, y400, -0.78); S.model.add(ref400);
+        // Front ribbon: Global temp anomaly (-0.2..1.4 C)
+        drawSeries(m.temp, 'v', -0.2, 1.4, 0.78, hc ? 0xffff00 : 0xf59e0b, 1.85);
+        // 0 C baseline reference bar
+        var yZero = -1.12 + ((0 - -0.2) / 1.6) * 1.85;
+        var ref0 = new T.Mesh(new T.BoxGeometry(5.65, 0.022, 0.04), new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0x64748b, transparent: true, opacity: 0.65 }));
+        ref0.position.set(0, yZero, 0.78); S.model.add(ref0);
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lCo2 = mkLbl(T, 'CO₂ · 315 → 425 ppm', { pos: [0.55, 1.48, -0.78], color: '#bae6fd', border: '#38bdf8', height: 0.25, hc: hc });
+          var l400 = mkLbl(T, '400 ppm', { pos: [-2.45, y400 + 0.22, -0.78], color: '#cbd5e1', border: '#64748b', height: 0.19, hc: hc });
+          var lTmp = mkLbl(T, 'Temp Δ · +0.06 → +1.28 °C', { pos: [1.35, 0.68, 1.02], color: '#fde68a', border: '#f59e0b', height: 0.23, hc: hc });
+          var lStart = mkLbl(T, '1958', { pos: [-2.8, -1.0, 1.32], color: '#cbd5e1', border: '#64748b', height: 0.19, hc: hc });
+          var lEnd = mkLbl(T, '2024', { pos: [2.8, -1.0, 1.32], color: '#cbd5e1', border: '#64748b', height: 0.19, hc: hc });
+          [lCo2, l400, lTmp, lStart, lEnd].forEach(function(sp) { if (sp) S.model.add(sp); });
+        }
+        S.target.set(0, -0.1, 0);
+        S.fitPts = [
+          new T.Vector3(-3.15, -1.25, -1.45), new T.Vector3(3.15, -1.25, 1.45),
+          new T.Vector3(-3.0, 1.72, 1.35), new T.Vector3(3.0, 1.72, -1.35)
+        ];
+      }
+    };
   window.StemLab.registerTool('climateExplorer', {
     _engine: __ClimateExplorerPure,
     icon: '\uD83C\uDF0D',
@@ -5516,9 +5583,32 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
                 el('li',null,__alloT('stem.climateExplorer.keeling_co2_legend','Top plot: CO₂ in parts per million (ppm), a solid blue line with circles. One ppm means one CO₂ molecule per million molecules of dry air.')),
                 el('li',null,__alloT('stem.climateExplorer.keeling_temp_legend','Bottom plot: temperature difference in degrees Celsius (°C), a dashed amber line with squares. Zero is the 1951–1980 average, not a freezing point.')),
                 el('li',null,__alloT('stem.climateExplorer.keeling_connections','Markers are the stored observations. Lines connect selected years; they do not add measurements for the years in between.'))),
-              el('canvas',{id:'ce-keeling-chart',ref:attachKeelingChart,style:{display:'block',width:'100%',height:'448px',background:'#0f172a',borderRadius:8,forcedColorAdjust:'none'},role:'img',
-                'aria-label':__alloOneWord(__alloT('stem.climateExplorer.keeling_chart_accessible_label','Selected historical records, {firstYear} to {lastYear}. Mauna Loa CO2 changes from {firstCO2} to {lastCO2} ppm. Global temperature anomaly changes from {firstTemp} to {lastTemp} degrees Celsius relative to the 1951 to 1980 average. The two records use separate aligned plots.').replace('{firstYear}',KEELING_DATA[0].y).replace('{lastYear}',KEELING_DATA[KEELING_DATA.length-1].y).replace('{firstCO2}',KEELING_DATA[0].ppm.toFixed(1)).replace('{lastCO2}',KEELING_DATA[KEELING_DATA.length-1].ppm.toFixed(1)).replace('{firstTemp}','+'+GLOBAL_TEMP[0].t.toFixed(2)).replace('{lastTemp}','+'+GLOBAL_TEMP[GLOBAL_TEMP.length-1].t.toFixed(2))),
-                'aria-describedby':'ce-keeling-summary ce-keeling-legend'},__alloT('stem.climateExplorer.keeling_chart_fallback','Selected observations are provided in the data table.'))
+              (function() {
+                var kcCanvas2d = el('canvas',{id:'ce-keeling-chart',ref:attachKeelingChart,style:{display:'block',width:'100%',height:'448px',background:'#0f172a',borderRadius:8,forcedColorAdjust:'none'},role:'img',
+                  'aria-label':__alloOneWord(__alloT('stem.climateExplorer.keeling_chart_accessible_label','Selected historical records, {firstYear} to {lastYear}. Mauna Loa CO2 changes from {firstCO2} to {lastCO2} ppm. Global temperature anomaly changes from {firstTemp} to {lastTemp} degrees Celsius relative to the 1951 to 1980 average. The two records use separate aligned plots.').replace('{firstYear}',KEELING_DATA[0].y).replace('{lastYear}',KEELING_DATA[KEELING_DATA.length-1].y).replace('{firstCO2}',KEELING_DATA[0].ppm.toFixed(1)).replace('{lastCO2}',KEELING_DATA[KEELING_DATA.length-1].ppm.toFixed(1)).replace('{firstTemp}','+'+GLOBAL_TEMP[0].t.toFixed(2)).replace('{endTemp}','+'+GLOBAL_TEMP[GLOBAL_TEMP.length-1].t.toFixed(2)).replace('{lastTemp}','+'+GLOBAL_TEMP[GLOBAL_TEMP.length-1].t.toFixed(2))),
+                  'aria-describedby':'ce-keeling-summary ce-keeling-legend'},__alloT('stem.climateExplorer.keeling_chart_fallback','Selected observations are provided in the data table.'));
+                if (!window.StemLab || !window.StemLab.StudyStage) return kcCanvas2d;
+                var ceHc = !!(ctx && ctx.isContrast) || (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('theme-contrast'));
+                var co2Pts = KEELING_DATA.map(function(p) { return { y: p.y, v: p.ppm }; });
+                var tmpPts = GLOBAL_TEMP.map(function(p) { return { y: p.y, v: p.t }; });
+                var kcLeg = [
+                  { color: ceHc ? '#00ffff' : '#38bdf8', label: __alloT('stem.climateExplorer.study_leg_co2', 'Mauna Loa CO₂ (ppm)'), line: true },
+                  { color: ceHc ? '#ffff00' : '#f59e0b', label: __alloT('stem.climateExplorer.study_leg_temp', 'Temp anomaly (°C)'), line: true },
+                  { color: ceHc ? '#00ff00' : '#94a3b8', label: __alloT('stem.climateExplorer.study_leg_ref', '400 ppm / 0 °C refs'), line: true }
+                ];
+                var kcCap = 'Historical teaching sample (1958–2024): separate vertical scales for CO₂ ppm and °C anomaly (drag to orbit).';
+                var kcModel = { sig: 'kc|1958-2024|' + (ceHc ? 1 : 0), hc: ceHc, co2: co2Pts, temp: tmpPts };
+                return el(window.StemLab.StudyStage, {
+                  React: React, t: function(k, fb) { return __alloT(k, fb); }, name: 'keeling', keepWidth: true, compareColumns: 420,
+                  cfg: kcStudy, height: 'clamp(240px,32vw,340px)', contrast: ceHc,
+                  editorLabel: __alloT('stem.climateExplorer.study_2d', '2D chart'),
+                  title: __alloT('stem.climateExplorer.study_views', 'Keeling curve views'),
+                  views: [
+                    { label: __alloT('stem.climateExplorer.study_3d', '3D CO₂ & temp'), description: kcCap, caption: kcCap, legend: kcLeg, model: kcModel },
+                    { label: __alloT('stem.climateExplorer.study_compare', 'Compare'), paired: true, description: kcCap, caption: kcCap, legend: kcLeg, model: kcModel }
+                  ]
+                }, kcCanvas2d);
+              })()
             ),
             (function() {
               var last = KEELING_DATA[KEELING_DATA.length - 1], prev = KEELING_DATA[KEELING_DATA.length - 2];

@@ -1214,25 +1214,26 @@ function PdfDiagnosticsLog(props) {
       >
         <span aria-hidden="true">🔧</span>
         <span>{t('pdf_audit.diag.label') || 'Log'}</span>
-        {all.length > 0 ? <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-slate-600 text-[10px]">{all.length}</span> : null}
+        {all.length > 0 ? <span className="ms-1 px-1.5 py-0.5 rounded-full bg-slate-600 text-xs">{all.length}</span> : null}
       </button>
     );
   }
   return (
     <div
-      className="fixed bottom-20 left-4 z-[210] w-[min(92vw,520px)] max-h-[60vh] flex flex-col rounded-xl shadow-2xl border border-slate-700 bg-slate-900 text-slate-100"
+      data-pdf-diag-drawer="true"
+      className="fixed bottom-20 start-4 z-[210] w-[min(92vw,520px)] max-h-[60vh] flex flex-col rounded-xl shadow-2xl border border-slate-700 bg-slate-900 text-slate-100"
       role="region"
       aria-label={t('pdf_audit.diag.region_aria') || 'Pipeline diagnostics log'}
     >
       <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-700">
         <span className="text-sm font-semibold flex items-center gap-1.5"><span aria-hidden="true">🔧</span>{t('pdf_audit.diag.title') || 'Pipeline diagnostics'}</span>
-        <span className="text-[11px] text-slate-300">{warnOnly ? rows.length + '/' + all.length : String(rows.length)} {t('pdf_audit.diag.lines') || 'lines'}</span>
-        <label className="ml-auto flex items-center gap-1 text-[11px] text-slate-200 cursor-pointer select-none">
+        <span className="text-xs text-slate-300">{warnOnly ? rows.length + '/' + all.length : String(rows.length)} {t('pdf_audit.diag.lines') || 'lines'}</span>
+        <label className="ms-auto flex items-center gap-1 text-xs text-slate-200 cursor-pointer select-none">
           <input type="checkbox" checked={warnOnly} onChange={(e) => setWarnOnly(e.target.checked)} className="accent-amber-500" />
           {t('pdf_audit.diag.warn_only') || 'Warnings only'}
         </label>
       </div>
-      <div ref={scrollRef} onScroll={(e) => { const el = e.currentTarget; try { stickRef.current = (el.scrollHeight - el.scrollTop - el.clientHeight) < 48; } catch (_) {} }} className="flex-1 overflow-y-auto px-3 py-2 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words">
+      <div ref={scrollRef} onScroll={(e) => { const el = e.currentTarget; try { stickRef.current = (el.scrollHeight - el.scrollTop - el.clientHeight) < 48; } catch (_) {} }} className="flex-1 overflow-y-auto px-3 py-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
         {rows.length === 0
           ? <div className="text-slate-300 italic">{t('pdf_audit.diag.empty') || 'No log entries yet — run a remediation and they will appear here live.'}</div>
           : rows.map((e, i) => (
@@ -1267,9 +1268,9 @@ function PdfDiagnosticsLog(props) {
         <button type="button" onClick={() => setOpen(false)} className="ml-auto px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs" aria-label={t('pdf_audit.diag.close_aria') || 'Close diagnostics log'}>{t('pdf_audit.diag.close') || 'Close'}</button>
       </div>
       {(panelNote || bundleFallback) && (
-        <div className="px-3 py-2 border-t border-slate-700 text-[11px] text-slate-200" role="status">
+        <div className="px-3 py-2 border-t border-slate-700 text-xs text-slate-200" role="status">
           {panelNote}
-          {bundleFallback && <textarea readOnly value={bundleFallback} onFocus={(e) => { try { e.target.select(); } catch (_) {} }} aria-label={__t("pdf_audit.ui.diagnostic_bundle_json_select_all_and", "Diagnostic bundle JSON. Select all and copy.")} className="mt-1 w-full h-24 text-[10px] font-mono bg-slate-800 text-slate-100 rounded p-1" />}
+          {bundleFallback && <textarea readOnly value={bundleFallback} onFocus={(e) => { try { e.target.select(); } catch (_) {} }} aria-label={__t("pdf_audit.ui.diagnostic_bundle_json_select_all_and", "Diagnostic bundle JSON. Select all and copy.")} className="mt-1 w-full h-24 text-xs font-mono bg-slate-800 text-slate-100 rounded p-1" />}
         </div>
       )}
     </div>

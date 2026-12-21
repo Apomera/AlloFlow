@@ -2788,7 +2788,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
 
       // SVG escalation curve (true aspect ratio, >=10px labels, intervention zones)
       h('div', { style: { background: hc ? '#000000' : 'rgba(2,6,23,0.72)', border: hc ? '1.5px solid #fbbf24' : '1px solid rgba(45,212,191,0.28)', borderRadius: 10, padding: '8px 10px', marginBottom: 12 } },
-        h('svg', {
+        (function () {
+          var esc2d = h('svg', {
           viewBox: '0 0 560 156',
           role: 'img',
           'aria-label': __alloSBTT('stem.schoolbehaviortoolkit.a11y_escalation_curve_diagram', 'Colvin acting-out escalation curve across 7 phases, currently at phase ') + currentPhase + ': ' + ph.name,
@@ -2844,7 +2845,30 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
           !hc && !rm && h('circle', { className: 'sbt-svg-fx sbt-beacon-calm', cx: dotX, cy: dotY, r: 13.5, fill: ph.color, opacity: 0.24 }),
           h('circle', { cx: dotX, cy: dotY, r: 7, fill: hc ? '#00ff00' : ph.color, stroke: '#ffffff', strokeWidth: 2 }),
           !hc && h('circle', { className: 'sbt-svg-fx', cx: dotX - 2, cy: dotY - 2, r: 2, fill: '#ffffff', opacity: 0.85 })
-        )
+          );
+          if (!(window.StemLab && window.StemLab.StudyStage)) return esc2d;
+          var escModel = {
+            sig: [currentPhase, hc ? 1 : 0].join('|'),
+            hc: hc, cur: currentPhase,
+            phases: phases.map(function (p, i) { return { phase: p.phase, name: p.name, color: p.color, y: ys[i] }; })
+          };
+          var escCap = '3D escalation ridge · Phase ' + currentPhase + ': ' + ph.name + ' across intervention zones (drag to orbit).';
+          var escLeg = [
+            { color: hc ? '#00ffff' : '#4ade80', label: __alloSBTT('stem.schoolbehaviortoolkit.study_leg_calm', 'Calm / trigger') },
+            { color: hc ? '#ff4dff' : '#f87171', label: __alloSBTT('stem.schoolbehaviortoolkit.study_leg_rise', 'Rising / peak') },
+            { color: hc ? '#ffff00' : '#38bdf8', label: __alloSBTT('stem.schoolbehaviortoolkit.study_leg_rec', 'De-escalate / recover') }
+          ];
+          return h(window.StemLab.StudyStage, {
+            React: React, t: __alloSBTT, name: 'sbt-escalation', compareColumns: 420,
+            cfg: SBT_ESC_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: hc,
+            editorLabel: __alloSBTT('stem.schoolbehaviortoolkit.study_2d', '2D curve'),
+            title: __alloSBTT('stem.schoolbehaviortoolkit.study_views', 'Escalation curve views'),
+            views: [
+              { label: __alloSBTT('stem.schoolbehaviortoolkit.study_3d', '3D escalation arc'), description: escCap, caption: escCap, legend: escLeg, model: escModel },
+              { label: __alloSBTT('stem.schoolbehaviortoolkit.study_compare', 'Compare'), paired: true, description: escCap, caption: escCap, legend: escLeg, model: escModel }
+            ]
+          }, esc2d);
+        })()
       ),
 
       // Controls — slider + play button + reset
@@ -5072,7 +5096,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-preset-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-preset-chip[data-active="true"], .theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-preset-chip:hover:not(:disabled) { background: #00ff00 !important; border-color: #ffff00 !important; color: #000000 !important; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-preset-chip[data-active="true"] *, .theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-preset-chip:hover:not(:disabled) * { color: #000000 !important; }',
-      '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench button:is([style*="background: rgb(0, 255, 0)"],[style*="background-color: rgb(0, 255, 0)"],[style*="background: rgb(255, 255, 0)"],[style*="background-color: rgb(255, 255, 0)"]), .theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench button:is([style*="background: rgb(0, 255, 0)"],[style*="background-color: rgb(0, 255, 0)"],[style*="background: rgb(255, 255, 0)"],[style*="background-color: rgb(255, 255, 0)"]) * { color: #000000 !important; }',
+      '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench button:not([data-study-view]):is([style*="background: rgb(0, 255, 0)"],[style*="background-color: rgb(0, 255, 0)"],[style*="background: rgb(255, 255, 0)"],[style*="background-color: rgb(255, 255, 0)"]), .theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench button:not([data-study-view]):is([style*="background: rgb(0, 255, 0)"],[style*="background-color: rgb(0, 255, 0)"],[style*="background: rgb(255, 255, 0)"],[style*="background-color: rgb(255, 255, 0)"]) * { color: #000000 !important; }',
+      '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] [data-study-stage] [data-study-view][aria-pressed="true"], .theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] [data-study-stage] [data-study-view][aria-pressed="true"] * { background: #00ff00 !important; color: #000000 !important; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench button:focus-visible, .theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench [tabindex]:focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench *, .sbt-workbench[data-sbt-hc="1"] * { animation: none !important; transition: none !important; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-svg-fx, .sbt-workbench[data-sbt-hc="1"] .sbt-svg-fx { display: none !important; }',
@@ -5174,6 +5199,66 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
       })
     );
   }
+
+  var SBT_ESC_STUDY_CFG = {
+    attr: 'data-sbt-escalation-3d', rot: { x: 18, y: -18 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x050b18, hc ? 0 : 0x0f172a);
+      shade(0, -0.5, 0, 6.2, 3.6, 0.5);
+      var deck = new T.Mesh(new T.BoxGeometry(5.0, 0.14, 1.8), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.88 }));
+      deck.position.set(0, -0.07, 0); S.model.add(deck);
+      // Translucent intervention-zone backdrop panes
+      var zones = [
+        { x0: -2.25, x1: -0.95, col: hc ? 0x00ff00 : 0x22c55e, lbl: 'Calm / Trigger' },
+        { x0: -0.95, x1: 0.35, col: hc ? 0xffff00 : 0xfbbf24, lbl: 'Rising' },
+        { x0: 0.35, x1: 1.05, col: hc ? 0xff4dff : 0xef4444, lbl: 'Peak' },
+        { x0: 1.05, x1: 2.25, col: hc ? 0x00ffff : 0x38bdf8, lbl: 'Recover' }
+      ];
+      zones.forEach(function (z) {
+        var zw = z.x1 - z.x0;
+        var pane = new T.Mesh(new T.BoxGeometry(zw, 1.95, 0.04), new T.MeshStandardMaterial({ color: z.col, emissive: z.col, emissiveIntensity: 0.14, transparent: true, opacity: hc ? 0.16 : 0.12 }));
+        pane.position.set((z.x0 + z.x1) / 2, 0.98, -0.56); S.model.add(pane);
+      });
+      var phases = Array.isArray(m.phases) ? m.phases : [];
+      var pts = [];
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var sx = function (i, n) { return ((i / Math.max(1, n - 1)) - 0.5) * 4.2; };
+      var sy = function (ySvg) { return Math.max(0.18, (130 - ySvg) / 112 * 1.72); };
+      phases.forEach(function (p, i) {
+        var x = sx(i, phases.length), y = sy(p.y);
+        pts.push(new T.Vector3(x, y, 0));
+        var isCur = Number(p.phase) === Number(m.cur);
+        var pCol = parseInt(String(p.color || '#38bdf8').replace('#', ''), 16) || 0x38bdf8;
+        if (hc) pCol = isCur ? 0x00ff00 : (p.phase <= 2 ? 0x00ffff : (p.phase <= 5 ? 0xff4dff : 0xffff00));
+        var pillar = new T.Mesh(new T.CylinderGeometry(isCur ? 0.08 : 0.048, isCur ? 0.095 : 0.056, y, 12), new T.MeshStandardMaterial({ color: pCol, emissive: pCol, emissiveIntensity: isCur ? 0.42 : 0.18, roughness: 0.3 }));
+        pillar.position.set(x, y / 2, 0); S.model.add(pillar);
+        var orb = new T.Mesh(new T.SphereGeometry(isCur ? 0.16 : 0.095, 16, 14), new T.MeshStandardMaterial({ color: pCol, emissive: pCol, emissiveIntensity: isCur ? 0.58 : 0.25, roughness: 0.2 }));
+        orb.position.set(x, y, 0); S.model.add(orb);
+        if (isCur) {
+          var halo = new T.Mesh(new T.TorusGeometry(0.24, 0.025, 10, 28), new T.MeshStandardMaterial({ color: pCol, emissive: pCol, emissiveIntensity: 0.5 }));
+          halo.position.set(x, y, 0); S.model.add(halo);
+        }
+        if (mkLbl) {
+          var tag = 'P' + p.phase + (isCur ? ': ' + String(p.name || '').slice(0, 14) : '');
+          var lb = mkLbl(T, tag, { pos: [x, y + (isCur ? 0.38 : 0.26), 0], color: isCur ? '#fef3c7' : '#e2e8f0', border: hc ? (isCur ? '#00ff00' : '#ffff00') : (p.color || '#38bdf8'), height: isCur ? 0.18 : 0.14, hc: hc });
+          if (lb) S.model.add(lb);
+        }
+      });
+      if (pts.length >= 2) {
+        var cCol = hc ? 0xffff00 : 0x2dd4bf;
+        S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 42, 0.055, 10, false), new T.MeshStandardMaterial({ color: cCol, emissive: cCol, emissiveIntensity: hc ? 0.4 : 0.28, roughness: 0.25 })));
+      }
+      S.target.set(0, 0.85, -0.05);
+      S.fitPts = [
+        new T.Vector3(-2.65, -0.22, -0.82),
+        new T.Vector3(2.65, -0.22, 0.72),
+        new T.Vector3(-2.65, 2.38, 0.72),
+        new T.Vector3(2.65, 2.38, -0.82)
+      ];
+    }
+  };
 
   window.StemLab.registerTool('schoolBehaviorToolkit', {
     icon: '🏫',

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">
+<title>Triage Framework &amp; Multi-Year Roadmap — PPS Accessibility Pilot (v9 Draft)</title>
+<style>
+  :root {
+    --navy: #0f2942;
+    --teal: #0d6e6e;
+    --blue: #1e3a8a;
+    --blue-bg: #eff6ff;
+    --green: #14532d;
+    --green-bg: #f0fdf4;
+    --amber: #78350f;
+    --amber-bg: #fef3c7;
+    --red: #7f1d1d;
+    --red-bg: #fef2f2;
+    --text: #0f172a;
+    --muted: #334155;
+    --border: #cbd5e1;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--navy);
+    color: #ffffff;
+    padding: 0.65rem 1rem;
+    font-weight: 700;
+    text-decoration: none;
+    z-index: 1000;
+  }
+  .skip-link:focus { left: 0.5rem; top: 0.5rem; outline: 3px solid #ffd166; }
+  a { color: #005082; font-weight: 600; }
+  a:focus-visible, .table-wrap:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  header.hero {
+    background: linear-gradient(135deg, #0f2942, #0d6e6e);
+    color: #ffffff;
+    padding: 2rem 1.25rem;
+    border-bottom: 5px solid #f4c44e;
+  }
+  header.hero a { color: #fde68a; }
+  header.hero a:focus-visible { outline: 3px solid #ffd166; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  .kicker {
+    margin: 0 0 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fde68a;
+  }
+  header h1 { margin: 0 0 0.5rem; font-size: 1.85rem; line-height: 1.2; }
+  header p.lead { margin: 0; max-width: 78ch; color: #e2e8f0; font-size: 1rem; }
+  nav.crumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+  }
+  main { max-width: 1080px; margin: 1.5rem auto 3rem; padding: 0 1.25rem; }
+  section.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.35rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.28rem;
+    color: var(--navy);
+    border-left: 5px solid var(--teal);
+    padding-left: 0.65rem;
+  }
+  h3 { margin: 1.1rem 0 0.45rem; font-size: 1.04rem; color: var(--navy); }
+  p { margin: 0 0 0.75rem; }
+  ul, ol { margin: 0 0 0.85rem; padding-left: 1.35rem; }
+  li { margin-bottom: 0.35rem; }
+  .callout {
+    border-radius: 8px;
+    padding: 0.9rem 1.1rem;
+    margin: 0.85rem 0;
+    font-size: 0.93rem;
+  }
+  .callout.info { background: var(--blue-bg); border: 1px solid #93c5fd; border-left: 5px solid #1d4ed8; color: var(--blue); }
+  .callout.warn { background: var(--amber-bg); border: 1px solid #f59e0b; border-left: 5px solid #b45309; color: var(--amber); }
+  .callout.ok { background: var(--green-bg); border: 1px solid #86efac; border-left: 5px solid #15803d; color: var(--green); }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--navy);
+    border-radius: 10px;
+    padding: 0.95rem 1.05rem;
+  }
+  .kpi strong { display: block; font-size: 1.45rem; color: var(--navy); line-height: 1.2; }
+  .kpi span { display: block; font-size: 0.84rem; color: var(--muted); margin-top: 0.2rem; }
+  .table-wrap { width: 100%; overflow-x: auto; margin: 0.75rem 0 0.5rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
+  th, td { border: 1px solid var(--border); padding: 0.55rem 0.65rem; text-align: left; vertical-align: top; }
+  thead th { background: var(--navy); color: #ffffff; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  code {
+    background: #f1f5f9;
+    padding: 0.08rem 0.35rem;
+    border-radius: 4px;
+    font-size: 0.87em;
+    color: #0f172a;
+    word-break: break-word;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.12rem 0.48rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .tag-t1 { background: var(--red-bg); color: var(--red); border-color: #fca5a5; }
+  .tag-t2 { background: var(--amber-bg); color: var(--amber); border-color: #fcd34d; }
+  .tag-t3 { background: var(--blue-bg); color: var(--blue); border-color: #93c5fd; }
+  .tag-arch { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+  .tag-ext { background: #f3e8ff; color: #581c87; border-color: #d8b4fe; }
+  .tag-out { background: #e2e8f0; color: #0f172a; border-color: #94a3b8; }
+  .phase-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1rem;
+    margin-top: 0.75rem;
+  }
+  .phase {
+    border: 1px solid var(--border);
+    border-top: 5px solid var(--teal);
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+    background: #ffffff;
+  }
+  .phase.p1 { border-top-color: #b91c1c; }
+  .phase.p2 { border-top-color: #0d6e6e; }
+  .phase.p3 { border-top-color: #0f2942; }
+  .phase h3 { margin-top: 0; }
+  .fine { font-size: 0.85rem; color: var(--muted); }
+  footer {
+    max-width: 1080px;
+    margin: 0 auto 2.5rem;
+    padding: 0 1.25rem;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  @media print {
+    body { background: #ffffff; font-size: 10pt; }
+    header.hero { background: #0f2942 !important; padding: 1.2rem 1rem; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    section.card { break-inside: avoid; box-shadow: none; }
+    nav.crumb, .skip-link { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Portland Public Schools (Maine) · Draft for v9 Showcase Package · Unsigned Planning Document</p>
+    <h1>Document Triage Framework &amp; Multi-Year Accessibility Roadmap</h1>
+    <p class="lead">A practical, human-in-the-loop plan for triaging PPS public documents ahead of the April 26, 2027 DOJ ADA Title II deadline, honoring on-demand requests immediately under 28 CFR &sect; 35.160, and scaling multilingual verification responsibly across Years 1&ndash;3.</p>
+    <nav class="crumb" aria-label="Related showcase documents">
+      <a href="00_START_HERE.html">&larr; Main Showcase Portal</a>
+      <a href="01_EXECUTIVE_SUMMARY_FOR_PPS_LEADERSHIP.html">Executive Briefing</a>
+      <a href="REQUEST_ACCESSIBLE_COPY.html">Request Accessible Copy Form</a>
+      <a href="FINALSITE_UPLOAD_MANIFEST.html">Finalsite Upload Manifest</a>
+      <a href="04_FPPS_USM_ROUX_FUNDING_BRIEF.html">FPPS / University Funding Brief</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content">
+  <div class="callout warn" role="note">
+    <strong>Draft Status &amp; Baseline Note:</strong> Prepared December 20, 2026 as a planning draft for the v9 showcase package. Counts marked <em>(v8 baseline)</em> come from an independent on-disk audit of <code>AlloFlow-PPS-Evidence-Package-UPDATED-v8</code> (990 folders, 96 multilingual folders) and <strong>must be regenerated automatically</strong> after Batches 2&ndash;4 are re-run through the post&ndash;December 19 remediation pipeline. Items marked <code>[CONFIRM WITH PPS]</code> require district approval before live publication. Automated checks never certify legal WCAG, PDF/UA, or Title VI compliance.
+  </div>
+
+  <div class="kpis" role="region" aria-label="Key planning horizons">
+    <div class="kpi"><strong>127 Days (~18 Wks)</strong><span>Dec 20, 2026 &rarr; April 26, 2027 DOJ ADA Title II deadline</span></div>
+    <div class="kpi"><strong>~1,310 Active Est.</strong><span>Estimated district-wide active public PDFs (~79% raw footprint archivable)</span></div>
+    <div class="kpi"><strong>25 Core Docs</strong><span>Wave 1 multilingual vital core (18,680 EN words) vs. spreading review too thin</span></div>
+    <div class="kpi"><strong>$0 Software Donation</strong><span>AlloFlow AGPL-3.0 drafts donated free; human review is the budgeted need</span></div>
+  </div>
+
+  <section class="card" aria-labelledby="legal-boundary">
+    <h2 id="legal-boundary">1. The Legal Boundary: What Can (and Cannot) Be Phased</h2>
+    <p>A multi-year plan is good operational discipline &mdash; provided it respects federal compliance dates under <strong>28 CFR Part 35, Subpart H</strong> (as amended by <strong>91 FR 20902</strong>, April 20, 2026):</p>
+    <div class="callout info">
+      <strong>Core Rule:</strong> Because Portland Public Schools is a dependent municipal school department of the City of Portland (2020 Census population: 68,408), <strong>active public web content and PDFs must target April 26, 2027</strong> (<code>28 CFR &sect; 35.200(b)(1)</code>). Active enrollment forms, health consents, handbooks, or active policies cannot simply be deferred to Year 2 or Year 3 and described as compliant on April 27.
+    </div>
+    <ul>
+      <li><strong>Legally archivable (<code>28 CFR &sect; 35.201</code>):</strong> Pre-deadline files retained solely for reference/recordkeeping, unchanged, and stored in a clearly labeled archive area &mdash; plus preexisting documents <em>not currently used</em> to apply for, access, or participate in district programs.</li>
+      <li><strong>Ongoing on-request duty (<code>28 CFR &sect; 35.160</code>):</strong> Even properly archived files must be provided promptly in an accessible format upon request by a person with a disability.</li>
+      <li><strong>What lawfully spans Years 2&ndash;3:</strong> Expanding human-verified multilingual coverage beyond the highest-priority Title VI vital core, upgrading Grade 1 Braille drafts to certified Grade 2/UEB &amp; Nemeth as needed, filling missing TTS audio languages as local voices mature, internal staff-facing documentation, and sustainable annual Day-2 refresh workflows.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="triage-buckets">
+    <h2 id="triage-buckets">2. Six-Bucket Triage Taxonomy (v8 Baseline Pending v9 Re-Audit)</h2>
+    <p>Every file exported from Finalsite, BoardDocs/Diligent, and Google Drive should carry one explicit triage label so PPS Communications, MMC, student fellows, and legal counsel review the highest-impact items first rather than spending equal time on expired archives.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Document triage taxonomy table">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Triage Tag</th>
+            <th scope="col">Document Scope &amp; Examples</th>
+            <th scope="col">v8 Baseline Indicator</th>
+            <th scope="col">Required Treatment &amp; Timing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><span class="tag tag-t1">T1_ACTIVE_VITAL</span></th>
+            <td>Current enrollment, Pre-K lottery, health/SBHC consents, CEP meal &amp; allergen sheets, safety/device agreements, MUSER/SPED/504/McKinney-Vento/Title IX notices, current calendars &amp; bell schedules, <strong>24 interactive AcroForm PDFs</strong> (1,013 widgets).</td>
+            <td>Core subset of active docs; includes <strong>25 Wave 1 multilingual vital docs</strong> (18,680 EN words &mdash; see <code>WAVE1_VITAL_CORE_CANDIDATES.md</code>).</td>
+            <td><strong>Year 1 &middot; First in queue (Weeks 1&ndash;6).</strong> Mandatory human QA + assistive-tech testing (NVDA/JAWS/VoiceOver) on forms; full native-language review on priority vital notices.</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="tag tag-t2">T2_ACTIVE_CORE</span></th>
+            <td>Active school/program handbooks (18 portals), HS/PATHS/PAE course catalogs, Pre-K&ndash;12 Family Learning Guides, current FY26/FY27 budgets, high-traffic active Board policies (Books A, G, I, J, K).</td>
+            <td>Many short 1&ndash;2p policies exist among <strong>514 short docs</strong>; tag text-only ones <code>CONVERT_TO_HTML</code>.</td>
+            <td><strong>Year 1 &middot; Weeks 5&ndash;12.</strong> Convert short text-only policies to native Finalsite HTML (cheaper &amp; auto-translatable); human-verify full tables/figures on handbooks, catalogs &amp; budgets after v9 re-run.</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="tag tag-t3">T3_ACTIVE_LONG_TAIL</span></th>
+            <td>Remaining active school flyers, current-cycle Board/committee agenda packets, active staff CBAs/bulletins, lower-traffic active exhibits and reference guides.</td>
+            <td>Remaining active pool pending Day-1 Finalsite CSV inventory.</td>
+            <td><strong>Year 1 &middot; Weeks 12&ndash;18.</strong> Pre-remediate + structured human verification before April 26, 2027; retire obsolete files instead of remediating them.</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="tag tag-arch">ARCHIVE_EXEMPT_35_201</span></th>
+            <td>Historical budgets (e.g., FY2013&ndash;FY2025), expired calendars/handbooks, prior-year board packets, 2015&ndash;2022 PAE enrollment charts, past graduation programs.</td>
+            <td><strong>112 docs (1,222 orig pp)</strong> dated &le;2024 + <strong>19+ FY25/SY25/2024&ndash;25</strong> docs; <strong>12 expired docs</strong> found inside v8 <code>multilingual/</code>.</td>
+            <td><strong>Move to labeled DOJ Archive container</strong> prior to April 26, 2027 paired with Request Accessible Copy link. Do <em>not</em> spend upfront vendor/fellow hours unless requested.</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="tag tag-ext">EXTERNAL_THIRD_PARTY</span></th>
+            <td>Documents authored externally or co-authored (Maine DOE allocations/ESEA lists, City of Portland Charter/appropriations, Cutler Institute, Be SMART brochures, NMRC guides, Greater Portland Health).</td>
+            <td><strong>~52 heuristic hits</strong> in v8; requires human ownership verification.</td>
+            <td><strong>Legal review &amp; attribution check.</strong> Request accessible originals from issuing agency where feasible; assess district obligation for embedded/adopted program documents <code>[CONFIRM WITH PPS LEGAL]</code>.</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="tag tag-out">OUT_OF_SCOPE_FPPS</span></th>
+            <td>Foundation for Portland Public Schools grant flyers and brochures accidentally bundled into PPS multilingual counts.</td>
+            <td><strong>3 docs (1,050 EN words)</strong> in v8 <code>multilingual/</code> (<code>376</code>, <code>377</code>, <code>99_fpps_*</code>).</td>
+            <td><strong>Remove from PPS portal</strong> in v9 and keep exclusively in the separate FPPS package.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine"><strong>Additional operational flag &mdash; <code>REQUIRES_RE_EXTRACTION</code>:</strong> Any document where the source PDF contains detected tables, images, or kerning issues (e.g., v8 Batches 2&ndash;4 flattened tables/figures and 28 spaced-kerning PDFs) must fail closed and be re-extracted cleanly <em>before</em> entering human review.</p>
+  </section>
+
+  <section class="card" aria-labelledby="pull-forward">
+    <h2 id="pull-forward">3. On-Demand Pull-Forward Policy (28 CFR &sect; 35.160)</h2>
+    <p>Whenever a student, parent, guardian, resident, or staff member requests <strong>any archived, queued, or lower-tier document</strong> earlier than its scheduled batch, that document immediately <strong>jumps to the front of the human-review queue</strong>.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="On-demand pull-forward response targets">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Request Priority</th>
+            <th scope="col">Examples</th>
+            <th scope="col">Initial Acknowledgment*</th>
+            <th scope="col">Target Delivery of Human-Reviewed Copy*</th>
+            <th scope="col">Handling Owner*</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><strong>Urgent / Time-Sensitive</strong></th>
+            <td>Health/medication consent, active IEP/MUSER/504 meeting notice, discipline/restraint notice, imminent enrollment or lottery deadline, school closure/safety alert.</td>
+            <td>Same or next business day</td>
+            <td><strong>1&ndash;2 business days</strong> (interim phone/interpreter support immediately via MMC if translation is pending).</td>
+            <td>PPS Communications + SPED / MMC / Issuing School <code>[CONFIRM WITH PPS]</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><strong>Standard Archive or Queued Item</strong></th>
+            <td>Short-to-medium archived flyer, prior-year calendar, policy exhibit, course sheet, or queued Tier 2&ndash;3 document.</td>
+            <td>Within 2 business days</td>
+            <td><strong>3&ndash;5 business days</strong> for HTML + PDF/UA-2; quote exact ETA if professional translation or certified Braille is needed.</td>
+            <td>PPS Communications + Review Fellow Pool <code>[CONFIRM WITH PPS]</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><strong>Large / Specialized Request</strong></th>
+            <td>100+ page historical budget book, complex board packet, certified Grade 2/UEB or Nemeth math Braille, or rare-language legal document.</td>
+            <td>Within 2 business days</td>
+            <td>Prioritized section(s) first within 3&ndash;5 business days; full file schedule confirmed in writing (or certified external vendor / Maine CITE / APH pathway).</td>
+            <td>Accessibility Lead + Legal / MMC / External Specialist <code>[CONFIRM WITH PPS]</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">*All response targets, intake routing, and owners are proposed templates and must be confirmed and adopted by PPS leadership before posting publicly. Every fulfilled request should be published back to the site (if non-confidential) so the same fix benefits all future families.</p>
+  </section>
+
+  <section class="card" aria-labelledby="multi-year">
+    <h2 id="multi-year">4. Three-Year Implementation Roadmap</h2>
+    <div class="phase-grid">
+      <article class="phase p1">
+        <h3>Year 1 &middot; Compliance Sprint<br><span class="fine">Dec 20, 2026 &rarr; April 26, 2027 (~18 Wks)</span></h3>
+        <ul>
+          <li><strong>Pre-Sprint (Late Dec&ndash;Early Jan):</strong> Re-run v8 Batches 2&ndash;4 &amp; 47 B2 multilingual docs with intact tables, figures, kerning &amp; Dec 19 checks; drop 3 FPPS &amp; 12 expired multilingual docs; fix showcase count drift &amp; <code>REQUEST_ACCESSIBLE_COPY.html</code>.</li>
+          <li><strong>Day-1 CMS Export:</strong> Pull native Finalsite Resource Manager CSV + active BoardDocs list to close the <strong>844 unmatched URLs</strong> and lock true archive counts.</li>
+          <li><strong>Active English Backlog:</strong> Clear <code>T1</code> &rarr; <code>T2</code> (converting short policies to HTML) &rarr; <code>T3</code> (~120&ndash;250 human QA hrs w/ fixed pipeline + AT testing on 24 fillable forms).</li>
+          <li><strong>DOJ Archive + Live Intake:</strong> Segregate ~79% historical PDFs under <code>&sect; 35.201</code> and wire up the on-request pull-forward form (<code>&sect; 35.160</code>).</li>
+          <li><strong>Wave 1 Multilingual Core:</strong> Human-review the curated <strong>25 active vital family docs (18,680 EN words)</strong> using bilingual fellows ($20&ndash;$25/hr) + fairly paid low-resource community reviewers ($35&ndash;$50/hr; confirm <strong>MOU &sect; 7.0</strong> approval before paying PPS staff). Regenerate optional Piper TTS audio <em>after</em> wording sign-off.</li>
+        </ul>
+      </article>
+      <article class="phase p2">
+        <h3>Year 2 &middot; Multilingual &amp; Format Depth<br><span class="fine">FY2028 &middot; May 2027 &ndash; June 2028</span></h3>
+        <ul>
+          <li><strong>Expand Vital Multilingual Library:</strong> Scale human-verified editions from 20&ndash;30 core docs toward the full active ~80 vital-doc library (~66K+ EN words), prioritizing low-resource community languages (<code>so, km, ach, ln, rw, fa</code>) and clearing all residual translation advisories.</li>
+          <li><strong>Alternate-Format Upgrades:</strong> Add certified Grade 2/UEB &amp; Nemeth math Braille workflows via TVI partners where needed; add audio for the 5 missing languages (<code>so, km, rw, ln, ach</code>) once high-accuracy voices are vetted.</li>
+          <li><strong>Fellowship Cohort 2:</strong> Transition review workflow to a recurring USM / SMCC / Roux practicum or stipend cohort to cut reliance on out-of-state vendors.</li>
+          <li><strong>On-Demand Backlog Logging:</strong> Track every <code>&sect; 35.160</code> request to guide which archived/long-tail records warrant permanent HTML conversion.</li>
+        </ul>
+      </article>
+      <article class="phase p3">
+        <h3>Year 3 &middot; Sustainable Steady State<br><span class="fine">FY2029+ &middot; Ongoing Operations</span></h3>
+        <ul>
+          <li><strong>Day-2 Publishing Gate:</strong> Every newly created calendar, handbook, budget, and form is built HTML-first or pre-remediated + human-checked <em>at publication</em> (~15&ndash;38 QA hrs/yr estimated for ~300&ndash;450 refreshed docs).</li>
+          <li><strong>Broader Equity Coverage:</strong> Extend workflows to internal staff/educator resources, school-level newsletters, and high-value classroom templates (outside public Title II minimum).</li>
+          <li><strong>Open-Source Replication Study:</strong> Publish an anonymized outcomes report with USM / SMCC / Roux documenting actual error-catch rates, human-review minutes per document tier, and cost per verified page for other U.S. school districts.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="honest-gate">
+    <h2 id="honest-gate">5. Pre-Publication Quality Gate &amp; Realistic Value Context</h2>
+    <div class="callout ok">
+      <strong>Human-Sign-Off Standard:</strong> No document moves from <em>unsigned review draft</em> to <em>live district publication</em> until (1) automated checks pass (veraPDF PDF/UA-2, axe-core, IBM Equal Access, Dec 19 link/table-cell/signed-reading guards), (2) any source-table or image extraction passes completeness checks (zero flattened budget/nutrition/schedule tables, zero garbled kerning), and (3) a named human reviewer verifies visual fidelity, reading order, alt text, factual accuracy, and (for non-English editions) native-language clarity.
+    </div>
+    <ul>
+      <li><strong>Why human review is budgeted honestly:</strong> Full line-by-line review of the <strong>25 Wave 1 docs</strong> &times; 11 languages (205,480 target-equiv words) runs <strong>656&ndash;1,059 hrs</strong> (<strong>~$19.8K&ndash;$45.1K</strong> local, or <strong>~$17.7K&ndash;$31.4K</strong> commercial MTPE). Scaling to all 81 active docs (~727,485 target-equiv words) requires <strong>2,322&ndash;3,748 hrs</strong> locally (<strong>$81K&ndash;$187K</strong>) or <strong>$63K&ndash;$111K</strong> commercial MTPE &mdash; far above the $1,050&ndash;$2,500 placeholder in earlier draft notes. Triage solves that cleanly across Years 1&ndash;2.</li>
+      <li><strong>Realistic net value of the donated drafts</strong> (after fixing Batches 2&ndash;4 and subtracting realistic human-review costs): <strong>~$18,000&ndash;$43,000</strong> for active English ADA Title II documents alone (~6,120 pp vs. traditional $4&ndash;$10/p manual vendors; smaller vs. $1&ndash;$2/p hybrid vendors), and up to <strong>~$70,000&ndash;$169,000</strong> if PPS also uses the active 81-doc multilingual drafts across Years 1&ndash;2 &mdash; plus ongoing Day-2 savings of <strong>~$8,000&ndash;$25,000/yr</strong> once institutionalized.</li>
+      <li><strong>What this plan avoids:</strong> Defending even a single Title II lawsuit (direct private right of action, court-ordered remediation, and statutory attorneys&rsquo; fees under <code>42 U.S.C. &sect; 12205</code>) or a multi-year OCR Resolution Agreement typically costs far more than proactive, human-verified compliance.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Draft prepared for review &amp; integration into the PPS Accessibility Showcase v9 package &middot; AlloFlow (GNU AGPL v3, $0 software) &middot; Public documents only &middot; Zero student data &middot; Unsigned planning document.</p>
+</footer>
+</body>
+</html>

@@ -731,6 +731,7 @@
       var k = String(ev.key || '').toLowerCase();
       if (k === 'escape' && doc.body.classList.contains('wc-board-mode')) { ev.preventDefault(); CORE.wireBoardEscapeFocus(doc, { toggleId: 'wc-board-toggle' }); return; }
       if (CORE.isSingleKeyDisabled(doc)) return;
+      if (k === 'a' && $('wc-text-size')) { ev.preventDefault(); $('wc-text-size').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('wc-board-toggle').click(); return; }
       if (k === 'z') { ev.preventDefault(); performUndo(); return; }
       var onCtrl = (k === ' ' || k === 'enter') && tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]');

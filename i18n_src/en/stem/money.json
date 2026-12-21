@@ -1,5 +1,13 @@
 {
   "money": {
+    "study_2d": "2D chart",
+    "study_3d": "3D growth towers",
+    "study_compare": "Compare",
+    "study_views": "Compound growth views",
+    "study_leg_prin": "Principal",
+    "study_leg_simple": "Interest on principal",
+    "study_leg_extra": "Extra from compounding",
+    "study_leg_sel": "Selected year",
     "increase_item_weight": "Increase item weight",
     "answer_shown_try_next": "Answer shown. Try the next one.",
     "retire_late_start_no_years": "A start 10 years later leaves no years to save before retirement, so all of this money comes from starting earlier.",

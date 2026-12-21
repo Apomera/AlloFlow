@@ -61,6 +61,8 @@ const capabilitiesOutputSchema = z.object({
     ).length(2),
     ocrLanguage: z.string(),
     bundledTesseractLanguages: z.array(z.string()).optional(),
+    wtpdfProfiles: z.array(z.enum(["wt1a", "wt1r"])).optional(),
+    iso32005Normalization: z.boolean().optional(),
     privacySafeReportTool: z.literal(true),
     independentPdfUaValidation: z.literal(true),
   }),
@@ -75,7 +77,7 @@ const capabilitiesOutputSchema = z.object({
   localCompanion: z.object({
     available: z.literal(true),
     transport: z.literal("stdio"),
-    advertisedTools: z.literal(47),
+    advertisedTools: z.literal(50),
     note: z.string(),
   }),
   dataHandling: z.string(),
@@ -218,7 +220,7 @@ function registerPilotTools(server: McpServer): void {
     {
       title: "Get a privacy-safe remediation report",
       description:
-        "Return an integrity-checked, owner-bound quality summary for a completed job. Unknown and document-derived fields are stripped before the report enters the MCP transcript. Bounded veraPDF PDF/UA-1 evidence is included when available; unavailable is reported explicitly and no conformance certificate is implied.",
+        "Return an integrity-checked, owner-bound quality summary for a completed job. Unknown and document-derived fields are stripped before the report enters the MCP transcript. Bounded veraPDF PDF/UA-1 or PDF/UA-2 evidence is included when available; unavailable is reported explicitly and no conformance certificate is implied.",
       inputSchema: z.object({
         jobId: z.string().regex(/^job_[0-9a-f]{32}$/u),
       }),

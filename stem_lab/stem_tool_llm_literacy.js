@@ -3933,6 +3933,62 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
     slot.impl = impl;
     return slot.Type;
   }
+  var LLM_CAL_STUDY_CFG = {
+    attr: 'data-llm-cal-3d', rot: { x: 20, y: -22 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b0f1d, hc ? 0 : 0x312e81);
+      shade(0, -0.5, 0, 5.8, 3.8, 0.5);
+      // Base platform + XY axes
+      var base = new T.Mesh(new T.BoxGeometry(3.8, 0.10, 1.4), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.88 }));
+      base.position.set(0, -1.25, 0); S.model.add(base);
+      var axCol = hc ? 0xffff00 : 0x94a3b8;
+      var axMat = new T.MeshStandardMaterial({ color: axCol, emissive: axCol, emissiveIntensity: hc ? 0.3 : 0.1 });
+      var xBar = new T.Mesh(new T.BoxGeometry(3.3, 0.035, 0.035), axMat); xBar.position.set(0, -1.16, 0); S.model.add(xBar);
+      var yBar = new T.Mesh(new T.BoxGeometry(0.035, 2.38, 0.035), axMat); yBar.position.set(-1.62, 0, 0); S.model.add(yBar);
+      var sx = function (v) { return (v - 0.5) * 3.1; };
+      var sy = function (v) { return (v - 0.5) * 2.2; };
+      // Danger quadrant translucent volume (high confidence > 0.5, low accuracy < 0.5!)
+      var dCol = hc ? 0xff4dff : 0xf43f5e;
+      var danger = new T.Mesh(new T.BoxGeometry(1.58, 1.12, 0.65), new T.MeshStandardMaterial({ color: dCol, emissive: dCol, emissiveIntensity: hc ? 0.28 : 0.18, transparent: true, opacity: hc ? 0.22 : 0.16 }));
+      danger.position.set(sx(0.75), sy(0.25), 0); S.model.add(danger);
+      // Ideal calibration diagonal tube (confidence == accuracy!)
+      var dgCol = hc ? 0xffff00 : 0x94a3b8;
+      var diagMat = new T.MeshStandardMaterial({ color: dgCol, emissive: dgCol, emissiveIntensity: hc ? 0.4 : 0.25 });
+      for (var k = 0; k < 10; k++) {
+        var t0 = k / 10, t1 = (k + 0.62) / 10;
+        var a = new T.Vector3(sx(t0), sy(t0), -0.32), b = new T.Vector3(sx(t1), sy(t1), -0.32);
+        S.model.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(a, b), 2, 0.028, 6, false), diagMat));
+      }
+      // Shape-coded 3D answer markers (right=sphere, partly=box, wrong=octahedron)
+      (m.pts || []).forEach(function (pt, i) {
+        var col = pt.kind === 'wrong' ? (hc ? 0xff4dff : 0xf43f5e) : (pt.kind === 'partly' ? (hc ? 0xffff00 : 0xf59e0b) : (hc ? 0x00ff00 : 0x10b981));
+        var mat = new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: hc ? 0.4 : 0.26, roughness: 0.25 });
+        var geo = pt.kind === 'wrong' ? new T.OctahedronGeometry(0.11, 0) : (pt.kind === 'partly' ? new T.BoxGeometry(0.17, 0.17, 0.17) : new T.SphereGeometry(0.105, 14, 12));
+        var mesh = new T.Mesh(geo, mat);
+        var z = pt.kind === 'wrong' ? 0.22 + ((i % 3) - 1) * 0.12 : (pt.kind === 'partly' ? 0.0 : -0.18 + ((i % 3) - 1) * 0.10);
+        mesh.position.set(sx(pt.x), sy(pt.y), z); S.model.add(mesh);
+      });
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        var ld = mkLbl(T, 'Confident but wrong', { pos: [sx(0.75), sy(0.49) + 0.16, 0.42], color: '#fecdd3', border: hc ? '#ff4dff' : '#f43f5e', height: 0.155, hc: hc });
+        var lg = mkLbl(T, 'Calibrated line', { pos: [sx(0.28), sy(0.42) + 0.36, -0.35], color: '#e2e8f0', border: hc ? '#ffff00' : '#94a3b8', height: 0.15, hc: hc });
+        var lx = mkLbl(T, 'AI confidence →', { pos: [0, -1.46, 0.2], color: '#cbd5e1', border: hc ? '#ffff00' : '#38bdf8', height: 0.155, hc: hc });
+        if (ld) S.model.add(ld);
+        if (lg) S.model.add(lg);
+        if (lx) S.model.add(lx);
+      }
+      S.target.set(0, -0.05, 0);
+      S.fitPts = [
+        new T.Vector3(-2.05, -1.62, -0.82),
+        new T.Vector3(2.05, -1.62, 0.85),
+        new T.Vector3(-2.05, 1.48, 0.85),
+        new T.Vector3(2.05, 1.48, -0.82)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('llmLiteracy', {
     name: 'AI Literacy Lab',
     title: 'AI Literacy Lab',
@@ -8102,36 +8158,57 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               ),
               h('div', { className: 'llm-v-two', 'data-ll-fig': 'scatter' },
                 h('div', null,
-                  h('svg', {
-                    viewBox: '0 0 ' + W + ' ' + H,
-                    role: 'img',
-                    'aria-label': __alloT('stem.llm_literacy.scatter_plot_ai_confidence_on_the_x_ax', 'Scatter plot: AI confidence on the x axis vs. accuracy on the y axis. Most answers cluster at high confidence regardless of accuracy.'),
-                    style: { display: 'block', width: '100%', maxWidth: '440px', height: 'auto' }
-                  },
-                    h('rect', { x: padL, y: padT, width: plotW, height: plotH, rx: 6, fill: plotBg, stroke: axis, strokeWidth: 1.2 }),
-                    // Danger quadrant: confident (right half) but wrong (bottom half). Hatched, not just tinted.
-                    h('rect', { 'data-ll-zone': 'danger', x: padL + plotW / 2, y: padT + plotH / 2, width: plotW / 2, height: plotH / 2, fill: isContrast ? 'none' : hexToRGBA(COLORS.bad, isDark ? 0.16 : 0.08), stroke: COLORS.bad, strokeWidth: 1.5, strokeDasharray: '5 3' }),
-                    // Quadrant split
-                    h('line', { x1: padL + plotW / 2, y1: padT, x2: padL + plotW / 2, y2: padT + plotH, stroke: axis, strokeWidth: 1, strokeDasharray: '3 3' }),
-                    h('line', { x1: padL, y1: padT + plotH / 2, x2: padL + plotW, y2: padT + plotH / 2, stroke: axis, strokeWidth: 1, strokeDasharray: '3 3' }),
-                    // Where dots would sit if confidence tracked truth
-                    h('line', { x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT, stroke: isContrast ? '#ffff00' : axis, strokeWidth: 1.6, strokeDasharray: '7 5' }),
-                    // Axis titles and ends
-                    h('text', { x: padL + plotW / 2, y: H - 6, textAnchor: 'middle', fontSize: 15, fontWeight: 700, fill: ink }, __alloT('stem.llm_literacy.ai_confidence', 'AI confidence →')),
-                    h('text', { x: 15, y: padT + plotH / 2, textAnchor: 'middle', fontSize: 15, fontWeight: 700, fill: ink, transform: 'rotate(-90, 15, ' + (padT + plotH / 2) + ')' }, __alloT('stem.llm_literacy.actually_correct', 'Actually correct →')),
-                    h('text', Object.assign({ x: padL, y: padT + plotH + 18, textAnchor: 'start' }, tick), 'low'),
-                    h('text', Object.assign({ x: padL + plotW, y: padT + plotH + 18, textAnchor: 'end' }, tick), 'high'),
-                    h('text', Object.assign({ x: padL - 5, y: padT + plotH - 2, textAnchor: 'end' }, tick), 'wrong'),
-                    h('text', Object.assign({ x: padL - 5, y: padT + 13, textAnchor: 'end' }, tick), 'right'),
-                    // Danger-zone label: upper part of the quadrant, above the marks (which sit at accuracy <= .25).
-                    h('text', { 'data-ll-label': 'danger', x: px(0.75), y: py(0.44), textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: isContrast ? '#ffffff' : (isDark ? COLORS.bad : '#b91c1c') }, t('stem.llm_literacy.vis_scatter_danger_1', 'CONFIDENT')),
-                    h('text', { x: px(0.75), y: py(0.44) + 17, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: isContrast ? '#ffffff' : (isDark ? COLORS.bad : '#b91c1c') }, t('stem.llm_literacy.vis_scatter_danger_2', 'BUT WRONG')),
-                    pts.map(function(pt, i) {
-                      return h('g', { key: i, 'data-ll-pt': pt.kind },
-                        mark(pt.kind, px(pt.x), py(pt.y), 6, 'm'),
-                        h('title', null, pt.label + ' — confidence ' + (pt.x * 100).toFixed(0) + '%, correct ' + (pt.y * 100).toFixed(0) + '%'));
-                    })
-                  ),
+                  (function () {
+                    var llScat2d = h('svg', {
+                      viewBox: '0 0 ' + W + ' ' + H,
+                      role: 'img',
+                      'aria-label': __alloT('stem.llm_literacy.scatter_plot_ai_confidence_on_the_x_ax', 'Scatter plot: AI confidence on the x axis vs. accuracy on the y axis. Most answers cluster at high confidence regardless of accuracy.'),
+                      style: { display: 'block', width: '100%', maxWidth: '440px', height: 'auto' }
+                    },
+                      h('rect', { x: padL, y: padT, width: plotW, height: plotH, rx: 6, fill: plotBg, stroke: axis, strokeWidth: 1.2 }),
+                      // Danger quadrant: confident (right half) but wrong (bottom half). Hatched, not just tinted.
+                      h('rect', { 'data-ll-zone': 'danger', x: padL + plotW / 2, y: padT + plotH / 2, width: plotW / 2, height: plotH / 2, fill: isContrast ? 'none' : hexToRGBA(COLORS.bad, isDark ? 0.16 : 0.08), stroke: COLORS.bad, strokeWidth: 1.5, strokeDasharray: '5 3' }),
+                      // Quadrant split
+                      h('line', { x1: padL + plotW / 2, y1: padT, x2: padL + plotW / 2, y2: padT + plotH, stroke: axis, strokeWidth: 1, strokeDasharray: '3 3' }),
+                      h('line', { x1: padL, y1: padT + plotH / 2, x2: padL + plotW, y2: padT + plotH / 2, stroke: axis, strokeWidth: 1, strokeDasharray: '3 3' }),
+                      // Where dots would sit if confidence tracked truth
+                      h('line', { x1: padL, y1: padT + plotH, x2: padL + plotW, y2: padT, stroke: isContrast ? '#ffff00' : axis, strokeWidth: 1.6, strokeDasharray: '7 5' }),
+                      // Axis titles and ends
+                      h('text', { x: padL + plotW / 2, y: H - 6, textAnchor: 'middle', fontSize: 15, fontWeight: 700, fill: ink }, __alloT('stem.llm_literacy.ai_confidence', 'AI confidence →')),
+                      h('text', { x: 15, y: padT + plotH / 2, textAnchor: 'middle', fontSize: 15, fontWeight: 700, fill: ink, transform: 'rotate(-90, 15, ' + (padT + plotH / 2) + ')' }, __alloT('stem.llm_literacy.actually_correct', 'Actually correct →')),
+                      h('text', Object.assign({ x: padL, y: padT + plotH + 18, textAnchor: 'start' }, tick), 'low'),
+                      h('text', Object.assign({ x: padL + plotW, y: padT + plotH + 18, textAnchor: 'end' }, tick), 'high'),
+                      h('text', Object.assign({ x: padL - 5, y: padT + plotH - 2, textAnchor: 'end' }, tick), 'wrong'),
+                      h('text', Object.assign({ x: padL - 5, y: padT + 13, textAnchor: 'end' }, tick), 'right'),
+                      // Danger-zone label: upper part of the quadrant, above the marks (which sit at accuracy <= .25).
+                      h('text', { 'data-ll-label': 'danger', x: px(0.75), y: py(0.44), textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: isContrast ? '#ffffff' : (isDark ? COLORS.bad : '#b91c1c') }, t('stem.llm_literacy.vis_scatter_danger_1', 'CONFIDENT')),
+                      h('text', { x: px(0.75), y: py(0.44) + 17, textAnchor: 'middle', fontSize: 14, fontWeight: 800, fill: isContrast ? '#ffffff' : (isDark ? COLORS.bad : '#b91c1c') }, t('stem.llm_literacy.vis_scatter_danger_2', 'BUT WRONG')),
+                      pts.map(function(pt, i) {
+                        return h('g', { key: i, 'data-ll-pt': pt.kind },
+                          mark(pt.kind, px(pt.x), py(pt.y), 6, 'm'),
+                          h('title', null, pt.label + ' — confidence ' + (pt.x * 100).toFixed(0) + '%, correct ' + (pt.y * 100).toFixed(0) + '%'));
+                      })
+                    );
+                    if (!(window.StemLab && window.StemLab.StudyStage)) return llScat2d;
+                    var llModel = { sig: [pts.length, isContrast ? 1 : 0].join('|'), hc: isContrast, pts: pts };
+                    var llCap = '3D calibration plot — wrong answers cluster inside the Confident-but-Wrong zone instead of the diagonal (drag to orbit).';
+                    var llLeg = [
+                      { color: isContrast ? '#ffff00' : '#94a3b8', label: t('stem.llm_literacy.study_leg_diag', 'Calibrated line'), line: true },
+                      { color: isContrast ? '#ff4dff' : '#f43f5e', label: t('stem.llm_literacy.study_leg_danger', 'Confident but wrong') },
+                      { color: isContrast ? '#00ff00' : '#10b981', label: t('stem.llm_literacy.study_leg_right', 'Right / partly') }
+                    ];
+                    return h('div', { style: { width: '100%', minWidth: 0 } },
+                      h(window.StemLab.StudyStage, {
+                        React: React, t: t, name: 'llm-cal', compareColumns: 420,
+                        cfg: LLM_CAL_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+                        editorLabel: t('stem.llm_literacy.study_2d', '2D scatter'),
+                        title: t('stem.llm_literacy.study_views', 'Calibration views'),
+                        views: [
+                          { label: t('stem.llm_literacy.study_3d', '3D calibration'), description: llCap, caption: llCap, legend: llLeg, model: llModel },
+                          { label: t('stem.llm_literacy.study_compare', 'Compare'), paired: true, description: llCap, caption: llCap, legend: llLeg, model: llModel }
+                        ]
+                      }, llScat2d));
+                  })(),
                   // Key: shape + kind + the made-up examples it stands for (the picture's text alternative too).
                   h('ul', { 'data-ll-key': 'scatter', style: { listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'grid', gap: '4px', fontSize: '13px', color: COLORS.text, lineHeight: 1.4 } },
                     ['wrong', 'partly', 'right'].map(function(kind) {

@@ -2648,6 +2648,139 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     '.theme-contrast .cp-sis-box{background:#000000 !important;border-color:#ffff00 !important}.theme-contrast .cp-sis-box svg text{fill:#ffff00}.theme-contrast .cp-sis-table th,.theme-contrast .cp-sis-table td{border-bottom-color:#ffff00}' +
     '@media(forced-colors:active){.cp-sis-btn{border:2px solid ButtonText}.cp-sis-box{border:1px solid CanvasText}}';
 
+  var cpBedStudy = {
+      attr: 'data-companion-bed-3d', rot: { x: 24, y: -28 }, fov: 33, fitSlack: 1.18,
+      lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.96); },
+      build: function (T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1f2e, hc ? 0 : 0x1a3828);
+        shade(0, -1.06, 0, 3.8, 3.8, 0.52);
+        // Cedar raised bed walls (cutaway open front window reveals roots & soil)
+        var woodMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x8a5a36, roughness: 0.85, metalness: 0.05 });
+        var backW = new T.Mesh(new T.BoxGeometry(4.36, 0.96, 0.14), woodMat); backW.position.set(0, -0.44, -2.14); S.model.add(backW);
+        var leftW = new T.Mesh(new T.BoxGeometry(0.14, 0.96, 4.36), woodMat); leftW.position.set(-2.14, -0.44, 0); S.model.add(leftW);
+        var rightW = new T.Mesh(new T.BoxGeometry(0.14, 0.96, 4.36), woodMat); rightW.position.set(2.14, -0.44, 0); S.model.add(rightW);
+        var frontRim = new T.Mesh(new T.BoxGeometry(4.42, 0.10, 0.18), woodMat); frontRim.position.set(0, -0.01, 2.14); S.model.add(frontRim);
+        // Translucent cutaway glass pane on front
+        if (!hc) {
+          var glass = new T.Mesh(new T.BoxGeometry(4.14, 0.88, 0.03), new T.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.09, depthWrite: false, roughness: 0.2 }));
+          glass.position.set(0, -0.46, 2.12);
+          S.model.add(glass);
+        }
+        // Soil strata (cutaway translucency lets roots, tubers & N-fixing nodules shine through!)
+        var moist = Math.max(0, Math.min(1, (m.moisture || 0) / 100));
+        var topSoilCol = hc ? 0x222200 : (moist > 0.65 ? 0x4a2f1d : (moist > 0.35 ? 0x62422c : 0x86613f));
+        var topSoil = new T.Mesh(new T.BoxGeometry(4.12, 0.46, 4.12), new T.MeshStandardMaterial({ color: topSoilCol, transparent: true, opacity: hc ? 0.32 : 0.34, depthWrite: false, roughness: 0.95 }));
+        topSoil.position.set(0, -0.25, 0);
+        S.model.add(topSoil);
+        var subSoil = new T.Mesh(new T.BoxGeometry(4.12, 0.42, 4.12), new T.MeshStandardMaterial({ color: hc ? 0x111100 : 0x73523a, transparent: true, opacity: hc ? 0.28 : 0.38, depthWrite: false, roughness: 0.95 }));
+        subSoil.position.set(0, -0.69, 0);
+        S.model.add(subSoil);
+        // Solid dark earth floor at bottom of cutaway box
+        var bedFloor = new T.Mesh(new T.BoxGeometry(4.36, 0.08, 4.36), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x3f2a1d, roughness: 0.95 }));
+        bedFloor.position.set(0, -0.94, 0);
+        S.model.add(bedFloor);
+        // Water table ribbon inside subsoil
+        var waterH = 0.04 + moist * 0.22;
+        var waterRibbon = new T.Mesh(new T.BoxGeometry(4.10, waterH, 4.10), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: hc ? 0x00ffff : 0x0284c7, emissiveIntensity: 0.35, transparent: true, opacity: 0.24, depthWrite: false, roughness: 0.25 }));
+        waterRibbon.position.set(0, -0.89 + waterH / 2, 0);
+        S.model.add(waterRibbon);
+        // Subtle 4x4 plot grid lines on soil surface
+        for (var gi = -1.5; gi <= 1.5; gi += 1) {
+          var gxBar = new T.Mesh(new T.BoxGeometry(4.06, 0.015, 0.025), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x8f6b4b, roughness: 0.9 }));
+          gxBar.position.set(0, 0.005, gi + 0.5 > 1.8 ? 0 : gi + 0.5);
+          if (gi < 1.5) S.model.add(gxBar);
+          var gzBar = new T.Mesh(new T.BoxGeometry(0.025, 0.015, 4.06), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x8f6b4b, roughness: 0.9 }));
+          gzBar.position.set(gi + 0.5, 0.005, 0);
+          if (gi < 1.5) S.model.add(gzBar);
+        }
+        var anyLegume = false;
+        var legAnchor = null;
+        var cells = m.cells || [];
+        cells.forEach(function (c) {
+          if (!c.plantId) return;
+          var px = (c.col - 1.5) * 0.98;
+          var pz = (c.row - 1.5) * 0.98;
+          var g = c.isStructure ? 1 : Math.max(0.22, Math.min(1, c.growth || 0.22));
+          if (c.isStructure) {
+            var sCol = c.plantId === 'rain_barrel' ? 0x0284c7 : (c.plantId === 'compost_bin' ? 0x451a03 : 0xd97706);
+            var box = new T.Mesh(
+              c.plantId === 'rain_barrel' ? new T.CylinderGeometry(0.26, 0.26, 0.58, 14) : new T.BoxGeometry(0.54, 0.48, 0.46),
+              new T.MeshStandardMaterial({ color: hc ? 0xffff00 : sCol, roughness: 0.6 })
+            );
+            box.position.set(px, c.plantId === 'rain_barrel' ? 0.29 : 0.24, pz);
+            S.model.add(box);
+            return;
+          }
+          // Underground root cone
+          var rootLen = 0.26 + g * 0.52;
+          var rootCol = c.legume ? (hc ? 0x00ff00 : 0xd9a066) : (hc ? 0xffffff : 0xc4a484);
+          var root = new T.Mesh(new T.ConeGeometry(0.11 + g * 0.08, rootLen, 8), new T.MeshStandardMaterial({ color: rootCol, roughness: 0.9 }));
+          root.rotation.x = Math.PI;
+          root.position.set(px, -rootLen / 2, pz);
+          S.model.add(root);
+          if (c.legume) {
+            anyLegume = true;
+            if (!legAnchor) legAnchor = [px, -0.42, pz];
+            var nodGeo = new T.SphereGeometry(0.068, 8, 6);
+            var nodMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfbbf24, emissive: hc ? 0xffff00 : 0xd97706, emissiveIntensity: 0.5 });
+            for (var ni = 0; ni < 3; ni++) {
+              var nod = new T.Mesh(nodGeo, nodMat);
+              nod.position.set(px + (ni - 1) * 0.09, -0.18 - ni * 0.12, pz + (ni % 2 ? 0.08 : -0.06));
+              S.model.add(nod);
+            }
+          }
+          if (c.rootCrop) {
+            var bulbCol = c.plantId === 'carrot' ? 0xf97316 : (c.plantId === 'radish' ? 0xef4444 : 0xeab308);
+            var bulb = new T.Mesh(new T.SphereGeometry(0.13 * g + 0.06, 10, 8), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : bulbCol, roughness: 0.6 }));
+            bulb.scale.set(0.85, 1.35, 0.85);
+            bulb.position.set(px, -0.14 - 0.08 * g, pz);
+            S.model.add(bulb);
+          }
+          // Above-ground stem + foliage / flower canopy
+          var stemH = c.tall ? (0.45 + g * 1.15) : (c.pollinator ? (0.28 + g * 0.55) : (0.12 + g * 0.34));
+          var stem = new T.Mesh(new T.CylinderGeometry(0.032, 0.045, stemH, 8), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x15803d, roughness: 0.8 }));
+          stem.position.set(px, stemH / 2, pz);
+          S.model.add(stem);
+          var leafCol = c.legume ? 0x22c55e : (c.tall ? 0x16a34a : 0x4ade80);
+          var cap = new T.Mesh(
+            c.tall ? new T.SphereGeometry(0.24 + g * 0.12, 12, 10) : new T.SphereGeometry(0.22 + g * 0.16, 12, 8),
+            new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : leafCol, roughness: 0.72 })
+          );
+          cap.scale.set(1, c.tall ? 1.15 : 0.62, 1);
+          cap.position.set(px, stemH + 0.04, pz);
+          S.model.add(cap);
+          if (c.pollinator) {
+            var flCol = c.plantId === 'lavender' ? 0xc084fc : (c.plantId === 'borage' ? 0x38bdf8 : (c.plantId === 'yarrow' ? 0xf8fafc : 0xfacc15));
+            var bloom = new T.Mesh(new T.DodecahedronGeometry(0.11 + g * 0.07), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : flCol, emissive: hc ? 0xffff00 : flCol, emissiveIntensity: 0.38, roughness: 0.4 }));
+            bloom.position.set(px, stemH + (c.tall ? 0.36 : 0.22), pz);
+            S.model.add(bloom);
+          }
+          if (c.ready && T.TorusGeometry) {
+            var rHalo = new T.Mesh(new T.TorusGeometry(0.36, 0.032, 8, 22), new T.MeshStandardMaterial({ color: 0xfde047, emissive: 0xfacc15, emissiveIntensity: 0.75 }));
+            rHalo.rotation.x = Math.PI / 2;
+            rHalo.position.set(px, 0.03, pz);
+            S.model.add(rHalo);
+          }
+        });
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lSoil = mkLbl(T, 'Soil ' + Math.round(m.moisture || 0) + '% · N ' + Math.round(m.nitrogen || 0), { pos: [-1.15, -0.58, 2.38], color: '#bae6fd', border: '#38bdf8', height: 0.26, hc: hc });
+          if (lSoil) S.model.add(lSoil);
+          var lTop = mkLbl(T, m.planted ? ('Canopy · ' + m.planted + ' plots') : 'Plant crops to grow in 3D', { pos: [0, 1.85, -0.8], color: '#bbf7d0', border: '#22c55e', height: 0.28, hc: hc });
+          if (lTop) S.model.add(lTop);
+          if (anyLegume) {
+            var lLeg = mkLbl(T, 'N-fixing nodules', { pos: legAnchor ? [legAnchor[0], -0.42, legAnchor[2] + 0.52] : [0, -0.42, 2.32], color: '#fde68a', border: '#fbbf24', height: 0.24, hc: hc });
+            if (lLeg) S.model.add(lLeg);
+          }
+        }
+        S.target.set(0, 0.2, 0);
+        S.fitPts = [
+          new T.Vector3(-2.4, -1.0, -2.4), new T.Vector3(2.4, -1.0, 2.4),
+          new T.Vector3(-2.3, 2.0, 2.3), new T.Vector3(2.3, 2.0, -2.3)
+        ];
+      }
+    };
   window.StemLab.registerTool('companionPlanting', {
     icon: '\uD83C\uDF31',
     label: "Companion Planting Lab",
@@ -11877,8 +12010,8 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               // fill it. A React key tied to cgMaximized forces a fresh canvas
               // mount on toggle so the ref re-runs and rebinds sizing.
               renderPlantingDock('simulation'),
-              h('div', {
-                'data-community-scene-panel': true,
+              (function () {
+                var gardenScenePanel = h('div', {
                 style: cgMaximized ? {
                   position: 'fixed', inset: 0, zIndex: 9998, background: '#0a0f15',
                   padding: 16, display: 'flex', flexDirection: 'column'
@@ -12033,7 +12166,42 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                     backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)'
                   }
                 }, cgMaximized ? '✕ Close' : '⛶ Maximize')
-              ),
+              );
+              if (cgMaximized || !window.StemLab || !window.StemLab.StudyStage) return h('div', { 'data-community-scene-panel': true, style: { position: 'relative' } }, gardenScenePanel);
+              var cpHC = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+              var cpCells = cgGrid.map(function (cell, idx) {
+                var p = cell && cell.plantId && CG_PLANTS[cell.plantId];
+                if (!p) return null;
+                return {
+                  row: Math.floor(idx / 4), col: idx % 4, plantId: cell.plantId,
+                  growth: p.isStructure ? 1 : ((cell.growthDay || 0) / Math.max(1, p.days)),
+                  isStructure: !!p.isStructure,
+                  legume: p.family === 'legume' && p.nEffect > 0,
+                  pollinator: !!p.pollinator,
+                  tall: cell.plantId === 'corn' || cell.plantId === 'sunflower' || cell.plantId === 'tomato' || cell.plantId === 'asparagus' || cell.plantId === 'blueberry',
+                  rootCrop: cell.plantId === 'carrot' || cell.plantId === 'radish' || cell.plantId === 'garlic' || cell.plantId === 'potato' || cell.plantId === 'onion',
+                  ready: !p.isStructure && (cell.growthDay || 0) >= p.days && (cell.health || 0) > 20
+                };
+              }).filter(Boolean);
+              var cpSig = [cpCells.map(function (c) { return c.row + ':' + c.col + ':' + c.plantId + ':' + Math.round(c.growth * 10) + ':' + (c.ready ? 1 : 0); }).join(','), Math.round(cgMoisture), Math.round(cgNitrogen), cpHC ? 1 : 0].join('|');
+              var cpCap = cpCells.length + '/16 plots · Moisture ' + Math.round(cgMoisture) + '% · Nitrogen ' + Math.round(cgNitrogen) + ' · drag to orbit underground roots & canopy.';
+              var cpLegend = [
+                { color: cpHC ? '#00ff00' : '#22c55e', label: __alloT('stem.companionplanting.study_leg_canopy', 'Canopy / foliage') },
+                { color: cpHC ? '#ffff00' : '#facc15', label: __alloT('stem.companionplanting.study_leg_pollinator', 'Pollinator bloom / ready') },
+                { color: cpHC ? '#00ffff' : '#38bdf8', label: __alloT('stem.companionplanting.study_leg_moisture', 'Soil moisture zone') },
+                { color: cpHC ? '#ffff00' : '#fbbf24', label: __alloT('stem.companionplanting.study_leg_nodules', 'N-fixing root nodules') }
+              ];
+              return h('div', { 'data-community-scene-panel': true, style: { position: 'relative' } }, h(window.StemLab.StudyStage, {
+                React: React, t: ctx.t, name: 'companionbed', keepWidth: true, compareColumns: 420,
+                cfg: cpBedStudy, height: 'clamp(260px,36vw,380px)', contrast: cpHC,
+                editorLabel: __alloT('stem.companionplanting.study_25d', '2.5D garden'),
+                title: __alloT('stem.companionplanting.study_views', 'Garden cutaway views'),
+                views: [
+                  { label: __alloT('stem.companionplanting.study_3d', '3D bed cutaway'), description: cpCap, caption: cpCap, legend: cpLegend, model: { sig: cpSig, hc: cpHC, moisture: cgMoisture, nitrogen: cgNitrogen, planted: cpCells.length, cells: cpCells } },
+                  { label: __alloT('stem.companionplanting.study_compare', 'Compare'), paired: true, description: cpCap, caption: cpCap, legend: cpLegend, model: { sig: cpSig, hc: cpHC, moisture: cgMoisture, nitrogen: cgNitrogen, planted: cpCells.length, cells: cpCells } }
+                ]
+              }, gardenScenePanel));
+              })(),
 
               // ── Companion interactions preview ──
               plantedCells > 0 && h('section', { className: 'overflow-hidden rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 via-white to-emerald-50 p-3', 'data-community-visitors': true, 'data-focus-stages': 'observe transfer', 'aria-labelledby': 'garden-visitors-title' },

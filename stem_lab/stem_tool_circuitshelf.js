@@ -61,6 +61,148 @@
     }
   })();
 
+  var CS_BENCH_STUDY_CFG = {
+    attr: 'data-circuitshelf-3d', rot: { x: 28, y: -18 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var mode = String(m.mode || 'bench');
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x051118, hc ? 0 : 0x0e2c39);
+      shade(0, -0.5, 0, 6.2, 4.0, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var wireCol = hc ? 0x00ffff : 0x38bdf8;
+      var actCol = hc ? 0xffff00 : 0xfbbf24;
+      var okCol = hc ? 0x00ff00 : 0x34d399;
+      var wireMat = new T.MeshStandardMaterial({ color: wireCol, emissive: wireCol, emissiveIntensity: hc ? 0.55 : 0.28, metalness: 0.45, roughness: 0.35 });
+      var actMat = new T.MeshStandardMaterial({ color: actCol, emissive: actCol, emissiveIntensity: hc ? 0.55 : 0.35, roughness: 0.28 });
+      var okMat = new T.MeshStandardMaterial({ color: okCol, emissive: okCol, emissiveIntensity: hc ? 0.55 : 0.34, roughness: 0.28 });
+      // PCB breadboard deck + corner brass mounting vias
+      var pcb = new T.Mesh(new T.BoxGeometry(4.8, 0.14, 2.2), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0b2530, roughness: 0.78 }));
+      pcb.position.set(0, -0.07, 0); S.model.add(pcb);
+      [[-2.24, -0.94], [2.24, -0.94], [-2.24, 0.94], [2.24, 0.94]].forEach(function (v) {
+        var via = new T.Mesh(new T.CylinderGeometry(0.08, 0.08, 0.04, 14), actMat);
+        via.position.set(v[0], 0.02, v[1]); S.model.add(via);
+      });
+      function addTrace(pts, mat, rad) {
+        var curve = new T.CatmullRomCurve3(pts.map(function (p) { return new T.Vector3(p[0], p[1], p[2]); }));
+        S.model.add(new T.Mesh(new T.TubeGeometry(curve, 18, rad || 0.04, 8, false), mat || wireMat));
+      }
+      function addResistor(x, y, z, rotZ) {
+        var grp = new T.Group();
+        var body = new T.Mesh(new T.CylinderGeometry(0.11, 0.11, 0.52, 16), new T.MeshStandardMaterial({ color: hc ? 0x111111 : 0xd6a974, roughness: 0.45 }));
+        grp.add(body);
+        [-0.14, 0, 0.14].forEach(function (bo, bi) {
+          var band = new T.Mesh(new T.CylinderGeometry(0.118, 0.118, 0.045, 16), new T.MeshStandardMaterial({ color: [actCol, okCol, wireCol][bi % 3], emissive: [actCol, okCol, wireCol][bi % 3], emissiveIntensity: 0.25 }));
+          band.position.y = bo; grp.add(band);
+        });
+        grp.position.set(x, y, z);
+        if (rotZ) grp.rotation.z = rotZ;
+        S.model.add(grp);
+      }
+      function addMeter(x, z, col, text) {
+        var drum = new T.Mesh(new T.CylinderGeometry(0.24, 0.24, 0.26, 20), new T.MeshStandardMaterial({ color: hc ? 0x050505 : 0x0f2532, roughness: 0.4 }));
+        drum.position.set(x, 0.14, z); S.model.add(drum);
+        var ring = new T.Mesh(new T.TorusGeometry(0.25, 0.03, 10, 24), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.5 }));
+        ring.rotation.x = Math.PI / 2; ring.position.set(x, 0.28, z); S.model.add(ring);
+        if (mkLbl) {
+          var lb = mkLbl(T, text, { pos: [x, 0.58, z], color: '#f8fafc', border: hc ? '#ffff00' : (col === okCol ? '#34d399' : '#fbbf24'), height: 0.15, hc: hc });
+          if (lb) S.model.add(lb);
+        }
+      }
+      // Common DC battery tower on left (unless logic-gates mode)
+      if (mode !== 'logic-gates') {
+        var bat = new T.Mesh(new T.CylinderGeometry(0.18, 0.18, 0.56, 18), new T.MeshStandardMaterial({ color: hc ? 0x111111 : 0x1e293b, roughness: 0.4 }));
+        bat.position.set(-1.75, 0.28, 0); S.model.add(bat);
+        var cap = new T.Mesh(new T.CylinderGeometry(0.11, 0.11, 0.09, 14), actMat);
+        cap.position.set(-1.75, 0.6, 0); S.model.add(cap);
+        if (mkLbl) {
+          var bLbl = mkLbl(T, 'V supply', { pos: [-1.75, 0.92, 0], color: '#fef3c7', border: hc ? '#ffff00' : '#fbbf24', height: 0.15, hc: hc });
+          if (bLbl) S.model.add(bLbl);
+        }
+      }
+      if (mode === 'rc-charging') {
+        addTrace([[-1.75, 0.1, -0.15], [-1.75, 0.1, -0.72], [-0.55, 0.1, -0.72]], wireMat);
+        addResistor(-0.55, 0.16, -0.72, Math.PI / 2);
+        addTrace([[-0.25, 0.1, -0.72], [0.22, 0.1, -0.72], [0.22, 0.1, 0.0]], wireMat);
+        var capCan = new T.Mesh(new T.CylinderGeometry(0.20, 0.20, 0.52, 20), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f766e, emissive: hc ? 0x00ff00 : 0x0d9488, emissiveIntensity: 0.22 }));
+        capCan.position.set(0.22, 0.28, 0.0); S.model.add(capCan);
+        var capRing = new T.Mesh(new T.TorusGeometry(0.21, 0.03, 10, 22), actMat);
+        capRing.rotation.x = Math.PI / 2; capRing.position.set(0.22, 0.54, 0.0); S.model.add(capRing);
+        addTrace([[0.22, 0.1, 0.15], [0.22, 0.1, 0.72], [-1.75, 0.1, 0.72], [-1.75, 0.1, 0.15]], wireMat);
+        // Scope card showing Vc(t) = ? rising curve (no spoiler value)
+        var scBoard = new T.Mesh(new T.BoxGeometry(1.45, 0.78, 0.08), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x071a24, roughness: 0.4 }));
+        scBoard.position.set(1.45, 0.46, 0); scBoard.rotation.y = -0.22; S.model.add(scBoard);
+        var scPts = [];
+        for (var k = 0; k <= 10; k++) { var u = k / 10; scPts.push(new T.Vector3(0.88 + u * 1.12, 0.18 + (1 - Math.exp(-3 * u)) * 0.52, 0.08 + u * 0.12)); }
+        S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(scPts), 24, 0.025, 8, false), okMat));
+        if (mkLbl) {
+          S.model.add(mkLbl(T, 'R', { pos: [-0.55, 0.46, -0.72], color: '#fef3c7', border: hc ? '#ffff00' : '#fbbf24', height: 0.14, hc: hc }));
+          S.model.add(mkLbl(T, 'C', { pos: [0.22, 0.80, 0], color: '#fef3c7', border: hc ? '#ffff00' : '#fbbf24', height: 0.14, hc: hc }));
+          S.model.add(mkLbl(T, 'Vc(t) = ?', { pos: [1.45, 1.06, 0], color: '#d1fae5', border: hc ? '#00ff00' : '#34d399', height: 0.16, hc: hc }));
+        }
+      } else if (mode === 'voltage-divider') {
+        addTrace([[-1.75, 0.1, -0.15], [-1.75, 0.1, -0.75], [-0.2, 0.1, -0.75]], wireMat);
+        addResistor(-0.2, 0.16, -0.40, 0);
+        addResistor(-0.2, 0.16, 0.40, 0);
+        addTrace([[-0.2, 0.1, 0.75], [-1.75, 0.1, 0.75], [-1.75, 0.1, 0.15]], wireMat);
+        addTrace([[-0.2, 0.12, 0], [1.15, 0.12, 0]], actMat, 0.045);
+        addMeter(1.25, 0, actCol, 'Vout = ?');
+        if (mkLbl) {
+          S.model.add(mkLbl(T, 'R1', { pos: [-0.62, 0.44, -0.42], color: '#f8fafc', border: hc ? '#00ffff' : '#38bdf8', height: 0.14, hc: hc }));
+          S.model.add(mkLbl(T, 'R2', { pos: [-0.62, 0.44, 0.42], color: '#f8fafc', border: hc ? '#00ffff' : '#38bdf8', height: 0.14, hc: hc }));
+        }
+      } else if (mode === 'logic-gates') {
+        addTrace([[-1.65, 0.12, -0.36], [-0.45, 0.12, -0.36]], wireMat);
+        addTrace([[-1.65, 0.12, 0.36], [-0.45, 0.12, 0.36]], wireMat);
+        var icBox = new T.Mesh(new T.BoxGeometry(0.95, 0.32, 0.96), new T.MeshStandardMaterial({ color: hc ? 0x0a0a0a : 0x064e3b, emissive: hc ? 0x00ff00 : 0x059669, emissiveIntensity: 0.25, roughness: 0.4 }));
+        icBox.position.set(0, 0.16, 0); S.model.add(icBox);
+        var icTop = new T.Mesh(new T.CylinderGeometry(0.47, 0.47, 0.32, 20, 1, false, 0, Math.PI), new T.MeshStandardMaterial({ color: hc ? 0x0a0a0a : 0x065f46, emissive: hc ? 0x00ff00 : 0x10b981, emissiveIntensity: 0.25, roughness: 0.4 }));
+        icTop.position.set(0.45, 0.16, 0); S.model.add(icTop);
+        addTrace([[0.85, 0.12, 0], [1.45, 0.12, 0]], okMat);
+        addMeter(1.65, 0, actCol, 'Q = ?');
+        if (mkLbl) {
+          S.model.add(mkLbl(T, 'A (0/1)', { pos: [-1.72, 0.44, -0.42], color: '#e0f2fe', border: hc ? '#00ffff' : '#38bdf8', height: 0.15, hc: hc }));
+          S.model.add(mkLbl(T, 'B (0/1)', { pos: [-1.72, 0.44, 0.42], color: '#e0f2fe', border: hc ? '#00ffff' : '#38bdf8', height: 0.15, hc: hc }));
+          S.model.add(mkLbl(T, 'AND / OR', { pos: [0.1, 0.62, 0], color: '#d1fae5', border: hc ? '#00ff00' : '#34d399', height: 0.16, hc: hc }));
+        }
+      } else if (mode === 'short-circuit') {
+        addTrace([[-1.75, 0.1, -0.15], [-1.75, 0.1, -0.75], [1.35, 0.1, -0.75], [1.35, 0.1, 0.75], [-1.75, 0.1, 0.75], [-1.75, 0.1, 0.15]], wireMat);
+        addResistor(1.35, 0.16, 0, 0);
+        // Glowing low-R bypass rail across the middle
+        for (var bi = -2; bi <= 2; bi++) {
+          var seg = new T.Mesh(new T.BoxGeometry(0.08, 0.08, 0.19), actMat);
+          seg.position.set(-0.22, 0.14, bi * 0.27); S.model.add(seg);
+        }
+        if (mkLbl) {
+          S.model.add(mkLbl(T, 'Bypass ?', { pos: [-0.22, 0.54, 0], color: '#fef3c7', border: hc ? '#ffff00' : '#fbbf24', height: 0.16, hc: hc }));
+          S.model.add(mkLbl(T, 'Load R', { pos: [1.35, 0.62, 0], color: '#e0f2fe', border: hc ? '#00ffff' : '#38bdf8', height: 0.15, hc: hc }));
+        }
+      } else {
+        // Default / Series-Parallel / Ohm's Law bench loop
+        addTrace([[-1.75, 0.1, -0.15], [-1.75, 0.1, -0.74], [-0.2, 0.1, -0.74]], wireMat);
+        addMeter(-0.2, -0.74, okCol, 'I = A?');
+        addTrace([[0.05, 0.1, -0.74], [1.35, 0.1, -0.74], [1.35, 0.1, -0.15]], wireMat);
+        addTrace([[1.35, 0.1, 0.15], [1.35, 0.1, 0.74], [-1.75, 0.1, 0.74], [-1.75, 0.1, 0.15]], wireMat);
+        // Lamp socket + glowing frosted bulb
+        var sock = new T.Mesh(new T.CylinderGeometry(0.20, 0.23, 0.18, 18), new T.MeshStandardMaterial({ color: hc ? 0x222222 : 0x92400e, metalness: 0.6, roughness: 0.35 }));
+        sock.position.set(1.35, 0.09, 0); S.model.add(sock);
+        var bulb = new T.Mesh(new T.SphereGeometry(0.26, 20, 16), new T.MeshStandardMaterial({ color: actCol, emissive: actCol, emissiveIntensity: hc ? 0.45 : 0.36, transparent: !hc, opacity: hc ? 1 : 0.85, roughness: 0.28 }));
+        bulb.position.set(1.35, 0.42, 0); S.model.add(bulb);
+        if (mkLbl) {
+          S.model.add(mkLbl(T, mode === 'series-parallel' ? 'Lamp load' : 'Load / R', { pos: [1.35, 0.92, 0], color: '#fef3c7', border: hc ? '#ffff00' : '#fbbf24', height: 0.15, hc: hc }));
+          S.model.add(mkLbl(T, 'Predict → Wire → Measure', { pos: [-0.2, 0.22, 0.36], color: '#e2e8f0', border: hc ? '#00ffff' : '#475569', height: 0.13, hc: hc }));
+        }
+      }
+      S.target.set(0, 0.28, 0);
+      S.fitPts = [
+        new T.Vector3(-2.45, -0.15, -1.25),
+        new T.Vector3(2.45, -0.15, 1.25),
+        new T.Vector3(-2.45, 1.15, 1.25),
+        new T.Vector3(2.45, 1.15, -1.25)
+      ];
+    }
+  };
+
   var CIRCUIT_SHELF_CDN_URL = 'https://alloflow-cdn.pages.dev/circuit_shelf/circuit_shelf.html?v=1';
   function companionUrl(path, cdnUrl) {
     try {
@@ -556,12 +698,13 @@
                 __alloT('stem.circuitShelf.telemetry_pred', 'Predicted: ') + predictedCount + ' · ' +
                 __alloT('stem.circuitShelf.telemetry_debrief', 'Debriefed: ') + debriefCount)
             ),
-            h('svg', {
-              viewBox: '0 0 640 144',
-              className: 'w-full h-auto block',
-              role: 'img',
-              'aria-label': __alloT('stem.circuitShelf.stage_svg_aria', 'Schematic circuit preview diagram for the selected electronics build challenge')
-            },
+            (function () {
+              var cs2d = h('svg', {
+                viewBox: '0 0 640 144',
+                className: 'w-full h-auto block',
+                role: 'img',
+                'aria-label': __alloT('stem.circuitShelf.stage_svg_aria', 'Schematic circuit preview diagram for the selected electronics build challenge')
+              },
               h('defs', null,
                 h('radialGradient', { id: 'cs-pcb-bg', cx: '32%', cy: '50%', r: '66%' },
                   h('stop', { offset: '0%', stopColor: '#0e2934' }),
@@ -595,9 +738,32 @@
               h('line', { x1: 16, y1: 128, x2: 624, y2: 128, stroke: pal.grid, strokeWidth: 1 }),
               h('line', { x1: 16, y1: 16, x2: 624, y2: 16, stroke: pal.grid, strokeWidth: 1, strokeDasharray: '4 4' }),
               schematicNodes,
-              h('text', { x: 20, y: 140, fill: isContrast ? '#ffff00' : '#fdba74', fontSize: 11, fontWeight: 600 },
-                selectedStarter.topic + ' · ' + selectedStarter.grades + ' — ' + __alloT('stem.circuitShelf.svg_footer', 'Predict meter readings before running'))
-            )
+                h('text', { x: 20, y: 140, fill: isContrast ? '#ffff00' : '#fdba74', fontSize: 11, fontWeight: 600 },
+                  selectedStarter.topic + ' · ' + selectedStarter.grades + ' — ' + __alloT('stem.circuitShelf.svg_footer', 'Predict meter readings before running'))
+              );
+              if (!(window.StemLab && window.StemLab.StudyStage)) return cs2d;
+              var csModel = {
+                sig: [mode, isContrast ? 1 : 0].join('|'),
+                hc: isContrast, mode: mode, label: selectedStarter.label
+              };
+              var csCap = '3D PCB electronics bench preview for ' + selectedStarter.label + ' — predict meter readings before wiring (drag to orbit).';
+              var csLeg = [
+                { color: pal.wire, label: __alloT('stem.circuitShelf.study_leg_wire', 'Power & copper traces') },
+                { color: pal.accent, label: __alloT('stem.circuitShelf.study_leg_active', 'Component / probe') },
+                { color: pal.ok, label: __alloT('stem.circuitShelf.study_leg_meter', 'Meter / scope') }
+              ];
+              return h('div', { style: { display: 'block', width: '100%', minWidth: 0 } },
+                h(window.StemLab.StudyStage, {
+                  React: React, t: __alloT, name: 'circuitshelf', compareColumns: 420,
+                  cfg: CS_BENCH_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+                  editorLabel: __alloT('stem.circuitShelf.study_2d', '2D schematic'),
+                  title: __alloT('stem.circuitShelf.study_views', 'Schematic views'),
+                  views: [
+                    { label: __alloT('stem.circuitShelf.study_3d', '3D circuit bench'), description: csCap, caption: csCap, legend: csLeg, model: csModel },
+                    { label: __alloT('stem.circuitShelf.study_compare', 'Compare'), paired: true, description: csCap, caption: csCap, legend: csLeg, model: csModel }
+                  ]
+                }, cs2d));
+            })()
           ),
 
           // Starter Challenge Chips

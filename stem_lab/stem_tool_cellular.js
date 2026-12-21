@@ -35,6 +35,52 @@
 //     prefers-reduced-motion reset (we also default Play to OFF).
 (function () {
   'use strict';
+  var clStudy = {
+      attr: 'data-cellular-3d', rot: { x: 28, y: -26 }, fov: 33, fitSlack: 1.18,
+      lights: function (T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function (T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x040d1a, hc ? 0 : 0x0d2138);
+        shade(0, -0.45, 0, 4.4, 3.8, 0.52);
+        var span = 4.6;
+        var plate = new T.Mesh(
+          new T.BoxGeometry(span + 0.3, 0.14, span + 0.3),
+          new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0b1629, roughness: 0.85, metalness: 0.15 })
+        );
+        plate.position.set(0, -0.22, 0); S.model.add(plate);
+        if (T.GridHelper) {
+          var gh = new T.GridHelper(span, Math.min(24, Math.max(8, Math.round(m.cols / 2))), hc ? 0x444400 : 0x16314a, hc ? 0x222200 : 0x0f2236);
+          gh.position.set(0, -0.145, 0); S.model.add(gh);
+        }
+        var stepX = span / Math.max(1, m.cols);
+        var stepZ = span / Math.max(1, m.rows);
+        var wBox = Math.max(0.06, Math.min(0.28, Math.min(stepX, stepZ) * 0.86));
+        var matNew = new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x22d3ee, emissive: hc ? 0x006666 : 0x0891b2, emissiveIntensity: 0.42, roughness: 0.25, metalness: 0.2 });
+        var matMid = new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x10b981, emissive: hc ? 0x005500 : 0x059669, emissiveIntensity: 0.34, roughness: 0.28, metalness: 0.18 });
+        var matOld = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xa855f7, emissive: hc ? 0x666600 : 0x7e22ce, emissiveIntensity: 0.38, roughness: 0.25, metalness: 0.25 });
+        var geo = new T.BoxGeometry(wBox, 1, wBox);
+        (m.cells || []).forEach(function (cell) {
+          var rr = cell[0], cc = cell[1], ag = cell[2];
+          var vx = ((cc + 0.5) / m.cols - 0.5) * span;
+          var vz = ((rr + 0.5) / m.rows - 0.5) * span;
+          var hgt = ag <= 1 ? 0.26 : ag <= 4 ? 0.50 : Math.min(1.12, 0.62 + ag * 0.04);
+          var mesh = new T.Mesh(geo, ag <= 1 ? matNew : (ag <= 4 ? matMid : matOld));
+          mesh.scale.set(1, hgt, 1);
+          mesh.position.set(vx, -0.14 + hgt / 2, vz);
+          S.model.add(mesh);
+        });
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lStat = mkLbl(T, 'Gen ' + m.gen + ' · ' + m.pop + ' alive', { pos: [0, 1.48, -0.8], color: '#ecfdf5', border: '#10b981', height: 0.25, hc: hc });
+          if (lStat) S.model.add(lStat);
+        }
+        S.target.set(0, 0.15, 0);
+        S.fitPts = [
+          new T.Vector3(-2.65, -0.3, -2.65), new T.Vector3(2.65, -0.3, 2.65),
+          new T.Vector3(-2.55, 1.65, 2.55), new T.Vector3(2.55, 1.65, -2.55)
+        ];
+      }
+    };
   if (typeof window === 'undefined' || !window.StemLab || !window.StemLab.registerTool) {
     if (typeof window !== 'undefined') console.warn('[StemLab] stem_tool_cellular.js loaded before StemLab registry — bailing');
     return;
@@ -2290,12 +2336,42 @@
         onGridPointerUp();
       }, onTouchCancel: function () { gridTapRef.current = null; onGridPointerUp(); }, style: { maxWidth: gridZoomed ? 'none' : '620px', width: gridZoomed ? (COLS * ZOOM_CELL_PX) + 'px' : '100%', height: 'auto', borderRadius: '14px', border: '1px solid rgba(52,211,153,0.35)', touchAction: gridZoomed ? 'pan-x pan-y' : 'none', display: 'block', background: '#020617', cursor: 'crosshair', boxShadow: '0 22px 60px rgba(2,6,23,0.42), inset 0 0 42px rgba(16,185,129,0.08)' } }, rects);
       var activeId = 'cell-life-active-cell';
-      return h('div', { style: gridZoomed ? { flex: 'none', width: (COLS * ZOOM_CELL_PX) + 'px' } : { maxWidth: '620px', width: '100%' } },
+      var lifeGrid2d = h('div', { style: gridZoomed ? { flex: 'none', width: (COLS * ZOOM_CELL_PX) + 'px' } : { maxWidth: '620px', width: '100%' } },
         h('div', { id: 'cell-life-grid', role: 'grid', tabIndex: 0, 'data-life-grid': 'true', 'aria-label': fmt(__alloT('stem.cellular.grid_label', 'Life grid, {rows} by {cols}. Arrow keys move the cursor; Space toggles a cell.'), { rows: ROWS, cols: COLS }), 'aria-describedby': 'cell-life-grid-desc', 'aria-rowcount': ROWS, 'aria-colcount': COLS, 'aria-activedescendant': activeId, onKeyDown: onGridKeyDown, style: { width: '100%', borderRadius: '14px' } },
           svg,
           h('div', { role: 'row', 'aria-rowindex': cursor[0] + 1, style: SR_ONLY },
             h('div', { role: 'gridcell', id: activeId, 'aria-colindex': cursor[1] + 1, 'aria-selected': 'true' }, cellWords(cursor[0], cursor[1])))),
         h('p', { id: 'cell-life-grid-desc', style: SR_ONLY }, describeLifeLong(dynamicsScan, scan)));
+      if (!window.StemLab || !window.StemLab.StudyStage) return lifeGrid2d;
+      var clCells3d = [];
+      for (var cr = 0; cr < ROWS && clCells3d.length < 320; cr++) {
+        var rowArr = grid[cr];
+        if (!rowArr) continue;
+        for (var cc = 0; cc < COLS && clCells3d.length < 320; cc++) {
+          if (rowArr[cc]) {
+            var ag = (agesRef.current[cr] && agesRef.current[cr][cc]) || 1;
+            clCells3d.push([cr, cc, Math.min(20, ag)]);
+          }
+        }
+      }
+      var clSig = [gen, pop, ROWS, COLS, contrast ? 1 : 0, clCells3d.length].join('|');
+      var clCap = 'Generation ' + gen + ' · ' + pop + ' live cells extruded by age (cyan = newborn, green = active, violet = veteran) (drag to orbit).';
+      var clLeg = [
+        { color: contrast ? '#00ffff' : '#22d3ee', label: __alloT('stem.cellular.study_leg_new', 'Newborn (gen 1)') },
+        { color: contrast ? '#00ff00' : '#10b981', label: __alloT('stem.cellular.study_leg_mid', 'Active (2–4)') },
+        { color: contrast ? '#ffff00' : '#a855f7', label: __alloT('stem.cellular.study_leg_old', 'Veteran (5+)') }
+      ];
+      var clModel = { sig: clSig, hc: contrast, gen: gen, pop: pop, rows: ROWS, cols: COLS, cells: clCells3d };
+      return h('div', { style: { width: '100%', maxWidth: '680px', minWidth: 0 } }, h(window.StemLab.StudyStage, {
+        React: React, t: function (k, fb) { return __alloT(k, fb); }, name: 'cellular', keepWidth: true, compareColumns: 380,
+        cfg: clStudy, height: 'clamp(230px,30vw,330px)', contrast: contrast,
+        editorLabel: __alloT('stem.cellular.study_2d', '2D grid'),
+        title: __alloT('stem.cellular.study_views', 'Automata grid views'),
+        views: [
+          { label: __alloT('stem.cellular.study_3d', '3D voxel city'), description: clCap, caption: clCap, legend: clLeg, model: clModel },
+          { label: __alloT('stem.cellular.study_compare', 'Compare'), paired: true, description: clCap, caption: clCap, legend: clLeg, model: clModel }
+        ]
+      }, lifeGrid2d));
     }
 
     function statChip(label, value, accent) {
@@ -2645,7 +2721,7 @@
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
         challengeStrip,
         h('div', { id: 'cell-life-row', 'data-cell-life-row': 'true' },
-        h('div', { 'data-cell-area': 'stage', ref: stageRef, id: 'cellularlab-stage', style: { minWidth: 0, position: 'relative', display: 'flex', flexDirection: phoneWidth ? 'column' : undefined, gap: phoneWidth ? '8px' : undefined, alignItems: phoneWidth ? (gridZoomed ? 'flex-start' : 'stretch') : 'center', justifyContent: gridZoomed ? 'flex-start' : 'center', padding: '14px', borderRadius: '18px', overflow: 'auto', background: 'radial-gradient(circle at 50% 42%, rgba(16,185,129,0.16), rgba(2,6,23,0.98) 68%)', border: '1px solid rgba(52,211,153,0.28)' } }, renderLifeGrid(), gridZoomed && h('p', { 'data-life-zoom-note': 'true', style: { order: -1, position: 'sticky', left: 0, margin: 0, maxWidth: '100%', fontSize: '12px', lineHeight: 1.4, fontWeight: 700, color: '#e2e8f0' } }, __alloT('stem.cellular.zoom_note', 'Zoomed in so you can read the numbers. Swipe to move around; tap a square to change it.')), h('div', { 'aria-hidden': 'true', 'data-life-badge': gen === 0 ? 'draw' : dynamics.kind, style: { pointerEvents: 'none', position: phoneWidth ? 'sticky' : 'absolute', zIndex: 2, order: phoneWidth ? -2 : undefined, alignSelf: phoneWidth ? 'flex-start' : undefined, left: phoneWidth ? 0 : undefined, top: phoneWidth ? undefined : '22px', right: phoneWidth ? undefined : '22px', maxWidth: phoneWidth ? '100%' : '190px', padding: '7px 10px', borderRadius: '11px', textAlign: phoneWidth ? 'left' : 'right', background: 'rgba(2,6,23,0.82)', border: '1px solid ' + dynamicsColor, color: '#f8fafc', boxShadow: '0 8px 28px rgba(2,6,23,0.38), 0 0 16px ' + dynamicsColor + '33' } }, h('div', { style: { color: dynamicsColor, fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em' } }, gen === 0 ? '✎ ' + __alloT('stem.cellular.badge_draw_label', 'Your turn') : dynamicsIcon + ' ' + dynText.label), h('div', { style: { marginTop: '2px', color: '#cbd5e1', fontSize: '9px', fontWeight: 700, lineHeight: 1.3 } }, gen === 0 ? __alloT('stem.cellular.badge_draw_run', 'Click squares to draw, then press Run.') : dynText.detail))),
+        h('div', { 'data-cell-area': 'stage', ref: stageRef, id: 'cellularlab-stage', style: { minWidth: 0, position: 'relative', display: 'flex', flexDirection: 'column', gap: '8px', alignItems: phoneWidth ? (gridZoomed ? 'flex-start' : 'stretch') : 'center', justifyContent: gridZoomed ? 'flex-start' : 'center', padding: '14px', borderRadius: '18px', overflow: 'auto', background: 'radial-gradient(circle at 50% 42%, rgba(16,185,129,0.16), rgba(2,6,23,0.98) 68%)', border: '1px solid rgba(52,211,153,0.28)' } }, renderLifeGrid(), gridZoomed && h('p', { 'data-life-zoom-note': 'true', style: { order: -1, position: 'sticky', left: 0, margin: 0, maxWidth: '100%', fontSize: '12px', lineHeight: 1.4, fontWeight: 700, color: '#e2e8f0' } }, __alloT('stem.cellular.zoom_note', 'Zoomed in so you can read the numbers. Swipe to move around; tap a square to change it.')), h('div', { 'aria-hidden': 'true', 'data-life-badge': gen === 0 ? 'draw' : dynamics.kind, style: { pointerEvents: 'none', zIndex: 2, order: -2, alignSelf: phoneWidth ? 'flex-start' : 'flex-end', maxWidth: phoneWidth ? '100%' : '260px', padding: '7px 10px', borderRadius: '11px', textAlign: phoneWidth ? 'left' : 'right', background: 'rgba(2,6,23,0.82)', border: '1px solid ' + dynamicsColor, color: '#f8fafc', boxShadow: '0 8px 28px rgba(2,6,23,0.38), 0 0 16px ' + dynamicsColor + '33' } }, h('div', { style: { color: dynamicsColor, fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em' } }, gen === 0 ? '✎ ' + __alloT('stem.cellular.badge_draw_label', 'Your turn') : dynamicsIcon + ' ' + dynText.label), h('div', { style: { marginTop: '2px', color: '#cbd5e1', fontSize: '9px', fontWeight: 700, lineHeight: 1.3 } }, gen === 0 ? __alloT('stem.cellular.badge_draw_run', 'Click squares to draw, then press Run.') : dynText.detail))),
           transport,
           transportStats,
           h('div', { 'data-cell-area': 'cards', style: { display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0 } }, ruleCard, challengeActive ? null : renderPredictCard())),

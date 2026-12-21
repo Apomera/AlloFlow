@@ -1,5 +1,12 @@
 {
   "timeschedule": {
+    "study_2d": "2D clock",
+    "study_3d": "3D dial",
+    "study_compare": "Compare",
+    "study_views": "Analog clock views",
+    "study_leg_hour": "Hour hand",
+    "study_leg_min": "Minute hand",
+    "study_leg_sweep": "Elapsed minutes",
     "analog_clock_read_it": "Analog clock: what time does it show?",
     "and_the": " and the ",
     "between_the": "between the ",

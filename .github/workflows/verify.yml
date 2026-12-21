@@ -85,6 +85,10 @@ jobs:
           node-version: '24'
           cache: 'npm'
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      # packets_pilot_readiness_hardening_2026_12_12.test.js imports check_security_safeguards.cjs,
+      # which parses workflow YAML with dev-tools/security/node_modules/yaml.
+      - name: Install the security tool dependencies (YAML parser)
+        run: npm ci --prefix dev-tools/security --ignore-scripts --no-audit --no-fund
       - name: Verify Packets HTML/CSP/links/menu consistency gate
         run: node dev-tools/check_packets_consistency.cjs --check
       - name: Verify take-home player adapters and loader parity

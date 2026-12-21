@@ -6124,6 +6124,15 @@
       (mRep.persistentItems || []).forEach(function (pi) {
         addPersist('Math', pi.label, who, pi.days);
       });
+      (mRep.reviewLessons || []).forEach(function (rl) {
+        if (!rl || !rl.id || !Array.isArray(rl.problems) || !rl.problems.length) return;
+        addHit('routine:' + rl.id, {
+          domain: 'Visual Math Lesson',
+          title: rl.title || rl.id,
+          cue: 'Re-teach the missed step with the visual model, cover it, and return after a different problem.',
+          href: 'packets-math-routines.html#routine=' + encodeURIComponent(rl.id),
+        }, who, rl.problems[0].number || rl.title || rl.id);
+      });
       mRep.factsToTeachAgain.forEach(function (fact) {
         addHit('math_facts', {
           domain: 'Math Facts',
@@ -7640,6 +7649,7 @@
     var wordProblemStudents = [];
     var wordProblemSchemaMap = Object.create(null);
     var wordProblemTotalMissed = 0;
+    var routineMap = Object.create(null);
     var persistentMap = Object.create(null);
     var activeStudents = Object.create(null);
     var activeStudentCount = 0;
@@ -7697,6 +7707,25 @@
           if (wordProblemStudents.indexOf(who) < 0) wordProblemStudents.push(who);
           (rep.wordProblemMissedSchemas || []).forEach(function (sc) { wordProblemSchemaMap[sc] = (wordProblemSchemaMap[sc] || 0) + 1; });
         }
+        (rep.reviewLessons || []).forEach(function (rl) {
+          if (!rl || !rl.id || !Array.isArray(rl.problems) || !rl.problems.length) return;
+          hadHit = true;
+          if (!routineMap[rl.id]) {
+            routineMap[rl.id] = {
+              id: rl.id,
+              title: rl.title || rl.id,
+              students: [],
+              totalProblems: 0,
+              slots: [],
+            };
+          }
+          var rm = routineMap[rl.id];
+          if (rm.students.indexOf(who) < 0) rm.students.push(who);
+          rm.totalProblems += rl.problems.length;
+          rl.problems.forEach(function (pr) {
+            if (pr && pr.slot && rm.slots.indexOf(pr.slot) < 0) rm.slots.push(pr.slot);
+          });
+        });
         (rep.persistentItems || []).forEach(function (pi) {
           hadHit = true;
           var pk = pi.kind + '\t' + pi.label.toLowerCase();
@@ -7855,7 +7884,23 @@
       };
     }).sort(function (a, b) { return (b.studentCount - a.studentCount) || (b.maxDays - a.maxDays) || (a.label < b.label ? -1 : 1); });
 
+    var routineRows = Object.keys(routineMap).map(function (k) {
+      var rm = routineMap[k];
+      var href = 'packets-math-routines.html#routine=' + encodeURIComponent(rm.id) +
+        (rm.slots.length === 1 ? '&problem=' + encodeURIComponent(String(rm.slots[0])) : '');
+      return {
+        id: rm.id,
+        title: rm.title,
+        students: rm.students.slice().sort(),
+        studentCount: rm.students.length,
+        totalProblems: rm.totalProblems,
+        slots: rm.slots.slice().sort(function (a, b) { return a - b; }),
+        href: href,
+      };
+    }).sort(function (a, b) { return (b.studentCount - a.studentCount) || (b.totalProblems - a.totalProblems) || (a.title < b.title ? -1 : 1); });
+
     var parts = [];
+    if (routineRows.length) parts.push(routineRows.length + (routineRows.length === 1 ? ' visual math lesson' : ' visual math lessons'));
     if (factRows.length) parts.push(factRows.length + (factRows.length === 1 ? ' missed fact' : ' missed facts'));
     if (misconceptionRows.length) parts.push(misconceptionRows.length + (misconceptionRows.length === 1 ? ' misconception pattern' : ' misconception patterns'));
     if (checkPatternRows.length) parts.push(checkPatternRows.length + (checkPatternRows.length === 1 ? ' check error pattern' : ' check error patterns'));
@@ -7867,8 +7912,9 @@
       : '';
 
     return {
-      hasData: factRows.length > 0 || misconceptionRows.length > 0 || checkPatternRows.length > 0 || studioRows.length > 0 || wordProblemRows.length > 0 || persistentRows.length > 0,
+      hasData: routineRows.length > 0 || factRows.length > 0 || misconceptionRows.length > 0 || checkPatternRows.length > 0 || studioRows.length > 0 || wordProblemRows.length > 0 || persistentRows.length > 0,
       studentCount: activeStudentCount,
+      routineRows: routineRows,
       factRows: factRows,
       misconceptionRows: misconceptionRows,
       checkPatternRows: checkPatternRows,
@@ -7885,6 +7931,17 @@
     var rep = groupMathTeachingReport(learners);
     var cols = ['category', 'activity', 'item_or_pattern', 'students_count', 'total_uses', 'student_codes', 'recommended_action'];
     var lines = [cols.map(csvCell).join(',')];
+    (rep.routineRows || []).forEach(function (r) {
+      lines.push([
+        'Visual Math Lesson',
+        r.title,
+        r.title,
+        String(r.studentCount),
+        String(r.totalProblems),
+        r.students.join('; '),
+        'Re-teach the missed step with the visual model, cover it, and return after a different problem.',
+      ].map(csvCell).join(','));
+    });
     rep.factRows.forEach(function (r) {
       lines.push([
         'Math Fact',

@@ -63,7 +63,7 @@
   margin: 1rem 0;
   padding: 1.25rem;
   border-radius: 14px;
-  border-left: 5px solid var(--accent, #124e45);
+  border-inline-start: 5px solid var(--accent, #124e45);
   background: var(--soft, #e8f3ef);
   line-height: 2.05;
   font-size: clamp(1.35rem, 3.2vw, 2.05rem);
@@ -108,7 +108,7 @@
   font-weight: 700;
 }
 .ft-word-stop {
-  border-right: 4px solid var(--accent, #124e45);
+  border-inline-end: 4px solid var(--accent, #124e45);
   background: #d1fae5;
   color: #064e3b;
 }
@@ -265,8 +265,13 @@ html[data-theme="dark"] .ft-flagged-tray, html[data-reading-theme="dark"] .ft-fl
 html[data-theme="dark"] .ft-word-flagged, html[data-reading-theme="dark"] .ft-word-flagged { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
 html[data-theme="dark"] .ft-word-error, html[data-reading-theme="dark"] .ft-word-error,
 html[data-theme="dark"] .ft-student-chip[aria-pressed="false"], html[data-reading-theme="dark"] .ft-student-chip[aria-pressed="false"] { background: #3f1515; border-color: #fca5a5; color: #fecaca; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .ft-student-chip[aria-pressed="false"] { background: #000000; border-color: #ff8080; color: #ff8080; }
 @media (forced-colors: active) {
   .ft-stage-card, .ft-sentence-box, .ft-passage-box, .ft-metric, .ft-prosody-box, .ft-flagged-tray, .ft-student-chip {
     border: 2px solid CanvasText;
   }
+}
+@media print {
+  header.top, footer.foot, .ft-stage-top button, .studio-shortcut-opt, .ft-controls, .ft-kbd-hint, [data-studio-kbd-ref], .actions { display: none !important; }
+  .ft-stage-card { break-inside: avoid; border-color: #000000 !important; background: #ffffff !important; color: #000000 !important; }
 }

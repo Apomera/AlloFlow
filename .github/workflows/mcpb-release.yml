@@ -216,7 +216,7 @@ jobs:
             throw "Tag $env:RELEASE_TAG does not match MCPB manifest version $manifestVersion."
           }
       - name: Build, officially validate, extract, and boot-check the exact MCPB
-        run: node desktop/mcp/build_mcpb.cjs
+        run: node desktop/mcp/build_mcpb.cjs --require-optional-assets
       # Fails on any low+ advisory in the staged bundle that is not listed, with a written
       # justification and an expiry, in desktop/mcp/audit_allowlist.json. Accepted advisories are
       # printed here so the release log carries the disclosure; expired or stale entries also fail.
@@ -254,6 +254,31 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: desktop/dist/mcpb/release/*
+
+  verify-cross-platform:
+    name: Verify packaged MCPB on ${{ matrix.os }}
+    needs: build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: alloflow-remediation-mcpb-${{ github.sha }}
+          path: release-assets
+      - name: Extract and boot-check packaged MCPB artifact
+        run: node desktop/mcp/verify_mcpb_artifact.cjs release-assets/alloflow-remediation.mcpb --require-playwright
 
   # PR code and dependency installation receive only the default read token.
   # Attestation uses the verified artifact on trusted tag pushes and runs no source.

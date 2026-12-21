@@ -1,8 +1,35 @@
 /* The live board uses the same contrast, font and theme settings as Packets. */
 #mr-topics, #mr-lessons { display:flex; flex-wrap:wrap; gap:.45rem; }
-#mr-return, #mr-mix { margin:1rem 0; border:1px solid var(--line); border-radius:.65rem; background:var(--surface); }
-#mr-return summary, #mr-mix summary { padding:.85rem 1rem; color:var(--accent); cursor:pointer; font-weight:700; }
-#mr-return > :not(summary), #mr-mix > :not(summary) { margin:0 1rem .95rem; }
+#mr-return, #mr-mix, #mr-group { margin:1rem 0; border:1px solid var(--line); border-radius:.65rem; background:var(--surface); }
+#mr-return summary, #mr-mix summary, #mr-group summary { padding:.85rem 1rem; color:var(--accent); cursor:pointer; font-weight:700; }
+#mr-return > :not(summary), #mr-mix > :not(summary), #mr-group > :not(summary) { margin:0 1rem .95rem; }
+#mr-group label, .mr-find-bar label { display:block; font-weight:650; }
+.mr-group-row { display:flex; flex-wrap:wrap; gap:.55rem; align-items:center; margin-top:.35rem; }
+.mr-group-row input { flex:1 1 15rem; min-width:0; font:inherit; min-height:2.75rem; padding:.45rem .65rem; color:var(--ink); background:var(--surface); border:1px solid var(--line-strong); border-radius:.5rem; }
+.mr-find-bar { margin:1.1rem 0 .25rem; }
+.mr-find-bar .mr-group-row { max-width:34rem; }
+#mr-find-status:not(:empty) { margin-top:.35rem; }
+#mr-group-status:not(:empty) { font-weight:650; }
+.mr-group-chips { display:flex; flex-wrap:wrap; gap:.5rem; margin:.75rem 0; }
+.mr-group-chips button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-dark); }
+.mr-group-chips button[aria-pressed="mixed"] { border-style:dashed; border-color:var(--accent); color:var(--accent-dark); }
+.mr-group-chips button[aria-pressed="false"] { border-style:dashed; }
+.mr-group-summary { list-style:none; padding:0; margin:.85rem 0; display:grid; gap:.45rem; }
+.mr-group-summary li { padding:.55rem .8rem; background:var(--accent-soft); color:var(--accent-dark); border-radius:.5rem; font-size:.98rem; }
+.mr-wait { margin:.65rem 0; max-width:20rem; }
+.mr-wait progress { display:block; width:100%; height:.6rem; accent-color:var(--accent); margin-top:.25rem; }
+.mr-wait p { margin:0; font-size:.95rem; font-weight:600; color:var(--muted); }
+.mr-group-plan-meta { font-weight:650; }
+#mr-plan section.mr-group-roster { padding:.85rem .95rem; margin:.65rem 0 1rem; border:1px solid var(--line-strong); border-inline-start:4px solid var(--accent); border-radius:.6rem; background:var(--accent-soft); color:var(--ink); }
+#mr-plan section.mr-group-roster h3 { margin:0 0 .45rem; color:var(--accent-dark); }
+#mr-plan section.mr-group-roster p { margin:0 0 .5rem; }
+#mr-plan section.mr-group-roster .mr-roster-row { border-top:1px solid var(--line); padding-top:.55rem; margin-top:.55rem; }
+#mr-plan section.mr-group-roster .mr-roster-row:first-of-type { border-top:0; padding-top:0; margin-top:.2rem; }
+#mr-plan section.mr-group-roster .mr-choices { margin-top:.35rem; }
+.mr-problem-group { margin:.25rem 0 .45rem; font-size:.94rem; color:var(--muted); }
+.mr-keys { margin-top:.55rem; }
+.mr-lesson-cat { display:block; font-size:.82rem; font-weight:650; color:var(--accent); margin-bottom:.15rem; }
+@media (max-width:33rem) { .mr-group-row button { width:100%; } }
 #mr-return label { display:block; font-weight:650; }
 #mr-file { max-width:calc(100% - 2rem); }
 #mr-plan section { border-top:1px solid var(--line); padding:1rem 0; }
@@ -12,7 +39,7 @@
 #mr-plan .mr-history li { padding:.7rem .85rem; background:var(--accent-soft); color:var(--accent-dark); border-radius:.6rem; }
 #mr-plan .mr-history strong { display:block; margin-bottom:.3rem; }
 #mr-return-status { font-weight:650; }
-@media print { #mr-return, #mr-mix { display:none; } }
+@media print { header.top, #mr-return, #mr-mix, #mr-group, .mr-find-bar, .mr-wait, #mr-board .actions, #mr-board .mr-foot { display:none!important; } }
 #mr-mix label { min-width:0; font-weight:650; }
 #mr-mix select { display:block; margin-top:.3rem; width:100%; min-width:0; font:inherit; font-weight:400; min-height:2.75rem;
   padding:.45rem .55rem; color:var(--ink); background:var(--surface); border:1px solid var(--line-strong); border-radius:.5rem; }
@@ -69,7 +96,7 @@
 @media (max-width:33rem) { #mr-plan .mr-choices .btn { width:100%; padding-inline:.6rem; } }
 .mr-focus-picker{display:block;font-weight:650;margin:.7rem 0}
 .mr-focus-picker select{display:block;width:100%;max-width:100%;min-height:2.8rem;font:inherit;color:inherit;background:var(--surface,#fff);padding:.5rem;border:1px solid var(--line-strong);border-radius:.5rem;margin-top:.3rem}
-.mr-focus .mr-step p,.mr-focus .mr-previous p{margin:.4rem 0 0}.mr-focus .mr-previous{margin:.75rem 0;padding:.6rem .85rem;border-left:3px solid var(--line-strong)}
+.mr-focus .mr-step p,.mr-focus .mr-previous p{margin:.4rem 0 0}.mr-focus .mr-previous{margin:.75rem 0;padding:.6rem .85rem;border-inline-start:3px solid var(--line-strong)}
 .mr-focus .mr-art svg{forced-color-adjust:none}.mr-focus button,.mr-step .mr-choices button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
 .mr-compare { display:grid; gap:.8rem; margin:1rem 0; }
 .mr-compare > div { border:1px solid var(--line); border-radius:.65rem; padding:.7rem; font-weight:600; }
@@ -135,8 +162,8 @@ label.mr-pair { display:inline-flex; align-items:center; gap:.55rem; cursor:poin
 .mr-track li { border-top:4px solid var(--line); padding:.45rem 0 0; color:var(--muted); font-weight:600; font-size:.95rem; }
 .mr-track .mr-complete { border-color:var(--line-strong); }
 .mr-track [aria-current=step] { border-color:var(--accent); color:var(--accent); font-weight:800; }
-#mr-board h2 { font-size:clamp(1.45rem, 1.1rem + 1.3vw, 2rem); margin:.4rem 0 1rem; }
-#mr-board h2:focus { outline:none; }
+#mr-board h1, #mr-board h2 { font-size:clamp(1.45rem, 1.1rem + 1.3vw, 2rem); margin:.4rem 0 1rem; }
+#mr-board h1:focus, #mr-board h2:focus { outline:none; }
 #mr-board .mr-steps { margin:.75rem 0 .75rem 1.6rem; }
 #mr-board .mr-steps, #mr-board .mr-outcomes, #mr-method { list-style:decimal outside; }
 .mr-steps li { padding:.15rem 0 .15rem .35rem; }
@@ -144,7 +171,7 @@ label.mr-pair { display:inline-flex; align-items:center; gap:.55rem; cursor:poin
 .mr-steps li:last-child { font-weight:650; }
 .mr-coach, .mr-answer { margin:.85rem 0; padding:.95rem 1.1rem; border-radius:.55rem; background:var(--accent-soft); color:var(--ink); }
 .mr-answer { font-weight:750; font-size:1.3rem; }
-.mr-step { border-left:.25rem solid var(--accent); background:var(--accent-soft); padding:.9rem 1rem; margin:.95rem 0; border-radius:.3rem; }
+.mr-step { border-inline-start:.25rem solid var(--accent); background:var(--accent-soft); padding:.9rem 1rem; margin:.95rem 0; border-radius:.3rem; }
 .mr-step h3 { font-size:1.08em; line-height:1.35; margin:0; }
 .mr-step .mr-choices, .mr-step-note:not(:empty) { margin-top:.8rem; }
 .mr-step .mr-choices button:disabled { text-decoration:line-through; }
@@ -255,4 +282,18 @@ label.mr-pair { display:inline-flex; align-items:center; gap:.55rem; cursor:poin
   #mr-printout .mr-mat svg { max-height:5.05in; margin:8pt auto; }
   #mr-printout .mr-pieces svg { max-height:7.7in; }
   #mr-printout .mr-mat .record { font-size:10pt; color:#373e5c; }
+  #mr-printout .mr-record section { padding:6pt 0 7pt; }
+  #mr-printout .mr-record table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:9.5pt; }
+  #mr-printout .mr-record td, #mr-printout .mr-record th { padding:4.5pt 4pt; text-align:left; border:1px solid #8796aa; vertical-align:middle; overflow-wrap:anywhere; }
+  #mr-printout .mr-record tbody th { font-weight:500; }
+  #mr-printout .mr-record tbody tr { height:28pt; }
+  #mr-printout .mr-record.mr-group-record th:first-child { width:16%; }
+  #mr-printout .mr-record.mr-cols-4 th:nth-child(2), #mr-printout .mr-record.mr-cols-4 th:nth-child(3) { width:26%; }
+  #mr-printout .mr-record.mr-cols-4 th:last-child { width:32%; }
+  #mr-printout .mr-record.mr-cols-5 th:nth-child(2), #mr-printout .mr-record.mr-cols-5 th:nth-child(3), #mr-printout .mr-record.mr-cols-5 th:nth-child(4) { width:20%; }
+  #mr-printout .mr-record.mr-cols-5 th:last-child { width:24%; }
+  #mr-printout .mr-mark { display:inline-block; width:8.5pt; height:8.5pt; vertical-align:-1pt; border:1px solid #475569; margin-right:2pt; }
+  #mr-printout .mr-opt { display:inline-block; white-space:nowrap; margin-right:5.5pt; }
+  #mr-printout .mr-record section:last-of-type { font-size:10.5pt; }
+  #mr-printout .mr-record section:last-of-type p { margin-bottom:5pt; }
 }

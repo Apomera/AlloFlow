@@ -6,6 +6,8 @@ import {
 
 export const REMOTE_MCP_VERSION = "0.3.0";
 
+export const WTPDF_PROFILES = ["wt1a", "wt1r"] as const;
+
 export const BUNDLED_TESSERACT_LANGUAGES = [
   "eng",
   "spa",
@@ -57,6 +59,8 @@ export type RemoteCapabilities = {
     effortProfiles: readonly ["standard", "thorough"];
     ocrLanguage: string;
     bundledTesseractLanguages: typeof BUNDLED_TESSERACT_LANGUAGES;
+    wtpdfProfiles: typeof WTPDF_PROFILES;
+    iso32005Normalization: true;
     privacySafeReportTool: true;
     independentPdfUaValidation: true;
   };
@@ -65,7 +69,7 @@ export type RemoteCapabilities = {
   localCompanion: {
     available: true;
     transport: "stdio";
-    advertisedTools: 47;
+    advertisedTools: 50;
     note: string;
   };
   dataHandling: string;
@@ -78,6 +82,8 @@ const REMEDIATION_COVERAGE: RemoteCapabilities["remediationCoverage"] = {
   ocrLanguage:
     "Optional supported lower-case language tag such as en, es, ar, he, ur, fr, pt, so, or zh-hant. Offline Tesseract dual-engine verification covers bundled languages (eng, spa, ara, heb, urd, fra, por); non-bundled languages (including Somali, which has no official Debian bookworm or upstream Tesseract traineddata package) rely on vision/text extraction rather than silent Tesseract fallback.",
   bundledTesseractLanguages: BUNDLED_TESSERACT_LANGUAGES,
+  wtpdfProfiles: WTPDF_PROFILES,
+  iso32005Normalization: true,
   privacySafeReportTool: true,
   independentPdfUaValidation: true,
 };
@@ -113,7 +119,7 @@ export function getRemoteCapabilities(env: PilotEnv): RemoteCapabilities {
       localCompanion: {
         available: true,
         transport: "stdio",
-        advertisedTools: 47,
+        advertisedTools: 50,
         note: "The local MCPB remains available for on-device workflows.",
       },
       dataHandling:
@@ -149,7 +155,7 @@ export function getRemoteCapabilities(env: PilotEnv): RemoteCapabilities {
     localCompanion: {
       available: true,
       transport: "stdio",
-      advertisedTools: 47,
+      advertisedTools: 50,
       note: "The local MCPB remains the working full-pipeline connector for Claude Desktop.",
     },
     dataHandling:

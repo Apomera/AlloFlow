@@ -1145,6 +1145,96 @@ window.StemLab = window.StemLab || {
     ].join('\n');
     document.head.appendChild(st);
   })();
+  var fg3dStudy = {
+      attr: 'data-funcgrapher-3d', rot: { x: 22, y: -22 }, fov: 33, fitSlack: 1.18,
+      lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.96); },
+      build: function (T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x071024, hc ? 0 : 0x16294b);
+        shade(0, -1.65, 0, 4.4, 2.8, 0.45);
+        var x0 = m.xMin, x1 = m.xMax, y0 = m.yMin, y1 = m.yMax;
+        var xs = Math.max(0.01, x1 - x0), ys = Math.max(0.01, y1 - y0);
+        var xMap = function (x) { return ((x - x0) / xs - 0.5) * 5.8; };
+        var yMap = function (y) { return ((y - y0) / ys - 0.5) * 3.0; };
+        var yZero = yMap(0);
+        var clampedZero = Math.max(-1.6, Math.min(1.6, yZero));
+        // Translucent horizontal y=0 plane
+        var plane = new T.Mesh(new T.BoxGeometry(6.2, 0.03, m.revolve ? 3.2 : 2.6), new T.MeshStandardMaterial({ color: hc ? 0x111100 : 0x0f2544, transparent: true, opacity: hc ? 0.5 : 0.42, depthWrite: false, roughness: 0.9 }));
+        plane.position.set(0, clampedZero, 0); S.model.add(plane);
+        // Coordinate axes
+        var axisMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x94a3b8, roughness: 0.5 });
+        var xAxis = new T.Mesh(new T.CylinderGeometry(0.018, 0.018, 6.2, 8), axisMat); xAxis.rotation.z = Math.PI / 2; xAxis.position.set(0, clampedZero, 0); S.model.add(xAxis);
+        var yAxis = new T.Mesh(new T.CylinderGeometry(0.018, 0.018, 3.2, 8), axisMat); yAxis.position.set(xMap(Math.max(x0, Math.min(x1, 0))), 0, 0); S.model.add(yAxis);
+
+        var pts = m.pts || [];
+        if (m.revolve) {
+          // 270-degree cutaway solid of revolution around y=0 axis
+          var run = [];
+          var flushLathe = function () {
+            if (run.length < 2 || !T.LatheGeometry) { run = []; return; }
+            var lPts = [new T.Vector2(0.001, run[0].x)].concat(run.map(function (q) { return new T.Vector2(Math.max(0.008, Math.abs(q.y - clampedZero)), q.x); })).concat([new T.Vector2(0.001, run[run.length - 1].x)]);
+            var lathe = new T.Mesh(new T.LatheGeometry(lPts, 32, 0, Math.PI * 1.5), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x6366f1, emissive: hc ? 0x006666 : 0x312e81, emissiveIntensity: 0.25, transparent: true, opacity: 0.72, side: T.DoubleSide, roughness: 0.35, metalness: 0.15 }));
+            lathe.rotation.z = -Math.PI / 2;
+            lathe.position.set(0, clampedZero, 0);
+            S.model.add(lathe);
+            run = [];
+          };
+          pts.forEach(function (p) { if (p[1] == null) flushLathe(); else run.push({ x: xMap(p[0]), y: yMap(p[1]) }); });
+          flushLathe();
+        } else {
+          // Extruded 3D ribbon walls (main f(x) + optional compare g(x))
+          var drawRibbon = function (idx, zOff, posHex, negHex) {
+            var segPos = [], segNeg = [], tubeRuns = [[]];
+            for (var i = 0; i < pts.length - 1; i++) {
+              var v0 = pts[i][idx], v1 = pts[i + 1][idx];
+              if (v0 == null || v1 == null) { if (tubeRuns[tubeRuns.length - 1].length) tubeRuns.push([]); continue; }
+              var px0 = xMap(pts[i][0]), px1 = xMap(pts[i + 1][0]);
+              var py0 = yMap(v0), py1 = yMap(v1);
+              var arr = ((v0 + v1) / 2 >= 0) ? segPos : segNeg;
+              arr.push(px0, clampedZero, zOff, px1, clampedZero, zOff, px1, py1, zOff, px0, clampedZero, zOff, px1, py1, zOff, px0, py0, zOff);
+              if (!tubeRuns[tubeRuns.length - 1].length) tubeRuns[tubeRuns.length - 1].push(new T.Vector3(px0, py0, zOff));
+              tubeRuns[tubeRuns.length - 1].push(new T.Vector3(px1, py1, zOff));
+            }
+            [[segPos, posHex], [segNeg, negHex]].forEach(function (pair) {
+              if (!pair[0].length) return;
+              var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pair[0], 3)); g.computeVertexNormals();
+              S.model.add(new T.Mesh(g, new T.MeshStandardMaterial({ color: pair[1], emissive: pair[1], emissiveIntensity: 0.2, transparent: true, opacity: 0.56, side: T.DoubleSide, roughness: 0.45 })));
+            });
+            if (T.TubeGeometry && T.CatmullRomCurve3) {
+              tubeRuns.forEach(function (tr) {
+                if (tr.length < 2) return;
+                S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(tr), Math.min(64, tr.length * 2), 0.048, 8, false), new T.MeshStandardMaterial({ color: posHex, emissive: posHex, emissiveIntensity: 0.5, roughness: 0.25 })));
+              });
+            }
+          };
+          drawRibbon(1, 0, hc ? 0xffff00 : 0x818cf8, hc ? 0x00ffff : 0xf43f5e);
+          if (m.compare) drawRibbon(2, -0.85, hc ? 0x00ff00 : 0xf59e0b, hc ? 0x00ff00 : 0xd97706);
+        }
+        // Root, y-intercept, and critical point pins (honoring quiz anti-leak flags!)
+        var mkPin = function (x, y, hex, z) {
+          var p = new T.Mesh(new T.SphereGeometry(0.088, 12, 10), new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.65 }));
+          p.position.set(xMap(x), yMap(y), z || 0); S.model.add(p);
+        };
+        if (!m.hideRoots) (m.roots || []).slice(0, 6).forEach(function (r) { mkPin(r, 0, hc ? 0x00ffff : 0xef4444, 0); });
+        if (!m.hideYInt && m.yInt != null && m.yInt >= y0 && m.yInt <= y1) mkPin(0, m.yInt, hc ? 0x00ff00 : 0x22c55e, 0);
+        if (!m.quizLeaks) (m.crits || []).slice(0, 4).forEach(function (c) { mkPin(c.x, c.y, c.kind === 'max' ? 0xc084fc : 0x22d3ee, 0); });
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lEq = mkLbl(T, m.eqLabel, { pos: (m.compare && m.eq2Label && !m.revolve) ? [-1.25, 1.95, 0.15] : [0, 1.85, 0], color: '#e0e7ff', border: '#818cf8', height: 0.27, hc: hc });
+          var lZ = mkLbl(T, 'y = 0', { pos: [2.75, clampedZero + 0.24, 0.9], color: '#cbd5e1', border: '#64748b', height: 0.22, hc: hc });
+          if (lEq) S.model.add(lEq); if (lZ) S.model.add(lZ);
+          if (m.compare && m.eq2Label && !m.revolve) {
+            var lEq2 = mkLbl(T, m.eq2Label, { pos: [1.35, 1.55, -0.85], color: '#fde68a', border: '#f59e0b', height: 0.24, hc: hc });
+            if (lEq2) S.model.add(lEq2);
+          }
+        }
+        S.target.set(0, 0.05, 0);
+        S.fitPts = [
+          new T.Vector3(-3.2, -1.65, -1.5), new T.Vector3(3.2, -1.65, 1.5),
+          new T.Vector3(-3.1, 2.0, 1.4), new T.Vector3(3.1, 2.0, -1.4)
+        ];
+      }
+    };
   window.StemLab.registerTool('funcGrapher', {
     icon: '📈',
     label: 'Function Grapher',
@@ -2299,7 +2389,8 @@ window.StemLab = window.StemLab || {
             // SVG Graph
 
             // The accessible name carries the key features (with an open question's answer withheld).
-            React.createElement("svg", { role: "img", "data-funcgrapher-graph": true, ref: fgMeasure, "aria-label": __alloT('stem.funcgrapher.a11y_function_graph_showing_the_configured_curve', 'Function graph showing the configured curve') + (fgDesc ? '. ' + fgDesc.short : '') + (rocPts && rocPts.rate !== null ? ' ' + fgRocLabel : ''), viewBox: "0 0 " + W + " " + H, className: "w-full rounded-xl border-2 shadow-sm " + (isContrast ? "bg-black border-yellow-400" : isDark ? "bg-slate-900 border-indigo-800" : "bg-white border-indigo-200"), style: { maxHeight: "340px", touchAction: rocOn ? "none" : undefined },
+            (function () {
+              var fgSvg2d = React.createElement("svg", { role: "img", "data-funcgrapher-graph": true, ref: fgMeasure, "aria-label": __alloT('stem.funcgrapher.a11y_function_graph_showing_the_configured_curve', 'Function graph showing the configured curve') + (fgDesc ? '. ' + fgDesc.short : '') + (rocPts && rocPts.rate !== null ? ' ' + fgRocLabel : ''), viewBox: "0 0 " + W + " " + H, className: "w-full rounded-xl border-2 shadow-sm " + (isContrast ? "bg-black border-yellow-400" : isDark ? "bg-slate-900 border-indigo-800" : "bg-white border-indigo-200"), style: { maxHeight: "340px", touchAction: rocOn ? "none" : undefined },
               onPointerDown: function(e) { fgRocPointer(e, 'down'); }, onPointerMove: function(e) { fgRocPointer(e, 'move'); }, onPointerUp: function(e) { fgRocPointer(e, 'up'); }, onPointerCancel: function(e) { fgRocPointer(e, 'up'); } },
 
               // Studio coordinate well defs (gradients, clipPath, luminous area fill)
@@ -2657,7 +2748,47 @@ window.StemLab = window.StemLab || {
               // Comparison equation label
               d.compare && eqStr2 && React.createElement("text", { x: W * 2 / 3, y: H - 5, textAnchor: "middle", fill: isContrast ? "#fbbf24" : isDark ? "#fb923c" : "#c2410c", style: { fontSize: fgFs(12), fontWeight: 'bold' } }, eqStr2)
 
-            ),
+            );
+              if (!window.StemLab || !window.StemLab.StudyStage) return fgSvg2d;
+              var fgSamples3d = [];
+              var fgN = 56;
+              var fgXSpan = Math.max(0.01, xR.xMax - xR.xMin);
+              var fgYSpan = Math.max(0.01, yR.yMax - yR.yMin);
+              for (var si = 0; si <= fgN; si++) {
+                var sx = xR.xMin + (si / fgN) * fgXSpan;
+                var sy = evalF(sx);
+                var sg = d.compare ? evalF2(sx) : NaN;
+                fgSamples3d.push([sx, Number.isFinite(sy) ? Math.max(yR.yMin, Math.min(yR.yMax, sy)) : null, Number.isFinite(sg) ? Math.max(yR.yMin, Math.min(yR.yMax, sg)) : null]);
+              }
+              var eqLbl = hideFamilyAnswer ? 'f(x) = ?' : (eqStr.trim() === 'f(x) =' ? ('f(x) = ' + (fmtCoeff(d.a, 'x', true) + fmtConst(d.b, d.a === 0) || '0')) : eqStr);
+              var eq2Lbl = (d.compare && eqStr2) ? eqStr2 : '';
+              var fgSig = [d.type, d.a, d.b, d.c, xR.xMin, xR.xMax, yR.yMin, yR.yMax, d.compare ? 1 : 0, eq2Lbl, isContrast ? 1 : 0, fgQuizLeaks ? 1 : 0].join('|');
+              var fgCap = eqLbl + ' on [' + xR.xMin + ', ' + xR.xMax + '] (drag to orbit).';
+              var fgLeg = [
+                { color: isContrast ? '#ffff00' : '#818cf8', label: __alloT('stem.funcgrapher.study_leg_pos', 'f(x) ≥ 0') },
+                { color: isContrast ? '#00ffff' : '#f43f5e', label: __alloT('stem.funcgrapher.study_leg_neg', 'f(x) < 0') },
+                { color: isContrast ? '#00ffff' : '#ef4444', label: __alloT('stem.funcgrapher.study_leg_root', 'Roots') },
+                { color: isContrast ? '#00ff00' : '#22c55e', label: __alloT('stem.funcgrapher.study_leg_yint', 'y-intercept') }
+              ];
+              var fgModelBase = {
+                sig: fgSig, hc: isContrast, pts: fgSamples3d,
+                xMin: xR.xMin, xMax: xR.xMax, yMin: yR.yMin, yMax: yR.yMax,
+                compare: !!d.compare, roots: roots, yInt: yIntercept, crits: critPts,
+                hideRoots: !!hideRootAnswer, hideYInt: !!hideYIntAnswer, quizLeaks: !!fgQuizLeaks,
+                eqLabel: eqLbl, eq2Label: eq2Lbl
+              };
+              return React.createElement(window.StemLab.StudyStage, {
+                React: React, t: ctx.t, name: 'funcgrapher', keepWidth: true, compareColumns: 420,
+                cfg: fg3dStudy, height: 'clamp(240px,32vw,330px)', contrast: isContrast,
+                editorLabel: __alloT('stem.funcgrapher.study_2d', '2D graph'),
+                title: __alloT('stem.funcgrapher.study_views', 'Function graph views'),
+                views: [
+                  { label: __alloT('stem.funcgrapher.study_3d_ribbon', '3D ribbon'), description: fgCap, caption: fgCap, legend: fgLeg, model: Object.assign({ revolve: false }, fgModelBase, { sig: 'rib|' + fgSig }) },
+                  { label: __alloT('stem.funcgrapher.study_3d_revolve', 'Revolve 3D'), description: fgCap, caption: eqLbl + ' revolved 270° around y = 0 (cutaway).', legend: [{ color: isContrast ? '#00ffff' : '#6366f1', label: __alloT('stem.funcgrapher.study_leg_solid', 'Solid shell') }, { color: isContrast ? '#00ffff' : '#ef4444', label: __alloT('stem.funcgrapher.study_leg_root', 'Roots') }], model: Object.assign({ revolve: true }, fgModelBase, { sig: 'rev|' + fgSig }) },
+                  { label: __alloT('stem.funcgrapher.study_compare', 'Compare'), paired: true, description: fgCap, caption: fgCap, legend: fgLeg, model: Object.assign({ revolve: false }, fgModelBase, { sig: 'cmp|' + fgSig }) }
+                ]
+              }, fgSvg2d);
+            })(),
 
             // ── Describe and Hear + keyboard explorer (shared core), and the calculator link ──
             fgDesc && (function() {

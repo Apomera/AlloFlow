@@ -2058,6 +2058,10 @@
         const file = connInput.files && connInput.files[0];
         connInput.value = '';
         if (!file) return;
+        if (typeof file.size === 'number' && file.size > 1024 * 1024) {
+          say('mb-wizard-status', 'That connection file is over 1 MB. Choose a Mailbox connection JSON file.');
+          return;
+        }
         let parsed = null;
         try {
           parsed = JSON.parse(await file.text(), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
@@ -2558,5 +2562,8 @@
       const target = btn.getAttribute('data-step');
       if (target && pages.includes(target) && target !== page) go(target);
     });
+  }
+  if (typeof w.addEventListener === 'function') {
+    w.addEventListener('pagehide', () => { stopClassTimer(); clearInterval(timer); });
   }
 })(window, document);

@@ -3774,6 +3774,65 @@
     );
   }
 
+  var CDG_BIGO_STUDY_CFG = {
+    attr: 'data-coding-bigo-3d', rot: { x: 22, y: -22 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x050814, hc ? 0 : 0x1e1b4b);
+      shade(0, -0.5, 0, 6.2, 3.8, 0.5);
+      var deck = new T.Mesh(new T.BoxGeometry(4.8, 0.14, 2.8), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.88 }));
+      deck.position.set(0, -0.07, 0); S.model.add(deck);
+      var curves = [
+        { lab: 'O(1)', col: hc ? '#00ff00' : '#4ade80', z: -0.96, f: function () { return 1; } },
+        { lab: 'O(log n)', col: hc ? '#00ffff' : '#22d3ee', z: -0.48, f: function (n) { return Math.log2(n); } },
+        { lab: 'O(n)', col: hc ? '#ffff00' : '#facc15', z: 0, f: function (n) { return n; } },
+        { lab: 'O(n²)', col: hc ? '#00ffff' : '#fb923c', z: 0.48, f: function (n) { return n * n; } },
+        { lab: 'O(2ⁿ)', col: hc ? '#ff4dff' : '#f87171', z: 0.96, f: function (n) { return Math.pow(2, Math.min(20, n)); } }
+      ];
+      var sx = function (n) { return (n / 100 - 0.5) * 3.9; };
+      var sy = function (ops) { return Math.max(0.06, Math.min(2.15, Math.log10(Math.max(1, ops)) * 0.34)); };
+      var mkLbl = window.StemLab.makeStudyLabel;
+      curves.forEach(function (c) {
+        var col = parseInt(c.col.replace('#', ''), 16) || 0x38bdf8;
+        var mat = new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: hc ? 0.38 : 0.24, roughness: 0.28 });
+        var pts = [];
+        for (var nn = 2; nn <= 100; nn += 4) pts.push(new T.Vector3(sx(nn), sy(c.f(nn)), c.z));
+        S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 28, 0.048, 8, false), mat));
+        // Subtle vertical end pillar showing relative growth height at n = 100
+        var endY = sy(c.f(100));
+        var endBar = new T.Mesh(new T.CylinderGeometry(0.045, 0.055, endY, 10), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.16, transparent: true, opacity: hc ? 0.65 : 0.42 }));
+        endBar.position.set(sx(100), endY / 2, c.z); S.model.add(endBar);
+        if (mkLbl) {
+          var lblY = c.lab === 'O(1)' ? 0.14 : (c.lab === 'O(log n)' ? 0.36 : Math.max(0.24, endY));
+          var lb = mkLbl(T, c.lab, { pos: [sx(100) + 0.54, lblY, c.z], color: '#f8fafc', border: c.col, height: 0.155, hc: hc });
+          if (lb) S.model.add(lb);
+        }
+      });
+      // Live student configuration beacon sphere
+      var curX = sx(Math.max(1, Math.min(100, Number(m.n) || 1)));
+      var curY = sy(Number(m.ops) || 1);
+      var bCol = parseInt(String(m.curCol || '#facc15').replace('#', ''), 16) || 0xfacc15;
+      var beacon = new T.Mesh(new T.SphereGeometry(0.115, 16, 14), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : bCol, emissive: hc ? 0x00ff00 : bCol, emissiveIntensity: 0.55, roughness: 0.18 }));
+      beacon.position.set(curX, curY, 0); S.model.add(beacon);
+      var drop = new T.Mesh(new T.CylinderGeometry(0.014, 0.014, curY, 6), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : bCol, emissive: hc ? 0x00ff00 : bCol, emissiveIntensity: 0.3, transparent: true, opacity: 0.6 }));
+      drop.position.set(curX, curY / 2, 0); S.model.add(drop);
+      if (mkLbl) {
+        var clb = mkLbl(T, (m.curLabel || 'Estimate') + ' (n=' + (m.n || 1) + ')', { pos: [Math.max(-1.6, Math.min(1.5, curX)), curY + 0.30, 0], color: '#fef3c7', border: hc ? '#00ff00' : (m.curCol || '#facc15'), height: 0.16, hc: hc });
+        if (clb) S.model.add(clb);
+        var xl = mkLbl(T, 'Input size n → 100', { pos: [0, -0.22, 1.56], color: '#cbd5e1', border: hc ? '#ffff00' : '#38bdf8', height: 0.155, hc: hc });
+        if (xl) S.model.add(xl);
+      }
+      S.target.set(0.15, 0.85, 0);
+      S.fitPts = [
+        new T.Vector3(-2.45, -0.35, -1.45),
+        new T.Vector3(2.92, -0.35, 1.65),
+        new T.Vector3(-2.45, 2.45, 1.65),
+        new T.Vector3(2.92, 2.45, -1.45)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('codingPlayground', {
     icon: '\uD83D\uDCBB',
     label: 'codingPlayground',
@@ -6266,43 +6325,67 @@
                   }, t('stem.coding.read_aloud', '🔊 Read aloud'))
                 ),
                 React.createElement("p", { className: "text-[0.6875rem] opacity-85 mb-2" }, sm.desc),
-                React.createElement("svg", { role: "img", "aria-label": fmtCoding(t('stem.coding.bigo_chart_aria', 'Big-O growth comparison chart. Current estimate: {value1}, approximately {value2} operations.'), sm.label, totalOps.toExponential(1)), width: '100%', height: 132, viewBox: '0 0 360 132', style: { backgroundColor: '#0a0a1a', borderRadius: 8, marginBottom: 8, border: '1px solid ' + (isHostContrast ? '#ffff00' : '#1e293b') } },
-                  React.createElement("defs", null,
-                    React.createElement("linearGradient", { id: "coding-bigo-well", x1: "0", y1: "0", x2: "0", y2: "1" },
-                      React.createElement("stop", { offset: "0%", stopColor: isHostContrast ? "#000000" : "#0b1124" }),
-                      React.createElement("stop", { offset: "100%", stopColor: isHostContrast ? "#000000" : "#050814" })
-                    )
-                  ),
-                  React.createElement("rect", { x: 34, y: 12, width: 240, height: 80, rx: 4, fill: "url(#coding-bigo-well)", stroke: isHostContrast ? "#ffff00" : "rgba(99,102,241,0.22)", strokeWidth: 1 }),
-                  [28, 50, 72, 92].map(function(gy) { return React.createElement("line", { key: gy, x1: 34, y1: gy, x2: 274, y2: gy, stroke: '#1e293b', strokeDasharray: gy === 92 ? undefined : '3 3' }); }),
-                  React.createElement("line", { x1: 34, y1: 12, x2: 34, y2: 92, stroke: '#64748b', strokeWidth: 1.5 }),
-                  React.createElement("line", { x1: 34, y1: 92, x2: 274, y2: 92, stroke: '#64748b', strokeWidth: 1.5 }),
-                  // Reference curves: O(1) O(log n) O(n) O(n²) O(2^n) with luminous glow
-                  [
-                    { lab: 'O(1)', col: '#4ade80', yLeg: 88, f: function() { return 1; } },
-                    { lab: 'O(log n)', col: '#22d3ee', yLeg: 71, f: function(nn) { return Math.log2(nn); } },
-                    { lab: 'O(n)', col: '#facc15', yLeg: 54, f: function(nn) { return nn; } },
-                    { lab: 'O(n²)', col: '#fb923c', yLeg: 37, f: function(nn) { return nn * nn; } },
-                    { lab: 'O(2ⁿ)', col: '#f87171', yLeg: 20, f: function(nn) { return Math.pow(2, Math.min(20, nn)); } }
-                  ].map(function(c) {
-                    var pts = '';
-                    for (var nn = 2; nn <= 100; nn += 2) {
-                      var x = 34 + (nn / 100) * 236;
-                      var y = 92 - Math.max(0, Math.min(76, Math.log10(Math.max(1, c.f(nn))) * 10.5));
-                      pts += x.toFixed(1) + ',' + y.toFixed(1) + ' ';
-                    }
-                    return React.createElement("g", { key: c.lab },
-                      !isHostContrast && React.createElement("polyline", { className: "coding-bigo-curve-glow", points: pts.trim(), fill: 'none', stroke: c.col, strokeWidth: 4.6, strokeLinecap: 'round', opacity: 0.2 }),
-                      React.createElement("polyline", { points: pts.trim(), fill: 'none', stroke: c.col, strokeWidth: 1.7, strokeLinecap: 'round', opacity: 0.85 }),
-                      React.createElement("text", { x: 282, y: c.yLeg, fill: c.col, fontSize: 10, fontWeight: 700 }, c.lab));
-                  }),
-                  React.createElement("line", { x1: dotX, y1: dotY, x2: dotX, y2: 92, stroke: isHostContrast ? '#ffff00' : sm.color, strokeWidth: 1.1, strokeDasharray: '2 2', opacity: 0.8 }),
-                  React.createElement("line", { x1: 34, y1: dotY, x2: dotX, y2: dotY, stroke: isHostContrast ? '#ffff00' : sm.color, strokeWidth: 1.1, strokeDasharray: '2 2', opacity: 0.8 }),
-                  !isHostContrast && React.createElement("circle", { className: "coding-bigo-halo", cx: dotX, cy: dotY, r: 10, fill: sm.color, opacity: 0.24 }),
-                  React.createElement("circle", { cx: dotX, cy: dotY, r: 5, fill: isHostContrast ? '#00ff00' : sm.color, stroke: '#ffffff', strokeWidth: 1.8 }),
-                  !isHostContrast && React.createElement("circle", { cx: dotX - 1.3, cy: dotY - 1.3, r: 1.3, fill: '#ffffff', opacity: 0.85 }),
-                  React.createElement("text", { x: 154, y: 116, fill: isHostContrast ? '#ffff00' : '#cbd5e1', fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, 'Log scale · Your config at n = ' + iq.n)
-                ),
+                (function () {
+                  var bigO2d = React.createElement("svg", { role: "img", "aria-label": fmtCoding(t('stem.coding.bigo_chart_aria', 'Big-O growth comparison chart. Current estimate: {value1}, approximately {value2} operations.'), sm.label, totalOps.toExponential(1)), width: '100%', height: 132, viewBox: '0 0 360 132', style: { backgroundColor: '#0a0a1a', borderRadius: 8, marginBottom: 8, border: '1px solid ' + (isHostContrast ? '#ffff00' : '#1e293b') } },
+                    React.createElement("defs", null,
+                      React.createElement("linearGradient", { id: "coding-bigo-well", x1: "0", y1: "0", x2: "0", y2: "1" },
+                        React.createElement("stop", { offset: "0%", stopColor: isHostContrast ? "#000000" : "#0b1124" }),
+                        React.createElement("stop", { offset: "100%", stopColor: isHostContrast ? "#000000" : "#050814" })
+                      )
+                    ),
+                    React.createElement("rect", { x: 34, y: 12, width: 240, height: 80, rx: 4, fill: "url(#coding-bigo-well)", stroke: isHostContrast ? "#ffff00" : "rgba(99,102,241,0.22)", strokeWidth: 1 }),
+                    [28, 50, 72, 92].map(function(gy) { return React.createElement("line", { key: gy, x1: 34, y1: gy, x2: 274, y2: gy, stroke: '#1e293b', strokeDasharray: gy === 92 ? undefined : '3 3' }); }),
+                    React.createElement("line", { x1: 34, y1: 12, x2: 34, y2: 92, stroke: '#64748b', strokeWidth: 1.5 }),
+                    React.createElement("line", { x1: 34, y1: 92, x2: 274, y2: 92, stroke: '#64748b', strokeWidth: 1.5 }),
+                    // Reference curves: O(1) O(log n) O(n) O(n²) O(2^n) with luminous glow
+                    [
+                      { lab: 'O(1)', col: '#4ade80', yLeg: 88, f: function() { return 1; } },
+                      { lab: 'O(log n)', col: '#22d3ee', yLeg: 71, f: function(nn) { return Math.log2(nn); } },
+                      { lab: 'O(n)', col: '#facc15', yLeg: 54, f: function(nn) { return nn; } },
+                      { lab: 'O(n²)', col: '#fb923c', yLeg: 37, f: function(nn) { return nn * nn; } },
+                      { lab: 'O(2ⁿ)', col: '#f87171', yLeg: 20, f: function(nn) { return Math.pow(2, Math.min(20, nn)); } }
+                    ].map(function(c) {
+                      var pts = '';
+                      for (var nn = 2; nn <= 100; nn += 2) {
+                        var x = 34 + (nn / 100) * 236;
+                        var y = 92 - Math.max(0, Math.min(76, Math.log10(Math.max(1, c.f(nn))) * 10.5));
+                        pts += x.toFixed(1) + ',' + y.toFixed(1) + ' ';
+                      }
+                      return React.createElement("g", { key: c.lab },
+                        !isHostContrast && React.createElement("polyline", { className: "coding-bigo-curve-glow", points: pts.trim(), fill: 'none', stroke: c.col, strokeWidth: 4.6, strokeLinecap: 'round', opacity: 0.2 }),
+                        React.createElement("polyline", { points: pts.trim(), fill: 'none', stroke: c.col, strokeWidth: 1.7, strokeLinecap: 'round', opacity: 0.85 }),
+                        React.createElement("text", { x: 282, y: c.yLeg, fill: c.col, fontSize: 10, fontWeight: 700 }, c.lab));
+                    }),
+                    React.createElement("line", { x1: dotX, y1: dotY, x2: dotX, y2: 92, stroke: isHostContrast ? '#ffff00' : sm.color, strokeWidth: 1.1, strokeDasharray: '2 2', opacity: 0.8 }),
+                    React.createElement("line", { x1: 34, y1: dotY, x2: dotX, y2: dotY, stroke: isHostContrast ? '#ffff00' : sm.color, strokeWidth: 1.1, strokeDasharray: '2 2', opacity: 0.8 }),
+                    !isHostContrast && React.createElement("circle", { className: "coding-bigo-halo", cx: dotX, cy: dotY, r: 10, fill: sm.color, opacity: 0.24 }),
+                    React.createElement("circle", { cx: dotX, cy: dotY, r: 5, fill: isHostContrast ? '#00ff00' : sm.color, stroke: '#ffffff', strokeWidth: 1.8 }),
+                    !isHostContrast && React.createElement("circle", { cx: dotX - 1.3, cy: dotY - 1.3, r: 1.3, fill: '#ffffff', opacity: 0.85 }),
+                    React.createElement("text", { x: 154, y: 116, fill: isHostContrast ? '#ffff00' : '#cbd5e1', fontSize: 10, fontWeight: 700, textAnchor: 'middle' }, 'Log scale · Your config at n = ' + iq.n)
+                  );
+                  if (!(window.StemLab && window.StemLab.StudyStage)) return bigO2d;
+                  var bModel = {
+                    sig: [iq.n, Math.round(totalOps), sm.label, isHostContrast ? 1 : 0].join('|'),
+                    hc: isHostContrast, n: iq.n, ops: totalOps, curLabel: sm.label, curCol: sm.color
+                  };
+                  var bCap = '3D Big-O growth lanes (log₁₀ scale) · Your estimate: ' + sm.label + ' at n = ' + iq.n + ' (drag to orbit).';
+                  var bLeg = [
+                    { color: isHostContrast ? '#00ff00' : '#4ade80', label: t('stem.coding.study_leg_fast', 'O(1) / O(log n)'), line: true },
+                    { color: isHostContrast ? '#ffff00' : '#facc15', label: t('stem.coding.study_leg_mid', 'O(n) / O(n²)'), line: true },
+                    { color: isHostContrast ? '#ff4dff' : '#f87171', label: t('stem.coding.study_leg_exp', 'O(2ⁿ) exponential'), line: true }
+                  ];
+                  return React.createElement("div", { style: { width: '100%', minWidth: 0, marginBottom: 8 } },
+                    React.createElement(window.StemLab.StudyStage, {
+                      React: React, t: t, name: 'coding-bigo', compareColumns: 420,
+                      cfg: CDG_BIGO_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isHostContrast,
+                      editorLabel: t('stem.coding.study_2d', '2D chart'),
+                      title: t('stem.coding.study_views', 'Big-O growth views'),
+                      views: [
+                        { label: t('stem.coding.study_3d', '3D Big-O curves'), description: bCap, caption: bCap, legend: bLeg, model: bModel },
+                        { label: t('stem.coding.study_compare', 'Compare'), paired: true, description: bCap, caption: bCap, legend: bLeg, model: bModel }
+                      ]
+                    }, bigO2d));
+                })(),
                 React.createElement("div", { className: "grid grid-cols-2 gap-2 mb-2" },
                   React.createElement("label", { className: "text-[0.625rem]" },
                     React.createElement("div", { className: "flex justify-between mb-0.5" }, React.createElement("span", null, t('stem.coding.input_size_n', 'Input size n')), React.createElement("span", { className: "font-mono font-bold", style: { color: sm.color } }, iq.n)),

@@ -1,5 +1,13 @@
 {
   "openbim": {
+    "study_2d": "2D plan",
+    "study_3d": "3D massing",
+    "study_compare": "Compare",
+    "study_views": "Floor study views",
+    "study_leg_floor": "Floor footprint",
+    "study_leg_work": "Work zone",
+    "study_leg_fit": "Fits / meets brief",
+    "study_leg_over": "Overflow warning",
     "model_summary_aria": "Active building model summary",
     "workflow_nav": "OpenBIM workflow",
     "floor_study_presets": "Quick floor study presets",

@@ -149,7 +149,7 @@ function AllobotCommandOptions({ options, requestId, tx, disabled, styles, onCho
         </p>
         <button type="button" disabled={disabled || !requestId}
           aria-describedby={descriptionId}
-          className={'w-full min-w-0 px-3 py-2 rounded-lg text-sm font-bold text-left whitespace-normal break-words disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ' + (index === 0 ? styles.button : styles.secondaryButton)}
+          className={'w-full min-w-0 px-3 py-2 rounded-lg text-sm font-bold text-start whitespace-normal break-words disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ' + (index === 0 ? styles.button : styles.secondaryButton)}
           style={{ minHeight: 44, overflowWrap: 'anywhere', outlineOffset: 3 }}
           onClick={() => onChoose({ action: 'command-option', requestId, commandId: option.commandId })}>
           {option.label}
@@ -222,7 +222,7 @@ function AllobotCommandClarification({ clarification, requestId, tx, disabled, s
   return <div className="mt-3 space-y-2" role="group" aria-label={tx('chat_guide.clarify_outcome', 'Choose the outcome you want')} data-testid="command-clarification">
     {clarification.question && <p className="font-medium break-words">{String(clarification.question).slice(0, 240)}</p>}
     {choices.map(choice => <button key={choice.id} type="button" disabled={disabled || !requestId}
-      className={'block w-full px-3 py-2 rounded-lg text-sm font-bold text-left whitespace-normal break-words disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ' + styles.secondaryButton}
+      className={'block w-full px-3 py-2 rounded-lg text-sm font-bold text-start whitespace-normal break-words disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ' + styles.secondaryButton}
       style={{ minHeight: 44, overflowWrap: 'anywhere', outlineOffset: 3 }}
       onClick={() => onChoose({ action: 'command-clarify', requestId, choiceId: choice.id })}>{choice.label}</button>)}
   </div>;
@@ -256,7 +256,7 @@ function AllobotCommandCompletion({ completion, operationId, tx, disabled, style
       const descriptionId = descriptionPrefix + '-next-' + index;
       return <div key={action.commandId} className="min-w-0">
         <button type="button" disabled={disabled || !bound} aria-describedby={effect ? descriptionId : undefined}
-          className={'block w-full min-w-0 px-3 py-2 rounded-lg text-sm font-bold text-left whitespace-normal break-words disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ' + styles.secondaryButton}
+          className={'block w-full min-w-0 px-3 py-2 rounded-lg text-sm font-bold text-start whitespace-normal break-words disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ' + styles.secondaryButton}
           style={{ minHeight: 44, overflowWrap: 'anywhere', outlineOffset: 3 }}
           onClick={() => onChoose({ action: 'command-complete', requestId: operationId, commandId: action.commandId })}>{action.label}</button>
         {effect && <p id={descriptionId} className="mt-1 text-xs break-words" style={{ overflowWrap: 'anywhere' }}>{effect}</p>}
@@ -443,7 +443,7 @@ function AlloCommandFields({ fields, params, tx, disabled, styles, onApply, onDi
             screen readers and silently enforced by the browser for everyone
             else, so the requirement was invisible until submit failed. The
             marker is text, not a bare "*" colour cue (1.4.1). */}
-        {field.required && <span className={`ml-1 font-normal ${styles.subText}`}>
+        {field.required && <span className={`ms-1 font-normal ${styles.subText}`}>
           {' '}{tx('common.required_marker', '(required)')}
         </span>}
       </span>
@@ -473,6 +473,9 @@ function _ensureMiscModalsA11yCss() {
   const SOLID_EX = ':not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-indigo-9"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-purple-6"]):not([class*="bg-purple-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-green-6"]):not([class*="bg-green-7"]):not([class*="bg-teal-7"]):not([class*="bg-cyan-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-rose-6"]):not([class*="bg-rose-7"]):not([class*="bg-amber-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]):not([class*="from-indigo-6"]):not([class*="from-indigo-7"]):not([class*="from-violet-6"]):not([class*="from-violet-7"]):not([class*="from-purple-6"]):not([class*="from-purple-7"]):not([class*="from-slate-8"]):not([class*="from-slate-9"])';
   style.textContent =
     R + ' button,' + R + ' a,' + R + ' summary,' + R + ' [role="menuitem"],' + R + ' [role="button"],' + R + ' input,' + R + ' select,' + R + ' textarea{touch-action:manipulation}' +
+    R + ' [data-misc-modal-close]{inset-inline-end:0.75rem}' +
+    R + '[data-udl-guide-dock]{inset-inline-end:1rem}' +
+    R + ' [data-help-key="ai_backend_guided_back_btn"]:dir(rtl)>span:first-child{display:inline-block;transform:scaleX(-1)}' +
     R + ' :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
     '@media (forced-colors: active){' + R + ' :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
     '@media (prefers-reduced-motion: reduce){' + R + ',' + R + ' *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' +
@@ -489,7 +492,6 @@ function _ensureMiscModalsA11yCss() {
     RT + ' ' + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#b91c1c!important;color:#ffffff!important}' +
     RT + ' ' + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#ffffff!important}' +
     RT + ' ' + R + ' :where(button[class*="bg-"]' + SOLID_EX + '){background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}' +
-    RT + ' ' + R + ' :is([class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="from-indigo-6"],[class*="from-indigo-7"]) button{background-color:rgba(15,23,42,0.38)!important;color:#ffffff!important;border:1px solid rgba(255,255,255,0.4)!important}' +
     RT + ' ' + R + ' :where(input,select,textarea){background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#94a3b8)!important}' +
     RT + ' ' + R + ' :where(input,textarea)::placeholder{color:var(--allo-rt-muted,#475569)!important;opacity:1!important}' +
     RT + ' ' + R + ' kbd{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border:1px solid var(--allo-rt-border,#94a3b8)!important}' +
@@ -504,7 +506,9 @@ function _ensureMiscModalsA11yCss() {
     DK + ' ' + R + ' :where([class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-green-6"],[class*="bg-green-7"]) *{color:#ffffff!important}' +
     DK + ' ' + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#b91c1c!important;color:#ffffff!important}' +
     DK + ' ' + R + ' :where([class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#ffffff!important}' +
-    DK + ' ' + R + ' button' + SOLID_EX + '{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#475569!important}' +
+    DK + ' ' + R + ' button:not(:disabled)' + SOLID_EX + '{background-color:#1e293b!important;background-image:none!important;color:#f1f5f9!important;border-color:#475569!important}' +
+    DK + ' ' + R + ' button:disabled{background-color:#0f172a!important;border:1px dashed #64748b!important;color:#94a3b8!important;opacity:1!important}' +
+    DK + ' ' + R + ' button:disabled *{color:#94a3b8!important}' +
     DK + ' ' + R + ' :where(input,select,textarea){background-color:#020617!important;color:#f8fafc!important;border-color:#475569!important}' +
     DK + ' ' + R + ' :where(input,textarea)::placeholder{color:#94a3b8!important;opacity:1!important}' +
     DK + ' ' + R + ' kbd{background-color:#0f172a!important;color:#f8fafc!important;border:1px solid #64748b!important}' +
@@ -515,10 +519,14 @@ function _ensureMiscModalsA11yCss() {
     HC + ' ' + R + ' :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]{background-color:#000000!important;background-image:none!important;color:#ffffff!important;border-color:#ffff00!important}' +
     HC + ' ' + R + ' :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,label,legend,summary,span,strong,em,small,code,kbd,div){color:#ffffff!important}' +
     HC + ' ' + R + ' a{color:#ffff00!important;text-decoration:underline!important}' +
-    HC + ' ' + R + ' button{background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}' +
-    HC + ' ' + R + ' button *{color:#ffff00!important}' +
-    HC + ' ' + R + ' button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' +
-    HC + ' ' + R + ' button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]) *{color:#000000!important}' +
+    HC + ' ' + R + ' button:not(:disabled){background-color:#000000!important;background-image:none!important;color:#ffff00!important;border:2px solid #ffff00!important}' +
+    HC + ' ' + R + ' button:not(:disabled) *{color:#ffff00!important}' +
+    HC + ' ' + R + ' button:hover:not(:disabled){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' +
+    HC + ' ' + R + ' button:hover:not(:disabled) *{color:#000000!important}' +
+    HC + ' ' + R + ' button:not(:disabled):is([aria-pressed="true"],[aria-current="page"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' +
+    HC + ' ' + R + ' button:not(:disabled):is([aria-pressed="true"],[aria-current="page"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-violet-6"],[class*="bg-violet-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-red-6"],[class*="bg-red-7"],[class*="bg-rose-6"],[class*="bg-rose-7"]) *{color:#000000!important}' +
+    HC + ' ' + R + ' button:disabled{background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}' +
+    HC + ' ' + R + ' button:disabled *{color:#cbd5e1!important}' +
     HC + ' ' + R + ' :where(input,select,textarea){background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}' +
     HC + ' ' + R + ' :where(input,textarea)::placeholder{color:#e2e8f0!important;opacity:1!important}' +
     HC + ' ' + R + ' :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}' +
@@ -803,7 +811,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
   if (isCollapsed) {
       return (
         <div ref={guideRef} id="udl-guide-panel" role="dialog" aria-labelledby="udl-guide-title-collapsed" data-misc-modal="true"
-          style={{ zIndex: showStemLab ? 10490 : undefined, bottom: 'calc(1rem + var(--alloflow-host-corner-clear, 0px))' }} className={`allo-docsuite fixed z-[100] right-4 rounded-2xl shadow-lg overflow-hidden ${chatStyles.container}`}>
+          style={{ zIndex: showStemLab ? 10490 : undefined, bottom: 'calc(1rem + var(--alloflow-host-corner-clear, 0px))' }} data-udl-guide-dock className={`allo-docsuite fixed z-[100] end-4 rounded-2xl shadow-lg overflow-hidden ${chatStyles.container}`}>
           <div className={`px-3 py-2 flex items-center gap-2 ${chatStyles.header}`}>
               <HelpCircle size={16} aria-hidden="true" />
               <h2 id="udl-guide-title-collapsed" className="font-bold text-sm">{tx('chat_guide.header', 'AI Guide & Assistant')}</h2>
@@ -814,7 +822,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
               <button
                   type="button"
                   onClick={() => setIsCollapsed(false)}
-                  className="inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded transition-colors ml-1"
+                  className="inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded transition-colors ms-1"
                   title={t('chat_guide.restore') || 'Restore chat'}
                   aria-label={t('chat_guide.restore') || 'Restore chat'}
               >
@@ -834,7 +842,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
   }
   return (
         <div ref={guideRef} id="udl-guide-panel" role="dialog" aria-labelledby="udl-guide-title" data-misc-modal="true"
-          style={{ zIndex: showStemLab ? 10490 : undefined, maxWidth: isUDLGuideExpanded ? undefined : 'calc(100vw - 2rem)', bottom: 'calc(1rem + var(--alloflow-host-corner-clear, 0px))' }} className={`allo-docsuite fixed z-[100] rounded-2xl flex flex-col motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:slide-in-from-right-5 duration-300 overflow-hidden transition-all ${isUDLGuideExpanded ? 'inset-4 top-24' : 'top-24 right-4 w-96'} ${isSpotlightMode ? 'opacity-20 hover:opacity-100 pointer-events-none hover:pointer-events-auto' : 'opacity-100'} ${chatStyles.container}`}>
+          style={{ zIndex: showStemLab ? 10490 : undefined, maxWidth: isUDLGuideExpanded ? undefined : 'calc(100vw - 2rem)', bottom: 'calc(1rem + var(--alloflow-host-corner-clear, 0px))' }} data-udl-guide-dock={isUDLGuideExpanded ? undefined : ''} className={`allo-docsuite fixed z-[100] rounded-2xl flex flex-col motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:slide-in-from-right-5 duration-300 overflow-hidden transition-all ${isUDLGuideExpanded ? 'inset-4 top-24' : 'top-24 end-4 w-96'} ${isSpotlightMode ? 'opacity-20 hover:opacity-100 pointer-events-none hover:pointer-events-auto' : 'opacity-100'} ${chatStyles.container}`}>
           <div className={`p-4 flex justify-between items-center shrink-0 ${chatStyles.header}`}>
             {/* A real heading, not a bold div: it names the dialog (4.1.2) and
                 gives screen-reader users a landmark to jump to (2.4.6). */}
@@ -869,7 +877,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                             setUdlMessages(prev => [...prev, { role: 'model', text: t('chat_guide.talk_hint') || 'Listening for app commands. You can also ask a question or describe a multi-step request; proposed actions appear in a plan card you review before anything runs. Try “open the learning hub”, “read this page”, or “where is the export button?” Say “pause listening” to pause or “stop listening” to finish. Privacy note: this uses your selected recognition engine. On-device Whisper keeps recognition audio on this device; a browser speech service may send command audio to its provider; Gemini cloud transcription sends each completed spoken turn to Gemini only when you explicitly select it.' }]);
                         }
                     }}
-                    className={`hover:bg-white/20 px-2 py-1.5 min-h-[24px] rounded transition-colors mr-1 flex items-center gap-1 text-xs font-bold border ${alloVoiceActive ? (voicePaused ? 'bg-amber-400 text-indigo-900 border-amber-500' : 'bg-red-600 text-white border-red-400 motion-safe:animate-pulse') : 'border-white/40'}`}
+                    className={`hover:bg-white/20 px-2 py-1.5 min-h-[24px] rounded transition-colors me-1 flex items-center gap-1 text-xs font-bold border ${alloVoiceActive ? (voicePaused ? 'bg-amber-400 text-indigo-900 border-amber-500' : 'bg-red-600 text-white border-red-400 motion-safe:animate-pulse') : 'border-white/40'}`}
                     title={alloVoiceActive ? (voicePaused ? tx('chat_guide.talk_stop_paused_tooltip', 'Stop the paused AlloBot voice session') : tx('chat_guide.talk_stop_tooltip', 'Stop AlloBot command listening')) : tx('chat_guide.talk_start_tooltip', 'Start AlloBot command listening')}
                 >
                     <Headphones size={12}/> {alloVoiceActive ? (voicePaused ? tx('chat_guide.talk_paused', 'Paused') : (t('chat_guide.talk_on') || 'Listening')) : (t('chat_guide.talk') || 'Talk')}
@@ -889,7 +897,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                         if (voicePaused) { Promise.resolve(loop.resume()).then((ok) => setVoicePaused(!ok)).catch(() => setVoicePaused(true)); }
                         else { loop.pause(); setVoicePaused(true); }
                     }}
-                    className={`hover:bg-white/20 px-2 py-1.5 min-h-[24px] rounded transition-colors mr-1 flex items-center gap-1 text-xs font-bold border ${voicePaused ? 'bg-amber-400 text-indigo-900 border-amber-500' : 'border-white/40'}`}
+                    className={`hover:bg-white/20 px-2 py-1.5 min-h-[24px] rounded transition-colors me-1 flex items-center gap-1 text-xs font-bold border ${voicePaused ? 'bg-amber-400 text-indigo-900 border-amber-500' : 'border-white/40'}`}
                     title={voicePaused ? tx('chat_guide.resume_tooltip', 'Resume AlloBot command listening') : tx('chat_guide.pause_tooltip', 'Pause AlloBot command listening and release its microphone session')}
                 >
                     {voicePaused ? (tx('chat_guide.resume', 'Resume')) : (tx('chat_guide.pause', 'Pause'))}
@@ -906,7 +914,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                         aria-expanded={chatMenuOpen ? 'true' : 'false'}
                         aria-label={tx('chat_guide.more_actions', 'More chat options')}
                         onClick={() => setChatMenuOpen(v => !v)}
-                        className="inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded transition-colors mr-1"
+                        className="inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded transition-colors me-1"
                         title={tx('chat_guide.more_actions', 'More chat options')}
                     >
                         <ChevronDown size={18}/>
@@ -932,7 +940,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                             className="absolute right-0 z-50 mt-1 w-60 rounded-xl border border-slate-200 bg-white p-1 text-slate-800 shadow-xl">
                             <button role="menuitemcheckbox" aria-checked={isShowMeMode ? 'true' : 'false'} type="button"
                                 onClick={() => { handleToggleIsShowMeMode(); setChatMenuOpen(false); }}
-                                className="flex w-full min-h-11 items-start gap-2 rounded-lg px-2 py-2 text-left text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                                className="flex w-full min-h-11 items-start gap-2 rounded-lg px-2 py-2 text-start text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                                 <Eye size={14} className="mt-0.5 shrink-0" aria-hidden="true"/>
                                 <span>
                                     <span className="font-bold">{tx('chat_guide.show_me', 'Point things out on screen')}</span>
@@ -943,12 +951,12 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                                 disabled={isChatProcessing || aiOff}
                                 title={aiTitle}
                                 onClick={() => { handleSendUDLMessage({ action: 'lesson-revision-start' }); setChatMenuOpen(false); }}
-                                className="flex w-full items-start gap-2 rounded-lg px-2 py-2 text-left text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-40" style={{ minHeight: 44 }}>
+                                className="flex w-full items-start gap-2 rounded-lg px-2 py-2 text-start text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-40" style={{ minHeight: 44 }}>
                                 <span className="font-bold">{tx('chat_guide.revision_title', 'Revise existing lesson')}</span>
                             </button>}
                             <button role="menuitem" type="button"
                                 onClick={() => { saveFullChat(); setChatMenuOpen(false); }}
-                                className="flex w-full min-h-11 items-start gap-2 rounded-lg px-2 py-2 text-left text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                                className="flex w-full min-h-11 items-start gap-2 rounded-lg px-2 py-2 text-start text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                                 <Save size={14} className="mt-0.5 shrink-0" aria-hidden="true"/>
                                 <span className="font-bold">{tx('chat_guide.save_chat', 'Save this chat')}</span>
                             </button>
@@ -1080,14 +1088,14 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                       data-testid="bp-template-apply"
                       data-help-key="blueprint_template_apply_btn"
                       onClick={() => handleApplyLessonTemplate(tpl.id)}
-                      className={`flex-grow text-left text-xs px-2 py-1.5 rounded border transition-colors ${chatStyles.secondaryButton}`}
+                      className={`flex-grow text-start text-xs px-2 py-1.5 rounded border transition-colors ${chatStyles.secondaryButton}`}
                     >
                       <span className="font-bold">{tpl.name}</span>
                       {/* Rendered "1 steps". Separate singular key rather than a
                           suffix rule: many languages do not pluralise by adding a
                           letter, so a hand-rolled `+ 's'` would be wrong in most
                           of the 63 packs. Both keys fall back to English. */}
-                      <span className="opacity-70 ml-2">
+                      <span className="opacity-70 ms-2">
                         {(() => {
                           const _n = Array.isArray(tpl.resourcePlan) ? tpl.resourcePlan.length : 0;
                           const _word = _n === 1
@@ -1136,10 +1144,10 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                       data-testid="bp-archive-restore"
                       data-help-key="blueprint_archive_restore_btn"
                       onClick={() => handleRestoreArchivedPlan(rec.id)}
-                      className={`flex-grow text-left text-xs px-2 py-1.5 rounded border transition-colors ${chatStyles.secondaryButton}`}
+                      className={`flex-grow text-start text-xs px-2 py-1.5 rounded border transition-colors ${chatStyles.secondaryButton}`}
                     >
                       <span className="font-bold">{rec.name}</span>
-                      <span className="opacity-70 ml-2">
+                      <span className="opacity-70 ms-2">
                         {rec.stats ? `${rec.stats.landed}/${rec.stats.total} ${t('blueprint.archive_landed') || 'landed'}` : ''}
                         {rec.savedAt ? ` · ${String(rec.savedAt).slice(0, 10)}` : ''}
                       </span>
@@ -1405,7 +1413,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                                   setStandardsInput(`${std.code}: ${std.description}`);
                                   addToast(t('toasts.applied_standard', {code: std.code}), "success");
                               }}
-                              className={`w-full text-left p-2 min-h-[24px] transition-colors group flex flex-col gap-1 ${theme === 'dark' ? 'hover:bg-indigo-900/50' : theme === 'contrast' ? 'hover:bg-yellow-900' : 'hover:bg-green-50'}`}
+                              className={`w-full text-start p-2 min-h-[24px] transition-colors group flex flex-col gap-1 ${theme === 'dark' ? 'hover:bg-indigo-900/50' : theme === 'contrast' ? 'hover:bg-yellow-900' : 'hover:bg-green-50'}`}
                           >
                               <span className="flex justify-between items-start gap-1">
                                   <span className={`text-xs font-bold px-1 rounded border ${theme === 'dark' ? 'bg-indigo-900 text-indigo-200 border-indigo-700' : theme === 'contrast' ? 'bg-black text-yellow-400 border-yellow-400' : 'bg-indigo-50 text-indigo-700 border-indigo-100'}`}>{std.code}</span>
@@ -2140,10 +2148,10 @@ function ModelDiagnosticsSection(props) { if (props && typeof props.t === 'funct
             <table className="text-xs w-full">
               <thead>
                 <tr className="bg-slate-100 text-slate-700">
-                  <th scope="col" className="text-left p-1.5 font-bold">{t('model_diag.col_requested') || 'Requested'}</th>
-                  <th scope="col" className="text-left p-1.5 font-bold">{t('model_diag.col_served') || 'Served by Google'}</th>
-                  <th scope="col" className="text-right p-1.5 font-bold">{t('model_diag.col_count') || 'Calls'}</th>
-                  <th scope="col" className="text-right p-1.5 font-bold">{t('model_diag.col_last') || 'Last'}</th>
+                  <th scope="col" className="text-start p-1.5 font-bold">{t('model_diag.col_requested') || 'Requested'}</th>
+                  <th scope="col" className="text-start p-1.5 font-bold">{t('model_diag.col_served') || 'Served by Google'}</th>
+                  <th scope="col" className="text-end p-1.5 font-bold">{t('model_diag.col_count') || 'Calls'}</th>
+                  <th scope="col" className="text-end p-1.5 font-bold">{t('model_diag.col_last') || 'Last'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -2152,10 +2160,10 @@ function ModelDiagnosticsSection(props) { if (props && typeof props.t === 'funct
                     <td className="p-1.5 font-mono text-slate-700">{entry.requested}</td>
                     <td className="p-1.5 font-mono text-slate-700">
                       {entry.served || <span className="italic text-slate-600">{t('model_diag.unreported') || '(unreported)'}</span>}
-                      {entry.divergent && <span className="ml-1 text-amber-700 font-bold" title={t('model_diag.divergent_tooltip') || 'Google routed this request to a different model'}>⇄</span>}
+                      {entry.divergent && <span className="ms-1 text-amber-700 font-bold" title={t('model_diag.divergent_tooltip') || 'Google routed this request to a different model'}>⇄</span>}
                     </td>
-                    <td className="p-1.5 text-right text-slate-700 font-bold">{entry.count}</td>
-                    <td className="p-1.5 text-right text-slate-600">{formatRelativeTime(entry.lastSeen)}</td>
+                    <td className="p-1.5 text-end text-slate-700 font-bold">{entry.count}</td>
+                    <td className="p-1.5 text-end text-slate-600">{formatRelativeTime(entry.lastSeen)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -2188,10 +2196,10 @@ function ModelDiagnosticsSection(props) { if (props && typeof props.t === 'funct
             <table className="text-xs w-full">
               <thead className="sticky top-0 bg-slate-100">
                 <tr className="text-slate-700">
-                  <th scope="col" className="text-left p-1 font-bold">{t('model_diag.col_id') || 'Model'}</th>
-                  <th scope="col" className="text-left p-1 font-bold">{t('model_diag.col_display') || 'Name'}</th>
-                  <th scope="col" className="text-right p-1 font-bold" title={t('model_diag.col_in_tt') || 'Input token limit'}>{t('model_diag.col_in') || 'In tok'}</th>
-                  <th scope="col" className="text-right p-1 font-bold" title={t('model_diag.col_out_tt') || 'Output token limit'}>{t('model_diag.col_out') || 'Out tok'}</th>
+                  <th scope="col" className="text-start p-1 font-bold">{t('model_diag.col_id') || 'Model'}</th>
+                  <th scope="col" className="text-start p-1 font-bold">{t('model_diag.col_display') || 'Name'}</th>
+                  <th scope="col" className="text-end p-1 font-bold" title={t('model_diag.col_in_tt') || 'Input token limit'}>{t('model_diag.col_in') || 'In tok'}</th>
+                  <th scope="col" className="text-end p-1 font-bold" title={t('model_diag.col_out_tt') || 'Output token limit'}>{t('model_diag.col_out') || 'Out tok'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -2199,8 +2207,8 @@ function ModelDiagnosticsSection(props) { if (props && typeof props.t === 'funct
                   <tr key={i} className="border-t border-slate-200">
                     <td className="p-1 font-mono text-slate-700">{m.id}</td>
                     <td className="p-1 text-slate-700">{m.displayName}</td>
-                    <td className="p-1 text-right text-slate-600">{m.inputTokenLimit ? m.inputTokenLimit.toLocaleString() : '—'}</td>
-                    <td className="p-1 text-right text-slate-600">{m.outputTokenLimit ? m.outputTokenLimit.toLocaleString() : '—'}</td>
+                    <td className="p-1 text-end text-slate-600">{m.inputTokenLimit ? m.inputTokenLimit.toLocaleString() : '—'}</td>
+                    <td className="p-1 text-end text-slate-600">{m.outputTokenLimit ? m.outputTokenLimit.toLocaleString() : '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -2308,13 +2316,13 @@ function ModelDiagnosticsSection(props) { if (props && typeof props.t === 'funct
               <caption className="sr-only">{_alloS2T("model_diag.compat_caption", "Compatibility check results")}</caption>
               <thead>
                 <tr className="bg-slate-100 text-slate-700">
-                  <th scope="col" className="text-left p-1.5 font-bold">{_alloS2T("model_diag.compat_col_check", "Check")}</th>
-                  <th scope="col" className="text-left p-1.5 font-bold">{_alloS2T("model_diag.compat_col_asked", "Model asked for")}</th>
-                  <th scope="col" className="text-left p-1.5 font-bold">{_alloS2T("model_diag.compat_col_http", "HTTP")}</th>
-                  <th scope="col" className="text-left p-1.5 font-bold">{t('model_diag.col_served') || 'Served by Google'}</th>
-                  <th scope="col" className="text-right p-1.5 font-bold">{_alloS2T("model_diag.compat_col_thinking", "Thinking tokens")}</th>
-                  <th scope="col" className="text-right p-1.5 font-bold">{_alloS2T("model_diag.compat_col_time", "Time")}</th>
-                  <th scope="col" className="text-left p-1.5 font-bold">{_alloS2T("model_diag.compat_col_result", "Result")}</th>
+                  <th scope="col" className="text-start p-1.5 font-bold">{_alloS2T("model_diag.compat_col_check", "Check")}</th>
+                  <th scope="col" className="text-start p-1.5 font-bold">{_alloS2T("model_diag.compat_col_asked", "Model asked for")}</th>
+                  <th scope="col" className="text-start p-1.5 font-bold">{_alloS2T("model_diag.compat_col_http", "HTTP")}</th>
+                  <th scope="col" className="text-start p-1.5 font-bold">{t('model_diag.col_served') || 'Served by Google'}</th>
+                  <th scope="col" className="text-end p-1.5 font-bold">{_alloS2T("model_diag.compat_col_thinking", "Thinking tokens")}</th>
+                  <th scope="col" className="text-end p-1.5 font-bold">{_alloS2T("model_diag.compat_col_time", "Time")}</th>
+                  <th scope="col" className="text-start p-1.5 font-bold">{_alloS2T("model_diag.compat_col_result", "Result")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -2324,8 +2332,8 @@ function ModelDiagnosticsSection(props) { if (props && typeof props.t === 'funct
                     <td className="p-1.5 font-mono text-slate-700">{row.model}</td>
                     <td className={'p-1.5 font-bold ' + (row.status === 200 ? 'text-green-700' : (row.status == null ? 'text-slate-600' : 'text-red-700'))}>{row.status == null ? '—' : row.status}</td>
                     <td className="p-1.5 font-mono text-slate-700">{row.served || '—'}</td>
-                    <td className="p-1.5 text-right text-slate-700">{row.thoughtTokens == null ? '—' : row.thoughtTokens.toLocaleString()}</td>
-                    <td className="p-1.5 text-right text-slate-600 whitespace-nowrap">{compatSeconds(row.ms)}</td>
+                    <td className="p-1.5 text-end text-slate-700">{row.thoughtTokens == null ? '—' : row.thoughtTokens.toLocaleString()}</td>
+                    <td className="p-1.5 text-end text-slate-600 whitespace-nowrap">{compatSeconds(row.ms)}</td>
                     <td className="p-1.5 text-slate-700">{compatNote(row)}</td>
                   </tr>
                 ))}
@@ -2710,7 +2718,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
       btn = document.createElement('button');
       btn.type = 'button';
       btn.setAttribute('data-sd-strip-btn', '1');
-      btn.className = 'ml-2 px-2.5 py-1 rounded-lg bg-violet-600 text-white text-xs font-bold hover:bg-violet-700';
+      btn.className = 'ms-2 px-2.5 py-1 rounded-lg bg-violet-600 text-white text-xs font-bold hover:bg-violet-700';
       btn.hidden = true;
       strip.appendChild(btn);
     }
@@ -2794,7 +2802,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
       startBtn.type = 'button';
       startBtn.setAttribute('data-engine-strip-start', '1');
       startBtn.textContent = t('ai_backend.engine_start_btn') || 'Start engine';
-      startBtn.className = 'ml-2 px-2.5 py-1 rounded-lg bg-violet-600 text-white text-xs font-bold hover:bg-violet-700';
+      startBtn.className = 'ms-2 px-2.5 py-1 rounded-lg bg-violet-600 text-white text-xs font-bold hover:bg-violet-700';
       startBtn.onclick = async () => {
         startBtn.disabled = true;
         // /api/engine/start persists localEngine.enabled=true itself — the
@@ -3101,11 +3109,11 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
     <p ref={guidedHeadingRef} tabIndex={-1} role="status" aria-live="polite" className="text-xs font-black text-violet-700 uppercase tracking-wider rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600">{text}</p>
   );
   const guidedBackBtn = (target) => (
-    <button type="button" data-help-key="ai_backend_guided_back_btn" onClick={() => { setGuidedReady(false); setGuidedView(target); }} className="min-h-11 inline-flex items-center gap-1 px-2 -ml-2 rounded-lg text-xs font-bold text-slate-700 hover:text-violet-700 hover:bg-violet-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700"><span aria-hidden="true">◀</span><span>{t('ai_backend.guided_back') || 'Back'}</span></button>
+    <button type="button" data-help-key="ai_backend_guided_back_btn" onClick={() => { setGuidedReady(false); setGuidedView(target); }} className="min-h-11 inline-flex items-center gap-1 px-2 -ms-2 rounded-lg text-xs font-bold text-slate-700 hover:text-violet-700 hover:bg-violet-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700"><span aria-hidden="true">◀</span><span>{t('ai_backend.guided_back') || 'Back'}</span></button>
   );
   const guidedCard = (keyProps, onClick, emoji, title, badge, body, req) => (
     <button {...keyProps} type="button" onClick={onClick}
-        className="w-full min-h-11 text-left border-2 border-slate-200 rounded-2xl p-4 hover:border-violet-400 hover:bg-violet-50/40 transition-all active:scale-[0.99] motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-1">
+        className="w-full min-h-11 text-start border-2 border-slate-200 rounded-2xl p-4 hover:border-violet-400 hover:bg-violet-50/40 transition-all active:scale-[0.99] motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 focus-visible:ring-offset-1">
         <span className="flex items-center gap-2">
             <span aria-hidden="true">{emoji}</span>
             <span className="font-black text-sm text-slate-800">{title}</span>
@@ -3120,7 +3128,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
     if (guidedView === 'gemini') return (
       <div className="space-y-3">
         {guidedStepHeading(t('ai_backend.guided_gemini_kicker') || 'Step 2 of 2 · Google Gemini')}
-        <ol className="list-decimal ml-5 space-y-1.5 text-xs text-slate-700 leading-relaxed">
+        <ol className="list-decimal ms-5 space-y-1.5 text-xs text-slate-700 leading-relaxed">
             <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" className="font-bold text-violet-700 underline">{t('ai_backend.guided_gemini_step1') || 'Open Google AI Studio ↗'}</a></li>
             <li>{t('ai_backend.guided_gemini_step2_adult') || 'Sign in with your own adult Google account.'}</li>
             <li>{t('ai_backend.guided_gemini_step3') || 'Press "Create API key" and copy it.'}</li>
@@ -3199,7 +3207,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
             {GUIDED_CONNECT_APPS.map((app) => (
               <button key={app.id} {...app.keyProps} type="button"
                   onClick={() => { applyBackendChoice(app.id); setGuidedReady(false); setGuidedView('connect-detail:' + app.id); }}
-                  className="text-left border-2 border-slate-200 rounded-xl p-3 hover:border-violet-400 hover:bg-violet-50/40 transition-all active:scale-[0.99] motion-reduce:transition-none motion-reduce:transform-none">
+                  className="min-h-11 text-start border-2 border-slate-200 rounded-xl p-3 hover:border-violet-400 hover:bg-violet-50/40 transition-all active:scale-[0.99] motion-reduce:transition-none motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700">
                   <span className="block font-black text-xs text-slate-800">{app.title}</span>
                   <span className="block text-xs text-slate-600 mt-0.5">{app.body}</span>
               </button>
@@ -3213,7 +3221,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
       return (
         <div className="space-y-3">
           {guidedStepHeading((t('ai_backend.guided_connect_detail_kicker') || 'Step 3 of 3 · Connect') + ' ' + app.title)}
-          <ol className="list-decimal ml-5 space-y-1.5 text-xs text-slate-700 leading-relaxed">
+          <ol className="list-decimal ms-5 space-y-1.5 text-xs text-slate-700 leading-relaxed">
               {app.steps.map((step, i) => <li key={i}>{app.link && i === 0 ? <a href={app.link} target="_blank" rel="noopener noreferrer" className="font-bold text-violet-700 underline">{step} ↗</a> : step}</li>)}
           </ol>
           {renderUrlField()}
@@ -3317,7 +3325,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
           if (e.target === e.currentTarget && allow) setShowAIBackendModal(false);
         }}>
         <div ref={aiBackendDialogRef} data-help-key="ai_backend_modal_panel" data-student-ai-blocked="true" data-misc-modal="true" className="bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ai-backend-title" tabIndex={-1} onKeyDown={handleAIBackendDialogKeyDown} onClick={e => e.stopPropagation()}>
-          <button type="button" onClick={() => setShowAIBackendModal(false)} className="absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10" aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
+          <button type="button" data-misc-modal-close onClick={() => setShowAIBackendModal(false)} className="absolute top-3 end-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10" aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
           <div className="flex items-center gap-2 mb-4 text-violet-900">
             <div className="bg-violet-100 p-2 rounded-full" aria-hidden="true"><Unplug size={20} className="text-violet-600" aria-hidden="true"/></div>
             <h3 id="ai-backend-title" className="font-black text-lg">{t('ai_backend.student_blocked_title') || 'AI settings are managed by your teacher'}</h3>
@@ -3344,7 +3352,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
             if (e.target === e.currentTarget && allow) setShowAIBackendModal(false);
           }}>
           <div ref={aiBackendDialogRef} data-help-key="ai_backend_modal_panel" data-student-ai-setup="false" data-misc-modal="true" className="bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ai-backend-title" tabIndex={-1} onKeyDown={handleAIBackendDialogKeyDown} onClick={e => e.stopPropagation()}>
-            <button type="button" onClick={() => setShowAIBackendModal(false)} className="absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10" aria-label={t('common.close') || "Close"}><X size={20} aria-hidden="true"/></button>
+            <button type="button" data-misc-modal-close onClick={() => setShowAIBackendModal(false)} className="absolute top-3 end-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10" aria-label={t('common.close') || "Close"}><X size={20} aria-hidden="true"/></button>
             <div className="flex items-center gap-2 mb-4 text-violet-900">
                 <div className="bg-violet-100 p-2 rounded-full" aria-hidden="true"><Unplug size={20} className="text-violet-600" aria-hidden="true"/></div>
                 <h3 id="ai-backend-title" className="font-black text-lg">{t('ai_backend.key_lock_locked_title') || 'Saved AI key is locked'}</h3>
@@ -3433,7 +3441,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
                 display: none !important;
               }
             `}</style>}
-            <button type="button" onClick={() => setShowAIBackendModal(false)} className="absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10" aria-label={t('common.close') || "Close"}><X size={20} aria-hidden="true"/></button>
+            <button type="button" data-misc-modal-close onClick={() => setShowAIBackendModal(false)} className="absolute top-3 end-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 z-10" aria-label={t('common.close') || "Close"}><X size={20} aria-hidden="true"/></button>
             <div className="flex items-center gap-2 mb-6 text-violet-900">
                 <div className="bg-violet-100 p-2 rounded-full" aria-hidden="true"><Unplug size={20} className="text-violet-600" aria-hidden="true"/></div>
                 <h3 id="ai-backend-title" className="font-black text-lg">{isStudentAiSetup ? (t('ai_backend.personal_title') || 'Connect Personal AI') : (t('sidebar.ai_setup_name') || 'AI setup')}</h3>

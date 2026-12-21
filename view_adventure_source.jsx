@@ -344,9 +344,9 @@ function AdventureLearningProfiles(props) {
         const active = state.learningProfile === profile.id && props.adventureInputMode === profile.mode && props.adventureFreeResponseEnabled === profile.free && props.adventureDifficulty === profile.difficulty && !props.adventureChanceMode && props.isAdventureStoryMode === profile.peaceful && props.isSocialStoryMode === profile.social && state.episodeTurnLimit === profile.turns && state.enableAutoClimax && state.choiceCount === profile.choices && !!props.enableFactionResources === (profile.mode === 'system');
         const colors = accents[profile.id];
         const accent = contrast ? '#fde047' : colors[dark ? 1 : 0];
-        return <button type="button" key={profile.id} aria-pressed={state.learningProfile === profile.id} disabled={state.isLoading || props.isProcessing || !!state.currentScene} onClick={() => apply(profile)} style={{ '--av-profile': accent, borderColor: active ? accent : undefined, backgroundColor: active ? (dark ? 'var(--av-wash)' : colors[2]) : 'var(--av-surface)' }} className="group relative min-h-24 min-w-0 flex items-center gap-3 rounded-2xl border-2 border-[var(--av-line)] p-3 sm:p-4 text-left hover:border-[var(--av-profile)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 transition-[border-color,box-shadow] motion-reduce:transition-none disabled:opacity-50">
+        return <button type="button" key={profile.id} aria-pressed={state.learningProfile === profile.id} disabled={state.isLoading || props.isProcessing || !!state.currentScene} onClick={() => apply(profile)} style={{ '--av-profile': accent, borderColor: active ? accent : undefined, backgroundColor: active ? (dark ? 'var(--av-wash)' : colors[2]) : 'var(--av-surface)' }} className="group relative min-h-24 min-w-0 flex items-center gap-3 rounded-2xl border-2 border-[var(--av-line)] p-3 sm:p-4 text-start hover:border-[var(--av-profile)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 transition-[border-color,box-shadow] motion-reduce:transition-none disabled:opacity-50">
           <span style={{ color: accent }} className="shrink-0"><AdventureProfileMark profile={profile.id} className="w-12 h-12 sm:w-14 sm:h-14"/></span>
-          <span className="block min-w-0 pr-2">
+          <span className="block min-w-0 pe-2">
             <span className="block text-sm font-bold leading-snug">{adventureSettingsText(t, 'profile_' + profile.id, profile.title)}</span>
             <span className="block mt-1.5 text-xs leading-relaxed text-[var(--av-ink)]">{adventureSettingsText(t, 'profile_' + profile.id + '_goal', profile.goal)}</span>
             <span className="block mt-1.5 text-xs leading-relaxed text-[var(--av-muted)]">{adventureSettingsText(t, 'profile_' + profile.id + '_detail', profile.detail)}</span>
@@ -402,7 +402,7 @@ function AdventureConsequenceCard({ consequence, t, immersive = false, theme = '
         <p className="m-0 font-bold text-[var(--av-accent)]">Decision Diagnosis{choiceEval.readingAnchor ? ' (' + choiceEval.readingAnchor + ')' : ''}</p>
         {choiceEval.rationale && <p className="m-0 leading-relaxed text-[var(--av-ink)]">{bt(choiceEval.rationale)}</p>}
         {choiceEval.misconceptionTag && <p className="m-0 leading-relaxed text-[var(--av-ink)]"><strong>Concept to revisit:</strong> {choiceEval.misconceptionTag}</p>}
-        {choiceEval.optionalRationaleText && <p className="m-0 leading-relaxed text-[var(--av-muted)] border-l-2 border-[var(--av-accent)] pl-2.5"><strong>Your rationale:</strong> {choiceEval.optionalRationaleText}</p>}
+        {choiceEval.optionalRationaleText && <p className="m-0 leading-relaxed text-[var(--av-muted)] border-s-2 border-[var(--av-accent)] ps-2.5"><strong>Your rationale:</strong> {choiceEval.optionalRationaleText}</p>}
       </div>}
       {rubEval && Array.isArray(rubEval.criteria) && rubEval.criteria.length > 0 && <div className="space-y-2">
         <div className="flex flex-wrap gap-2">
@@ -435,7 +435,7 @@ function AdventureConsequenceCard({ consequence, t, immersive = false, theme = '
       </p>
       {(consequence.choice || concepts.length > 0 || consequence.learningFeedback) && <details className={`border-t pt-2 border-[var(--av-line)]`}>
         <summary className={`cursor-pointer text-xs font-semibold min-h-11 inline-flex items-center py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${immersive || theme === 'dark' || theme === 'contrast' ? 'focus-visible:outline-cyan-300' : 'focus-visible:outline-teal-800'}`}>{label('reflect', 'Review your decision')}</summary>
-        {typeof consequence.choice === 'string' && <p className="text-sm mt-3 whitespace-pre-wrap border-l-2 border-[var(--av-accent)] pl-3 leading-relaxed">{bt(consequence.choice.slice(0, 1200))}</p>}
+        {typeof consequence.choice === 'string' && <p className="text-sm mt-3 whitespace-pre-wrap border-s-2 border-[var(--av-accent)] ps-3 leading-relaxed">{bt(consequence.choice.slice(0, 1200))}</p>}
         {concepts.length > 0 && <p className="text-xs mt-2"><strong>{label('concepts', 'Concepts to check')}: </strong>{concepts.join(' · ')}</p>}
         <div className="mt-4 grid grid-cols-1 gap-2">{Object.entries(consequence.learningFeedback || {}).filter(([key, value]) => ['evidence', 'reasoning', 'counterpoint', 'immediate', 'delayed', 'tradeoff'].includes(key) && typeof value === 'string').map(([key, value]) => <p key={key} className="text-xs leading-relaxed rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] p-3"><strong className="block mb-1">{label('feedback_' + key, { evidence: 'Evidence', reasoning: 'Reasoning', counterpoint: 'Counterargument / next step', immediate: 'Immediate effect', delayed: 'Possible delayed effect', tradeoff: 'Tradeoff' }[key])}: </strong><span>{bt(value.slice(0, 360))}</span></p>)}</div>
         {consequence.mode === 'system' && <p className="text-xs mt-2">{label('forecast_note', 'AI scenario estimates. Delayed effects are predictions, not scheduled changes; check the lesson evidence.')}</p>}
@@ -506,7 +506,7 @@ function AdventureJourneyNotebook({ history, t, theme, immersive = false, render
     </summary>
     {expanded && <div className="px-4 pb-4">
       <p className="border-t border-[var(--av-line)] pt-3 pb-4 text-xs leading-relaxed text-[var(--av-muted)]">{adventureSettingsText(t, 'journal_hint', 'Follow the story, your decisions, and what changed. Use the lesson to check the feedback.')}</p>
-      <ol aria-label={adventureSettingsText(t, 'journal_records', 'Story records')} className="ml-1 pl-4 border-l border-[var(--av-line)] space-y-3">
+      <ol aria-label={adventureSettingsText(t, 'journal_records', 'Story records')} className="ms-1 ps-4 border-s border-[var(--av-line)] space-y-3">
         {entries.map((entry, index) => <li key={index} className="relative min-w-0">
           <span aria-hidden="true" className="absolute -left-[21px] top-5 w-2 h-2 rounded-full bg-[var(--av-accent)]" />
           <AdventureHistoryEntry entry={entry} t={t} theme={theme} immersive={immersive} renderFormattedText={renderFormattedText} />
@@ -983,11 +983,11 @@ function AdventureFluencyPractice(props) {
             </div>
           ) : status === 'processing' ? (
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <div role="status" aria-live="polite" aria-busy="true" className="min-h-11 rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] px-5 py-3 font-black text-[var(--av-ink)]"><RefreshCw size={16} className="mr-2 inline animate-spin motion-reduce:animate-none" aria-hidden="true"/> {t('fluency.processing') || 'Analyzing reading...'}</div>
+              <div role="status" aria-live="polite" aria-busy="true" className="min-h-11 rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] px-5 py-3 font-black text-[var(--av-ink)]"><RefreshCw size={16} className="me-2 inline animate-spin motion-reduce:animate-none" aria-hidden="true"/> {t('fluency.processing') || 'Analyzing reading...'}</div>
               <button type="button" onClick={cancelProcessing} className="min-h-11 rounded-xl border border-[var(--av-line)] bg-[var(--av-surface)] px-4 py-3 font-bold text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">{t('common.cancel') || 'Cancel'}</button>
             </div>
           ) : (
-            <button type="button" onClick={startRecording} className="min-h-11 rounded-xl bg-rose-700 px-5 py-3 font-black text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 focus-visible:ring-offset-2"><Mic size={16} className="mr-2 inline" aria-hidden="true"/> {status === 'complete' ? (t('adventure.fluency_try_again') || 'Try again') : (t('fluency.start_recording') || 'Start recording')}</button>
+            <button type="button" onClick={startRecording} className="min-h-11 rounded-xl bg-rose-700 px-5 py-3 font-black text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 focus-visible:ring-offset-2"><Mic size={16} className="me-2 inline" aria-hidden="true"/> {status === 'complete' ? (t('adventure.fluency_try_again') || 'Try again') : (t('fluency.start_recording') || 'Start recording')}</button>
           )}
           {status === 'complete' && result && (
             <button type="button" onClick={saveResult} disabled={saved} className="min-h-11 rounded-xl border-2 border-[var(--av-accent)] bg-[var(--av-surface)] px-5 py-3 font-black text-[var(--av-accent)] hover:bg-[var(--av-wash)] disabled:cursor-default disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2">{saved ? (t('adventure.fluency_saved') || 'Saved to reading history') : (t('adventure.fluency_save') || 'Save to reading history')}</button>
@@ -1008,7 +1008,17 @@ function _ensureAdventureViewA11yCss() {
     '[data-adventure-view] button,[data-adventure-view] a,[data-adventure-view] summary,[data-adventure-view] [role="button"],[data-adventure-view] input,[data-adventure-view] select,[data-adventure-view] textarea{touch-action:manipulation}' +
     '[data-adventure-view] :focus-visible{outline:2px solid var(--av-focus,#4338ca);outline-offset:2px}' +
     '@media (forced-colors: active){[data-adventure-view] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
-    '@media (prefers-reduced-motion: reduce){[data-adventure-view],[data-adventure-view] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+    '@media (prefers-reduced-motion: reduce){[data-adventure-view],[data-adventure-view] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' +
+    '@media screen{' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-adventure-view] :focus-visible{outline:3px solid #93c5fd!important;outline-offset:2px!important}' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-adventure-view] button:disabled{background-color:#0f172a!important;border:1px dashed #64748b!important;color:#94a3b8!important;opacity:1!important}' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-adventure-view] button:disabled *{color:#94a3b8!important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-adventure-view] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-adventure-view] button:hover:not(:disabled){background-color:#ffff00!important;border-color:#ffff00!important;color:#000000!important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-adventure-view] button:hover:not(:disabled) *{color:#000000!important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-adventure-view] button:disabled{background-color:#000000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-adventure-view] button:disabled *{color:#cbd5e1!important}' +
+    '}';
   document.head.appendChild(style);
 }
 
@@ -1692,7 +1702,7 @@ function AdventureView(props) {
                   {filterNorm && <span className="text-[11px] font-bold text-[var(--av-muted)] tabular-nums shrink-0">{filteredParas.length}/{numberedSrc.paragraphs.length}</span>}
                 </div>
               )}
-              <div className="max-h-52 overflow-y-auto space-y-2 pr-1">
+              <div className="max-h-52 overflow-y-auto space-y-2 pe-1">
                 {choiceSourceBlocks ? choiceSourceBlocks.map(function (block, bIdx) {
                   if (block.kind === 'heading') {
                     return (
@@ -1706,8 +1716,8 @@ function AdventureView(props) {
                     <div key={'cp-' + block.num} className={'rounded-lg border p-2 text-xs leading-relaxed ' + (isChoiceCitedBlock ? 'border-[var(--av-accent)] bg-[var(--av-surface)]' : 'border-[var(--av-line)] bg-[var(--av-wash)]')}>
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <span className="font-bold text-[var(--av-accent)] mr-1.5">{block.label}</span>
-                          {isChoiceCitedBlock && <span className="mr-1.5 rounded-full border border-[var(--av-accent)] bg-[var(--av-wash)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--av-accent)]">✓ Cited</span>}
+                          <span className="font-bold text-[var(--av-accent)] me-1.5">{block.label}</span>
+                          {isChoiceCitedBlock && <span className="me-1.5 rounded-full border border-[var(--av-accent)] bg-[var(--av-wash)] px-1.5 py-0.5 text-xs font-bold text-[var(--av-accent)]">✓ Cited</span>}
                           <span>{bt(block.text)}</span>
                         </div>
                         {showRationaleBox && (
@@ -1740,8 +1750,8 @@ function AdventureView(props) {
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           {para.heading && <div className="text-[11px] font-bold text-[var(--av-muted)] mb-0.5">{bt(para.heading)}</div>}
-                          <span className="font-bold text-[var(--av-accent)] mr-1.5">{para.label}</span>
-                          {isChoiceCitedPara && <span className="mr-1.5 rounded-full border border-[var(--av-accent)] bg-[var(--av-wash)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--av-accent)]">✓ Cited</span>}
+                          <span className="font-bold text-[var(--av-accent)] me-1.5">{para.label}</span>
+                          {isChoiceCitedPara && <span className="me-1.5 rounded-full border border-[var(--av-accent)] bg-[var(--av-wash)] px-1.5 py-0.5 text-xs font-bold text-[var(--av-accent)]">✓ Cited</span>}
                           <span>{bt(para.text)}</span>
                         </div>
                         {showRationaleBox && (
@@ -2014,7 +2024,7 @@ function AdventureView(props) {
                     )}
                   </div>
                 )}
-                <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
+                <div className="max-h-60 overflow-y-auto space-y-2 pe-1">
                   {composerSourceBlocks ? composerSourceBlocks.map(function (block, bIdx) {
                     if (block.kind === 'heading') {
                       return <div key={'fh-' + bIdx} data-adventure-source-heading className={(block.level <= 1 ? 'text-xs font-extrabold tracking-wide pt-1' : 'text-xs font-bold pt-1.5') + ' text-[var(--av-ink)] border-b border-[var(--av-line)] pb-1'}>
@@ -2026,7 +2036,7 @@ function AdventureView(props) {
                       <div className="flex items-center justify-between gap-2">
                         <span className="flex items-center gap-1.5">
                           <span className="font-black text-[var(--av-accent)]">{block.label}</span>
-                          {isCitedBlock && <span className="rounded-full bg-[var(--av-wash)] border border-[var(--av-accent)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--av-accent)]">✓ Cited in draft</span>}
+                          {isCitedBlock && <span className="rounded-full bg-[var(--av-wash)] border border-[var(--av-accent)] px-1.5 py-0.5 text-xs font-bold text-[var(--av-accent)]">✓ Cited in draft</span>}
                         </span>
                         <button type="button" onClick={function () { insertIntoDraft('According to ' + block.label + ', '); }} className="min-h-8 px-2.5 py-1 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[11px] font-bold text-[var(--av-ink)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">Cite {block.label}</button>
                       </div>
@@ -2041,7 +2051,7 @@ function AdventureView(props) {
                         <span className="flex flex-wrap items-center gap-1.5">
                           <span className="font-black text-[var(--av-accent)]">{para.label}</span>
                           {para.heading && <span className="text-[11px] font-semibold text-[var(--av-muted)]">{bt(para.heading)}</span>}
-                          {isCitedInDraft && <span className="rounded-full bg-[var(--av-wash)] border border-[var(--av-accent)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--av-accent)]">✓ Cited in draft</span>}
+                          {isCitedInDraft && <span className="rounded-full bg-[var(--av-wash)] border border-[var(--av-accent)] px-1.5 py-0.5 text-xs font-bold text-[var(--av-accent)]">✓ Cited in draft</span>}
                         </span>
                         <button type="button" onClick={function () { insertIntoDraft('According to ' + para.label + ', '); }} className="min-h-8 px-2.5 py-1 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[11px] font-bold text-[var(--av-ink)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">Cite {para.label}</button>
                       </div>
@@ -2083,7 +2093,7 @@ function AdventureView(props) {
               </summary>
               <div className="mt-2 flex flex-wrap gap-1.5 border-t border-[var(--av-line)] pt-2">
                 {academicStems.map(function (stem, sIdx) {
-                  return <button key={sIdx} type="button" onClick={function () { insertIntoDraft(stem + ' '); }} className="min-h-10 px-2.5 py-1.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] text-xs text-left text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">↳ &ldquo;{stem}&rdquo;</button>;
+                  return <button key={sIdx} type="button" onClick={function () { insertIntoDraft(stem + ' '); }} className="min-h-11 px-2.5 py-1.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] text-xs text-start text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">↳ &ldquo;{stem}&rdquo;</button>;
                 })}
               </div>
             </details>
@@ -2440,7 +2450,7 @@ function AdventureView(props) {
                         return prev.concat([idx]);
                       });
                     }}
-                    className={'w-full min-h-11 rounded-lg border px-3 py-2 text-left font-semibold flex items-center gap-2 transition-colors motion-reduce:transition-none ' + (isPicked
+                    className={'w-full min-h-11 rounded-lg border px-3 py-2 text-start font-semibold flex items-center gap-2 transition-colors motion-reduce:transition-none ' + (isPicked
                       ? 'border-teal-700 bg-teal-700 text-white'
                       : (isDark ? 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700' : 'border-slate-300 bg-slate-50 text-slate-900 hover:bg-teal-50'))}
                   >
@@ -2725,7 +2735,7 @@ function AdventureView(props) {
           handleSpeak(optionText, 'adventure-option-' + idx);
         }
       }}
-      className="min-w-11 min-h-11 shrink-0 self-start mt-2 mr-2 flex items-center justify-center rounded-xl border border-[var(--av-control)] bg-[var(--av-surface)] text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)]">
+      className="min-w-11 min-h-11 shrink-0 self-start mt-2 me-2 flex items-center justify-center rounded-xl border border-[var(--av-control)] bg-[var(--av-surface)] text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)]">
       <Volume2 size={17} aria-hidden="true" />
     </button>;
   };
@@ -2768,7 +2778,7 @@ function AdventureView(props) {
           <div className="space-y-2">
             {notice && (
               <div>
-                <span className="font-black uppercase tracking-wide text-xs mr-2">
+                <span className="font-black uppercase tracking-wide text-xs me-2">
                   {t('adventure.hint_notice_label') || 'Notice'}
                 </span>
                 <span>{notice}</span>
@@ -2776,7 +2786,7 @@ function AdventureView(props) {
             )}
             {hint.connect && (
               <div>
-                <span className="font-black uppercase tracking-wide text-xs mr-2">
+                <span className="font-black uppercase tracking-wide text-xs me-2">
                   {t('adventure.hint_connect_label') || 'Connect'}
                 </span>
                 <span>{hint.connect}</span>
@@ -2784,7 +2794,7 @@ function AdventureView(props) {
             )}
             {hint.tryStep && (
               <div>
-                <span className="font-black uppercase tracking-wide text-xs mr-2">
+                <span className="font-black uppercase tracking-wide text-xs me-2">
                   {t('adventure.hint_try_label') || 'Try'}
                 </span>
                 <span>{hint.tryStep}</span>
@@ -2917,7 +2927,7 @@ function AdventureView(props) {
                             </div>
                         </div>
                       )}
-                      <div data-adventure-header role="region" aria-label={adventureSettingsText(t, 'header_controls', 'Adventure controls')} style={{ ...adventureVisualTokens(theme), backgroundImage: theme === 'contrast' ? 'none' : 'linear-gradient(120deg, var(--av-wash), var(--av-surface) 70%)' }} className={`rounded-3xl border border-[var(--av-line)] border-t-[3px] border-t-[var(--av-accent)] ${headerCollapsed ? 'px-3 py-2 sm:px-4 sm:py-2 gap-0' : 'p-2.5 sm:p-3.5 gap-2.5'} flex flex-col shadow-[var(--av-shadow)] shrink-0 relative max-h-[42vh] overflow-y-auto overscroll-contain ${adventureState.isImmersiveMode || !adventureState.currentScene ? 'hidden' : ''}`}>
+                      <div data-adventure-header role="region" aria-label={adventureSettingsText(t, 'header_controls', 'Adventure controls')} style={{ ...adventureVisualTokens(theme), backgroundColor: 'var(--av-surface)', color: 'var(--av-ink)', backgroundImage: theme === 'contrast' ? 'none' : 'linear-gradient(120deg, var(--av-wash), var(--av-surface) 70%)' }} className={`rounded-3xl border border-[var(--av-line)] border-t-[3px] border-t-[var(--av-accent)] text-[var(--av-ink)] ${headerCollapsed ? 'px-3 py-2 sm:px-4 sm:py-2 gap-0' : 'p-2.5 sm:p-3.5 gap-2.5'} flex flex-col shadow-[var(--av-shadow)] shrink-0 relative max-h-[42vh] overflow-y-auto overscroll-contain ${adventureState.isImmersiveMode || !adventureState.currentScene ? 'hidden' : ''}`}>
                         {adventureEffects.levelUp && (
                             <div className="absolute inset-0 z-50 flex items-center justify-center pointer-events-none bg-black/20 backdrop-blur-[1px]">
                                 <div aria-hidden="true"><ConfettiExplosion /></div>
@@ -3068,7 +3078,7 @@ function AdventureView(props) {
                                 >
                                     <span aria-hidden="true">💰</span><span>{adventureSettingsText(t, 'header_gold', 'Gold')}</span><span className="tabular-nums font-bold">{adventureState.gold}</span>
                                     {adventureState.activeGoldBuffTurns > 0 && (
-                                        <span className="text-xs ml-1 bg-yellow-400 text-black px-1 rounded-full">
+                                        <span className="text-xs ms-1 bg-yellow-400 text-black px-1 rounded-full">
                                             {adventureState.activeGoldBuffTurns}
                                         </span>
                                     )}
@@ -3276,7 +3286,7 @@ function AdventureView(props) {
                                                 </div>
                                             </div>
                                             <div className="p-4 sm:p-6">
-                                                {props.sourceTopic && <p className="mb-3 text-sm font-semibold" style={adventureVisualTokens(theme)}>{props.sourceTopic}</p>}
+                                                {props.sourceTopic && <p className="mb-3 text-sm font-semibold text-[var(--av-ink)]" style={adventureVisualTokens(theme)}>{props.sourceTopic}</p>}
                                                 <AdventureSetupSummary {...props}/>
                                                 <AdventureLearningProfiles {...props}/>
                                             {(() => {
@@ -3334,7 +3344,7 @@ function AdventureView(props) {
                             {!failedAdventureAction && <AdventureTurnStatus state={adventureState} t={t} theme={theme} />}
                             {adventureState.currentScene && (
                                 <div role="region" data-adventure-current-scene tabIndex={-1} aria-labelledby="adventure-current-scene-heading" className="flex justify-center animate-in fade-in slide-in-from-bottom-4 duration-700 motion-reduce:animate-none">
-                                    <div style={adventureVisualTokens(theme)} className="w-full max-w-4xl bg-[var(--av-surface)] p-4 sm:p-6 rounded-3xl border border-[var(--av-line)] border-t-[3px] border-t-[var(--av-accent)] shadow-[var(--av-shadow)] relative min-w-0">
+                                    <div style={adventureVisualTokens(theme)} className="w-full max-w-4xl bg-[var(--av-surface)] text-[var(--av-ink)] p-4 sm:p-6 rounded-3xl border border-[var(--av-line)] border-t-[3px] border-t-[var(--av-accent)] shadow-[var(--av-shadow)] relative min-w-0">
                                         <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
                                             <div className="flex flex-wrap items-center gap-3 min-w-0">
                                                 <h4 id="adventure-current-scene-heading" className="text-xs font-bold text-[var(--av-accent)] uppercase tracking-wider flex items-center gap-2"><Flag size={12} aria-hidden="true"/> {t('adventure.current_scene')}</h4>
@@ -3390,7 +3400,7 @@ function AdventureView(props) {
                                                         </div>
                                                     )}
                                                     <div aria-hidden="true" className="absolute top-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity motion-reduce:transition-none backdrop-blur-sm">
-                                                        <Sparkles size={10} className="inline mr-1"/> {t('adventure.nano_badge')}
+                                                        <Sparkles size={10} className="inline me-1"/> {t('adventure.nano_badge')}
                                                     </div>
                                                 </>
                                             ) : (
@@ -3543,7 +3553,7 @@ function AdventureView(props) {
                                                 {t('adventure.system_simulation')}
                                             </div>
                                         )}
-                                        <div className="flex w-fit max-w-full items-center gap-2 bg-black/60 backdrop-blur-md p-1 pr-2.5 rounded-full border border-white/20 shadow-sm" title={adventureInputMode === 'system' ? t('adventure.tooltips.stability', { value: energyValue }) : t('adventure.tooltips.energy', { value: energyValue })}>
+                                        <div className="flex w-fit max-w-full items-center gap-2 bg-black/60 backdrop-blur-md p-1 pe-3 rounded-full border border-white/20 shadow-sm" title={adventureInputMode === 'system' ? t('adventure.tooltips.stability', { value: energyValue }) : t('adventure.tooltips.energy', { value: energyValue })}>
                                             <div className={`p-1 rounded-full ${adventureInputMode === 'system' ? 'bg-amber-500/20' : 'bg-yellow-500/20'}`}>
                                                 <Zap size={12} aria-hidden="true" className={`fill-current ${adventureInputMode === 'system' ? 'text-amber-400' : 'text-yellow-400'}`} />
                                             </div>
@@ -3554,7 +3564,7 @@ function AdventureView(props) {
                                                 ></div>
                                             </div>
                                         </div>
-                                        <div className="flex w-fit max-w-full items-center gap-2 bg-black/60 backdrop-blur-md p-1 pr-2.5 rounded-full border border-white/20 shadow-sm" title={t('adventure.tooltips.xp', { current: adventureState.xp, next: adventureState.xpToNextLevel })}>
+                                        <div className="flex w-fit max-w-full items-center gap-2 bg-black/60 backdrop-blur-md p-1 pe-3 rounded-full border border-white/20 shadow-sm" title={t('adventure.tooltips.xp', { current: adventureState.xp, next: adventureState.xpToNextLevel })}>
                                             <div className="bg-indigo-500/20 p-1 rounded-full">
                                                 <Trophy size={12} className="text-indigo-300 fill-current" aria-hidden="true" />
                                             </div>
@@ -3816,7 +3826,7 @@ function AdventureView(props) {
                                                                                 <div className="flex items-start gap-1">
                                                                                     <button type="button" data-help-key="adventure_choice_btn" onClick={() => handleAdventureChoice(opt)} disabled={adventureState.isLoading || liveStudentWaiting}
                                                                                         aria-pressed={isDemocracy && !isTeacherMode ? isMyVote : undefined}
-                                                                                        className="min-h-11 min-w-0 flex-1 flex flex-col sm:flex-row items-start gap-2 sm:gap-3 p-3 rounded-xl text-left text-sm leading-relaxed font-semibold hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] disabled:opacity-50 disabled:cursor-not-allowed">
+                                                                                        className="min-h-11 min-w-0 flex-1 flex flex-col sm:flex-row items-start gap-2 sm:gap-3 p-3 rounded-xl text-start text-sm leading-relaxed font-semibold hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] disabled:opacity-50 disabled:cursor-not-allowed">
                                                                                         <span aria-hidden="true" className="w-7 h-7 shrink-0 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[var(--av-accent)] flex items-center justify-center text-xs font-bold">{idx + 1}</span>
                                                                                         <span className={'min-w-0 pt-0.5 [overflow-wrap:break-word] [word-break:normal] [hyphens:none]' + (isEliminated ? ' line-through opacity-50' : '')}>{bt(typeof opt === 'object' && opt !== null ? String(opt.action || opt.text || opt.label || '') : String(opt ?? ''))}</span>
                                                                                     </button>
@@ -4017,7 +4027,7 @@ function AdventureView(props) {
                                                             <div className="flex items-start gap-1">
                                                                 <button type="button" data-help-key="adventure_choice_btn" onClick={() => handleAdventureChoice(opt)} disabled={adventureState.isLoading || liveStudentWaiting}
                                                                     aria-pressed={isDemocracy && !isTeacherMode ? isMyVote : undefined}
-                                                                    className="min-h-11 min-w-0 flex-1 flex flex-col sm:flex-row items-start gap-2 sm:gap-3 p-3 rounded-xl text-left text-sm leading-relaxed font-semibold hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] disabled:opacity-50 disabled:cursor-not-allowed">
+                                                                    className="min-h-11 min-w-0 flex-1 flex flex-col sm:flex-row items-start gap-2 sm:gap-3 p-3 rounded-xl text-start text-sm leading-relaxed font-semibold hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] disabled:opacity-50 disabled:cursor-not-allowed">
                                                                     <span aria-hidden="true" className="w-7 h-7 shrink-0 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[var(--av-accent)] flex items-center justify-center text-xs font-bold">{isDebateSetup ? <Scale size={14} aria-hidden="true" /> : idx + 1}</span>
                                                                     <span className={'min-w-0 pt-0.5 [overflow-wrap:break-word] [word-break:normal] [hyphens:none]' + (isEliminated ? ' line-through opacity-50' : '')}>{bt(typeof opt === 'object' && opt !== null ? String(opt.action || opt.text || opt.label || '') : String(opt ?? ''))}</span>
                                                                 </button>

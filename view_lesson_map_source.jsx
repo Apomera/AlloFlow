@@ -4223,7 +4223,7 @@ function LmSelect({ value, onChange, className = '', children, ...rest }) {
       <select
         value={value}
         onChange={onChange}
-        className={`lm-input lm-select appearance-none min-h-11 w-full rounded-xl border border-slate-300 bg-white py-2 pl-3 pr-9 text-slate-900 ${className}`}
+        className={`lm-input lm-select appearance-none min-h-11 w-full rounded-xl border border-slate-300 bg-white py-2 ps-3 pe-8 text-slate-900 ${className}`}
         style={{ appearance: 'none', WebkitAppearance: 'none', MozAppearance: 'none', backgroundImage: 'none' }}
         {...rest}
       >
@@ -4237,7 +4237,7 @@ function LmSelect({ value, onChange, className = '', children, ...rest }) {
         strokeWidth="2.25"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="lm-muted pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+        className="lm-muted pointer-events-none absolute end-2 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
       >
         <path d="M6 9l6 6 6-6" />
       </svg>
@@ -4251,7 +4251,7 @@ function LmMiniSelect({ value, onChange, className = '', wrapperClassName = 'fle
       <select
         value={value}
         onChange={onChange}
-        className={`lm-input lm-select appearance-none min-h-11 w-full rounded-lg border border-slate-300 bg-white py-1 pl-2.5 pr-7 text-[11px] font-bold text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 ${className}`}
+        className={`lm-input lm-select appearance-none min-h-11 w-full rounded-lg border border-slate-300 bg-white py-1 ps-2.5 pe-8 text-[11px] font-bold text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 ${className}`}
         style={{ appearance: 'none', WebkitAppearance: 'none', MozAppearance: 'none', backgroundImage: 'none' }}
         {...rest}
       >
@@ -4265,7 +4265,7 @@ function LmMiniSelect({ value, onChange, className = '', wrapperClassName = 'fle
         strokeWidth="2.25"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="lm-muted pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500"
+        className="lm-muted pointer-events-none absolute end-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500"
       >
         <path d="M6 9l6 6 6-6" />
       </svg>
@@ -5897,7 +5897,7 @@ function _ensureLessonMapCss() {
       }
     }
     [data-lesson-map="true"] summary::-webkit-details-marker{display:none}
-    [data-lesson-map="true"] .text-\\[9px\\],[data-lesson-map="true"] .text-\\[10px\\],[data-lesson-map="true"] .text-\\[11px\\]{font-size:0.75rem;line-height:1rem}
+    [data-lesson-map="true"] .text-\\[9px\\],[data-lesson-map="true"] .text-\\[10px\\],[data-lesson-map="true"] .text-\\[11px\\],[data-lesson-map-rail="true"] .text-\\[9px\\],[data-lesson-map-rail="true"] .text-\\[10px\\],[data-lesson-map-rail="true"] .text-\\[11px\\]{font-size:0.75rem;line-height:1rem}
     [data-lesson-map="true"] [data-lesson-map-one-row="true"]{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
     [data-lesson-map="true"] [data-lesson-map-one-row="true"]>*{flex:0 0 auto;white-space:nowrap}
     @media (max-width:640px){[data-lesson-map="true"] [data-lesson-map-phone-row="true"]{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}[data-lesson-map="true"] [data-lesson-map-phone-row="true"]>*{flex:0 0 auto;white-space:nowrap}}
@@ -5929,6 +5929,9 @@ function _ensureLessonMapCss() {
     .theme-dark [data-lesson-map="true"] [data-lesson-map-full-panel] :where(.bg-white,.bg-slate-50,.bg-slate-50\\/60,.bg-teal-50\\/50,.bg-indigo-50\\/50,.bg-rose-50,.bg-orange-50\\/50,.bg-purple-50\\/50,.bg-violet-50){background-color:#0f172a!important;border-color:#334155!important;color:#f1f5f9!important}
     .theme-dark [data-lesson-map="true"] [data-lesson-map-full-panel] :where(input,select,textarea){background-color:#1e293b!important;border-color:#475569!important;color:#f8fafc!important}
     .theme-dark [data-lesson-map="true"] [data-lesson-map-full-panel] :where(label,p,span,legend,summary){color:#e2e8f0!important}
+    .theme-dark [data-lesson-map="true"] button:disabled,.theme-dark [data-lesson-map-rail="true"] button:disabled{border-style:dashed!important;border-color:#64748b!important;color:#94a3b8!important;opacity:1!important}
+    .theme-dark [data-lesson-map="true"] .lm-build-modes button[aria-pressed="true"]{background-color:#312e81!important;border:1px solid #818cf8!important;color:#eef2ff!important}
+    .theme-dark [data-lesson-map="true"] :is([data-lesson-map-finder-clear],[data-lesson-map-bot-clear],[data-lesson-map-activity-search-clear]){color:#e2e8f0!important}
     .theme-dark [data-lesson-map-rail="true"],
     .theme-dark [data-lesson-map-rail="true"] .lm-surface{background-color:#0f172a!important;border-color:#334155!important;color:#f1f5f9!important}
     .theme-dark [data-lesson-map-rail="true"] .lm-soft-btn{background-color:#1e293b!important;border-color:#475569!important;color:#e2e8f0!important}
@@ -5948,6 +5951,7 @@ function _ensureLessonMapCss() {
     .theme-contrast [data-lesson-map-rail="true"] .lm-soft-btn,
     .theme-contrast [data-lesson-map-rail="true"] .lm-rail-chip{background-color:#000!important;border:2px solid #fff!important;color:#fff!important}
     .theme-contrast [data-lesson-map="true"] .lm-input option{background-color:#000;color:#fff}
+    .theme-contrast [data-lesson-map="true"] .lm-input::placeholder{color:#e2e8f0!important;opacity:1!important}
     .theme-contrast [data-lesson-map="true"] .lm-card[aria-pressed="true"]{background-color:#000!important;border:3px solid #ffff00!important;color:#ffff00!important}
     .theme-contrast [data-lesson-map="true"] [data-lesson-map-options-toggle][aria-expanded="true"],
     .theme-contrast [data-lesson-map-rail="true"] .lm-rail-chip-active{background-color:#000!important;border:2px solid #ffff00!important;color:#ffff00!important}
@@ -5958,10 +5962,30 @@ function _ensureLessonMapCss() {
     .theme-contrast [data-lesson-map="true"] .lm-accent{color:#ffff00!important}
     .theme-contrast [data-lesson-map="true"] :focus-visible,
     .theme-contrast [data-lesson-map-rail="true"] :focus-visible{outline:3px solid #ffff00!important}
+    .theme-contrast [data-lesson-map="true"] button:hover:not(:disabled),.theme-contrast [data-lesson-map-rail="true"] button:hover:not(:disabled){background-color:#ffff00!important;border-color:#ffff00!important;color:#000!important}
+    .theme-contrast [data-lesson-map="true"] button:hover:not(:disabled) *,.theme-contrast [data-lesson-map-rail="true"] button:hover:not(:disabled) *{color:#000!important}
+    .theme-contrast [data-lesson-map="true"] button:disabled,.theme-contrast [data-lesson-map-rail="true"] button:disabled{background-color:#000!important;border:2px dashed #94a3b8!important;color:#cbd5e1!important;opacity:1!important}
+    .theme-contrast [data-lesson-map="true"] button:disabled *,.theme-contrast [data-lesson-map-rail="true"] button:disabled *{color:#cbd5e1!important}
+    .theme-contrast [data-lesson-map="true"] .lm-build-modes button[aria-pressed="true"],.theme-contrast [data-lesson-map="true"] [data-lesson-map-to-activities]{background-color:#ffff00!important;border:2px solid #ffff00!important;color:#000!important}
+    .theme-contrast [data-lesson-map="true"] [data-lesson-map-to-activities] *{color:#000!important}
+    .theme-contrast [data-lesson-map="true"] :is([data-lesson-map-finder-clear],[data-lesson-map-bot-clear],[data-lesson-map-activity-search-clear]){background-color:transparent!important;border-color:transparent!important;color:#ffff00!important}
+    .theme-contrast [data-lesson-map="true"] :is([data-lesson-map-finder-clear],[data-lesson-map-bot-clear],[data-lesson-map-activity-search-clear]):hover{background-color:#ffff00!important;color:#000!important}
     /* While an Assess game is open the rail scrolls away with the page instead of covering the game. */
     body:has([data-assess-game],[data-concept-quest-solo="true"]) [data-lesson-map-rail="true"]{position:static}
     @media (prefers-reduced-motion:reduce){[data-lesson-map="true"] *,[data-lesson-map-rail="true"] *{animation:none!important;transition:none!important}}
   `;
+  // Mirror .theme-dark / .theme-contrast rules to html.dark and reading-theme attributes without dropping existing selectors.
+  const expandThemeRules = (css, fromPrefix, toPrefixes) => css.replace(/([^{}]+)(\{[^{}]*\})/g, (all, sel, body) => {
+    if (!sel.includes(fromPrefix + ' ')) return all;
+    const base = sel.trim();
+    const parts = [base, ...toPrefixes.map((p) => base.split(fromPrefix + ' ').join(p + ' '))];
+    return '\n    ' + parts.join(',\n    ') + body;
+  });
+  const rawCss = style.textContent;
+  style.textContent = expandThemeRules(
+    expandThemeRules(rawCss, '.theme-dark', ['html.dark', '[data-reading-theme="dark"]']),
+    '.theme-contrast', ['[data-reading-theme="highContrast"]']
+  );
   document.head.appendChild(style);
 }
 
@@ -9566,7 +9590,7 @@ function LessonMapView(props) {
             data-lesson-map-branch="lesson"
             aria-pressed={branch === 'lesson'}
             onClick={() => openPath('lesson')}
-            className={`lm-card flex min-h-11 flex-col justify-between rounded-2xl border-2 p-4 text-left transition-all motion-reduce:transition-none ${branch === 'lesson' ? 'border-indigo-600 bg-indigo-50/70 shadow-sm' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
+            className={`lm-card flex min-h-11 flex-col justify-between rounded-2xl border-2 p-4 text-start transition-all motion-reduce:transition-none ${branch === 'lesson' ? 'border-indigo-600 bg-indigo-50/70 shadow-sm' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
           >
             <div>
               <div className="flex items-center justify-between gap-2">
@@ -9595,7 +9619,7 @@ function LessonMapView(props) {
             data-lesson-map-branch="grab"
             aria-pressed={branch === 'grab'}
             onClick={() => openPath('grab')}
-            className={`lm-card flex min-h-11 flex-col justify-between rounded-2xl border-2 p-4 text-left transition-all motion-reduce:transition-none ${branch === 'grab' ? 'border-teal-600 bg-teal-50/70 shadow-sm' : 'border-slate-200 bg-white hover:border-teal-300'}`}
+            className={`lm-card flex min-h-11 flex-col justify-between rounded-2xl border-2 p-4 text-start transition-all motion-reduce:transition-none ${branch === 'grab' ? 'border-teal-600 bg-teal-50/70 shadow-sm' : 'border-slate-200 bg-white hover:border-teal-300'}`}
           >
             <div>
               <div className="flex items-center justify-between gap-2">
@@ -9623,7 +9647,7 @@ function LessonMapView(props) {
             data-lesson-map-branch="packets"
             aria-pressed={branch === 'packets'}
             onClick={() => openPath('packets')}
-            className={`lm-card flex min-h-11 flex-col justify-between rounded-2xl border-2 p-4 text-left transition-all motion-reduce:transition-none ${branch === 'packets' ? 'border-amber-600 bg-amber-50/70 shadow-sm' : 'border-slate-200 bg-white hover:border-amber-300'}`}
+            className={`lm-card flex min-h-11 flex-col justify-between rounded-2xl border-2 p-4 text-start transition-all motion-reduce:transition-none ${branch === 'packets' ? 'border-amber-600 bg-amber-50/70 shadow-sm' : 'border-slate-200 bg-white hover:border-amber-300'}`}
           >
             <div>
               <div className="flex items-center justify-between gap-2">
@@ -9676,7 +9700,7 @@ function LessonMapView(props) {
                   placeholder={botAiReady
                     ? tx('lesson_map.bot_placeholder', 'e.g., "5th grade reading on the water cycle in English & Spanish + vocab cards + 4-question check"')
                     : tx('lesson_map.bot_placeholder_offline', 'e.g., "offline sound skills packet" or "5th grade water cycle in Arabic and English"')}
-                  className="lm-input min-h-11 w-full rounded-xl border border-indigo-300 bg-white pl-3 pr-9 py-2 text-sm text-slate-900 placeholder:text-slate-500"
+                  className="lm-input min-h-11 w-full rounded-xl border border-indigo-300 bg-white ps-3 pe-12 py-2 text-sm text-slate-900 placeholder:text-slate-500"
                 />
                 {botInput.trim() && (
                   <button
@@ -9684,7 +9708,7 @@ function LessonMapView(props) {
                     data-lesson-map-bot-clear
                     aria-label={tx('lesson_map.clear', 'Clear')}
                     onClick={() => { setBotInput(''); setBotNotice(''); }}
-                    className="absolute right-2 inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-200 hover:text-slate-900"
+                    className="absolute end-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-200 hover:text-slate-900"
                   >
                     ✕
                   </button>
@@ -10306,7 +10330,7 @@ function LessonMapView(props) {
                 }
               }}
               placeholder={tx('sidebar.tool_finder_title', 'Find a tool')}
-              className="lm-input w-full min-h-11 rounded-xl border border-slate-200 bg-slate-50/80 pl-3.5 pr-12 py-2 text-xs text-slate-900 placeholder:text-slate-500 focus:border-indigo-400 focus:bg-white"
+              className="lm-input w-full min-h-11 rounded-xl border border-slate-200 bg-slate-50/80 ps-3.5 pe-12 py-2 text-xs text-slate-900 placeholder:text-slate-500 focus:border-indigo-400 focus:bg-white"
             />
             {toolQuery.trim() ? (
               <button
@@ -10315,12 +10339,12 @@ function LessonMapView(props) {
                 aria-label={tx('lesson_map.clear', 'Clear')}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => { setToolQuery(''); finderInputRef.current?.focus(); }}
-                className="absolute right-2 inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-200 hover:text-slate-900"
+                className="absolute end-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-200 hover:text-slate-900"
               >
                 ✕
               </button>
             ) : (
-              <kbd aria-hidden="true" className="lm-kbd pointer-events-none absolute right-2.5 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-500">
+              <kbd aria-hidden="true" className="lm-kbd pointer-events-none absolute end-2 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-500">
                 /
               </kbd>
             )}
@@ -10337,7 +10361,7 @@ function LessonMapView(props) {
                   onClick={() => handleToolFinderPick(item)}
                   className="lm-soft-btn min-h-11 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-slate-800 hover:border-indigo-400 hover:bg-indigo-50"
                 >
-                  <span aria-hidden="true" className="mr-1">{item.icon}</span>{item.title}
+                  <span aria-hidden="true" className="me-1">{item.icon}</span>{item.title}
                 </button>
               ))}
             </div>
@@ -10366,9 +10390,9 @@ function LessonMapView(props) {
                       onMouseDown={(e) => e.preventDefault()}
                       onMouseMove={() => setActiveFinderIdx(idx)}
                       onClick={() => handleToolFinderPick(match)}
-                      className={`lm-soft-btn flex min-h-11 items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-left text-xs font-bold text-slate-900 ${idx === activeFinderIdx ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-300' : 'border-slate-200 bg-slate-50/70 hover:border-indigo-400 hover:bg-indigo-50'}`}
+                      className={`lm-soft-btn flex min-h-11 items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-start text-xs font-bold text-slate-900 ${idx === activeFinderIdx ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-300' : 'border-slate-200 bg-slate-50/70 hover:border-indigo-400 hover:bg-indigo-50'}`}
                     >
-                      <span className="truncate"><span aria-hidden="true" className="mr-1.5">{match.icon}</span>{match.title}</span>
+                      <span className="truncate"><span aria-hidden="true" className="me-1.5">{match.icon}</span>{match.title}</span>
                       <span className={`lm-pill shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black ${match.action === 'open-built' ? 'bg-emerald-100 text-emerald-900' : 'bg-indigo-100 text-indigo-900'}`}>{match.badge}</span>
                     </button>
                   ))}
@@ -10615,7 +10639,7 @@ function LessonMapView(props) {
                 type="button"
                 data-lesson-map-packet="word-sounds"
                 onClick={() => { if (typeof onOpenWordSounds === 'function') onOpenWordSounds(); else openPacketPage('packets-make.html'); }}
-                className="lm-card min-h-11 rounded-xl border border-slate-200 bg-amber-50/40 p-4 text-left hover:border-amber-400 transition-colors motion-reduce:transition-none"
+                className="lm-card min-h-11 rounded-xl border border-slate-200 bg-amber-50/40 p-4 text-start hover:border-amber-400 transition-colors motion-reduce:transition-none"
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">🔤 {tx('lesson_map.packet_word_sounds_in_app_title', 'Word Sounds Studio')}</div>
@@ -10627,7 +10651,7 @@ function LessonMapView(props) {
                 type="button"
                 data-lesson-map-packet="math-fluency"
                 onClick={() => { if (typeof onLaunchMathFluency === 'function') onLaunchMathFluency(); else openPacketPage('packets-maze.html'); }}
-                className="lm-card min-h-11 rounded-xl border border-slate-200 bg-indigo-50/40 p-4 text-left hover:border-indigo-400 transition-colors motion-reduce:transition-none"
+                className="lm-card min-h-11 rounded-xl border border-slate-200 bg-indigo-50/40 p-4 text-start hover:border-indigo-400 transition-colors motion-reduce:transition-none"
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">⏱️ {tx('lesson_map.packet_math_fluency_title', 'Math Fluency & CBM')}</div>
@@ -10639,7 +10663,7 @@ function LessonMapView(props) {
                 type="button"
                 data-lesson-map-packet="offline-glossary"
                 onClick={() => { setGrabUseDict(true); setSelectedGrabId('glossary'); setBranch('grab'); }}
-                className="lm-card min-h-11 rounded-xl border border-slate-200 bg-teal-50/40 p-4 text-left hover:border-teal-400 transition-colors motion-reduce:transition-none"
+                className="lm-card min-h-11 rounded-xl border border-slate-200 bg-teal-50/40 p-4 text-start hover:border-teal-400 transition-colors motion-reduce:transition-none"
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">📚 {tx('lesson_map.packet_offline_glossary_title', 'Built-in Dictionary Glossary')}</div>
@@ -10659,7 +10683,7 @@ function LessonMapView(props) {
                 type="button"
                 data-lesson-map-packet="packets-hub"
                 onClick={() => openPacketPage('packets.html')}
-                className="lm-card min-h-11 rounded-xl border border-emerald-300 bg-emerald-50/50 p-4 text-left hover:border-emerald-500 transition-colors motion-reduce:transition-none"
+                className="lm-card min-h-11 rounded-xl border border-emerald-300 bg-emerald-50/50 p-4 text-start hover:border-emerald-500 transition-colors motion-reduce:transition-none"
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">📦 {tx('lesson_map.packet_hub_title', 'All Offline Packet Makers ↗')}</div>
@@ -10671,7 +10695,7 @@ function LessonMapView(props) {
                 type="button"
                 data-lesson-map-packet="reading-maze"
                 onClick={openLessonOfflinePacket}
-                className="lm-card min-h-11 rounded-xl border border-slate-200 bg-emerald-50/30 p-4 text-left hover:border-emerald-400 transition-colors motion-reduce:transition-none"
+                className="lm-card min-h-11 rounded-xl border border-slate-200 bg-emerald-50/30 p-4 text-start hover:border-emerald-400 transition-colors motion-reduce:transition-none"
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">📄 {tx('lesson_map.packet_maker_title', 'Word Sounds Packet Maker ↗')}</div>
@@ -10683,7 +10707,7 @@ function LessonMapView(props) {
                 type="button"
                 data-lesson-map-packet="maze-maker"
                 onClick={() => openPacketPage('packets-maze.html')}
-                className="lm-card min-h-11 rounded-xl border border-slate-200 bg-amber-50/40 p-4 text-left hover:border-amber-400 transition-colors motion-reduce:transition-none"
+                className="lm-card min-h-11 rounded-xl border border-slate-200 bg-amber-50/40 p-4 text-start hover:border-amber-400 transition-colors motion-reduce:transition-none"
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">🧩 {tx('lesson_map.packet_maze_title', 'Reading Maze Packet Maker ↗')}</div>
@@ -10695,7 +10719,7 @@ function LessonMapView(props) {
                 type="button"
                 data-lesson-map-packet="collect-qr"
                 onClick={() => openPacketPage('packets-results.html')}
-                className="lm-card min-h-11 rounded-xl border border-slate-200 bg-sky-50/40 p-4 text-left hover:border-sky-400 transition-colors motion-reduce:transition-none"
+                className="lm-card min-h-11 rounded-xl border border-slate-200 bg-sky-50/40 p-4 text-start hover:border-sky-400 transition-colors motion-reduce:transition-none"
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">📷 {tx('lesson_map.packet_collect_qr_title', 'Collect Results & Scan Sealed QR ↗')}</div>
@@ -10708,7 +10732,7 @@ function LessonMapView(props) {
                   type="button"
                   data-lesson-map-packet="read-along-handoff"
                   onClick={() => onSendToReadAlongPacket()}
-                  className="lm-card min-h-11 rounded-xl border border-indigo-300 bg-indigo-50/50 p-4 text-left hover:border-indigo-500 transition-colors motion-reduce:transition-none"
+                  className="lm-card min-h-11 rounded-xl border border-indigo-300 bg-indigo-50/50 p-4 text-start hover:border-indigo-500 transition-colors motion-reduce:transition-none"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <div className="lm-heading text-sm font-black text-slate-900">🎧 {tx('lesson_map.packet_read_along_handoff_title', 'Send Step 1 Passage to Read-Along Packet ↗')}</div>
@@ -10786,7 +10810,7 @@ function LessonMapView(props) {
                           setSelectedGrabId(tool.id);
                           setJump({ destination: 'tool' });
                         }}
-                        className={`lm-card min-h-11 rounded-xl border-2 p-3 text-left transition-all motion-reduce:transition-none ${active ? 'border-teal-600 bg-teal-50/80 shadow-sm' : 'border-slate-200 bg-white hover:border-teal-300'}`}
+                        className={`lm-card min-h-11 rounded-xl border-2 p-3 text-start transition-all motion-reduce:transition-none ${active ? 'border-teal-600 bg-teal-50/80 shadow-sm' : 'border-slate-200 bg-white hover:border-teal-300'}`}
                       >
                         <div className="flex items-start justify-between gap-1">
                           <div className="text-lg" aria-hidden="true">{tool.icon}</div>
@@ -11311,7 +11335,7 @@ function LessonMapView(props) {
                           tabIndex={-1}
                           data-lesson-map-step1-catalog
                           onClick={() => { closeLibraryMenu(); onOpenCommunityCatalog(); }}
-                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-bold text-slate-800 hover:bg-teal-50 hover:text-teal-950"
+                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs font-bold text-slate-800 hover:bg-teal-50 hover:text-teal-950"
                         >
                           <span aria-hidden="true">📚</span>
                           <span>{tx('lesson_map.open_catalog', 'Ready-made lessons')}</span>
@@ -11322,7 +11346,7 @@ function LessonMapView(props) {
                           tabIndex={-1}
                           data-lesson-map-step1-reading-library
                           onClick={() => { closeLibraryMenu(); onOpenReadingLibrary(); }}
-                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-bold text-slate-800 hover:bg-indigo-50 hover:text-indigo-950"
+                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs font-bold text-slate-800 hover:bg-indigo-50 hover:text-indigo-950"
                         >
                           <span aria-hidden="true">📖</span>
                           <span>{tx('lesson_map.open_reading_library', 'Reading Library')}</span>
@@ -11367,19 +11391,19 @@ function LessonMapView(props) {
                 <div className="lm-ready-banner rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-[200px] flex-1 font-semibold">
                     <strong>{isGrabSeed ? tx('lesson_map.seed_ready', 'Quick-tool seed ready') : tx('lesson_map.words_ready', '{count} words ready', { count: _lmWordCount(inputText) })}</strong>
-                    {!isGrabSeed && <span className="ml-1.5 opacity-80">{tx('lesson_map.min_read', '(~{minutes} min read)', { minutes: Math.max(1, Math.round(_lmWordCount(inputText) / 140)) })}</span>}
+                    {!isGrabSeed && <span className="ms-1.5 opacity-80">{tx('lesson_map.min_read', '(~{minutes} min read)', { minutes: Math.max(1, Math.round(_lmWordCount(inputText) / 140)) })}</span>}
                     {estGrade && (
                       <span
                         data-lesson-map-reading-level
                         title={tx('lesson_map.est_level_title', 'Estimated source complexity — Step 2 adapts this to {grade}', { grade: gradeLevel })}
-                        className="lm-pill ml-2 whitespace-nowrap rounded-full bg-white/80 border border-emerald-300 px-2 py-0.5 text-[10px] font-black text-emerald-950"
+                        className="lm-pill ms-2 whitespace-nowrap rounded-full bg-white/80 border border-emerald-300 px-2 py-0.5 text-[10px] font-black text-emerald-950"
                       >
                         {showAdaptGap
                           ? tx('lesson_map.adapting_gap', '~{from} → {to}', { from: estGrade, to: String(gradeLevel).replace(/\s+Grade$/i, '') })
                           : tx('lesson_map.est_reading_level', '~{grade} text', { grade: estGrade })}
                       </span>
                     )}
-                    {sourceTopic && <span className="ml-2 rounded-full bg-emerald-200/70 px-2 py-0.5 text-[11px] font-bold text-emerald-950">{String(sourceTopic).slice(0, 48)}</span>}
+                    {sourceTopic && <span className="ms-2 rounded-full bg-emerald-200/70 px-2 py-0.5 text-[11px] font-bold text-emerald-950">{String(sourceTopic).slice(0, 48)}</span>}
                     <div className="mt-0.5 truncate opacity-90">{trimmedSeed.slice(0, 130)}{trimmedSeed.length > 130 ? '…' : ''}</div>
                   </div>
                   <div className="lm-actions flex flex-wrap items-center gap-1.5">
@@ -11543,7 +11567,7 @@ function LessonMapView(props) {
                     data-lesson-map-source="paste"
                     aria-pressed={sourceTab === 'paste'}
                     onClick={() => { setSourceTab('paste'); setEditingSource(true); setJump({ destination: 'paste' }); }}
-                    className={`lm-card min-h-11 rounded-xl border-2 p-3 text-left ${sourceTab === 'paste' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
+                    className={`lm-card min-h-11 rounded-xl border-2 p-3 text-start ${sourceTab === 'paste' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
                   >
                     <div className="text-lg" aria-hidden="true">📝</div>
                     <div className="lm-heading mt-1 text-xs font-black text-slate-900">{tx('lesson_map.source_paste', 'Paste or Type')}</div>
@@ -11558,7 +11582,7 @@ function LessonMapView(props) {
                         fileInputRef.current.click();
                       }
                     }}
-                    className={`lm-card min-h-11 rounded-xl border-2 p-3 text-left ${sourceTab === 'upload' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
+                    className={`lm-card min-h-11 rounded-xl border-2 p-3 text-start ${sourceTab === 'upload' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
                   >
                     <div className="text-lg" aria-hidden="true">📄</div>
                     <div className="lm-heading mt-1 text-xs font-black text-slate-900">{tx('lesson_map.source_upload', 'Upload PDF / Doc')}</div>
@@ -11568,7 +11592,7 @@ function LessonMapView(props) {
                     data-lesson-map-source="url"
                     aria-pressed={sourceTab === 'url'}
                     onClick={() => { setSourceTab('url'); setJump({ destination: 'url' }); }}
-                    className={`lm-card min-h-11 rounded-xl border-2 p-3 text-left ${sourceTab === 'url' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
+                    className={`lm-card min-h-11 rounded-xl border-2 p-3 text-start ${sourceTab === 'url' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
                   >
                     <div className="text-lg" aria-hidden="true">🌐</div>
                     <div className="lm-heading mt-1 text-xs font-black text-slate-900">{tx('lesson_map.source_url', 'Web URL')}</div>
@@ -11579,7 +11603,7 @@ function LessonMapView(props) {
                     disabled={!aiUsable}
                     aria-pressed={sourceTab === 'write_ai'}
                     onClick={() => { setSourceTab('write_ai'); setJump({ destination: 'write' }); }}
-                    className={`lm-card min-h-11 rounded-xl border-2 p-3 text-left disabled:opacity-60 disabled:cursor-not-allowed ${sourceTab === 'write_ai' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
+                    className={`lm-card min-h-11 rounded-xl border-2 p-3 text-start disabled:opacity-60 disabled:cursor-not-allowed ${sourceTab === 'write_ai' ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1">
                       <span className="text-lg" aria-hidden="true">✨</span>
@@ -12322,7 +12346,7 @@ function LessonMapView(props) {
                       <div className="sm:col-span-2">
                         <span className="lm-muted block text-xs font-bold text-slate-700">
                           {tx('lesson_map.step2_standards_label', 'Target standards (optional)')}
-                          <span className="ml-1.5 font-normal text-slate-500">
+                          <span className="ms-1.5 font-normal text-slate-500">
                             {tx('lesson_map.step2_standards_hint', 'Guides Lesson Plans, Quizzes & Lesson Audits')}
                           </span>
                         </span>
@@ -12499,7 +12523,7 @@ function LessonMapView(props) {
                         <span aria-hidden="true">✨</span>
                         <span>{tx('lesson_map.mode_ai_blueprint', 'AI Blueprint')}</span>
                         {blueprint.activeBlueprint && (
-                          <span className={`ml-0.5 rounded-full px-1.5 py-0.2 text-[10px] font-black ${buildMode === 'blueprint' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-800'}`}>
+                          <span className={`ms-0.5 rounded-full px-1.5 py-0.2 text-[10px] font-black ${buildMode === 'blueprint' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-800'}`}>
                             {tx('lesson_map.blueprint_active_badge', 'Active')}
                           </span>
                         )}
@@ -13381,7 +13405,7 @@ function LessonMapView(props) {
                           }}
                           placeholder={tx('lesson_map.search_activities', 'Search activities')}
                           aria-label={tx('lesson_map.activity_search_aria', 'Filter lesson activities by name or purpose')}
-                          className="lm-input w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 pr-9 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus-visible:ring-2 focus-visible:ring-indigo-600"
+                          className="lm-input w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 pe-12 text-xs text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus-visible:ring-2 focus-visible:ring-indigo-600"
                         />
                         {step3Query && (
                           <button
@@ -13392,7 +13416,7 @@ function LessonMapView(props) {
                               try { step3SearchInputRef.current?.focus(); } catch (_) {}
                             }}
                             aria-label={tx('lesson_map.clear', 'Clear')}
-                            className="lm-muted absolute top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded px-1.5 py-0.5 text-xs font-bold text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                            className="lm-muted absolute end-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11 items-center justify-center rounded px-1.5 py-0.5 text-xs font-bold text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                           >
                             <span aria-hidden="true">✕</span>
                           </button>
@@ -13630,7 +13654,7 @@ function LessonMapView(props) {
                                             role="menuitem"
                                             data-lesson-map-diff-grade-low={box.id}
                                             onClick={() => { setOpenDiffBox(''); runSingleBox(box.id, { grade: lowerTier.grade }); }}
-                                            className="lm-soft-btn flex min-h-11 w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-left text-xs font-bold text-slate-800 hover:bg-indigo-50 hover:text-indigo-900"
+                                            className="lm-soft-btn flex min-h-11 w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-start text-xs font-bold text-slate-800 hover:bg-indigo-50 hover:text-indigo-900"
                                           >
                                             <span>⚡</span>
                                             <span>{tx('lesson_map.diff_lower', 'Scaffold ({grade})', { grade: lowerTier.grade.replace(/\s+Grade$/i, '') })}</span>
@@ -13642,7 +13666,7 @@ function LessonMapView(props) {
                                             role="menuitem"
                                             data-lesson-map-diff-grade-high={box.id}
                                             onClick={() => { setOpenDiffBox(''); runSingleBox(box.id, { grade: higherTier.grade }); }}
-                                            className="lm-soft-btn flex min-h-11 w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-left text-xs font-bold text-slate-800 hover:bg-indigo-50 hover:text-indigo-900"
+                                            className="lm-soft-btn flex min-h-11 w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-start text-xs font-bold text-slate-800 hover:bg-indigo-50 hover:text-indigo-900"
                                           >
                                             <span>🚀</span>
                                             <span>{tx('lesson_map.diff_higher', 'Challenge ({grade})', { grade: higherTier.grade.replace(/\s+Grade$/i, '') })}</span>
@@ -13655,7 +13679,7 @@ function LessonMapView(props) {
                                             role="menuitem"
                                             data-lesson-map-diff-lang={lang}
                                             onClick={() => { setOpenDiffBox(''); runSingleBox(box.id, { language: lang }); }}
-                                            className="lm-soft-btn flex min-h-11 w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-left text-xs font-bold text-slate-800 hover:bg-teal-50 hover:text-teal-950"
+                                            className="lm-soft-btn flex min-h-11 w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-start text-xs font-bold text-slate-800 hover:bg-teal-50 hover:text-teal-950"
                                           >
                                             <span>🌍</span>
                                             <span>{tx('lesson_map.diff_lang', '{lang} copy', { lang: String(lang).replace(/\s*\(Simplified\)$/i, '') })}</span>
@@ -13681,7 +13705,7 @@ function LessonMapView(props) {
                                                     applySubtypesToState(alt.subtypes);
                                                     runSingleBox(box.id, { subtypes: alt.subtypes });
                                                   }}
-                                                  className="lm-soft-btn flex min-h-11 w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-left text-xs font-bold text-slate-800 hover:bg-violet-50 hover:text-violet-950"
+                                                  className="lm-soft-btn flex min-h-11 w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-start text-xs font-bold text-slate-800 hover:bg-violet-50 hover:text-violet-950"
                                                 >
                                                   <span aria-hidden="true">{box.icon}</span>
                                                   <span className="truncate">{alt.label}</span>
@@ -13942,7 +13966,7 @@ function LessonMapView(props) {
                                 else runSingleBox('alignment-report');
                               }}
                               title={tx('lesson_map.deliver_audit_title', 'Run a Lesson Audit across UDL, accessibility, vocabulary, and target standards')}
-                              className="lm-card min-h-11 flex-1 rounded-xl border border-teal-300 bg-teal-50 p-3 text-left text-xs font-bold text-teal-950 hover:border-teal-500 disabled:opacity-50"
+                              className="lm-card min-h-11 flex-1 rounded-xl border border-teal-300 bg-teal-50 p-3 text-start text-xs font-bold text-teal-950 hover:border-teal-500 disabled:opacity-50"
                             >
                               <span className="block">
                                 🛡️ {existingAudit
@@ -13975,7 +13999,7 @@ function LessonMapView(props) {
                                   runSingleBox(topGap.boxId, topGap.subtypes ? { subtypes: topGap.subtypes } : {});
                                 }}
                                 title={tx('lesson_map.audit_fix_gap_title', 'Address the lowest-scoring audit dimension ({dim}) by building {tool}', { dim: topGap.dimensionLabel, tool: topGap.boxTitle })}
-                                className="lm-soft-btn min-h-11 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-50 text-left truncate"
+                                className="lm-soft-btn min-h-11 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-50 text-start truncate"
                               >
                                 ⚡ {tx('lesson_map.audit_fix_gap', 'Fix {dim}: {tool} →', { dim: topGap.dimensionLabel, tool: topGap.boxTitle })}
                               </button>
@@ -14002,7 +14026,7 @@ function LessonMapView(props) {
                           type="button"
                           data-lesson-map-step4-directions
                           onClick={() => onOpenDirectionsComposer()}
-                          className="lm-card min-h-11 rounded-xl border border-violet-200 bg-violet-50 p-3 text-left text-xs font-bold text-violet-950 hover:border-violet-400"
+                          className="lm-card min-h-11 rounded-xl border border-violet-200 bg-violet-50 p-3 text-start text-xs font-bold text-violet-950 hover:border-violet-400"
                         >
                           <span className="block">🧭 {tx('lesson_map.deliver_student_directions', 'Student Directions')}</span>
                           <span className="lm-muted mt-0.5 block text-[10px] font-semibold text-violet-800">
@@ -14013,7 +14037,7 @@ function LessonMapView(props) {
                         </button>
                       )}
                       {typeof onSaveLessonFile === 'function' && (
-                        <button type="button" data-lesson-map-step4-save-file onClick={onSaveLessonFile} className="lm-card min-h-11 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-left text-xs font-bold text-indigo-900 hover:border-indigo-400">
+                        <button type="button" data-lesson-map-step4-save-file onClick={onSaveLessonFile} className="lm-card min-h-11 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-start text-xs font-bold text-indigo-900 hover:border-indigo-400">
                           💾 {tx('lesson_map.deliver_save_lesson_file', 'Save Lesson File (.html)')}
                         </button>
                       )}
@@ -14025,7 +14049,7 @@ function LessonMapView(props) {
                             data-lesson-map-step4-offline-packet
                             onClick={openLessonOfflinePacket}
                             title={tx('lesson_map.deliver_offline_packet_title', 'Send lesson vocabulary straight into the zero-AI Offline Packet Maker')}
-                            className="lm-card min-h-11 rounded-xl border border-sky-200 bg-sky-50 p-3 text-left text-xs font-bold text-sky-950 hover:border-sky-400"
+                            className="lm-card min-h-11 rounded-xl border border-sky-200 bg-sky-50 p-3 text-start text-xs font-bold text-sky-950 hover:border-sky-400"
                           >
                             <span className="block">📦 {tx('lesson_map.deliver_offline_packet', 'Offline Packet')}</span>
                             <span className="lm-muted mt-0.5 block text-[10px] font-semibold text-sky-800">
@@ -14037,22 +14061,22 @@ function LessonMapView(props) {
                         );
                       })()}
                       {typeof openExportPreview === 'function' && (
-                        <button type="button" onClick={() => openExportPreview('print')} className="lm-card min-h-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-left text-xs font-bold text-slate-800 hover:border-indigo-400">
+                        <button type="button" onClick={() => openExportPreview('print')} className="lm-card min-h-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-start text-xs font-bold text-slate-800 hover:border-indigo-400">
                           🖨️ {tx('lesson_map.deliver_print_pdf_word', 'Print / PDF / Word')}
                         </button>
                       )}
                       {typeof createGuidedHomeworkShare === 'function' && roleKey !== 'independent' && (
-                        <button type="button" onClick={createGuidedHomeworkShare} className="lm-card min-h-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-left text-xs font-bold text-slate-800 hover:border-indigo-400">
+                        <button type="button" onClick={createGuidedHomeworkShare} className="lm-card min-h-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-start text-xs font-bold text-slate-800 hover:border-indigo-400">
                           📱 {tx('lesson_map.deliver_student_qr', 'Student Link / QR')}
                         </button>
                       )}
                       {typeof setShowSessionStartOptions === 'function' && roleKey === 'teacher' && (
-                        <button type="button" data-lesson-map-step4-live onClick={() => setShowSessionStartOptions(true)} className="lm-card min-h-11 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-left text-xs font-bold text-emerald-900 hover:border-emerald-400">
+                        <button type="button" data-lesson-map-step4-live onClick={() => setShowSessionStartOptions(true)} className="lm-card min-h-11 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-start text-xs font-bold text-emerald-900 hover:border-emerald-400">
                           📡 {tx('lesson_map.deliver_teach_live_p2p', 'Share live by QR')}
                         </button>
                       )}
                       {typeof setIsTranslateModalOpen === 'function' && aiUsable && (
-                        <button type="button" onClick={() => setIsTranslateModalOpen(true)} className="lm-card min-h-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-left text-xs font-bold text-slate-800 hover:border-indigo-400">
+                        <button type="button" onClick={() => setIsTranslateModalOpen(true)} className="lm-card min-h-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-start text-xs font-bold text-slate-800 hover:border-indigo-400">
                           🌍 {tx('lesson_map.deliver_translate_pack', 'Translate Pack')}
                         </button>
                       )}
@@ -14405,7 +14429,7 @@ function LessonMapRail(props) {
               >
                 <span aria-hidden="true">✓</span>
                 <span className="truncate">{label}{activeVerLabel ? ` · ${activeVerLabel}` : ''}{hasMultiple ? ` (${countsByType[type]})` : ''}</span>
-                {hasOtherBuilt && <span aria-hidden="true" className="ml-0.5 text-[10px] opacity-80">▾</span>}
+                {hasOtherBuilt && <span aria-hidden="true" className="ms-0.5 text-[10px] opacity-80">▾</span>}
               </button>
               {hasMultiple && (
                 <button
@@ -14440,7 +14464,7 @@ function LessonMapRail(props) {
                         role="menuitem"
                         data-lesson-map-rail-version-pick={ver.id || `${type}-${vIdx}`}
                         onClick={() => { setOpenVersionBox(''); onOpenResource(ver); }}
-                        className={`lm-soft-btn flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1 text-left text-xs font-bold ${isVerActive ? 'bg-indigo-50 text-indigo-950' : 'text-slate-800 hover:bg-emerald-50 hover:text-emerald-950'}`}
+                        className={`lm-soft-btn flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1 text-start text-xs font-bold ${isVerActive ? 'bg-indigo-50 text-indigo-950' : 'text-slate-800 hover:bg-emerald-50 hover:text-emerald-950'}`}
                       >
                         <span className="truncate">{displayVerLabel}</span>
                         {isVerActive && <span aria-hidden="true">✓</span>}
@@ -14470,9 +14494,9 @@ function LessonMapRail(props) {
                         aria-current={isEntryActive ? 'page' : undefined}
                         title={[entry.item?.title || entry.label, entry.item?.gradeLevel || entry.item?.config?.grade, entry.item?.language || entry.item?.config?.language].filter(Boolean).join(' · ')}
                         onClick={() => { setSwitcherOpen(false); onOpenResource(entry.item); }}
-                        className={`lm-soft-btn flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-bold ${isEntryActive ? 'bg-indigo-50 text-indigo-950' : 'text-slate-800 hover:bg-emerald-50 hover:text-emerald-950'}`}
+                        className={`lm-soft-btn flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs font-bold ${isEntryActive ? 'bg-indigo-50 text-indigo-950' : 'text-slate-800 hover:bg-emerald-50 hover:text-emerald-950'}`}
                       >
-                        <span className="truncate"><span aria-hidden="true" className="mr-1.5">{isEntryActive ? '✓' : entry.icon}</span>{entry.label}</span>
+                        <span className="truncate"><span aria-hidden="true" className="me-1.5">{isEntryActive ? '✓' : entry.icon}</span>{entry.label}</span>
                         {cnt > 1 && <span className="text-[10px] font-black opacity-80">({cnt})</span>}
                       </button>
                     );
@@ -14486,7 +14510,7 @@ function LessonMapRail(props) {
                         data-lesson-map-rail-next={nextUnbuilt.id}
                         disabled={isProcessing}
                         onClick={() => { setSwitcherOpen(false); onGenerateNext(nextUnbuilt.id); }}
-                        className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-50"
+                        className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-50"
                       >
                         {isProcessing ? (generationStep || tx('lesson_map.working', 'Working…')) : tx('lesson_map.rail_add_box', '+ Add {box}', { box: nextUnbuilt.title })}
                       </button>
@@ -14572,7 +14596,7 @@ function LessonMapRail(props) {
                         role="menuitem"
                         data-lesson-map-rail-connect-ai
                         onClick={() => { setMoreMenuOpen(false); onOpenAiSettings(); }}
-                        className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-left text-xs font-bold text-amber-950 hover:bg-amber-100"
+                        className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-start text-xs font-bold text-amber-950 hover:bg-amber-100"
                       >
                         <span aria-hidden="true">✨</span>
                         <span>{tx('lesson_map.rail_connect_ai', 'Connect AI')}</span>
@@ -14590,7 +14614,7 @@ function LessonMapRail(props) {
                           data-lesson-map-rail-next={nextUnbuilt.id}
                           data-lesson-map-rail-pick={nextUnbuilt.id}
                           onClick={() => { setMoreMenuOpen(false); onGenerateNext(nextUnbuilt.id); }}
-                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-bold text-indigo-900 hover:bg-indigo-50 disabled:opacity-50"
+                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs font-bold text-indigo-900 hover:bg-indigo-50 disabled:opacity-50"
                         >
                           <span aria-hidden="true">{nextUnbuilt.icon}</span>
                           <span>{isProcessing ? (generationStep || tx('lesson_map.working', 'Working…')) : tx('lesson_map.rail_add_box', '+ Add {box}', { box: nextUnbuilt.title })}</span>
@@ -14604,7 +14628,7 @@ function LessonMapRail(props) {
                           disabled={isProcessing}
                           data-lesson-map-rail-pick={box.id}
                           onClick={() => { setMoreMenuOpen(false); onGenerateNext(box.id); }}
-                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-bold text-slate-800 hover:bg-indigo-50 hover:text-indigo-900 disabled:opacity-50"
+                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs font-bold text-slate-800 hover:bg-indigo-50 hover:text-indigo-900 disabled:opacity-50"
                         >
                           <span aria-hidden="true">{box.icon}</span>
                           <span>{box.title}</span>
@@ -14617,7 +14641,7 @@ function LessonMapRail(props) {
                           disabled={isProcessing}
                           data-lesson-map-rail-pick="alignment-report"
                           onClick={() => { setMoreMenuOpen(false); onGenerateNext('alignment-report'); }}
-                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-bold text-teal-900 hover:bg-teal-50 disabled:opacity-50"
+                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs font-bold text-teal-900 hover:bg-teal-50 disabled:opacity-50"
                         >
                           <span aria-hidden="true">🛡️</span>
                           <span>{tx('lesson_map.deliver_audit_lesson', 'Audit this lesson')}</span>
@@ -14637,7 +14661,7 @@ function LessonMapRail(props) {
                           role="menuitem"
                           data-lesson-map-rail-walkthrough
                           onClick={() => { setMoreMenuOpen(false); onStartWalkthrough({ source: 'lesson-map-rail' }); }}
-                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1 text-left text-xs font-bold text-indigo-950 hover:bg-indigo-50"
+                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1 text-start text-xs font-bold text-indigo-950 hover:bg-indigo-50"
                         >
                           <span aria-hidden="true">🎧</span>
                           <span>{tx('lesson_map.preview_walkthrough', 'Preview Walkthrough')}</span>
@@ -14649,7 +14673,7 @@ function LessonMapRail(props) {
                           role="menuitem"
                           data-lesson-map-rail-teaching-workspace="true"
                           onClick={() => { setMoreMenuOpen(false); onOpenTeachingWorkspace({ source: 'lesson-map-rail' }); }}
-                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-bold text-teal-950 hover:bg-teal-50"
+                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs font-bold text-teal-950 hover:bg-teal-50"
                         >
                           <span aria-hidden="true">🎬</span>
                           <span>{tx('lesson_map.teaching_workspace', 'Teaching Workspace')}</span>
@@ -14662,7 +14686,7 @@ function LessonMapRail(props) {
                           data-lesson-map-rail-live
                           data-lesson-map-rail-teach-live
                           onClick={() => { setMoreMenuOpen(false); onOpenTeachLive(); }}
-                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1 text-left text-xs font-bold text-emerald-900 hover:bg-emerald-50"
+                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1 text-start text-xs font-bold text-emerald-900 hover:bg-emerald-50"
                         >
                           <span aria-hidden="true">📡</span>
                           <span>{tx('lesson_map.deliver_teach_live', 'Teach Live')}</span>
@@ -14674,7 +14698,7 @@ function LessonMapRail(props) {
                           role="menuitem"
                           data-lesson-map-rail-print
                           onClick={() => { setMoreMenuOpen(false); onOpenDeliver(); }}
-                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1 text-left text-xs font-bold text-slate-800 hover:bg-slate-100"
+                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1 text-start text-xs font-bold text-slate-800 hover:bg-slate-100"
                         >
                           <span aria-hidden="true">🖨️</span>
                           <span>{tx('lesson_map.print_share', 'Print / Share')}</span>
@@ -14686,7 +14710,7 @@ function LessonMapRail(props) {
                           role="menuitem"
                           data-lesson-map-rail-save
                           onClick={() => { setMoreMenuOpen(false); onSaveLessonFile(); }}
-                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1 text-left text-xs font-bold text-indigo-900 hover:bg-indigo-50"
+                          className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1 text-start text-xs font-bold text-indigo-900 hover:bg-indigo-50"
                         >
                           <span aria-hidden="true">💾</span>
                           <span>{tx('lesson_map.deliver_save_lesson_file', 'Save Lesson File (.html)')}</span>
@@ -14700,7 +14724,7 @@ function LessonMapRail(props) {
                     role="menuitem"
                     data-lesson-map-rail-full
                     onClick={() => { setMoreMenuOpen(false); onExitToFullWorkspace(); }}
-                    className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1 text-left text-xs font-bold text-slate-700 hover:bg-slate-100"
+                    className="lm-soft-btn flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 py-1 text-start text-xs font-bold text-slate-700 hover:bg-slate-100"
                   >
                     <span>{tx('lesson_map.rail_full_workspace', 'Full Workspace')}</span>
                   </button>

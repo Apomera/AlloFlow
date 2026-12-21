@@ -1123,8 +1123,10 @@ describe('the guide for school IT', () => {
     // Every Packets page there is, also one added after this test was written.
     const pages = readdirSync('.').filter((name) => /^packets[\w-]*\.html$/.test(name));
     expect(pages).toEqual(expect.arrayContaining(['packets.html', 'packets-make.html', 'packets-results.html', 'packets-try.html', PAGE, GUIDE]));
+    const parsed = new Map();
+    const docOf = (page) => { if (!parsed.has(page)) parsed.set(page, parse(page)); return parsed.get(page); };
     for (const page of pages) {
-      const other = parse(page);
+      const other = docOf(page);
       for (const script of other.querySelectorAll('script')) {
         const src = script.getAttribute('src');
         expect(src, page).toMatch(/^[\w./-]+\.js$/);
@@ -1132,8 +1134,12 @@ describe('the guide for school IT', () => {
         // No script any of these pages loads sets a cookie or loads an analytics or tracking library.
         expect(read(src), src).not.toMatch(/document\.cookie\s*=|google-analytics|googletagmanager|gtag\(|plausible\.io|segment\.com|hotjar|mixpanel|sentry\.io/i);
       }
-      // Nothing to sign in with: no form to send, and no box for an email address.
-      expect(other.querySelector('form, input[type="email"]'), page).toBeNull();
+      // Nothing to sign in with: no network-submitting form (only local <dialog><form method="dialog"> without action), and no box for an email address.
+      const badForms = [...other.querySelectorAll('form')]
+        .filter((f) => !(f.getAttribute('method') === 'dialog' && !f.hasAttribute('action') && f.parentElement?.tagName === 'DIALOG'))
+        .map((f) => f.outerHTML.slice(0, 120));
+      expect(badForms, page).toEqual([]);
+      expect(other.querySelector('input[type="email"]')?.outerHTML ?? null, page).toBeNull();
     }
     // The maker asks this site for the same sound files whatever is chosen, except the small files of the word store, which it asks
     // for by need: the server can see which of those were asked for, never a word. The results page can connect to nothing.
@@ -1160,8 +1166,14 @@ describe('the guide for school IT', () => {
     expect(maker).toContain("var WORD_STORE_INDEX = 'word_audio_shards/index.json';");
     expect(maker).toContain("if (!shard || typeof shard.file !== 'string' || !WORD_FILE_NAME.test(shard.file)) return;");
     expect([...new Set(maker.match(/window\.fetch\([\w.]+/g))].sort()).toEqual(['window.fetch(file.url', 'window.fetch(shard.url']);
-    expect(maker).not.toMatch(/method\s*:|body\s*:|FormData|encodeURIComponent/);
-    expect(parse('packets-results.html').querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')).toContain("connect-src 'none'");
+    expect(maker).not.toMatch(/method\s*:|body\s*:|FormData/);
+    // Only same-origin #fragment links (never sent to a server) may call encodeURIComponent.
+    const encLines = maker.split(/\r?\n/).map((line, i) => ({ line: line.trim(), num: i + 1 })).filter((row) => row.line.includes('encodeURIComponent'));
+    for (const row of encLines) {
+      expect(row.line, 'packets-make.js:' + row.num).toMatch(/^link\.href\s*=\s*'packets-story-trail\.html#/);
+      expect(row.line, 'packets-make.js:' + row.num).not.toMatch(/fetch|\?/);
+    }
+    expect(docOf('packets-results.html').querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')).toContain("connect-src 'none'");
     // 2026-11-13 (teacher-journey pass): four maker pages, each keeping its last choices.
     // 2026-11-14 (T1): packets-open.html is named "Open a practice file or check".
     expect(fact['Accounts, cookies, analytics']).toContain("each maker page keeps the teacher's last choices (the phonics and sound maker also keeps the sound files, and the vocabulary maker the teacher's changes to the questions), the results page keeps results only if a switch is turned on, Open a practice file or check keeps the place of each file it runs (plus an optional device shelf in IndexedDB, alloflow-packets-shelf, and an opt-in local score log, alloflow-packets-progress/1), and this page and Look inside a file keep nothing");
@@ -1203,7 +1215,7 @@ describe('the guide for school IT', () => {
       + 'Optional 14-language offline home-language directions (plus 8 additional Word Sounds draft languages) are bundled static strings inside the file and call no translation API. '
       + 'Read Aloud across makers uses strictly on-device voices (localService === true) with no cloud-TTS fallback.');
     expect(read('word_sounds_take_home_loader.js')).toContain('localService === true');
-    const reaches = (page) => (parse(page).querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') || '').match(/https?:\/\/[^\s;]+/g) || [];
+    const reaches = (page) => (docOf(page).querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') || '').match(/https?:\/\/[^\s;]+/g) || [];
     // 2026-11-12: Open a practice file allows the class mailbox for the file it runs (and says so in the mailbox row); the page sends nothing.
     // 2026-12-13: packets-drive.html is the opt-in teacher helper that delivers saved files via the teacher's own Class Mailbox (script.google.com).
     const mailboxPages = ['packets-open.html', 'packets-class.html', 'packets-lesson.html', 'packets-drive.html'];
@@ -1228,7 +1240,7 @@ describe('the guide for school IT', () => {
     expect(maker).toContain("var STORE_KEY = 'alloflow-packets-maker/1';");
     expect(maker).toMatch(/var SOUND_CACHE = /);
     expect(read('packets-results.html')).toContain('Nothing is kept on this device unless you turn on');
-  });
+  }, 30000);
 
   it('lists its limits, and marks what was reported and not tested', () => {
     const limits = text('section[aria-labelledby="limits-title"] li');

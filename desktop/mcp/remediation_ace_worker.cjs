@@ -31,24 +31,25 @@ process.on('exit',cleanupExpanded);
   expanded=await archive.extract(input,path.dirname(path.resolve(input)),{signal:controller.signal});
   args[args.length-1]=expanded;
   const runnerPath=require.resolve('@daisy/ace-axe-runner-puppeteer',{paths:[path.dirname(cli)]});
-  const puppeteerPath=require.resolve('puppeteer',{paths:[path.dirname(runnerPath)]});
   let trustedScriptRoot=path.dirname(runnerPath);
   while(path.basename(trustedScriptRoot)!=='node_modules'&&path.dirname(trustedScriptRoot)!==trustedScriptRoot)trustedScriptRoot=path.dirname(trustedScriptRoot);
   if(path.basename(trustedScriptRoot)!=='node_modules')throw Error('Ace bundled script root is unavailable.');
-  const puppeteer={...require(puppeteerPath)};
   const aceBrowser=require('./remediation_ace_browser.cjs');
   const trustedCli=aceBrowser.containedFile(trustedScriptRoot,cli)||aceBrowser.containedFile(path.dirname(trustedScriptRoot),cli);
   if(!trustedCli)throw Error('Ace CLI entry escaped its bundled runtime.');
-  aceBrowser.install(puppeteer,{
-    epubRoot:expanded,trustedScriptRoot
+  // Run Ace directly through AlloFlow's hardened Playwright adapter instead of
+  // upstream Puppeteer (~25.9 MB smaller runtime; sandboxed Chromium + DOCUMENT_CSP).
+  const playwrightRunner=require('./remediation_ace_playwright_runner.cjs');
+  playwrightRunner.configure({
+    epubRoot:expanded,
+    trustedScriptRoot,
+    executablePath:process.env.ALLOFLOW_MCP_CHROMIUM_PATH||process.env.PUPPETEER_EXECUTABLE_PATH||undefined,
   });
-  // Puppeteer 25 exposes an immutable ESM namespace to require(). Ace imports
-  // through CommonJS, so replace only this resolved module's worker-local cache
-  // export with the hardened mutable facade before the runner is loaded.
-  if(!require.cache[puppeteerPath])throw Error('Ace browser module cache is unavailable.');
-  require.cache[puppeteerPath].exports=puppeteer;
-  runner=require(runnerPath);
-  runner.concurrency=1;
+  playwrightRunner.concurrency=1;
+  require(runnerPath);
+  if(!require.cache[runnerPath])throw Error('Ace runner module cache is unavailable.');
+  require.cache[runnerPath].exports=playwrightRunner;
+  runner=playwrightRunner;
   process.argv=[process.execPath,trustedCli,...args];
   require(trustedCli);
 })().catch(error=>{process.stderr.write(String(error.message||error).slice(0,1000)+'\n');shutdown(1);});

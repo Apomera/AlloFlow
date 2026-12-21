@@ -47,8 +47,8 @@
 .paper-manip-bar-row { display: grid; gap: 0.25rem; margin-top: 0.45rem; }
 .paper-manip-bar-lbl { font-size: 0.85rem; font-weight: 700; color: var(--muted); }
 .paper-manip-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1.5px solid var(--line-strong); border-radius: 4px; overflow: hidden; height: 2rem; }
-.paper-manip-seg { border-right: 1px solid var(--line-strong); }
-.paper-manip-seg:last-child { border-right: 0; }
+.paper-manip-seg { border-inline-end: 1px solid var(--line-strong); }
+.paper-manip-seg:last-child { border-inline-end: 0; }
 .paper-manip-seg-on { background: var(--accent-soft); }
 .paper-manip-nl { margin: 0.55rem 0 0.35rem; padding-top: 0.7rem; }
 .paper-manip-nl-track { display: flex; justify-content: space-between; align-items: flex-start; border-top: 2px solid var(--line-strong); padding-top: 0.25rem; gap: 0.2rem; }

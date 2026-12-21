@@ -182,4 +182,77 @@ describe('Multilingual Translation Accuracy Checker & Language Switcher Kit', ()
     expect(editorHtml).toContain('math');
     expect(editorHtml).toContain('\\u06F0-\\u06F9');
   });
+
+  it('decodes numeric HTML entities safely without leaking codepoint digits and strips nested AlloFlow chrome', () => {
+    const srcWithChrome = [
+      '<!DOCTYPE html><html lang="en"><head><title>Notice</title></head><body>',
+      '<div data-allo-audio-bar="1"><div class="inner"><span>&#128266; Listen (1.2 MB)</span><a href="doc.epub">&#128214; EPUB 3</a><a href="doc.brf">&#10247; Braille</a></div></div>',
+      '<div id="allo-reader-bar"><button>Play 99</button></div>',
+      '<nav id="allo-lv-bar" data-allo-low-vision-bar="1"><button>150%</button></nav>',
+      '<main id="main"><h1>Family Notice</h1><p>&#128266; Call 207-842-4658 by April 26, 2027. &#10247; &#x1F4D6; &#xD800; &#0; &#99999999; &#x110000; Fee $40.</p></main>',
+      '</body></html>',
+    ].join('\n');
+    const arClean = [
+      '<!DOCTYPE html><html lang="ar" dir="rtl"><head><title>إشعار</title></head><body>',
+      '<div data-allo-retranslate-flag="1" role="note" dir="ltr" style="border-left:4px solid red;">Draft warning 2099</div>',
+      '<section data-allo-bilingual-review="1"><div><button>Edit 777</button></div></section>',
+      '<aside data-allo-bi-en-pane="1"><div>English ref 888</div></aside>',
+      '<main id="main"><h1>إشعار العائلة</h1><p>اتصل بالرقم 207-842-4658 بحلول ٢٦ أبريل ٢٠٢٧. الرسوم ٤٠ دولارًا.</p></main>',
+      '</body></html>',
+    ].join('\n');
+    const rep = checkTranslationAccuracy(srcWithChrome, arClean, 'ar');
+    expect(rep.status).toBe('passed');
+    expect(rep.failCount).toBe(0);
+    expect(rep.warnCount).toBe(0);
+    expect(rep.metrics.missingNumberCount).toBe(0);
+    expect(rep.findings.some((f) => f.code === 'rtl-physical-css')).toBe(false);
+    expect(rep.findings.some((f) => f.code === 'structure-parity-mismatch')).toBe(false);
+  });
+
+  it('flags physical *-right, border-*-width/color/style, and text-align:left|right in RTL styles and inline styles', () => {
+    const baseMain = '<main id="main"><h1>إشعار تسجيل العائلة</h1><p>يرجى تقديم النموذج بحلول ٢٦ أبريل ٢٠٢٧. رسوم البرنامج ٤٠ دولارًا. اتصل بالرقم 207-842-4658 أو راسل info@portlandschools.org.</p><p>قم بزيارة <a href="https://www.portlandschools.org/enroll">التسجيل</a>.</p><table><thead><tr><th>البند</th><th>المبلغ</th></tr></thead><tbody><tr><td>الرسوم</td><td>$40</td></tr></tbody></table></main>';
+    for (const cssSnippet of [
+      'border-right:4px solid #0f766e;',
+      'border-right-color:#0f766e;',
+      'border-left-width:2px;',
+      'padding-right:12px;',
+      'margin-right:8px;',
+      'text-align:right;',
+      'text-align:left;',
+    ]) {
+      const styleHtml = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><style>.c{${cssSnippet}}</style></head><body>${baseMain}</body></html>`;
+      const styleRep = checkTranslationAccuracy(srcHtml, styleHtml, 'ar');
+      expect(styleRep.findings.some((f) => f.code === 'rtl-physical-css'), cssSnippet).toBe(true);
+
+      const inlineHtml = `<!DOCTYPE html><html lang="ar" dir="rtl"><head></head><body>${baseMain.replace('<p>', `<p style="${cssSnippet}">`)}</body></html>`;
+      const inlineRep = checkTranslationAccuracy(srcHtml, inlineHtml, 'ar');
+      expect(inlineRep.findings.some((f) => f.code === 'rtl-physical-css'), `inline ${cssSnippet}`).toBe(true);
+    }
+  });
+
+  it('ignores spaced separator hyphens in phones/codes/ranges while strictly preserving real negatives', () => {
+    const sepSrc = [
+      '<!DOCTYPE html><html lang="en"><head><title>Contacts</title></head><body><main>',
+      '<h1>District Policy</h1>',
+      '<p>Call (877) 362 - 3500 or 207 - 842 - 5266. Reference § 071 - 101 - VII for 2024 - 25. Adjustment is -5% (-$12.50) at temperature -4.</p>',
+      '</main></body></html>',
+    ].join('\n');
+    const sepDstOk = [
+      '<!DOCTYPE html><html lang="es"><head><title>Contactos</title></head><body><main>',
+      '<h1>Política del Distrito</h1>',
+      '<p>Llame al (877) 362-3500 o 207-842-5266. Consulte § 071-101-VII para 2024-25. El ajuste es -5% (-$12.50) a temperatura -4.</p>',
+      '</main></body></html>',
+    ].join('\n');
+    const okRep = checkTranslationAccuracy(sepSrc, sepDstOk, 'es');
+    expect(okRep.failCount).toBe(0);
+    expect(okRep.metrics.missingNumberCount).toBe(0);
+
+    const sepDstDroppedNeg = sepDstOk.replace('-5%', '5%').replace('-$12.50', '$12.50');
+    const badRep = checkTranslationAccuracy(sepSrc, sepDstDroppedNeg, 'es');
+    expect(badRep.status).toBe('failed');
+    const numLoss = badRep.findings.find((f) => f.code === 'numeric-fidelity-loss');
+    expect(numLoss).toBeTruthy();
+    expect(numLoss.sample).toContain('-5%');
+    expect(numLoss.sample).toContain('-$12.50');
+  });
 });

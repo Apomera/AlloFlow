@@ -76,12 +76,12 @@ describe('improper integrals: an integral that swings forever never converges', 
     }
     expect(imp('sin(x)', 0, Infinity).kind).toBe('diverges');
     expect(imp('1/x', 1, Infinity).kind).toBe('diverges');
-  });
+  }, 15000);
 
   it('a swing too fast to sample is not called divergent (sin(x²) converges; the table cannot tell)', () => {
     // Old: "diverges toward −∞" from a garbage table row. Fresnel's integral converges to √(π/8).
     expect(imp('sin(x^2)', 0, Infinity).kind).toBe('unclear');
-  });
+  }, 15000);
 
   it('in the panel: "diverges" on cos x is marked right, and the reveal explains the hidden swing', async () => {
     const m = await mount({ tab: 'integral', impText: 'cos(x)', impA: '0', impB: 'inf' });

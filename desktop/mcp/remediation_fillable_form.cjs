@@ -3,7 +3,7 @@
 /**
  * Reusable Accessible Fillable Web Form Generator for AlloFlow MCP.
  * Converts structured intake/referral/service-request form specs into
- * WCAG 2.1 AA, keyboard-friendly, privacy-preserving local HTML5 forms with:
+ * WCAG 2.2 AA, keyboard-friendly, privacy-preserving local HTML5 forms with:
  *   - Skip link, banner, main, contentinfo landmarks
  *   - Semantic <fieldset>/<legend>, explicit <label for>, aria-describedby hints
  *   - Accessible client-side validation with focused live error summary (role="alert")
@@ -133,7 +133,9 @@ ${itemsHtml}
 
   let controlHtml = '';
   if (type === 'textarea') {
-    controlHtml = `<textarea id="${fid}" name="${name}" rows="${Number(field.rows) > 0 ? Number(field.rows) : 4}" data-label="${escHtml(field.label || name)}"${reqAttrs}${describedBy}></textarea>`;
+    const parsedRows = Math.trunc(Number(field.rows));
+    const safeRows = Number.isFinite(parsedRows) && parsedRows > 0 ? Math.max(1, Math.min(20, parsedRows)) : 4;
+    controlHtml = `<textarea id="${fid}" name="${name}" rows="${safeRows}" data-label="${escHtml(field.label || name)}"${reqAttrs}${describedBy}></textarea>`;
   } else if (type === 'select') {
     const optHtml = [
       '<option value="">-- Select an option --</option>',
@@ -210,7 +212,7 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
   .wrap{max-width:880px;margin:0 auto}
   .back{color:#ffffff;font-size:0.88rem;font-weight:700;text-decoration:underline;display:inline-block;margin-bottom:0.4rem}
   header h1{margin:0 0 0.3rem;font-size:1.65rem;line-height:1.25}
-  header p{margin:0;color:#e2e8f0;font-size:0.95rem}
+  header p{margin:0;color:#ffffff;font-size:0.95rem}
   main{max-width:880px;margin:1.5rem auto 3rem;padding:0 1.25rem}
   .notice{background:var(--ok-bg);border:1px solid #86efac;border-inline-start:5px solid var(--ok);border-radius:8px;padding:0.85rem 1.05rem;margin-bottom:1.15rem;font-size:0.92rem;color:#14532d}
   .notice.source{background:#eff6ff;border-color:#93c5fd;border-inline-start-color:#1e3a8a;color:#1e3a8a}
@@ -227,7 +229,8 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
   .req{color:#b91c1c;font-weight:800}
   .hint{margin:0 0 0.3rem;font-size:0.86rem;color:var(--muted)}
   input[type="text"],input[type="email"],input[type="tel"],input[type="date"],input[type="number"],input[type="url"],select,textarea{width:100%;padding:0.58rem 0.7rem;border:1.5px solid var(--input-border);border-radius:7px;font-size:1rem;font-family:inherit;background:#fff;color:var(--ink)}
-  input:focus,select:focus,textarea:focus,button:focus,a:focus{outline:3px solid #1d4ed8;outline-offset:2px}
+  input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+  header a:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
   fieldset.choice-group{border:1px solid var(--border);border-radius:8px;padding:0.8rem 1rem;margin:0 0 1rem;background:#f8fafc}
   fieldset.choice-group > legend{font-weight:700;padding:0 0.3rem;color:var(--ink)}
   .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.45rem 0.9rem;margin-top:0.35rem}
@@ -241,9 +244,17 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
   body.allo-theme-yob fieldset.form-section,body.allo-theme-yob fieldset.choice-group{background:#111!important;border-color:#ffea00!important;color:#ffea00!important}
   body.allo-theme-yob legend,body.allo-theme-yob label,body.allo-theme-yob .hint,body.allo-theme-yob .sec-desc,body.allo-theme-yob .notice{background:#111!important;color:#ffea00!important;border-color:#ffea00!important}
   body.allo-theme-yob input,body.allo-theme-yob select,body.allo-theme-yob textarea{background:#000!important;color:#ffea00!important;border-color:#ffea00!important}
+  body.allo-theme-yob .btn.primary{background:#ffea00!important;color:#000!important;border-color:#ffea00!important}
+  body.allo-theme-yob .btn.secondary{background:#000!important;color:#ffea00!important;border-color:#ffea00!important}
+  body.allo-theme-yob .error-summary,body.allo-theme-yob .error-summary h2,body.allo-theme-yob .error-summary a,body.allo-theme-yob .status-banner{background:#000!important;color:#ffea00!important;border-color:#ffea00!important}
   body.allo-theme-wob fieldset.form-section,body.allo-theme-wob fieldset.choice-group{background:#111827!important;border-color:#cbd5e1!important;color:#fff!important}
   body.allo-theme-wob legend,body.allo-theme-wob label,body.allo-theme-wob .hint,body.allo-theme-wob .sec-desc,body.allo-theme-wob .notice{background:#111827!important;color:#fff!important;border-color:#cbd5e1!important}
   body.allo-theme-wob input,body.allo-theme-wob select,body.allo-theme-wob textarea{background:#0b0f19!important;color:#fff!important;border-color:#cbd5e1!important}
+  body.allo-theme-wob .btn.primary{background:#fff!important;color:#0b0f19!important;border-color:#fff!important}
+  body.allo-theme-wob .btn.secondary{background:#0b0f19!important;color:#fff!important;border-color:#cbd5e1!important}
+  body.allo-theme-wob .error-summary,body.allo-theme-wob .error-summary h2,body.allo-theme-wob .error-summary a,body.allo-theme-wob .status-banner{background:#0b0f19!important;color:#fff!important;border-color:#cbd5e1!important}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){fieldset.form-section,fieldset.choice-group,.btn{border:1px solid CanvasText}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid Highlight}}
   @media print{.skip-link,.actions,.error-summary,.status-banner,.allo-lv-bar{display:none!important}body{background:#fff!important}fieldset.form-section{break-inside:avoid;border-color:#94a3b8}}
 </style>
 </head>
@@ -289,7 +300,7 @@ ${sectionsHtml}
   </form>
 </main>
 <footer>
-  <p>Generated locally with AlloFlow&rsquo;s WCAG 2.1 AA Interactive Fillable Form Builder for ${escHtml(orgName)}. Verify final submissions and intake routing with your organization&rsquo;s staff before publishing live.</p>
+  <p>Generated locally with AlloFlow&rsquo;s WCAG 2.2 AA Interactive Fillable Form Builder for ${escHtml(orgName)}. Verify final submissions and intake routing with your organization&rsquo;s staff before publishing live.</p>
 </footer>
 <script>
 (function(){

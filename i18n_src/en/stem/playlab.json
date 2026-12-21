@@ -1,5 +1,13 @@
 {
   "playlab": {
+    "study_2d": "2D diagram",
+    "study_3d": "3D field",
+    "study_compare": "Compare",
+    "study_views": "Field diagram views",
+    "study_leg_off": "Offense / attack",
+    "study_leg_def": "Defense",
+    "study_leg_route": "Routes / pass",
+    "study_leg_ball": "Target / ball",
     "key_move_down": "Move {player} one yard down",
     "key_move_up": "Move {player} one yard up",
     "key_move_right": "Move {player} one yard right",

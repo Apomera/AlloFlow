@@ -1,5 +1,13 @@
 {
   "microbiology": {
+    "study_2d": "2D dish",
+    "study_3d": "3D Petri dish",
+    "study_compare": "Compare",
+    "study_views": "Petri dish culture views",
+    "study_leg_sens": "Sensitive colony (dome)",
+    "study_leg_res": "Resistant colony (crystal)",
+    "study_leg_empty": "Unoccupied site",
+    "study_leg_zone": "Exposure zone",
     "quiz_score_result": "Quiz score: {score}/{total}",
     "a11y_antibiotic_exposure_strength_in_the_teaching_mo": "Antibiotic exposure strength in the teaching model",
     "a11y_number_of_exposure_rounds_in_the_teaching_model": "Number of exposure rounds in the teaching model",

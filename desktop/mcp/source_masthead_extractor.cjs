@@ -551,9 +551,24 @@ function applySourceMastheadToHtml(html, masthead, opts = {}) {
 async function extractSourceMasthead(pdfInput, opts = {}) {
   const { chromium } = require('playwright');
   const assetsRoot = opts.assetsRoot || process.env.ALLOFLOW_MCP_ASSETS_DIR || path.resolve(__dirname, '..', '..');
-  const b64 = Buffer.isBuffer(pdfInput)
-    ? pdfInput.toString('base64')
-    : (typeof pdfInput === 'string' && fs.existsSync(pdfInput) ? fs.readFileSync(pdfInput).toString('base64') : String(pdfInput || ''));
+  let b64;
+  if (Buffer.isBuffer(pdfInput)) {
+    b64 = pdfInput.toString('base64');
+  } else if (typeof pdfInput === 'string') {
+    const trimmed = pdfInput.trim();
+    const looksLikePath = /[\\/]|\.pdf$/i.test(trimmed) && !/^JVBERi0/.test(trimmed);
+    if (fs.existsSync(pdfInput)) {
+      b64 = fs.readFileSync(pdfInput).toString('base64');
+    } else if (looksLikePath) {
+      throw new Error('PDF file not found: ' + pdfInput);
+    } else if (trimmed && trimmed.length >= 16 && /^[A-Za-z0-9+/=\r\n]+$/.test(trimmed)) {
+      b64 = trimmed.replace(/\s+/g, '');
+    } else {
+      throw new Error('Invalid pdfInput: expected Buffer, existing PDF file path, or base64 PDF string');
+    }
+  } else {
+    throw new Error('Invalid pdfInput: expected Buffer, existing PDF file path, or base64 PDF string');
+  }
 
   // Locate local offline pdf.js + worker inside vendor/ or runtime_assets/
   const findAsset = (cands) => {
@@ -566,15 +581,23 @@ async function extractSourceMasthead(pdfInput, opts = {}) {
   const pdfjsPath = findAsset([
     'runtime_assets/document/pdfjs-3.11.174/pdf.min.js',
     'runtime_assets/document/pdf.min.js',
+    'desktop/mcp/vendor/pdfjs.min.js',
     'desktop/web-app/public/vendor/pdf.min.js',
+    'vendor/pdfjs.min.js',
     'vendor/pdf.min.js',
-  ]);
+  ]) || [
+    path.join(__dirname, 'vendor', 'pdfjs.min.js'),
+    path.join(__dirname, 'vendor', 'pdf.min.js'),
+  ].find((p) => fs.existsSync(p)) || null;
   const workerPath = findAsset([
     'runtime_assets/document/pdfjs-3.11.174/pdf.worker.min.js',
     'runtime_assets/document/pdf.worker.min.js',
+    'desktop/mcp/vendor/pdf.worker.min.js',
     'desktop/web-app/public/vendor/pdf.worker.min.js',
     'vendor/pdf.worker.min.js',
-  ]);
+  ]) || [
+    path.join(__dirname, 'vendor', 'pdf.worker.min.js'),
+  ].find((p) => fs.existsSync(p)) || null;
   if (!pdfjsPath) throw new Error('Local pdf.min.js asset not found under ' + assetsRoot);
 
   let browser = null;

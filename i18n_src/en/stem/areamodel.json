@@ -1,5 +1,10 @@
 {
   "areamodel": {
+    "study_2d": "2D model",
+    "study_3d": "3D partial slabs",
+    "study_compare": "Compare",
+    "study_views": "Area model views",
+    "study_leg_sel": "Selected region",
     "first_area": "First Area",
     "solve_your_first_challenge": "Solve your first challenge",
     "hot_streak": "Hot Streak",

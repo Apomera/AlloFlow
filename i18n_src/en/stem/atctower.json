@@ -1,5 +1,14 @@
 {
   "atctower": {
+    "study_2d": "2D radar",
+    "study_3d": "3D airspace",
+    "study_compare": "Compare",
+    "study_views": "Airspace radar views",
+    "study_leg_traffic": "Aircraft & altitude",
+    "study_leg_selected": "Selected aircraft",
+    "study_leg_priority": "Priority / emergency",
+    "study_leg_conflict": "Separation conflict",
+    "study_leg_runway": "Runway & approach",
     "separation_content_v2": "Controllers keep aircraft separated to prevent collisions and wake encounters. This classroom model uses 3 nautical miles horizontally or 1,000 feet vertically; it expands horizontal spacing to 6 nautical miles for a pair involving a heavy or super aircraft. Real separation rules depend on airspace, equipment, flight phase, and the leading and following aircraft. Wake vortices can remain hazardous after the aircraft passes, so extra spacing and flight-path awareness matter.",
     "separation_formula_v2": "Model conflict: horizontal spacing below 3nm (6nm with heavy/super) AND vertical spacing below 1,000ft",
     "sequencing_content_v2": "Sequencing means choosing a landing order and spacing aircraft so the runway is ready for each arrival. Distance alone does not determine who arrives first: a faster aircraft farther away may catch a slower one. Compare their estimated arrival times, then consider wake category, runway assignment, and emergency priority. These estimates assume constant groundspeed along the remaining route; vectors, holding, and speed changes alter them.",

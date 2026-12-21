@@ -1,5 +1,8 @@
 {
   "calculus": {
+    "leg_pos_area": "f(x) ≥ 0 (+)",
+    "leg_neg_area": "f(x) < 0 (−)",
+    "leg_tangent": "Tangent at x₀",
     "tab_fundamental_theorem": "Fundamental theorem",
     "tab_explore_derivatives": "Explore derivatives",
     "sr_explanation_ready": "Explanation ready.",

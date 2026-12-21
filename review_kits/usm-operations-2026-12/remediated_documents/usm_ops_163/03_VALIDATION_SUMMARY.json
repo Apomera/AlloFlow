@@ -15,26 +15,26 @@
     "passedChecks": 18056
   },
   "remediated": {
-    "htmlBytes": 92000,
-    "pdfBytes": 290298,
+    "htmlBytes": 91894,
+    "pdfBytes": 290646,
     "mathMlAfCount": 0,
     "verapdf": {
       "compliant": true,
       "failedRules": 0,
       "failedChecks": 0,
       "passedRules": 1727,
-      "passedChecks": 61235,
+      "passedChecks": 61289,
       "ruleSummaries": []
     },
     "axe": {
       "violations": 0,
-      "passes": 19,
+      "passes": 20,
       "incomplete": 0,
       "violationIds": []
     },
     "axe320": {
       "violations": 0,
-      "passes": 19,
+      "passes": 20,
       "violationIds": [],
       "overflowPx": 0
     },
@@ -47,6 +47,19 @@
       "failCount": 0,
       "warnCount": 0,
       "findings": []
-    }
+    },
+    "wt1a": {
+      "compliant": true,
+      "failedRules": 0,
+      "failedChecks": 0,
+      "passedRules": 1723,
+      "passedChecks": 61285
+    },
+    "matterhorn": {
+      "ok": true,
+      "passed": 11,
+      "total": 11
+    },
+    "kerningFixNote": "Letter-spaced NEASC address footer on p. 32 de-kerned cleanly against 00_ORIGINAL_SOURCE.pdf (0 remaining spaced-letter hits)."
   }
 }

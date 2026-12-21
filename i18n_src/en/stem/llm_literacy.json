@@ -1,5 +1,13 @@
 {
   "llm_literacy": {
+    "study_2d": "2D scatter",
+    "study_3d": "3D calibration",
+    "study_compare": "Compare",
+    "study_views": "Calibration views",
+    "study_leg_diag": "Calibrated line",
+    "study_leg_danger": "Confident but wrong",
+    "study_leg_right": "Right / partly",
+    "study_leg_wrong": "Wrong answer",
     "sr_listening_speak_now": "Listening. Speak now.",
     "sr_reflection_saved": "Reflection saved.",
     "sr_returned_to_ai_literacy_lab_home": "Returned to AI Literacy Lab home",

@@ -65,7 +65,7 @@ const harness = new GlHarness({
       var w = document.getElementById('wrap');
       if (!c || !w) return null;
       var r = c.getBoundingClientRect(), wr = w.getBoundingClientRect();
-      return { top: Math.round(r.top - wr.top), off: r.bottom < wr.top || r.top > wr.bottom };
+      return { top: Math.round(r.top - wr.top), bottom: Math.round(r.bottom - wr.top), height: Math.round(r.height), scrollTop: Math.round(w.scrollTop), scrollHeight: Math.round(w.scrollHeight), off: r.bottom < wr.top || r.top > wr.bottom };
     };
     window.__simOffScreen = function () {
       var c = document.querySelector('canvas[data-cell-sim-canvas]');
@@ -90,9 +90,13 @@ test('the petri simulation pauses off-screen and resumes when scrolled back', as
   expect(await page.evaluate(() => (window as any).__patched),
     'the 2-D context was never wrapped, so every count below would be a meaningless zero')
     .toBe(true);
-  expect(await page.evaluate(() => (window as any).__simOffScreen()),
-    'the simulation canvas is expected to mount below the fold — if that changed, the '
-    + 'scroll positions in this spec need revisiting').toBe(true);
+  const start = await page.evaluate(() => (window as any).__canvasBox('canvas[data-cell-sim-canvas]'));
+  expect(start, 'no petri canvas matched canvas[data-cell-sim-canvas]').not.toBeNull();
+  const inViewY = Math.max(0, start.scrollTop + start.top - 20);
+  const absTop = start.scrollTop + start.top;
+  const absBottom = start.scrollTop + start.bottom;
+  // Move the canvas completely off-screen (above or below the 320px wrap) regardless of initial fold position.
+  const offScreenY = absTop > 340 ? 0 : absBottom + 40;
 
   const sample = async () => {
     await page.evaluate(() => { (window as any).__paints = 0; });
@@ -100,7 +104,7 @@ test('the petri simulation pauses off-screen and resumes when scrolled back', as
     return page.evaluate(() => (window as any).__paints);
   };
 
-  await page.evaluate(() => (window as any).__scrollWrap(820));
+  await page.evaluate((y) => (window as any).__scrollWrap(y), inViewY);
   await page.waitForTimeout(1200);
   expect(await page.evaluate(() => (window as any).__simOffScreen()),
     'the canvas was not brought into view for the baseline').toBe(false);
@@ -109,7 +113,7 @@ test('the petri simulation pauses off-screen and resumes when scrolled back', as
   expect(inView, 'the simulation never painted while in view — nothing was measured')
     .toBeGreaterThan(30);
 
-  await page.evaluate(() => (window as any).__scrollWrap(0));
+  await page.evaluate((y) => (window as any).__scrollWrap(y), offScreenY);
   await page.waitForTimeout(1200);
   expect(await page.evaluate(() => (window as any).__simOffScreen()),
     'the scroll did not move the canvas out of view').toBe(true);
@@ -120,7 +124,7 @@ test('the petri simulation pauses off-screen and resumes when scrolled back', as
     + `(${inView} while visible). rAF is throttled for a hidden tab, never for an `
     + 'off-screen element.').toBeLessThanOrEqual(2);
 
-  await page.evaluate(() => (window as any).__scrollWrap(820));
+  await page.evaluate((y) => (window as any).__scrollWrap(y), inViewY);
   await page.waitForTimeout(1200);
   const back = await sample();
   expect(back,

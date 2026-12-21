@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
@@ -1447,6 +1448,23 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
     const css = document.getElementById('allo-lesson-map-css')?.textContent || '';
     expect(css).toContain('.theme-dark [data-lesson-map-rail="true"] .lm-rail-chip');
     expect(css).toContain('.theme-contrast [data-lesson-map-rail="true"] .lm-rail-chip-active');
+    expect(css).toContain('html.dark [data-lesson-map-rail="true"] .lm-rail-chip');
+    expect(css).toContain('[data-reading-theme="dark"] [data-lesson-map="true"] .lm-card');
+    expect(css).toContain('[data-reading-theme="highContrast"] [data-lesson-map="true"] .lm-card');
+    expect(css).toContain('[data-reading-theme="highContrast"] [data-lesson-map="true"] button:disabled');
+    expect(css).toContain('[data-reading-theme="highContrast"] [data-lesson-map="true"] button:hover:not(:disabled)');
+    expect(css).toContain('[data-lesson-map-rail="true"] .text-\\[11px\\]');
+    const lmSrc = readFileSync(resolve(process.cwd(), 'view_lesson_map_source.jsx'), 'utf8');
+    expect(lmSrc).not.toMatch(/\btext-(?:left|right)\b/);
+    expect(lmSrc).not.toMatch(/\b(?:ml|mr|pl|pr)-(?!0\b)\d/);
+    expect(lmSrc).not.toMatch(/\b(?:right|left)-(?!0\b)\d/);
+    expect(css).toContain('[data-reading-theme="highContrast"] [data-lesson-map="true"] .lm-input::placeholder');
+    expect(css).toContain('[data-reading-theme="dark"] [data-lesson-map="true"] .lm-build-modes button[aria-pressed="true"]');
+    expect(css).toContain('[data-reading-theme="highContrast"] [data-lesson-map="true"] .lm-build-modes button[aria-pressed="true"]');
+    expect(css).toContain('[data-reading-theme="highContrast"] [data-lesson-map="true"] [data-lesson-map-to-activities]');
+    expect(css).toContain('[data-reading-theme="highContrast"] [data-lesson-map="true"] :is([data-lesson-map-finder-clear],[data-lesson-map-bot-clear],[data-lesson-map-activity-search-clear])');
+    expect(lmSrc).not.toMatch(/\b(?:end-2\.5|end-3|pe-7|pe-9)\b/);
+    expect(lmSrc).toContain('className="lm-muted absolute end-0 top-1/2 -translate-y-1/2 inline-flex min-h-11 min-w-11');
   });
 
   it('tunes Grab & Go templates per role (with Family Interactive Story), falls back to local AlloBot parsing on AI error, exposes Ready-banner PDF cleanup + preview stats, Pack Select all/Clear, Step 4 UDL coverage, and Rail tooltips', async () => {

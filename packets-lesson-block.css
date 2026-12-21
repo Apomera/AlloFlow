@@ -233,6 +233,15 @@ body.lb-board-mode .lb-clock {
   .lb-runner-card, .lb-timer-panel, .lb-step-item, .lb-radar-box, .lb-stat, .lb-band-btn, .lb-roster-chip, .lb-step-edit-row, .lb-pipe-fold, .lb-triage-fold, .tr-card, .tr-result-card, .tr-pill, .tr-contrast-tip {
     border: 2px solid CanvasText;
   }
+  .lb-band-btn[aria-pressed="true"] {
+    border: 3px double Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+  .lb-band-btn[aria-pressed="true"]:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
 }
 .lb-triage-fold {
   margin: 0.75rem 0 1rem;
@@ -355,7 +364,7 @@ body.lb-board-mode .lb-clock {
   margin: 0.55rem 0 0.8rem;
   padding: 0.6rem 0.8rem;
   border-radius: 10px;
-  border-left: 4px solid var(--accent, #124e45);
+  border-inline-start: 4px solid var(--accent, #124e45);
   background: var(--soft, #e8f3ef);
   font-size: 0.9rem;
 }
@@ -423,4 +432,26 @@ body.lb-board-mode .lb-clock {
   align-items: center;
   gap: 0.45rem;
   font-size: 0.88rem;
+}
+@media print {
+  header.top,
+  footer.foot,
+  #lb-triage-fold,
+  #lb-studio-hub,
+  .lb-board-tools,
+  .lb-controls,
+  .lb-step-item button,
+  .lb-kbd-hint,
+  .lb-shortcut-opt,
+  [data-studio-kbd-ref],
+  .actions {
+    display: none !important;
+  }
+  .lb-runner-card,
+  .lb-step-item {
+    break-inside: avoid;
+    border-color: #000000 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
 }

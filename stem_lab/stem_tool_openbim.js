@@ -690,6 +690,80 @@
     buildAiPrompt: aiPrompt
   };
 
+  var OB_FLOOR_STUDY_CFG = {
+    attr: 'data-openbim-3d', rot: { x: 30, y: -26 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.74); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x030c18, hc ? 0 : 0x0c2742);
+      shade(0, -0.5, 0, 6.2, 3.8, 0.5);
+      var fw = Math.max(0.5, Number(m.fw) || 8), fd = Math.max(0.5, Number(m.fd) || 6);
+      var ww = Math.max(0.5, Number(m.ww) || 6), wd = Math.max(0.5, Number(m.wd) || 4);
+      var maxDim = Math.max(fw, fd, ww, wd, 1);
+      var sc = 3.4 / maxDim;
+      var fW = fw * sc, fD = fd * sc, wW = ww * sc, wD = wd * sc;
+      // Ground drafting plate
+      var ground = new T.Mesh(new T.BoxGeometry(Math.max(fW, wW) + 1.0, 0.08, Math.max(fD, wD) + 1.0), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x071525, roughness: 0.92 }));
+      ground.position.set(0, -0.14, 0); S.model.add(ground);
+      // Structural floor slab centered around (-fW/2, -fD/2) origin corner so overflow extends visually past +X/+Z!
+      var offX = -Math.max(fW, wW) / 2, offZ = -Math.max(fD, wD) / 2;
+      var floorCol = hc ? 0x00ffff : 0x1e3a5f;
+      var floorSlab = new T.Mesh(
+        new T.BoxGeometry(fW, 0.16, fD),
+        new T.MeshStandardMaterial({ color: floorCol, emissive: floorCol, emissiveIntensity: hc ? 0.3 : 0.14, roughness: 0.55 })
+      );
+      floorSlab.position.set(offX + fW / 2, 0, offZ + fD / 2); S.model.add(floorSlab);
+      // 4 structural corner columns rising to roof datum
+      var colCol = hc ? 0xffff00 : 0x93c5fd;
+      var colMat = new T.MeshStandardMaterial({ color: colCol, emissive: colCol, emissiveIntensity: hc ? 0.35 : 0.18, roughness: 0.35 });
+      [[offX, offZ], [offX + fW, offZ], [offX, offZ + fD], [offX + fW, offZ + fD]].forEach(function (pt) {
+        var col = new T.Mesh(new T.BoxGeometry(0.11, 1.15, 0.11), colMat);
+        col.position.set(pt[0], 0.58, pt[1]); S.model.add(col);
+      });
+      // Faint wireframe eaves framing full floor perimeter at y=1.15
+      var edgePts = [
+        [offX, offZ, offX + fW, offZ],
+        [offX + fW, offZ, offX + fW, offZ + fD],
+        [offX + fW, offZ + fD, offX, offZ + fD],
+        [offX, offZ + fD, offX, offZ]
+      ];
+      edgePts.forEach(function (e) {
+        var a = new T.Vector3(e[0], 1.15, e[1]), b = new T.Vector3(e[2], 1.15, e[3]);
+        S.model.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(a, b), 2, 0.022, 6, false), colMat));
+      });
+      // Extruded translucent work-zone architectural pavilion (green=meets brief, amber=revise, rose=overflow!)
+      var wzCol = !m.fits ? (hc ? 0xff4dff : 0xf43f5e) : (m.meets ? (hc ? 0x00ff00 : 0x10b981) : (hc ? 0xffff00 : 0xf59e0b));
+      var wzH = 0.88;
+      var wzBox = new T.Mesh(
+        new T.BoxGeometry(wW, wzH, wD),
+        new T.MeshStandardMaterial({ color: wzCol, emissive: wzCol, emissiveIntensity: hc ? 0.35 : 0.22, transparent: true, opacity: hc ? 0.52 : 0.44, roughness: 0.25 })
+      );
+      wzBox.position.set(offX + wW / 2, 0.08 + wzH / 2, offZ + wD / 2); S.model.add(wzBox);
+      // Dimension roof border on work zone
+      var wzEdge = new T.MeshStandardMaterial({ color: wzCol, emissive: wzCol, emissiveIntensity: 0.4 });
+      [[offX, offZ, offX + wW, offZ], [offX + wW, offZ, offX + wW, offZ + wD], [offX + wW, offZ + wD, offX, offZ + wD], [offX, offZ + wD, offX, offZ]].forEach(function (e) {
+        S.model.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(e[0], 0.08 + wzH, e[1]), new T.Vector3(e[2], 0.08 + wzH, e[3])), 2, 0.024, 6, false), wzEdge));
+      });
+      var mkLbl = window.StemLab.makeStudyLabel;
+      if (mkLbl) {
+        var lw = mkLbl(T, 'Floor: ' + fw + ' m', { pos: [offX + fW / 2, 1.38, offZ], color: '#bae6fd', border: hc ? '#00ffff' : '#38bdf8', height: 0.165, hc: hc });
+        var ld = mkLbl(T, fd + ' m', { pos: [offX - 0.34, 0.58, offZ + fD / 2], color: '#bae6fd', border: hc ? '#ffff00' : '#38bdf8', height: 0.16, hc: hc });
+        var wz = mkLbl(T, 'Work: ' + ww + '×' + wd + ' m (' + Math.round(ww * wd * 10) / 10 + ' m²)', { pos: [offX + wW / 2, 0.08 + wzH + 0.18, offZ + wD / 2], color: !m.fits ? '#fecdd3' : '#d1fae5', border: hc ? (m.fits ? '#00ff00' : '#ff4dff') : (m.fits ? '#10b981' : '#f43f5e'), height: 0.165, hc: hc });
+        if (lw) S.model.add(lw);
+        if (ld) S.model.add(ld);
+        if (wz) S.model.add(wz);
+      }
+      var maxSpanX = Math.max(fW, wW) / 2 + 0.45, maxSpanZ = Math.max(fD, wD) / 2 + 0.45;
+      S.target.set(0, 0.52, 0);
+      S.fitPts = [
+        new T.Vector3(-maxSpanX - 0.35, -0.22, -maxSpanZ),
+        new T.Vector3(maxSpanX, -0.22, maxSpanZ),
+        new T.Vector3(-maxSpanX - 0.35, 1.62, maxSpanZ),
+        new T.Vector3(maxSpanX, 1.62, -maxSpanZ)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('openBim', {
     name: 'OpenBIM Companion',
     label: 'OpenBIM Companion',
@@ -1472,7 +1546,8 @@
           button('Apply study dimensions',applyDimensions,{primary:true}),
           state.designNotice && el('p',{role:'status',style:{marginTop:8,fontSize:12,fontWeight:700,color:colors.teal}},state.designNotice),
           el('div', { style: { margin: '12px 0', padding: 10, borderRadius: 12, background: colors.bpBg, border: isContrast ? '2px solid #ffff00' : '1px solid rgba(56,189,248,0.28)' } },
-            el('svg',{viewBox:'0 0 440 264',role:'img','aria-label':'Dimensioned floor study. Floor '+dims.width+' by '+dims.depth+' metres; work area '+dims.workWidth+' by '+dims.workDepth+' metres. '+(model.fits?'Work area fits.':'Work area extends beyond the floor.'),style:{display:'block',width:'100%',maxWidth:640,margin:'0 auto'}},
+            (function () {
+              var obSvg = el('svg',{viewBox:'0 0 440 264',role:'img','aria-label':'Dimensioned floor study. Floor '+dims.width+' by '+dims.depth+' metres; work area '+dims.workWidth+' by '+dims.workDepth+' metres. '+(model.fits?'Work area fits.':'Work area extends beyond the floor.'),style:{display:'block',width:'100%',maxWidth:640,margin:'0 auto'}},
               el('defs', null,
                 el('radialGradient', { id: 'ob-plan-bg', cx: '50%', cy: '48%', r: '68%' },
                   el('stop', { offset: '0%', stopColor: '#0c2742' }),
@@ -1539,7 +1614,28 @@
               // Work zone centered readout pill
               el('text', { x: 56 + Math.max(36, workPxW / 2), y: 48 + Math.max(18, workPxH / 2 + 3), textAnchor: 'middle', fill: colors.bpInk, fontSize: 10.5, fontWeight: '800' }, dims.workWidth + '×' + dims.workDepth + 'm (' + model.workArea + ' m²)'),
               // Footer legend safely inside 440x264
-              el('text',{x:20,y:248,fill:colors.bpMuted,fontSize:10,fontWeight:'700'},'Solid = Floor (' + model.area + ' m² / 60 m² max)  ·  Dashed = Work zone (' + model.workArea + ' m² / 24 m² min)'))
+              el('text',{x:20,y:248,fill:colors.bpMuted,fontSize:10,fontWeight:'700'},'Solid = Floor (' + model.area + ' m² / 60 m² max)  ·  Dashed = Work zone (' + model.workArea + ' m² / 24 m² min)'));
+              if (!(window.StemLab && window.StemLab.StudyStage)) return obSvg;
+              var obModel = {
+                sig: [dims.width, dims.depth, dims.workWidth, dims.workDepth, model.fits ? 1 : 0, model.meetsBrief ? 1 : 0, isContrast ? 1 : 0].join('|'),
+                hc: isContrast, fw: dims.width, fd: dims.depth, ww: dims.workWidth, wd: dims.workDepth, fits: !!model.fits, meets: !!model.meetsBrief
+              };
+              var obCap = '3D floor massing: ' + dims.width + '×' + dims.depth + ' m slab with ' + dims.workWidth + '×' + dims.workDepth + ' m work zone (drag to orbit).';
+              var obLeg = [
+                { color: isContrast ? '#00ffff' : '#1e3a5f', label: __alloT('stem.openbim.study_leg_floor', 'Floor footprint') },
+                { color: isContrast ? (model.fits ? '#00ff00' : '#ff4dff') : (model.fits ? (model.meetsBrief ? '#10b981' : '#f59e0b') : '#f43f5e'), label: model.fits ? __alloT('stem.openbim.study_leg_fit', 'Fits / meets brief') : __alloT('stem.openbim.study_leg_over', 'Overflow warning') }
+              ];
+              return el(window.StemLab.StudyStage, {
+                React: React, t: __alloT, name: 'openbim', compareColumns: 420,
+                cfg: OB_FLOOR_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+                editorLabel: __alloT('stem.openbim.study_2d', '2D plan'),
+                title: __alloT('stem.openbim.study_views', 'Floor study views'),
+                views: [
+                  { label: __alloT('stem.openbim.study_3d', '3D massing'), description: obCap, caption: obCap, legend: obLeg, model: obModel },
+                  { label: __alloT('stem.openbim.study_compare', 'Compare'), paired: true, description: obCap, caption: obCap, legend: obLeg, model: obModel }
+                ]
+              }, obSvg);
+            })()
           ),
           el('p',{role:'status','data-design-result':model.meetsBrief?'meets':'revise',style:{padding:'9px 12px',borderRadius:9,background:colors.surface,borderLeft:'4px solid '+workStroke,fontSize:13,fontWeight:700}},'Floor: '+model.area+' m². Work area: '+model.workArea+' m². '+(!model.fits?'The work area extends beyond the floor.':model.meetsBrief?'Both classroom targets are met. Explain your tradeoff.':'Revise dimensions to meet both classroom targets.')),
           el('section',{'data-design-constraints':true,style:{margin:'12px 0',padding:14,border:'1px solid '+colors.border,borderRadius:10}},

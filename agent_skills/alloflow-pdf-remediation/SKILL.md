@@ -47,7 +47,7 @@ installed connector's local tools.
    yours; if the verdict level is `review`, tell the teacher to review first.
 2. **The two scores are different artifacts.** The remediation score judges the
    accessible-HTML *content* (semantics, alt text, structure). `pdf_validate_ua`
-   judges the exported PDF *bytes* against ISO 14289-1. Never mix them up and
+   judges the exported PDF *bytes* against ISO 14289-1 (PDF/UA-1, `profile: "ua1"`, default), ISO 14289-2:2024 (PDF/UA-2, `profile: "ua2"`), or Well-Tagged PDF 1.0 (`wt1a` Accessibility / `wt1r` Reuse — never conflate WTPDF 1.0 with ISO 14289 PDF/UA certification). Never mix them up and
    never average or blend them.
 3. **Use the selected engine.** For keyless work, use the agent-bridge flow.
    For Gemini, use jobs rather than synchronous calls. Remediation takes 5–30 minutes. Always prefer
@@ -127,7 +127,7 @@ installed connector's local tools.
    found with `text_contains`) and `edit_accessible_html` (set a heading level, alt text or
    decorative, table headers, language, reading order, or delete a leftover page number; it
    cannot reword). Make only the changes they ask for, show them the changes the tool lists, and
-   let them open the `-edited.html` file; if they ask for more, edit that newest file again. When
+   let them open the `-edited.html` file; if they ask for more, edit that newest file again. For checking numbers, dates, or privacy-sensitive passages before sign-off, use `check_document_facts`; to record a single human-confirmed wording correction with a hash-bound log, use `apply_text_correction` (never substitute your own wording). When
    THEY say it is right, you call
    `pdf_finalize_edited_html` with the original PDF, the edited file and the
    name of the person who edited and approved it (`report_path` is optional and
@@ -242,6 +242,8 @@ Single-document remediation writes accessible HTML, a JSON report, and (when eli
 - **Benign active-content PDF sanitization (`sanitize_active_content: true`):** optional pre-pass on remediation tools that inspects the PDF object graph, strips benign InDesign/Acrobat `/OpenAction`/`/AA`/`/JS`/`/Screen` triggers into a separate `-sanitized.pdf` working copy (never modifying the original), and still refuses high-risk `/Launch`/`/SubmitForm`/`/EmbeddedFiles`/`/RichMedia`.
 - **Direct public Google Docs/Sheets/Slides/Drive intake (`google_url` on `pdf_remediate_agent_start`):** downloads a publicly shared (`Anyone with the link can view`) Google Doc/Sheet/Slide/Drive file with strict Google-host SSRF & magic-byte checks straight into `output_dir` and starts keyless remediation.
 - **Review hub & organization showcase portal (`pdf_remediate_build_batch_index`):** automatic for 2+ documents, and pass `include_showcase_extras: true` to also generate `BEFORE_AFTER_DEMO.html`, `REQUEST_ACCESSIBLE_COPY.html`, and `showcase_summary.json`.
+- **Structured standards reports (`generate_conformance_report`):** pass `format: "html"` (default), `"earl"` (W3C EARL 1.0 JSON-LD), `"sarif"` (OASIS SARIF 2.1.0), or `"openacr"` (conservative draft OpenACR JSON — never auto-claims `supports`).
+- **Source masthead extraction (`ALLOFLOW_DISABLE_SOURCE_MASTHEAD=1`):** PDF finalization extracts page-1 mastheads in-session by default when appropriate; set `ALLOFLOW_DISABLE_SOURCE_MASTHEAD=1` to opt out cleanly.
 
 Note that the MCPB connector is strictly local-only and never publishes files to web hosting (such as Cloudflare Pages) on its own.
 
@@ -257,7 +259,7 @@ to accessible mode. Use `document_narration_voices` to inspect configured langua
 other languages. `narration_language` defaults to the document's HTML language;
 set an explicit BCP-47 override when that metadata is missing or wrong. This does
 not translate the document. `narration_voice` defaults to `auto`.
-Accessible announcements are localized for 15 languages (`en`, `es`, `fr`, `de`, `pt`, `it`, `ar`, `ru`, `uk`, `vi`, `zh`, `nl`, `pl`, `tr`, `sv`). Other configured
+Accessible announcements are localized for 16 languages (`en`, `es`, `fr`, `de`, `pt`, `it`, `ar`, `fa`, `ru`, `uk`, `vi`, `zh`, `nl`, `pl`, `tr`, `sv`). Other configured
 Piper languages support natural narration. Pass `repeat_table_headers: true` when listeners benefit from row and column headers repeated on each table data cell. When the user asks for audio without
 a specific style, choose accessible where localized, otherwise natural and state
 the choice. Respect an explicit style request; do not silently substitute another.

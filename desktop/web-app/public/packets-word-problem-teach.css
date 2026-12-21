@@ -50,7 +50,7 @@
   max-width: 46rem;
   padding: 1.1rem 1.35rem;
   border-radius: 14px;
-  border-left: 5px solid var(--accent, #124e45);
+  border-inline-start: 5px solid var(--accent, #124e45);
   background: var(--soft, #e8f3ef);
   text-align: left;
   font-size: clamp(1.22rem, 2.8vw, 1.72rem);
@@ -114,6 +114,12 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+.wp-student-chip[aria-pressed="mixed"] {
+  border-style: dashed;
+  background: #fffbeb;
+  border-color: #b45309;
+  color: #78350f;
 }
 .wp-student-chip[aria-pressed="false"] {
   border-style: dashed;
@@ -195,12 +201,23 @@ body.wp-board-mode .wp-story-box {
 }
 @media (prefers-color-scheme: dark) {
   .wp-correction { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
+  .wp-student-chip[aria-pressed="mixed"] { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
   .wp-student-chip[aria-pressed="false"] { background: #3f1515; border-color: #fca5a5; color: #fecaca; }
 }
 html[data-theme="dark"] .wp-correction, html[data-reading-theme="dark"] .wp-correction { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
+html[data-theme="dark"] .wp-student-chip[aria-pressed="mixed"], html[data-reading-theme="dark"] .wp-student-chip[aria-pressed="mixed"] { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
 html[data-theme="dark"] .wp-student-chip[aria-pressed="false"], html[data-reading-theme="dark"] .wp-student-chip[aria-pressed="false"] { background: #3f1515; border-color: #fca5a5; color: #fecaca; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .wp-student-chip[aria-pressed="mixed"] { background: #000000; border-color: #ffff00; color: #ffff00; }
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .wp-student-chip[aria-pressed="false"] { background: #000000; border-color: #ff8080; color: #ff8080; }
 @media (forced-colors: active) {
   .wp-stage-card, .wp-story-box, .wp-diagram-wrap, .wp-solution-box, .wp-correction, .wp-stat, .wp-firmup-box, .wp-student-chip {
     border: 2px solid CanvasText;
   }
+  .wp-student-chip[aria-pressed="mixed"], .wp-student-chip[aria-pressed="false"] {
+    border-style: dashed;
+  }
+}
+@media print {
+  header.top, footer.foot, .wp-stage-top button, .studio-shortcut-opt, .wp-wait-bar, .wp-wait-wrap, .wp-controls, .wp-kbd-hint, [data-studio-kbd-ref], .actions { display: none !important; }
+  .wp-stage-card { break-inside: avoid; border-color: #000000 !important; background: #ffffff !important; color: #000000 !important; }
 }

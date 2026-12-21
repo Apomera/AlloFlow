@@ -1412,6 +1412,150 @@ window.StemLab = window.StemLab || {
     return (v == null || v === k || v === '') ? fb : v;
   }
   function __anglesFill(s, o) { return __alloOneWord(String(s).replace(/\{(\w+)\}/g, function(m, k) { return Object.prototype.hasOwnProperty.call(o, k) ? String(o[k]) : m; })); }
+  var angStudy = {
+      attr: 'data-angles-3d', rot: { x: 24, y: -20 }, fov: 32, fitSlack: 1.18,
+      lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
+      build: function(T, S, m) {
+        var hc = !!m.hc;
+        var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x071326, hc ? 0 : 0x163254);
+        shade(0, -1.1, 0, 4.2, 3.0, 0.5);
+        // Drafting mat base
+        var mat = new T.Mesh(
+          new T.BoxGeometry(5.6, 0.08, 3.6),
+          new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0d2138, roughness: 0.88, metalness: 0.1 })
+        );
+        mat.position.set(0, -0.06, 0);
+        S.model.add(mat);
+        // Translucent semicircular 3D protractor lying flat (XZ) tilted toward viewer by orbit
+        var R = 2.05;
+        var protractorGeo = new T.CylinderGeometry(R, R, 0.06, 48, 1, false, Math.PI / 2, Math.PI);
+        var protractorMat = new T.MeshStandardMaterial({
+          color: hc ? 0x111100 : 0x7dd3fc,
+          emissive: hc ? 0x222200 : 0x0369a1,
+          emissiveIntensity: hc ? 0.15 : 0.18,
+          transparent: true, opacity: hc ? 0.45 : 0.34,
+          roughness: 0.18, metalness: 0.25, depthWrite: false
+        });
+        var body = new T.Mesh(protractorGeo, protractorMat);
+        body.position.set(0, 0.02, 0.35);
+        S.model.add(body);
+        // Semicircular raised outer rim
+        if (T.TorusGeometry) {
+          var rim = new T.Mesh(
+            new T.TorusGeometry(R, 0.028, 10, 48, Math.PI),
+            new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x38bdf8, emissive: hc ? 0x00ff00 : 0x0284c7, emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.5 })
+          );
+          rim.rotation.x = Math.PI / 2;
+          rim.rotation.z = Math.PI;
+          rim.position.set(0, 0.055, 0.35);
+          S.model.add(rim);
+          var innerRim = new T.Mesh(
+            new T.TorusGeometry(R - 0.42, 0.014, 8, 40, Math.PI),
+            new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xbae6fd, transparent: true, opacity: 0.65 })
+          );
+          innerRim.rotation.x = Math.PI / 2;
+          innerRim.rotation.z = Math.PI;
+          innerRim.position.set(0, 0.052, 0.35);
+          S.model.add(innerRim);
+        }
+        // Baseline bar + tick marks (0°..180° every 10°)
+        var origin = new T.Vector3(0, 0.08, 0.35);
+        var tickMat = new T.MeshStandardMaterial({ color: hc ? 0xffffff : 0xe2e8f0, roughness: 0.4 });
+        var baseBar = new T.Mesh(new T.BoxGeometry(R * 2, 0.03, 0.03), tickMat);
+        baseBar.position.set(0, 0.045, 0.35);
+        S.model.add(baseBar);
+        for (var dg = 0; dg <= 180; dg += 10) {
+          var aRad = dg * Math.PI / 180;
+          var major = dg % 30 === 0;
+          var tkLen = major ? 0.24 : 0.12;
+          var tMesh = new T.Mesh(new T.BoxGeometry(major ? 0.026 : 0.015, 0.026, tkLen), tickMat);
+          var rMid = R - tkLen / 2 - 0.04;
+          tMesh.position.set(Math.cos(aRad) * rMid, 0.06, 0.35 - Math.sin(aRad) * rMid);
+          tMesh.rotation.y = aRad - Math.PI / 2;
+          S.model.add(tMesh);
+        }
+        // Raised 3D rays (aligned with math angles: 0° = +x, 90° = -z back on drafting mat)
+        var rayVec = function(deg, len) {
+          var rad = deg * Math.PI / 180;
+          return new T.Vector3(Math.cos(rad) * len, 0.16, 0.35 - Math.sin(rad) * len);
+        };
+        var mkRay = function(deg, len, hex, radius) {
+          var end = rayVec(deg, len);
+          var dir = new T.Vector3().subVectors(end, new T.Vector3(0, 0.16, 0.35));
+          var seg = new T.Mesh(
+            new T.CylinderGeometry(radius, radius, dir.length(), 14),
+            new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.55, roughness: 0.28, metalness: 0.35 })
+          );
+          seg.position.set(dir.x / 2, 0.16, 0.35 + dir.z / 2);
+          seg.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.clone().normalize());
+          S.model.add(seg);
+          var tip = new T.Mesh(
+            new T.ConeGeometry(radius * 2.4, 0.22, 14),
+            new T.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.6 })
+          );
+          tip.position.copy(end);
+          tip.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.clone().normalize());
+          S.model.add(tip);
+        };
+        var baseCol = hc ? (m.aligned ? 0x00ff00 : 0xffffff) : (m.aligned ? 0x22c55e : 0x38bdf8);
+        var rayCol = hc ? (m.drawMode ? 0x00ff00 : 0xffff00) : (m.drawMode ? 0x2dd4bf : 0xa78bfa);
+        mkRay(0, 2.25, baseCol, 0.042);
+        mkRay(m.deg, 2.25, rayCol, 0.042);
+        // Glowing angle sector wedge extruded smoothly from 0 to m.deg
+        if (T.Shape && T.ExtrudeGeometry && m.deg > 0.5) {
+          var sh = new T.Shape();
+          sh.moveTo(0, 0);
+          var sr = 1.15;
+          var steps = Math.max(8, Math.ceil(m.deg / 4));
+          for (var si = 0; si <= steps; si++) {
+            var a = (si / steps) * (Math.min(359, m.deg) * Math.PI / 180);
+            sh.lineTo(Math.cos(a) * sr, Math.sin(a) * sr);
+          }
+          sh.lineTo(0, 0);
+          var wedge = new T.Mesh(
+            new T.ExtrudeGeometry(sh, { depth: 0.055, bevelEnabled: false }),
+            new T.MeshStandardMaterial({ color: hc ? 0xffff00 : (m.drawMode ? 0x14b8a6 : 0x8b5cf6), emissive: hc ? 0x444400 : (m.drawMode ? 0x0d9488 : 0x6d28d9), emissiveIntensity: 0.38, transparent: true, opacity: hc ? 0.55 : 0.44, roughness: 0.3 })
+          );
+          wedge.rotation.x = -Math.PI / 2;
+          wedge.position.set(0, 0.11, 0.35);
+          S.model.add(wedge);
+        }
+        // Right-angle corner square marker when revealed or exact 90° in draw mode
+        if ((m.reveal || m.drawMode) && Math.abs(m.deg - 90) < 0.8) {
+          var sq = new T.Mesh(
+            new T.BoxGeometry(0.42, 0.09, 0.42),
+            new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xfbbf24, emissive: hc ? 0x008888 : 0xd97706, emissiveIntensity: 0.5, transparent: true, opacity: 0.72 })
+          );
+          sq.position.set(0.21, 0.16, 0.35 - 0.21);
+          S.model.add(sq);
+        }
+        // Gleaming vertex pivot jewel
+        var vJewel = new T.Mesh(
+          new T.SphereGeometry(0.11, 18, 14),
+          new T.MeshStandardMaterial({ color: m.onV ? (hc ? 0x00ff00 : 0x22c55e) : (hc ? 0xffff00 : 0xfbbf24), emissive: m.onV ? (hc ? 0x00ff00 : 0x16a34a) : 0xd97706, emissiveIntensity: 0.65, roughness: 0.2, metalness: 0.5 })
+        );
+        vJewel.position.set(0, 0.18, 0.35);
+        S.model.add(vJewel);
+        var mkLbl = window.StemLab.makeStudyLabel;
+        if (mkLbl) {
+          var lV = mkLbl(T, 'V', { pos: [0, 0.50, 0.55], color: '#f8fafc', border: m.onV ? '#22c55e' : '#f59e0b', height: 0.22, hc: hc });
+          if (lV) S.model.add(lV);
+          var midRad = (Math.min(180, Math.max(0, m.deg)) / 2) * Math.PI / 180;
+          var angTxt = m.reveal ? (Math.round(m.deg) + '° · ' + m.kind) : (m.drawMode ? ('Drawing ' + Math.round(m.deg) + '°') : 'Angle = ?°');
+          var lAng = mkLbl(T, angTxt, { pos: [Math.cos(midRad) * 1.15, 0.92, 0.35 - Math.sin(midRad) * 1.15], color: m.reveal ? '#fde68a' : '#e0f2fe', border: m.reveal ? '#f59e0b' : '#38bdf8', height: 0.26, hc: hc });
+          if (lAng) S.model.add(lAng);
+          var l0 = mkLbl(T, '0°', { pos: [R + 0.36, 0.36, 0.35], color: '#cbd5e1', border: '#64748b', height: 0.19, hc: hc });
+          var l90 = mkLbl(T, '90°', { pos: [0, 0.32, 0.35 - R - 0.44], color: '#cbd5e1', border: '#64748b', height: 0.19, hc: hc });
+          var l180 = mkLbl(T, '180°', { pos: [-R - 0.42, 0.36, 0.35], color: '#cbd5e1', border: '#64748b', height: 0.19, hc: hc });
+          if (l0) S.model.add(l0); if (l90) S.model.add(l90); if (l180) S.model.add(l180);
+        }
+        S.target.set(0, 0.1, -0.25);
+        S.fitPts = [
+          new T.Vector3(-2.65, -0.1, -2.05), new T.Vector3(2.65, -0.1, 0.75),
+          new T.Vector3(-2.5, 1.0, 0.7), new T.Vector3(2.5, 1.0, -2.0)
+        ];
+      }
+    };
   window.StemLab.registerTool('protractor', {
     icon: '📐', label: 'Angle Explorer',
     desc: 'Measure and construct angles. Classify acute, right, obtuse, and reflex.',
@@ -2811,8 +2955,45 @@ window.StemLab = window.StemLab || {
           'aria-keyshortcuts': 'ArrowLeft ArrowRight ArrowUp ArrowDown PageUp PageDown End',
           'aria-describedby': 'stem-angles-prot-desc', 'data-angles-protractor': 'true', style: grabStyle(curLocked ? 'default' : 'move'), onClick: noTap,
           onKeyDown: onProtractorKey, onPointerDown: HAS_POINTER ? startMoveDrag : undefined, onMouseDown: HAS_POINTER ? undefined : startMoveDrag, onTouchStart: HAS_POINTER ? undefined : startMoveDrag }));
-        return h('svg', { viewBox: '0 0 ' + PW + ' ' + PH, role: 'group', 'aria-label': isDrawMode ? t('stem.angles.a11y_draw_scene', 'A base ray, the ray you are drawing, and a movable protractor') : t('stem.angles.a11y_read_scene', 'An angle to measure and a movable protractor'),
+        var angSvg2d = h('svg', { viewBox: '0 0 ' + PW + ' ' + PH, role: 'group', 'aria-label': isDrawMode ? t('stem.angles.a11y_draw_scene', 'A base ray, the ray you are drawing, and a movable protractor') : t('stem.angles.a11y_read_scene', 'An angle to measure and a movable protractor'),
           'data-angles-measure-svg': 'true', style: { width: '100%', height: 'auto', maxWidth: 560, display: 'block', margin: '0 auto', touchAction: 'pan-y', borderRadius: 12 } }, kids);
+        if (!window.StemLab || !window.StemLab.StudyStage) return angSvg2d;
+        var angShownDeg = isDrawMode ? ANG.normDeg((dDir - tk.base) * tk.open) : tk.m;
+        var angSweepSign = tk.open >= 0 ? 1 : -1;
+        var angClass = (function(deg) {
+          if (deg < 0.5) return 'Zero';
+          if (Math.abs(deg - 90) < 0.5) return 'Right';
+          if (deg < 90) return 'Acute';
+          if (Math.abs(deg - 180) < 0.5) return 'Straight';
+          if (deg < 180) return 'Obtuse';
+          return 'Reflex';
+        })(angShownDeg);
+        var angReveal = !!showAnswer;
+        var angSig = [Math.round(angShownDeg), isDrawMode ? 1 : 0, angReveal ? 1 : 0, snapNow.onV ? 1 : 0, snapNow.aligned ? 1 : 0, isContrast ? 1 : 0, angSweepSign].join('|');
+        var angCap = angReveal
+          ? (Math.round(angShownDeg) + '° (' + angClass + ' angle) on a 3D acrylic protractor (drag to orbit).')
+          : (isDrawMode ? ('Your ray opens ' + Math.round(angShownDeg) + '° from the base ray (drag to orbit).') : ('Measure the opening between the base ray and the second ray (drag to orbit).'));
+        var angLeg = [
+          { color: isContrast ? (snapNow.aligned ? '#00ff00' : '#ffffff') : (snapNow.aligned ? '#22c55e' : '#38bdf8'), label: t('stem.angles.study_leg_base', 'Base ray'), line: true },
+          { color: isContrast ? (isDrawMode ? '#00ff00' : '#ffff00') : (isDrawMode ? '#2dd4bf' : '#a78bfa'), label: t('stem.angles.study_leg_ray', 'Measured ray'), line: true },
+          { color: isContrast ? '#ffff00' : (isDrawMode ? '#14b8a6' : '#8b5cf6'), label: t('stem.angles.study_leg_arc', 'Angle sector') },
+          { color: isContrast ? '#00ffff' : '#fbbf24', label: t('stem.angles.study_leg_right', 'Right-angle corner') }
+        ];
+        var angModel = {
+          sig: angSig, hc: isContrast, deg: Math.max(0, Math.min(359, angShownDeg)),
+          drawMode: !!isDrawMode, reveal: angReveal, kind: angClass,
+          onV: !!snapNow.onV, aligned: !!snapNow.aligned
+        };
+        return h(window.StemLab.StudyStage, {
+          React: React, t: t, name: 'angles', keepWidth: true, compareColumns: 400,
+          cfg: angStudy, height: 'clamp(230px,30vw,320px)', contrast: isContrast,
+          editorLabel: t('stem.angles.study_2d', '2D protractor'),
+          title: t('stem.angles.study_views', 'Protractor and angle views'),
+          views: [
+            { label: t('stem.angles.study_3d', '3D angle'), description: angCap, caption: angCap, legend: angLeg, model: angModel },
+            { label: t('stem.angles.study_compare', 'Compare'), paired: true, description: angCap, caption: angCap, legend: angLeg, model: angModel }
+          ]
+        }, angSvg2d);
       };
 
       var renderCompareSvg = function() {

@@ -107,6 +107,51 @@ export function convertHavenRewardToSouvenir(reward, cottageState, engine, seenI
   };
 }
 
+export function serializeRunVocabLines(curRun) {
+  if (!curRun || curRun.subject !== 'vocab' || !Array.isArray(curRun.words) || !curRun.words.length) return null;
+  const byWord = Object.create(null);
+  (Array.isArray(curRun.scenes) ? curRun.scenes : []).forEach((sc) => {
+    (sc && Array.isArray(sc.trials) ? sc.trials : []).forEach((tr) => {
+      if (!tr || !tr.word) return;
+      const key = String(tr.word).trim().toLowerCase();
+      if (!key || PROTO_BLOCK[key] || byWord[key]) return;
+      if (!tr.spellingOnly && tr.vocabDef) {
+        byWord[key] = { word: tr.word, def: String(tr.vocabDef), blank: tr.vocabBlank ? String(tr.vocabBlank) : '' };
+      }
+    });
+  });
+  const lines = curRun.words.map((w) => {
+    const key = String(w || '').trim().toLowerCase();
+    const rec = key && !PROTO_BLOCK[key] ? byWord[key] : null;
+    return rec ? `${rec.word} | ${rec.def}${rec.blank ? ` | ${rec.blank}` : ''}` : String(w || '');
+  }).filter(Boolean);
+  return lines.length ? lines.join('\n') : null;
+}
+
+export function buildRunDiagSummary(api, curRun, win) {
+  if (!api || !curRun || typeof api.inspectRunScaffolds !== 'function') return '';
+  const d = api.inspectRunScaffolds(curRun, win);
+  if (!d) return '';
+  if (curRun.subject === 'math') {
+    const lineNote = d.mathLineCount ? ` (${d.mathLineCount} open number line${d.mathLineCount === 1 ? '' : 's'})` : '';
+    const frameNote = d.mathFrameCount ? ` \u00b7 ${d.mathFrameCount} frame/array/tray model${d.mathFrameCount === 1 ? '' : 's'}` : '';
+    const stratNote = d.mathStrategyOnlyCount ? ` \u00b7 ${d.mathStrategyOnlyCount} larger fact${d.mathStrategyOnlyCount === 1 ? ' uses' : 's use'} strategy + worked example only` : '';
+    return `${d.pictureCount}/${d.totalWords} facts have interactive ten-frames, open number lines, arrays or equal-group trays${lineNote}${frameNote}${stratNote}. All facts include a strategy and a worked example.`;
+  }
+  const supports = [`${d.voiceCount}/${d.totalWords} words with audio`];
+  const pushCount = (n, one, many) => { if (n) supports.push(`${n} ${n === 1 ? one : many}`); };
+  if (curRun.subject === 'vocab') {
+    pushCount(d.vocabDefCount, 'recorded meaning', 'recorded meanings');
+    pushCount(d.vocabFollowCount, 'word-by-word meaning', 'word-by-word meanings');
+    pushCount(d.morphCount, 'word-parts audio clip', 'word-parts audio clips');
+  } else {
+    pushCount(d.syllableCount, 'word with syllable scoops', 'words with syllable scoops');
+    pushCount(d.readBackCount, 'follow-along line', 'follow-along lines');
+    pushCount(d.sentenceCount, 'recorded context sentence', 'recorded context sentences');
+  }
+  return `${supports.join(' \u00b7 ')}.${d.spellingCount ? ` Add a definition for ${d.spellingCount} ${d.spellingCount === 1 ? 'spelling-only item.' : 'spelling-only items.'}` : ''}`;
+}
+
 export function WordwrightCottagePanel({
   initialConfig,
   havenRewards = [],
@@ -228,14 +273,35 @@ export function WordwrightCottagePanel({
     }
   };
 
+  const handleTeacherPrep = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildTeacherPrepHtml !== 'function' || typeof ctrlRef.current.getCurrentRun !== 'function') return;
+    try {
+      const curRun = ctrlRef.current.getCurrentRun();
+      const diagText = buildRunDiagSummary(api, curRun, window);
+      const html = api.buildTeacherPrepHtml(curRun, { soundBook: (initialConfig && initialConfig.soundBook) || '', diagText });
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'AlloFlow-teacher-prep.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+      setNotice('Downloaded printable Teacher Prep & Answer Key.');
+    } catch (_) {
+      setNotice('Teacher prep download unavailable in this browser.');
+    }
+  };
+
   const handleStandaloneHtml = () => {
     if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
     const api = window.AlloPacketStoryTrail;
     if (typeof api.buildStandaloneStoryTrailHtml !== 'function') return;
     const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
-    const vocabWords = (curRun && curRun.subject === 'vocab' && Array.isArray(curRun.vocabEntries) && curRun.vocabEntries.length)
-      ? curRun.vocabEntries.map((e) => `${e.word} | ${e.def}${e.blank ? ` | ${e.blank}` : ''}`).join('\n')
-      : null;
+    const vocabWords = serializeRunVocabLines(curRun);
     const cfg = {
       ...(initialConfig || {}),
       subject: (curRun && curRun.subject) || (initialConfig && initialConfig.subject) || 'phonics',
@@ -244,6 +310,9 @@ export function WordwrightCottagePanel({
       title: (curRun && curRun.title) || (initialConfig && initialConfig.title) || "Wordwright's Cottage Trail",
       learner: (curRun && curRun.learner) || (initialConfig && initialConfig.learner) || 'Explorer',
       homeLang: (curRun && curRun.homeLang) || (initialConfig && initialConfig.homeLang) || '',
+      story: (curRun && curRun.visitor && curRun.visitor.id) || (initialConfig && initialConfig.story) || '',
+      listening: (initialConfig && initialConfig.listening) || '',
+      soundBook: (initialConfig && initialConfig.soundBook) || '',
       stop1: (curRun && curRun.route && (curRun.route[0] === 'brook' || curRun.route[0] === 'train')) ? curRun.route[0] : '',
       stop2: (curRun && curRun.route && (curRun.route[1] === 'crates' || curRun.route[1] === 'garden')) ? curRun.route[1] : '',
     };
@@ -265,8 +334,10 @@ export function WordwrightCottagePanel({
         setNotice('Standalone Story Trail export unavailable in this browser.');
       }
     };
-    if (cfg.subject !== 'math' && typeof api.ensureKokoroVoices === 'function') {
-      api.ensureKokoroVoices(document, window).then(exportNow, exportNow);
+    if (typeof api.ensureKokoroVoices === 'function') {
+      const need = typeof api.lessonRecordings === 'function' ? api.lessonRecordings(cfg) : null;
+      const promise = need ? api.ensureKokoroVoices(document, window, need.words, need.sections) : api.ensureKokoroVoices(document, window);
+      promise.then(exportNow, exportNow);
     } else {
       exportNow();
     }
@@ -283,7 +354,15 @@ export function WordwrightCottagePanel({
     }
     const applyText = (txt) => {
       const res = ctrlRef.current.importBackupJson(txt);
-      if (res && res.ok) setNotice(`Restored cottage backup (Day ${res.cottage.day}).`);
+      if (res && res.ok) {
+        const placedCount = Object.keys((res.cottage && res.cottage.placed) || {}).length;
+        const memCount = (res.cottage && res.cottage.memories) ? Object.keys(res.cottage.memories).length : 0;
+        const dimCount = (res.cottage && Array.isArray(res.cottage.dimmedIds)) ? res.cottage.dimmedIds.length : 0;
+        const parts = [`${placedCount} placed piece(s)`];
+        if (memCount) parts.push(`${memCount} saved memor${memCount === 1 ? 'y' : 'ies'}`);
+        if (dimCount) parts.push(`${dimCount} dimmed light${dimCount === 1 ? '' : 's'}`);
+        setNotice(`Restored cottage backup (Day ${res.cottage.day}, ${parts.join(', ')}).`);
+      }
       else setNotice('Could not restore that file. Choose a valid Cottage Backup (.json) file.');
       input.value = '';
     };
@@ -311,6 +390,9 @@ export function WordwrightCottagePanel({
           </button>
           <button type="button" className="st-btn" onClick={handleWorksheet}>
             Print Trail Map &amp; Cards (.html)
+          </button>
+          <button type="button" className="st-btn" onClick={handleTeacherPrep}>
+            Print Teacher Prep (.html)
           </button>
           <button type="button" className="st-btn" onClick={handleStandaloneHtml}>
             Download 1-file Student Story Trail (.html)

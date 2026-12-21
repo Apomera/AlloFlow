@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Federal &amp; Multilingual Public Corpus (Pilot) — AlloFlow Accessibility Pilot</title>
+<style>
+  :root{--brand:#0f2942;--ink:#0f172a;--muted:#475569;--border:#cbd5e1;--bg:#f8fafc;--focus:#0b57d0;--focus-dark:#ffd166;}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0;background:var(--bg);color:var(--ink);line-height:1.55}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+  a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.table-wrap:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  header a:focus-visible,.skip-link:focus{outline:3px solid var(--focus-dark);outline-offset:2px}
+  .skip-link{position:absolute;left:-9999px;top:0;background:var(--brand);color:#fff;padding:0.6rem 1rem;font-weight:700;z-index:10}
+  .skip-link:focus{left:0.5rem;top:0.5rem}
+  header{background:var(--brand);color:#fff;padding:1.75rem 1.25rem}
+  .wrap{max-width:1120px;margin:0 auto}
+  main{max-width:1120px;margin:1.5rem auto 3rem;padding:0 1.25rem}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.25rem}
+  .kpi{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1rem}
+  .kpi strong{display:block;font-size:1.5rem;color:var(--brand)}
+  .kpi span{font-size:0.86rem;color:var(--muted)}
+  .filter-bar{margin-bottom:1rem;display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center}
+  .filter-bar input,.filter-bar select{padding:0.45rem 0.7rem;border:1px solid #64748b;border-radius:8px;font-size:0.9rem;background:#fff;color:var(--ink)}
+  .filter-bar input{min-width:240px}
+  .table-wrap{width:100%;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border)}
+  caption{caption-side:top;text-align:left;font-weight:700;padding:0.5rem 0;color:var(--ink)}
+  th,td{padding:0.75rem;border-bottom:1px solid var(--border);text-align:left;font-size:0.92rem;vertical-align:top}
+  th{background:#f1f5f9}
+  tbody th[scope="row"]{background:#fff;font-weight:400}
+  .pill{display:inline-block;padding:0.18rem 0.55rem;border-radius:999px;font-size:0.78rem;font-weight:700}
+  .pass{background:#dcfce7;color:#166534}
+  .fail{background:#fee2e2;color:#991b1b}
+  .unverified{background:#fef3c7;color:#78350f;border:1px solid #d97706}
+  .links a{display:inline-block;margin:0.15rem 0.35rem 0.15rem 0;padding:0.25rem 0.55rem;border-radius:6px;background:#eef2ff;color:#1e3a8a;text-decoration:none;font-weight:600;font-size:0.82rem}
+  .audio-btn{display:inline-block;margin:0.15rem 0.35rem 0.15rem 0;padding:0.25rem 0.55rem;border-radius:6px;border:1px solid #1e3a8a;background:#fff;color:#1e3a8a;font-weight:600;font-size:0.82rem;cursor:pointer}
+  .lazy-audio-slot audio{display:block;margin-top:0.35rem;max-width:260px;height:36px}
+  .audio-err{display:block;margin-top:0.25rem;font-size:0.8rem;color:#991b1b;font-weight:600}
+  tbody tr[hidden]{display:none}
+  .sort-th-btn{font:inherit;color:inherit;background:transparent;border:1px solid transparent;padding:0.15rem 0.25rem;margin:-0.15rem -0.25rem;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:0.3rem;text-align:left}
+  .sort-th-btn:hover{text-decoration:underline}
+  .sort-ind{font-size:0.85em;color:#334155}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.pill,.links a,#exportCsvBtn,#resetFilter{border:1px solid CanvasText}th[aria-sort="ascending"] .sort-th-btn,th[aria-sort="descending"] .sort-th-btn{border-color:Highlight}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.table-wrap:focus-visible{outline:3px solid Highlight}}
+  @media print{.filter-bar,.skip-link,header nav{display:none!important}body{background:#fff}header{background:#fff;color:#000;border-bottom:2px solid #000}header p{color:#000!important}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header><div class="wrap">
+  <h1>Federal &amp; Multilingual Public Corpus (Pilot) — Accessible Document Pilot</h1>
+  <p style="margin:0;color:#ffffff">9 portable PDF/UA-1 runs (6 w/ Large Print 18pt, Braille .brf Grade 1 &amp; Markdown; 3 newly rebuilt born-digital 09/10/12 passing veraPDF ua1 0/0) + 4 OCR-pending sources (human AT review required).</p>
+  <nav aria-label="Portal views" style="margin-top:0.85rem;display:flex;gap:0.5rem;flex-wrap:wrap">
+    <a href="BEFORE_AFTER_DEMO.html" style="background:#fff;color:#0f2942;padding:0.42rem 0.85rem;border-radius:8px;font-weight:700;text-decoration:none;font-size:0.86rem">Side-by-Side &amp; Screen-Reader Viewer</a>
+    <a href="REQUEST_ACCESSIBLE_COPY.html" style="background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,0.65);padding:0.42rem 0.85rem;border-radius:8px;font-weight:700;text-decoration:none;font-size:0.86rem">Request Accessible Copy (28 CFR &sect; 35.160)</a>
+  </nav>
+</div></header>
+<main id="main-content">
+  <section class="kpis" aria-label="Pilot metrics">
+    <div class="kpi"><strong>13</strong><span>Documents (4 unverified)</span></div>
+    <div class="kpi"><strong>0 Known Failed</strong><span>veraPDF PDF/UA-2 (9/13 checked, 446,554 passed)</span></div>
+    
+  </section>
+  <div class="filter-bar">
+    <label for="docFilter"><strong>Filter documents:</strong></label>
+    <input id="docFilter" type="search" placeholder="Search by title or category...">
+    <label for="catFilter"><strong>Category:</strong></label><select id="catFilter"><option value="">All categories</option><option value="baseline source (pending remediation) · rtl">Baseline Source (Pending Remediation) · RTL</option><option value="baseline source (pending remediation) · scanned archive">Baseline Source (Pending Remediation) · Scanned Archive</option><option value="federal / civics (portable pdf/ua-1 · review recall)">Federal / Civics (Portable PDF/UA-1 · Review Recall)</option><option value="federal / education statistics (portable pdf/ua-1 · dense tables)">Federal / Education Statistics (Portable PDF/UA-1 · Dense Tables)</option><option value="federal / historical archive (portable pdf/ua-1 · born-digital)">Federal / Historical Archive (Portable PDF/UA-1 · Born-Digital)</option><option value="federal / k-12 · special education (portable pdf/ua-1)">Federal / K-12 · Special Education (Portable PDF/UA-1)</option><option value="federal / multilingual · english (portable pdf/ua-1)">Federal / Multilingual · English (Portable PDF/UA-1)</option><option value="federal / multilingual · spanish (portable pdf/ua-1)">Federal / Multilingual · Spanish (Portable PDF/UA-1)</option><option value="federal / public health (portable pdf/ua-1 · review recall)">Federal / Public Health (Portable PDF/UA-1 · Review Recall)</option><option value="federal / science figure (portable pdf/ua-1 · review recall)">Federal / Science Figure (Portable PDF/UA-1 · Review Recall)</option><option value="federal / tax form (portable pdf/ua-1 · born-digital tables)">Federal / Tax Form (Portable PDF/UA-1 · Born-Digital Tables)</option></select>
+    <label for="sortFilter"><strong>Sort:</strong></label>
+    <select id="sortFilter">
+      <option value="default">Default order</option>
+      <option value="title">Title (A–Z)</option>
+      <option value="before_desc">Baseline fails (high → low)</option>
+      <option value="after_desc">Remaining fails (high → low)</option>
+      
+      <option value="review_first">Needs review first</option>
+    </select>
+    <button type="button" id="resetFilter" style="padding:0.45rem 0.75rem;border:1px solid #64748b;border-radius:8px;background:#fff;color:#0f172a;font-size:0.86rem;font-weight:600;cursor:pointer" hidden>Reset filters</button>
+    <button type="button" id="exportCsvBtn" style="padding:0.45rem 0.75rem;border:1px solid #64748b;border-radius:8px;background:#fff;color:#0f172a;font-size:0.86rem;font-weight:600;cursor:pointer">Export CSV</button>
+    <span id="filterCount" role="status" aria-live="polite" style="font-size:0.86rem;color:#475569">Showing 13 of 13</span>
+    <span id="audioStatus" class="sr-only" role="status" aria-live="polite"></span>
+  </div>
+  <div class="table-wrap" role="region" tabindex="0" aria-label="Pilot documents and accessible formats">
+  <table>
+    <caption>Accessible document pilot catalog (13 documents)</caption>
+    <thead><tr><th scope="col" aria-sort="none" data-sort-col="title"><button type="button" class="sort-th-btn" data-sort-target="title">Document <span class="sort-ind" aria-hidden="true">&#8597;</span></button></th><th scope="col" aria-sort="none" data-sort-col="before_desc"><button type="button" class="sort-th-btn" data-sort-target="before_desc">Before <span class="sort-ind" aria-hidden="true">&#8597;</span></button></th><th scope="col" aria-sort="none" data-sort-col="after_desc"><button type="button" class="sort-th-btn" data-sort-target="after_desc">After <span class="sort-ind" aria-hidden="true">&#8597;</span></button></th><th scope="col">Formats</th></tr></thead>
+    <tbody id="docRows">
+      <tr data-q="udhr — universal declaration of human rights (english) federal / multilingual · english (portable pdf/ua-1)" data-cat="federal / multilingual · english (portable pdf/ua-1)" data-title="udhr — universal declaration of human rights (english)" data-orig-fails="" data-after-fails="0" data-pages="" data-needs-review="1">
+        <th scope="row"><strong>UDHR — Universal Declaration of Human Rights (English)</strong><br><span style="color:#475569;font-size:0.82rem">Federal / Multilingual · English (Portable PDF/UA-1)</span></th>
+        <td><span class="pill unverified">Baseline unavailable</span></td>
+        <td><span class="pill pass">0 failed (passed count unrecorded)</span></td>
+        <td class="links">
+          <a href="remediated_documents/01_ohchr_udhr_english/01_ACCESSIBLE_HTML_PREFERRED.html">HTML<span class="sr-only"> — UDHR — Universal Declaration of Human Rights (English)</span></a>
+          <a href="remediated_documents/01_ohchr_udhr_english/02_ACCESSIBLE_TAGGED_PDF_UA1.pdf">PDF/UA-2<span class="sr-only"> — UDHR — Universal Declaration of Human Rights (English)</span></a>
+          <a href="remediated_documents/01_ohchr_udhr_english/05_LARGE_PRINT_18PT.html">Large Print<span class="sr-only"> — UDHR — Universal Declaration of Human Rights (English)</span></a>
+          <a href="remediated_documents/01_ohchr_udhr_english/06_BRAILLE_GRADE1.brf" download>Braille (.brf)<span class="sr-only"> — UDHR — Universal Declaration of Human Rights (English)</span></a>
+          
+          
+          <a href="remediated_documents/01_ohchr_udhr_english/07_MARKDOWN.md" download>Markdown<span class="sr-only"> — UDHR — Universal Declaration of Human Rights (English)</span></a>
+          
+          <a href="remediated_documents/01_ohchr_udhr_english/03_ACCESSIBILITY_REPORT.json">Report<span class="sr-only"> — UDHR — Universal Declaration of Human Rights (English)</span></a>
+          <a href="BEFORE_AFTER_DEMO.html?doc=01_ohchr_udhr_english">Side-by-Side<span class="sr-only"> — UDHR — Universal Declaration of Human Rights (English)</span></a>
+        </td>
+      </tr>
+      <tr data-q="udhr — declaración universal de derechos humanos (spanish) federal / multilingual · spanish (portable pdf/ua-1)" data-cat="federal / multilingual · spanish (portable pdf/ua-1)" data-title="udhr — declaración universal de derechos humanos (spanish)" data-orig-fails="" data-after-fails="0" data-pages="" data-needs-review="1">
+        <th scope="row"><strong>UDHR — Declaración Universal de Derechos Humanos (Spanish)</strong><br><span style="color:#475569;font-size:0.82rem">Federal / Multilingual · Spanish (Portable PDF/UA-1)</span></th>
+        <td><span class="pill unverified">Baseline unavailable</span></td>
+        <td><span class="pill pass">0 failed (passed count unrecorded)</span></td>
+        <td class="links">
+          <a href="remediated_documents/02_ohchr_udhr_spanish/01_ACCESSIBLE_HTML_PREFERRED.html">HTML<span class="sr-only"> — UDHR — Declaración Universal de Derechos Humanos (Spanish)</span></a>
+          <a href="remediated_documents/02_ohchr_udhr_spanish/02_ACCESSIBLE_TAGGED_PDF_UA1.pdf">PDF/UA-2<span class="sr-only"> — UDHR — Declaración Universal de Derechos Humanos (Spanish)</span></a>
+          <a href="remediated_documents/02_ohchr_udhr_spanish/05_LARGE_PRINT_18PT.html">Large Print<span class="sr-only"> — UDHR — Declaración Universal de Derechos Humanos (Spanish)</span></a>
+          <a href="remediated_documents/02_ohchr_udhr_spanish/06_BRAILLE_GRADE1.brf" download>Braille (.brf)<span class="sr-only"> — UDHR — Declaración Universal de Derechos Humanos (Spanish)</span></a>
+          
+          
+          <a href="remediated_documents/02_ohchr_udhr_spanish/07_MARKDOWN.md" download>Markdown<span class="sr-only"> — UDHR — Declaración Universal de Derechos Humanos (Spanish)</span></a>
+          
+          <a href="remediated_documents/02_ohchr_udhr_spanish/03_ACCESSIBILITY_REPORT.json">Report<span class="sr-only"> — UDHR — Declaración Universal de Derechos Humanos (Spanish)</span></a>
+          <a href="BEFORE_AFTER_DEMO.html?doc=02_ohchr_udhr_spanish">Side-by-Side<span class="sr-only"> — UDHR — Declaración Universal de Derechos Humanos (Spanish)</span></a>
+        </td>
+      </tr>
+      <tr data-q="udhr — universal declaration of human rights (hebrew rtl) baseline source (pending remediation) · rtl" data-cat="baseline source (pending remediation) · rtl" data-title="udhr — universal declaration of human rights (hebrew rtl)" data-orig-fails="" data-after-fails="" data-pages="" data-needs-review="1">
+        <th scope="row"><strong>UDHR — Universal Declaration of Human Rights (Hebrew RTL)</strong><br><span style="color:#475569;font-size:0.82rem">Baseline Source (Pending Remediation) · RTL</span></th>
+        <td><span class="pill unverified">Baseline unavailable</span></td>
+        <td><span class="pill unverified">Validator result unavailable</span></td>
+        <td class="links">
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="BEFORE_AFTER_DEMO.html?doc=03_ohchr_udhr_hebrew">Side-by-Side<span class="sr-only"> — UDHR — Universal Declaration of Human Rights (Hebrew RTL)</span></a>
+        </td>
+      </tr>
+      <tr data-q="udhr — universal declaration of human rights (persian rtl) baseline source (pending remediation) · rtl" data-cat="baseline source (pending remediation) · rtl" data-title="udhr — universal declaration of human rights (persian rtl)" data-orig-fails="" data-after-fails="" data-pages="" data-needs-review="1">
+        <th scope="row"><strong>UDHR — Universal Declaration of Human Rights (Persian RTL)</strong><br><span style="color:#475569;font-size:0.82rem">Baseline Source (Pending Remediation) · RTL</span></th>
+        <td><span class="pill unverified">Baseline unavailable</span></td>
+        <td><span class="pill unverified">Validator result unavailable</span></td>
+        <td class="links">
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="BEFORE_AFTER_DEMO.html?doc=04_ohchr_udhr_persian">Side-by-Side<span class="sr-only"> — UDHR — Universal Declaration of Human Rights (Persian RTL)</span></a>
+        </td>
+      </tr>
+      <tr data-q="udhr — universal declaration of human rights (urdu rtl) baseline source (pending remediation) · rtl" data-cat="baseline source (pending remediation) · rtl" data-title="udhr — universal declaration of human rights (urdu rtl)" data-orig-fails="" data-after-fails="" data-pages="" data-needs-review="1">
+        <th scope="row"><strong>UDHR — Universal Declaration of Human Rights (Urdu RTL)</strong><br><span style="color:#475569;font-size:0.82rem">Baseline Source (Pending Remediation) · RTL</span></th>
+        <td><span class="pill unverified">Baseline unavailable</span></td>
+        <td><span class="pill unverified">Validator result unavailable</span></td>
+        <td class="links">
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="BEFORE_AFTER_DEMO.html?doc=05_ohchr_udhr_urdu">Side-by-Side<span class="sr-only"> — UDHR — Universal Declaration of Human Rights (Urdu RTL)</span></a>
+        </td>
+      </tr>
+      <tr data-q="u.s. dept. of education — a parent&#39;s guide to idea federal / k-12 · special education (portable pdf/ua-1)" data-cat="federal / k-12 · special education (portable pdf/ua-1)" data-title="u.s. dept. of education — a parent&#39;s guide to idea" data-orig-fails="" data-after-fails="0" data-pages="" data-needs-review="1">
+        <th scope="row"><strong>U.S. Dept. of Education — A Parent&#39;s Guide to IDEA</strong><br><span style="color:#475569;font-size:0.82rem">Federal / K-12 · Special Education (Portable PDF/UA-1)</span></th>
+        <td><span class="pill unverified">Baseline unavailable</span></td>
+        <td><span class="pill pass">0 failed (passed count unrecorded)</span></td>
+        <td class="links">
+          <a href="remediated_documents/06_ed_parent_guide_idea/01_ACCESSIBLE_HTML_PREFERRED.html">HTML<span class="sr-only"> — U.S. Dept. of Education — A Parent&#39;s Guide to IDEA</span></a>
+          <a href="remediated_documents/06_ed_parent_guide_idea/02_ACCESSIBLE_TAGGED_PDF_UA1.pdf">PDF/UA-2<span class="sr-only"> — U.S. Dept. of Education — A Parent&#39;s Guide to IDEA</span></a>
+          <a href="remediated_documents/06_ed_parent_guide_idea/05_LARGE_PRINT_18PT.html">Large Print<span class="sr-only"> — U.S. Dept. of Education — A Parent&#39;s Guide to IDEA</span></a>
+          <a href="remediated_documents/06_ed_parent_guide_idea/06_BRAILLE_GRADE1.brf" download>Braille (.brf)<span class="sr-only"> — U.S. Dept. of Education — A Parent&#39;s Guide to IDEA</span></a>
+          
+          
+          <a href="remediated_documents/06_ed_parent_guide_idea/07_MARKDOWN.md" download>Markdown<span class="sr-only"> — U.S. Dept. of Education — A Parent&#39;s Guide to IDEA</span></a>
+          
+          <a href="remediated_documents/06_ed_parent_guide_idea/03_ACCESSIBILITY_REPORT.json">Report<span class="sr-only"> — U.S. Dept. of Education — A Parent&#39;s Guide to IDEA</span></a>
+          <a href="BEFORE_AFTER_DEMO.html?doc=06_ed_parent_guide_idea">Side-by-Side<span class="sr-only"> — U.S. Dept. of Education — A Parent&#39;s Guide to IDEA</span></a>
+        </td>
+      </tr>
+      <tr data-q="uscis — 100 civics questions and answers federal / civics (portable pdf/ua-1 · review recall)" data-cat="federal / civics (portable pdf/ua-1 · review recall)" data-title="uscis — 100 civics questions and answers" data-orig-fails="" data-after-fails="0" data-pages="" data-needs-review="1">
+        <th scope="row"><strong>USCIS — 100 Civics Questions and Answers</strong><br><span style="color:#475569;font-size:0.82rem">Federal / Civics (Portable PDF/UA-1 · Review Recall)</span></th>
+        <td><span class="pill unverified">Baseline unavailable</span></td>
+        <td><span class="pill pass">0 failed (passed count unrecorded)</span></td>
+        <td class="links">
+          <a href="remediated_documents/07_uscis_civics_100q/01_ACCESSIBLE_HTML_PREFERRED.html">HTML<span class="sr-only"> — USCIS — 100 Civics Questions and Answers</span></a>
+          <a href="remediated_documents/07_uscis_civics_100q/02_ACCESSIBLE_TAGGED_PDF_UA1.pdf">PDF/UA-2<span class="sr-only"> — USCIS — 100 Civics Questions and Answers</span></a>
+          <a href="remediated_documents/07_uscis_civics_100q/05_LARGE_PRINT_18PT.html">Large Print<span class="sr-only"> — USCIS — 100 Civics Questions and Answers</span></a>
+          <a href="remediated_documents/07_uscis_civics_100q/06_BRAILLE_GRADE1.brf" download>Braille (.brf)<span class="sr-only"> — USCIS — 100 Civics Questions and Answers</span></a>
+          
+          
+          <a href="remediated_documents/07_uscis_civics_100q/07_MARKDOWN.md" download>Markdown<span class="sr-only"> — USCIS — 100 Civics Questions and Answers</span></a>
+          
+          <a href="remediated_documents/07_uscis_civics_100q/03_ACCESSIBILITY_REPORT.json">Report<span class="sr-only"> — USCIS — 100 Civics Questions and Answers</span></a>
+          <a href="BEFORE_AFTER_DEMO.html?doc=07_uscis_civics_100q">Side-by-Side<span class="sr-only"> — USCIS — 100 Civics Questions and Answers</span></a>
+        </td>
+      </tr>
+      <tr data-q="fda — nexium prea regulatory letter federal / public health (portable pdf/ua-1 · review recall)" data-cat="federal / public health (portable pdf/ua-1 · review recall)" data-title="fda — nexium prea regulatory letter" data-orig-fails="" data-after-fails="0" data-pages="" data-needs-review="1">
+        <th scope="row"><strong>FDA — Nexium PREA Regulatory Letter</strong><br><span style="color:#475569;font-size:0.82rem">Federal / Public Health (Portable PDF/UA-1 · Review Recall)</span></th>
+        <td><span class="pill unverified">Baseline unavailable</span></td>
+        <td><span class="pill pass">0 failed (passed count unrecorded)</span></td>
+        <td class="links">
+          <a href="remediated_documents/08_fda_nexium_prea_letter/01_ACCESSIBLE_HTML_PREFERRED.html">HTML<span class="sr-only"> — FDA — Nexium PREA Regulatory Letter</span></a>
+          <a href="remediated_documents/08_fda_nexium_prea_letter/02_ACCESSIBLE_TAGGED_PDF_UA1.pdf">PDF/UA-2<span class="sr-only"> — FDA — Nexium PREA Regulatory Letter</span></a>
+          <a href="remediated_documents/08_fda_nexium_prea_letter/05_LARGE_PRINT_18PT.html">Large Print<span class="sr-only"> — FDA — Nexium PREA Regulatory Letter</span></a>
+          <a href="remediated_documents/08_fda_nexium_prea_letter/06_BRAILLE_GRADE1.brf" download>Braille (.brf)<span class="sr-only"> — FDA — Nexium PREA Regulatory Letter</span></a>
+          
+          
+          <a href="remediated_documents/08_fda_nexium_prea_letter/07_MARKDOWN.md" download>Markdown<span class="sr-only"> — FDA — Nexium PREA Regulatory Letter</span></a>
+          
+          <a href="remediated_documents/08_fda_nexium_prea_letter/03_ACCESSIBILITY_REPORT.json">Report<span class="sr-only"> — FDA — Nexium PREA Regulatory Letter</span></a>
+          <a href="BEFORE_AFTER_DEMO.html?doc=08_fda_nexium_prea_letter">Side-by-Side<span class="sr-only"> — FDA — Nexium PREA Regulatory Letter</span></a>
+        </td>
+      </tr>
+      <tr data-q="irs form 1040 — u.s. individual income tax return federal / tax form (portable pdf/ua-1 · born-digital tables)" data-cat="federal / tax form (portable pdf/ua-1 · born-digital tables)" data-title="irs form 1040 — u.s. individual income tax return" data-orig-fails="" data-after-fails="0" data-pages="" data-needs-review="1">
+        <th scope="row"><strong>IRS Form 1040 — U.S. Individual Income Tax Return</strong><br><span style="color:#475569;font-size:0.82rem">Federal / Tax Form (Portable PDF/UA-1 · Born-Digital Tables)</span></th>
+        <td><span class="pill unverified">Baseline unavailable</span></td>
+        <td><span class="pill pass">0 failed / 58,958 passed</span></td>
+        <td class="links">
+          <a href="remediated_documents/09_irs_f1040_form/01_ACCESSIBLE_HTML_PREFERRED.html">HTML<span class="sr-only"> — IRS Form 1040 — U.S. Individual Income Tax Return</span></a>
+          <a href="remediated_documents/09_irs_f1040_form/02_ACCESSIBLE_TAGGED_PDF_UA1.pdf">PDF/UA-2<span class="sr-only"> — IRS Form 1040 — U.S. Individual Income Tax Return</span></a>
+          
+          
+          
+          
+          
+          
+          <a href="remediated_documents/09_irs_f1040_form/03_ACCESSIBILITY_REPORT.json">Report<span class="sr-only"> — IRS Form 1040 — U.S. Individual Income Tax Return</span></a>
+          <a href="BEFORE_AFTER_DEMO.html?doc=09_irs_f1040_form">Side-by-Side<span class="sr-only"> — IRS Form 1040 — U.S. Individual Income Tax Return</span></a>
+        </td>
+      </tr>
+      <tr data-q="irs form 1040 (1913 historical scan) federal / historical archive (portable pdf/ua-1 · born-digital)" data-cat="federal / historical archive (portable pdf/ua-1 · born-digital)" data-title="irs form 1040 (1913 historical scan)" data-orig-fails="" data-after-fails="0" data-pages="" data-needs-review="1">
+        <th scope="row"><strong>IRS Form 1040 (1913 Historical Scan)</strong><br><span style="color:#475569;font-size:0.82rem">Federal / Historical Archive (Portable PDF/UA-1 · Born-Digital)</span></th>
+        <td><span class="pill unverified">Baseline unavailable</span></td>
+        <td><span class="pill pass">0 failed / 37,663 passed</span></td>
+        <td class="links">
+          <a href="remediated_documents/10_irs_f1040_1913_scan/01_ACCESSIBLE_HTML_PREFERRED.html">HTML<span class="sr-only"> — IRS Form 1040 (1913 Historical Scan)</span></a>
+          <a href="remediated_documents/10_irs_f1040_1913_scan/02_ACCESSIBLE_TAGGED_PDF_UA1.pdf">PDF/UA-2<span class="sr-only"> — IRS Form 1040 (1913 Historical Scan)</span></a>
+          
+          
+          
+          
+          
+          
+          <a href="remediated_documents/10_irs_f1040_1913_scan/03_ACCESSIBILITY_REPORT.json">Report<span class="sr-only"> — IRS Form 1040 (1913 Historical Scan)</span></a>
+          <a href="BEFORE_AFTER_DEMO.html?doc=10_irs_f1040_1913_scan">Side-by-Side<span class="sr-only"> — IRS Form 1040 (1913 Historical Scan)</span></a>
+        </td>
+      </tr>
+      <tr data-q="irs form 1040 (1954 historical scan) baseline source (pending remediation) · scanned archive" data-cat="baseline source (pending remediation) · scanned archive" data-title="irs form 1040 (1954 historical scan)" data-orig-fails="" data-after-fails="" data-pages="" data-needs-review="1">
+        <th scope="row"><strong>IRS Form 1040 (1954 Historical Scan)</strong><br><span style="color:#475569;font-size:0.82rem">Baseline Source (Pending Remediation) · Scanned Archive</span></th>
+        <td><span class="pill unverified">Baseline unavailable</span></td>
+        <td><span class="pill unverified">Validator result unavailable</span></td>
+        <td class="links">
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="BEFORE_AFTER_DEMO.html?doc=11_irs_f1040_1954_scan">Side-by-Side<span class="sr-only"> — IRS Form 1040 (1954 Historical Scan)</span></a>
+        </td>
+      </tr>
+      <tr data-q="nces — the condition of education federal / education statistics (portable pdf/ua-1 · dense tables)" data-cat="federal / education statistics (portable pdf/ua-1 · dense tables)" data-title="nces — the condition of education" data-orig-fails="" data-after-fails="0" data-pages="" data-needs-review="1">
+        <th scope="row"><strong>NCES — The Condition of Education</strong><br><span style="color:#475569;font-size:0.82rem">Federal / Education Statistics (Portable PDF/UA-1 · Dense Tables)</span></th>
+        <td><span class="pill unverified">Baseline unavailable</span></td>
+        <td><span class="pill pass">0 failed / 349,933 passed</span></td>
+        <td class="links">
+          <a href="remediated_documents/12_nces_condition_of_education/01_ACCESSIBLE_HTML_PREFERRED.html">HTML<span class="sr-only"> — NCES — The Condition of Education</span></a>
+          <a href="remediated_documents/12_nces_condition_of_education/02_ACCESSIBLE_TAGGED_PDF_UA1.pdf">PDF/UA-2<span class="sr-only"> — NCES — The Condition of Education</span></a>
+          
+          
+          
+          
+          
+          
+          <a href="remediated_documents/12_nces_condition_of_education/03_ACCESSIBILITY_REPORT.json">Report<span class="sr-only"> — NCES — The Condition of Education</span></a>
+          <a href="BEFORE_AFTER_DEMO.html?doc=12_nces_condition_of_education">Side-by-Side<span class="sr-only"> — NCES — The Condition of Education</span></a>
+        </td>
+      </tr>
+      <tr data-q="usgs — the water cycle diagram &amp; text federal / science figure (portable pdf/ua-1 · review recall)" data-cat="federal / science figure (portable pdf/ua-1 · review recall)" data-title="usgs — the water cycle diagram &amp; text" data-orig-fails="" data-after-fails="0" data-pages="" data-needs-review="1">
+        <th scope="row"><strong>USGS — The Water Cycle Diagram &amp; Text</strong><br><span style="color:#475569;font-size:0.82rem">Federal / Science Figure (Portable PDF/UA-1 · Review Recall)</span></th>
+        <td><span class="pill unverified">Baseline unavailable</span></td>
+        <td><span class="pill pass">0 failed (passed count unrecorded)</span></td>
+        <td class="links">
+          <a href="remediated_documents/13_usgs_water_cycle/01_ACCESSIBLE_HTML_PREFERRED.html">HTML<span class="sr-only"> — USGS — The Water Cycle Diagram &amp; Text</span></a>
+          <a href="remediated_documents/13_usgs_water_cycle/02_ACCESSIBLE_TAGGED_PDF_UA1.pdf">PDF/UA-2<span class="sr-only"> — USGS — The Water Cycle Diagram &amp; Text</span></a>
+          <a href="remediated_documents/13_usgs_water_cycle/05_LARGE_PRINT_18PT.html">Large Print<span class="sr-only"> — USGS — The Water Cycle Diagram &amp; Text</span></a>
+          <a href="remediated_documents/13_usgs_water_cycle/06_BRAILLE_GRADE1.brf" download>Braille (.brf)<span class="sr-only"> — USGS — The Water Cycle Diagram &amp; Text</span></a>
+          
+          
+          <a href="remediated_documents/13_usgs_water_cycle/07_MARKDOWN.md" download>Markdown<span class="sr-only"> — USGS — The Water Cycle Diagram &amp; Text</span></a>
+          
+          <a href="remediated_documents/13_usgs_water_cycle/03_ACCESSIBILITY_REPORT.json">Report<span class="sr-only"> — USGS — The Water Cycle Diagram &amp; Text</span></a>
+          <a href="BEFORE_AFTER_DEMO.html?doc=13_usgs_water_cycle">Side-by-Side<span class="sr-only"> — USGS — The Water Cycle Diagram &amp; Text</span></a>
+        </td>
+      </tr>
+      <tr id="emptyRow" hidden><td colspan="4" style="padding:1.5rem 1rem;text-align:center;color:#475569;font-size:0.95rem">No matching documents. Clear search or <button type="button" id="emptyResetBtn" style="padding:0.35rem 0.7rem;border:1px solid #64748b;border-radius:6px;background:#fff;color:#0f172a;font-size:0.86rem;font-weight:600;cursor:pointer">reset filters</button>.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</main>
+<script>
+(function () {
+  var qEl = document.getElementById('docFilter');
+  var cEl = document.getElementById('catFilter');
+  var sEl = document.getElementById('sortFilter');
+  var sortHeaders = Array.prototype.slice.call(document.querySelectorAll('th[data-sort-col]'));
+  var sortThBtns = Array.prototype.slice.call(document.querySelectorAll('.sort-th-btn'));
+  var rEl = document.getElementById('resetFilter');
+  var exportCsvBtn = document.getElementById('exportCsvBtn');
+  var emptyRow = document.getElementById('emptyRow');
+  var emptyResetBtn = document.getElementById('emptyResetBtn');
+  var stEl = document.getElementById('filterCount');
+  var audioStEl = document.getElementById('audioStatus');
+  var tbody = document.getElementById('docRows');
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#docRows tr[data-q]'));
+  rows.forEach(function (tr, idx) { tr.setAttribute('data-orig-idx', String(idx)); });
+  function syncAriaSort(mode) {
+    sortHeaders.forEach(function (th) {
+      var col = th.getAttribute('data-sort-col');
+      var ind = th.querySelector('.sort-ind');
+      if (col === mode) {
+        var dir = mode === 'title' ? 'ascending' : 'descending';
+        th.setAttribute('aria-sort', dir);
+        if (ind) ind.textContent = dir === 'ascending' ? '\u25b2' : '\u25bc';
+      } else {
+        th.setAttribute('aria-sort', 'none');
+        if (ind) ind.textContent = '\u2195';
+      }
+    });
+  }
+  function safeAudioSrc(raw) {
+    var s = String(raw || '').trim();
+    if (!s || /[\x00-\x1f\x7f]/.test(s)) return '';
+    var d = s;
+    for (var i = 0; i < 2; i++) {
+      try { var n = decodeURIComponent(d); if (n === d) break; d = n; } catch (_) { return ''; }
+    }
+    var c = s.replace(/\s+/g, ''), cd = d.replace(/\s+/g, '');
+    if (/^https:\/\//i.test(c) && !/(?:^|[/\\])\.\.(?:[/\\]|$)/.test(d)) return s;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(c) || /^[a-z][a-z0-9+.-]*:/i.test(cd) || c.indexOf('//') === 0 || cd.indexOf('//') === 0 || /^[/\\]/.test(s) || /^[/\\]/.test(d) || /(?:^|[/\\])\.\.(?:[/\\]|$)/.test(d)) return '';
+    return s;
+  }
+  function numAttrOrMissing(el, attr) {
+    var v = el.getAttribute(attr);
+    if (v === null || v === '') return -1;
+    var n = Number(v);
+    return isFinite(n) && n >= 0 ? n : -1;
+  }
+  function syncUrl() {
+    try {
+      if (!window.URLSearchParams || !window.history || !window.history.replaceState || window.location.protocol === 'file:') return;
+      var p = new URLSearchParams(window.location.search);
+      var q = (qEl ? qEl.value : '').trim();
+      var c = cEl ? cEl.value : '';
+      var s = sEl ? sEl.value : 'default';
+      if (q) p.set('q', q); else p.delete('q');
+      if (c) p.set('cat', c); else p.delete('cat');
+      if (s && s !== 'default') p.set('sort', s); else p.delete('sort');
+      var qs = p.toString();
+      window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+    } catch (_) {}
+  }
+  function sortRows() {
+    if (!tbody || !sEl) return;
+    var mode = sEl.value || 'default';
+    var sorted = rows.slice().sort(function (a, b) {
+      var cmp = 0;
+      if (mode === 'title') cmp = (a.getAttribute('data-title') || '').localeCompare(b.getAttribute('data-title') || '');
+      else if (mode === 'before_desc') cmp = numAttrOrMissing(b, 'data-orig-fails') - numAttrOrMissing(a, 'data-orig-fails');
+      else if (mode === 'after_desc') cmp = numAttrOrMissing(b, 'data-after-fails') - numAttrOrMissing(a, 'data-after-fails');
+      else if (mode === 'pages_desc') cmp = numAttrOrMissing(b, 'data-pages') - numAttrOrMissing(a, 'data-pages');
+      else if (mode === 'review_first') cmp = Number(b.getAttribute('data-needs-review') || 0) - Number(a.getAttribute('data-needs-review') || 0);
+      if (cmp !== 0) return cmp;
+      return Number(a.getAttribute('data-orig-idx') || 0) - Number(b.getAttribute('data-orig-idx') || 0);
+    });
+    sorted.forEach(function (tr) { tbody.appendChild(tr); });
+    if (emptyRow) tbody.appendChild(emptyRow);
+    syncAriaSort(mode);
+  }
+  function apply(skipUrl) {
+    sortRows();
+    var q = (qEl ? qEl.value : '').trim().toLowerCase();
+    var c = cEl ? cEl.value : '';
+    var s = sEl ? sEl.value : 'default';
+    var sLabel = (sEl && sEl.options && sEl.selectedIndex >= 0) ? sEl.options[sEl.selectedIndex].text : 'Default order';
+    var shown = 0;
+    rows.forEach(function (tr) {
+      var okQ = !q || (tr.dataset.q || '').includes(q);
+      var okC = !c || (tr.dataset.cat || '') === c;
+      var vis = okQ && okC;
+      tr.hidden = !vis;
+      if (vis) shown += 1;
+    });
+    if (rEl) rEl.hidden = !(q || c || s !== 'default');
+    if (emptyRow) emptyRow.hidden = shown > 0;
+    if (stEl) stEl.textContent = 'Showing ' + shown + ' of ' + rows.length + (s !== 'default' ? ' (sorted by ' + sLabel + ')' : '');
+    if (!skipUrl) syncUrl();
+  }
+  try {
+    if (window.URLSearchParams) {
+      var initP = new URLSearchParams(window.location.search);
+      var iq = initP.get('q'), ic = initP.get('cat'), is = initP.get('sort');
+      if (iq && qEl) qEl.value = iq;
+      if (ic && cEl && Array.prototype.some.call(cEl.options, function (o) { return o.value === ic; })) cEl.value = ic;
+      if (is && sEl && Array.prototype.some.call(sEl.options, function (o) { return o.value === is; })) sEl.value = is;
+      if (iq || ic || is) apply(true);
+    }
+  } catch (_) {}
+  function pauseOtherAudio(current) {
+    if (!tbody) return;
+    Array.prototype.forEach.call(tbody.querySelectorAll('audio'), function (a) {
+      if (a !== current && !a.paused) a.pause();
+    });
+  }
+  if (tbody) {
+    tbody.addEventListener('play', function (ev) {
+      if (ev.target && ev.target.tagName === 'AUDIO') pauseOtherAudio(ev.target);
+    }, true);
+    tbody.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('.audio-btn') : null;
+      if (!btn) return;
+      var slotId = btn.getAttribute('aria-controls');
+      var slot = slotId ? document.getElementById(slotId) : btn.nextElementSibling;
+      if (!slot || !slot.classList || !slot.classList.contains('lazy-audio-slot')) return;
+      var title = btn.getAttribute('data-audio-title') || 'document';
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      if (expanded) {
+        var existing = slot.querySelector('audio');
+        if (existing) existing.pause();
+        slot.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+        if (audioStEl) audioStEl.textContent = 'Closed inline audio player for ' + title + '.';
+        return;
+      }
+      if (!slot.querySelector('audio')) {
+        var src = safeAudioSrc(btn.getAttribute('data-audio-src'));
+        if (!src) {
+          var badMsg = document.createElement('span');
+          badMsg.className = 'audio-err';
+          badMsg.textContent = 'Audio file link is invalid or unavailable.';
+          slot.appendChild(badMsg);
+          slot.hidden = false;
+          btn.setAttribute('aria-expanded', 'true');
+          if (audioStEl) audioStEl.textContent = 'Audio unavailable for ' + title + '.';
+          return;
+        }
+        var audio = document.createElement('audio');
+        audio.controls = true;
+        audio.preload = 'none';
+        audio.setAttribute('aria-label', 'Audio narration for ' + title);
+        audio.addEventListener('error', function () {
+          var err = slot.querySelector('.audio-err');
+          if (!err) {
+            err = document.createElement('span');
+            err.className = 'audio-err';
+            slot.appendChild(err);
+          }
+          err.textContent = 'Unable to load audio inline. Use the Audio (MP3) link to open directly.';
+          if (audioStEl) audioStEl.textContent = 'Unable to load audio inline for ' + title + '.';
+        });
+        audio.src = src;
+        slot.appendChild(audio);
+      }
+      var targetAudio = slot.querySelector('audio');
+      pauseOtherAudio(targetAudio);
+      slot.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      if (audioStEl) audioStEl.textContent = 'Opened inline audio player for ' + title + '.';
+    });
+  }
+  if (qEl) {
+    qEl.addEventListener('input', function () { apply(); });
+    qEl.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && !ev.isComposing && qEl.value) {
+        qEl.value = '';
+        apply();
+      }
+    });
+  }
+  if (cEl) cEl.addEventListener('change', function () { apply(); });
+  if (sEl) sEl.addEventListener('change', function () { apply(); });
+  sortThBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!sEl) return;
+      var target = btn.getAttribute('data-sort-target') || 'default';
+      sEl.value = (sEl.value === target) ? 'default' : target;
+      apply();
+    });
+  });
+  function resetAll() {
+    if (qEl) qEl.value = '';
+    if (cEl) cEl.value = '';
+    if (sEl) sEl.value = 'default';
+    apply();
+    if (qEl) qEl.focus();
+  }
+  function csvCell(val) {
+    var raw = String(val == null ? '' : val);
+    var dangerous = /^[=+\-@\t\r]/.test(raw) || /^[ \t]*[=+\-@\t\r]/.test(raw);
+    var s = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    if (dangerous) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function exportVisibleCsv() {
+    var vis = Array.prototype.slice.call(document.querySelectorAll('#docRows tr[data-q]')).filter(function (tr) { return !tr.hidden; });
+    if (!vis.length) {
+      if (stEl) stEl.textContent = 'No visible rows to export.';
+      return;
+    }
+    var header = ['Title', 'Category', 'Pages', 'Needs Review', 'Before Failed', 'After Failed', 'Before Summary', 'After Summary', 'Links'];
+    var lines = [header.map(csvCell).join(',')];
+    for (var i = 0; i < vis.length; i++) {
+      var tr = vis[i];
+      var th = tr.querySelector('th[scope="row"] strong');
+      var tds = tr.querySelectorAll('td');
+      var linkEls = Array.prototype.slice.call(tr.querySelectorAll('.links a[href]'));
+      var links = linkEls.map(function (a) { return a.getAttribute('href') || ''; }).filter(Boolean).join('; ');
+      lines.push([
+        th ? th.textContent.trim() : '',
+        tr.getAttribute('data-cat') || '',
+        tr.getAttribute('data-pages') || '',
+        tr.getAttribute('data-needs-review') === '1' ? 'yes' : 'no',
+        tr.getAttribute('data-orig-fails') || '',
+        tr.getAttribute('data-after-fails') || '',
+        tds[0] ? tds[0].textContent.trim() : '',
+        tds[1] ? tds[1].textContent.trim() : '',
+        links
+      ].map(csvCell).join(','));
+    }
+    var csv = lines.join('\r\n') + '\r\n';
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'alloflow-showcase.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    if (stEl) stEl.textContent = 'Exported ' + vis.length + ' visible row(s) to CSV.';
+  }
+  if (rEl) rEl.addEventListener('click', resetAll);
+  if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetAll);
+  if (exportCsvBtn) exportCsvBtn.addEventListener('click', exportVisibleCsv);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || !qEl) return;
+    var t = ev.target;
+    var tag = t && t.tagName ? t.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    ev.preventDefault();
+    qEl.focus();
+  });
+})();
+</script>
+</body>
+</html>
