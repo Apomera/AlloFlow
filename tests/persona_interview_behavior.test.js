@@ -541,7 +541,8 @@ describe('Persona persistence contracts', () => {
     expect(editorSaveContract).toContain('Math.max(0, Math.min(100, Math.round(parsedDifficulty)))');
     expect(editorSaveContract).toContain('isCompleted: existing.isCompleted === true');
     expect(editorSaveContract).toContain('setGeneratedContent(nextResource)');
-    expect(editorSaveContract).toContain('setHistory(prev => prev.map(item => item.id === generatedContent.id ? nextResource : item))');
+    expect(editorSaveContract).toContain('_writeHistoryCopy(generatedContent, nextResource)');
+    expect(handlers).toContain('const _writeHistoryCopy = (source, update) => {');
     expect(workspaceSource).toContain('isTeacherMode && personaTeacherEditor && (');
     // 4486e116ec: the handler is guarded in case the host did not pass it.
     expect(workspaceSource).toContain("onClick={() => { if (typeof savePersonaTeacherEditor === 'function') savePersonaTeacherEditor(); }}");

@@ -19,6 +19,7 @@ export const PACKETS_SITE_PAGES = [
   'packets-sentence-teach.html', 'packets-spelling-teach.html', 'packets-time-teach.html',
   'packets-vocab-teach.html', 'packets-word-problem-teach.html',
   'packets-lesson-block.html', 'packets-week-planner.html', 'packets-math-studio.html', 'packets-math-routines.html',
-  'packets-quiz-export.html', 'packets-drive.html', 'packets-district-setup.html', 'packets-research.html'
+  'packets-quiz-export.html', 'packets-drive.html', 'packets-district-setup.html', 'packets-research.html',
+  'packets-story-trail.html'
 ].sort();
 export const PACKETS_SITE_PLAN = 'Packets site plan OK (' + PACKETS_SITE_PAGES.length + ' pages)';

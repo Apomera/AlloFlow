@@ -99,7 +99,7 @@ describe('Wave 17 WCAG 2.2 AA & Visual Polish', () => {
 
     const resultsCss = read('packets-results.css');
     expect(resultsCss).toContain('.progress-sheet-fold > summary::before');
-    expect(resultsCss).toMatch(/\.followup-card\s*\{[^}]*border-left:\s*4px solid var\(--accent\)/);
+    expect(resultsCss).toMatch(/\.followup-card\s*\{[^}]*border-inline-start:\s*4px solid var\(--accent\)/);
 
     const stemHtml = read('packets-stem-lab.html');
     expect(stemHtml).not.toContain('count/min/max/range/median/mean');

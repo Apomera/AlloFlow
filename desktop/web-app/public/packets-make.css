@@ -517,9 +517,9 @@ details.strand > :last-child { margin-bottom: 0.75rem; }
 .quick-classroom-recipes {
   margin: 0.75rem 0 0.9rem;
   padding: 0.7rem 0.9rem;
-  border: 1.5px solid var(--line, #c6d6d0);
+  border: 1.5px solid var(--line);
   border-radius: 10px;
-  background: var(--soft, #e8f3ef);
+  background: var(--soft);
 }
 .quick-classroom-recipes-top {
   display: flex;
@@ -538,7 +538,7 @@ details.strand > :last-child { margin-bottom: 0.75rem; }
 .make-simple-toggle[aria-pressed="true"] {
   border: 2px solid var(--accent);
   background: var(--accent);
-  color: var(--on-accent, #ffffff);
+  color: var(--on-accent);
   font-weight: 700;
 }
 main.make-simple-view #more-help-modes,
@@ -610,7 +610,7 @@ main.make-simple-view #station-bilingual-fold {
   gap: 0.45rem 0.55rem;
   margin-top: 0.75rem;
   padding-top: 0.65rem;
-  border-top: 1px solid var(--border, #d0d7de);
+  border-top: 1px solid var(--line);
 }
 .di-builder-extras input[type="text"],
 .di-builder-extras select {
@@ -623,7 +623,7 @@ main.make-simple-view #station-bilingual-fold {
 .di-builder-extras .btn:focus-visible,
 .di-builder-extras input:focus-visible,
 .di-builder-extras select:focus-visible {
-  outline: 3px solid var(--accent, #0b57d0);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 .di-builder-extras [role="status"] {

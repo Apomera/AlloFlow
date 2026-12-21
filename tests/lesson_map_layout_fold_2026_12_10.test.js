@@ -443,7 +443,7 @@ describe('sizes', () => {
   it('nothing in the map is set under 12px, and a folded prompt row scrolls sideways', () => {
     open({ inputText: SOURCE });
     const css = document.getElementById('allo-lesson-map-css').textContent;
-    expect(css).toContain('[data-lesson-map="true"] .text-\\[9px\\],[data-lesson-map="true"] .text-\\[10px\\],[data-lesson-map="true"] .text-\\[11px\\]{font-size:0.75rem;line-height:1rem}');
+    expect(css).toContain('[data-lesson-map="true"] .text-\\[9px\\],[data-lesson-map="true"] .text-\\[10px\\],[data-lesson-map="true"] .text-\\[11px\\],[data-lesson-map-rail="true"] .text-\\[9px\\],[data-lesson-map-rail="true"] .text-\\[10px\\],[data-lesson-map-rail="true"] .text-\\[11px\\]{font-size:0.75rem;line-height:1rem}');
     expect(css).toContain('[data-lesson-map="true"] [data-lesson-map-one-row="true"]{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}');
     // The rule is scoped to the map, which is the root of what is drawn.
     expect($('[data-lesson-map="true"]')).not.toBeNull();
@@ -483,6 +483,6 @@ describe('on a phone, buttons wrap under their text instead of sitting on it', (
     expect(text(summary)).toContain('words ready');
     expect(floor(summary)).toBe(true);
     // The level pill in that summary stays on one line.
-    expect(readFileSync('view_lesson_map_source.jsx', 'utf8')).toMatch(/data-lesson-map-reading-level[\s\S]{0,260}className="lm-pill ml-2 whitespace-nowrap /);
+    expect(readFileSync('view_lesson_map_source.jsx', 'utf8')).toMatch(/data-lesson-map-reading-level[\s\S]{0,260}className="lm-pill ms-2 whitespace-nowrap /);
   });
 });

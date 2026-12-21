@@ -136,7 +136,7 @@ describe('pure Documents menu (Document Builder as the one door to every format 
     expect(src).toMatch(/_headerUseFocusTrap\(_exportDialogRef,\s*showExportMenu,\s*handleSetShowExportMenuToFalse\)/);
     expect(src.split('{isTeacherMode && showExportMenu && _headerPortal(').length - 1).toBe(1);
     const portalAt = src.indexOf('{isTeacherMode && showExportMenu && _headerPortal(');
-    const denseAt = src.indexOf('{!headerCollapsed && (\n            <div className="flex flex-col items-stretch');
+    const denseAt = src.indexOf('<div id="allo-expanded-controls" className="flex flex-col items-stretch');
     expect(denseAt).toBeGreaterThan(0);
     expect(portalAt, 'outside the expanded-only surface').toBeLessThan(denseAt);
   });

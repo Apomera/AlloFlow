@@ -475,10 +475,10 @@ describe('Wave 15C: veraPDF ua2 profile support and MCP Resource Templates', () 
       const traversalUri = await rpc('resources/read', { uri: 'alloflow://jobs/../../etc/passwd/status' });
       expect(traversalUri.error.code).toBe(-32602);
 
-      // pdf_validate_ua advertises profile enum ['ua1', 'ua2'] and rejects invalid profiles.
+      // pdf_validate_ua advertises VERAPDF_VALIDATION_FLAVOURS ['ua1', 'ua2', 'wt1a', 'wt1r'] and rejects invalid profiles.
       const listed = await rpc('tools/list', {});
       const validateTool = listed.result.tools.find((t) => t.name === 'pdf_validate_ua');
-      expect(validateTool.inputSchema.properties.profile.enum).toEqual(['ua1', 'ua2']);
+      expect(validateTool.inputSchema.properties.profile.enum).toEqual(['ua1', 'ua2', 'wt1a', 'wt1r']);
       const badProfile = await rpc('tools/call', { name: 'pdf_validate_ua', arguments: { file_path: join(scratch, 'a.pdf'), profile: 'pdfa1b' } });
       expect(badProfile.error.code).toBe(-32602);
 

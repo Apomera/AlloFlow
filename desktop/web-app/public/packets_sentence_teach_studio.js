@@ -621,7 +621,11 @@
         var f = $('se-firmup-file').files && $('se-firmup-file').files[0];
         $('se-firmup-file').value = '';
         if (!f) return;
-        if (typeof f.size === 'number' && f.size > 2 * 1024 * 1024) { $('se-setup-status').textContent = 'That firm-up file is too large (max 2 MB).'; return; }
+        var _sh = root && root.AlloPacketStudioHelpers;
+        var _okSize = (_sh && typeof _sh.isFileWithinLimit === 'function')
+          ? _sh.isFileWithinLimit(f, 2 * 1024 * 1024)
+          : !!(typeof f.size === 'number' && Number.isFinite(f.size) && f.size >= 0 && f.size <= 2 * 1024 * 1024);
+        if (!_okSize) { $('se-setup-status').textContent = 'That firm-up file is too large (max 2 MB).'; return; }
         f.text().then(function (txt) {
           var parsed = safeParseJson(txt);
           if (!parsed || parsed.kind !== FIRMUP_KIND) {

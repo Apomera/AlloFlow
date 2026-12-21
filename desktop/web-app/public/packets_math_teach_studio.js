@@ -1925,6 +1925,14 @@
         var f = $('mt-roster-file').files && $('mt-roster-file').files[0];
         $('mt-roster-file').value = '';
         if (!f) return;
+        var _shR = root && root.AlloPacketStudioHelpers;
+        var _okRoster = (_shR && typeof _shR.isFileWithinLimit === 'function')
+          ? _shR.isFileWithinLimit(f, 2 * 1024 * 1024)
+          : !!(typeof f.size === 'number' && Number.isFinite(f.size) && f.size >= 0 && f.size <= 2 * 1024 * 1024);
+        if (!_okRoster) {
+          if ($('mt-setup-status')) $('mt-setup-status').textContent = 'That roster file is too large or invalid (max 2 MB).';
+          return;
+        }
         f.text().then(function (txt) {
           var res = extractCodeNamesFromRosterText(txt);
           if (!res.ok) {
@@ -2033,6 +2041,14 @@
         var f = $('mt-firmup-file').files && $('mt-firmup-file').files[0];
         $('mt-firmup-file').value = '';
         if (!f) return;
+        var _shF = root && root.AlloPacketStudioHelpers;
+        var _okFirm = (_shF && typeof _shF.isFileWithinLimit === 'function')
+          ? _shF.isFileWithinLimit(f, 2 * 1024 * 1024)
+          : !!(typeof f.size === 'number' && Number.isFinite(f.size) && f.size >= 0 && f.size <= 2 * 1024 * 1024);
+        if (!_okFirm) {
+          if ($('mt-setup-status')) $('mt-setup-status').textContent = 'That firm-up file is too large or invalid (max 2 MB).';
+          return;
+        }
         f.text().then(function (txt) {
           var res = mergeFirmUpStores(firmUpStore, txt);
           if (!res.ok) {

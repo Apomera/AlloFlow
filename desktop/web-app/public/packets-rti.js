@@ -2,6 +2,17 @@
 (function () {
   'use strict';
   const T = window.AlloRTI, F = window.AlloRTIForms, S = window.AlloRTIStats, V = window.AlloRTIVault;
+  const studioHelpers = () => (typeof window !== 'undefined' && window.AlloPacketStudioHelpers) ? window.AlloPacketStudioHelpers : null;
+  const parseJsonStrict = raw => {
+    const sh = studioHelpers();
+    if (sh && typeof sh.safeJsonParse === 'function') return sh.safeJsonParse(raw, { throwOnError: true });
+    return JSON.parse(String(raw || '').replace(/^\uFEFF/, ''), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+  };
+  const fileWithinLimit = (file, maxBytes) => {
+    const sh = studioHelpers();
+    if (sh && typeof sh.isFileWithinLimit === 'function') return sh.isFileWithinLimit(file, maxBytes);
+    return !!(file && typeof file.size === 'number' && Number.isFinite(file.size) && file.size >= 0 && file.size <= maxBytes);
+  };
   const practiceOnly = document.documentElement.hasAttribute('data-rehearsal-only');
   const $ = id => document.getElementById(id);
   const all = selector => Array.from(document.querySelectorAll(selector));
@@ -113,6 +124,11 @@
         'Save it only to approved school storage. Continue?')) throw new Error('Not saved. Nothing was downloaded.');
       exportWarned = true;
     }
+    const sh = studioHelpers();
+    if (sh && typeof sh.downloadBlob === 'function' && window.URL && typeof window.URL.createObjectURL === 'function') {
+      sh.downloadBlob(document, window, file, data, type, { revokeMs: 15000 });
+      return;
+    }
     const a = el('a');
     const url = URL.createObjectURL(new Blob([data], { type }));
     a.download = file;
@@ -135,7 +151,7 @@
     selecting = null;
     $('pick-file').value = '';
     if (!files.length || !callback) return;
-    if (files.length > 500 || files.some(f => f.size > 16777216) ||
+    if (files.length > 500 || files.some(f => !fileWithinLimit(f, 16777216)) ||
         files.reduce((n, f) => n + f.size, 0) > 67108864) throw new Error('Use up to 500 files and 64 MiB in total. Each file must be at most 16 MiB.');
     busy = true;
     $('main').setAttribute('aria-busy', 'true');
@@ -147,7 +163,7 @@
   function chooseJson(callback, sessionOnly = false) {
     choose('.json', async ([file]) => {
       let data, unlocked = null;
-      try { data = JSON.parse((await file.text()).replace(/^\uFEFF/, ''), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v); }
+      try { data = parseJsonStrict(await file.text()); }
       catch (_) { throw new Error('Choose a readable RTI JSON file.'); }
       if (!V && data?.kind?.startsWith?.('packets-rti-locked/')) throw new Error('The study lock is unavailable. Reopen the complete RTI page.');
       if (V && V.isLocked(data)) {
@@ -267,6 +283,13 @@
     const copy = el('button', 'Copy code', 'btn');
     copy.type = 'button';
     copy.addEventListener('click', async () => {
+      const sh = studioHelpers();
+      if (sh && typeof sh.copyTextSafe === 'function') {
+        const ok = await sh.copyTextSafe(made.recoveryCode, document, window);
+        if (ok) { copy.textContent = 'Copied'; }
+        else { getSelection().selectAllChildren(code); copy.textContent = 'Selected. Copy it now'; }
+        return;
+      }
       try {
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
           await navigator.clipboard.writeText(made.recoveryCode);

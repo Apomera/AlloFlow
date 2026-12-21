@@ -115,16 +115,16 @@ describe('quiz navigation clears the Student Tools launcher on phones', () => {
     // Since the 11-21 redesign the panel has two rows: Review & submit sits in the
     // top row and Previous / Next in the progress row below. Both keep the clearance.
     const quiz = read('view_quiz_source.jsx');
-    const top = quiz.indexOf('<div className="flex flex-wrap items-center justify-between gap-2 pr-20 md:pr-0">');
+    const top = quiz.indexOf('<div data-quiz-tools-pad className="flex flex-wrap items-center justify-between gap-2 pe-20 md:pe-0">');
     expect(top).toBeGreaterThan(0);
-    const progress = quiz.indexOf('<div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 pr-20 md:pr-0">', top);
+    const progress = quiz.indexOf('<div data-quiz-tools-pad className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 pe-20 md:pe-0">', top);
     expect(progress).toBeGreaterThan(top);
     expect(quiz.slice(top, progress)).toContain('onClick={function () { setReviewOpen(true); }}');
     const progressRow = quiz.slice(progress, quiz.indexOf('</section>', progress));
     expect(progressRow).toContain('goToAssessmentQuestion(currentQuestionIdx + 1)');
     const built = read('view_quiz_module.js');
-    expect(built).toContain('className: "flex flex-wrap items-center justify-between gap-2 pr-20 md:pr-0"');
-    expect(built).toContain('className: "flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 pr-20 md:pr-0"');
+    expect(built).toContain('className: "flex flex-wrap items-center justify-between gap-2 pe-20 md:pe-0"');
+    expect(built).toContain('className: "flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2 pe-20 md:pe-0"');
     // The launcher this clears: pinned bottom-right, 12px in, on small screens.
     const fab = read('view_fab_stack_source.jsx');
     expect(fab).toContain('right: calc(12px + env(safe-area-inset-right, 0px)) !important;');

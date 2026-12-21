@@ -11,6 +11,22 @@
   var PUBKEY_RE = /^AFPK[12][.:][A-Za-z0-9_-]{20,220}$/;
   var SECRET_LEAK_RE = /(?:AFSK1\.[A-Za-z0-9_-]{10,}|GOCSPX-[A-Za-z0-9_-]{8,}|"client_secret"\s*:|"adminToken"\s*:|BEGIN\s+PRIVATE\s+KEY)/i;
 
+  function studioHelpers() {
+    return (root && root.AlloPacketStudioHelpers) ? root.AlloPacketStudioHelpers : null;
+  }
+  function parseJsonStrict(raw) {
+    var sh = studioHelpers();
+    if (sh && typeof sh.safeJsonParse === 'function') return sh.safeJsonParse(raw, { throwOnError: true });
+    return JSON.parse(String(raw || '').replace(/^\uFEFF/, ''), function (k, v) {
+      return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+    });
+  }
+  function fileWithinLimit(file, maxBytes) {
+    var sh = studioHelpers();
+    if (sh && typeof sh.isFileWithinLimit === 'function') return sh.isFileWithinLimit(file, maxBytes);
+    return !!(file && typeof file.size === 'number' && Number.isFinite(file.size) && file.size >= 0 && file.size <= maxBytes);
+  }
+
   function slugify(name) {
     var clean = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
     return clean || 'district';
@@ -204,6 +220,8 @@
   }
 
   function escHtml(v) {
+    var sh = studioHelpers();
+    if (sh && typeof sh.escHtml === 'function') return sh.escHtml(v);
     return String(v == null ? '' : v)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -216,9 +234,7 @@
     }
     var parsed = null;
     try {
-      parsed = JSON.parse(txt, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      parsed = parseJsonStrict(txt);
     } catch (_) {
       return { ok: false, error: 'Could not parse that file as valid JSON.' };
     }
@@ -637,9 +653,7 @@
   function inspectBuiltSiteManifest(rawText) {
     var parsed = null;
     try {
-      parsed = JSON.parse(String(rawText || '').replace(/^\uFEFF/, ''), function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      parsed = parseJsonStrict(String(rawText || ''));
     } catch (_) {
       return { ok: false, error: 'Could not parse JSON. Choose packets-site-manifest.json from a built site/ folder.' };
     }
@@ -1215,9 +1229,7 @@
     }
     var parsed = null;
     try {
-      parsed = JSON.parse(txt, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      parsed = parseJsonStrict(txt);
     } catch (_) {
       return { ok: false, error: 'Could not parse that file as valid JSON.' };
     }
@@ -1290,8 +1302,14 @@
 
   function triggerDownload(doc, win, fileName, text, mime) {
     var blobParts = Array.isArray(text) ? text : [text];
+    var resolvedMime = mime || 'text/plain;charset=utf-8';
+    var B = win && typeof win.Blob === 'function' ? win.Blob : (typeof Blob === 'function' ? Blob : null);
+    var sh = studioHelpers();
+    if (sh && typeof sh.downloadBlob === 'function' && B && win && win.URL && typeof win.URL.createObjectURL === 'function') {
+      return sh.downloadBlob(doc, win, fileName, new B(blobParts, { type: resolvedMime }), resolvedMime, { revokeMs: 15000 });
+    }
     var url = win.URL && typeof win.URL.createObjectURL === 'function'
-      ? win.URL.createObjectURL(new win.Blob(blobParts, { type: mime || 'text/plain;charset=utf-8' })) : '';
+      ? win.URL.createObjectURL(new win.Blob(blobParts, { type: resolvedMime })) : '';
     if (!url) return false;
     var a = doc.createElement('a');
     a.href = url;
@@ -1440,7 +1458,7 @@
         var f = $('ds-roster-file').files && $('ds-roster-file').files[0];
         $('ds-roster-file').value = '';
         if (!f) return;
-        if (f.size > 5 * 1024 * 1024) {
+        if (typeof f.size === 'number' && !fileWithinLimit(f, 5 * 1024 * 1024)) {
           if ($('ds-multi-status')) $('ds-multi-status').textContent = 'That roster JSON file is over 5 MB. Choose a smaller roster file.';
           return;
         }
@@ -1467,6 +1485,11 @@
       });
     }
     function copyTextOffline(txt, onOk, onFail) {
+      var sh = studioHelpers();
+      if (sh && typeof sh.copyTextSafe === 'function') {
+        sh.copyTextSafe(txt, doc, win, { onOk: onOk, onFail: onFail });
+        return;
+      }
       var viaTa = function () {
         try {
           if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
@@ -1579,7 +1602,7 @@
         var f = $('ds-config-file').files && $('ds-config-file').files[0];
         $('ds-config-file').value = '';
         if (!f) return;
-        if (f.size > 2 * 1024 * 1024) {
+        if (typeof f.size === 'number' && !fileWithinLimit(f, 2 * 1024 * 1024)) {
           if ($('ds-load-status')) $('ds-load-status').textContent = 'That config JSON file is over 2 MB. Choose a smaller config file.';
           return;
         }
@@ -1737,7 +1760,7 @@
         var f = $('ds-manifest-file').files && $('ds-manifest-file').files[0];
         $('ds-manifest-file').value = '';
         if (!f) return;
-        if (f.size > 10 * 1024 * 1024) {
+        if (typeof f.size === 'number' && !fileWithinLimit(f, 10 * 1024 * 1024)) {
           $('ds-out-status').textContent = 'That manifest file is over 10 MB. Choose a smaller site manifest.';
           return;
         }
@@ -1763,7 +1786,7 @@
         var f = $('ds-sums-file').files && $('ds-sums-file').files[0];
         $('ds-sums-file').value = '';
         if (!f) return;
-        if (f.size > 10 * 1024 * 1024) {
+        if (typeof f.size === 'number' && !fileWithinLimit(f, 10 * 1024 * 1024)) {
           $('ds-out-status').textContent = 'That checksum file is over 10 MB. Choose a smaller checksum list.';
           return;
         }

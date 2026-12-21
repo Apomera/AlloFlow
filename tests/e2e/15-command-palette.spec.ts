@@ -9,7 +9,7 @@ test.describe('AlloFlow command palette', () => {
   });
 
   test('supports keyboard discovery, execution, recents, and focus containment', async ({ page }) => {
-    const previousFocus = page.getByRole('button', { name: 'Text Appearance Settings' }).first();
+    const previousFocus = page.getByRole('button', { name: 'Reading settings' }).first();
     await previousFocus.focus();
 
     await page.keyboard.press('Control+K');

@@ -4,6 +4,12 @@
 
   var doc = root.document, $ = function (id) { return doc.getElementById(id); };
   function isFn(f) { return typeof f === 'function'; }
+  function studioHelpers() { return root && root.AlloPacketStudioHelpers ? root.AlloPacketStudioHelpers : null; }
+  function escHtml(s) {
+    var h = studioHelpers();
+    if (h && isFn(h.escHtml)) return h.escHtml(s);
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
   var statusEl = $('pe-status'), clearStatusEl = $('pe-clear-status'), host = $('present-export-host');
   var wordSourceSelect = $('pe-word-source'), savedGroupEl = $('pe-saved-group'), myWordsOpt = $('pe-load-my-words');
   var vocabWordsOpt = $('pe-load-vocab-words'), wsWordsOpt = $('pe-load-ws-words'), customWordOpt = $('pe-custom-opt');
@@ -105,7 +111,13 @@
     if (controller && isFn(controller.setPack)) controller.setPack(packConfig);
     syncFindOnlineAndMore(packConfig);
   }
-  function safeJsonParse(raw) { return JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
+  function safeJsonParse(raw) {
+    var h = studioHelpers();
+    if (h && isFn(h.safeJsonParse)) return h.safeJsonParse(raw, { throwOnError: true });
+    var text = String(raw == null ? '' : raw);
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    return JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+  }
   function loadJson(url) {
     if (!isFn(root.fetch)) return Promise.reject(new Error('fetch unavailable'));
     var ctrl = isFn(root.AbortController) ? new root.AbortController() : null, timer = 0;
@@ -435,9 +447,7 @@
     var terms = Object.keys(gloss);
     if (!html || !terms.length || html.indexOf('data-paper-glossary="1"') >= 0) return html;
     var langs = cleanPresentLangs(homeLanguages);
-    var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    };
+    var esc = escHtml;
     var items = [];
     terms.forEach(function (term) {
       var map = gloss[term];
@@ -473,7 +483,7 @@
     if (typeof html !== 'string' || !html || html.indexOf('data-paper-examples="1"') >= 0) return html;
     var list = (Array.isArray(examples) ? examples : []).filter(function (ex) { return ex && ex.text; }).slice(0, 3);
     if (!list.length) return html;
-    var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+    var esc = escHtml;
     var exCss = '.paper-examples{margin:10px 0 12px;padding:9px 12px;border:1.5px solid #000000;border-left:4px solid #000000;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}'
       + '.paper-examples-head{margin:0 0 5px;font-size:13.5px;font-weight:700;color:#000000}'
       + '.paper-examples-list{margin:0;padding-left:18px;font-size:13px;line-height:1.4}'
@@ -678,9 +688,7 @@
     var langs = cleanPresentLangs((eo.homeLanguages) || (pack && pack.homeLanguages) || (pack && pack.options && pack.options.homeLanguages));
     var biLang = isCheck ? '' : (eo.bilingualLang !== undefined ? String(eo.bilingualLang || '').trim().toLowerCase() : (udl.bilingualLang || (langs[0] || '')));
     var selfReflection = !isCheck && (eo.selfReflection !== undefined ? !!eo.selfReflection : !!udl.selfReflection);
-    var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    };
+    var esc = escHtml;
 
     var extraCss = [];
     extraCss.push('@page{size:' + (pageSize === 'a4' ? 'A4' : 'letter') + ';margin:12mm}');
@@ -911,6 +919,11 @@
     goHref('packets-symbol-runner.html#symbols=' + encodeURIComponent(sw.join(','))); return true;
   }
   function downloadHtmlFile(html, filename) {
+    var h = studioHelpers();
+    if (h && isFn(h.downloadBlob)) {
+      h.downloadBlob(doc, root, filename, html, 'text/html;charset=utf-8', { revokeMs: 15000 });
+      return;
+    }
     if (!isFn(root.Blob) || !root.URL || !isFn(root.URL.createObjectURL)) return;
     var url = root.URL.createObjectURL(new root.Blob([html], { type: 'text/html;charset=utf-8' }));
     goHref(url, filename);
@@ -991,9 +1004,7 @@
     var terms = Object.keys(gloss);
     if (!html || !terms.length || html.indexOf('data-paper-glossary="1"') >= 0) return html;
     var langs = cleanPresentLangs(homeLanguages);
-    var esc = function (s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    };
+    var esc = escHtml;
     var items = [];
     terms.forEach(function (term) {
       var map = gloss[term];

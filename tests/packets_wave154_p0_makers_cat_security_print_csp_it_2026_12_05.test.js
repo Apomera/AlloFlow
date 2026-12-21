@@ -881,8 +881,8 @@ describe('Wave 154: P0 Makers, Adaptive CAT Resume, Check Security, Print/DOCX, 
 
     const aboutHtml = read('packets-about.html');
     expect(aboutHtml).toContain('Send feedback');
-    // 2026-12-12: About page updated to include Make for my class and RTI studies and local norms.
-    expect(aboutHtml).toContain('2026-12-12');
+    // 2026-12-18: About page updated with Story Trail.
+    expect(aboutHtml).toContain('2026-12-18');
 
     // 2. Full Packets site plan and all per-page subset plans
     const fullPlan = SITE_BUILD.plan();

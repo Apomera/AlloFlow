@@ -17372,7 +17372,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('button',{type:'button',onClick:function(){chooseHuntMission(mission);}},'Use Peregrine Falcon')
                 )
               ),
-              h('div', { className: 'rh-launch-choices', role: 'group', 'aria-label': 'Flight shortcuts' },
+              h('div', { className: 'rh-launch-choices', role: 'group', 'aria-label': __alloT('stem.raptorhunt.flight_shortcuts_aria', 'Flight shortcuts') },
                 ['open','flightTrail'].map(function(id) {
                   var item = MISSIONS.find(function(option) { return option.id === id; });
                   return h('button', { key: id, type: 'button', 'data-quick-flight': id,
@@ -17380,7 +17380,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     onClick: function() { chooseHuntMission(item); }
                   }, id === 'open' ? __alloT('stem.raptorhunt.free_hunt_short', 'Free Hunt') : item.name);
                 }),
-                h('button', { type: 'button', 'data-browse-flights': true, 'aria-label': 'All ' + MISSIONS.length + ' flight missions',
+                h('button', { type: 'button', 'data-browse-flights': true, 'aria-label': __alloT('stem.raptorhunt.all_flight_missions_aria', 'All {n} flight missions').replace('{n}', String(MISSIONS.length)),
                   onClick: function(event) { focusSetupPart(event, '.rh-mode-card input:checked'); }
                 }, 'All ', MISSIONS.length, ' ↓')
               ),
@@ -38655,7 +38655,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               className: 'bg-gradient-to-r from-amber-500 to-orange-500 h-full transition-all motion-reduce:transition-none',
               style: { width: ((completed / total) * 100) + '%' },
               role: 'progressbar',
-              'aria-label': 'Questions answered', 'aria-valuenow': completed, 'aria-valuemin': 0, 'aria-valuemax': total
+              'aria-label': __alloT('stem.raptorhunt.questions_answered_aria', 'Questions answered'), 'aria-valuenow': completed, 'aria-valuemin': 0, 'aria-valuemax': total
             })
           ),
           // Question card

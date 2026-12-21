@@ -1413,7 +1413,8 @@ window.SelHub = window.SelHub || {
         else if (update) Object.keys(obj).forEach(function(k) { update('peersupport', k, obj[k]); });
       };
       // Teacher scenes from the active station (shared hub helper; an older hub has none).
-      var _psTx = function(key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
+      var __alloT = function(key, fb) { var v = null; try { v = typeof ctx.t === 'function' ? ctx.t(key) : null; } catch (e) { v = null; } return (typeof v === 'string' && v && v !== key) ? v : fb; };
+      var _psTx = __alloT;
       var _psTsApi = window.SelHub && window.SelHub.teacherScenes;
       var psTs = (_psTsApi && typeof _psTsApi.bind === 'function') ? _psTsApi.bind({ ctx: ctx, h: h, toolId: 'peersupport', d: toolData, set: psUpd, announce: announceToSR,
         aiTopic: 'a realistic conversation where a student listens to and supports a friend who is struggling',
@@ -1467,7 +1468,7 @@ window.SelHub = window.SelHub || {
 
       var renderOfflineOarsCoach = function(contextMode) {
         var inputId = 'ps-offline-coach-' + contextMode;
-        return h('section', { 'data-ps-offline-coach': contextMode, 'aria-label': 'Offline OARS Peer Coach', style: _peSafeMerge(card, { marginTop: '14px', border: '2px solid ' + (_peCHC ? '#ffff00' : '#86efac'), background: _peC('#f0fdf4') }) },
+        return h('section', { 'data-ps-offline-coach': contextMode, 'aria-label': __alloT('sel.peersupport.a11y_offline_oars_coach', 'Offline OARS Peer Coach'), style: _peSafeMerge(card, { marginTop: '14px', border: '2px solid ' + (_peCHC ? '#ffff00' : '#86efac'), background: _peC('#f0fdf4') }) },
           h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' } },
             h('h3', { style: { margin: 0, fontSize: '14px', fontWeight: 800, color: _peC('#166534') } }, '🧭 Offline OARS Peer Coach'),
             h('span', { style: { fontSize: '11px', fontWeight: 700, color: _peC('#065f46'), background: _peC('#dcfce7'), padding: '2px 8px', borderRadius: '8px', border: _peCHC ? '1px solid #ffff00' : 'none' } }, 'Works 100% offline')
@@ -1482,7 +1483,7 @@ window.SelHub = window.SelHub || {
             value: coachDraft,
             rows: 2,
             maxLength: 600,
-            placeholder: 'Example: "It sounds like this week has felt really heavy. What has been hardest for you?"',
+            placeholder: __alloT('sel.peersupport.a11y_placeholder_oars_draft', 'Example: "It sounds like this week has felt really heavy. What has been hardest for you?"'),
             onChange: function(e) { setCoachDraft(e.target.value); setCoachResult(null); },
             style: { width: '100%', boxSizing: 'border-box', padding: '10px', borderRadius: '10px', border: '1px solid ' + (_peCHC ? '#ffff00' : '#cbd5e1'), background: _peC('#fff'), color: _peC('#1e293b'), fontSize: '13px', fontFamily: 'inherit', resize: 'vertical' }
           }),
@@ -1531,12 +1532,12 @@ window.SelHub = window.SelHub || {
         var strokeMin = _peCHC ? '#ffff00' : (_peCDark ? '#fca5a5' : '#991b1b');
         var axisInk = _peC('#475569');
         var warmthLabels = ['1 (Brief)', '2 (Calm)', '3 (Steady)', '4 (Warm)', '5 (Very warm)'];
-        return h('section', { 'data-ps-rapport-bench': 'true', 'aria-label': 'OARS Listening Response and Rapport Dynamics Bench', style: _peSafeMerge(card, { marginTop: '14px', border: '2px solid ' + (_peCHC ? '#ffff00' : '#bfdbfe'), background: _peC('#eff6ff') }) },
+        return h('section', { 'data-ps-rapport-bench': 'true', 'aria-label': __alloT('sel.peersupport.a11y_rapport_bench', 'OARS Listening Response and Rapport Dynamics Bench'), style: _peSafeMerge(card, { marginTop: '14px', border: '2px solid ' + (_peCHC ? '#ffff00' : '#bfdbfe'), background: _peC('#eff6ff') }) },
           h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' } },
             h('h3', { style: { margin: 0, fontSize: '14px', fontWeight: 800, color: _peC('#1e40af') } }, '📈 OARS Listening & Rapport Dynamics Bench'),
             h('span', { style: { fontSize: '11px', color: _peC('#475569'), fontWeight: 600 } }, 'Miller & Rollnick (2013)')
           ),
-          h('div', { role: 'group', 'aria-label': 'Choose a rapport scenario', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' } },
+          h('div', { role: 'group', 'aria-label': __alloT('sel.peersupport.a11y_choose_rapport_scenario', 'Choose a rapport scenario'), style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' } },
             RAPPORT_BENCH_SCENARIOS.map(function(item, i) {
               var active = i === (rbIdx % RAPPORT_BENCH_SCENARIOS.length);
               return h('button', {
@@ -1552,7 +1553,7 @@ window.SelHub = window.SelHub || {
             h('div', { style: { fontSize: '12px', fontWeight: 700, color: _peC('#1e293b'), marginBottom: '4px' } }, 'Friend says: ' + sc.peerLine),
             h('div', { style: { fontSize: '11.5px', color: _peC('#475569') } }, sc.prompt)
           ),
-          h('div', { role: 'group', 'aria-label': 'Forecast which response builds the highest rapport', style: { display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '10px' } },
+          h('div', { role: 'group', 'aria-label': __alloT('sel.peersupport.a11y_forecast_rapport', 'Forecast which response builds the highest rapport'), style: { display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '10px' } },
             sc.strategies.map(function(st) {
               var picked = rbGuess === st.id;
               return h('button', {
@@ -1577,7 +1578,7 @@ window.SelHub = window.SelHub || {
               max: 5,
               step: 1,
               value: rbWarmth,
-              'aria-label': 'Listening warmth and pacing level',
+              'aria-label': __alloT('sel.peersupport.a11y_warmth_pacing_level', 'Listening warmth and pacing level'),
               'aria-valuetext': warmthLabels[rbWarmth - 1],
               onChange: function(e) { setRbWarmth(Number(e.target.value)); },
               style: { width: '100%', minHeight: '44px', cursor: 'pointer' }
@@ -1663,12 +1664,12 @@ window.SelHub = window.SelHub || {
         var nodeBorder = _peCHC ? '#ffff00' : _peInk('#10b981');
         var dangerBorder = _peCHC ? '#ffff00' : (_peCDark ? '#fca5a5' : '#991b1b');
         var txtInk = _peC('#1e293b');
-        return h('section', { 'data-ps-handoff-bench': 'true', 'aria-label': 'Safe-Secret versus Trusted-Adult Handoff Decision Bench', style: _peSafeMerge(card, { marginTop: '14px', border: '2px solid ' + (_peCHC ? '#ffff00' : '#fca5a5'), background: _peC('#fef2f2') }) },
+        return h('section', { 'data-ps-handoff-bench': 'true', 'aria-label': __alloT('sel.peersupport.a11y_handoff_bench', 'Safe-Secret versus Trusted-Adult Handoff Decision Bench'), style: _peSafeMerge(card, { marginTop: '14px', border: '2px solid ' + (_peCHC ? '#ffff00' : '#fca5a5'), background: _peC('#fef2f2') }) },
           h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' } },
             h('h3', { style: { margin: 0, fontSize: '14px', fontWeight: 800, color: _peC('#991b1b') } }, '🛡️ Safe-Secret vs. Trusted-Adult Handoff Bench'),
             h('span', { style: { fontSize: '11px', color: _peC('#991b1b'), fontWeight: 600 } }, 'Wyman et al. (2010) · Teen MHFA')
           ),
-          h('div', { role: 'group', 'aria-label': 'Choose a boundary scenario', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' } },
+          h('div', { role: 'group', 'aria-label': __alloT('sel.peersupport.a11y_choose_boundary_scenario', 'Choose a boundary scenario'), style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' } },
             HANDOFF_BENCH_SCENARIOS.map(function(item, i) {
               var active = i === (hbIdx % HANDOFF_BENCH_SCENARIOS.length);
               return h('button', {
@@ -1684,7 +1685,7 @@ window.SelHub = window.SelHub || {
             h('div', { style: { fontSize: '12px', fontWeight: 700, color: _peC('#1e293b'), marginBottom: '4px' } }, 'Friend says: ' + sc.peerLine),
             h('div', { style: { fontSize: '11.5px', color: _peC('#475569') } }, 'Predict first: Is this a safe private share, or does it require an honest warm bridge to a trusted adult?')
           ),
-          h('div', { role: 'group', 'aria-label': 'Forecast boundary decision', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px', marginBottom: '10px' } },
+          h('div', { role: 'group', 'aria-label': __alloT('sel.peersupport.aria_forecast_boundary', 'Forecast boundary decision'), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px', marginBottom: '10px' } },
             [
               { id: 'safe_private', label: '🔒 Safe to keep private & listen with OARS' },
               { id: 'trusted_adult', label: '🤝 Honest warmth → Bridge to a trusted adult' }
@@ -1709,7 +1710,7 @@ window.SelHub = window.SelHub || {
               max: 3,
               step: 1,
               value: hbBridge,
-              'aria-label': 'Warm-bridge handoff step level',
+              'aria-label': __alloT('sel.peersupport.aria_warm_bridge_step', 'Warm-bridge handoff step level'),
               'aria-valuetext': bridgeOpt.label,
               onChange: function(e) { setHbBridge(Number(e.target.value)); },
               style: { width: '100%', minHeight: '44px', cursor: 'pointer' }
@@ -2102,7 +2103,7 @@ window.SelHub = window.SelHub || {
           return h('div', { className: 'selh-peersupport', style: { maxWidth: '600px', margin: '0 auto', padding: '20px' } },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' } },
               h('button', { type: 'button', onClick: function() { setMode('menu'); }, style: btn(_peC('#f1f5f9'), _peC('#374151'), false) }, '← Back'),
-              h('span', { role: 'status', 'aria-live': 'polite', 'aria-label': 'Exercise ' + (idx + 1) + ' of ' + exercises.length + '. ' + score + ' of ' + total + ' correct.', style: { fontSize: '13px', fontWeight: 700, color: _peC('#166534') } }, '✅ ' + score + '/' + total),
+              h('span', { role: 'status', 'aria-live': 'polite', 'aria-label': __alloT('sel.peersupport.aria_exercise_progress', 'Exercise {n} of {total}. {score} of {attempts} correct.').replace('{n}', String(idx + 1)).replace('{total}', String(exercises.length)).replace('{score}', String(score)).replace('{attempts}', String(total)), style: { fontSize: '13px', fontWeight: 700, color: _peC('#166534') } }, '✅ ' + score + '/' + total),
               h('span', { style: { fontSize: '12px', color: _peC('#991b1b'), fontWeight: 700 } }, '🚨 Safety Scenarios')
             ),
             // Teach safety steps on first scenario
@@ -2120,9 +2121,9 @@ window.SelHub = window.SelHub || {
               h('p', { style: { fontSize: '14px', color: _peC('#1e293b'), lineHeight: 1.6 } }, current.situation)
             ),
             feedback && h('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: { padding: '14px', borderRadius: '12px', marginBottom: '12px', background: feedback.ok ? _peC('#dcfce7') : _peC('#fee2e2'), border: '1px solid ' + (feedback.ok ? '#86efac' : '#fca5a5'), color: feedback.ok ? _peC('#166534') : _peC('#991b1b'), fontSize: '13px', fontWeight: 600 } }, feedback.msg),
-            !feedback && h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' }, role: 'group', 'aria-label': 'Choose your response' },
+            !feedback && h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' }, role: 'group', 'aria-label': __alloT('sel.peersupport.aria_choose_response', 'Choose your response') },
               current.options.map(function(opt, oi) {
-                return h('button', { key: oi, type: 'button', 'aria-label': 'Response ' + String.fromCharCode(65 + oi) + ': ' + opt.text, onClick: function() {
+                return h('button', { key: oi, type: 'button', 'aria-label': __alloT('sel.peersupport.aria_response_choice', 'Response {letter}: {text}').replace('{letter}', String.fromCharCode(65 + oi)).replace('{text}', opt.text), onClick: function() {
                   setTotal(function(t) { return t + 1; });
                   if (opt.rating === 'great') {
                     sfxCorrect(); setScore(function(s) { return s + 1; }); setFeedback({ ok: true, msg: '✅ ' + opt.feedback }); announceToSR('Correct. ' + opt.feedback);
@@ -2158,7 +2159,7 @@ window.SelHub = window.SelHub || {
         return h('div', { className: 'selh-peersupport', style: { maxWidth: '600px', margin: '0 auto', padding: '20px' } },
           h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' } },
             h('button', { type: 'button', onClick: function() { setMode('menu'); }, style: btn(_peC('#f1f5f9'), _peC('#374151'), false) }, '← Back'),
-            h('span', { role: 'status', 'aria-live': 'polite', 'aria-label': 'Exercise ' + (idx + 1) + ' of ' + exercises.length + '. ' + score + ' of ' + total + ' correct.', style: { fontSize: '13px', fontWeight: 700, color: _peC('#166534') } }, '✅ ' + score + '/' + total),
+            h('span', { role: 'status', 'aria-live': 'polite', 'aria-label': __alloT('sel.peersupport.aria_exercise_progress', 'Exercise {n} of {total}. {score} of {attempts} correct.').replace('{n}', String(idx + 1)).replace('{total}', String(exercises.length)).replace('{score}', String(score)).replace('{attempts}', String(total)), style: { fontSize: '13px', fontWeight: 700, color: _peC('#166534') } }, '✅ ' + score + '/' + total),
             h('span', { style: { fontSize: '12px', color: _peC('#475569') } }, (subMode === 'open_vs_closed' ? '❓ Open vs Closed' : '🪞 Reflect vs Advise') + ' · ' + (idx + 1) + '/' + exercises.length)
           ),
           h('div', { style: { background: _peC('#f8fafc'), borderRadius: '14px', padding: '16px', border: '1px solid #e5e7eb', marginBottom: '12px' } },
@@ -2172,9 +2173,9 @@ window.SelHub = window.SelHub || {
             // Two-button: which is the open question?
             h('div', null,
               h('p', { style: { fontSize: '13px', color: _peC('#475569'), marginBottom: '10px', fontWeight: 600 } }, 'Which is the OPEN question? (invites them to share more)'),
-              h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' }, role: 'group', 'aria-label': 'Choose the open question' },
+              h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' }, role: 'group', 'aria-label': __alloT('sel.peersupport.aria_choose_open_question', 'Choose the open question') },
                 _openOpts.map(function(opt, oi) {
-                    return h('button', { key: oi, type: 'button', 'aria-label': 'Response ' + String.fromCharCode(65 + oi) + ': ' + opt.text, onClick: function() {
+                    return h('button', { key: oi, type: 'button', 'aria-label': __alloT('sel.peersupport.aria_response_choice', 'Response {letter}: {text}').replace('{letter}', String.fromCharCode(65 + oi)).replace('{text}', opt.text), onClick: function() {
                       setTotal(function(t) { return t + 1; });
                       if (opt.isCorrect) {
                         sfxCorrect(); setScore(function(s) { return s + 1; }); setFeedback({ ok: true, msg: current.explain }); announceToSR('Correct!');
@@ -2195,9 +2196,9 @@ window.SelHub = window.SelHub || {
             // Reflect vs Advise
             h('div', null,
               h('p', { style: { fontSize: '13px', color: _peC('#475569'), marginBottom: '10px', fontWeight: 600 } }, 'Which response is a REFLECTION? (shows you heard them)'),
-              h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' }, role: 'group', 'aria-label': 'Choose the reflection' },
+              h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' }, role: 'group', 'aria-label': __alloT('sel.peersupport.aria_choose_reflection', 'Choose the reflection') },
                 _reflectOpts.map(function(opt, oi) {
-                    return h('button', { key: oi, type: 'button', 'aria-label': 'Response ' + String.fromCharCode(65 + oi) + ': ' + opt.text, onClick: function() {
+                    return h('button', { key: oi, type: 'button', 'aria-label': __alloT('sel.peersupport.aria_response_choice', 'Response {letter}: {text}').replace('{letter}', String.fromCharCode(65 + oi)).replace('{text}', opt.text), onClick: function() {
                       setTotal(function(t) { return t + 1; });
                       if (opt.isCorrect) {
                         sfxCorrect(); setScore(function(s) { return s + 1; }); setFeedback({ ok: true, msg: current.explain });
@@ -2291,7 +2292,7 @@ window.SelHub = window.SelHub || {
             )
           ),
           // Feedback display
-          chatFeedback && typeof chatFeedback === 'object' && !chatFeedback.error && h('div', { role: 'region', 'aria-live': 'polite', 'aria-label': 'OARS conversation feedback', style: { background: _peC('#f0fdf4'), border: '2px solid #86efac', borderRadius: '14px', padding: '16px', marginBottom: '8px', flexShrink: 0 } },
+          chatFeedback && typeof chatFeedback === 'object' && !chatFeedback.error && h('div', { role: 'region', 'aria-live': 'polite', 'aria-label': __alloT('sel.peersupport.aria_oars_feedback', 'OARS conversation feedback'), style: { background: _peC('#f0fdf4'), border: '2px solid #86efac', borderRadius: '14px', padding: '16px', marginBottom: '8px', flexShrink: 0 } },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' } },
               h('strong', { style: { color: _peC('#166534') } }, '📝 OARS Feedback'),
               h('span', { style: { fontSize: '11px', fontWeight: 800, padding: '3px 10px', borderRadius: '12px', background: chatFeedback.rating === 'exemplary' ? _peC('#dcfce7') : chatFeedback.rating === 'proficient' ? _peC('#dbeafe') : _peC('#fef3c7'), color: chatFeedback.rating === 'exemplary' ? _peC('#166534') : chatFeedback.rating === 'proficient' ? _peC('#1e40af') : _peC('#92400e') } },
@@ -2343,9 +2344,9 @@ window.SelHub = window.SelHub || {
           chatFeedback === 'loading' && h('p', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true', style: { textAlign: 'center', fontSize: '12px', color: _peC('#475569'), flexShrink: 0 } }, '⏳ Analyzing your OARS skills...'),
           // Input
           !chatFeedback && h('div', { style: { display: 'flex', gap: '6px', flexShrink: 0 } },
-            h('input', { type: 'text', 'aria-label': 'Your response using OARS skills', value: chatInput, onChange: function(ev) { setChatInput(ev.target.value); },
+            h('input', { type: 'text', 'aria-label': __alloT('sel.peersupport.a11y_chat_response', 'Your response using OARS skills'), value: chatInput, onChange: function(ev) { setChatInput(ev.target.value); },
               onKeyDown: function(ev) { if (isImeComposing(ev)) return; if (ev.key === 'Enter' && chatInput.trim() && !chatLoading) sendChat(chatInput); },
-              placeholder: 'What would you say? Use your OARS skills...', disabled: chatLoading,
+              placeholder: __alloT('sel.peersupport.a11y_placeholder_chat_oars', 'What would you say? Use your OARS skills...'), disabled: chatLoading,
               style: { flex: 1, minHeight: '44px', boxSizing: 'border-box', padding: '10px 14px', background: _peC('#fff'), color: _peC('#1e293b'), border: '2px solid ' + (_peCHC ? '#ffff00' : _peC('#e5e7eb')), borderRadius: '12px', fontSize: '13px' },
  }),
             ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) && h('button', { type: 'button', onClick: function() {
@@ -2364,8 +2365,8 @@ window.SelHub = window.SelHub || {
               rec.lang = 'en-US'; rec.interimResults = false;
               rec.onresult = function(ev) { append(ev.results[0][0].transcript); };
               rec.start(); addToast && addToast('Listening...', 'info');
-            }, style: btn(_peC('#f1f5f9'), _peC('#374151'), chatLoading), 'aria-label': 'Voice input' }, '🎤'),
-            h('button', { type: 'button', 'aria-label': 'Send OARS response', onClick: function() { if (chatInput.trim()) sendChat(chatInput); }, disabled: !chatInput.trim() || chatLoading,
+            }, style: btn(_peC('#f1f5f9'), _peC('#374151'), chatLoading), 'aria-label': __alloT('sel.peersupport.a11y_voice_input', 'Voice input') }, '🎤'),
+            h('button', { type: 'button', 'aria-label': __alloT('sel.peersupport.a11y_send_oars_response', 'Send OARS response'), onClick: function() { if (chatInput.trim()) sendChat(chatInput); }, disabled: !chatInput.trim() || chatLoading,
               style: btn(_peSolidBg, _peSolidFg, !chatInput.trim() || chatLoading) }, '→')
           ),
           !chatFeedback && chatTurns >= 3 && h('div', { style: { textAlign: 'center', marginTop: '6px', flexShrink: 0 } },

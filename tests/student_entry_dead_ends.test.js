@@ -91,7 +91,7 @@ describe('a student on a phone (one tab at a time)', () => {
   });
   it('the header buttons wrap instead of spilling off the left edge (Join Class sat at x = -42 at 390 px)', () => {
     for (const f of ['view_header_source.jsx', 'view_header_module.js', 'desktop/web-app/public/view_header_module.js']) {
-      expect(readFileSync(f, 'utf8'), f).toContain('ml-auto min-w-0 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2');
+      expect(readFileSync(f, 'utf8'), f).toContain('ms-auto min-w-0 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2');
     }
   });
 });

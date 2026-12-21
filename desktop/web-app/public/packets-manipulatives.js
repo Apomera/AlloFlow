@@ -8,6 +8,27 @@
   var MAX_STUDENTS = 40;
   var MAX_REOPEN_BYTES = 60 * 1024 * 1024;
 
+  function studioHelpers() {
+    return (typeof window !== 'undefined' && window.AlloPacketStudioHelpers) ? window.AlloPacketStudioHelpers : null;
+  }
+  function parseJsonHelper(raw, fallback) {
+    var sh = studioHelpers();
+    if (sh && typeof sh.safeJsonParse === 'function') return sh.safeJsonParse(raw, { fallback: fallback });
+    if (typeof raw !== 'string' || !raw) return fallback;
+    try {
+      return JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) {
+      return fallback;
+    }
+  }
+  function fileWithinLimit(file, maxBytes) {
+    var sh = studioHelpers();
+    if (sh && typeof sh.isFileWithinLimit === 'function') return sh.isFileWithinLimit(file, maxBytes);
+    return !!(file && typeof file.size === 'number' && Number.isFinite(file.size) && file.size >= 0 && file.size <= maxBytes);
+  }
+
   var FORMAT_HINTS = {
     manip_base_ten: 'One problem per line: TargetNumber | Prompt | value or exact | optional start=H,T,O | optional hint | optional example=.... Example: 34 | Build 34 with base-ten blocks. | value',
     manip_fraction_bars: 'One problem per line: equiv|exact|add, TargetFrac (e.g. 2/4), Prompt, optional refs (1/2 or 1/2+1/4), optional hint. Or: compare | 2/3 > 3/6 | Prompt | optional hint.',
@@ -125,7 +146,13 @@
   function remember() {
     try {
       var toSave = Object.assign({}, state, { teacherCode: '', readAloudRule: READ_ALOUD_RULE });
-      localStorage.setItem(STORE_KEY, JSON.stringify(toSave));
+      var serialized = JSON.stringify(toSave);
+      var sh = studioHelpers();
+      if (sh && typeof sh.writeStorageItem === 'function' && typeof window !== 'undefined') {
+        sh.writeStorageItem(window, STORE_KEY, serialized);
+      } else {
+        localStorage.setItem(STORE_KEY, serialized);
+      }
     } catch (_) {}
   }
 
@@ -133,13 +160,18 @@
   function readSharedUdlDefaults() {
     var empty = { fontFamily: '', pageSize: '', form: '', bilingualLang: '' };
     try {
-      var ls = typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
-      if (!ls || typeof ls.getItem !== 'function') return empty;
-      var raw = ls.getItem(SHARED_UDL_KEY);
+      var sh = studioHelpers();
+      var winRef = typeof window !== 'undefined' ? window : null;
+      var raw = '';
+      if (sh && typeof sh.readStorageItem === 'function' && winRef) {
+        raw = sh.readStorageItem(winRef, SHARED_UDL_KEY, '') || '';
+      } else {
+        var ls = winRef ? winRef.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
+        if (!ls || typeof ls.getItem !== 'function') return empty;
+        raw = ls.getItem(SHARED_UDL_KEY);
+      }
       if (!raw) return empty;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = parseJsonHelper(raw, null);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
       var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
@@ -168,11 +200,12 @@
   function recall() {
     var base = defaultState();
     try {
-      var raw = localStorage.getItem(STORE_KEY);
+      var sh = studioHelpers();
+      var raw = (sh && typeof sh.readStorageItem === 'function' && typeof window !== 'undefined')
+        ? sh.readStorageItem(window, STORE_KEY, '')
+        : localStorage.getItem(STORE_KEY);
       if (!raw) return applySharedUdlDefaults(base);
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = parseJsonHelper(raw, null);
       if (!parsed || typeof parsed !== 'object') return base;
       if (builder.ACTIVITIES.indexOf(parsed.activity) >= 0) base.activity = parsed.activity;
       if (typeof parsed.starterId === 'string') base.starterId = parsed.starterId;
@@ -2051,17 +2084,31 @@
         said.textContent = 'Copied activity summary to clipboard.';
         announce('Copied activity summary to clipboard.');
       };
+      var onFail = function () {
+        said.textContent = 'Could not copy activity summary on this browser.';
+      };
+      var sh = studioHelpers();
+      if (sh && typeof sh.copyTextSafe === 'function') {
+        sh.copyTextSafe(text, document, window, { onOk: onCopied, onFail: onFail });
+        return;
+      }
       var execFallback = function () {
         try {
           if (document.body && typeof document.execCommand === 'function') {
+            var prev = document.activeElement;
             var ta = document.createElement('textarea');
-            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-            document.body.appendChild(ta); ta.focus(); ta.select();
-            var ok = document.execCommand('copy'); document.body.removeChild(ta);
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            var ok = false;
+            try { ta.focus(); ta.select(); ok = document.execCommand('copy'); }
+            finally {
+              if (ta.parentNode) ta.parentNode.removeChild(ta);
+              if (prev && typeof prev.focus === 'function') { try { prev.focus({ preventScroll: true }); } catch (_) { try { prev.focus(); } catch (__) {} } }
+            }
             if (ok) { onCopied(); return; }
           }
         } catch (_) {}
-        said.textContent = 'Could not copy activity summary on this browser.';
+        onFail();
       };
       try {
         if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
@@ -2212,6 +2259,11 @@
     var ho = window.AlloPacketHandoff;
     if (ho && typeof ho.startDownload === 'function') {
       if (!ho.startDownload(document, blob, filename)) throw new Error(CANNOT_SAVE_SAID);
+      return;
+    }
+    var sh = studioHelpers();
+    if (sh && typeof sh.downloadBlob === 'function' && window.URL && typeof window.URL.createObjectURL === 'function') {
+      if (!sh.downloadBlob(document, window, filename, blob, (blob && blob.type) || undefined, { revokeMs: 60000 })) throw new Error(CANNOT_SAVE_SAID);
       return;
     }
     var url = URL.createObjectURL(blob);
@@ -2376,7 +2428,7 @@
 
   function handleReopenFile(file) {
     if (!file) return;
-    if (file.size > MAX_REOPEN_BYTES) {
+    if (typeof file.size === 'number' && !fileWithinLimit(file, MAX_REOPEN_BYTES)) {
       reopenPending = null;
       showReopenNote('That file is larger than 60 MB.', [], null);
       return;

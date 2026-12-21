@@ -1968,7 +1968,7 @@
         var rounded = Math.round(numeric * 10) / 10;
         return h('div', { key: gene.id, className: 'cal-bar-row' },
           h('span', { title: gene.name }, gene.id),
-          h('span', { className: 'cal-bar-track', role: 'img', 'aria-label': gene.id + ' ' + (metricLabel || 'teaching-normalized evidence') + ' ' + rounded + ' out of 100' },
+          h('span', { className: 'cal-bar-track', role: 'img', 'aria-label': __alloT('stem.cellatlas.bar_track_aria', '{gene} {metric} {value} out of 100').replace('{gene}', gene.id).replace('{metric}', metricLabel || __alloT('stem.cellatlas.teaching_normalized_evidence', 'teaching-normalized evidence')).replace('{value}', String(rounded)) },
             h('span', { className: 'cal-bar-fill', style: { width: Math.max(0, Math.min(100, numeric)) + '%', background: color || '#0f766e' } })),
           h('b', null, rounded));
       }
@@ -2705,7 +2705,10 @@
                 role: 'button',
                 tabIndex: 0,
                 'aria-pressed': isSelected ? 'true' : 'false',
-                'aria-label': cell.label + ', cluster ' + cluster.number + ', ' + selectedGene.id + ' ' + (cluster.available ? metricWords + ' ' + valueText : 'not represented in snapshot') + (model.mode === 'real' && cluster.available ? ', ' + cluster.cellCount + ' real cells' : ''),
+                'aria-label': (cluster.available
+                  ? __alloT('stem.cellatlas.cluster_available_aria', '{label}, cluster {num}, {gene} {metric} {value}').replace('{label}', cell.label).replace('{num}', String(cluster.number)).replace('{gene}', selectedGene.id).replace('{metric}', metricWords).replace('{value}', valueText)
+                  : __alloT('stem.cellatlas.cluster_missing_aria', '{label}, cluster {num}, {gene} not represented in snapshot').replace('{label}', cell.label).replace('{num}', String(cluster.number)).replace('{gene}', selectedGene.id))
+                  + (model.mode === 'real' && cluster.available ? __alloT('stem.cellatlas.cluster_real_cells_suffix', ', {count} real cells').replace('{count}', String(cluster.cellCount)) : ''),
                 'data-cluster': cell.id,
                 'data-value': cluster.value === null ? '' : String(cluster.value),
                 'data-dots': String(cluster.dotCount),
@@ -3848,7 +3851,7 @@
           h('div', { className: 'cal-route-head' },
             h('strong', { id: 'cal-route-title' }, 'Evidence route'),
             h('span', null, routeDoneCount + '/5 milestones')),
-          h('div', { className: 'cal-route-bar', role: 'progressbar', 'aria-label': __alloT('stem.cellatlas.a11y_evidence_route_progress', 'Evidence route progress'), 'aria-valuemin': '0', 'aria-valuemax': '5', 'aria-valuenow': String(routeDoneCount), 'aria-valuetext': routeDoneCount + ' of 5 milestones complete' },
+          h('div', { className: 'cal-route-bar', role: 'progressbar', 'aria-label': __alloT('stem.cellatlas.a11y_evidence_route_progress', 'Evidence route progress'), 'aria-valuemin': '0', 'aria-valuemax': '5', 'aria-valuenow': String(routeDoneCount), 'aria-valuetext': __alloT('stem.cellatlas.route_milestones_valuetext', '{n} of 5 milestones complete').replace('{n}', String(routeDoneCount)) },
             h('span', { style: { width: routePercent + '%' } })),
           h('div', { className: 'cal-route-steps', role: 'list' },
             routeSteps.map(function (step) {

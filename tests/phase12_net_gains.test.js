@@ -138,7 +138,10 @@ describe('Phase 12 Wave 1 — Core engine, pipeline, provenance & handlers', () 
 
     const hostH = read('host_handlers_module.js');
     expect(hostH).toMatch(/autoRemoveWords\s*&&\s*imageUrl/);
-    expect(hostH).toMatch(/_analysisSourceUndo\.size\s*>=?\s*20/);
+    // ad0d7b53b8 replaced per-handler _analysisSourceUndo (cap 20) with the unified textUndoRef stack (60 steps / ~8MB).
+    expect(hostH).toMatch(/const _applyTextDomain\s*=/);
+    expect(hostH).toMatch(/const _shiftTextStack\s*=/);
+    expect(read('desktop/web-app/src/App.jsx')).toMatch(/h\.undo\.length\s*>\s*60\s*\|\|\s*\(total\s*>\s*8000000/);
 
     const audioH = read('audio_helpers_module.js');
     expect(audioH).toContain('Object.create(null)');

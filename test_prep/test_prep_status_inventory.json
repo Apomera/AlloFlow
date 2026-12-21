@@ -4,7 +4,7 @@
   "limitation": "Records existing labels and file hashes only. Draft and pending QA items still need educational review. The historical review does not certify the current files.",
   "historicalReview": {
     "file": "test_prep_assistant_review_2026-07-16.json",
-    "sha256": "18ecfdf20780667b453f9c90d16b60b838b3276b9d33f0bf577b6e0060c42ef0"
+    "sha256": "ce0c24ce359db40ac5be659e9f03dfa87577273f0d512fa8e5764365aec712bf"
   },
   "perPack": [
     {

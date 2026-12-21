@@ -178,7 +178,7 @@ describe('4. Class Analytics shows the rounds', () => {
     expect(src).toContain("definitionDetective: 'definitionDetective',\n          fillTheGap: 'fillTheGap',\n          symbolRunner: 'symbolRunner'\n        };");
     expect(src).toContain('        definitionDetective: null,\n        fillTheGap: null,\n        symbolRunner: null,\n');
     expect(src).toContain("key: 'symbolRunner',\n      label: 'Symbol Runner',");
-    expect(src).toContain('_acSrRounds(React.createElement, t, selectedStudent), selectedStudent.data?.labelChallengeResults');
+    expect(src).toContain('_acSrRounds(React.createElement, t, selectedStudent), selectedLabels.length > 0 &&');
     for (const copy of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
       expect(read(path.join(copy, 'student_analytics_module.js')) === src, copy).toBe(true);
     }

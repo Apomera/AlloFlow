@@ -45,6 +45,19 @@
 </header>
 <main class="maker" id="main" tabindex="-1">
   <div class="wrap">
+    <div class="mr-lang-bar">
+      <label for="mr-home-lang">Home language (optional)</label>
+      <select id="mr-home-lang" aria-describedby="mr-home-lang-note">
+        <option value="">None (English only)</option>
+        <option value="es">Español (Spanish)</option>
+        <option value="pt">Português (Portuguese)</option>
+        <option value="fr">Français (French)</option>
+        <option value="ar">العربية (Arabic)</option>
+        <option value="vi">Tiếng Việt (Vietnamese)</option>
+        <option value="zh">简体中文 (Chinese)</option>
+      </select>
+      <span id="mr-home-lang-note" class="hint">Key words &amp; family note. Built in offline.</span>
+    </div>
     <section id="mr-picker" aria-labelledby="mr-title">
       <h1 id="mr-title">Visual math lessons</h1>
       <p class="lead">Show one example, build a model together, then see whether the learner can use the idea twice without help.</p>
@@ -143,6 +156,8 @@
           <p id="mr-goal"></p>
           <div id="mr-picture" class="mr-art"></div>
           <p id="mr-question"></p>
+          <div id="mr-preview-listen"></div>
+          <div id="mr-lang-box"></div>
           <section id="mr-reteach" class="mr-step" hidden>
             <h3 id="mr-ask"></h3>
             <p class="hint">Ask for a first step and an explanation. This practice is unscored.</p>
@@ -243,6 +258,7 @@
       <p class="hint">For a longer session, open <a href="packets-math-teach.html">Math Facts</a>, <a href="packets-fraction-teach.html">Fraction Comparisons</a> or <a href="packets-word-problem-teach.html">Word Problems</a>. Bring saved CSV files to <a href="packets-results.html">Results</a>.</p>
     </section>
     <section id="mr-board" aria-label="Math lesson" hidden></section>
+    <p id="mr-listen-status" class="hint mr-listen-status" role="status" aria-live="polite"></p>
     <noscript>Turn on JavaScript to open the visual lessons.</noscript>
   </div>
 </main>

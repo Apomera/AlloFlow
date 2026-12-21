@@ -25,11 +25,13 @@ describe('the empty Create screen shows each way in once', () => {
     expect(after.indexOf('</>}')).toBeGreaterThan(after.indexOf("key: 'find'"));
     expect(after.indexOf('</>}')).toBeLessThan(after.indexOf('{history.length > 0 && !guidedMode && ('));
   });
-  it('the paste button stays on every width', () => {
+  it('the paste button stays whenever the sidebar does not already show it', () => {
     const paste = SRC.lastIndexOf("{t('sidebar.source_paste_or_type') || 'Paste or type your own text'}", at);
     expect(paste).toBeGreaterThan(0);
-    // The branch opens after the paste button, so the button is outside it.
+    // The narrow starting-point cards open after the paste button, while wide screens with a visible sidebar paste control show the example lesson instead of duplicating Paste.
     expect(SRC.lastIndexOf('{!isWide && <>', at)).toBeGreaterThan(paste);
-    expect(SRC.slice(SRC.lastIndexOf('{isTeacherMode && !guidedMode && (', paste), paste)).not.toContain('isWide');
+    const gate = SRC.slice(SRC.lastIndexOf('{isTeacherMode && !guidedMode && (', paste), paste);
+    expect(gate).toContain('{isWide && sidebarHasPaste ? (');
+    expect(gate).toContain('data-empty-lesson-sample');
   });
 });

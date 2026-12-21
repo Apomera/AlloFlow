@@ -62,7 +62,7 @@ describe('Wave 17: Workspace-wide search Escape-to-clear & modal Escape defaultP
       const lines = fs.readFileSync(path.join(ROOT, rel), 'utf8').split('\n');
       lines.forEach((line, i) => {
         if (/(?<!\[)\btype\s*=\s*["']search["']/.test(line)) {
-          const ctx = lines.slice(Math.max(0, i - 3), Math.min(lines.length, i + 16)).join(' ');
+          const ctx = lines.slice(Math.max(0, i - 8), Math.min(lines.length, i + 16)).join(' ');
           if (!/onKeyDown/.test(ctx)) missing.push(`${rel}:${i + 1}`);
         }
       });

@@ -1103,10 +1103,10 @@ const AppStylesStatic = React.memo(() => (
         @media screen { .theme-contrast .bg-indigo-700, .theme-contrast .bg-indigo-900 { background-color: #000000 !important; border-bottom: 4px solid #ffff00 !important; } }
         @media screen { .theme-contrast button { background-color: #000000 !important; border: 2px solid #00ff00 !important; color: #00ff00 !important; font-weight: bold !important; } }
         @media screen { .theme-contrast button[style*="gradient"], .theme-contrast button[class*="bg-gradient"] { background-image: none !important; } }
-        @media screen { .theme-contrast button:hover { background-color: #00ff00 !important; color: #000000 !important; } }
-        @media screen { .theme-contrast button:hover * { color: #000000 !important; } }
+        @media screen { .theme-contrast button:hover:where(:not(:disabled):not([aria-disabled="true"])) { background-color: #00ff00 !important; color: #000000 !important; } }
+        @media screen { .theme-contrast button:hover:where(:not(:disabled):not([aria-disabled="true"])) * { color: #000000 !important; } }
         /* A badge inside a hovered button gets black text from the rule above, so it cannot keep its own black background. */
-        @media screen { .theme-contrast button:hover :is(span, div, p, strong, em, small)[class*="bg-"]:not(:empty):not([data-stem-tool-surface] *) { background-color: #00ff00 !important; } }
+        @media screen { .theme-contrast button:hover:where(:not(:disabled):not([aria-disabled="true"])) :is(span, div, p, strong, em, small)[class*="bg-"]:not(:empty):not([data-stem-tool-surface] *) { background-color: #00ff00 !important; } }
         @media screen { .theme-contrast [data-stem-tool-shell] button[aria-selected="true"], .theme-contrast [data-stem-tool-shell] button[aria-pressed="true"] { border-color: #ffff00 !important; box-shadow: inset 0 0 0 4px #ffff00 !important; } }
         @media screen { .theme-contrast [data-stem-tool-shell] button[aria-selected="true"]:hover:not(:focus-visible), .theme-contrast [data-stem-tool-shell] button[aria-pressed="true"]:hover:not(:focus-visible) { box-shadow: inset 0 0 0 2px #000000, inset 0 0 0 5px #ffff00 !important; } }
         @media screen { .theme-contrast [data-stem-tool-shell] button[aria-selected="true"]:focus-visible, .theme-contrast [data-stem-tool-shell] button[aria-pressed="true"]:focus-visible { box-shadow: inset 0 0 0 4px #ffff00, 0 0 0 6px #000000, 0 0 0 10px #ffff00 !important; } }

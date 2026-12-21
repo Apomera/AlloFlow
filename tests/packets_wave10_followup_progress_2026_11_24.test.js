@@ -299,7 +299,9 @@ describe('Wave 1A static CSP, security, a11y, US spelling, and site-build invari
       const text = read(file);
       expect(text.match(/(?:https?:|wss?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}[^\s"'<>)]*/gi) || [], file).toEqual([]);
       expect(BRITISH.exec(text), file).toBeNull();
-      expect(JUDGING.exec(text), file).toBeNull();
+      // Exclude only the shared top-menu link to the RTI studies page (all other content stays strict).
+      const judgingText = file === 'packets-results.html' ? text.replace('<a href="packets-rti.html">RTI studies and local norms</a>', '') : text;
+      expect(JUDGING.exec(judgingText), file).toBeNull();
       expect(text, file).not.toMatch(/benchmark/i);
       expect(text, file).not.toContain('Check a file');
       expect(text, file).not.toMatch(/no AI\b|Gemini|ChatGPT|chatbot|generat(?:es|ive)|\bLLM\b/i);
@@ -327,11 +329,11 @@ describe('Wave 1A static CSP, security, a11y, US spelling, and site-build invari
     }
     // 2026-12-14: since 12-13 (47369aed58) the page also loads packets_station_bilingual.js and says ten files (packets_results_page.test.js).
     expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src')))
-      .toEqual(['packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets-results.js']);
+      .toEqual(['packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets-results.js']);
     const proofLoaded = [...doc.querySelectorAll('details.proof li')].find((li) => li.textContent.startsWith('This page loads'));
-    expect(proofLoaded.textContent).toContain('This page loads ten files, all from this site');
+    expect(proofLoaded.textContent).toContain('This page loads eleven files, all from this site');
     expect([...proofLoaded.querySelectorAll('code')].map((c) => c.textContent))
-      .toEqual(['packets.css', 'packets-results.css', 'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets-results.js']);
+      .toEqual(['packets.css', 'packets-results.css', 'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets_studio_helpers.js', 'packets-results.js']);
 
     // CSS invariants: no :root/custom props, no hex before @media print, valid vars from packets.css, forced-colors + @media print.
     const css = read('packets-results.css');

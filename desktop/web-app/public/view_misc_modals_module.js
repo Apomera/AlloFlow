@@ -1168,9 +1168,9 @@ function UDLGuideModal(props) {
       role: "dialog",
       "aria-labelledby": "udl-guide-title",
       "data-misc-modal": "true",
-      style: { zIndex: showStemLab ? 10490 : void 0, maxWidth: isUDLGuideExpanded ? void 0 : "calc(100vw - 2rem)", bottom: "calc(1rem + var(--alloflow-host-corner-clear, 0px))" },
+      style: { zIndex: showStemLab ? 10490 : void 0, maxWidth: isUDLGuideExpanded ? void 0 : "calc(100vw - 2rem)", top: "clamp(1rem, 8vh, 96px)", bottom: "calc(min(1rem, 16px) + var(--alloflow-host-corner-clear, 0px))" },
       "data-udl-guide-dock": isUDLGuideExpanded ? void 0 : "",
-      className: `allo-docsuite fixed z-[100] rounded-2xl flex flex-col motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:slide-in-from-right-5 duration-300 overflow-hidden transition-all ${isUDLGuideExpanded ? "inset-4 top-24" : "top-24 end-4 w-96"} ${isSpotlightMode ? "opacity-20 hover:opacity-100 pointer-events-none hover:pointer-events-auto" : "opacity-100"} ${chatStyles.container}`
+      className: `allo-docsuite fixed z-[100] rounded-2xl flex flex-col motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:slide-in-from-right-5 duration-300 overflow-y-auto overflow-x-hidden transition-all ${isUDLGuideExpanded ? "inset-4 top-24" : "top-24 end-4 w-96"} ${isSpotlightMode ? "opacity-20 hover:opacity-100 pointer-events-none hover:pointer-events-auto" : "opacity-100"} ${chatStyles.container}`
     },
     /* @__PURE__ */ React.createElement("div", { className: `p-4 flex justify-between items-center shrink-0 ${chatStyles.header}` }, /* @__PURE__ */ React.createElement("h2", { id: "udl-guide-title", className: "flex items-center gap-2 font-bold text-base" }, /* @__PURE__ */ React.createElement(HelpCircle, { size: 18, "aria-hidden": "true" }), " ", tx("chat_guide.header", "AI Guide & Assistant")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
       "button",

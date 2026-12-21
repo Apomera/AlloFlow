@@ -3461,7 +3461,7 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'flex items-center gap-2' },
             h('label', { htmlFor: 'volume-net-fold', className: 'text-[0.6875rem] font-bold text-emerald-700' }, __alloT('stem.volume.flat', 'Flat')),
             h('input', { id: 'volume-net-fold', 'aria-label': __alloT('stem.volume.fold_the_net_from_flat_0_to_fully_fold', 'Fold the net from flat (0) to fully folded (1)'),
-              'aria-valuetext': Math.round(netFold * 100) + ' percent folded',
+              'aria-valuetext': __alloT('stem.volume.net_fold_valuetext', '{pct} percent folded').replace('{pct}', String(Math.round(netFold * 100))),
               type: 'range', min: '0', max: '1', step: '0.02',
               value: netFold,
               onChange: function(e) {
@@ -3500,7 +3500,7 @@ window.StemLab = window.StemLab || {
               className: 'px-2 py-1 text-[0.6875rem] font-bold bg-emerald-700 text-white rounded hover:bg-emerald-800'
             }, __alloT('stem.volume.animate', '▶ Animate'))
           ),
-          h('div', { 'data-vol-fig': 'net-fold', role: 'img', 'aria-label': 'Net of a ' + l + ' by ' + w + ' by ' + hh + ' prism, ' + Math.round(foldT * 100) + ' percent folded. Front ' + l + ' by ' + hh + ', top and bottom ' + l + ' by ' + w + ', left and right ' + w + ' by ' + hh + ', back ' + l + ' by ' + hh + '.',
+          h('div', { 'data-vol-fig': 'net-fold', role: 'img', 'aria-label': __alloT('stem.volume.net_fold_fig_aria', 'Net of a {l} by {w} by {h} prism, {pct} percent folded. Front {l} by {h}, top and bottom {l} by {w}, left and right {w} by {h}, back {l} by {h}.').replace(/\{l\}/g, String(l)).replace(/\{w\}/g, String(w)).replace(/\{h\}/g, String(hh)).replace('{pct}', String(Math.round(foldT * 100))),
             style: { perspective: '1100px', minHeight: (contH + 16) + 'px', display: 'flex', justifyContent: 'center', alignItems: 'flex-start', paddingTop: 8, overflow: 'hidden' } },
             h('div', { 'aria-hidden': 'true', style: { position: 'relative', width: contW + 'px', height: contH + 'px', transformStyle: 'preserve-3d', transform: stageTurn, transformOrigin: ((w + l / 2) * u) + 'px ' + ((w + hh / 2) * u) + 'px' } },
               netFaces
@@ -3576,7 +3576,7 @@ window.StemLab = window.StemLab || {
             h('svg', {
               width: svgW, height: svgH, viewBox: '0 0 ' + svgW + ' ' + svgH,
               role: 'img',
-              'aria-label': 'Unfolded net of ' + l + ' by ' + w + ' by ' + hh + ' prism. Total surface area: ' + totalSA + ' square units.'
+              'aria-label': __alloT('stem.volume.unfolded_net_svg_aria', 'Unfolded net of {l} by {w} by {h} prism. Total surface area: {sa} square units.').replace('{l}', String(l)).replace('{w}', String(w)).replace('{h}', String(hh)).replace('{sa}', String(totalSA))
             }, faceEls)
           ),
           h('div', { className: 'mt-2 bg-emerald-50 rounded-lg p-2 border border-emerald-200 text-center' },
@@ -3683,7 +3683,7 @@ window.StemLab = window.StemLab || {
                   upd({ dims: { l: e.l, w: e.w, h: e.h }, showLayers: null, challenge: null, feedback: null });
                   announceToSR('Switched to ' + e.l + ' by ' + e.w + ' by ' + e.h);
                 },
-                'aria-label': d.label + ': ' + e.l + ' by ' + e.w + ' by ' + e.h + ', surface area ' + e.sa,
+                'aria-label': __alloT('stem.volume.compare_dim_aria', '{label}: {l} by {w} by {h}, surface area {sa}').replace('{label}', d.label).replace('{l}', String(e.l)).replace('{w}', String(e.w)).replace('{h}', String(e.h)).replace('{sa}', String(e.sa)),
                 className: 'w-full flex items-center gap-2 px-2 py-1.5 rounded-lg border transition-all motion-reduce:transition-none text-left hover:shadow-sm',
                 style: { borderColor: d.accent + '88', backgroundColor: d.accent + '0F' }
               },
@@ -4182,7 +4182,7 @@ window.StemLab = window.StemLab || {
               value: dispTrial.initial,
               onChange: function(e) { resetDisplacementTrial({ dispInitial: Number(e.target.value) }); },
               'aria-label': __alloT('stem.volume.a11y_initial_water_level_in_milliliters', 'Initial water level in milliliters'),
-              'aria-valuetext': dispTrial.initial + ' mL starting water',
+              'aria-valuetext': __alloT('stem.volume.starting_water_valuetext', '{ml} mL starting water').replace('{ml}', String(dispTrial.initial)),
               'aria-describedby': 'volume-cylinder-capacity-note' + (dispInitialAdjusted ? ' volume-starting-level-comparison' : ''),
               className: 'mt-2 w-full accent-cyan-700'
             }),

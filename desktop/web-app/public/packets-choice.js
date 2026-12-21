@@ -7,6 +7,58 @@
   var TRY_PAGE = 'packets-try.html';
   var MAX_STUDENTS = 40;
   var MAX_REOPEN_BYTES = 60 * 1024 * 1024;
+  function studioHelpers() { return window.AlloPacketStudioHelpers || null; }
+  function safeLocalStorage() {
+    var h = studioHelpers();
+    if (h && typeof h.safeLocalStorage === 'function') return h.safeLocalStorage(window);
+    try { return window.localStorage || null; } catch (_) { return null; }
+  }
+  function safeJsonParse(raw) {
+    var h = studioHelpers();
+    if (h && typeof h.safeJsonParse === 'function') return h.safeJsonParse(raw);
+    try {
+      var text = String(raw == null ? '' : raw);
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+      return JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    } catch (_) { return null; }
+  }
+  function isFileWithinLimit(f, maxBytes) {
+    var h = studioHelpers();
+    if (h && typeof h.isFileWithinLimit === 'function') return h.isFileWithinLimit(f, maxBytes);
+    return !!(f && typeof f.size === 'number' && Number.isFinite(f.size) && f.size >= 0 && f.size <= maxBytes);
+  }
+  function copyTextSafe(text, onOk, onFail) {
+    var h = studioHelpers();
+    if (h && typeof h.copyTextSafe === 'function') {
+      h.copyTextSafe(text, document, window, { onOk: onOk, onFail: onFail });
+      return;
+    }
+    var runFb = function () {
+      var ok = false;
+      try {
+        if (document.body && typeof document.execCommand === 'function') {
+          var prev = document.activeElement;
+          var ta = document.createElement('textarea');
+          ta.value = String(text == null ? '' : text); ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          try { ta.focus(); ta.select(); ok = !!document.execCommand('copy'); }
+          finally {
+            if (ta.parentNode) ta.parentNode.removeChild(ta);
+            if (prev && typeof prev.focus === 'function') { try { prev.focus({ preventScroll: true }); } catch (_) { try { prev.focus(); } catch (__) {} } }
+          }
+        }
+      } catch (_) { ok = false; }
+      if (ok) { if (typeof onOk === 'function') onOk(); } else if (typeof onFail === 'function') onFail();
+    };
+    try {
+      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+        window.navigator.clipboard.writeText(String(text == null ? '' : text)).then(function () { if (typeof onOk === 'function') onOk(); }, runFb);
+        return;
+      }
+    } catch (_) {}
+    runFb();
+  }
 
   var $ = function (id) { return document.getElementById(id); };
   var builder = null;
@@ -409,20 +461,20 @@
   }
 
   function remember() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+    var h = studioHelpers();
+    if (h && typeof h.writeStorageItem === 'function') { h.writeStorageItem(window, STORE_KEY, JSON.stringify(state)); return; }
+    try { var ls = safeLocalStorage(); if (ls) ls.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
   }
 
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
   function readSharedUdlDefaults() {
     var empty = { fontFamily: '', pageSize: '', form: '', bilingualLang: '' };
     try {
-      var ls = typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
+      var ls = safeLocalStorage();
       if (!ls || typeof ls.getItem !== 'function') return empty;
       var raw = ls.getItem(SHARED_UDL_KEY);
       if (!raw) return empty;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = safeJsonParse(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
       var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
@@ -451,9 +503,10 @@
   function recall() {
     var base = defaultStateFromTemplates();
     try {
-      var raw = localStorage.getItem(STORE_KEY);
+      var ls = safeLocalStorage();
+      var raw = ls && typeof ls.getItem === 'function' ? ls.getItem(STORE_KEY) : null;
       if (!raw) return applySharedUdlDefaults(base);
-      var parsed = JSON.parse(raw, function (k, v) { return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v; });
+      var parsed = safeJsonParse(raw);
       if (!parsed || typeof parsed !== 'object') return base;
       var merged = Object.assign(base, parsed, {
         allowReadAloudInCheck: !!parsed.allowReadAloudInCheck,
@@ -2581,25 +2634,9 @@
         said.textContent = 'Copied activity summary to clipboard.';
         announce('Copied activity summary to clipboard.');
       };
-      var execFallback = function () {
-        try {
-          if (document.body && typeof document.execCommand === 'function') {
-            var ta = document.createElement('textarea');
-            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-            document.body.appendChild(ta); ta.focus(); ta.select();
-            var ok = document.execCommand('copy'); document.body.removeChild(ta);
-            if (ok) { onCopied(); return; }
-          }
-        } catch (_) {}
+      copyTextSafe(text, onCopied, function () {
         said.textContent = 'Could not copy activity summary on this browser.';
-      };
-      try {
-        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-          window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
-        } else {
-          execFallback();
-        }
-      } catch (_) { execFallback(); }
+      });
     });
     wrap.appendChild(btn);
     wrap.appendChild(said);
@@ -2725,6 +2762,11 @@
     var ho = window.AlloPacketHandoff;
     if (ho && typeof ho.startDownload === 'function') {
       if (!ho.startDownload(document, blob, filename)) throw new Error(CANNOT_SAVE_SAID);
+      return;
+    }
+    var h = studioHelpers();
+    if (h && typeof h.downloadBlob === 'function') {
+      if (!h.downloadBlob(document, window, filename, blob, undefined, { revokeMs: 60000 })) throw new Error(CANNOT_SAVE_SAID);
       return;
     }
     var url = URL.createObjectURL(blob);
@@ -2949,7 +2991,7 @@
 
   function handleReopenFile(file) {
     if (!file) return;
-    if (file.size > MAX_REOPEN_BYTES) {
+    if (!isFileWithinLimit(file, MAX_REOPEN_BYTES)) {
       reopenPending = null;
       showReopenNote('That file is larger than 60 MB.', [], null);
       return;
@@ -3276,7 +3318,7 @@
     });
 
     $('forget').addEventListener('click', function () {
-      try { localStorage.removeItem(STORE_KEY); } catch (_) {}
+      try { var ls = safeLocalStorage(); if (ls && typeof ls.removeItem === 'function') ls.removeItem(STORE_KEY); } catch (_) {}
       if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.clearSavedQrPublicKey === 'function') window.AlloPacketHandoff.clearSavedQrPublicKey();
       state = defaultStateFromTemplates();
       if ($('f-ws-reflection')) $('f-ws-reflection').checked = false;

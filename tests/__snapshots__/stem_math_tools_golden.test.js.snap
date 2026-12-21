@@ -17,9 +17,9 @@ exports[`basic-math manipulatives render goldens (default state) > renders + pin
   "buttons": 40,
   "circles": 0,
   "inputs": 1,
-  "lengthBucket": 125,
+  "lengthBucket": 126,
   "rects": 16,
-  "sha": "13e8dc6c42ed4c0a",
+  "sha": "cc6baf1c56515895",
   "svgs": 3,
 }
 `;
@@ -29,9 +29,9 @@ exports[`basic-math manipulatives render goldens (default state) > renders + pin
   "buttons": 36,
   "circles": 6,
   "inputs": 4,
-  "lengthBucket": 158,
+  "lengthBucket": 160,
   "rects": 2,
-  "sha": "24d6d1998a78f232",
+  "sha": "600f109b66c9a23f",
   "svgs": 3,
 }
 `;
@@ -41,9 +41,9 @@ exports[`basic-math manipulatives render goldens (default state) > renders + pin
   "buttons": 44,
   "circles": 9,
   "inputs": 2,
-  "lengthBucket": 106,
+  "lengthBucket": 108,
   "rects": 1,
-  "sha": "3d7f243fd23f4bb5",
+  "sha": "00eea194040471bb",
   "svgs": 4,
 }
 `;
@@ -53,9 +53,9 @@ exports[`basic-math manipulatives render goldens (default state) > renders + pin
   "buttons": 44,
   "circles": 9,
   "inputs": 2,
-  "lengthBucket": 106,
+  "lengthBucket": 108,
   "rects": 1,
-  "sha": "3d7f243fd23f4bb5",
+  "sha": "00eea194040471bb",
   "svgs": 4,
 }
 `;
@@ -77,9 +77,9 @@ exports[`basic-math manipulatives render goldens (default state) > renders + pin
   "buttons": 23,
   "circles": 8,
   "inputs": 1,
-  "lengthBucket": 260,
+  "lengthBucket": 261,
   "rects": 12,
-  "sha": "5ec4a09fa45092ed",
+  "sha": "7081237f7c584301",
   "svgs": 2,
 }
 `;
@@ -113,9 +113,9 @@ exports[`basic-math manipulatives render goldens (default state) > renders + pin
   "buttons": 41,
   "circles": 0,
   "inputs": 6,
-  "lengthBucket": 284,
-  "rects": 14,
-  "sha": "97c476a3c59c891c",
-  "svgs": 8,
+  "lengthBucket": 328,
+  "rects": 17,
+  "sha": "1cf3b4c54a3891c4",
+  "svgs": 9,
 }
 `;

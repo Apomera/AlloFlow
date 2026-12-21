@@ -13488,7 +13488,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
         if (amt > 0 && typeof addToast === 'function') addToast("+" + amt + " XP: " + label + "!", "success");
       }
       function syncCanvasZoomState(z) {
-        var nextZoom = Math.max(0.5, Math.min(10, Math.round((Number(z) || 1) * 10) / 10));
+        var nextZoom = Math.max(0.5, Math.min(10, Math.round((Number(z) || 1) * 1000) / 1000));
         updateCellDataFunctional(function(cel) {
           cel.zoom = nextZoom;
           return cel;
@@ -35512,6 +35512,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
 .cell-preset-btn{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:750;background:rgba(255,255,255,0.12);border:1px solid rgba(153,246,228,0.38);color:#ffffff;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .12s ease;}
 .cell-preset-btn:hover{background:rgba(255,255,255,0.22);border-color:#99f6e4;transform:translateY(-1px);}
 .cell-preset-btn:focus-visible{outline:3px solid #fde047;outline-offset:2px;}
+@media(max-width:480px){.cell-hero-banner{padding:6px 8px;}.cell-hero-row{gap:6px;}.cell-hero-emblem{flex:0 0 32px;width:32px;height:32px;}.cell-hero-footer{margin-top:4px;padding-top:4px;gap:4px 8px;}.cell-hero-pills{gap:4px;}.cell-hero-pill{padding:2px 7px;font-size:10px;}.cell-scale-ribbon{display:none;}.cell-preset-bar{gap:4px;}.cell-preset-btn{padding:6px 10px;}}
 .theme-contrast .cell-hero-banner{background:#000000!important;border:2px solid #facc15!important;box-shadow:none!important;color:#ffffff!important;}
 .theme-contrast .cell-hero-subject,.theme-contrast .cell-hero-pill{background:#000000!important;border-color:#facc15!important;color:#facc15!important;}
 .theme-contrast .cell-scale-ribbon{background:#000000!important;border:1px solid #ffffff!important;}
@@ -36779,7 +36780,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
 
                 React.createElement("input", {
 
-                  type: "range", min: 0.5, max: 10, step: 0.1, value: d.zoom || 1, "aria-label": __alloT('stem.cell.a11y_microscope_zoom_level', 'Microscope zoom level'), "aria-valuetext": (d.zoom || 1) + "x",
+                  type: "range", min: 0.5, max: 10, step: 0.1, value: d.zoom || 1, "aria-label": __alloT('stem.cell.a11y_microscope_zoom_level', 'Microscope zoom level'), "aria-valuetext": (Math.round((d.zoom || 1) * 100) / 100) + "x",
 
                   onChange: function (e) { var z = parseFloat(e.target.value); upd("zoom", z); var cv = document.querySelector('[data-cell-sim-canvas]'); if (cv && cv._cellSimSetZoom) cv._cellSimSetZoom(z); },
 

@@ -2049,7 +2049,7 @@
     }
     var parsed = null;
     try {
-      parsed = JSON.parse(jsonText);
+      parsed = JSON.parse(jsonText, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     } catch (_) {
       return { ok: false, why: 'Invalid JSON in worksheet template.' };
     }
@@ -2160,7 +2160,7 @@
     if (!rawStr) return [];
     var parsed = null;
     try {
-      parsed = JSON.parse(rawStr);
+      parsed = JSON.parse(rawStr, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     } catch (_) {
       return [];
     }

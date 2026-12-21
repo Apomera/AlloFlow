@@ -57,8 +57,8 @@ describe('Help in the compact header bar', () => {
     expect(count(src, 'startAppTour(tourResumeStep)'), 'one way to resume it').toBe(1);
     expect(count(src, 'data-help-key="header_tour_start"')).toBe(1);
     const menu = sliceBetween(src, 'const helpMenu = (', '  ) : null;', { file: 'view_header_source.jsx', label: 'helpMenu' });
-    expect(menu).toContain('data-help-key="header_tour_start" data-help-menu-tour="" onClick={() => { setShowHelpMenu(false); startAppTour(0); }}');
-    expect(menu).toContain('data-help-menu-tour-resume="" onClick={() => { setShowHelpMenu(false); startAppTour(tourResumeStep); }}');
+    expect(menu).toContain("data-help-key=\"header_tour_start\" data-help-menu-tour=\"\" onClick={() => { try { window.__alloLastTourOpener = Array.from(document.querySelectorAll('[data-help-menu-toggle]')).find((el) => el.getClientRects && el.getClientRects().length) || null; } catch (_) {} setShowHelpMenu(false); startAppTour(0); }}");
+    expect(menu).toContain("data-help-menu-tour-resume=\"\" onClick={() => { try { window.__alloLastTourOpener = Array.from(document.querySelectorAll('[data-help-menu-toggle]')).find((el) => el.getClientRects && el.getClientRects().length) || null; } catch (_) {} setShowHelpMenu(false); startAppTour(tourResumeStep); }}");
     const setup = sliceBetween(src, 'id="header-setup-options-title"', null, { file: 'view_header_source.jsx', label: 'setup options' });
     for (const row of ['header_return_to_start', 'header_quickstart_setup', 'header_guided_mode_start']) expect(setup, row).toContain('data-help-key="' + row + '"');
     expect(setup).toContain('onClick={restartGuidedModeFromHeader}');

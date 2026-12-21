@@ -12966,7 +12966,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           style: { cursor: 'pointer', fontSize: 13, fontWeight: 800, color: 'var(--op-accent-text, #7dd3fc)', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }
         },
           h('span', null, '🎯 Or jump directly to a topic (7 benches)'),
-          h('span', { style: { fontSize: 12, fontWeight: 700, opacity: 0.85 } }, 'Expand ▾')
+          h('span', { style: { fontSize: 12, fontWeight: 700 } }, 'Expand ▾')
         ),
         h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 10, marginTop: 10 } },
           [

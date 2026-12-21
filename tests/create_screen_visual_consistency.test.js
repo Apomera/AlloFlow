@@ -46,7 +46,7 @@ describe('source buttons share one style', () => {
 
 describe('Teach Live no longer looks like the selected tab', () => {
   const header = read('view_header_source.jsx');
-  const at = header.indexOf('data-help-key="header_session_start"');
+  const at = header.indexOf('data-help-key="header_session_start"', header.indexOf('</style>'));
   const block = header.slice(header.lastIndexOf('<button', at), header.indexOf('</button>', at));
 
   it('is outlined when idle and solid green when live, with a lamp that matches', () => {

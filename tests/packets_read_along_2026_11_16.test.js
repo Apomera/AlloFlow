@@ -259,7 +259,7 @@ describe('the page says what it is, and shares the voice instead of copying it',
     expect(ENGINE).toContain("'packets_audio_kit.js'");
     expect(read('packets_audio_kit.js')).toContain("'lame.min.js'");
     const doc = new JSDOM(HTML).window.document;
-    expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual(['packets-page.js', 'word_sounds_take_home_loader.js', 'packet_read_along_builder.js', 'syllable_table_en.js', 'packets_voice_engine.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_station_bilingual.js', 'packets-read-along.js']);
+    expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual(['packets-page.js', 'word_sounds_take_home_loader.js', 'packet_read_along_builder.js', 'syllable_table_en.js', 'packets_voice_engine.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_station_bilingual.js', 'packets_studio_helpers.js', 'packets-read-along.js']);
     // 2026-11-23: no count (it said sixteen and listed 17, and the reading supports load more): the files are named.
     expect(doc.querySelector('details.proof').textContent).toContain('This page loads its files from this site: the page itself, five stylesheets');
     expect(doc.querySelector('header .top-link').textContent).toBe('All Packets pages');

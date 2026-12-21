@@ -55,7 +55,7 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
   "buttons": 31,
   "inputs": 0,
   "lengthBucket": 201,
-  "sha": "613aab0544260ad4",
+  "sha": "69f611e40eeac3a8",
   "svgs": 2,
 }
 `;
@@ -65,7 +65,7 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
   "buttons": 44,
   "inputs": 8,
   "lengthBucket": 131,
-  "sha": "5299f156f8d18780",
+  "sha": "a3c064251ad1b3fc",
   "svgs": 2,
 }
 `;
@@ -145,7 +145,7 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
   "buttons": 45,
   "inputs": 4,
   "lengthBucket": 134,
-  "sha": "a814e62f68ec89d4",
+  "sha": "8f2b4b07b361e2f0",
   "svgs": 6,
 }
 `;
@@ -192,10 +192,10 @@ exports[`career/nature long-tail render goldens (default state) > renders + pins
 
 exports[`career/nature long-tail render goldens (default state) > renders + pins a digest for worldBuilder 1`] = `
 {
-  "buttons": 20,
+  "buttons": 21,
   "inputs": 7,
-  "lengthBucket": 158,
-  "sha": "aac6c4c08aee75f9",
+  "lengthBucket": 159,
+  "sha": "b44aede4cb3a7ea4",
   "svgs": 7,
 }
 `;

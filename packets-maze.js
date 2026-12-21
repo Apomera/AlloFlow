@@ -8,6 +8,58 @@
   var TRY_PAGE = 'packets-try.html';
   var MAX_STUDENTS = 40;
   var MAX_REOPEN_BYTES = 60 * 1024 * 1024;
+  function studioHelpers() { return window.AlloPacketStudioHelpers || null; }
+  function safeLocalStorage() {
+    var h = studioHelpers();
+    if (h && typeof h.safeLocalStorage === 'function') return h.safeLocalStorage(window);
+    try { return window.localStorage || null; } catch (_) { return null; }
+  }
+  function safeJsonParse(raw) {
+    var h = studioHelpers();
+    if (h && typeof h.safeJsonParse === 'function') return h.safeJsonParse(raw);
+    try {
+      var text = String(raw == null ? '' : raw);
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+      return JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    } catch (_) { return null; }
+  }
+  function isFileWithinLimit(f, maxBytes) {
+    var h = studioHelpers();
+    if (h && typeof h.isFileWithinLimit === 'function') return h.isFileWithinLimit(f, maxBytes);
+    return !!(f && typeof f.size === 'number' && Number.isFinite(f.size) && f.size >= 0 && f.size <= maxBytes);
+  }
+  function copyTextSafe(text, onOk, onFail) {
+    var h = studioHelpers();
+    if (h && typeof h.copyTextSafe === 'function') {
+      h.copyTextSafe(text, document, window, { onOk: onOk, onFail: onFail });
+      return;
+    }
+    var runFb = function () {
+      var ok = false;
+      try {
+        if (document.body && typeof document.execCommand === 'function') {
+          var prev = document.activeElement;
+          var ta = document.createElement('textarea');
+          ta.value = String(text == null ? '' : text); ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          try { ta.focus(); ta.select(); ok = !!document.execCommand('copy'); }
+          finally {
+            if (ta.parentNode) ta.parentNode.removeChild(ta);
+            if (prev && typeof prev.focus === 'function') { try { prev.focus({ preventScroll: true }); } catch (_) { try { prev.focus(); } catch (__) {} } }
+          }
+        }
+      } catch (_) { ok = false; }
+      if (ok) { if (typeof onOk === 'function') onOk(); } else if (typeof onFail === 'function') onFail();
+    };
+    try {
+      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+        window.navigator.clipboard.writeText(String(text == null ? '' : text)).then(function () { if (typeof onOk === 'function') onOk(); }, runFb);
+        return;
+      }
+    } catch (_) {}
+    runFb();
+  }
   var MAZE_PRACTICE_GLOSSARY = {
     Passage: { es: 'pasaje', ar: '\u0646\u0635' },
     Sentence: { es: 'oraci\u00f3n', ar: '\u062c\u0645\u0644\u0629' },
@@ -122,20 +174,19 @@
 
   // Read aloud is never kept on this device: it starts off each time (a reopened file made with it turns it on).
   function remember() {
-    try {
-      var kept = Object.assign({}, state);
-      delete kept.readAloud;
-      localStorage.setItem(STORE_KEY, JSON.stringify(kept));
-    } catch (_) {}
+    var kept = Object.assign({}, state);
+    delete kept.readAloud;
+    var h = studioHelpers();
+    if (h && typeof h.writeStorageItem === 'function') { h.writeStorageItem(window, STORE_KEY, JSON.stringify(kept)); return; }
+    try { var ls = safeLocalStorage(); if (ls) ls.setItem(STORE_KEY, JSON.stringify(kept)); } catch (_) {}
   }
 
   function readSharedUdlDefaults() {
     try {
-      var raw = localStorage.getItem(SHARED_UDL_KEY);
+      var ls = safeLocalStorage();
+      var raw = ls && typeof ls.getItem === 'function' ? ls.getItem(SHARED_UDL_KEY) : null;
       if (!raw) return null;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
-      });
+      var parsed = safeJsonParse(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
       var out = {};
       var rawFont = parsed.fontFamily != null ? parsed.fontFamily : parsed.font;
@@ -169,7 +220,8 @@
   function recall() {
     var base = defaultState();
     try {
-      var raw = localStorage.getItem(STORE_KEY);
+      var ls = safeLocalStorage();
+      var raw = ls && typeof ls.getItem === 'function' ? ls.getItem(STORE_KEY) : null;
       if (!raw) {
         var shared = readSharedUdlDefaults();
         if (shared) {
@@ -180,7 +232,7 @@
         }
         return base;
       }
-      var parsed = JSON.parse(raw, function (k, v) { return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v; });
+      var parsed = safeJsonParse(raw);
       if (!parsed || typeof parsed !== 'object') {
         var sharedFallback = readSharedUdlDefaults();
         if (sharedFallback) {
@@ -1989,6 +2041,11 @@
       if (!ho.startDownload(document, blob, filename)) throw new Error(CANNOT_SAVE_SAID);
       return;
     }
+    var h = studioHelpers();
+    if (h && typeof h.downloadBlob === 'function') {
+      if (!h.downloadBlob(document, window, filename, blob, undefined, { revokeMs: 60000 })) throw new Error(CANNOT_SAVE_SAID);
+      return;
+    }
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -2180,7 +2237,7 @@
 
   function handleReopenFile(file) {
     if (!file) return;
-    if (file.size > MAX_REOPEN_BYTES) {
+    if (!isFileWithinLimit(file, MAX_REOPEN_BYTES)) {
       reopenPending = null;
       showReopenNote('That file is larger than 60 MB.', [], null);
       return;
@@ -2504,25 +2561,9 @@
           window.setTimeout(function () { btn.textContent = 'Copy examiner directions'; }, 2000);
           setText('live-status', 'Copied examiner directions to clipboard.');
         };
-        var execFallback = function () {
-          try {
-            if (document.body && typeof document.execCommand === 'function') {
-              var ta = document.createElement('textarea');
-              ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-              document.body.appendChild(ta); ta.focus(); ta.select();
-              var ok = document.execCommand('copy'); document.body.removeChild(ta);
-              if (ok) { onCopied(); return; }
-            }
-          } catch (_) {}
+        copyTextSafe(text, onCopied, function () {
           setText('live-status', 'Could not copy examiner directions on this browser.');
-        };
-        try {
-          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-            window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
-          } else {
-            execFallback();
-          }
-        } catch (_) { execFallback(); }
+        });
       });
       saveBtn.parentNode.appendChild(btn);
     }
@@ -2554,7 +2595,7 @@
     });
 
     $('forget').addEventListener('click', function () {
-      try { localStorage.removeItem(STORE_KEY); } catch (_) {}
+      try { var ls = safeLocalStorage(); if (ls && typeof ls.removeItem === 'function') ls.removeItem(STORE_KEY); } catch (_) {}
       if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.clearSavedQrPublicKey === 'function') window.AlloPacketHandoff.clearSavedQrPublicKey();
       state = defaultState();
       if ($('f-teacher-code')) $('f-teacher-code').value = '';

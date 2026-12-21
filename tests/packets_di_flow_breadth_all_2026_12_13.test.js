@@ -4323,9 +4323,10 @@ describe('P41: Offline Exit Tickets in Class/Present/Phonics, Math Fact Practice
 
     expect(d.getElementById('mt-load-roster')).toBeTruthy();
     const fileInput = d.getElementById('mt-roster-file');
+    const rosterText = 'BlueFox\nRedPanda\nGreenOwl';
     Object.defineProperty(fileInput, 'files', {
       configurable: true,
-      value: [{ name: 'roster.txt', text: () => Promise.resolve('BlueFox\nRedPanda\nGreenOwl') }],
+      value: [{ name: 'roster.txt', size: Buffer.byteLength(rosterText, 'utf8'), text: () => Promise.resolve(rosterText) }],
     });
     fileInput.dispatchEvent(new w.Event('change', { bubbles: true }));
     await Promise.resolve();

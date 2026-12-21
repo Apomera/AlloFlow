@@ -101,10 +101,17 @@ function _ensureCommsStudioA11yCss() {
     '[data-communications-studio="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) .sticky,[data-communications-studio="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) .bg-white,[data-communications-studio="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) .bg-slate-50,[data-communications-studio="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) details{background:var(--allo-rt-surface,var(--allo-rt-bg,#fff))!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#cbd5e1)!important;}' +
     '[data-communications-studio="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(h2,h3,p,span,label,summary,strong):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-red-700):not(.bg-red-700 *){color:var(--allo-rt-fg,#0f172a)!important;}' +
     '[data-communications-studio="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :is(input,select,textarea){background:var(--allo-rt-bg,#fff)!important;color:var(--allo-rt-fg,#0f172a)!important;border-color:var(--allo-rt-border,#94a3b8)!important;}' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-communications-studio="true"] button:is(:disabled,[aria-disabled="true"]){background-color:#1e293b!important;color:#cbd5e1!important;border:2px dashed #64748b!important;opacity:1!important;cursor:not-allowed!important;}' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-communications-studio="true"] button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1!important;}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-communications-studio="true"] button:is(:disabled,[aria-disabled="true"]),:is(.theme-contrast,[data-reading-theme="highContrast"]) [data-communications-studio="true"] button:is(:disabled,[aria-disabled="true"]):hover{background-color:#000000!important;background-image:none!important;color:#e2e8f0!important;border:2px dashed #94a3b8!important;opacity:1!important;cursor:not-allowed!important;}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-communications-studio="true"] button:is(:disabled,[aria-disabled="true"]) *,:is(.theme-contrast,[data-reading-theme="highContrast"]) [data-communications-studio="true"] button:is(:disabled,[aria-disabled="true"]):hover *{color:#e2e8f0!important;}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-communications-studio="true"] button:hover:not(:disabled):not([aria-disabled="true"]){background-color:#00ff00!important;background-image:none!important;color:#000000!important;}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-communications-studio="true"] button:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000!important;}' +
     '@media (forced-colors: active){[data-communications-studio="true"]{border:2px solid CanvasText!important;}[data-communications-studio="true"] button:focus-visible,[data-communications-studio="true"] a:focus-visible,[data-communications-studio="true"] input:focus-visible,[data-communications-studio="true"] select:focus-visible,[data-communications-studio="true"] textarea:focus-visible,[data-communications-studio="true"] summary:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
     '@media (prefers-reduced-motion: reduce){[data-communications-studio="true"],[data-communications-studio="true"] *,[data-communications-studio="true"] *::before,[data-communications-studio="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
   document.head.appendChild(st);
 }
+try { _ensureCommsStudioA11yCss(); } catch (_) {}
 
 // --- Pure helpers ------------------------------------------------------------
 
@@ -723,7 +730,7 @@ function CommsRowView({ r, st, over, hard, charLimit, language, busy, tr, action
         <span className="text-slate-600">{st.words} {tr('comms.words', 'words')}</span>
         {st.grade != null && <span className={hard ? 'font-bold text-amber-800' : 'text-slate-600'}>{tr('comms.grade', 'grade')} {csGradeLabel(st.grade)}</span>}
         {r.comment !== r.generated && <span className="font-bold text-indigo-700">{tr('comms.edited', 'edited')}</span>}
-        <span className="ml-auto flex gap-1">
+        <span className="ms-auto flex gap-1">
           <button type="button" data-help-key="comms_row_copy" onClick={() => actions.copy(r.comment, tr('toasts.copied', 'Copied.'), false)} aria-label={`${tr('comms.copy_one', 'Copy the comment for')} ${r.codename}`} className="min-h-11 inline-flex items-center rounded border border-slate-300 bg-white px-2 py-0.5 font-bold hover:bg-slate-50">{tr('comms.copy_short', 'Copy')}</button>
           {(over || hard) && !(r.undo && r.undo.after === r.comment) && <button type="button" data-help-key="comms_row_simplify" onClick={() => actions.simplify(r)} disabled={!!busy} aria-label={`${over ? tr('comms.shorten_one', 'Shorten the comment for') : tr('comms.simplify_one', 'Simplify the comment for')} ${r.codename}`} className="min-h-11 inline-flex items-center rounded border border-amber-400 bg-white px-2 py-0.5 font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-50" data-comms-simplify-row={r.codename}>{over ? tr('comms.shorten', 'Shorten') : tr('comms.simplify', 'Simplify')}</button>}
           {r.undo && r.undo.after === r.comment && <button type="button" onClick={() => actions.undo(r)} aria-label={`${tr('comms.undo_one', 'Undo the rewrite for')} ${r.codename}`} className="min-h-11 inline-flex items-center rounded border border-slate-300 bg-white px-2 py-0.5 font-bold hover:bg-slate-50" data-comms-undo-row={r.codename}>{tr('comms.undo', 'Undo')}</button>}
@@ -750,11 +757,11 @@ function CommsRowView({ r, st, over, hard, charLimit, language, busy, tr, action
         <div className="mt-1 flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span id={'comms-row-tr-' + r.index} className="font-bold text-slate-700">{r.codename} · {language} <span className="font-normal text-amber-800">({tr('comms.machine_draft_short', 'machine draft; have a bilingual colleague check')})</span></span>
-            <button type="button" onClick={() => actions.copy(r.tr.text, tr('toasts.copied', 'Copied.'), false)} aria-label={`${tr('comms.copy_one_tr', 'Copy the translated comment for')} ${r.codename}`} className="ml-auto min-h-11 inline-flex items-center rounded border border-slate-300 bg-white px-2 py-0.5 font-bold hover:bg-slate-50">{tr('comms.copy_short', 'Copy')}</button>
+            <button type="button" onClick={() => actions.copy(r.tr.text, tr('toasts.copied', 'Copied.'), false)} aria-label={`${tr('comms.copy_one_tr', 'Copy the translated comment for')} ${r.codename}`} className="ms-auto min-h-11 inline-flex items-center rounded border border-slate-300 bg-white px-2 py-0.5 font-bold hover:bg-slate-50">{tr('comms.copy_short', 'Copy')}</button>
           </div>
           <textarea {...csLangProps(language)} data-help-key="comms_row_translation" value={r.tr.text} readOnly={!!busy} onChange={(e) => actions.editTr(r.index, e.target.value)} aria-labelledby={'comms-row-tr-' + r.index} rows={2} className="w-full rounded border border-slate-300 px-2 py-1 text-sm text-slate-800" data-comms-row-translation={r.codename} />
           {r.tr.source !== r.comment && (
-            <p className="text-xs text-amber-900" data-comms-row-translation-stale={r.codename}>{tr('comms.row_translation_stale', 'The comment changed after this translation, so Copy leaves it out. Translate again, or keep it if it still matches.')} <button type="button" onClick={() => actions.keepTr(r.index)} className="ml-1 min-h-11 inline-flex items-center rounded border border-amber-400 bg-white px-2 py-0.5 font-bold text-amber-900 hover:bg-amber-100">{tr('comms.still_matches', 'It still matches')}</button></p>
+            <p className="text-xs text-amber-900" data-comms-row-translation-stale={r.codename}>{tr('comms.row_translation_stale', 'The comment changed after this translation, so Copy leaves it out. Translate again, or keep it if it still matches.')} <button type="button" onClick={() => actions.keepTr(r.index)} className="ms-1 min-h-11 inline-flex items-center rounded border border-amber-400 bg-white px-2 py-0.5 font-bold text-amber-900 hover:bg-amber-100">{tr('comms.still_matches', 'It still matches')}</button></p>
           )}
         </div>
       )}
@@ -1423,7 +1430,7 @@ function CommunicationsStudioPanel(props) {
   const codenamePicker = (
     <div className="flex flex-wrap items-center gap-2 text-xs" data-comms-codename-picker="true" data-help-key="comms_codename_picker">
       <label className="font-bold">{tr('comms.codename', 'Codename')}
-        <select value={fields.codename || ''} onChange={(e) => setField('codename', e.target.value)} className="ml-1 min-h-11 rounded border border-slate-300 px-2 py-1 font-normal">
+        <select value={fields.codename || ''} onChange={(e) => setField('codename', e.target.value)} className="ms-1 min-h-11 rounded border border-slate-300 px-2 py-1 font-normal">
           <option value="">{tr('comms.no_codename', '[Student]')}</option>
           {evidence.rows.map(r => <option key={r.codename} value={r.codename}>{r.codename}{r.group ? ` (${r.group})` : ''}</option>)}
         </select>
@@ -1635,7 +1642,7 @@ function CommunicationsStudioPanel(props) {
         <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-slate-50 border-b border-slate-200 px-4 py-3 rounded-t-2xl">
           <h2 id="comms-studio-title" className="text-lg font-black text-indigo-900">{tr('comms.title', 'Communications Studio')}</h2>
           <span className="text-xs text-slate-600">{bt(tr('comms.subtitle', 'Drafts from your notes. Codenames only. Nothing is sent from here.'))}</span>
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ms-auto flex items-center gap-1.5">
             {canOpenCsReadingSettings && (
               <button type="button" data-comms-reading-settings="true" data-help-key="comms_reading_settings" aria-haspopup="dialog" onClick={openCsReadingSettings} aria-label={tr('reading_settings.title', 'Reading settings')} title={tr('reading_settings.title', 'Reading settings')} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">Aa</button>
             )}
@@ -1645,7 +1652,7 @@ function CommunicationsStudioPanel(props) {
           {pending && (
             <div role="alertdialog" aria-modal="false" aria-labelledby="comms-confirm-msg" className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900" data-comms-confirm="true">
               <p id="comms-confirm-msg" className="font-bold">{pending.message}</p>
-              <button ref={keepEditingRef} type="button" onClick={() => settlePending(false)} className="ml-auto min-h-11 inline-flex items-center rounded-full border border-slate-300 bg-white px-3 py-1 font-bold text-slate-800 hover:bg-slate-100">{tr('comms.keep_editing', 'Keep editing')}</button>
+              <button ref={keepEditingRef} type="button" onClick={() => settlePending(false)} className="ms-auto min-h-11 inline-flex items-center rounded-full border border-slate-300 bg-white px-3 py-1 font-bold text-slate-800 hover:bg-slate-100">{tr('comms.keep_editing', 'Keep editing')}</button>
               <button type="button" onClick={() => settlePending(true)} className="min-h-11 inline-flex items-center rounded-full border border-red-700 bg-red-700 px-3 py-1 font-bold text-white hover:bg-red-800">{pending.confirmLabel}</button>
             </div>
           )}
@@ -1666,7 +1673,7 @@ function CommunicationsStudioPanel(props) {
             )}
             {(likelyNames.length > 0 || unknownCodenames.length > 0) && (
               <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900" data-comms-name-warning="true">
-                {likelyNames.length > 0 && <div className="flex flex-wrap items-center gap-1"><p role="status" className="inline"><strong>{tr('comms.names_warning', 'Possible names found; use codenames instead:')}</strong> {likelyNames.join(', ')}. {tr('comms.names_why', 'Names typed here would reach the AI provider; codenames keep the draft free of student identity until you merge it outside AlloFlow.')}</p> <button type="button" onClick={replaceNames} className="ml-1 min-h-11 inline-flex items-center rounded border border-amber-400 bg-white px-2 py-0.5 font-bold text-amber-900 hover:bg-amber-100" data-comms-replace-names="true">{tr('comms.replace_names', 'Replace them with [Name]')}</button></div>}
+                {likelyNames.length > 0 && <div className="flex flex-wrap items-center gap-1"><p role="status" className="inline"><strong>{tr('comms.names_warning', 'Possible names found; use codenames instead:')}</strong> {likelyNames.join(', ')}. {tr('comms.names_why', 'Names typed here would reach the AI provider; codenames keep the draft free of student identity until you merge it outside AlloFlow.')}</p> <button type="button" onClick={replaceNames} className="ms-1 min-h-11 inline-flex items-center rounded border border-amber-400 bg-white px-2 py-0.5 font-bold text-amber-900 hover:bg-amber-100" data-comms-replace-names="true">{tr('comms.replace_names', 'Replace them with [Name]')}</button></div>}
                 {unknownCodenames.length > 0 && <p role="status" data-comms-unknown-codenames="true"><strong>{tr('comms.unknown_codenames', 'Not roster codenames (first column of the grid):')}</strong> {unknownCodenames.join(', ')}. {tr('comms.unknown_codenames_why', 'If these are real names, use Fill from roster instead; the first column is never replaced for you.')}</p>}
               </div>
             )}
@@ -1705,14 +1712,14 @@ function CommunicationsStudioPanel(props) {
                 </>}
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <label className="font-bold" data-help-key="comms_tone">{tr('comms.tone', 'Tone')}
-                    <select value={tone} onChange={(e) => { setTone(e.target.value); savePrefs({ tone: e.target.value }); }} className="ml-1 min-h-11 rounded border border-slate-300 px-2 py-1 font-normal">{CS_TONES.map(x => <option key={x} value={x}>{x}</option>)}</select>
+                    <select value={tone} onChange={(e) => { setTone(e.target.value); savePrefs({ tone: e.target.value }); }} className="ms-1 min-h-11 rounded border border-slate-300 px-2 py-1 font-normal">{CS_TONES.map(x => <option key={x} value={x}>{x}</option>)}</select>
                   </label>
                   <label className="font-bold" data-help-key="comms_language">{tr('comms.language', 'Also in')}
-                    <select value={language} disabled={!!busy} onChange={(e) => changeLanguage(e.target.value)} className="ml-1 min-h-11 rounded border border-slate-300 px-2 py-1 font-normal"><option value="">{tr('comms.no_translation', 'English only')}</option>{CS_LANGUAGES.map(x => <option key={x} value={x}>{x}</option>)}</select>
+                    <select value={language} disabled={!!busy} onChange={(e) => changeLanguage(e.target.value)} className="ms-1 min-h-11 rounded border border-slate-300 px-2 py-1 font-normal"><option value="">{tr('comms.no_translation', 'English only')}</option>{CS_LANGUAGES.map(x => <option key={x} value={x}>{x}</option>)}</select>
                   </label>
                   {templateId === 'report-card' && (
                     <label className="font-bold" data-help-key="comms_char_limit">{tr('comms.char_limit', 'Max characters per comment')}
-                      <input type="number" min="0" step="10" inputMode="numeric" value={charLimit || ''} placeholder={tr('comms.no_limit', 'none')} onChange={(e) => { const v = Math.max(0, Math.floor(Number(e.target.value) || 0)); setCharLimit(v); savePrefs({ charLimit: v }); }} className="ml-1 min-h-11 w-20 rounded border border-slate-300 px-2 py-1 font-normal" data-comms-char-limit="true" />
+                      <input type="number" min="0" step="10" inputMode="numeric" value={charLimit || ''} placeholder={tr('comms.no_limit', 'none')} onChange={(e) => { const v = Math.max(0, Math.floor(Number(e.target.value) || 0)); setCharLimit(v); savePrefs({ charLimit: v }); }} className="ms-1 min-h-11 w-20 rounded border border-slate-300 px-2 py-1 font-normal" data-comms-char-limit="true" />
                     </label>
                   )}
                   <label className="min-h-11 inline-flex items-center gap-1.5 font-bold cursor-pointer" data-help-key="comms_disclosure"><input type="checkbox" checked={disclosure} onChange={(e) => { setDisclosure(e.target.checked); savePrefs({ disclosure: e.target.checked }); }} className="w-4 h-4" /> {tr('comms.disclosure', 'Add AI-assistance disclosure')}</label>
@@ -1749,7 +1756,7 @@ function CommunicationsStudioPanel(props) {
                       {aboveTarget.length > 0 && <> <strong className="text-amber-800">{aboveTarget.length} {tr('comms.above_target', 'above the family reading target')}:</strong> {listOf(aboveTarget)}.</>}
                       {language && rows.some(r => r.tr && r.tr.language === language) && <> <span data-comms-translated-count="true">{rows.filter(r => csRowTranslation(r, language)).length} {tr('comms.of', 'of')} {rows.length} {tr('comms.translated_into', 'translated into')} {language}.</span></>}
                       {' '}{tr('comms.grade_rough', 'Reading level is a rough estimate on short text.')}
-                      {(attentionCount > 0 || attentionOnly) && <> <button type="button" onClick={() => setAttentionOnly(v => !v)} aria-pressed={attentionOnly} className={`ml-1 min-h-11 inline-flex items-center rounded border px-2 py-0.5 font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 ${attentionOnly ? 'border-amber-700 bg-amber-700 text-white hover:bg-amber-800' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'}`} data-comms-attention-toggle="true">{attentionOnly ? `${tr('comms.show_all', 'Show all')} ${rows.length}` : `${tr('comms.show_attention', 'Show only the ones to check')} (${attentionCount})`}</button></>}
+                      {(attentionCount > 0 || attentionOnly) && <> <button type="button" onClick={() => setAttentionOnly(v => !v)} aria-pressed={attentionOnly} className={`ms-1 min-h-11 inline-flex items-center rounded border px-2 py-0.5 font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 ${attentionOnly ? 'border-amber-700 bg-amber-700 text-white hover:bg-amber-800' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'}`} data-comms-attention-toggle="true">{attentionOnly ? `${tr('comms.show_all', 'Show all')} ${rows.length}` : `${tr('comms.show_attention', 'Show only the ones to check')} (${attentionCount})`}</button></>}
                     </p>
                     {attentionOnly && !normalizedBatchQuery && shownRows.length === 0 && <p className="text-xs font-bold text-emerald-800" data-comms-attention-empty="true">{tr('comms.nothing_to_check', 'Nothing left to check.')}</p>}
                     {normalizedBatchQuery && shownRows.length === 0 && (
@@ -1758,7 +1765,7 @@ function CommunicationsStudioPanel(props) {
                         <button type="button" data-comms-batch-clear="true" onClick={() => setBatchQuery('')} className="min-h-11 px-2.5 py-1 rounded border border-slate-300 bg-slate-50 font-bold text-slate-800 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none">{tr('comms.clear_search', 'Clear')}</button>
                       </div>
                     )}
-                    <ol className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto pr-1" aria-label={tr('comms.comments_by_student', 'Comments by student')}>
+                    <ol className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto pe-1" aria-label={tr('comms.comments_by_student', 'Comments by student')}>
                       {shownRows.map(({ r, st, over, hard }) => (
                         <CommsRow key={r.index} r={r} st={st} over={over} hard={hard} charLimit={charLimit} language={language} busy={busy} tr={stableTr} actions={rowActions} />
                       ))}
@@ -1779,7 +1786,7 @@ function CommunicationsStudioPanel(props) {
                 {draftNames.length > 0 && (
                   <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-900" data-comms-draft-names="true">
                     <span role="status"><strong>{tr('comms.draft_names', 'The draft may contain a name you did not type:')}</strong> {draftNames.join(', ')}. {tr('comms.draft_names_why', 'The AI was told to use [Student]; check before sending.')}</span>
-                    <button type="button" onClick={replaceDraftNames} disabled={!!busy} className="ml-1 min-h-11 inline-flex items-center rounded border border-amber-400 bg-white px-2 py-0.5 font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-50" data-comms-replace-draft-names="true">{tr('comms.replace_draft_names', 'Replace them in the draft with [Name]')}</button>
+                    <button type="button" onClick={replaceDraftNames} disabled={!!busy} className="ms-1 min-h-11 inline-flex items-center rounded border border-amber-400 bg-white px-2 py-0.5 font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-50" data-comms-replace-draft-names="true">{tr('comms.replace_draft_names', 'Replace them in the draft with [Name]')}</button>
                   </div>
                 )}
                 {draftGaps && (draftGaps.numbers.length > 0 || draftGaps.pronouns.length > 0) && (
@@ -1805,8 +1812,8 @@ function CommunicationsStudioPanel(props) {
                 {readability && (
                   <div className={`rounded-lg border px-3 py-1.5 text-xs ${readability.grade <= CS_FAMILY_TARGET_GRADE ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900'}`} data-comms-readability={readability.grade}>
                     {tr('comms.readability', 'Reading level (Flesch-Kincaid estimate)')}: {csGradeLabel(readability.grade)}{readability.reliable ? '' : ' (short text; rough)'}. {readability.grade <= CS_FAMILY_TARGET_GRADE ? tr('comms.readability_ok', 'Within the plain-language target for families.') : tr('comms.readability_high', 'Above the family target; shorten sentences and swap long words.')}
-                    {readability.grade > CS_FAMILY_TARGET_GRADE && <button type="button" onClick={simplifyDraft} disabled={!!busy} className="ml-2 min-h-11 inline-flex items-center rounded border border-amber-400 bg-white px-2 py-0.5 font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-50" data-comms-simplify="true">{busy === 'simplify' ? tr('comms.simplifying', 'Rewriting…') : tr('comms.simplify', 'Simplify')}</button>}
-                    {undoSimplify && undoSimplify.after === draft && <button type="button" onClick={() => { setDraft(undoSimplify.before); setLastGenerated(undoSimplify.beforeGenerated); setUndoSimplify(null); }} className="ml-2 min-h-11 inline-flex items-center rounded border border-slate-300 bg-white px-2 py-0.5 font-bold text-slate-800 hover:bg-slate-50" data-comms-undo-simplify="true">{tr('comms.undo_simplify', 'Undo the rewrite')}</button>}
+                    {readability.grade > CS_FAMILY_TARGET_GRADE && <button type="button" onClick={simplifyDraft} disabled={!!busy} className="ms-2 min-h-11 inline-flex items-center rounded border border-amber-400 bg-white px-2 py-0.5 font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-50" data-comms-simplify="true">{busy === 'simplify' ? tr('comms.simplifying', 'Rewriting…') : tr('comms.simplify', 'Simplify')}</button>}
+                    {undoSimplify && undoSimplify.after === draft && <button type="button" onClick={() => { setDraft(undoSimplify.before); setLastGenerated(undoSimplify.beforeGenerated); setUndoSimplify(null); }} className="ms-2 min-h-11 inline-flex items-center rounded border border-slate-300 bg-white px-2 py-0.5 font-bold text-slate-800 hover:bg-slate-50" data-comms-undo-simplify="true">{tr('comms.undo_simplify', 'Undo the rewrite')}</button>}
                   </div>
                 )}
                 {templateId === 'report-card' && batchReport && (
@@ -1844,7 +1851,7 @@ function CommunicationsStudioPanel(props) {
                 {translationStale && (
                   <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-900" data-comms-translation-stale="true">
                     {tr('comms.translation_stale', 'The draft changed after this translation, so Copy and Drive leave the translation out. Translate again, or keep it if it still matches.')}
-                    <button type="button" onClick={() => setTranslation(prev => ({ ...prev, source: draft }))} className="ml-2 min-h-11 inline-flex items-center rounded border border-amber-400 bg-white px-2 py-0.5 font-bold text-amber-900 hover:bg-amber-100">{tr('comms.still_matches', 'It still matches')}</button>
+                    <button type="button" onClick={() => setTranslation(prev => ({ ...prev, source: draft }))} className="ms-2 min-h-11 inline-flex items-center rounded border border-amber-400 bg-white px-2 py-0.5 font-bold text-amber-900 hover:bg-amber-100">{tr('comms.still_matches', 'It still matches')}</button>
                   </div>
                 )}
                 {draft && (

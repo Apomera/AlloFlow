@@ -10901,10 +10901,14 @@ function _ensureAlloCommandsA11yCss() {
     ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-allo-command-progress="true"] [role="progressbar"] > div { background-color: #ffff00 !important; }',
     ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-allo-command-progress="true"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
     '@media (forced-colors: active) { [data-allo-command-palette="true"] .allo-docsuite { border: 1px solid CanvasText !important; } [data-allo-command-palette="true"] :focus-visible, [data-allo-command-progress="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
-    '@media (prefers-reduced-motion: reduce) { [data-allo-command-palette="true"], [data-allo-command-palette="true"] *, [data-allo-command-progress="true"], [data-allo-command-progress="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+    '@media (prefers-reduced-motion: reduce) { [data-allo-command-palette="true"], [data-allo-command-palette="true"] *, [data-allo-command-progress="true"], [data-allo-command-progress="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+    '[data-acmd-end="4"]{inset-inline-end:1rem;}',
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-allo-command-palette="true"],[data-allo-command-progress="true"]) button:is(:disabled,[aria-disabled="true"]) { background-color: #1e293b !important; color: #cbd5e1 !important; border: 2px dashed #64748b !important; opacity: 1 !important; cursor: not-allowed !important; }',
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-allo-command-palette="true"],[data-allo-command-progress="true"]) button:is(:disabled,[aria-disabled="true"]), :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-allo-command-palette="true"],[data-allo-command-progress="true"]) button:is(:disabled,[aria-disabled="true"]):hover { background-color: #000000 !important; background-image: none !important; color: #e2e8f0 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; cursor: not-allowed !important; }',
   ].join('\n');
   document.head.appendChild(style);
 }
+try { _ensureAlloCommandsA11yCss(); } catch (_) {}
 
 const AlloCommandPalette = ({ ctx }) => {
   const [open, setOpen] = useState(false);
@@ -11210,14 +11214,14 @@ const AlloCommandPalette = ({ ctx }) => {
             }}
             placeholder={getCommandAudience(ctx) === 'student' ? (t('student.actions_search') || 'Try “read directions”, “check my progress”, or “save my work”…') : t('palette.placeholder', 'Type a command — “bigger text”, “educator hub”, “read this page”…')}
             aria-label={t('palette.input_aria', 'Search commands')} role="combobox" aria-expanded={commandRowCount > 0} aria-autocomplete="list" aria-controls={commandRowCount > 0 ? 'allo-palette-list' : undefined} aria-describedby="allo-palette-status" aria-activedescendant={commandRowCount > 0 && selectedCommandId ? ('allo-cmd-' + selectedCommandId) : undefined}
-            className="min-w-0 flex-1 text-sm outline-none bg-transparent text-slate-800 placeholder:text-slate-500 rounded px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" />
+            className="min-w-0 flex-1 text-sm outline-none bg-transparent text-slate-800 placeholder:text-slate-600 rounded px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" />
           <button type="button" onClick={toggleSelectedFavorite} disabled={!selectedCommand || selectedCommand.available === false} aria-pressed={selectedIsFavorite}
              aria-label={(selectedIsFavorite ? t('palette.remove_selected_favorite', 'Remove selected command from favorites') : t('palette.pin_selected_favorite', 'Pin selected command to favorites')) + (selectedCommand ? ': ' + selectedCommand.label : '')}
              title={selectedIsFavorite ? t('palette.remove_favorite', 'Remove from favorites') : t('palette.pin_favorite', 'Pin to favorites')}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-lg text-amber-600 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600">
             <span aria-hidden="true">{selectedIsFavorite ? '★' : '☆'}</span>
           </button>
-           <kbd className="text-[10px] text-slate-500 border border-slate-300 rounded px-1.5 py-0.5">{t('palette.escape_key', 'Esc')}</kbd>
+           <kbd className="text-xs text-slate-600 border border-slate-300 rounded px-1.5 py-0.5">{t('palette.escape_key', 'Esc')}</kbd>
           <button type="button" onClick={() => setOpen(false)} aria-label={t('palette.close', 'Close command palette')}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-xl leading-none text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
             <span aria-hidden="true">×</span>
@@ -11232,26 +11236,26 @@ const AlloCommandPalette = ({ ctx }) => {
           <ul id="allo-palette-list" role="listbox" aria-label={t('palette.list_aria', 'Matching commands')} className="max-h-[46vh] overflow-y-auto py-1">
             {rows.map((row, i) => (
             row.kind === 'header' ? (
-              <li key={'h-' + i} role="presentation" className="px-4 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500 select-none">{row.label}</li>
+              <li key={'h-' + i} role="presentation" className="px-4 pt-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-600 select-none">{row.label}</li>
             ) : (
               <li key={row.c.id} id={'allo-cmd-' + row.c.id} role="option" aria-selected={i === sel} aria-disabled={row.c.available === false}
                 onClick={() => runCmd(row.c)} onMouseEnter={() => { if (row.c.available !== false) setSel(i); }}
-                className={`min-h-11 w-full px-4 py-2.5 text-left flex items-center gap-3 ${row.c.available === false ? 'cursor-not-allowed bg-slate-50 opacity-75' : 'cursor-pointer'} ${i === sel ? 'bg-indigo-50' : ''}`}>
+                className={`min-h-11 w-full px-4 py-2.5 text-start flex items-center gap-3 ${row.c.available === false ? 'cursor-not-allowed bg-slate-50 opacity-75' : 'cursor-pointer'} ${i === sel ? 'bg-indigo-50' : ''}`}>
                   <span className="text-lg shrink-0" aria-hidden="true">{row.c.icon}</span>
                   <span className="flex-1 min-w-0">
                     <span className={`block text-sm font-bold ${i === sel ? 'text-indigo-900' : 'text-slate-800'}`}>{row.c.label}</span>
-                    <span className="block text-[11px] text-slate-600 truncate">{row.c.available === false ? row.c.unavailableReason : (confirming === row.c.id ? _commandConfirmationText(row.c, ctx, t) : row.c.hint)}</span>
+                    <span className="block text-xs text-slate-600 truncate">{row.c.available === false ? row.c.unavailableReason : (confirming === row.c.id ? _commandConfirmationText(row.c, ctx, t) : row.c.hint)}</span>
                   </span>
-                  {i === sel && <kbd className="text-[10px] text-indigo-600 border border-indigo-300 rounded px-1.5 py-0.5 shrink-0">↵</kbd>}
+                  {i === sel && <kbd className="text-xs text-indigo-600 border border-indigo-300 rounded px-1.5 py-0.5 shrink-0">↵</kbd>}
               </li>
             )
             ))}
           </ul>
         )}
-        <div className="px-4 py-2 border-t border-slate-200 text-[10px] text-slate-600 flex items-center gap-3">
+        <div className="px-4 py-2 border-t border-slate-200 text-xs text-slate-600 flex items-center gap-3">
           <span><kbd className="border border-slate-300 rounded px-1">↑↓</kbd> {t('palette.nav', 'navigate')}</span>
           <span><kbd className="border border-slate-300 rounded px-1">↵</kbd> {t('palette.run', 'run')}</span>
-          <span className="ml-auto">{t('palette.footer', 'Every action is announced. Ctrl+K toggles.')}</span>
+          <span className="ms-auto">{t('palette.footer', 'Every action is announced. Ctrl+K toggles.')}</span>
         </div>
       </div>
     </div>
@@ -11521,7 +11525,7 @@ const AlloCommandProgress = ({ ctx }) => {
         : `${primaryProg.currentIndex || Math.min(primaryProg.total, primaryProg.doneCount + 1)}/${primaryProg.total} · ${primaryProg.remainingCount} ${t('palette.progress_left', 'left')}${primaryProg.currentLabel ? ' · ' + primaryProg.currentLabel : ''}`)
       : (primary.label || primary.commandId);
     return (
-      <section data-allo-command-progress="true" data-allo-progress-minimized="true" aria-label={t('palette.command_progress', 'Command progress')} data-help-ignore="true" className="fixed bottom-16 right-4 z-[11900] flex flex-col items-end gap-1.5 no-print" style={progressDockStyle}>
+      <section data-allo-command-progress="true" data-allo-progress-minimized="true" aria-label={t('palette.command_progress', 'Command progress')} data-help-ignore="true" data-acmd-end="4" className="fixed bottom-16 end-4 z-[11900] flex flex-col items-end gap-1.5 no-print" style={progressDockStyle}>
         <span className="sr-only" data-allo-progress-live-status role="status" aria-live={primaryFailed ? 'assertive' : 'polite'} aria-atomic="true">{compactText}</span>
         <div data-allo-progress-pill="true"
           className={`overflow-hidden rounded-full border shadow-lg ${primaryFailed ? 'border-rose-300 bg-rose-50 text-rose-950' : primaryCancelled ? 'border-amber-300 bg-amber-50 text-amber-950' : primary.status === 'success' ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-indigo-300 bg-white/95 text-slate-900 backdrop-blur-sm'}`}>
@@ -11533,12 +11537,12 @@ const AlloCommandProgress = ({ ctx }) => {
               aria-expanded="false"
               onClick={() => { focusAfterToggleRef.current = true; setMinimized(false); }}
               aria-label={t('palette.expand_progress', 'Expand progress details') + ': ' + compactText}
-              className="flex min-h-10 items-center gap-2 rounded-full ps-2.5 pe-2 py-1 text-left hover:bg-indigo-50/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="flex min-h-11 items-center gap-2 rounded-full ps-2.5 pe-2 py-1 text-start hover:bg-indigo-50/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
             >
               <span className={`text-sm ${primaryPending ? 'animate-pulse motion-reduce:animate-none' : ''}`} aria-hidden="true">{primaryPending ? '⏳' : primaryFailed ? '⚠️' : primaryCancelled ? '⏹️' : '✅'}</span>
               <span className="max-w-[14rem] truncate text-xs font-bold">{compactText}</span>
-              {items.length > 1 && <span className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800">+{items.length - 1}</span>}
-              <span data-allo-progress-details-badge className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-800">
+              {items.length > 1 && <span className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-xs font-bold text-indigo-800">+{items.length - 1}</span>}
+              <span data-allo-progress-details-badge className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-bold text-indigo-800">
                 {t('palette.expand', 'Details')}
               </span>
             </button>
@@ -11547,7 +11551,7 @@ const AlloCommandProgress = ({ ctx }) => {
                 type="button"
                 onClick={() => dismiss(primary.progressKey)}
                 aria-label={t('palette.dismiss_progress', 'Dismiss progress for {label}').replace('{label}', primary.label || primary.commandId)}
-                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full text-sm font-bold hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-sm font-bold hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
               >
                 <span aria-hidden="true">×</span>
               </button>
@@ -11579,7 +11583,7 @@ const AlloCommandProgress = ({ ctx }) => {
            setMinimized(true);
          }
        }}
-       className="fixed bottom-16 right-4 z-[11900] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 no-print"
+       data-acmd-end="4" className="fixed bottom-16 end-4 z-[11900] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 no-print"
        style={progressDockStyle}
      >
       {items.map((item, idx) => {
@@ -11602,12 +11606,12 @@ const AlloCommandProgress = ({ ctx }) => {
                   <p className="text-xs font-bold truncate">{item.label || item.commandId}</p>
                   <div className="flex shrink-0 items-center gap-1.5">
                     {pending && formatElapsed(item.startedAt) && (
-                      <span data-allo-progress-elapsed aria-hidden="true" className="text-[10px] font-semibold tabular-nums opacity-75">
+                      <span data-allo-progress-elapsed aria-hidden="true" className="text-xs font-semibold tabular-nums opacity-75">
                         {formatElapsed(item.startedAt)}
                       </span>
                     )}
                     {prog && (
-                      <span data-allo-progress-counter className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${failed ? 'bg-rose-200/80 text-rose-950' : cancelled ? 'bg-amber-200/80 text-amber-950' : item.status === 'success' ? 'bg-emerald-200/80 text-emerald-950' : 'bg-indigo-100 text-indigo-900'}`}>
+                      <span data-allo-progress-counter className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${failed ? 'bg-rose-200/80 text-rose-950' : cancelled ? 'bg-amber-200/80 text-amber-950' : item.status === 'success' ? 'bg-emerald-200/80 text-emerald-950' : 'bg-indigo-100 text-indigo-900'}`}>
                         {!pending
                           ? (item.status === 'success'
                             ? `${prog.doneCount}/${prog.total} ${t('palette.progress_ready', 'ready')}`
@@ -11642,7 +11646,7 @@ const AlloCommandProgress = ({ ctx }) => {
                                 ? t('palette.row_failed', 'failed')
                                 : t('palette.row_queued', 'queued');
                           return (
-                            <span key={row.uiId} data-row-status={rowStatusKey} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${isRunning ? 'bg-indigo-600 text-white' : isDone ? 'bg-emerald-100 text-emerald-900' : isFail ? 'bg-rose-100 text-rose-900' : 'bg-slate-100 text-slate-600'}`}>
+                            <span key={row.uiId} data-row-status={rowStatusKey} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${isRunning ? 'bg-indigo-600 text-white' : isDone ? 'bg-emerald-100 text-emerald-900' : isFail ? 'bg-rose-100 text-rose-900' : 'bg-slate-100 text-slate-600'}`}>
                               <span aria-hidden="true">{isRunning ? '⏳' : isDone ? '✓' : isFail ? '!' : '○'}</span>
                               <span>{row.label}</span>
                               <span className="sr-only">{` (${rowStatusText})`}</span>

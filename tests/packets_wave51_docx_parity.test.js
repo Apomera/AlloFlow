@@ -400,10 +400,10 @@ describe('Wave 51: Symbol Runner & Unit Playlist DOCX Builders + Maker Wiring', 
     expect(docXml).toContain('Cut-and-Fold Flashcards');
   });
 
-  it('wires 1-click Download Word (.docx) cleanly in packets-playlist.html with strict CSP and 21-file head count preserved', async () => {
+  it('wires 1-click Download Word (.docx) cleanly in packets-playlist.html with strict CSP and 22-file head count preserved', async () => {
     const html = read('packets-playlist.html');
     expect(html).toContain('id="download-docx"');
-    expect(html).toContain('<span id="file-count">twenty-one</span>');
+    expect(html).toContain('<span id="file-count">twenty-two</span>');
     expect(html).not.toContain('src="packets_docx.js"');
     const downloads = [];
     const blobs = [];

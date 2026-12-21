@@ -22,6 +22,7 @@
 <script src="packets_verify_core.js" defer></script>
 <script src="packets_handoff.js" defer></script>
 <script src="packets_zip.js" defer></script>
+<script src="packets_studio_helpers.js" defer></script>
 <script src="packets-compile.js" defer></script>
 </head>
 <body>
@@ -113,7 +114,7 @@
       <li>Nothing is generated when you compile an activity or when a student uses it. The compiler parses your JSON locally, removes any prompt metadata, keys, emails, and external web addresses, and builds a deterministic single-file student packet.</li>
       <li>Everything happens in this browser tab. JSON files you drop or paste stay on this device and are not sent anywhere. The page scripts ask the network for nothing, and the browser enforces the rule below.</li>
       <li>There are no cookies and nothing to sign in to.</li>
-      <li>This page loads <span id="file-count">sixteen</span> files, all from this site: the page itself, three stylesheets, eleven scripts, and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page source. It loads no fonts, no trackers, and nothing from another site. Try it opens this site's preview page in a new tab.</li>
+      <li>This page loads <span id="file-count">seventeen</span> files, all from this site: the page itself, three stylesheets, twelve scripts, and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page source. It loads no fonts, no trackers, and nothing from another site. Try it opens this site's preview page in a new tab.</li>
       <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
       <li>On this device the page keeps your last JSON draft so you can return to it. Teacher codes and student code names are never kept. The button that removes your choices is under About this page, at the bottom.</li>
       <li>Open a file I made reads a compiled packet file you saved before, on this device only. Nothing in it is run.</li>

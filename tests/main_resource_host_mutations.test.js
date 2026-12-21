@@ -204,7 +204,7 @@ describe('main resource host: grammar correction bookkeeping', () => {
       expect(item).not.toHaveProperty('levelCheck'); expect(item).not.toHaveProperty('alignmentCheck');
     }
     expect(correction.fresh).toHaveBeenCalledWith(a, 'The dog runs.');
-    expect(correction.undo).toHaveBeenCalledExactlyOnceWith('analysis', a.id, 'The dog run.', 'The dog runs.');
+    expect(correction.undo).toHaveBeenCalledExactlyOnceWith('analysis', a.id, 'The dog run.', 'The dog runs.', '');
     expect(h.state.inputText).toBe('The dog runs.');
   });
 
@@ -433,14 +433,14 @@ describe('main resource host: learner studio boundaries and Notebook wiring', ()
   const quiz = { id: 'quiz', type: 'quiz', data: [] };
   function notebookHistory(history, isTeacherMode = false, studio = null, studentResponses = {}) {
     const showAt = indexOfOrThrow(source, '{showNotebook &&', { file: 'AlloFlowANTI.txt' });
-    const begin = indexOfOrThrow(source, 'history: history.map(item => {', { file: 'AlloFlowANTI.txt', from: showAt });
+    const begin = indexOfOrThrow(source, 'history: history.map(original => {', { file: 'AlloFlowANTI.txt', from: showAt });
     const end = indexOfOrThrow(source, 'onSelectEntry:', { file: 'AlloFlowANTI.txt', from: begin });
     const expression = source.slice(begin + 'history: '.length, end).trim().replace(/,\s*$/, '');
-    return new Function('history', 'window', 'isTeacherMode', 'studentResponses', 'return ' + expression)(history, { AlloModules: { StudioResponse: studio } }, isTeacherMode, studentResponses);
+    return new Function('history', 'window', 'isTeacherMode', 'studentResponses', '_alloResponseResource', 'return ' + expression)(history, { AlloModules: { StudioResponse: studio } }, isTeacherMode, studentResponses, item => item);
   }
   function exportHistory(history, isTeacherMode = false, studio = null, studentResponses = {}) {
     return actual('getExportableHistory', '  const _getBuilderHistorySignature =', {
-      history, NON_EXPORTABLE_TYPES: new Set(), window: { AlloModules: { StudioResponse: studio } }, isTeacherMode, studentResponses
+      history, NON_EXPORTABLE_TYPES: new Set(), window: { AlloModules: { StudioResponse: studio } }, isTeacherMode, studentResponses, _alloResponseResource: item => item
     })();
   }
   // Runs the real handleSubmitAssignment and reads the payload it hands to the download lane
@@ -467,13 +467,13 @@ describe('main resource host: learner studio boundaries and Notebook wiring', ()
 
   it('omits all four learner studio types from Notebook and export while the response module is unavailable', () => {
     const history = [...entries(), quiz];
-    expect(notebookHistory(history)).toEqual([quiz]);
+    expect(notebookHistory(history)).toEqual([]);
     expect(exportHistory(history)).toEqual([quiz]);
   });
 
   it('keeps educator Notebook and export entries available without the learner response module', () => {
     const history = [...entries(), quiz];
-    expect(notebookHistory(history, true)).toEqual(history);
+    expect(notebookHistory(history, true)).toEqual(entries());
     expect(exportHistory(history, true)).toEqual(history);
   });
 
@@ -495,7 +495,8 @@ describe('main resource host: learner studio boundaries and Notebook wiring', ()
     const canonical = entries()[0]; const projection = { ...canonical, data: { notes: 'Learner work' } };
     const setGeneratedContent = vi.fn(); const setActiveView = vi.fn(); const setShowNotebook = vi.fn();
     const select = actual('handleSelectNotebookEntry', '  const fetchCloudHistory =', {
-      React: { useCallback }, history: [canonical], setGeneratedContent, setActiveView, setShowNotebook
+      React: { useCallback }, history: [canonical], setGeneratedContent, setActiveView, setShowNotebook,
+      getArtifactInstanceId: item => item?._artifactInstanceId || null, getArtifactResponseId: item => item?.id
     });
     select(projection);
     expect(setGeneratedContent).toHaveBeenCalledExactlyOnceWith(canonical);

@@ -5751,7 +5751,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
               var btnLabel = riding ? 'Brake!' : rtPhase === 'idle' ? 'Start a try' : allDone ? 'Test again from the start' : 'Next try';
               var k = svgKit(h), HZ = 46, half = function(y) { return 8 + (y - HZ) * 1.7; };
               var scene = h('svg', { viewBox: '0 0 320 140', role: 'img', 'data-bikelab-reaction-scene': rtBall ? 'hazard' : 'clear', onPointerDown: riding ? rtPress : undefined,
-                  'aria-label': rtBall ? 'The road seen over the handlebars. A ball is rolling into the road from the ' + rtBall + '.' : 'The road seen over the handlebars. Nothing is on the road.',
+                  'aria-label': rtBall
+                    ? __alloT('stem.bikelab.reaction_scene_hazard_aria', 'The road seen over the handlebars. A ball is rolling into the road from the {side}.').replace('{side}', String(rtBall))
+                    : __alloT('stem.bikelab.reaction_scene_clear_aria', 'The road seen over the handlebars. Nothing is on the road.'),
                   className: 'w-full h-auto block rounded-lg', style: { touchAction: 'manipulation', cursor: riding ? 'pointer' : 'default' } },
                 k.rect(0, 0, 320, HZ + 1, 0, '#bae6fd'), k.rect(0, HZ, 320, 100, 0, '#86c06c'),
                 k.path('M ' + (160 - half(HZ)) + ' ' + HZ + ' L ' + (160 + half(HZ)) + ' ' + HZ + ' L ' + (160 + half(140)) + ' 140 L ' + (160 - half(140)) + ' 140 Z', '#475569'),
@@ -6604,7 +6606,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                 h('span', { className: 'text-5xl', 'aria-hidden': 'true' }, '🏫'),
                 h('div', null,
                   h('div', { className: 'text-xs font-bold uppercase tracking-wider' }, t('stem.bikelab.you_made_it_to_school', 'You made it to school')),
-                  h('div', { className: 'text-3xl font-black', 'aria-label': starsNow + ' of 3 stars' }, starText(starsNow)),
+                  h('div', { className: 'text-3xl font-black', 'aria-label': t('stem.bikelab.stars_out_of_three_aria', '{n} of 3 stars').replace('{n}', String(starsNow)) }, starText(starsNow)),
                   h('div', { className: 'text-sm font-bold font-mono' }, timeRef.current.toFixed(1) + 's' + (starsNow === 3 ? '' : ' · times only count on a 3-star ride')),
                   bestTime === timeRef.current && h('div', { className: 'text-xs font-bold' }, t('stem.bikelab.new_personal_best', '🏆 New personal best!'))
                 )

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { bootAlloFlow } from './helpers';
+import { bootAlloFlow, openStemLab } from './helpers';
 
 test.describe('Fraction Lab v3 — deep edition', () => {
   test('opens, navigates modes, and renders tabs without errors', async ({ page }) => {
@@ -20,10 +20,7 @@ test.describe('Fraction Lab v3 — deep edition', () => {
 
     await bootAlloFlow(page, 'learning');
 
-    const stemLabBtn = page.locator('button').filter({ hasText: /STEM Lab.*interactive math/i }).first();
-    await stemLabBtn.waitFor({ state: 'visible', timeout: 30000 });
-    await page.waitForTimeout(2000);
-    await stemLabBtn.click({ force: true });
+    await openStemLab(page);
 
     await page.waitForFunction(() => !!(window as any).StemLab?._registry, null, { timeout: 30000 });
     await page.waitForTimeout(2000);
@@ -33,11 +30,11 @@ test.describe('Fraction Lab v3 — deep edition', () => {
     await fracBtn.click({ force: true });
     await page.waitForTimeout(1500);
 
-    // Verify mode tabs are visible
+    // Verify student mode tabs are visible and teacher-only tools stay hidden
     await expect(page.locator('button[role="tab"]').filter({ hasText: /Learn/i }).first()).toBeVisible();
     await expect(page.locator('button[role="tab"]').filter({ hasText: /Practice/i }).first()).toBeVisible();
     await expect(page.locator('button[role="tab"]').filter({ hasText: /Apply/i }).first()).toBeVisible();
-    await expect(page.locator('button[role="tab"]').filter({ hasText: /Teacher/i }).first()).toBeVisible();
+    await expect(page.locator('button[role="tab"]').filter({ hasText: /Teacher/i })).toHaveCount(0);
 
     // Switch to Practice mode
     await page.locator('button[role="tab"]').filter({ hasText: /Practice/i }).first().click({ force: true });
@@ -48,9 +45,10 @@ test.describe('Fraction Lab v3 — deep edition', () => {
     await page.waitForTimeout(500);
     await expect(page.locator('text=/Word problems|Games/').first()).toBeVisible();
 
-    // Switch to Teacher mode
-    await page.locator('button[role="tab"]').filter({ hasText: /Teacher/i }).first().click({ force: true });
+    // Switch back to Learn mode
+    await page.locator('button[role="tab"]').filter({ hasText: /Learn/i }).first().click({ force: true });
     await page.waitForTimeout(500);
+    await expect(page.locator('#fraction-mode-tab-learn')).toHaveAttribute('aria-selected', 'true');
 
     // Should NOT have critical page errors
     expect(pageErrors).toHaveLength(0);

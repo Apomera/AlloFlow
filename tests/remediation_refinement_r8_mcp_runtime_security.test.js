@@ -251,8 +251,8 @@ describe('Wave R8: MCP transport, security, lifecycle, HTML editor, and launcher
     expect(nullId.status).toBe(200);
     expect(nullId.body.error.code).toBe(-32600);
 
-    // outline_accessible_html accepts all 9 OUTLINE_KINDS (previously capped at hardcoded 7).
-    expect(AccessibleHtmlEdit.OUTLINE_KINDS.length).toBe(9);
+    // outline_accessible_html accepts all 11 OUTLINE_KINDS (includes math and svg).
+    expect(AccessibleHtmlEdit.OUTLINE_KINDS.length).toBe(11);
     const outlined = await httpPost(port, srv.token, {
       jsonrpc: '2.0', id: 2, method: 'tools/call',
       params: {

@@ -50,6 +50,15 @@ async function buildMixedSnapshot(history = mixedHistory(), previousStore = reco
     window: {}, ALLO_WORKSPACE_RECOVERY: recovery, history, units: [{ id: 'unit', resources: history.map(item => item.id) }], profiles: [{ id: 'learner', name: 'Demo' }], selectedProfileId: 'learner',
     generatedContent: history[0], activeView: 'simplified', inputText: history[0].data, sourceTopic: 'Pond',
     canvasRecoveryCurrentIdRef: { current: 'mixed-pond' }, canvasRecoveryStoreRef: { current: previousStore },
+    stickersMapRef: { current: {} }, prevResourceIdRef: { current: null }, importedStudentProjectRef: { current: null },
+    getArtifactInstanceId: item => item?._artifactInstanceId || null,
+    getArtifactResponseId: row => row?.id,
+    activeResponseId: history[0]?.id ?? null,
+    _alloMathWorkForHistory: (_h, o) => (o && typeof o === 'object' ? o : {}),
+    _alloCanvasAnnotations: new Function(
+      'getArtifactResponseId', '_alloMathWorkForHistory',
+      section(host, 'const _alloCanvasAnnotations =', '\nif (typeof window !== \'undefined\') {') + '\nreturn _alloCanvasAnnotations;'
+    )(row => row?.id, (_h, o) => (o && typeof o === 'object' ? o : {})),
     _alloCaptureCanvasSelAuthoringState: () => ({ stations: [], toolData: {}, snapshots: [] }),
     _alloNormalizeResearchSettings: value => value, _alloNormalizeStudentProjectSettings: value => value,
     studentProjectSettings: { hideStudentAiFeatures: true }, studentResponses: { quiz: { response: 'Sunlight' } }, studentProgressLog: [{ resourceId: 'quiz', completed: true }], stickers: [],

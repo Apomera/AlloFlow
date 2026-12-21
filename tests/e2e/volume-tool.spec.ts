@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { bootAlloFlow } from './helpers';
+import { bootAlloFlow, openStemLab } from './helpers';
 
 // Smoke test for the 3D Volume Explorer.
 // Covers v4 additions: viewport, mode switching, shape selector,
@@ -30,11 +30,8 @@ test.describe('3D Volume Explorer', () => {
 
     await bootAlloFlow(page, 'learning');
 
-    // Open STEM Lab
-    const stemLabBtn = page.locator('button').filter({ hasText: /STEM Lab.*interactive math/i }).first();
-    await stemLabBtn.waitFor({ state: 'visible', timeout: 30000 });
-    await page.waitForTimeout(2000);
-    await stemLabBtn.click({ force: true });
+    // Open STEAM Lab
+    await openStemLab(page);
 
     // Wait for registry
     await page.waitForFunction(() => !!(window as any).StemLab?._registry, null, { timeout: 30000 });
@@ -129,9 +126,7 @@ test.describe('3D Volume Explorer', () => {
     });
     await bootAlloFlow(page, 'learning');
 
-    const stemLabBtn = page.locator('button').filter({ hasText: /STEM Lab.*interactive math/i }).first();
-    await stemLabBtn.waitFor({ state: 'visible', timeout: 30000 });
-    await stemLabBtn.click({ force: true });
+    await openStemLab(page);
     await page.waitForFunction(() => !!(window as any).StemLab?._registry, null, { timeout: 30000 });
     await page.waitForTimeout(2000);
 

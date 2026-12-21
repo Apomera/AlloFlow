@@ -38,6 +38,9 @@ function hostShimDepNames(host) {
       } else if (key === 'appLanguage') {
         expect(prop.value.type).toBe('Identifier');
         expect(prop.value.name).toBe('currentUiLanguage');
+      } else if (key === 'directionsProgress') {
+        expect(prop.value.type).toBe('Identifier');
+        expect(prop.value.name).toBe('commandProgress');
       } else expect(prop.shorthand).toBe(true);
       names.add(key);
     }

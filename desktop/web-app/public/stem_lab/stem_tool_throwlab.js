@@ -8292,12 +8292,12 @@ window.StemLab = window.StemLab || {
           // Drag
           h('div', { style: headStyle }, __alloT('stem.throwlab.drag_force', 'Drag force')),
           h('div', { style: eqStyle }, __alloT('stem.throwlab.f_drag_v_rel_cd_a', 'F_drag = ½·ρ·|v_rel|²·Cd·A')),
-          h('div', { style: rowStyle, 'aria-label': 'At release, drag force is ' + dragF.toFixed(2) + ' newtons' },
+          h('div', { style: rowStyle, 'aria-label': __alloT('stem.throwlab.drag_force_aria', 'At release, drag force is {n} newtons').replace('{n}', dragF.toFixed(2)) },
             '  ≈ ', h('span', { style: { color: '#fbbf24' } }, dragF.toFixed(2)), __alloT('stem.throwlab.n_at_release', ' N at release')),
           // Magnus
           h('div', { style: headStyle }, __alloT('stem.throwlab.magnus_lift_force', 'Magnus (lift) force')),
           h('div', { style: eqStyle }, __alloT('stem.throwlab.f_mag_v_rel_cm_a_v_v2', 'F_lift = ½·ρ·|v_rel|²·C_L·A   C_L = k·S / (0.4 + 2.32·S)   S = r·ω / v')),
-          h('div', { style: rowStyle, 'aria-label': 'At release, Magnus force magnitude is ' + magnusF.toFixed(2) + ' newtons' },
+          h('div', { style: rowStyle, 'aria-label': __alloT('stem.throwlab.magnus_force_aria', 'At release, Magnus force magnitude is {n} newtons').replace('{n}', magnusF.toFixed(2)) },
             '  ≈ ', h('span', { style: { color: '#fbbf24' } }, magnusF.toFixed(2)), __alloT('stem.throwlab.n_at_release_this_spin', ' N at release with this spin')),
           // Ideal vs actual range
           h('div', { style: headStyle }, __alloT('stem.throwlab.ideal_no_drag_range', 'Ideal (no-drag) range')),
@@ -8559,7 +8559,7 @@ window.StemLab = window.StemLab || {
               className: 'throwlab-launch-arc',
               role: 'img',
               'data-trajectory-shape': trajectoryShape,
-              'aria-label': 'Setup summary, not a predicted trajectory. Release ' + d.releaseHeight.toFixed(2) + ' meters, vertical angle ' + d.aimDegV.toFixed(1) + ' degrees, spin ' + d.spinRpm + ' rpm, target ' + targetText + '.'
+              'aria-label': __alloT('stem.throwlab.setup_summary_aria', 'Setup summary, not a predicted trajectory. Release {h} meters, vertical angle {angle} degrees, spin {spin} rpm, target {target}.').replace('{h}', d.releaseHeight.toFixed(2)).replace('{angle}', d.aimDegV.toFixed(1)).replace('{spin}', String(d.spinRpm)).replace('{target}', targetText)
             },
               h('span', { className: 'throwlab-arc-point', style: { left: '7%', bottom: 12 } },
                 __alloT('stem.throwlab.release', 'Release'), ' ', d.releaseHeight.toFixed(2), ' m'),
@@ -8574,7 +8574,7 @@ window.StemLab = window.StemLab || {
               'aria-valuemin': 0,
               'aria-valuemax': 100,
               style: { marginTop: 12, height: 9, borderRadius: 20, overflow: 'hidden', background: 'rgba(15,23,42,0.72)' },
-              'aria-label': modeMeta.label + ' success rate: ' + successPct + ' percent from ' + throws + ' attempts',
+              'aria-label': __alloT('stem.throwlab.mode_success_rate_aria', '{mode} success rate: {pct} percent from {attempts} attempts').replace('{mode}', modeMeta.label).replace('{pct}', String(successPct)).replace('{attempts}', String(throws)),
               'data-throwlab-mode-attempts': String(throws)
             },
               h('div', {
@@ -8689,7 +8689,7 @@ window.StemLab = window.StemLab || {
               h('input', {
                 id: 'tl-rel-v0', type: 'range', min: 6, max: 40, step: 1, value: model.v0,
                 'aria-label': tr('stem.throwlab.w44_rel_v0_aria', 'Launch speed in meters per second'),
-                'aria-valuetext': model.v0.toFixed(1) + ' meters per second',
+                'aria-valuetext': __alloT('stem.throwlab.rel_v0_valuetext', '{v} meters per second').replace('{v}', model.v0.toFixed(1)),
                 'data-tl-focusable': 'true',
                 onChange: function(e) { var v = Number(e.target.value); setTlRelLab(function(p) { return _tlSafeAssignPlain(p, { v0: v }); }); },
                 style: { width: '100%' }
@@ -8701,7 +8701,7 @@ window.StemLab = window.StemLab || {
               h('input', {
                 id: 'tl-rel-h0', type: 'range', min: 0, max: 12, step: 0.5, value: model.h0,
                 'aria-label': tr('stem.throwlab.w44_rel_h0_aria', 'Release height above ground in meters'),
-                'aria-valuetext': model.h0.toFixed(1) + ' meters above ground',
+                'aria-valuetext': __alloT('stem.throwlab.rel_h0_valuetext', '{h} meters above ground').replace('{h}', model.h0.toFixed(1)),
                 'data-tl-focusable': 'true',
                 onChange: function(e) { var v = Number(e.target.value); setTlRelLab(function(p) { return _tlSafeAssignPlain(p, { h0: v }); }); },
                 style: { width: '100%' }
@@ -8713,7 +8713,7 @@ window.StemLab = window.StemLab || {
               h('input', {
                 id: 'tl-rel-theta', type: 'range', min: 10, max: 80, step: 1, value: model.testAngleDeg,
                 'aria-label': tr('stem.throwlab.w44_rel_theta_aria', 'Test launch angle in degrees'),
-                'aria-valuetext': model.testAngleDeg + ' degrees, range ' + model.testEval.rangeM.toFixed(2) + ' meters',
+                'aria-valuetext': __alloT('stem.throwlab.rel_theta_valuetext', '{deg} degrees, range {range} meters').replace('{deg}', String(model.testAngleDeg)).replace('{range}', model.testEval.rangeM.toFixed(2)),
                 'data-tl-focusable': 'true',
                 onChange: function(e) { var v = Number(e.target.value); setTlRelLab(function(p) { return _tlSafeAssignPlain(p, { testAngleDeg: v }); }); },
                 style: { width: '100%' }

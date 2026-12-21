@@ -76,7 +76,17 @@
     return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 160);
   }
 
+  var _nodeHelpers = null;
+  if (typeof module === 'object' && module.exports && typeof require === 'function') {
+    try { _nodeHelpers = require('./packets_studio_helpers.js'); } catch (_) {}
+  }
+  function studioHelpers() {
+    return (root && root.AlloPacketStudioHelpers) || _nodeHelpers || null;
+  }
+
   function escHtml(v) {
+    var h = studioHelpers();
+    if (h && typeof h.escHtml === 'function') return h.escHtml(v);
     return String(v == null ? '' : v)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -88,8 +98,12 @@
   }
 
   function safeParseJson(raw) {
+    var h = studioHelpers();
+    if (h && typeof h.safeJsonParse === 'function') return h.safeJsonParse(raw);
     try {
-      return JSON.parse(String(raw || ''), function (k, v) {
+      var text = String(raw == null ? '' : raw);
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+      return JSON.parse(text, function (k, v) {
         return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
       });
     } catch (_) {
@@ -661,7 +675,14 @@
   }
 
   function downloadBlob(doc, win, fileName, text, mime) {
+    var h = studioHelpers();
     var blobParts = Array.isArray(text) ? text : [text];
+    if (h && typeof h.downloadBlob === 'function') {
+      var payload = Array.isArray(text) && win && typeof win.Blob === 'function'
+        ? new win.Blob(blobParts, { type: mime || 'text/plain;charset=utf-8' })
+        : text;
+      return h.downloadBlob(doc, win, fileName, payload, mime || 'text/plain;charset=utf-8', { revokeMs: 15000 });
+    }
     var url = win.URL && typeof win.URL.createObjectURL === 'function'
       ? win.URL.createObjectURL(new win.Blob(blobParts, { type: mime || 'text/plain;charset=utf-8' })) : '';
     if (!url) return false;
@@ -677,6 +698,8 @@
   }
 
   function safeLocalStorage(win) {
+    var h = studioHelpers();
+    if (h && typeof h.safeLocalStorage === 'function') return h.safeLocalStorage(win);
     try { return win && win.localStorage ? win.localStorage : null; } catch (_) { return null; }
   }
 
@@ -709,7 +732,12 @@
   }
 
   function copyTextOffline(doc, win, text, onOk, onFail) {
+    var h = studioHelpers();
     var payload = String(text == null ? '' : text);
+    if (h && typeof h.copyTextSafe === 'function') {
+      h.copyTextSafe(payload, doc, win, { onOk: onOk, onFail: onFail });
+      return;
+    }
     var fallback = function () {
       if (copyTextViaTextarea(doc, payload)) {
         if (typeof onOk === 'function') onOk();

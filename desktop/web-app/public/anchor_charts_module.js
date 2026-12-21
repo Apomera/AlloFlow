@@ -48,6 +48,15 @@
   // ANCHOR CHART COMPONENTS (JSX pre-transformed by esbuild)
   // ═══════════════════════════════════════════════════════════════
 
+try {
+  if (typeof document !== "undefined" && document.head && !document.getElementById("allo-anchor-charts-rtl-css")) {
+    var _acSt = document.createElement("style");
+    _acSt.id = "allo-anchor-charts-rtl-css";
+    _acSt.textContent = '[data-ac-start-neg="1"]{inset-inline-start:-0.25rem;}[data-ac-rounded-e="md"]{border-start-end-radius:0.375rem;border-end-end-radius:0.375rem;}';
+    document.head.appendChild(_acSt);
+  }
+} catch (_) {
+}
 var _alloW2PropT = null;
 function _alloW2T(key, fallback, params) {
   var fn = (typeof _alloW2PropT === "function" ? _alloW2PropT : null) || (typeof window !== "undefined" && typeof window.__alloT === "function" ? window.__alloT : null);
@@ -806,7 +815,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         disabled: isRegeneratingIcon || iconGenDisabled,
         title: iconGenDisabled ? iconGenDisabledTitle : _alloW2T("anchor_chart.ui.regenerate_icon", "Regenerate icon"),
         "aria-label": _alloW2T("anchor_chart.ui.regenerate_icon_for", "Regenerate icon for {v1}", { v1: label || `section ${sectionIndex + 1}` }),
-        className: "ac-marker-btn absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-white border-2 text-xs flex items-center justify-center hover:bg-amber-50 disabled:opacity-50",
+        className: "ac-marker-btn absolute -bottom-2 -end-2 w-6 h-6 rounded-full bg-white border-2 text-xs flex items-center justify-center hover:bg-amber-50 disabled:opacity-50",
         style: { borderColor: marker.hex, color: marker.ink }
       },
       "\u21BB"
@@ -852,7 +861,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
           "aria-pressed": speakingSec || isHeadingActive,
           onClick: handleHeadingListenClick,
           title: tx("anchor_chart.click_to_read", "Click to read aloud from here"),
-          className: `inline text-left font-inherit bg-transparent border-0 p-0 cursor-pointer rounded px-0.5 transition-colors motion-reduce:transition-none hover:bg-amber-100/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 ${isHeadingActive ? "bg-amber-200/90 ring-2 ring-amber-500 text-slate-950" : ""}`,
+          className: `inline text-start font-inherit bg-transparent border-0 p-0 cursor-pointer rounded px-0.5 transition-colors motion-reduce:transition-none hover:bg-amber-100/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 ${isHeadingActive ? "bg-amber-200/90 ring-2 ring-amber-500 text-slate-950" : ""}`,
           style: { color: "inherit", font: "inherit", letterSpacing: "inherit", lineHeight: "inherit" }
         },
         bt(label)
@@ -892,7 +901,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
         type: "button",
         "data-anchor-reveal-section": sectionIndex,
         onClick: props.onRevealStudy,
-        className: "ac-marker-btn ac-no-print min-h-11 w-full text-left rounded-lg border-2 border-dashed px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-amber-600",
+        className: "ac-marker-btn ac-no-print min-h-11 w-full text-start rounded-lg border-2 border-dashed px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-amber-600",
         style: { borderColor: marker.hex, color: marker.ink, background: marker.soft }
       },
       "\u{1F441} ",
@@ -979,7 +988,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
       "label",
       {
         "data-ac-upload-icon": sectionIndex,
-        className: "inline-flex min-h-8 cursor-pointer items-center justify-center rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-within:ring-2 focus-within:ring-amber-600 whitespace-nowrap"
+        className: "inline-flex min-h-11 cursor-pointer items-center justify-center rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-within:ring-2 focus-within:ring-amber-600 whitespace-nowrap"
       },
       _alloW2T("anchor_chart.ui.upload_icon", "\u{1F4C1} Upload icon"),
       /* @__PURE__ */ React.createElement(
@@ -1033,7 +1042,7 @@ ${_ac_fenceUntrusted("REFINE_PROMPT", trimmed)}`;
           if (props.onIconChange) props.onIconChange("");
           else onChange({ ...section, iconUrl: "" });
         },
-        className: "inline-flex min-h-8 items-center justify-center rounded border border-rose-200 bg-white px-2.5 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50 whitespace-nowrap",
+        className: "inline-flex min-h-11 items-center justify-center rounded border border-rose-200 bg-white px-2.5 py-1 text-xs font-bold text-rose-700 hover:bg-rose-50 whitespace-nowrap",
         "aria-label": _alloW2T("anchor_chart.ui.remove_icon_for", "Remove icon for {v1}", { v1: label || `section ${sectionIndex + 1}` })
       },
       _alloW2T("anchor_chart.ui.remove_icon", "Remove icon")
@@ -1554,7 +1563,7 @@ ${bulletText}`;
           onClick: () => handleRegenerateAnchorSentence(entry),
           title: entry.text.slice(0, 90),
           "aria-label": `Regenerate audio line ${rIdx + 1}: ${entry.text.slice(0, 60)}`,
-          className: `min-h-8 rounded-md border px-2 py-0.5 text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-50 ${st === "ready" ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" : "border-amber-300 bg-white text-amber-900 hover:bg-amber-50"}`
+          className: `min-h-11 rounded-md border px-2 py-0.5 text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-50 ${st === "ready" ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" : "border-amber-300 bg-white text-amber-900 hover:bg-amber-50"}`
         },
         busy ? "\u23F3" : st === "ready" ? "\u21BB" : "\u{1F50A}",
         " #",
@@ -2281,7 +2290,8 @@ ${bulletText}`;
         isEditing ? /* @__PURE__ */ React.createElement(
           "div",
           {
-            className: "absolute top-3 -left-1 text-amber-700 text-base opacity-30 group-hover:opacity-90 cursor-grab active:cursor-grabbing select-none ac-no-print",
+            "data-ac-start-neg": "1",
+            className: "absolute top-3 -start-1 text-amber-700 text-base opacity-30 group-hover:opacity-90 cursor-grab active:cursor-grabbing select-none ac-no-print",
             title: _alloW2T("anchor_chart.ui.drag_to_reorder", "Drag to reorder"),
             "aria-hidden": "true",
             "data-keyboard-alternative": "Use the adjacent Move section up and Move section down buttons",
@@ -2306,7 +2316,7 @@ ${bulletText}`;
           },
           "\u22EE\u22EE"
         ) : null,
-        isEditing ? /* @__PURE__ */ React.createElement("div", { className: "absolute top-1 right-1 z-10 flex items-center gap-1 ac-no-print", role: "group", "aria-label": _alloW2T("anchor_chart.ui.reorder_or_remove_section", "Reorder or remove section {v1}", { v1: idx + 1 }) }, /* @__PURE__ */ React.createElement(
+        isEditing ? /* @__PURE__ */ React.createElement("div", { className: "absolute top-1 end-1 z-10 flex items-center gap-1 ac-no-print", role: "group", "aria-label": _alloW2T("anchor_chart.ui.reorder_or_remove_section", "Reorder or remove section {v1}", { v1: idx + 1 }) }, /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",
@@ -2409,7 +2419,7 @@ ${bulletText}`;
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2705 "),
       tx("anchor_chart.finish_chart", "Finish my chart")
-    ))), gradingResult && gradingIsEarlier ? /* @__PURE__ */ React.createElement("p", { role: "status", "data-anchor-feedback-earlier-draft": "true", className: "mt-3 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs font-semibold text-amber-950" }, bt(tx("anchor_chart.feedback_earlier_draft", "Feedback on an earlier draft of your chart. Keep it in view while you revise, or submit again for new feedback."))) : null, gradingResult ? /* @__PURE__ */ React.createElement("div", { className: "mt-3 p-3 rounded-lg bg-white border border-fuchsia-200 space-y-2", role: "status", "aria-live": "polite", "aria-atomic": "true" }, gradingResult.strength ? /* @__PURE__ */ React.createElement("div", { className: "bg-emerald-50 border-l-4 border-emerald-400 rounded-r-md p-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-emerald-800 mb-0.5" }, tx("notes_feedback.strength_label", "What you did well")), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-800 leading-relaxed" }, bt(gradingResult.strength))) : null, gradingResult.growthNudge ? /* @__PURE__ */ React.createElement("div", { className: "bg-amber-50 border-l-4 border-amber-400 rounded-r-md p-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-amber-900 mb-0.5" }, tx("anchor_chart.growth_label", "One thing to try next")), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-800 leading-relaxed" }, bt(gradingResult.growthNudge))) : null, gradingResult.verbatimCopyWarning ? /* @__PURE__ */ React.createElement("div", { "data-testid": "anchor-feedback-integrity-notice", className: "rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, "\u26A0\uFE0F Originality check:"), " ", tx("anchor_chart.verbatim_copy_notice", "Most of your answer matches the lesson text word-for-word without quotation marks. Put key ideas into your own words to unlock full XP.")) : null, gradingResult.xpAwarded > 0 ? /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-2 text-sm font-bold text-amber-900 bg-amber-100 border border-amber-300 rounded-full px-3 py-1" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2728"), /* @__PURE__ */ React.createElement("span", null, tx("anchor_chart.xp_earned", "+{amount} XP earned").replace("{amount}", () => String(gradingResult.xpAwarded)))) : gradingResult.hadPriorXp ? /* @__PURE__ */ React.createElement("div", { className: "text-center text-xs italic text-slate-600" }, tx("anchor_chart.prior_xp", "You've already earned XP here \u2014 improve your answers to earn more.")) : null) : null, gradingState === "error" ? /* @__PURE__ */ React.createElement("div", { className: "mt-2 text-xs text-red-700", role: "alert" }, tx("anchor_chart.grading_error", "Couldn't get AI feedback. Your answers are still here. Try again in a moment.")) : null);
+    ))), gradingResult && gradingIsEarlier ? /* @__PURE__ */ React.createElement("p", { role: "status", "data-anchor-feedback-earlier-draft": "true", className: "mt-3 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs font-semibold text-amber-950" }, bt(tx("anchor_chart.feedback_earlier_draft", "Feedback on an earlier draft of your chart. Keep it in view while you revise, or submit again for new feedback."))) : null, gradingResult ? /* @__PURE__ */ React.createElement("div", { className: "mt-3 p-3 rounded-lg bg-white border border-fuchsia-200 space-y-2", role: "status", "aria-live": "polite", "aria-atomic": "true" }, gradingResult.strength ? /* @__PURE__ */ React.createElement("div", { "data-ac-rounded-e": "md", className: "bg-emerald-50 border-s-4 border-emerald-400 rounded-e-md p-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-emerald-800 mb-0.5" }, tx("notes_feedback.strength_label", "What you did well")), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-800 leading-relaxed" }, bt(gradingResult.strength))) : null, gradingResult.growthNudge ? /* @__PURE__ */ React.createElement("div", { "data-ac-rounded-e": "md", className: "bg-amber-50 border-s-4 border-amber-400 rounded-e-md p-2" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-black uppercase tracking-wider text-amber-900 mb-0.5" }, tx("anchor_chart.growth_label", "One thing to try next")), /* @__PURE__ */ React.createElement("div", { className: "text-sm text-slate-800 leading-relaxed" }, bt(gradingResult.growthNudge))) : null, gradingResult.verbatimCopyWarning ? /* @__PURE__ */ React.createElement("div", { "data-testid": "anchor-feedback-integrity-notice", className: "rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, "\u26A0\uFE0F Originality check:"), " ", tx("anchor_chart.verbatim_copy_notice", "Most of your answer matches the lesson text word-for-word without quotation marks. Put key ideas into your own words to unlock full XP.")) : null, gradingResult.xpAwarded > 0 ? /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-2 text-sm font-bold text-amber-900 bg-amber-100 border border-amber-300 rounded-full px-3 py-1" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2728"), /* @__PURE__ */ React.createElement("span", null, tx("anchor_chart.xp_earned", "+{amount} XP earned").replace("{amount}", () => String(gradingResult.xpAwarded)))) : gradingResult.hadPriorXp ? /* @__PURE__ */ React.createElement("div", { className: "text-center text-xs italic text-slate-600" }, tx("anchor_chart.prior_xp", "You've already earned XP here \u2014 improve your answers to earn more.")) : null) : null, gradingState === "error" ? /* @__PURE__ */ React.createElement("div", { className: "mt-2 text-xs text-red-700", role: "alert" }, tx("anchor_chart.grading_error", "Couldn't get AI feedback. Your answers are still here. Try again in a moment.")) : null);
   })() : null), showInteractiveDialog ? /* @__PURE__ */ React.createElement(
     "div",
     {

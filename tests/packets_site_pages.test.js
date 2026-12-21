@@ -353,7 +353,7 @@ describe('the pages as files', () => {
       // 2026-12-07: the Word Sounds goal also links straight to the maker with Dynamic practice chosen.
       'packets-make.html#help=dynamic',
       // 2026-12-13: Math Intervention Studio launcher and "What Packets is based on" research page.
-      'packets-math-studio.html', 'packets-research.html',
+      'packets-math-routines.html', 'packets-math-studio.html', 'packets-research.html', 'packets-story-trail.html',
       // 2026-12-13 (Wave 56): Live Direct Instruction studios & lesson planners indexed in #more-words, #more-math, #more-packs.
       'packets-area-model-teach.html', 'packets-balance-teach.html', 'packets-chain-teach.html',
       'packets-fluency-teach.html', 'packets-fraction-teach.html', 'packets-lesson-block.html', 'packets-lesson-block.html#triage',
@@ -417,6 +417,7 @@ describe('the pages as files', () => {
       ],
       [
         ['Teach Math Facts (On Screen)', 'packets-math-teach.html'],
+        ['Visual Math Lessons', 'packets-math-routines.html'],
         ['Teach Place Value & Regrouping', 'packets-place-value-teach.html'],
         ['Teach Multiplication Area Models', 'packets-area-model-teach.html'],
         ['Teach Word-Problem Schemas', 'packets-word-problem-teach.html'],
@@ -558,7 +559,13 @@ describe('the pages as files', () => {
     // thing ever added to a request is the question "has this file changed?" for a copy already saved.
     const source = read('packets-make.js');
     expect(source.match(/window\.fetch\([^;\n]*/g)).toEqual(['window.fetch(file.url)', "window.fetch(file.url, { headers: tag ? { 'If-None-Match': tag } : { 'If-Modified-Since': dated } }).then(function (reply) {", 'window.fetch(shard.url).then(function (reply) {']);
-    expect(source).not.toMatch(/method\s*:|body\s*:|FormData|URLSearchParams|encodeURIComponent|\.search\b|[?&]\w+=/);
+    // Local #fragment handoffs never leave the browser (RFC 3986 §3.5), so exclude that single link line while still blocking POST/query strings everywhere.
+    const sourceWithoutHashHandoff = source.replace(
+      /link\.href = 'packets-story-trail\.html#subject=phonics&title=' \+ encodeURIComponent\(String\(titleStr\)\.slice\(0, 64\)\) \+ '&words=' \+ encodeURIComponent\(words\.join\(','\)\);/,
+      ''
+    );
+    expect(sourceWithoutHashHandoff).not.toBe(source);
+    expect(sourceWithoutHashHandoff).not.toMatch(/method\s*:|body\s*:|FormData|URLSearchParams|encodeURIComponent|\.search\b|[?&]\w+=/);
     // A store file's address is the store's folder plus a name the index gives, and only a plain file name is taken.
     expect(source).toContain("var WORD_STORE_INDEX = 'word_audio_shards/index.json';");
     expect(source).toContain('var WORD_FILE_NAME = /^[a-z0-9_][a-z0-9_-]*\\.json$/;');

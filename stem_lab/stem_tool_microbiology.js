@@ -8408,7 +8408,7 @@
                   h('span', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', fontWeight: 700 } }, __alloT('stem.microbiology.cell_density', 'Cell density')),
                   h('span', { style: { fontSize: 13, color: active ? '#86efac' : '#fbbf24', fontWeight: 800 } }, density + ' cells/area · ' + pctOfThreshold.toFixed(0) + '% of quorum')
                 ),
-                h('input', { type: 'range', 'aria-valuetext': density + ' cells per area', min: 5, max: 200, step: 5, value: density,
+                h('input', { type: 'range', 'aria-valuetext': __alloT('stem.microbiology.cell_density_valuetext', '{n} cells per area').replace('{n}', density), min: 5, max: 200, step: 5, value: density,
                   onChange: function(e) { upd({ biofilmDensity: parseInt(e.target.value, 10) }); },
                   'aria-label': __alloT('stem.microbiology.cell_density_2', 'Cell density'),
                   style: { width: '100%', accentColor: EMERALD }
@@ -10540,7 +10540,7 @@
         ),
         h('button', { type: 'button', className: 'micro-library-toggle', style: { alignSelf: 'flex-end', width: 'auto', margin: '8px 16px' }, 'aria-expanded': showFullMicroNav, onClick: function() { upd({ showMicroLibrary: !showFullMicroNav, tab: showFullMicroNav && MICRO_CORE_TABS.indexOf(d.tab) === -1 ? 'home' : d.tab }); } }, showFullMicroNav ? __alloT('stem.microbiology.hide_topic_library', 'Hide topic library') : __alloT('stem.microbiology.show_topic_library', 'Show topic library')),
         tabBar,
-        h('section', { id: 'micro-content', role: 'tabpanel', 'aria-labelledby': 'micro-tab-' + d.tab, tabIndex: 0, className: 'micro-content-region', 'aria-label': currentMicroTab.label + ' content', style: { flex: 1, overflow: 'auto', minWidth: 0 } }, d.tab === 'home' ? renderWorkspaceHome() : body)
+        h('section', { id: 'micro-content', role: 'tabpanel', 'aria-labelledby': 'micro-tab-' + d.tab, tabIndex: 0, className: 'micro-content-region', 'aria-label': __alloT('stem.microbiology.tab_panel_content_aria', '{label} content').replace('{label}', currentMicroTab.label), style: { flex: 1, overflow: 'auto', minWidth: 0 } }, d.tab === 'home' ? renderWorkspaceHome() : body)
       );
     }
   });

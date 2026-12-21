@@ -3598,6 +3598,7 @@
           return (v == null || v === key) ? fallback : v;
         } catch (_) { return fallback; }
       }
+      function __alloT(key, fallback) { return tr(key, fallback); }
       function recordBlurScreen(channel, rawValue, storedTextOpt) {
         var textVal = String(rawValue == null ? '' : rawValue);
         var matchVal = storedTextOpt !== undefined ? String(storedTextOpt == null ? '' : storedTextOpt) : textVal;
@@ -6599,7 +6600,7 @@
               h('span', null, tr('stem.ratios.w43_lbl_a', 'First part (a): ') + m.a),
               h('input', {
                 type: 'range', min: 1, max: 12, step: 1, value: m.a,
-                'aria-valuetext': m.a + ' units for first part a',
+                'aria-valuetext': __alloT('stem.ratios.w43_val_a', '{n} units for first part a').replace('{n}', String(m.a)),
                 onChange: function(e) { update({ w43ScaleA: Number(e.target.value) }); },
                 className: 'w-full', style: { accentColor: accent }
               })
@@ -6608,7 +6609,7 @@
               h('span', null, tr('stem.ratios.w43_lbl_b', 'Second part (b): ') + m.b),
               h('input', {
                 type: 'range', min: 1, max: 12, step: 1, value: m.b,
-                'aria-valuetext': m.b + ' units for second part b',
+                'aria-valuetext': __alloT('stem.ratios.w43_val_b', '{n} units for second part b').replace('{n}', String(m.b)),
                 onChange: function(e) { update({ w43ScaleB: Number(e.target.value) }); },
                 className: 'w-full', style: { accentColor: accent }
               })
@@ -6617,7 +6618,7 @@
               h('span', null, tr('stem.ratios.w43_lbl_k', 'Scale factor (k): ') + m.k + '\u00D7'),
               h('input', {
                 type: 'range', min: 1.5, max: 5, step: 0.5, value: m.k,
-                'aria-valuetext': 'Scale factor ' + m.k + ' times',
+                'aria-valuetext': __alloT('stem.ratios.w43_val_k', 'Scale factor {n} times').replace('{n}', String(m.k)),
                 onChange: function(e) { update({ w43ScaleK: Number(e.target.value) }); },
                 className: 'w-full', style: { accentColor: success }
               })
@@ -6626,7 +6627,7 @@
               h('span', null, tr('stem.ratios.w43_lbl_delta', 'Additive shift (+\u03B4): +') + m.delta),
               h('input', {
                 type: 'range', min: 1, max: 10, step: 1, value: m.delta,
-                'aria-valuetext': 'Additive shift plus ' + m.delta + ' to both parts',
+                'aria-valuetext': __alloT('stem.ratios.w43_val_delta', 'Additive shift plus {n} to both parts').replace('{n}', String(m.delta)),
                 onChange: function(e) { update({ w43ScaleDelta: Number(e.target.value) }); },
                 className: 'w-full', style: { accentColor: dangerInk }
               })
@@ -6833,7 +6834,7 @@
               h('span', null, tr('stem.ratios.w43_lbl_v1', 'Volume 1 (v\u2081): ') + mx.v1 + ' L'),
               h('input', {
                 type: 'range', min: 1, max: 12, step: 1, value: mx.v1,
-                'aria-valuetext': mx.v1 + ' liters of Mix A',
+                'aria-valuetext': __alloT('stem.ratios.w43_val_v1', '{n} liters of Mix A').replace('{n}', String(mx.v1)),
                 onChange: function(e) { update({ w43MixV1: Number(e.target.value) }); },
                 className: 'w-full', style: { accentColor: accent }
               })
@@ -6842,7 +6843,7 @@
               h('span', null, tr('stem.ratios.w43_lbl_c1', 'Concentration 1 (c\u2081): ') + mx.c1 + '%'),
               h('input', {
                 type: 'range', min: 0, max: 100, step: 5, value: mx.c1,
-                'aria-valuetext': mx.c1 + ' percent concentration for Mix A',
+                'aria-valuetext': __alloT('stem.ratios.w43_val_c1', '{n} percent concentration for Mix A').replace('{n}', String(mx.c1)),
                 onChange: function(e) { update({ w43MixC1: Number(e.target.value) }); },
                 className: 'w-full', style: { accentColor: accent }
               })
@@ -6851,7 +6852,7 @@
               h('span', null, tr('stem.ratios.w43_lbl_v2', 'Volume 2 (v\u2082): ') + mx.v2 + ' L'),
               h('input', {
                 type: 'range', min: 1, max: 12, step: 1, value: mx.v2,
-                'aria-valuetext': mx.v2 + ' liters of Mix B',
+                'aria-valuetext': __alloT('stem.ratios.w43_val_v2', '{n} liters of Mix B').replace('{n}', String(mx.v2)),
                 onChange: function(e) { update({ w43MixV2: Number(e.target.value) }); },
                 className: 'w-full', style: { accentColor: warning }
               })
@@ -6860,7 +6861,7 @@
               h('span', null, tr('stem.ratios.w43_lbl_c2', 'Concentration 2 (c\u2082): ') + mx.c2 + '%'),
               h('input', {
                 type: 'range', min: 0, max: 100, step: 5, value: mx.c2,
-                'aria-valuetext': mx.c2 + ' percent concentration for Mix B',
+                'aria-valuetext': __alloT('stem.ratios.w43_val_c2', '{n} percent concentration for Mix B').replace('{n}', String(mx.c2)),
                 onChange: function(e) { update({ w43MixC2: Number(e.target.value) }); },
                 className: 'w-full', style: { accentColor: warning }
               })

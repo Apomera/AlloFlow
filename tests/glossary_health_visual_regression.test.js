@@ -32,6 +32,6 @@ describe('glossary health-check visual regressions', () => {
     const source = read('view_sidebar_panels_source.jsx');
     expect(source).toContain('grid grid-cols-2 gap-2');
     expect(source).toContain('className="col-span-2" data-help-key="glossary_definition_level"');
-    expect(source).toContain('py-1.5 pl-2 pr-8');
+    expect(source).toContain('py-1.5 ps-2 pe-8');
   });
 });

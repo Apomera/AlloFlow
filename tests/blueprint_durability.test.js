@@ -132,7 +132,7 @@ describe('durability wiring guardrails', () => {
     // clearCanvasWorkspaceState is host-resident on purpose: the Canvas boot recovery effect
     // reaches it before any CDN module has loaded (2026-09-13).
     const src = read(file);
-    const clear = sliceBetween(src, 'const clearCanvasWorkspaceState = (options = {}) => {', 'resetCanvasWorkspaceSettings();', { file });
+    const clear = sliceBetween(src, 'const clearCanvasWorkspaceState = (options = {}) => {', 'resetCanvasWorkspaceSettings(', { file });
     expect(clear).toContain('setActiveBlueprint(null)');
     expect(clear).toContain('setBlueprintExecutionResult(null)');
     // The Full Pack run record is the same kind of leftover (2026-09-13).

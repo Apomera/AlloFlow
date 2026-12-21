@@ -5466,7 +5466,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           unlockedTech.length < TECH_TREE.length && totalScience >= 50 && h('button', {
             type: 'button',
             onClick: function() { upd('missionPhase', 'techshop'); },
-            'aria-label': 'Open tech shop. ' + totalScience + ' science points available. ' + (TECH_TREE.length - unlockedTech.length) + ' upgrades remaining.',
+            'aria-label': t('stem.spaceexplorer.open_tech_shop_aria', 'Open tech shop. {pts} science points available. {rem} upgrades remaining.').replace('{pts}', String(totalScience)).replace('{rem}', String(TECH_TREE.length - unlockedTech.length)),
             className: 'w-full py-2 bg-cyan-500/10 border border-cyan-500/20 rounded-xl text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 transition-all motion-reduce:transition-none focus:ring-2 focus:ring-cyan-400 focus:outline-none'
           }, '\uD83D\uDD2C Tech Shop \u2014 Spend science points (' + totalScience + ' pts available)'),
           // Destination grid
@@ -5483,7 +5483,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               return h('div', { key: dest.id, role: 'listitem' }, h('button', {
                 type: 'button',
                 disabled: locked,
-                'aria-label': dest.name + '. ' + difficultyLabel + ' difficulty, ' + dest.difficulty + ' of 5. ' + missionTurns + ' turns. ' + (locked ? 'Locked. Complete ' + dest.unlockAt + ' missions to unlock.' : dest.desc + ' Start mission.'),
+                'aria-label': locked
+                  ? t('stem.spaceexplorer.dest_card_locked_aria', '{name}. {diff} difficulty, {level} of 5. {turns} turns. Locked. Complete {unlock} missions to unlock.').replace('{name}', dest.name).replace('{diff}', difficultyLabel).replace('{level}', String(dest.difficulty)).replace('{turns}', String(missionTurns)).replace('{unlock}', String(dest.unlockAt))
+                  : t('stem.spaceexplorer.dest_card_open_aria', '{name}. {diff} difficulty, {level} of 5. {turns} turns. {desc} Start mission.').replace('{name}', dest.name).replace('{diff}', difficultyLabel).replace('{level}', String(dest.difficulty)).replace('{turns}', String(missionTurns)).replace('{desc}', dest.desc),
                 onClick: function() { startMission(dest); },
                 className: 'se-choice-card h-full w-full text-left p-3 rounded-xl border transition-all motion-reduce:transition-none focus:ring-2 focus:ring-purple-400 focus:outline-none ' +
                   (locked ? 'bg-slate-800/50 border-slate-700 opacity-50 cursor-not-allowed' :

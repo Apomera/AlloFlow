@@ -8,7 +8,17 @@
   var CSV_FORMULA_RE = /^[\uFEFF\u00A0 \t\r\n]*[=+\-@|]|^[\t\r\n]/;
   var ISO_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+  var _nodeHelpers = null;
+  if (typeof module === 'object' && module.exports && typeof require === 'function') {
+    try { _nodeHelpers = require('./packets_studio_helpers.js'); } catch (_) {}
+  }
+  function studioHelpers() {
+    return (root && root.AlloPacketStudioHelpers) || _nodeHelpers || null;
+  }
+
   function escHtml(v) {
+    var h = studioHelpers();
+    if (h && typeof h.escHtml === 'function') return h.escHtml(v);
     return String(v == null ? '' : v)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -40,8 +50,12 @@
   }
 
   function safeParseJson(raw) {
+    var h = studioHelpers();
+    if (h && typeof h.safeJsonParse === 'function') return h.safeJsonParse(raw);
     try {
-      return JSON.parse(String(raw || ''), function (k, v) {
+      var text = String(raw == null ? '' : raw);
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+      return JSON.parse(text, function (k, v) {
         return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
       });
     } catch (_) {
@@ -107,6 +121,10 @@
       mime = e;
     }
     if (!doc || !win) return false;
+    var h = studioHelpers();
+    if (h && typeof h.downloadBlob === 'function') {
+      return h.downloadBlob(doc, win, fileName, text, mime || 'text/plain;charset=utf-8');
+    }
     var url = win.URL && typeof win.URL.createObjectURL === 'function'
       ? win.URL.createObjectURL(new win.Blob([text], { type: mime || 'text/plain;charset=utf-8' }))
       : '';
@@ -128,8 +146,9 @@
     ta.value = String(text == null ? '' : text);
     ta.setAttribute('readonly', '');
     ta.style.position = 'fixed';
-    ta.style.top = '-9999px';
+    ta.style.top = '0';
     ta.style.left = '-9999px';
+    ta.style.opacity = '0';
     var prev = doc.activeElement;
     doc.body.appendChild(ta);
     if (typeof ta.focus === 'function') ta.focus();
@@ -158,6 +177,10 @@
       payload = String(text == null ? '' : text);
       okCb = onOk;
       failCb = onFail;
+    }
+    var h = studioHelpers();
+    if (h && typeof h.copyTextSafe === 'function') {
+      return !!h.copyTextSafe(payload, doc, win, { onOk: okCb, onFail: failCb });
     }
     var fallback = function () {
       var ok = copyTextViaTextarea(doc, payload);

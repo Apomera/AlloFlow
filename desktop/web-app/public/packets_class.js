@@ -235,7 +235,7 @@
     if (/^[{\[]/.test(text)) {
       if (text.length > 131072) throw Error('Choose a smaller class file with up to 40 students.');
       let parsed;
-      try { parsed = JSON.parse(text); } catch (_) { throw Error('The class file could not be read. Export it again from the roster.'); }
+      try { parsed = JSON.parse(text, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v); } catch (_) { throw Error('The class file could not be read. Export it again from the roster.'); }
       return roster(parsed);
     }
     if (text.length > 65536) throw Error('Choose a smaller class file with up to 40 students.');

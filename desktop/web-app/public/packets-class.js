@@ -3,6 +3,27 @@
   const kit = w.AlloPacketClass, build = w.AlloPacketClassBuild, service = w.AlloPacketClassMailbox;
   const levels = w.AlloPacketClassLevels;
   const returns = w.AlloPacketClassReturns;
+  const studioHelpers = () => (w && w.AlloPacketStudioHelpers) ? w.AlloPacketStudioHelpers : null;
+  const safeJsonReviver = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+  const parseJsonSafe = (raw, fallback = null) => {
+    const sh = studioHelpers();
+    if (sh && typeof sh.safeJsonParse === 'function') return sh.safeJsonParse(raw, { fallback });
+    if (typeof raw !== 'string' || !raw) return fallback;
+    try { return JSON.parse(raw, safeJsonReviver); } catch (_) { return fallback; }
+  };
+  const fileWithinLimit = (file, maxBytes) => {
+    const sh = studioHelpers();
+    if (sh && typeof sh.isFileWithinLimit === 'function') return sh.isFileWithinLimit(file, maxBytes);
+    return !!(file && typeof file.size === 'number' && Number.isFinite(file.size) && file.size >= 0 && file.size <= maxBytes);
+  };
+  const readStorage = (key, fallback = '') => {
+    const sh = studioHelpers();
+    if (sh && typeof sh.readStorageItem === 'function') return sh.readStorageItem(w, key, fallback);
+    try {
+      const v = w.localStorage.getItem(key);
+      return v == null ? fallback : v;
+    } catch (_) { return fallback; }
+  };
   const $ = id => doc.getElementById(id);
   const show = (id, on) => { $(id).hidden = !on; };
   const say = (id, text) => { $(id).textContent = text; };
@@ -103,7 +124,13 @@
     }
   }
   function save(name, contents, type) {
-    const blob = contents instanceof Blob ? contents : new Blob([contents], { type: type || 'application/json' });
+    const mime = type || 'application/json';
+    const sh = studioHelpers();
+    if (sh && typeof sh.downloadBlob === 'function' && w && w.URL && typeof w.URL.createObjectURL === 'function') {
+      sh.downloadBlob(doc, w, name, contents, mime, { revokeMs: 30000 });
+      return;
+    }
+    const blob = contents instanceof Blob ? contents : new Blob([contents], { type: mime });
     const href = URL.createObjectURL(blob), a = doc.createElement('a');
     a.download = name;
     a.href = href;
@@ -119,7 +146,7 @@
       el.value = '';
       if (!file) return;
       task(async () => {
-        if (file.size > 65536) throw Error('Choose the small teacher file with up to 40 students.');
+        if (typeof file.size === 'number' && !fileWithinLimit(file, 65536)) throw Error('Choose the small teacher file with up to 40 students.');
         handle(await file.text());
       });
     };
@@ -889,6 +916,11 @@
           + (unique.length ? (' (' + unique.join(', ') + ')') : '') + '.';
         const onOk = () => say('class-script-status', 'Copied live tally summary.');
         const onFail = () => say('class-script-status', summaryText);
+        const sh = studioHelpers();
+        if (sh && typeof sh.copyTextSafe === 'function') {
+          sh.copyTextSafe(summaryText, doc, w, { onOk, onFail });
+          return;
+        }
         const fb = () => { if (copyViaTextarea(summaryText)) onOk(); else onFail(); };
         if (w.navigator && w.navigator.clipboard && typeof w.navigator.clipboard.writeText === 'function') {
           w.navigator.clipboard.writeText(summaryText).then(onOk, fb);
@@ -1139,6 +1171,11 @@
       const plain = build.classTeacherScriptText(list, data);
       const done = () => say('class-script-status', 'Copied the Class Teacher Script.');
       const fail = () => say('class-script-status', 'Copy unavailable in this browser; use Print or Download HTML.');
+      const sh = studioHelpers();
+      if (sh && typeof sh.copyTextSafe === 'function') {
+        sh.copyTextSafe(plain, doc, w, { onOk: done, onFail: fail });
+        return;
+      }
       const viaTa = () => {
         try {
           if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
@@ -1397,10 +1434,7 @@
       const reply = (ok, message) => {
         try { classroomWin.postMessage({ type: 'alloflow-classroom-roster-received', ok, message }, location.origin); } catch (_) {}
       };
-      let parsed = null;
-      try {
-        parsed = JSON.parse(data.json, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
-      } catch (_) { parsed = null; }
+      const parsed = parseJsonSafe(data.json, null);
       const rawCodes = parsed && parsed.students && typeof parsed.students === 'object' && !Array.isArray(parsed.students)
         ? Object.keys(parsed.students).map(s => String(s || '').trim().replace(/\s+/g, ' ').normalize('NFC')).filter(s => kit.codeValid(s))
         : [];
@@ -1464,6 +1498,12 @@
       const code = ($('class-recovery-code') && $('class-recovery-code').textContent) || '';
       if (!code) return;
       const done = () => { say('class-save-note', 'Recovery code copied to clipboard. Store it in your teaching notes.'); };
+      const fail = () => { say('class-save-note', 'Select and copy the recovery code shown below.'); };
+      const sh = studioHelpers();
+      if (sh && typeof sh.copyTextSafe === 'function') {
+        sh.copyTextSafe(code, doc, w, { onOk: done, onFail: fail });
+        return;
+      }
       const fallback = () => {
         try {
           const ta = doc.createElement('textarea');
@@ -1477,7 +1517,7 @@
           ta.remove();
           if (ok) { done(); return; }
         } catch (_) {}
-        say('class-save-note', 'Select and copy the recovery code shown below.');
+        fail();
       };
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         navigator.clipboard.writeText(code).then(done, fallback);
@@ -1800,8 +1840,8 @@
   }
   function readSavedAlloFlowMailbox() {
     try {
-      const url = (localStorage.getItem('alloflow_session_mailbox_url') || '').trim();
-      const admin = (localStorage.getItem('alloflow_session_mailbox_admin') || '').trim();
+      const url = String(readStorage('alloflow_session_mailbox_url', '')).trim();
+      const admin = String(readStorage('alloflow_session_mailbox_admin', '')).trim();
       if (!url || !admin) return null;
       return { url, admin, isLite: admin.startsWith('lite1_') };
     } catch (_) { return null; }
@@ -1822,11 +1862,10 @@
     }
     return true;
   };
-  const safeJsonReviver = (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
   function readRememberedMailbox() {
     for (const key of [MB_REMEMBER_KEY, LITE_REMEMBER_KEY]) {
       try {
-        const kept = JSON.parse(localStorage.getItem(key) || 'null', safeJsonReviver);
+        const kept = parseJsonSafe(readStorage(key, ''), null);
         if (kept && keepable(kept.url, kept.token)) return kept;
       } catch (_) { /* unreadable: try the next */ }
     }
@@ -1834,7 +1873,10 @@
   }
   function rememberMailbox(url, token) {
     if (!$('mb-remember') || !$('mb-remember').checked || !keepable(url, token)) return false;
-    try { localStorage.setItem(MB_REMEMBER_KEY, JSON.stringify({ v: 1, url, token })); return true; } catch (_) { return false; }
+    const serialized = JSON.stringify({ v: 1, url, token });
+    const sh = studioHelpers();
+    if (sh && typeof sh.writeStorageItem === 'function') return sh.writeStorageItem(w, MB_REMEMBER_KEY, serialized);
+    try { localStorage.setItem(MB_REMEMBER_KEY, serialized); return true; } catch (_) { return false; }
   }
   function configureLifeOptions(mode) {
     const select = $('life');
@@ -1981,6 +2023,17 @@
       return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '').slice(0, 40);
     }
     async function copyOrDownload(text, fileName, mime, okLabel) {
+      const sh = studioHelpers();
+      if (sh && typeof sh.copyTextSafe === 'function') {
+        const ok = await sh.copyTextSafe(text, doc, w);
+        if (ok) {
+          say('mb-wizard-status', okLabel);
+          return;
+        }
+        save(fileName, text, mime);
+        say('mb-wizard-status', 'Saved ' + fileName + ' because clipboard copy was unavailable.');
+        return;
+      }
       try {
         if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
           await navigator.clipboard.writeText(text);
@@ -2058,14 +2111,11 @@
         const file = connInput.files && connInput.files[0];
         connInput.value = '';
         if (!file) return;
-        if (typeof file.size === 'number' && file.size > 1024 * 1024) {
+        if (typeof file.size === 'number' && !fileWithinLimit(file, 1024 * 1024)) {
           say('mb-wizard-status', 'That connection file is over 1 MB. Choose a Mailbox connection JSON file.');
           return;
         }
-        let parsed = null;
-        try {
-          parsed = JSON.parse(await file.text(), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
-        } catch (_) { parsed = null; }
+        const parsed = parseJsonSafe(await file.text(), null);
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
             parsed.kind !== 'alloflow-mailbox-connection/1' || parsed.version !== 1 ||
             typeof parsed.url !== 'string' || typeof parsed.adminToken !== 'string' ||
@@ -2127,6 +2177,14 @@
   if ($('copy-class-link')) {
     $('copy-class-link').onclick = async () => {
       if (!liteClassRoster || !liteClassRoster.url) return;
+      const sh = studioHelpers();
+      if (sh && typeof sh.copyTextSafe === 'function') {
+        const ok = await sh.copyTextSafe(liteClassRoster.url, doc, w);
+        say('lite-class-qr-status', ok
+          ? 'Class link copied! Paste it into Google Classroom, LMS, or chat.'
+          : 'Could not copy automatically. Use Show class QR or select a student link below.');
+        return;
+      }
       try {
         await navigator.clipboard.writeText(liteClassRoster.url);
         say('lite-class-qr-status', 'Class link copied! Paste it into Google Classroom, LMS, or chat.');
@@ -2548,7 +2606,7 @@
       const raw = sessionStorage.getItem(followupKey);
       sessionStorage.removeItem(followupKey);
       history.replaceState(null, '', location.pathname);
-      const fromReview = JSON.parse(raw, safeJsonReviver);
+      const fromReview = parseJsonSafe(raw, null);
       if (!fromReview || !Number.isFinite(fromReview.at) || Math.abs(Date.now() - fromReview.at) > 60000) throw Error();
       const draft = w.AlloPacketClassDraft.practice(fromReview);
       task(() => drafts.resume(draft,{fresh:fromReview.fresh}));

@@ -21,12 +21,12 @@ const setters = [...new Set([...moduleSrc.slice(a0, moduleSrc.indexOf('} = props
 
 const MIX = { labView: 'missions', showGrade6Missions: true, missionTab: 'mixture' };
 const TAPES = [
-  ['the explorer tape', { mode: 'ratioTable', ratioA: 12, ratioB: 18, ratioFactor: 2 }, '[data-ratio-tape="ratio-tape-explorer"] svg', '7th Grade'],
-  ['the explorer tape, 24 units a bar', { mode: 'ratioTable', ratioA: 24, ratioB: 23, ratioFactor: 1 }, '[data-ratio-tape="ratio-tape-explorer"] svg', '7th Grade'],
-  ['the tape a student builds', {}, '[data-ratio-tape-builder] [data-ratio-tape] svg', '5th Grade'],
-  ['the mixture tapes', { ...MIX, missions: { mixture: { seed: 5 } } }, '[data-ratio-mix-tapes] svg', '7th Grade'],
-  ['the mixture shares', { ...MIX, missions: { mixture: { seed: 5, solved: { compare: true } } } }, '[data-ratio-mix-tapes] svg', '7th Grade'],
-  ['the percent tape', { mode: 'percent' }, '[data-percent-tape] svg', '7th Grade'],
+  ['the explorer tape', { mode: 'ratioTable', ratioA: 12, ratioB: 18, ratioFactor: 2 }, '[data-ratio-tape="ratio-tape-explorer"] svg[role="img"]', '7th Grade'],
+  ['the explorer tape, 24 units a bar', { mode: 'ratioTable', ratioA: 24, ratioB: 23, ratioFactor: 1 }, '[data-ratio-tape="ratio-tape-explorer"] svg[role="img"]', '7th Grade'],
+  ['the tape a student builds', {}, '[data-ratio-tape-builder] [data-ratio-tape] svg[role="img"]', '5th Grade'],
+  ['the mixture tapes', { ...MIX, missions: { mixture: { seed: 5 } } }, '[data-ratio-mix-tapes] svg[role="img"]', '7th Grade'],
+  ['the mixture shares', { ...MIX, missions: { mixture: { seed: 5, solved: { compare: true } } } }, '[data-ratio-mix-tapes] svg[role="img"]', '7th Grade'],
+  ['the percent tape', { mode: 'percent' }, '[data-percent-tape] svg[role="img"]', '7th Grade'],
 ];
 
 let browser;

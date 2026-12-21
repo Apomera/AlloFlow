@@ -56,6 +56,12 @@ function _ensureQuickStartA11yCss() {
     ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-blue-6"],[class*="bg-blue-7"],[class*="bg-teal-7"],[class*="bg-green-7"],[class*="bg-emerald-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important;}' +
     ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-blue-6"],[class*="bg-blue-7"],[class*="bg-teal-7"],[class*="bg-green-7"],[class*="bg-emerald-7"]) *{color:#000000!important;}' +
     ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] :where(input,select,textarea){background:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important;}' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quickstart-wizard="true"] button:is(:disabled,[aria-disabled="true"]){background-color:#1e293b!important;color:#cbd5e1!important;border:2px dashed #64748b!important;opacity:1!important;cursor:not-allowed!important;}' +
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-quickstart-wizard="true"] button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1!important;}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] button:is(:disabled,[aria-disabled="true"]),:is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] button:is(:disabled,[aria-disabled="true"]):hover{background-color:#000000!important;background-image:none!important;color:#e2e8f0!important;border:2px dashed #94a3b8!important;opacity:1!important;cursor:not-allowed!important;}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] button:is(:disabled,[aria-disabled="true"]) *,:is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] button:is(:disabled,[aria-disabled="true"]):hover *{color:#e2e8f0!important;}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] button:hover:not(:disabled):not([aria-disabled="true"]){background-color:#00ff00!important;background-image:none!important;color:#000000!important;}' +
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-quickstart-wizard="true"] button:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000!important;}' +
     '}';
   document.head.appendChild(st);
 }
@@ -307,7 +313,7 @@ function StorybookPicker(props) {
       }, wt('wizard.storybook_reset_filters', 'Reset filters')) : null
     ),
     matches.length === 0 ? e('p', { className: 'text-sm text-slate-600 italic' }, wt('wizard.storybook_none', 'No resources match - try different filters.')) : null,
-    e('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[46vh] overflow-y-auto pr-1' },
+    e('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[46vh] overflow-y-auto pe-1' },
       matches.map(function (b) {
         return e('button', {
           type: 'button',
@@ -1366,7 +1372,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                             data-help-key="wizard_standard_select"
                                             aria-pressed={isSelected}
                                             onClick={() => toggleStandard(val)}
-                                            className={`w-full text-left p-3 rounded-xl border-2 cursor-pointer transition-all motion-reduce:transition-none mb-2 ${isSelected ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
+                                            className={`w-full text-start p-3 rounded-xl border-2 cursor-pointer transition-all motion-reduce:transition-none mb-2 ${isSelected ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
                                           >
                                               <div className="flex items-start gap-3">
                                                   <div aria-hidden="true" className={`w-5 h-5 rounded flex items-center justify-center border ${isSelected ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-300 bg-white'}`}>
@@ -1949,7 +1955,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                                                     {!isIndependentMode && (
                                                                         <span className="text-xs font-bold text-indigo-700 bg-indigo-50 px-1 rounded border border-indigo-100">{std.code}</span>
                                                                     )}
-                                                                    <span className="text-xs text-slate-600 uppercase ml-auto">{std.framework}</span>
+                                                                    <span className="text-xs text-slate-600 uppercase ms-auto">{std.framework}</span>
                                                                 </span>
                                                                 <span className="block text-xs text-slate-600 leading-snug line-clamp-2 group-hover:text-indigo-900">
                                                                     {std.description}
@@ -2057,7 +2063,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                               className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500 border-gray-300 cursor-pointer"
                                           />
                                           <label htmlFor="wiz-verify" className="text-sm font-bold text-slate-700 cursor-pointer flex items-center gap-2">
-                                              <ShieldCheck size={16} className="text-purple-500"/> {t('wizard.verify_facts')}
+                                              <ShieldCheck size={16} className="text-purple-700"/> {t('wizard.verify_facts')}
                                           </label>
                                       </div>
                                       {(localData.useOwnSources || (wizSourcesLoaded && wizOwnSourceList.length > 0)) && (
@@ -2072,13 +2078,13 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                                   className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500 border-gray-300 cursor-pointer"
                                               />
                                               <label htmlFor="wiz-own-sources" className="text-sm font-bold text-slate-700 cursor-pointer flex items-center gap-2">
-                                                  <FileText size={16} className="text-purple-500" aria-hidden="true"/> {t('input.use_my_sources')}
+                                                  <FileText size={16} className="text-purple-700" aria-hidden="true"/> {t('input.use_my_sources')}
                                                   {wizOwnSourceCount !== null && <span className="font-normal text-slate-600">({wizOwnSourceCount})</span>}
                                               </label>
                                           </div>
                                           {localData.useOwnSources && (
                                             <div className="ms-6 space-y-1">
-                                              <label className="flex min-h-9 items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                                              <label className="flex min-h-11 items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
                                                 <input id="wiz-documents-only" type="checkbox" checked={!!localData.documentsOnly} disabled={wizImporting}
                                                   onChange={(e) => setLocalData(prev => ({ ...prev, documentsOnly: e.target.checked, verification: e.target.checked ? false : prev.verification }))} />
                                                 {wt('input.documents_only', 'Documents only (quoted excerpts)')}
@@ -2099,7 +2105,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                                               htmlFor="wiz-own-sources-import"
                                               className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-slate-700 cursor-pointer select-none rounded focus-within:ring-2 focus-within:ring-purple-500"
                                           >
-                                              <Upload size={16} className="text-purple-500" aria-hidden="true"/>
+                                              <Upload size={16} className="text-purple-700" aria-hidden="true"/>
                                               {wizImporting ? t('input.my_sources_importing') : t('input.my_sources_add')}
                                           </label>
                                           <input
@@ -2244,7 +2250,7 @@ const QuickStartWizard = React.memo(({ isOpen, onClose, onComplete, canContinueG
                       {localData.sourceMode === 'file' && (
                           <div className="text-center py-8">
                               <div className="inline-block p-6 bg-indigo-50 rounded-full mb-4 border-2 border-indigo-100">
-                                  <Upload size={48} className="text-indigo-500"/>
+                                  <Upload size={48} className="text-indigo-700"/>
                               </div>
                               <h3 className="text-xl font-bold text-slate-700 mb-2">{t('wizard.upload_title')}</h3>
                               <p className="text-slate-600 mb-8 max-w-xs mx-auto text-sm">

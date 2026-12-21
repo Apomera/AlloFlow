@@ -6716,7 +6716,7 @@ function useWordSoundsSyllableExitGuard(getDirtyWords, translate) {
       } },
       h('h2', { id: titleId, className: 'font-bold text-lg' }, tr('word_sounds.syllable_exit_title', 'Discard unfinished syllable edits?')),
       h('p', { id: descriptionId, className: 'my-3' }, tr('word_sounds.syllable_exit_help', 'Unfinished edits for {words} will be lost when you leave. Saved counts and recordings will be kept.', { words: pending.join(', ') })),
-      h('button', { type: 'button', onClick: keepEditing, className: 'min-h-11 rounded-lg border border-violet-500 px-4 py-2 mr-2' }, tr('word_sounds.syllable_keep_editing', 'Keep editing')),
+      h('button', { type: 'button', onClick: keepEditing, className: 'min-h-11 rounded-lg border border-violet-500 px-4 py-2 me-2' }, tr('word_sounds.syllable_keep_editing', 'Keep editing')),
       h('button', { type: 'button', className: 'min-h-11 rounded-lg border border-amber-500 px-4 py-2', onClick: () => {
         const action = actionRef.current; actionRef.current = null; restoreRef.current = false; setPending(null); action?.();
       } }, tr('word_sounds.syllable_discard_edits', 'Discard edits')))) : null;
@@ -6734,7 +6734,7 @@ function WordSoundsSyllableDraftNotice({ words, onReview, onUseSaved, translate 
   return h('div', { role: 'alert', tabIndex: -1, 'data-syllable-unsaved-notice': true, className: 'my-3 rounded-xl border border-amber-400 bg-amber-50 p-4 text-amber-950' },
     h('p', { className: 'font-bold' }, tr('word_sounds.syllable_unsaved_title', 'Unsaved syllable edits')),
     h('p', { className: 'my-2 text-sm' }, tr('word_sounds.syllable_unsaved_start', 'You have unfinished syllable edits for {words}. Review and save them, or start with the saved counts and recordings. Unsaved edits will not be used.', { words: [...new Set(words)].join(', ') })),
-    h('button', { type: 'button', onClick: onReview, className: 'min-h-11 rounded-lg border border-amber-500 bg-white px-3 py-2 mr-2 focus-visible:ring-2' }, tr('word_sounds.syllable_review_edits', 'Review edits')),
+    h('button', { type: 'button', onClick: onReview, className: 'min-h-11 rounded-lg border border-amber-500 bg-white px-3 py-2 me-2 focus-visible:ring-2' }, tr('word_sounds.syllable_review_edits', 'Review edits')),
     h('button', { type: 'button', onClick: onUseSaved, className: 'min-h-11 rounded-lg border border-amber-500 bg-white px-3 py-2 focus-visible:ring-2' }, tr('word_sounds.syllable_use_saved', 'Use saved version')));
 }
 // Conservative, optional edits: retain quiet speech plus a 200 ms margin and never boost more than 6 dB.
@@ -7391,7 +7391,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
     setConfirmed(false);
     setSpokenReview(false);
     onRepairRecording();
-  }, className: "min-h-11 border border-violet-300 rounded-lg px-3 py-2 my-2" }, tr("word_sounds.count_repair_recording", "Inspect or repair the syllable recording")), previewWord && /* @__PURE__ */ React.createElement("button", { "data-syllable-count-listen": true, type: "button", onClick: busy ? stopPreview : hearWord, className: "min-h-11 border border-violet-300 rounded-lg px-3 py-2 mr-2 focus-visible:ring-2 focus-visible:ring-violet-600" }, busy ? tr("word_sounds.count_stop_preview", "Stop word preview") : tr("word_sounds.count_hear_word", "Listen to whole word")), !currentAudioContext.fingerprint && !heard && /* @__PURE__ */ React.createElement("label", { className: "flex items-start gap-2 my-3 text-sm" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: spokenReview, disabled: busy, onChange: (event) => {
+  }, className: "min-h-11 border border-violet-300 rounded-lg px-3 py-2 my-2" }, tr("word_sounds.count_repair_recording", "Inspect or repair the syllable recording")), previewWord && /* @__PURE__ */ React.createElement("button", { "data-syllable-count-listen": true, type: "button", onClick: busy ? stopPreview : hearWord, className: "min-h-11 border border-violet-300 rounded-lg px-3 py-2 me-2 focus-visible:ring-2 focus-visible:ring-violet-600" }, busy ? tr("word_sounds.count_stop_preview", "Stop word preview") : tr("word_sounds.count_hear_word", "Listen to whole word")), !currentAudioContext.fingerprint && !heard && /* @__PURE__ */ React.createElement("label", { className: "flex items-start gap-2 my-3 text-sm" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: spokenReview, disabled: busy, onChange: (event) => {
     setSpokenReview(event.target.checked);
     setConfirmed(false);
   } }), tr("word_sounds.count_spoken_option", "Use my spoken pronunciation for now (no saved audio). I will say the whole word in this lesson. A generated clip will require review again.")), /* @__PURE__ */ React.createElement("label", { htmlFor: fieldId, className: "block mt-3 text-sm font-semibold" }, tr("word_sounds.count_answer", "Syllable count")), /* @__PURE__ */ React.createElement("input", { id: fieldId, type: "number", min: "1", max: "12", step: "1", value: count, onChange: (event) => {

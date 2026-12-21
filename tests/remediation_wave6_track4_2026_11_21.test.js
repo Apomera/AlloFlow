@@ -203,7 +203,7 @@ print(json.dumps({
     }
 
     expect(narrationSrc).toContain('const needsSynthesis=plan.segments.some(');
-    expect(narrationSrc).toContain('if(!needsSynthesis) return route.abort();');
+    expect(narrationSrc).toContain('if(!needsLocalSynthesis) return route.abort();');
     expect(typeof epubValMod.javaRuntimeAsync).toBe('function');
     expect(epubValSrc).toContain('const r=await runtimeAsync({signal});');
   });

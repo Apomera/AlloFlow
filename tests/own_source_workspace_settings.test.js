@@ -63,7 +63,7 @@ describe('bounded workspace lifecycle integration', () => {
 
   it('clears research settings when the transformed workspace reset executes', () => {
     const output = transforms['host_handlers_source.jsx'](read('host_handlers_source.jsx'));
-    const start = output.indexOf('const resetCanvasWorkspaceSettings = () => {');
+    const start = output.indexOf('const resetCanvasWorkspaceSettings = (');
     const end = output.indexOf('\nconst restoreCanvasWorkspaceSnapshot', start);
     const calls = {};
     const deps = new Proxy({}, { get(_target, key) { return calls[key] || (calls[key] = vi.fn()); } });

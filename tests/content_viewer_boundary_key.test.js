@@ -34,7 +34,7 @@ describe('content viewer error boundary', () => {
     const tag = shell.slice(tagOpensAt, at);
     expect(tag, file + ': content-viewer boundary is not keyed').toContain('key={');
     // Resource identity, so opening a different resource remounts the boundary.
-    expect(tag, file + ': boundary key ignores the resource').toContain('generatedContent.id');
+    expect(tag, file + ': boundary key ignores the resource').toMatch(/generatedContent\??\.id/);
     // View identity, so the fallback's own "switching views" advice actually works.
     expect(tag, file + ': boundary key ignores the active view').toContain('activeView');
   });

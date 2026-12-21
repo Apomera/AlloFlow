@@ -4853,7 +4853,7 @@ window.StemLab = window.StemLab || {
                   React.createElement('div', {
                     className: 'lg:col-span-2 lg:order-last rounded-2xl border border-emerald-200 bg-emerald-950 p-3',
                     role: 'img',
-                    'aria-label': 'Money studio overview for ' + cur.code + ' showing cash, receipt, and savings progress',
+                    'aria-label': __alloT('stem.money.studio_overview_aria', 'Money studio overview for {code} showing cash, receipt, and savings progress').replace('{code}', cur.code),
                     'data-money-studio-overview': true,
                     style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-start' }
                   },
@@ -5190,7 +5190,7 @@ window.StemLab = window.StemLab || {
                     tr('stem.money.w42_comp_y_lbl', 'Horizon: ') + model.years + ' yrs',
                     h('input', {
                       type: 'range', min: 1, max: 40, step: 1, value: model.years,
-                      'aria-valuetext': tr('stem.money.w42_comp_y_vt', 'Horizon ') + model.years + ' years',
+                      'aria-valuetext': __alloT('stem.money.w42_comp_y_valuetext', 'Horizon {years} years').replace('{years}', model.years),
                       onChange: function (e) { setW42CompY(parseInt(e.target.value, 10)); },
                       style: { width: '100%', minHeight: 36, accentColor: w42AccentCol }
                     })
@@ -5849,10 +5849,10 @@ window.StemLab = window.StemLab || {
                     : React.createElement("div", { className: "flex flex-wrap gap-1.5 min-h-[100px]" },
                         placed.map(function (p, pi) {
                           var isBill = isPlacedBill(p);
-                          return React.createElement("button", { type: 'button', "aria-label": "Remove " + p.name, key: p.id || pi, onClick: function () {
+                          return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.remove_piece_aria', 'Remove {name}').replace('{name}', p.name), key: p.id || pi, onClick: function () {
                               upd('placed', placed.filter(function (_, idx) { return idx !== pi; }));
                               upd('coinGuess', null); upd('coinGuessFb', null);
-                            }, title: 'Remove ' + p.name,
+                            }, title: __alloT('stem.money.remove_piece_aria', 'Remove {name}').replace('{name}', p.name),
                             className: "allo-money-placed-piece transition-all motion-reduce:transition-none hover:scale-110 hover:opacity-70 cursor-pointer animate-in zoom-in fade-in duration-300"
                           },
                             isBill
@@ -5865,7 +5865,7 @@ window.StemLab = window.StemLab || {
                   challengeMode && placed.length > 0 && React.createElement("div", { className: "mt-3 pt-3 border-t border-amber-200 bg-amber-50 rounded-lg p-3" },
                     React.createElement("p", { className: "text-xs font-bold text-amber-700 mb-2" }, __alloT('stem.money.what_s_the_total_add_up_all_the_coins_', '\uD83C\uDFAF What\'s the total? Add up all the coins and bills!')),
                     React.createElement("div", { className: "flex items-center gap-2" },
-                      React.createElement("input", { type: "number", step: isJPY ? '1' : '0.01', placeholder: cur.symbol + '...', "aria-label": "Your guess of the total in " + cur.code, disabled: coinLocked, value: d.coinGuess != null ? d.coinGuess : '', onChange: function (e) { upd('coinGuess', e.target.value === '' ? null : parseFloat(e.target.value)); upd('coinGuessFb', null); }, className: "px-3 py-2 border border-amber-600 rounded-lg text-sm font-bold w-32 focus:ring-2 focus:ring-amber-400 outline-none" }),
+                      React.createElement("input", { type: "number", step: isJPY ? '1' : '0.01', placeholder: cur.symbol + '...', "aria-label": __alloT('stem.money.total_guess_aria', 'Your guess of the total in {code}').replace('{code}', cur.code), disabled: coinLocked, value: d.coinGuess != null ? d.coinGuess : '', onChange: function (e) { upd('coinGuess', e.target.value === '' ? null : parseFloat(e.target.value)); upd('coinGuessFb', null); }, className: "px-3 py-2 border border-amber-600 rounded-lg text-sm font-bold w-32 focus:ring-2 focus:ring-amber-400 outline-none" }),
                       React.createElement("button", { type: 'button', "aria-label": __alloT('stem.money.check', "Check"), onClick: function () {
                         if (coinLocked) return;
                         var guess = d.coinGuess; var actual = boardTotal;
@@ -5998,7 +5998,7 @@ window.StemLab = window.StemLab || {
                     React.createElement('div', { className: 'grid grid-cols-2 sm:grid-cols-3 gap-2' },
                       cashGroups.map(function (group) {
                         var definition = group.isBill ? (cur.bills.find(function (bill) { return bill.name === group.name; }) || { name: group.name, value: group.value, color: '#85bb65' }) : (cur.coins.find(function (coin) { return coin.name === group.name; }) || { name: group.name, value: group.value, color: '#C0C0C0', size: 28, label: fmt(group.value) });
-                        return React.createElement('div', { key: group.key, role: 'group', 'aria-label': group.count + ' times ' + group.name + ' equals ' + fmt(group.count * group.value), className: 'relative flex items-center gap-2 min-w-0 rounded-lg border border-slate-200 bg-white p-2 shadow-sm' },
+                        return React.createElement('div', { key: group.key, role: 'group', 'aria-label': __alloT('stem.money.denomination_group_aria', '{count} times {name} equals {total}').replace('{count}', group.count).replace('{name}', group.name).replace('{total}', fmt(group.count * group.value)), className: 'relative flex items-center gap-2 min-w-0 rounded-lg border border-slate-200 bg-white p-2 shadow-sm' },
                           React.createElement('div', { className: 'relative flex-shrink-0' },
                             group.isBill ? renderBillVisual(definition, true) : renderCoinVisual(definition, true),
                             React.createElement('span', { className: 'absolute -top-2 -right-2 min-w-[20px] h-5 px-1 rounded-full bg-slate-800 text-white text-[0.625rem] font-black flex items-center justify-center shadow-sm' }, '×' + group.count)
@@ -6129,7 +6129,7 @@ window.StemLab = window.StemLab || {
                         React.createElement('p', { className: 'text-[0.625rem] uppercase tracking-wide font-black text-zinc-400' }, __alloT('stem.money.wave_queue', 'Wave queue')),
                         React.createElement('p', { className: 'text-xs font-bold text-zinc-200' }, (crServed % 3) + ' / 3 ' + __alloT('stem.money.customers_complete', 'customers complete'))
                       ),
-                      React.createElement('div', { role: 'img', 'aria-label': (crServed % 3) + ' of 3 customers completed in this wave', className: 'flex items-center gap-2' },
+                      React.createElement('div', { role: 'img', 'aria-label': __alloT('stem.money.wave_queue_aria', '{done} of 3 customers completed in this wave').replace('{done}', crServed % 3), className: 'flex items-center gap-2' },
                         [0, 1, 2].map(function (queueIndex) {
                           var queueDone = queueIndex < (crServed % 3);
                           var queueCurrent = queueIndex === (crServed % 3);

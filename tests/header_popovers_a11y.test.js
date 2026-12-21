@@ -31,7 +31,7 @@ describe('Header popover semantics and dismissal', () => {
   });
 
   it('uses dialog semantics and viewport-bounded scrolling for Documents export controls', () => {
-    const start = indexOfOrThrow(source, 'aria-labelledby="header-documents-dialog-title"', { file: 'view_header_source.jsx' });
+    const start = indexOfOrThrow(source, 'role="dialog" aria-modal="true" aria-labelledby="header-documents-dialog-title"', { file: 'view_header_source.jsx' });
     const end = indexOfOrThrow(source, '<div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetShowExportMenuToFalse}>', { from: start, file: 'view_header_source.jsx' });
     expect(end).toBeGreaterThan(start);
     const documents = source.slice(start, end);
@@ -39,9 +39,9 @@ describe('Header popover semantics and dismissal', () => {
     expect(documents).toContain('overflow-y-auto overscroll-contain');
     // Link length lives in the separate "Share with students" dialog, not the Documents list.
     expect(documents).not.toContain('id="homework-qr-expiry"');
-    const shareAt = indexOfOrThrow(source, 'aria-labelledby="header-share-students-title"', { file: 'view_header_source.jsx' });
-    expect(shareAt).toBeGreaterThan(end);
-    expect(sliceBetween(source, 'aria-labelledby="header-share-students-title"', 'onClick={closeShareStudents}></div>', { file: 'view_header_source.jsx' })).toContain('id="homework-qr-expiry"');
+    const shareAt = indexOfOrThrow(source, 'role="dialog" aria-modal="true" aria-labelledby="header-share-students-title"', { file: 'view_header_source.jsx' });
+    expect(shareAt, 'Share with students dialog stays separate from Documents').toBeGreaterThan(end);
+    expect(sliceBetween(source, 'role="dialog" aria-modal="true" aria-labelledby="header-share-students-title"', 'onClick={closeShareStudents}></div>', { file: 'view_header_source.jsx' })).toContain('id="homework-qr-expiry"');
     expect(documents).not.toContain('role="menuitem"');
     expect(source).not.toContain('aria-haspopup="menu"');
     expect(source).not.toContain('role="menu"');

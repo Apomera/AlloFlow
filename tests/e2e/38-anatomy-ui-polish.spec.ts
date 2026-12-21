@@ -56,6 +56,8 @@ test('model Focus mode enlarges the atlas and restores every surrounding panel',
   const focus = page.locator('[data-anatomy-model-focus-toggle="true"]');
   const before = await frame.boundingBox();
 
+  await page.locator('#anatomy-mode-tab-quiz').click();
+  await page.locator('[data-anatomy-study-controls-toggle]').click();
   const dashboard = page.locator('[data-anatomy-study-dashboard="true"]');
   await expect(dashboard).not.toHaveAttribute('open', '');
   await dashboard.locator('summary').click();
@@ -63,6 +65,8 @@ test('model Focus mode enlarges the atlas and restores every surrounding panel',
   await expect(dashboard.locator('.anatomy-metric')).toHaveCount(6);
   await dashboard.locator('summary').click();
   await expect(dashboard).not.toHaveAttribute('open', '');
+  await page.locator('[data-anatomy-study-controls-toggle]').click();
+  await page.locator('#anatomy-mode-tab-explore').click();
 
   const tabStrip = page.locator('[data-anatomy-tab-strip="true"]');
   const tabLayout = await tabStrip.evaluate((node) => ({
@@ -76,10 +80,10 @@ test('model Focus mode enlarges the atlas and restores every surrounding panel',
   expect(tabLayout.scrollWidth).toBeGreaterThanOrEqual(tabLayout.clientWidth);
   await page.locator('#anatomy-mode-tab-explore').focus();
   await page.keyboard.press('End');
-  await expect(page.locator('#anatomy-mode-tab-homeoHunt')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('[data-anatomy-panel="homeoHunt"]')).toHaveAttribute('aria-labelledby', 'anatomy-mode-tab-homeoHunt');
+  await expect(page.locator('#anatomy-mode-tab-procedure')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('[data-anatomy-panel="procedure"]')).toHaveAttribute('aria-labelledby', 'anatomy-mode-tab-procedure');
   const railBounds = await tabStrip.boundingBox();
-  const activeBounds = await page.locator('#anatomy-mode-tab-homeoHunt').boundingBox();
+  const activeBounds = await page.locator('#anatomy-mode-tab-procedure').boundingBox();
   expect(railBounds).not.toBeNull();
   expect(activeBounds).not.toBeNull();
   expect(activeBounds!.x).toBeGreaterThanOrEqual(railBounds!.x - 1);
@@ -203,7 +207,7 @@ test('structure list hands focus to detail and Back restores the same visible op
 test('search exposes every match, scrolls keyboard selection, and keeps dismissal predictable', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await desktopHarness.mount(page, toolState(), undefined, { expectCanvas: false });
-  const search = page.getByRole('combobox', { name: 'Search anatomical structures across all systems' });
+  const search = page.getByRole('combobox', { name: 'Search anatomy' });
   await search.fill('a');
   const results = page.getByRole('listbox', { name: 'Anatomy search results' });
   await expect(results.getByRole('option')).toHaveCount(12);
@@ -240,7 +244,7 @@ test('search exposes every match, scrolls keyboard selection, and keeps dismissa
 test('mobile search wraps long clinical results inside the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mobileHarness.mount(page, toolState(), undefined, { expectCanvas: false });
-  const search = page.getByRole('combobox', { name: 'Search anatomical structures across all systems' });
+  const search = page.getByRole('combobox', { name: 'Search anatomy' });
   await search.fill('heart');
   const popup = page.locator('.anatomy-global-search-popup');
   await expect(popup).toBeVisible();
@@ -353,8 +357,8 @@ test('phone flashcard review round stays stable, resumes, and refreshes to an em
   await expect(cards.locator('[aria-label="Flashcard progress"]')).toHaveText('1/2');
   await cards.getByRole('button', { name: 'Next flashcard', exact: true }).click();
   await expect(cards.locator('#anatomy-flashcard-content')).toContainText('Skull (Cranium)');
-  await page.locator('#anatomy-mode-tab-explore').click();
-  await page.locator('#anatomy-mode-tab-flashcards').click();
+  await page.locator('#anatomy-mobile-activity').selectOption('explore');
+  await page.locator('#anatomy-mobile-activity').selectOption('flashcards');
   await expect(cards.locator('[aria-label="Flashcard progress"]')).toHaveText('2/2');
   await expect(cards.locator('[data-anatomy-round-rated]')).toContainText('1 / 2');
   await cards.getByRole('button', { name: 'Reveal function', exact: true }).click();
@@ -436,12 +440,10 @@ for (const phone of [false, true]) {
     expect(box!.x + box!.width).toBeLessThanOrEqual(phone ? 390 : 1280);
     await page.getByRole('button', { name: 'All structures', exact: true }).click();
     await card.getByRole('button', { name: 'Reveal function', exact: true }).click();
-    if (phone) await page.getByRole('combobox', { name: 'Learning level', exact: true }).selectOption('1');
-    else await page.getByRole('button', { name: 'K–5', exact: true }).click();
+    await page.getByRole('combobox', { name: 'Learning level', exact: true }).selectOption('1');
     await expect(card.getByRole('button', { name: 'Reveal function', exact: true })).toBeVisible();
     await expect(cards.locator('[aria-label="Flashcard progress"]')).toHaveText(/^1\//);
-    if (phone) await page.getByRole('combobox', { name: 'Body system', exact: true }).selectOption('respiratory');
-    else await page.getByRole('group', { name: 'Body system', exact: true }).getByRole('button', { name: /^Respiratory\./ }).click();
+    await page.getByRole('combobox', { name: 'Body system', exact: true }).selectOption('respiratory');
     const currentId = await card.getAttribute('data-anatomy-recall-card');
     await expect.poll(() => page.evaluate(() => (window as any).__ctx.toolData.anatomy.selectedStructure)).toBe(currentId);
     await expect(cards.locator('[aria-label="Flashcard progress"]')).toHaveText(/^1\//);
@@ -462,7 +464,7 @@ for (const phone of [false, true]) {
     const help = page.locator('[data-anatomy-card-help]');
     const helpSummary = help.locator('summary');
     await expect(help).not.toHaveAttribute('open', '');
-    await expect(card).toHaveAccessibleDescription(/With the card focused:/);
+    await expect(card).toHaveAccessibleDescription(/With this card focused:/);
     await helpSummary.focus(); await helpSummary.press('Enter');
     await expect(help).toHaveAttribute('open', '');
     await expect(help.locator('[data-anatomy-round-help]')).toContainText('Your place is kept');
@@ -490,11 +492,13 @@ for (const phone of [false, true]) {
     expect(bounds!.height).toBeGreaterThanOrEqual(44);
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(phone ? 390 : 1280);
-    await page.locator('#anatomy-mode-tab-explore').click();
+    if (phone) await page.locator('#anatomy-mobile-activity').selectOption('explore');
+    else await page.locator('#anatomy-mode-tab-explore').click();
     const exploreNote = page.locator('[data-anatomy-note-context="explore"] textarea');
     await expect(exploreNote).toHaveValue('Ribs protect the chest organs. 123');
     await exploreNote.fill('My revised explanation');
-    await page.locator('#anatomy-mode-tab-flashcards').click();
+    if (phone) await page.locator('#anatomy-mobile-activity').selectOption('flashcards');
+    else await page.locator('#anatomy-mode-tab-flashcards').click();
     await expect(note).toHaveValue('My revised explanation');
     await page.getByRole('button', { name: '📄 Study sheet', exact: true }).click();
     await expect(page.locator('.anatomy-study-sheet-note')).toContainText('My revised explanation');
@@ -552,7 +556,7 @@ test('phone hidden flashcard announcements preserve recall until reveal', async 
     (window as any).__ctx.announceToSR = (message: string) => (window as any).__anatomyAnnouncements.push(message);
     (window as any).__rerender();
   });
-  await page.locator('#anatomy-mode-tab-flashcards').click();
+  await page.locator('#anatomy-mobile-activity').selectOption('flashcards');
   const card = page.locator('[data-anatomy-recall-card]');
   const lastAnnouncement = () => page.evaluate(() => (window as any).__anatomyAnnouncements.at(-1));
   await expect.poll(lastAnnouncement).toBe('Flashcard 1 / 23. Ribs (1-12). Answer hidden');
@@ -611,12 +615,18 @@ for (const mode of ['quiz', 'flashcards']) {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: `.tmp/anatomy-compact-${mode}-phone.png` });
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await expect(controls).toBeHidden(); await expect(page.locator('[data-anatomy-mission]')).toBeVisible();
+    await expect(controls).toBeVisible();
+    await expect(page.locator('[data-anatomy-mission]')).toBeHidden();
+    await toggle.click();
+    await expect(page.locator('[data-anatomy-mission]')).toBeVisible();
     await expect(page.locator('[data-anatomy-controls]')).toBeVisible();
+    await toggle.click();
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.locator('#anatomy-mode-tab-explore').click();
-    await expect(controls).toHaveCount(0); await expect(page.locator('[data-anatomy-mission]')).toBeVisible();
-    await expect(page.locator('[data-anatomy-system-rail]')).toBeVisible();
+    await page.locator('#anatomy-mobile-activity').selectOption('explore');
+    await expect(controls).toHaveCount(0);
+    await expect(page.locator('.anatomy-explorer-nav')).toBeVisible();
+    await page.locator('.anatomy-explorer-settings-toggle').click();
+    await expect(page.locator('[data-anatomy-mission]')).toBeVisible();
     await expect(page.locator('[data-anatomy-controls]')).toBeVisible();
   });
 }
@@ -632,13 +642,11 @@ for (const phone of [false, true]) {
       const state = (window as any).__ctx.toolData.anatomy;
       return { ids: state._flashcardDeck, index: state._flashcardIdx, rated: state._flashcardRoundRated };
     });
-    const system = async (id: string, name: string) => {
-      if (phone) await page.getByRole('combobox', { name: 'Body system', exact: true }).selectOption(id);
-      else await page.getByRole('group', { name: 'Body system', exact: true }).getByRole('button', { name: new RegExp('^' + name + '\\.') }).click();
+    const system = async (id: string, _name: string) => {
+      await page.getByRole('combobox', { name: 'Body system', exact: true }).selectOption(id);
     };
-    const level = async (value: string, name: string) => {
-      if (phone) await page.getByRole('combobox', { name: 'Learning level', exact: true }).selectOption(value);
-      else await page.getByRole('button', { name, exact: true }).click();
+    const level = async (value: string, _name: string) => {
+      await page.getByRole('combobox', { name: 'Learning level', exact: true }).selectOption(value);
     };
     await cards.getByRole('button', { name: 'Due for review (2)', exact: true }).click();
     await card.getByRole('button', { name: 'Reveal function', exact: true }).click();

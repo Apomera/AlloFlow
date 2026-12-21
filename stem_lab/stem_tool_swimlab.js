@@ -1906,7 +1906,7 @@ window.StemLab.registerTool('swimLab', {
             h('button', {
               type: 'button',
               className: 'swimlab-menu-tile' + (compact ? ' swimlab-menu-tile--compact' : ''),
-              'aria-label': tile.label + (passed ? ' (quiz passed)' : (visited ? ' (opened)' : '')) + (emphasized ? ' - start here' : ''),
+              'aria-label': tile.label + (passed ? __alloT('stem.swimlab.tile_quiz_passed_suffix', ' (quiz passed)') : (visited ? __alloT('stem.swimlab.tile_opened_suffix', ' (opened)') : '')) + (emphasized ? __alloT('stem.swimlab.tile_start_here_suffix', ' - start here') : ''),
               onClick: function() { openTile(tile); },
               style: btn({
                 display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6,
@@ -4091,7 +4091,7 @@ window.StemLab.registerTool('swimLab', {
                     h('button', { type: 'button',
                       className: 'swimlab-no-print',
                       onClick: function() { upd('view', modId); markVisited(modId); wsAnnounce('Opening ' + modLabel); },
-                      'aria-label': 'Open ' + modLabel + ' module to review',
+                      'aria-label': __alloT('stem.swimlab.open_module_review_aria', 'Open {module} module to review').replace('{module}', modLabel),
                       style: btnPrimary({ padding: '8px 14px', fontSize: 12, whiteSpace: 'nowrap' })
                     }, __alloT('stem.swimlab.review', 'Review →'))
                   ),

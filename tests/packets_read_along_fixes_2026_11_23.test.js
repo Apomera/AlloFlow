@@ -564,8 +564,8 @@ describe('8. the words on the maker page', () => {
     expect(proof).not.toMatch(/\b(sixteen|seventeen|16|17) files\b/);
     // Every file the page itself asks for at the start is named.
     const asked = Array.from(doc.querySelectorAll('link[rel="stylesheet"][href], script[src]')).map((n) => n.getAttribute('href') || n.getAttribute('src'));
-    // 2026-11-26 (Wave K): Wave 56 added packets_station_bilingual.js (15 -> 16 stylesheets + scripts).
-    expect(asked.length).toBe(16);
+    // 2026-12-21: added packets_studio_helpers.js (16 -> 17 stylesheets + scripts).
+    expect(asked.length).toBe(17);
     for (const name of asked) expect(proof).toContain(name);
     for (const name of ['packets_audio_kit.js', 'lame.min.js', 'packets_vocab_bank_en.js', 'word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js', 'packets_my_words.js']) expect(proof).toContain(name);
     // The microphone lines agree with the file's Save my recording button.

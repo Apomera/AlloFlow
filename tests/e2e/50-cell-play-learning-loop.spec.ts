@@ -1514,17 +1514,22 @@ test('mobile play controls, target key, and learning card stay within the stage 
     return !!rect && rect.top < window.innerHeight && rect.bottom > 0;
   });
   await page.waitForFunction(() => ((window as any).__toolData.cell._cellExt.organellesClicked || []).includes('Pseudopods'));
-  await page.waitForFunction(() => !!(document.querySelector('[data-cell-sim-canvas]') as any)?._cellSimGetOrganelleTooltip?.()?.layout?.bounds);
+  await page.waitForFunction(() => !!(document.querySelector('[data-cell-sim-canvas]') as any)?._cellSimGetOrganelleTooltip?.()?.name);
   const anatomyTooltip = await page.evaluate(() => (document.querySelector('[data-cell-sim-canvas]') as any)._cellSimGetOrganelleTooltip());
   expect(anatomyTooltip).toMatchObject({
     organismId: 'amoeba',
     name: 'Pseudopods',
   });
-  expect(anatomyTooltip.layout.legendBottom).toBeGreaterThan(0);
-  expect(anatomyTooltip.layout.bounds.top).toBeGreaterThanOrEqual(anatomyTooltip.layout.safeTop - 1);
-  expect(anatomyTooltip.layout.bounds.top).toBeGreaterThanOrEqual(
-    anatomyTooltip.layout.legendBottom + (6 * anatomyTooltip.layout.dpr),
-  );
+  const explanationPanel = page.locator('[data-cell-explanation-panel]');
+  await expect(explanationPanel).toBeVisible();
+  await expect(explanationPanel.locator('[data-cell-explanation-title]')).toHaveText('Pseudopods');
+  const canvasBounds = await mobileCanvas.boundingBox();
+  const panelBounds = await explanationPanel.boundingBox();
+  expect(canvasBounds).not.toBeNull();
+  expect(panelBounds).not.toBeNull();
+  expect(panelBounds!.y).toBeGreaterThanOrEqual(canvasBounds!.y + canvasBounds!.height - 1);
+  expect(panelBounds!.x).toBeGreaterThanOrEqual(0);
+  expect(panelBounds!.x + panelBounds!.width).toBeLessThanOrEqual(391);
   if (process.env.CELL_VISUAL_QA === '1') {
     await page.locator('[data-cell-stage]').screenshot({ path: process.env.CELL_VISUAL_QA_DIR ? process.env.CELL_VISUAL_QA_DIR + '/cell-anatomy-jump-mobile.png' : testInfo.outputPath('cell-anatomy-jump-mobile.png') });
   }

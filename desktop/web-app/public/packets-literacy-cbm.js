@@ -18,6 +18,36 @@
   var said = function (err) { return err && err.message ? String(err.message) : String(err || 'unknown error'); };
 
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
+
+  function studioHelpers() {
+    return (typeof window !== 'undefined' && window.AlloPacketStudioHelpers) ? window.AlloPacketStudioHelpers : null;
+  }
+  function parseJsonHelper(raw, fallback) {
+    var sh = studioHelpers();
+    if (sh && typeof sh.safeJsonParse === 'function') return sh.safeJsonParse(raw, { fallback: fallback });
+    if (typeof raw !== 'string' || !raw) return fallback;
+    try {
+      return JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) {
+      return fallback;
+    }
+  }
+  function readStorage(key, fallback) {
+    var sh = studioHelpers();
+    if (sh && typeof sh.readStorageItem === 'function' && typeof window !== 'undefined') {
+      return sh.readStorageItem(window, key, fallback);
+    }
+    try {
+      var ls = typeof window !== 'undefined' ? window.localStorage : null;
+      if (!ls || typeof ls.getItem !== 'function') return fallback;
+      var v = ls.getItem(key);
+      return v == null ? fallback : v;
+    } catch (_) {
+      return fallback;
+    }
+  }
   var PRINT_FONTS = {
     arial: { id: 'arial', docx: 'Arial', css: 'Arial,Helvetica,sans-serif' },
     lexend: { id: 'lexend', docx: 'Lexend', css: '"Lexend",Arial,sans-serif' },
@@ -816,9 +846,14 @@
         ranType: ranTypeNow(),
       });
       var styledHtml = applyLitHtmlFont(sheet.html, fontEntry.id);
-      var url = URL.createObjectURL(new Blob([styledHtml], { type: 'text/html;charset=utf-8' }));
-      downloadUrl(url, sheet.filename);
-      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+      var sh = studioHelpers();
+      if (sh && typeof sh.downloadBlob === 'function' && window.URL && typeof window.URL.createObjectURL === 'function') {
+        sh.downloadBlob(doc, window, sheet.filename, styledHtml, 'text/html;charset=utf-8', { revokeMs: 10000 });
+      } else {
+        var url = URL.createObjectURL(new Blob([styledHtml], { type: 'text/html;charset=utf-8' }));
+        downloadUrl(url, sheet.filename);
+        window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+      }
       setText('lit-cbm-info', 'Downloaded ' + sheet.filename + ' (' + sheet.lines.length + ' lines, max ' + sheet.totalCount + ' ' + sheet.unitLabel + ').');
     } catch (error) {
       setText('lit-cbm-problem', 'Could not build the examiner sheet (' + said(error) + ').');
@@ -857,9 +892,14 @@
     setText('lit-cbm-problem', '');
     try {
       var exported = buildCurrentResultJson();
-      var url = URL.createObjectURL(new Blob([exported.json], { type: 'application/json;charset=utf-8' }));
-      downloadUrl(url, exported.filename);
-      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+      var sh = studioHelpers();
+      if (sh && typeof sh.downloadBlob === 'function' && window.URL && typeof window.URL.createObjectURL === 'function') {
+        sh.downloadBlob(doc, window, exported.filename, exported.json, 'application/json;charset=utf-8', { revokeMs: 10000 });
+      } else {
+        var url = URL.createObjectURL(new Blob([exported.json], { type: 'application/json;charset=utf-8' }));
+        downloadUrl(url, exported.filename);
+        window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+      }
       litLive.saved = true;
       setText('lit-cbm-score-preview', 'Saved ' + exported.filename + '. Drop it into Add up results.');
     } catch (error) {
@@ -885,6 +925,11 @@
     }
   }
   function copyPlainText(text, onDone, onFail) {
+    var sh = studioHelpers();
+    if (sh && typeof sh.copyTextSafe === 'function') {
+      sh.copyTextSafe(text, doc, window, { onOk: onDone, onFail: onFail });
+      return;
+    }
     var execFallback = function () {
       try {
         if (doc.body && typeof doc.execCommand === 'function') {
@@ -1180,9 +1225,9 @@
         langSel.appendChild(opt);
       });
       try {
-        var rawUdl = window.localStorage && window.localStorage.getItem(SHARED_UDL_KEY);
+        var rawUdl = readStorage(SHARED_UDL_KEY, '');
         if (rawUdl) {
-          var parsedUdl = JSON.parse(rawUdl);
+          var parsedUdl = parseJsonHelper(rawUdl, null);
           var bi = parsedUdl && typeof parsedUdl.bilingualLang === 'string' ? parsedUdl.bilingualLang.trim().toLowerCase() : '';
           if (bi && LIT_FAMILY_LANGS.some(function (p) { return p[0] === bi; })) langSel.value = bi;
         }
@@ -1273,24 +1318,23 @@
     var muteBox = $('f-lit-mute');
     if (!muteBox) return;
     try {
-      var ls = window.localStorage;
-      if (ls && typeof ls.getItem === 'function') {
-        var raw = ls.getItem(LIT_CBM_PREFS_KEY);
-        if (raw) {
-          var parsed = JSON.parse(raw, function (k, v) {
-            return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-          });
-          if (parsed && typeof parsed === 'object' && typeof parsed.muteChime === 'boolean') {
-            muteBox.checked = parsed.muteChime;
-          }
+      var raw = readStorage(LIT_CBM_PREFS_KEY, '');
+      if (raw) {
+        var parsed = parseJsonHelper(raw, null);
+        if (parsed && typeof parsed === 'object' && typeof parsed.muteChime === 'boolean') {
+          muteBox.checked = parsed.muteChime;
         }
       }
     } catch (_) {}
     muteBox.addEventListener('change', function () {
       try {
-        var ls = window.localStorage;
-        if (ls && typeof ls.setItem === 'function') {
-          ls.setItem(LIT_CBM_PREFS_KEY, JSON.stringify({ muteChime: !!muteBox.checked }));
+        var payload = JSON.stringify({ muteChime: !!muteBox.checked });
+        var sh = studioHelpers();
+        if (sh && typeof sh.writeStorageItem === 'function' && typeof window !== 'undefined') {
+          sh.writeStorageItem(window, LIT_CBM_PREFS_KEY, payload);
+        } else {
+          var ls = window.localStorage;
+          if (ls && typeof ls.setItem === 'function') ls.setItem(LIT_CBM_PREFS_KEY, payload);
         }
       } catch (_) {}
     });
@@ -1298,13 +1342,9 @@
   var seededUdlForm = '';
   function seedLitUdlDefaults() {
     try {
-      var ls = window.localStorage;
-      if (!ls || typeof ls.getItem !== 'function') return;
-      var raw = ls.getItem(SHARED_UDL_KEY);
+      var raw = readStorage(SHARED_UDL_KEY, '');
       if (!raw) return;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = parseJsonHelper(raw, null);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
       var ff = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       if (has(PRINT_FONTS, ff) && $('f-lit-font')) $('f-lit-font').value = ff;

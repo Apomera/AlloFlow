@@ -3049,7 +3049,7 @@ window.SelHub = window.SelHub || {
       // ── Final view: wrap content with crisis bars + nav strip ──
       return h('div', { className: 'selh-crisiscompanion', style: { padding: '16px', maxWidth: '900px', margin: '0 auto', color: SLATE_TEXT, fontFamily: 'system-ui, -apple-system, sans-serif' } },
         navStrip(),
-        h('div', { role: 'group', 'aria-label': 'Read aloud and copy support summary', style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '6px 0 10px' } },
+        h('div', { role: 'group', 'aria-label': __alloT('sel.crisiscompanion.a11y_read_aloud_copy_summary', 'Read aloud and copy support summary'), style: { display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', margin: '6px 0 10px' } },
           h('button', { type: 'button', onClick: _ccSpeak, style: _ccUdlBtn }, '🔊 Listen'),
           h('button', { type: 'button', onClick: _ccCopy, style: _ccUdlBtn }, '📋 Copy support summary')
         ),

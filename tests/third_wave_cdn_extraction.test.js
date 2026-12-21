@@ -39,7 +39,20 @@ describe('third-wave CDN extraction', () => {
     // The host hands each screen exactly the names the screen reads: none missing (it would be undefined in the
     // screen), none extra.
     // 87e4562163 hands some props as `name: () => ...` inside the spread; the name is what counts.
-    const names = (text) => text.split(',').map((name) => name.split(':')[0].trim()).filter(Boolean).sort();
+    const names = (text) => {
+      const parts = [];
+      let cur = '', depth = 0, quote = '', esc = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (quote) { cur += ch; if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === quote) quote = ''; continue; }
+        if (ch === "'" || ch === '"' || ch === '`') { quote = ch; cur += ch; continue; }
+        if (ch === '(' || ch === '{' || ch === '[') depth++;
+        else if (ch === ')' || ch === '}' || ch === ']') depth--;
+        if (ch === ',' && depth === 0) { parts.push(cur); cur = ''; } else cur += ch;
+      }
+      if (cur.trim()) parts.push(cur);
+      return parts.map((name) => name.split(':')[0].split('=')[0].trim()).filter(Boolean).sort();
+    };
     for (const component of EXPORTS) {
       const call = host.slice(host.indexOf(`<${component}\n`), host.indexOf('/>', host.indexOf(`<${component}\n`)));
       const reads = source.slice(source.indexOf(`function ${component}(props)`));

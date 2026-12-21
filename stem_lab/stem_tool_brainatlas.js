@@ -18057,8 +18057,8 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
                 type: "button",
                 className: "brainatlas-topbar-jump",
                 "data-brainatlas-jump-to-diagram": "true",
-                "aria-label": t('stem.brainatlas.view_large_diagram', 'View the large Brain Atlas diagram') || 'View the large Brain Atlas diagram',
-                title: t('stem.brainatlas.view_large_diagram', 'View the large Brain Atlas diagram') || 'View the large Brain Atlas diagram',
+                "aria-label": t('stem.brainatlas.view_large_diagram', 'View the large Brain Atlas diagram'),
+                title: t('stem.brainatlas.view_large_diagram', 'View the large Brain Atlas diagram'),
                 onClick: scrollToBrainAtlasDiagram
               },
                 React.createElement("span", null, t('stem.brainatlas.view_diagram', 'View diagram') || 'View diagram'),

@@ -24,6 +24,351 @@
     return Object.assign({}, item, { drawing: drawing });
   }
 
+  // Zero-network built-in home-language glossary & family notes (6 curated languages matching Packets).
+  var HOME_LANGS = {
+    es: {
+      code: 'es', name: 'Spanish', nativeName: 'Español', dir: 'ltr',
+      heading: 'Nota para la familia', glossHeading: 'Palabras clave',
+      note: 'Esta práctica funciona sin internet, sin cuenta y sin IA. Pídale a su hijo o hija que explique cómo pensó en uno de los problemas usando sus propias palabras o un dibujo.',
+      badge: 'Sin internet · Sin cuenta · Sin IA'
+    },
+    pt: {
+      code: 'pt', name: 'Portuguese', nativeName: 'Português', dir: 'ltr',
+      heading: 'Nota para a família', glossHeading: 'Palavras-chave',
+      note: 'Esta prática funciona sem internet, sem conta e sem IA. Peça para a criança explicar como pensou em um dos problemas com suas próprias palavras ou um desenho.',
+      badge: 'Sem internet · Sem conta · Sem IA'
+    },
+    fr: {
+      code: 'fr', name: 'French', nativeName: 'Français', dir: 'ltr',
+      heading: 'Note pour la famille', glossHeading: 'Mots clés',
+      note: 'Cette pratique fonctionne hors ligne, sans compte et sans IA. Demandez à votre enfant d’expliquer sa démarche pour un problème avec ses propres mots ou un dessin.',
+      badge: 'Hors ligne · Sans compte · Sans IA'
+    },
+    ar: {
+      code: 'ar', name: 'Arabic', nativeName: 'العربية', dir: 'rtl',
+      heading: 'ملاحظة للأسرة', glossHeading: 'كلمات مفتاحية',
+      note: 'يعمل هذا التدريب بدون إنترنت وبدون حساب وبدون ذكاء اصطناعي. اطلب من طفلك أن يشرح طريقة حله لإحدى المسائل بكلماته الخاصة أو بالرسم.',
+      badge: 'بدون إنترنت · بدون حساب · بدون ذكاء اصطناعي'
+    },
+    vi: {
+      code: 'vi', name: 'Vietnamese', nativeName: 'Tiếng Việt', dir: 'ltr',
+      heading: 'Ghi chú cho gia đình', glossHeading: 'Từ khóa',
+      note: 'Bài luyện tập này chạy ngoại tuyến, không cần tài khoản và không dùng AI. Hãy nhờ con giải thích cách làm một bài toán bằng lời của mình hoặc bằng hình vẽ.',
+      badge: 'Không internet · Không tài khoản · Không AI'
+    },
+    zh: {
+      code: 'zh', name: 'Chinese', nativeName: '简体中文', dir: 'ltr',
+      heading: '家长说明', glossHeading: '关键词',
+      note: '本练习无需联网、无需账号，也不使用人工智能。请让孩子用自己的话或画图讲解其中一道题的思路。',
+      badge: '离线 · 无需账号 · 无 AI'
+    }
+  };
+  var MATH_GLOSSARY = {
+    ones: { es: 'unidades', pt: 'unidades', fr: 'unités', ar: 'آحاد', vi: 'hàng đơn vị', zh: '个位' },
+    tens: { es: 'decenas', pt: 'dezenas', fr: 'dizaines', ar: 'عشرات', vi: 'hàng chục', zh: '十位' },
+    count: { es: 'contar', pt: 'contar', fr: 'compter', ar: 'عدّ', vi: 'đếm', zh: '数一数' },
+    sum: { es: 'suma', pt: 'soma', fr: 'somme', ar: 'مجموع', vi: 'tổng', zh: '和' },
+    difference: { es: 'diferencia', pt: 'diferença', fr: 'différence', ar: 'الفرق', vi: 'hiệu', zh: '差' },
+    total: { es: 'total', pt: 'total', fr: 'total', ar: 'المجموع الكلي', vi: 'tất cả', zh: '总数' },
+    equal: { es: 'igual', pt: 'igual', fr: 'égal', ar: 'متساوٍ', vi: 'bằng nhau', zh: '相等' },
+    group: { es: 'grupo', pt: 'grupo', fr: 'groupe', ar: 'مجموعة', vi: 'nhóm', zh: '组' },
+    share: { es: 'repartir', pt: 'repartir', fr: 'partager', ar: 'توزيع', vi: 'chia đều', zh: '平分' },
+    remainder: { es: 'sobrante / resto', pt: 'resto', fr: 'reste', ar: 'الباقي', vi: 'phần dư', zh: '余数' },
+    fraction: { es: 'fracción', pt: 'fração', fr: 'fraction', ar: 'كسر', vi: 'phân số', zh: '分数' },
+    numerator: { es: 'numerador (arriba)', pt: 'numerador (em cima)', fr: 'numérateur (en haut)', ar: 'البسط (الأعلى)', vi: 'tử số (trên)', zh: '分子' },
+    denominator: { es: 'denominador (abajo)', pt: 'denominador (em baixo)', fr: 'dénominateur (en bas)', ar: 'المقام (الأسفل)', vi: 'mẫu số (dưới)', zh: '分母' },
+    half: { es: 'mitad (1/2)', pt: 'metade (1/2)', fr: 'moitié (1/2)', ar: 'نصف (1/2)', vi: 'một nửa (1/2)', zh: '一半 (1/2)' },
+    quarter: { es: 'cuarto (1/4)', pt: 'quarto (1/4)', fr: 'quart (1/4)', ar: 'ربع (1/4)', vi: 'một phần tư (1/4)', zh: '四分之一 (1/4)' },
+    decimal: { es: 'decimal', pt: 'decimal', fr: 'décimal', ar: 'عدد عشري', vi: 'số thập phân', zh: '小数' },
+    percent: { es: 'porcentaje (%)', pt: 'porcentagem (%)', fr: 'pourcentage (%)', ar: 'نسبة مئوية (%)', vi: 'phần trăm (%)', zh: '百分数 (%)' },
+    tenths: { es: 'décimos', pt: 'décimos', fr: 'dixièmes', ar: 'أعشار', vi: 'phần mười', zh: '十分位' },
+    hundredths: { es: 'centésimos', pt: 'centésimos', fr: 'centièmes', ar: 'أجزاء من مئة', vi: 'phần trăm', zh: '百分位' },
+    start: { es: 'inicio', pt: 'início', fr: 'début', ar: 'البداية', vi: 'bắt đầu', zh: '开始' },
+    end: { es: 'final', pt: 'final', fr: 'fin', ar: 'النهاية', vi: 'kết thúc', zh: '结束' },
+    hour: { es: 'hora', pt: 'hora', fr: 'heure', ar: 'ساعة', vi: 'giờ', zh: '小时' },
+    minute: { es: 'minuto', pt: 'minuto', fr: 'minute', ar: 'دقيقة', vi: 'phút', zh: '分钟' }
+  };
+  var LESSON_TERMS = {
+    'five-frame': ['count', 'group', 'equal', 'total'],
+    'ten-frame': ['count', 'group', 'tens', 'ones', 'total'],
+    'count-on': ['count', 'sum', 'total', 'start'],
+    'doubles': ['equal', 'group', 'sum', 'total'],
+    'near-doubles': ['equal', 'sum', 'difference', 'total'],
+    'make-ten': ['tens', 'ones', 'sum', 'total'],
+    'bridge-ten': ['tens', 'ones', 'difference', 'start'],
+    'equal-sharing': ['equal', 'share', 'group', 'total'],
+    'equal-groups': ['equal', 'group', 'total', 'share'],
+    'full-groups': ['group', 'equal', 'remainder', 'total'],
+    'enough-space': ['group', 'remainder', 'equal', 'total'],
+    'equivalent-fractions': ['fraction', 'equal', 'numerator', 'denominator', 'half', 'quarter'],
+    'like-denominators': ['fraction', 'denominator', 'numerator', 'sum', 'difference'],
+    'unlike-denominators': ['fraction', 'denominator', 'equal', 'half', 'quarter'],
+    'decimal-to-percent': ['decimal', 'percent', 'tenths', 'hundredths'],
+    'percent-to-decimal': ['percent', 'decimal', 'tenths', 'hundredths'],
+    'fraction-to-percent': ['fraction', 'decimal', 'percent', 'hundredths'],
+    'combine-and-share': ['total', 'sum', 'equal', 'share', 'minute'],
+    'groups-then-change': ['group', 'total', 'difference', 'hour', 'minute'],
+    'missing-start': ['start', 'end', 'sum', 'difference']
+  };
+
+  function normalizeHomeLang(code) {
+    var key = String(code || '').trim().toLowerCase().slice(0, 8);
+    return key && Object.prototype.hasOwnProperty.call(HOME_LANGS, key) ? key : '';
+  }
+
+  function langGlossary(lessonOrId, code) {
+    var lang = normalizeHomeLang(code);
+    if (!lang) return null;
+    var pack = HOME_LANGS[lang];
+    var keys = [];
+    function addSkill(skillId) {
+      if (!skillId || !Object.prototype.hasOwnProperty.call(LESSON_TERMS, skillId)) return;
+      LESSON_TERMS[skillId].forEach(function (term) {
+        if (keys.indexOf(term) < 0 && keys.length < 6) keys.push(term);
+      });
+    }
+    if (typeof lessonOrId === 'string') addSkill(lessonOrId);
+    else if (lessonOrId && lessonOrId.mix && lessonOrId.blocks && lessonOrId.blocks[0]) {
+      lessonOrId.blocks[0].items.forEach(function (item) {
+        if (item && item.skill) addSkill(item.skill.id);
+      });
+    } else if (lessonOrId && typeof lessonOrId.lessonId === 'string') {
+      addSkill(lessonOrId.lessonId.replace(/^math-/, ''));
+    }
+    if (!keys.length) keys = ['equal', 'group', 'sum', 'difference', 'fraction', 'total'];
+    var terms = keys.filter(function (k) {
+      return Object.prototype.hasOwnProperty.call(MATH_GLOSSARY, k) && MATH_GLOSSARY[k][lang];
+    }).map(function (k) {
+      return { key: k, tr: MATH_GLOSSARY[k][lang] };
+    });
+    return { pack: pack, terms: terms };
+  }
+
+  function langPrintHtml(lesson, code) {
+    if (!lesson || !lesson.extra) return '';
+    var data = langGlossary(lesson, code);
+    if (!data) return '';
+    var p = data.pack;
+    return '<aside class="mr-lang-print" lang="' + escapeHtml(p.code) + '" dir="' + escapeHtml(p.dir) + '">' +
+      '<p><b>' + escapeHtml(p.glossHeading) + ' (' + escapeHtml(p.nativeName) + ')</b></p>' +
+      '<ul>' + data.terms.map(function (t) {
+        return '<li><strong lang="en" dir="ltr">' + escapeHtml(t.key) + '</strong> — ' + escapeHtml(t.tr) + '</li>';
+      }).join('') + '</ul>' +
+      '<p><b>' + escapeHtml(p.heading) + '</b> &nbsp; ' + escapeHtml(p.note) + '</p>' +
+      '<p class="mr-lang-badge">' + escapeHtml(p.badge) + '</p></aside>';
+  }
+
+  function currentHomeLang(doc, lesson) {
+    var sel = doc && doc.getElementById('mr-home-lang');
+    if (sel) return normalizeHomeLang(sel.value);
+    return normalizeHomeLang(lesson && lesson.homeLang);
+  }
+
+  function renderLangBox(host, lessonOrId, code, collapsible) {
+    if (!host) return;
+    host.replaceChildren();
+    var data = langGlossary(lessonOrId, code);
+    if (!data) { host.hidden = true; return; }
+    host.hidden = false;
+    var p = data.pack;
+    var box = put(host, collapsible ? 'details' : 'div', '', collapsible ? 'mr-gloss' : 'mr-lang-box');
+    box.setAttribute('lang', p.code);
+    box.setAttribute('dir', p.dir);
+    if (collapsible) {
+      put(box, 'summary', p.glossHeading + ' · ' + p.nativeName);
+    } else {
+      put(box, 'p', p.glossHeading + ' · ' + p.nativeName, 'mr-lang-head');
+    }
+    var list = put(box, 'ul', '', 'mr-gloss-list');
+    data.terms.forEach(function (t) {
+      var li = put(list, 'li');
+      var en = put(li, 'span', t.key, 'mr-gloss-en');
+      en.setAttribute('lang', 'en');
+      en.setAttribute('dir', 'ltr');
+      put(li, 'span', t.tr);
+    });
+    put(box, 'p', p.heading + ': ' + p.note, 'mr-lang-note');
+    put(box, 'p', p.badge, 'mr-lang-badge');
+  }
+
+  function syncBoardLang(doc, lesson, glossHost) {
+    var panel = doc && doc.getElementById('mr-board');
+    if (panel && lesson) panel.__mrLesson = lesson;
+    var target = glossHost || (panel && panel.querySelector('.mr-gloss-host'));
+    if (!target) return;
+    var active = lesson || (panel && panel.__mrLesson);
+    renderLangBox(target, active, currentHomeLang(doc, active), true);
+  }
+
+  function mountLangBar(doc, lesson, onChange) {
+    if (!doc || doc.getElementById('mr-home-lang')) return null;
+    var main = doc.querySelector('main');
+    if (!main) return null;
+    var bar = doc.createElement('div');
+    bar.className = 'mr-lang-bar';
+    var label = put(bar, 'label', 'Home language (optional)');
+    label.setAttribute('for', 'mr-home-lang');
+    var select = put(bar, 'select');
+    select.id = 'mr-home-lang';
+    var none = put(select, 'option', 'None (English only)');
+    none.value = '';
+    Object.keys(HOME_LANGS).forEach(function (code) {
+      var p = HOME_LANGS[code];
+      var opt = put(select, 'option', p.nativeName + ' (' + p.name + ')');
+      opt.value = p.code;
+    });
+    select.value = normalizeHomeLang(lesson && lesson.homeLang);
+    put(bar, 'span', 'Key words & family note. Built in offline.', 'hint');
+    var boardEl = doc.getElementById('mr-board');
+    var statusEl = doc.getElementById('mr-listen-status');
+    var anchor = (statusEl && statusEl.parentNode === main) ? statusEl.nextSibling : (boardEl && boardEl.parentNode === main ? boardEl.nextSibling : null);
+    if (anchor) main.insertBefore(bar, anchor);
+    else main.appendChild(bar);
+    select.addEventListener('change', function () {
+      var code = normalizeHomeLang(select.value);
+      if (lesson) lesson.homeLang = code;
+      syncBoardLang(doc, lesson);
+      if (typeof onChange === 'function') onChange(code);
+    });
+    return select;
+  }
+
+  // Offline-only Web Speech API helper (strictly localService === true voices; never sends text over network).
+  function mrSpeaker(doc) {
+    if (doc && doc.__mrSpeech) return doc.__mrSpeech;
+    var win = doc && doc.defaultView;
+    var ss = win && win.speechSynthesis;
+    var Utter = win && win.SpeechSynthesisUtterance;
+    var supported = !!(ss && typeof ss.speak === 'function' && typeof ss.cancel === 'function' && typeof Utter === 'function');
+    var activeBtn = null;
+    var timer = null;
+    var buttons = [];
+
+    function status(msg) {
+      var el = doc && doc.getElementById('mr-listen-status');
+      if (el) el.textContent = msg;
+    }
+
+    function localVoice() {
+      if (!supported || typeof ss.getVoices !== 'function') return null;
+      var voices = [];
+      try { voices = ss.getVoices() || []; } catch (_) { return null; }
+      var local = voices.filter(function (v) { return v && v.localService === true; });
+      if (!local.length) return null;
+      return local.find(function (v) { return v.default && /^en\b/i.test(v.lang || ''); }) ||
+        local.find(function (v) { return /^en\b/i.test(v.lang || ''); }) ||
+        local[0];
+    }
+
+    function stop(announce) {
+      if (timer && win && typeof win.clearTimeout === 'function') {
+        win.clearTimeout(timer);
+        timer = null;
+      }
+      if (activeBtn) {
+        activeBtn.setAttribute('aria-pressed', 'false');
+        activeBtn.textContent = activeBtn.dataset.listenLabel || 'Listen';
+        activeBtn = null;
+      }
+      if (supported) {
+        try { ss.cancel(); } catch (_) {}
+      }
+      if (announce) status('');
+    }
+
+    function refresh() {
+      var hasVoice = !!localVoice();
+      buttons = buttons.filter(function (entry) { return entry.wrap.isConnected !== false; });
+      buttons.forEach(function (entry) {
+        entry.wrap.hidden = !supported;
+        entry.btn.disabled = supported && !hasVoice;
+        entry.note.hidden = !supported || hasVoice;
+      });
+      if (!hasVoice && activeBtn) stop(true);
+    }
+
+    if (win && typeof win.addEventListener === 'function') {
+      win.addEventListener('pagehide', function () { stop(false); });
+      win.addEventListener('beforeunload', function () { stop(false); });
+      win.addEventListener('beforeprint', function () { stop(false); });
+    }
+    if (supported) {
+      if (typeof ss.addEventListener === 'function') {
+        try { ss.addEventListener('voiceschanged', refresh); } catch (_) {}
+      } else {
+        try { ss.onvoiceschanged = refresh; } catch (_) {}
+      }
+    }
+
+    function attach(host, getText, label, ariaLabel) {
+      var wrap = put(host, 'div', '', 'mr-listen-bar');
+      var btn = put(wrap, 'button', label || 'Listen', 'btn btn-small mr-listen-btn');
+      btn.type = 'button';
+      btn.dataset.listenLabel = label || 'Listen';
+      btn.setAttribute('aria-pressed', 'false');
+      if (ariaLabel) btn.setAttribute('aria-label', ariaLabel);
+      var note = put(wrap, 'span', 'No on-device voice available.', 'mr-listen-note');
+      buttons.push({ wrap: wrap, btn: btn, note: note });
+      btn.addEventListener('click', function () {
+        if (activeBtn === btn) { stop(true); return; }
+        var voice = localVoice();
+        if (!voice) {
+          refresh();
+          status('No on-device voice available.');
+          return;
+        }
+        var text = String(getText() || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
+        if (!text) return;
+        stop(false);
+        try {
+          var u = new Utter(text);
+          u.voice = voice;
+          u.lang = voice.lang || 'en-US';
+          u.rate = 0.95;
+          activeBtn = btn;
+          btn.setAttribute('aria-pressed', 'true');
+          btn.textContent = 'Stop';
+          status('Reading aloud on this device.');
+          var done = function () {
+            if (activeBtn !== btn) return;
+            if (timer && win && typeof win.clearTimeout === 'function') { win.clearTimeout(timer); timer = null; }
+            btn.setAttribute('aria-pressed', 'false');
+            btn.textContent = btn.dataset.listenLabel || 'Listen';
+            activeBtn = null;
+            status('');
+          };
+          u.onend = done;
+          u.onerror = function (ev) {
+            if (activeBtn !== btn) return;
+            var err = ev && String(ev.error || '');
+            done();
+            if (err !== 'canceled' && err !== 'interrupted') status('Could not read aloud on this device.');
+          };
+          if (win && typeof win.setTimeout === 'function') {
+            timer = win.setTimeout(function () {
+              timer = null;
+              if (activeBtn === btn) stop(true);
+            }, Math.max(8000, Math.min(45000, Math.ceil(text.length * 95) + 3000)));
+          }
+          ss.speak(u);
+        } catch (_) {
+          stop(false);
+          status('Could not read aloud on this device.');
+        }
+      });
+      refresh();
+      return wrap;
+    }
+
+    var controller = { supported: supported, hasLocalVoice: function () { return !!localVoice(); }, stop: function () { stop(true); }, refresh: refresh, attach: attach };
+    if (doc) doc.__mrSpeech = controller;
+    return controller;
+  }
+
+  function listenBar(host, getText, label, ariaLabel) {
+    return mrSpeaker(host.ownerDocument).attach(host, getText, label, ariaLabel);
+  }
+
   function compile(id, set, from) {
     var r = routines.find(function (entry) { return entry.id === id; });
     if (!r) throw Error('Choose a lesson from the list.');
@@ -396,6 +741,7 @@
     var history = [[]];
     var open = button(controls, 'Build a model', function () {
       var doc = card.ownerDocument;
+      mrSpeaker(doc).stop();
       var original = doc.createDocumentFragment();
       while (card.firstChild) original.appendChild(card.firstChild);
       var spec = item.build;
@@ -463,6 +809,7 @@
       var feedback = put(box, 'div', '', 'mr-step');
       var back = put(box, 'div', '', 'mr-choices');
       button(back, withinStep ? 'Back to this step' : 'Back to the problem', function () {
+        mrSpeaker(doc).stop();
         card.replaceChildren(original);
         open.focus();
       });
@@ -530,6 +877,7 @@
   function practiceSteps(card, item, student, close, onHelp, onCheck, practice) {
     function focus(node) { node.tabIndex = -1; node.focus(); }
     function ask(index) {
+      mrSpeaker(card.ownerDocument).stop();
       card.replaceChildren();
       var part = item.work[index];
       var last = index === item.work.length - 1;
@@ -543,10 +891,12 @@
       var box = put(card, 'div', '', 'mr-step mr-part');
       var question = put(box, 'h3', part.question);
       question.id = 'mr-part-question';
+      listenBar(box, function () { return (index ? 'Step B. ' : 'Step A. ') + part.question; }, 'Listen', 'Listen to this step');
       var task = put(box, 'div');
       function model(correct) {
         task.replaceChildren();
         var explanation = put(task, 'p', (correct ? 'Yes. ' : '') + part.model, 'mr-step-note');
+        listenBar(task, function () { return part.model; }, 'Listen', 'Listen to worked step');
         var row = put(task, 'div', '', 'mr-choices');
         if (correct || !student) {
           button(row, last ? 'Finish the problem' : 'Next step', function () {
@@ -611,6 +961,7 @@
       leave();
     });
     function show(stage, solved) {
+      mrSpeaker(panel.ownerDocument).stop();
       card.replaceChildren();
       put(card, 'p', stage + ' · unscored', 'mr-eyebrow');
       var heading = put(card, 'h2', item.prompt);
@@ -621,11 +972,13 @@
     function solve(rehearsed) {
       show('Check the reasoning', false);
       if (rehearsed === true) put(card, 'p', item.finish, 'mr-coach');
+      listenBar(card, function () { return item.prompt; }, 'Listen', 'Listen to this problem');
       put(card, 'p', student ? 'Solve first. Then check someone else’s thinking.' :
         'Let everyone solve privately before you show the two steps. Accept a drawing or an oral answer.', 'hint');
       var actions = student ? respond(card, item, compare, 'reason') : put(card, 'div', '', 'actions');
       if (!student) button(actions, 'Compare the steps', function () { compare(); }, true);
       offerModel(card, item, actions);
+      syncBoardLang(panel.ownerDocument, { lessonId: 'math-' + item.id.replace(/-(?:reason|\d+)$/, '') }, put(card, 'div', '', 'mr-gloss-host'));
     }
     function compare(right, raw) {
       show('Check each step', false);
@@ -635,6 +988,9 @@
       put(box, 'h3', 'Someone else’s thinking');
       reason.lines.forEach(function (text, index) { put(box, 'p', (index ? 'B. ' : 'A. ') + text); });
       var question = put(card, 'h3', 'Which step needs fixing first, if any?');
+      listenBar(box, function () {
+        return 'Someone else’s thinking. A. ' + reason.lines[0] + ' B. ' + reason.lines[1] + ' ' + question.textContent;
+      }, 'Listen', 'Listen to both steps');
       var group = put(card, 'div', '', 'mr-choices');
       group.setAttribute('role', 'group');
       question.id = 'mr-verdict';
@@ -659,6 +1015,7 @@
             (student && right ? ' · Your answer checks out.' : ''), 'mr-coach');
           put(card, 'h3', reason.ask);
           put(card, 'p', 'Explain, point or draw to show how you know.', 'hint');
+          listenBar(card, function () { return reason.ask + ' Explain, point or draw to show how you know.'; }, 'Listen', 'Listen to explanation question');
           var example = put(card, 'details', '', 'mr-explain');
           put(example, 'summary', student ? 'Show one explanation' : 'What to listen for');
           put(example, 'p', reason.reply);
@@ -826,8 +1183,10 @@
     var card;
     panel.hidden = false;
     panel.dataset.practice = lesson.lessonId;
+    panel.__mrLesson = lesson;
     function point(node) { node.tabIndex = -1; focusPrompt(node); }
     function startStage(stage) {
+      mrSpeaker(panel.ownerDocument).stop();
       panel.replaceChildren();
       var track = put(panel, 'ol', '', 'mr-track mr-review-track');
       track.setAttribute('aria-label', 'Step practice');
@@ -895,6 +1254,12 @@
       var box = put(card, 'div', '', 'mr-step');
       var line = put(box, 'h3', parts[index] + ' · ' + focus.names[index]);
       put(box, 'p', finish ? item.finish : item.work[index].question);
+      listenBar(box, function () {
+        var spoken = parts[index] + '. ' + focus.names[index] + '. ' + (finish ? item.finish : item.work[index].question);
+        if (reveal && !finish) spoken += ' ' + item.work[index].model;
+        if (reveal && finish) spoken += ' ' + item.explanation;
+        return spoken;
+      }, 'Listen', 'Listen to this step');
       if (reveal && !finish) put(box, 'p', item.work[index].model, 'mr-step-note');
       if (reveal && finish) solution(item);
       if (!reveal) put(card, 'p', student ? 'Point to the part you will use. Say what you would do.' :
@@ -910,6 +1275,7 @@
       }
       offerModel(card, item, row, true, null, true);
       addLargePrint(item);
+      syncBoardLang(panel.ownerDocument, lesson, put(card, 'div', '', 'mr-gloss-host'));
       point(index === start && !reveal ? title : line);
     }
     function together() {
@@ -928,6 +1294,7 @@
       if (!alone) previous(item, 2);
       put(card, 'p', alone ? (student ? 'Solve the whole problem. You can draw or write on paper.' :
         'Wait for a response. Ask how the learner decided before giving a cue.') : item.finish, 'hint');
+      listenBar(card, function () { return alone ? item.prompt : item.prompt + ' ' + item.finish; }, 'Listen', 'Listen to this problem');
       var actions, shown = false;
       if (student) {
         actions = respond(card, item, function (right, raw, row, warning) {
@@ -966,6 +1333,7 @@
         });
       });
       addLargePrint(item);
+      syncBoardLang(panel.ownerDocument, lesson, put(card, 'div', '', 'mr-gloss-host'));
       point(title);
     }
     function solved(alone, raw) {
@@ -978,6 +1346,7 @@
         var box = put(card, 'div', '', 'mr-step');
         put(box, 'h3', focus.ask);
         put(box, 'p', 'Say it, draw it or point before looking at an explanation.');
+        listenBar(box, function () { return focus.ask + ' Say it, draw it or point before looking at an explanation.'; }, 'Listen', 'Listen to explanation question');
         var sample = put(box, 'details');
         put(sample, 'summary', student ? 'See one explanation' : 'What to listen for');
         put(sample, 'p', focus.listen);
@@ -994,6 +1363,8 @@
         watch(start, false);
       });
       addLargePrint(item);
+      var glossHost = put(card, 'div', '', 'mr-gloss-host');
+      syncBoardLang(panel.ownerDocument, lesson, glossHost);
       point(title);
     }
     watch(start, false);
@@ -1049,6 +1420,7 @@
       if (keyHandler) { doc.removeEventListener('keydown', keyHandler); keyHandler = null; }
     }
     function exitAll() {
+      mrSpeaker(doc).stop();
       stopWait();
       if (doc.defaultView && typeof doc.defaultView.removeEventListener === 'function') {
         doc.defaultView.removeEventListener('pagehide', stopWait);
@@ -1265,11 +1637,13 @@
       put(card, 'p', item.explanation);
     }
     function warmUp() {
+      mrSpeaker(doc).stop();
       panel.replaceChildren();
       var probe = lesson.warmup;
       var card = put(panel, 'div', '', 'mr-card');
       put(card, 'p', 'Warm-up · unscored', 'mr-eyebrow');
       var prompt = put(card, topTag, probe.prompt);
+      listenBar(card, function () { return probe.prompt; }, 'Listen', 'Listen to warm-up');
       var attempt = put(card, 'div');
       function show(right) {
         attempt.replaceChildren();
@@ -1380,9 +1754,11 @@
       });
     }
     function recall(card, other, turn) {
+      mrSpeaker(doc).stop();
       card.replaceChildren();
       put(card, 'p', turn ? 'One other problem · unscored' : 'Finish the example · unscored', 'mr-eyebrow');
       var prompt = put(card, topTag, other.prompt);
+      listenBar(card, function () { return other.prompt; }, 'Listen', 'Listen to this problem');
       showDrawing(put(card, 'div', '', 'mr-art'), other.drawing.question);
       put(card, 'p', turn ? 'Try this earlier example before coming back to the last problem.' : other.finish, 'hint');
       var controls = put(card, 'div');
@@ -1415,9 +1791,11 @@
       return true;
     }
     function render() {
+      mrSpeaker(doc).stop();
       stopWait();
       panel.replaceChildren();
       panel.hidden = false;
+      panel.__mrLesson = lesson;
       end = null;
       if (session && session.done()) { finish(); return; }
       var turn = session && session.current();
@@ -1476,6 +1854,15 @@
           cover.textContent = drawing.hidden ? 'See dots again' : 'Cover dots';
         });
       }
+      listenBar(card, function () {
+        if (paired) {
+          return 'A. ' + items[0].prompt + ' B. ' + item.prompt + (guided ? '' : ' ' + lesson.compare.question);
+        }
+        var parts = [item.prompt];
+        if (!turn && stage === 0 && steps > 0) parts.push(item.steps.slice(0, steps).join(' '));
+        if (turn && hint && !shown && !fix) parts.push('Hint: ' + item.hint);
+        return parts.join(' ');
+      }, 'Listen', 'Listen to this problem');
       if (!turn && stage === 0) {
         var list = put(card, 'ol', '', 'mr-steps');
         list.setAttribute('aria-live', 'polite');
@@ -1507,6 +1894,7 @@
           }
           var check = put(card, 'div', '', 'mr-step');
           put(check, 'h3', lesson.explain.question);
+          listenBar(check, function () { return lesson.explain.question; }, 'Listen', 'Listen to explanation question');
           if (explaining) {
             put(check, 'p', student ? 'Say it, draw it or point to the picture. Then check your idea.' :
               'Invite a drawing, a gesture or an explanation. If the idea is unclear, work the example together again.', 'hint');
@@ -1671,6 +2059,8 @@
         single.type = 'button';
         single.dataset.item = item.id;
       }
+      var glossHost = put(card, 'div', '', 'mr-gloss-host');
+      syncBoardLang(doc, lesson, glossHost);
       footer();
       focusPrompt(heading);
     }
@@ -1699,13 +2089,23 @@
     return "default-src 'none'; script-src '" + script + "'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'";
   }
 
-  function studentFile(id, set, from) {
+  function studentFile(id, set, from, homeLang) {
+    var lang = normalizeHomeLang(homeLang);
     var lesson = compile(id, set, from);
-    if (!lesson.review && !lesson.extra && !lesson.compare && !lesson.focus) lesson.followup = compile(id, 'extra');
+    if (lang) { lesson.homeLang = lang; lesson.homeLanguages = [lang]; }
+    if (!lesson.review && !lesson.extra && !lesson.compare && !lesson.focus) {
+      lesson.followup = compile(id, 'extra');
+      if (lang) { lesson.followup.homeLang = lang; lesson.followup.homeLanguages = [lang]; }
+    }
     return packStudent(lesson);
   }
 
-  function mixStudentFile(ids, round) { return packStudent(mixLesson(ids, round)); }
+  function mixStudentFile(ids, round, homeLang) {
+    var lang = normalizeHomeLang(homeLang);
+    var lesson = mixLesson(ids, round);
+    if (lang) { lesson.homeLang = lang; lesson.homeLanguages = [lang]; }
+    return packStudent(lesson);
+  }
 
   // The Packets viewer allows local downloads but blocks modal dialogs.
   // Use the same blank sheet builder in both paths. Never copy the live DOM.
@@ -1720,12 +2120,13 @@
     }
     function build(extra, itemId) {
       var active = practice();
-      if (active) return extra === 'mat' ? models.matPage(active) : extra === 'large' ? largeProblem(active, itemId) : practiceSheet(active);
+      var lang = currentHomeLang(doc, lesson);
+      if (active) return extra === 'mat' ? models.matPage(active) : extra === 'large' ? largeProblem(active, itemId, lang) : practiceSheet(active);
       if (extra === 'mat') return workMat(lesson, itemId);
       if (panel.dataset.set === 'reason') return reasoningPage(lesson, false);
       var more = extra === true || panel.dataset.set === 'extra';
       var set = more && lesson.followup ? lesson.followup : lesson;
-      return extra === 'large' ? largeProblem(set, itemId) : studentSheet(set);
+      return extra === 'large' ? largeProblem(set, itemId, lang) : studentSheet(set, lang);
     }
     function save(content, request, itemId, trigger) {
       var kind = request === 'mat' ? 'work-mat' : request === 'large' ? 'large-print' :
@@ -1757,6 +2158,12 @@
       '(function(){', '"use strict";',
       // The verifier reads the complete lesson JSON up to the labels declaration.
       'var lesson=' + safeJson(lesson) + ';', 'var labels={};',
+      'var HOME_LANGS=' + safeJson(HOME_LANGS) + ';',
+      'var MATH_GLOSSARY=' + safeJson(MATH_GLOSSARY) + ';',
+      'var LESSON_TERMS=' + safeJson(LESSON_TERMS) + ';',
+      normalizeHomeLang.toString(), langGlossary.toString(), langPrintHtml.toString(), currentHomeLang.toString(),
+      renderLangBox.toString(), syncBoardLang.toString(), mountLangBar.toString(),
+      mrSpeaker.toString(), listenBar.toString(),
       showDrawing.toString(), checkEntry.toString(), errorCue.toString(), escapeHtml.toString(),
       mathModels.toString(), 'var models=mathModels();',
       put.toString(), button.toString(), respond.toString(), offerModel.toString(), practiceSteps.toString(),
@@ -1771,6 +2178,7 @@
         comparePage.toString(), studentSheet.toString(), board.toString()
       ].join('\n'),
       'var panel=document.getElementById("mr-board");',
+      'mountLangBar(document,lesson);',
       'var printSheet=studentPrinting(document,lesson,panel);',
       lesson.focus ? 'runStepPractice(panel,lesson,true);' :
         'board(document,lesson,true,null,lesson.followup,null,function(){printSheet(true,this);});', '})();'
@@ -1779,7 +2187,13 @@
     var csp = policy('sha256-' + hash.base64);
     var manifest = { kind: 'alloflow-packet-manifest', version: 1,
       packet: { id: lesson.lessonId, version: lesson.revision, mode: lesson.mode, title: title },
+      speech: { engine: 'speechSynthesis',
+        when: 'only when the learner presses Listen on a prompt, worked step or explanation invitation',
+        voices: 'a voice that runs on this device (localService); none that needs the internet',
+        sends: 'nothing' },
       csp: csp, scriptSha256: hash.hex };
+    var packedLang = normalizeHomeLang(lesson.homeLang);
+    if (packedLang) manifest.homeLanguages = [packedLang];
     return page(title, csp,
       'body{background:#f6f8fc}h1{font-size:1.2rem}h2{font-size:clamp(1.35rem,4vw,2rem)}h2:focus{outline:none}' +
       '.mr-card{background:white;padding:clamp(.85rem,3vw,1.6rem);border:1px solid #c8d4e1;border-radius:1rem}' +
@@ -1834,12 +2248,30 @@
       '.mr-build .mr-move{gap:.35rem}' +
       '}' +
       '@media (forced-colors:active){' +
-      '#mr-board .mr-tools button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-5px}' +
+      '#mr-board .mr-tools button[aria-pressed=true],.mr-listen-btn[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-5px}' +
+      '.mr-lang-box,.mr-gloss,.mr-lang-bar select{border:1px solid CanvasText}' +
+      '#mr-home-lang:focus-visible,.mr-gloss summary:focus-visible,.mr-listen-btn:focus-visible{outline:3px solid Highlight;outline-offset:2px}' +
       '.mr-build .mr-art svg{forced-color-adjust:none;background:white}' +
       '}' +
+      '.mr-lang-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .65rem;margin:.85rem 0;padding:.55rem .8rem;background:#fff;border:1px solid #c8d4e1;border-radius:.6rem}' +
+      '.mr-lang-bar label{font-size:.95rem;font-weight:650}.mr-lang-bar select{font:inherit;font-size:.95rem;min-height:2.75rem;max-width:100%;padding:.35rem .6rem;border:1px solid #64748b;border-radius:.5rem;background:#fff;color:#1e293b}' +
+      '#mr-home-lang:focus-visible,.mr-gloss summary:focus-visible,.mr-listen-btn:focus-visible{outline:3px solid #a64a00;outline-offset:2px}' +
+      '.mr-listen-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .65rem;margin:.5rem 0 .25rem}' +
+      '.mr-listen-btn{min-height:2.75rem;padding:.4rem .85rem;font-size:.95rem}' +
+      '.mr-listen-btn[aria-pressed=true]{background:#3730a3;color:#fff;border-color:#3730a3}' +
+      '.mr-listen-note{font-size:.9rem;color:#475569}.mr-listen-status:not(:empty){margin:.5rem 0 0;font-size:.92rem;color:#475569}' +
+      '.mr-gloss{margin:.85rem 0 0;padding:.75rem .9rem;border:1px solid #64748b;border-inline-start:4px solid #3730a3;border-radius:.55rem;background:#eef0fb;color:#18243b;font-size:.95rem;overflow-wrap:anywhere}' +
+      '.mr-gloss[dir=rtl]{text-align:right}.mr-gloss summary{cursor:pointer;font-weight:700;color:#2a2580;min-height:2.75rem;display:flex;align-items:center}' +
+      '.mr-gloss-list{list-style:none;margin:.35rem 0 .5rem;padding:0;display:grid;gap:.3rem}' +
+      '.mr-gloss-list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem .75rem;padding:.25rem .45rem;background:#fff;border:1px solid #c8d4e1;border-radius:.35rem}' +
+      '.mr-gloss-en{font-weight:650}.mr-lang-note{margin:.35rem 0 0;font-size:.93rem}.mr-lang-badge{margin:.35rem 0 0;color:#475569;font-size:.85rem;font-weight:600}' +
+      '@media (max-width:33rem){.mr-lang-bar select{width:100%}}' +
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}' +
+      '@media (prefers-contrast:more){body{background:#fff;color:#000}.mr-card,.mr-step,.mr-coach,.mr-answer,.mr-lang-bar,.mr-gloss,.mr-gloss-list li,button,input,select{border-color:#000;border-width:2px}.mr-step,.mr-gloss{border-inline-start:4px solid #1e1b4b}.btn-primary,.mr-listen-btn[aria-pressed=true]{background:#1e1b4b;border-color:#1e1b4b;color:#fff}}' +
       '#mr-printout{display:none}@page{margin:13mm}@media print{' + paperStyle() +
-      'body{padding:0}body.mr-printing>:not(#mr-printout){display:none!important}#mr-printout{display:block}}',
+      'body{padding:0}body.mr-printing>:not(#mr-printout){display:none!important}.mr-listen-bar,.mr-lang-bar,.mr-listen-status,.mr-gloss{display:none!important}#mr-printout{display:block}}',
       '<main><h1>' + escapeHtml(title) + '</h1><div id="mr-board" role="region" aria-label="Math practice"><p>Open this file in a browser with JavaScript enabled.</p></div>' +
+      '<p id="mr-listen-status" class="hint mr-listen-status" role="status" aria-live="polite"></p>' +
       '<p class="hint">Works offline. ' + (lesson.focus ? 'Step practice is unscored. No results are saved.' :
         'Save your results before closing. Nothing is sent automatically.') + '</p></main>\n' +
       '<script type="application/json" id="packet-manifest">' + safeJson(manifest) + '</script>\n<script>' + script + '</script>');
@@ -1910,7 +2342,7 @@
   // board, which may currently show a solution, a code or a response.
   // The only picture needed to read an independent question is a dot
   // frame. Omit all other cues, including any visible on the live board.
-  function largeProblem(lesson, itemId) {
+  function largeProblem(lesson, itemId, homeLang) {
     var items = lesson.blocks[0].items;
     var index = items.findIndex(function (item) { return item.id === itemId; });
     if (index < 0) throw Error('Choose a problem from this set.');
@@ -1926,10 +2358,11 @@
       (item.build.kind === 'frame' ? item.drawing.question : '') +
       '<div class="write"><b>My work</b> &nbsp; Draw or write.</div>' +
       '<p class="response"><b>My answer</b><span></span>' + escapeHtml(unit) + '</p>' +
-      '<p><b>How I know</b> &nbsp; Write, draw or tell someone.</p><div class="line"></div><div class="line"></div></main>';
+      '<p><b>How I know</b> &nbsp; Write, draw or tell someone.</p><div class="line"></div><div class="line"></div>' +
+      langPrintHtml(lesson, homeLang) + '</main>';
   }
 
-  function largeBody(id, choice, paired, set) {
+  function largeBody(id, choice, paired, set, homeLang) {
     var which = set === 'focus' || set === true || set === false ? set : 'extra';
     var lessons = id === 'all' ? routines : routines.filter(function (r) { return r.id === id; });
     if (!lessons.length || !['all', '1', '2', '3'].includes(choice)) throw Error('Choose a lesson and a problem.');
@@ -1938,14 +2371,14 @@
       var mat = paired ? '\n' + models.matPage(lesson) : '';
       var items = which === false ? lesson.blocks[0].items.slice(1) : lesson.blocks[0].items;
       return items.map(function (item, i) {
-        return choice === 'all' || Number(choice) === i + 1 ? largeProblem(lesson, item.id) + mat : '';
+        return choice === 'all' || Number(choice) === i + 1 ? largeProblem(lesson, item.id, homeLang) + mat : '';
       }).filter(Boolean).join('\n');
     }).join('\n');
   }
 
-  function largeFile(id, choice, paired, set) {
+  function largeFile(id, choice, paired, set, homeLang) {
     var which = set === 'focus' ? 'Step practice' : set === true ? 'Fresh review' : set === false ? 'Math practice' : 'Extra practice';
-    return printDocument(which + ' · Large print' + (paired ? ' with work mats' : ''), 'paper', largeBody(id, choice, paired, set));
+    return printDocument(which + ' · Large print' + (paired ? ' with work mats' : ''), 'paper', largeBody(id, choice, paired, set, homeLang));
   }
 
   function practiceSheet(lesson) {
@@ -2005,7 +2438,7 @@
       ' &nbsp; Later try ____________</p><p>Circle the part to revisit &nbsp; A &nbsp; / &nbsp; B &nbsp; / &nbsp; Finish. &nbsp; Try a different problem on ____________.</p></aside></main>';
   }
 
-  function studentSheet(lesson) {
+  function studentSheet(lesson, homeLang) {
     if (lesson.focus) return practiceSheet(lesson);
     if (lesson.compare) return comparePage(lesson);
     var solo = lesson.extra || lesson.review;
@@ -2029,7 +2462,7 @@
         '</p><div class="line"></div></section>';
     });
     if (lesson.mix) body += '<aside class="foot"><p><b>After you finish</b> &nbsp; Pick one answer. Show another way to check it.</p><div class="line"></div></aside>';
-    return body + '</main>';
+    return body + langPrintHtml(lesson, homeLang) + '</main>';
   }
 
   // The native print dialog, including Ctrl+P, receives only the blank set.
@@ -2132,6 +2565,9 @@
       'main+main{margin-top:2rem}.mr-hints section{border:1px dashed #677793;padding:.6rem .8rem .35rem;margin:.5rem 0}' +
       '.mr-hints svg{max-height:1.23in;margin:.32rem auto}.mr-hints h2{font-size:12pt}.mr-hints .cue{font-weight:650}' +
       '.mr-key .cue{font-size:10.5pt}.mr-key section{padding:.48rem 0}.mr-key .record{margin-top:.4rem}' +
+      '.mr-lang-print{margin-top:7pt;padding:6pt 8pt;border:1px solid #64748b;border-inline-start:3pt solid #3730a3;border-radius:4pt;font-size:9.5pt;line-height:1.3;break-inside:avoid;color:#18243b}' +
+      '.mr-lang-print[dir=rtl]{text-align:right}.mr-lang-print p{margin:0 0 2.5pt}.mr-lang-print ul{list-style:none;display:flex;flex-wrap:wrap;gap:2pt 10pt;margin:2pt 0 4pt;padding:0}' +
+      '.mr-lang-print li{margin:0}.mr-lang-print .mr-lang-badge{font-size:8.5pt;color:#475569;margin:0}.mr-large .mr-lang-print{margin-top:8pt;font-size:10.5pt}' +
       '.checks,main+main{break-before:page}';
   }
 
@@ -2405,7 +2841,7 @@
     return body + '</main>';
   }
 
-  function paperBody(id, kind, set) {
+  function paperBody(id, kind, set, homeLang) {
     if (kind === 'mat' && id === 'pieces') return models.piecesPage();
     var lessons = id === 'all' ? routines : routines.filter(function (r) { return r.id === id; });
     if (!lessons.length) throw Error('Choose a lesson from the list.');
@@ -2414,7 +2850,7 @@
       if (kind === 'mat') return models.matPage(lesson);
       // Preserve front/back order even in an all-lesson run. The optional
       // reverse is always blank, with no key or cut-apart sheet interleaved.
-      if (kind === 'pair') return (set === 'reason' ? reasoningPage(lesson, false) : studentSheet(lesson)) +
+      if (kind === 'pair') return (set === 'reason' ? reasoningPage(lesson, false) : studentSheet(lesson, homeLang)) +
         '\n' + models.matPage(lesson);
       if (set === 'reason') return reasoningPage(lesson, kind === 'guide');
       if (set === 'focus') return kind === 'guide' ? practiceKey(lesson) : practiceSheet(lesson);
@@ -2422,13 +2858,13 @@
       if (kind === 'checks') return checkCards(lesson);
       if (kind === 'strips' || kind === 'strips-key') return stripPage(lesson, kind === 'strips-key');
       if (lesson.compare && kind === 'guide') return comparisonKey(lesson);
-      return kind === 'guide' ? teacherPage(lesson, r.explain) : studentSheet(lesson);
+      return kind === 'guide' ? teacherPage(lesson, r.explain) : studentSheet(lesson, homeLang);
     });
     if (kind === 'mat' && id === 'all') pages.push(models.piecesPage());
     return pages.join('\n');
   }
 
-  function paperFile(id, kind, set) {
+  function paperFile(id, kind, set, homeLang) {
     var strips = kind === 'strips' || kind === 'strips-key';
     var title = kind === 'mat' ? 'Build a model' : set === 'reason' ? (kind === 'guide' ? 'Discussion key' : 'Check the reasoning') :
       strips ? (kind === 'strips' ? 'Work in steps' : 'Step key') :
@@ -2438,13 +2874,13 @@
       (kind === 'guide' ? 'Extra practice key' : 'Extra practice') : set ?
       (kind === 'guide' ? 'Review key' : 'Fresh review') : kind === 'guide' ? 'Teacher guide' : 'Math practice';
     if (kind === 'pair') title += ' with work mats';
-    var content = paperBody(id, kind, set);
+    var content = paperBody(id, kind, set, homeLang);
     var name = id === 'all' ? 'All 20 lessons' : id === 'pieces' ? 'Counters and signs' :
       'Set ' + (routines.findIndex(function (r) { return r.id === id; }) + 1);
     return printDocument(title + ' · ' + name, kind, content);
   }
 
-  function printFile(id, teacher, set, withMat) { return paperFile(id, teacher ? 'guide' : withMat ? 'pair' : 'paper', set); }
+  function printFile(id, teacher, set, withMat, homeLang) { return paperFile(id, teacher ? 'guide' : withMat ? 'pair' : 'paper', set, homeLang); }
   function hintFile(id) { return paperFile(id, 'cards', 'extra'); }
   function checkFile(id) { return paperFile(id, 'checks', 'extra'); }
   function stepFile(id, key, set) { return paperFile(id, key ? 'strips-key' : 'strips', set); }
@@ -2453,6 +2889,22 @@
   function mount(doc) {
     var view = doc.defaultView;
     function get(id) { return doc.getElementById('mr-' + id); }
+    var langSelect = get('home-lang');
+    function selectedLang() { return langSelect ? normalizeHomeLang(langSelect.value) : ''; }
+    function updatePreviewLang() {
+      if (chosen) renderLangBox(get('lang-box'), chosen.id, selectedLang(), false);
+    }
+    if (langSelect) {
+      langSelect.addEventListener('change', function () {
+        updatePreviewLang();
+        syncBoardLang(doc);
+      });
+    }
+    if (get('preview-listen')) {
+      listenBar(get('preview-listen'), function () {
+        return chosen ? chosen.title + '. ' + (target || chosen.items[0]).prompt : '';
+      }, 'Listen', 'Listen to lesson preview');
+    }
     var categories = [];
     routines.forEach(function (r) { if (categories.indexOf(r.category) < 0) categories.push(r.category); });
     var chosen;
@@ -2642,7 +3094,7 @@
         var paired = mode === 'large' && mixAddMat.checked;
         var name = 'Packets-mix-' + mixLesson(ids, letter).number + '-' + (all ? 'ABC' : letter) +
           '-' + (offline ? 'interactive' : mode === 'large' ? 'large-print' + (paired ? '-with-mats' : '') : kind) + '.html';
-        var body = offline ? mixStudentFile(ids, letter) : mixFile(ids, letter, mode, all, paired);
+        var body = offline ? mixStudentFile(ids, letter, selectedLang()) : mixFile(ids, letter, mode, all, paired);
         download(doc, name, body, 'text/html');
         get('mix-status').textContent = offline ? 'Give the learner the file for review ' + letter + '. Ask them to save their results.' :
           'Open ' + name + ' and choose Print.' + (kind === 'guide' || kind === 'strips-key' ? ' Keep this key private.' : '');
@@ -2736,6 +3188,8 @@
         });
       }
       get('status').textContent = '';
+      mrSpeaker(doc).stop();
+      updatePreviewLang();
       preview();
     }
     categories.forEach(function (name) {
@@ -3156,12 +3610,12 @@
       if (request === 'large') {
         var which = get('board').dataset.set;
         var form = activeMix || compile(chosen.id, which === 'review' ? true : which);
-        return largeProblem(form, itemId);
+        return largeProblem(form, itemId, selectedLang());
       }
       if (activeMix) return request === 'mat' ? workMat(activeMix, itemId) : studentSheet(activeMix);
       if (request === 'mat') return paperBody(get('board').hidden ? paperRange() : chosen.id, 'mat');
       if (request === 'steps') return paperBody(paperRange(), 'strips', selectedSet());
-      if (request === true) return paperBody(chosen.id, 'paper', 'extra');
+      if (request === true) return paperBody(chosen.id, 'paper', 'extra', selectedLang());
       var focus = doc.activeElement;
       if (targetMix && target && get('board').hidden && (request === 'original' ||
           (!request && (get('preview').contains(focus) || focus === doc.body)))) {
@@ -3176,24 +3630,27 @@
       if (get('board').hidden) {
         var set = selectedSet();
         if (set === 'extra' && get('layout').value !== 'sheet') {
-          return largeBody(paperRange(), get('layout').value, get('add-mat').checked, 'extra');
+          return largeBody(paperRange(), get('layout').value, get('add-mat').checked, 'extra', selectedLang());
         }
         if ((set === 'focus' || set === true || set === false) && get('large-toggle').checked) {
-          return largeBody(paperRange(), 'all', get('add-mat').checked, set);
+          return largeBody(paperRange(), 'all', get('add-mat').checked, set, selectedLang());
         }
-        return paperBody(paperRange(), get('add-mat').checked ? 'pair' : 'paper', set);
+        return paperBody(paperRange(), get('add-mat').checked ? 'pair' : 'paper', set, selectedLang());
       }
       var current = get('board').dataset.set;
-      return paperBody(chosen.id, 'paper', current === 'compare' || current === 'extra' || current === 'reason' ? current : current === 'review');
+      return paperBody(chosen.id, 'paper', current === 'compare' || current === 'extra' || current === 'reason' ? current : current === 'review', selectedLang());
     });
     function enterBoard() {
+      mrSpeaker(doc).stop();
       clearReturn();
       get('return').open = false;
       get('picker').hidden = true;
     }
     function exitBoard(focus) {
+      mrSpeaker(doc).stop();
       activeMix = null;
       get('board').replaceChildren();
+      delete get('board').__mrLesson;
       get('board').hidden = true;
       get('picker').hidden = false;
       get(focus).focus();
@@ -3326,8 +3783,8 @@
         var otherLarge = kind === 'paper' && (set === 'focus' || set === true || set === false) && get('large-toggle').checked;
         var large = extraLarge || otherLarge;
         if (large) filename = filename.replace('worksheet', 'large-' + (extraLarge && layout !== 'all' ? 'problem-' + layout : 'print'));
-        var content = large ? largeFile(id, extraLarge ? layout : 'all', paired, set) :
-          kind === 'offline' ? studentFile(id, set, Number(get('focus-part').value)) : paperFile(id, paired ? 'pair' : kind, set);
+        var content = large ? largeFile(id, extraLarge ? layout : 'all', paired, set, selectedLang()) :
+          kind === 'offline' ? studentFile(id, set, Number(get('focus-part').value), selectedLang()) : paperFile(id, paired ? 'pair' : kind, set, selectedLang());
         download(doc, filename, content, 'text/html');
         get('status').textContent = kind === 'offline' && set === 'focus' ?
           'Share the step practice file. It works offline and saves no answers.' :
@@ -3354,7 +3811,8 @@
   }
   var api = { compile: compile, accepts: accepts, errorCue: errorCue, studentFile: studentFile, printFile: printFile,
     largeFile: largeFile, hintFile: hintFile, checkFile: checkFile, stepFile: stepFile, matFile: matFile, anotherWay: anotherWay,
-    mixes: mixes, mixLesson: mixLesson, mixStudentFile: mixStudentFile, mixFile: mixFile, mount: mount };
+    mixes: mixes, mixLesson: mixLesson, mixStudentFile: mixStudentFile, mixFile: mixFile,
+    homeLangs: HOME_LANGS, langGlossary: langGlossary, mount: mount };
   if (browser) { root.AlloPacketVisualMath = api; mount(root.document); }
   else module.exports = api;
 })(typeof window === 'object' ? window : null);

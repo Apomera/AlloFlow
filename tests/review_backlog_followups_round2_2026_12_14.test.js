@@ -451,7 +451,7 @@ describe('Names: Writing Supports and Supported Draft', () => {
   });
   it('a draft that meets the rubric is logged as a Supported Draft', () => {
     const code = readFileSync(resolve('host_handlers_source.jsx'), 'utf8');
-    expect(code).toContain('__d.handleScoreUpdate(100, "Supported Draft", resourceId)');
+    expect(code).toContain('__d.handleScoreUpdate(100, "Supported Draft", responseId)');
     expect(code).not.toContain('Mastery Writing');
     expect(readFileSync(resolve('host_handlers_module.js'), 'utf8')).not.toContain('Mastery Writing');
   });

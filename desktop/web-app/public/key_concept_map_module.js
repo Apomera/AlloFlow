@@ -363,18 +363,18 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
     const showLinkPrompt = focusedBranch === bi || studyMode && isRevealed;
     const showConns = conns.length > 0 && !(studyMode && recallMode === "titles" && !isRevealed);
     if (!showConfToggle && !showLinkPrompt && !showConns) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "mt-2 pt-2 border-t border-slate-200/80 px-3 pb-2.5 space-y-1.5 text-left bg-slate-50/80 rounded-b-2xl" }, showConns && /* @__PURE__ */ React.createElement("div", { "data-kcm-connections": bi, className: "flex flex-wrap items-center gap-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-[11px] font-bold text-slate-700" }, _kcmT(t, "concept_map.connects_to_label", "Connects to"), ":"), conns.map((c, ci) => {
+    return /* @__PURE__ */ React.createElement("div", { className: "mt-2 pt-2 border-t border-slate-200/80 px-3 pb-2.5 space-y-1.5 text-start bg-slate-50/80 rounded-b-2xl" }, showConns && /* @__PURE__ */ React.createElement("div", { "data-kcm-connections": bi, className: "flex flex-wrap items-center gap-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-slate-700" }, _kcmT(t, "concept_map.connects_to_label", "Connects to"), ":"), conns.map((c, ci) => {
       const targetLabel = c.targetTitle || `${branchWord} ${c.targetIdx + 1}`;
       return /* @__PURE__ */ React.createElement(
         "span",
         {
           key: `${c.targetIdx}-${ci}`,
-          className: "inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-900"
+          className: "inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-900"
         },
         /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2192"),
         /* @__PURE__ */ React.createElement("span", null, c.label ? `${c.label}: ${targetLabel}` : targetLabel)
       );
-    })), showLinkPrompt && /* @__PURE__ */ React.createElement("p", { "data-kcm-link-prompt": bi, className: "text-[11px] italic text-slate-700 leading-snug" }, conns.length > 0 ? _kcmT(t, "concept_map.explain_cross_link_prompt", "Explain in your own words how this branch connects to the central idea and linked branches.") : _kcmT(t, "concept_map.explain_link_prompt", "Explain in your own words how this branch connects to the central idea.")), showConfToggle && /* @__PURE__ */ React.createElement(
+    })), showLinkPrompt && /* @__PURE__ */ React.createElement("p", { "data-kcm-link-prompt": bi, className: "text-xs italic text-slate-700 leading-snug" }, conns.length > 0 ? _kcmT(t, "concept_map.explain_cross_link_prompt", "Explain in your own words how this branch connects to the central idea and linked branches.") : _kcmT(t, "concept_map.explain_link_prompt", "Explain in your own words how this branch connects to the central idea.")), showConfToggle && /* @__PURE__ */ React.createElement(
       "label",
       {
         "data-kcm-confidence-toggle": bi,
@@ -408,13 +408,13 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
       {
         "data-kcm-masked-branch": bi,
         "data-kcm-recall-mode": recallMode,
-        className: "rounded-2xl border-2 bg-white p-4 shadow-sm text-left space-y-2.5",
+        className: "rounded-2xl border-2 bg-white p-4 shadow-sm text-start space-y-2.5",
         style: { borderColor: accent.border }
       },
-      isReverseTitleMode ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-sm text-indigo-900 pr-6" }, _kcmT(t, "concept_map.hidden_branch_title", "Identify this branch")), detailCount > 0 ? /* @__PURE__ */ React.createElement("ul", { className: "list-disc pl-4 space-y-1 text-xs text-slate-700" }, items.slice(0, 4).map((it, ii) => {
+      isReverseTitleMode ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-sm text-indigo-900 pe-6" }, _kcmT(t, "concept_map.hidden_branch_title", "Identify this branch")), detailCount > 0 ? /* @__PURE__ */ React.createElement("ul", { className: "list-disc ps-4 space-y-1 text-xs text-slate-700" }, items.slice(0, 4).map((it, ii) => {
         const txt = _kcmSafeText(it).trim();
         return txt ? /* @__PURE__ */ React.createElement("li", { key: ii }, txt) : null;
-      }), detailCount > 4 && /* @__PURE__ */ React.createElement("li", { className: "italic text-slate-600" }, `+${detailCount - 4} ${_kcmT(t, "concept_map.more_clues", "more clues")}`)) : /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, _kcmT(t, "concept_map.recall_title_hint", "Recall which main branch belongs here."))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-sm text-slate-800 pr-6" }, bTitle || `${branchWord} ${bi + 1}`), detailCount > 0 && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, detailCount, " ", detailsWord), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, _kcmT(t, "concept_map.recall_prompt_details", "Pause and recall the key ideas before revealing."))),
+      }), detailCount > 4 && /* @__PURE__ */ React.createElement("li", { className: "italic text-slate-600" }, `+${detailCount - 4} ${_kcmT(t, "concept_map.more_clues", "more clues")}`)) : /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, _kcmT(t, "concept_map.recall_title_hint", "Recall which main branch belongs here."))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "font-bold text-sm text-slate-800 pe-6" }, bTitle || `${branchWord} ${bi + 1}`), detailCount > 0 && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, detailCount, " ", detailsWord), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-700" }, _kcmT(t, "concept_map.recall_prompt_details", "Pause and recall the key ideas before revealing."))),
       /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -577,7 +577,11 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                     :is(html.theme-contrast body, html[data-reading-theme="highContrast"] body, html body.theme-contrast, html body[data-reading-theme="highContrast"], html body .theme-contrast, html body [data-reading-theme="highContrast"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) :focus-visible {
                         outline: 3px solid #ffff00 !important;
                         outline-offset: 2px !important;
-                    }
+                    :is(html.dark body, html.theme-dark body, html[data-reading-theme="dark"] body, html body.dark, html body.theme-dark, html body[data-reading-theme="dark"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]) { background-color: #1e293b !important; color: #cbd5e1 !important; border: 2px dashed #64748b !important; opacity: 1 !important; cursor: not-allowed !important; }
+                    :is(html.theme-contrast body, html[data-reading-theme="highContrast"] body, html body.theme-contrast, html body[data-reading-theme="highContrast"], html body .theme-contrast, html body [data-reading-theme="highContrast"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]), :is(html.theme-contrast body, html[data-reading-theme="highContrast"] body, html body.theme-contrast, html body[data-reading-theme="highContrast"], html body .theme-contrast, html body [data-reading-theme="highContrast"]) [data-key-concept-map="true"]:not(:where(.allo-rt-light *)) button:is(:disabled,[aria-disabled="true"]):hover { background-color: #000000 !important; color: #e2e8f0 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; cursor: not-allowed !important; }
+                }
+                [data-kcm-end-neg="3"] { inset-inline-end: -0.75rem; }
+                [data-kcm-start-neg="3"] { inset-inline-start: -0.75rem; }
                 }
                 @media print {
                     .alloflow-concept-line-primary, .alloflow-concept-endpoint, .alloflow-concept-bubble {
@@ -591,7 +595,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                     }
                 }
             `),
-    safeBranches.length >= 1 && /* @__PURE__ */ React.createElement("div", { "data-kcm-toolbar": true, className: "no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2" }, safeBranches.length >= 2 ? /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": _kcmT(t, "concept_map.focus_branch_aria", "Focus a branch"), className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-indigo-900 mr-1" }, _kcmT(t, "concept_map.focus_label", "Focus"), ":"), /* @__PURE__ */ React.createElement(
+    safeBranches.length >= 1 && /* @__PURE__ */ React.createElement("div", { "data-kcm-toolbar": true, className: "no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2" }, safeBranches.length >= 2 ? /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": _kcmT(t, "concept_map.focus_branch_aria", "Focus a branch"), className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold text-indigo-900 me-1" }, _kcmT(t, "concept_map.focus_label", "Focus"), ":"), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -843,7 +847,8 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
             /* @__PURE__ */ React.createElement(
               "div",
               {
-                className: "absolute -top-3 -right-3 w-9 h-9 rounded-full text-white text-sm font-black flex items-center justify-center shadow-lg border-[3px] border-white z-20",
+                "data-kcm-end-neg": "3",
+                className: "absolute -top-3 -end-3 w-9 h-9 rounded-full text-white text-sm font-black flex items-center justify-center shadow-lg border-[3px] border-white z-20",
                 style: { backgroundColor: a.badge },
                 "aria-hidden": "true"
               },
@@ -866,7 +871,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
           }
         },
         /* @__PURE__ */ React.createElement("h3", { className: "font-black text-white text-base leading-tight relative z-10 drop-shadow-lg line-clamp-4 px-3" }, mainStr),
-        mainEnStr && /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-white mt-1.5 relative z-10 font-bold line-clamp-1 px-3" }, "(", mainEnStr, ")")
+        mainEnStr && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-white mt-1.5 relative z-10 font-bold line-clamp-1 px-3" }, "(", mainEnStr, ")")
       )),
       /* @__PURE__ */ React.createElement("div", { className: "flex-1 flex flex-col justify-between gap-8 py-4 z-10" }, right.map((b, i) => {
         const idx = i + mid;
@@ -912,7 +917,8 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
             /* @__PURE__ */ React.createElement(
               "div",
               {
-                className: "absolute -top-3 -left-3 w-9 h-9 rounded-full text-white text-sm font-black flex items-center justify-center shadow-lg border-[3px] border-white z-20",
+                "data-kcm-start-neg": "3",
+                className: "absolute -top-3 -start-3 w-9 h-9 rounded-full text-white text-sm font-black flex items-center justify-center shadow-lg border-[3px] border-white z-20",
                 style: { backgroundColor: a.badge },
                 "aria-hidden": "true"
               },
@@ -928,10 +934,10 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
       {
         "data-kcm-outline-drawer": true,
         "data-help-key": "concept_map_linear_outline",
-        className: "mt-4 rounded-xl border border-slate-200 bg-white/95 px-4 py-2.5 text-left shadow-sm"
+        className: "mt-4 rounded-xl border border-slate-200 bg-white/95 px-4 py-2.5 text-start shadow-sm"
       },
       /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 flex items-center justify-between gap-2 cursor-pointer text-xs font-bold text-indigo-900 select-none" }, /* @__PURE__ */ React.createElement("span", null, _kcmT(t, "concept_map.linear_outline_toggle", "Linear outline & connections")), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600 font-semibold" }, `${safeBranches.length} ${_kcmT(t, "a11y.branches", "branches")}${allCrossLinks.length ? ` \u2022 ${allCrossLinks.length} ${_kcmT(t, "concept_map.connections_count_label", "links")}` : ""}`)),
-      /* @__PURE__ */ React.createElement("div", { className: "mt-3 pt-3 border-t border-slate-200 space-y-3 text-xs text-slate-800" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-indigo-950" }, `${_kcmT(t, "concept_map.central_idea_label", "Central idea")}: ${mainStr}${mainEnStr ? ` (${mainEnStr})` : ""}`), /* @__PURE__ */ React.createElement("ol", { className: "space-y-2 list-decimal pl-5" }, spine.filter((r) => r.type === "branch").map((r, si) => {
+      /* @__PURE__ */ React.createElement("div", { className: "mt-3 pt-3 border-t border-slate-200 space-y-3 text-xs text-slate-800" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-indigo-950" }, `${_kcmT(t, "concept_map.central_idea_label", "Central idea")}: ${mainStr}${mainEnStr ? ` (${mainEnStr})` : ""}`), /* @__PURE__ */ React.createElement("ol", { className: "space-y-2 list-decimal ps-5" }, spine.filter((r) => r.type === "branch").map((r, si) => {
         const bi = r.branchIdx >= 0 ? r.branchIdx : si;
         const b = safeBranches[bi];
         const isRevealed = !studyMode || revealedBranches.has(bi);
@@ -939,11 +945,11 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
         const hideDetails = studyMode && recallMode === "details" && !isRevealed;
         const bTitle = hideTitle ? _kcmT(t, "concept_map.hidden_branch_title", "Identify this branch") : _kcmBranchTitle(b) || `${branchWord} ${bi + 1}`;
         const items = _kcmBranchItems(b);
-        return /* @__PURE__ */ React.createElement("li", { key: r.id, className: "space-y-1" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-900" }, bTitle), hideDetails ? /* @__PURE__ */ React.createElement("p", { className: "italic text-slate-600" }, _kcmT(t, "concept_map.details_hidden_self_test", "Details hidden while self-test is active.")) : items.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "list-disc pl-4 space-y-0.5 text-slate-700" }, items.map((it, ii) => {
+        return /* @__PURE__ */ React.createElement("li", { key: r.id, className: "space-y-1" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-900" }, bTitle), hideDetails ? /* @__PURE__ */ React.createElement("p", { className: "italic text-slate-600" }, _kcmT(t, "concept_map.details_hidden_self_test", "Details hidden while self-test is active.")) : items.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "list-disc ps-4 space-y-0.5 text-slate-700" }, items.map((it, ii) => {
           const txt = _kcmSafeText(it).trim();
           return txt ? /* @__PURE__ */ React.createElement("li", { key: ii }, txt) : null;
         })));
-      })), allCrossLinks.length > 0 && !(studyMode && !allRevealed && recallMode === "titles") && /* @__PURE__ */ React.createElement("div", { className: "pt-2 border-t border-slate-200 space-y-1" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-indigo-900" }, _kcmT(t, "concept_map.cross_links_heading", "Cross-branch connections")), /* @__PURE__ */ React.createElement("ul", { className: "list-disc pl-4 space-y-0.5 text-slate-700" }, allCrossLinks.map((lnk, li) => /* @__PURE__ */ React.createElement("li", { key: li }, `${lnk.fromTitle || `${branchWord} ${lnk.fromIdx + 1}`} \u2192 ${lnk.label ? `${lnk.label}: ` : ""}${lnk.toTitle || `${branchWord} ${lnk.toIdx + 1}`}`)))))
+      })), allCrossLinks.length > 0 && !(studyMode && !allRevealed && recallMode === "titles") && /* @__PURE__ */ React.createElement("div", { className: "pt-2 border-t border-slate-200 space-y-1" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-indigo-900" }, _kcmT(t, "concept_map.cross_links_heading", "Cross-branch connections")), /* @__PURE__ */ React.createElement("ul", { className: "list-disc ps-4 space-y-0.5 text-slate-700" }, allCrossLinks.map((lnk, li) => /* @__PURE__ */ React.createElement("li", { key: li }, `${lnk.fromTitle || `${branchWord} ${lnk.fromIdx + 1}`} \u2192 ${lnk.label ? `${lnk.label}: ` : ""}${lnk.toTitle || `${branchWord} ${lnk.toIdx + 1}`}`)))))
     ),
     /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, liveAnnouncement)
   );

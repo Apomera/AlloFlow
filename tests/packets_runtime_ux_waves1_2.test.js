@@ -360,7 +360,7 @@ describe('1. Preview & Projector UX + shared .top-menu contract', () => {
     // Verify packets.css rules for toolbar, Present tab, and shared .top-menu contract
     const css = read('packets.css');
     expect(css).toMatch(/\.try-nav-select\s*\{[^}]*min-height:\s*2\.75rem/);
-    expect(css).toMatch(/\.try-edit-nav\s*\+\s*\.try-edit-actions\s*\{[^}]*border-left:/);
+    expect(css).toMatch(/\.try-edit-nav\s*\+\s*\.try-edit-actions\s*\{[^}]*border-inline-start:/);
     expect(css).toMatch(/@media\s*\(max-width:\s*37\.5rem\)[\s\S]*\.try-edit-extra\s*\{\s*display:\s*none;\s*\}/);
     // 2026-11-23: the tab is a full 44 px target now (2.75rem; it was 2rem when this was written).
     expect(css).toMatch(/\.try-present\s+\.try-tab\s*\{[^}]*min-height:\s*2\.75rem/);

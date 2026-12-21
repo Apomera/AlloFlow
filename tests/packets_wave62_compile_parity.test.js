@@ -247,7 +247,7 @@ function bootCheckPacket(html) {
 }
 
 describe('Wave 62 Static Invariants & Accessibility on packets-compile.html / packets-compile.js', () => {
-  it('enforces zero inline style="", unchanged 11 scripts, zero raw URLs, zero innerHTML, US English, and accessible Wave B–I controls', () => {
+  it('enforces zero inline style="", expected 12 scripts, zero raw URLs, zero innerHTML, US English, and accessible Wave B–I controls', () => {
     const hSrc = read('packets-compile.html');
     const jSrc = read('packets-compile.js');
     const rawUrls = /(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}/i;
@@ -263,7 +263,7 @@ describe('Wave 62 Static Invariants & Accessibility on packets-compile.html / pa
     expect(jSrc).toContain(UDL_KEY);
 
     const doc = new JSDOM(hSrc).window.document;
-    expect(doc.querySelectorAll('script')).toHaveLength(11);
+    expect(doc.querySelectorAll('script')).toHaveLength(12);
 
     const checkOpts = doc.getElementById('check-opts');
     const raCb = doc.getElementById('f-check-read-aloud');

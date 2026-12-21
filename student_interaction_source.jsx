@@ -125,6 +125,10 @@ function _ensureStudentInteractionA11yCss() {
     `  :root:not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) ${R} :is([role="dialog"],button,input,select,textarea) { border-width: 2px !important; border-color: #0f172a !important; }`,
     `  :root:not(.dark):not(.theme-dark):not([data-theme="dark"]):not([data-reading-theme="dark"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not(.theme-contrast):not([data-theme="high-contrast"]):not([data-reading-theme="highContrast"]) ${R} :is(p,span,label,small,li) { color: #0f172a !important; }`,
     '}',
+    '[data-si-end="4"]{inset-inline-end:1rem;}',
+    '@media (min-width:640px){[data-si-sm-end-neg="12"]{inset-inline-end:-3rem;}}',
+    `${D} ${R} button:is(:disabled,[aria-disabled="true"]), html[data-reading-theme="dark"] ${R} button:is(:disabled,[aria-disabled="true"]) { background-color: #1e293b !important; color: #cbd5e1 !important; border: 2px dashed #64748b !important; opacity: 1 !important; cursor: not-allowed !important; }`,
+    `${HC} ${R} button:is(:disabled,[aria-disabled="true"]), ${HC} ${R} button:is(:disabled,[aria-disabled="true"]):hover, html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} button:is(:disabled,[aria-disabled="true"]), html[data-reading-theme="highContrast"][class~="theme-contrast"] ${R} button:is(:disabled,[aria-disabled="true"]):hover { background-color: #000000 !important; background-image: none !important; color: #e2e8f0 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; cursor: not-allowed !important; }`,
     '@media (forced-colors: active) {',
     `  ${R} [role="dialog"] { border: 2px solid CanvasText !important; }`,
     `  ${R} [role="progressbar"] { border: 1px solid CanvasText !important; }`,
@@ -136,6 +140,7 @@ function _ensureStudentInteractionA11yCss() {
   ].join('\n');
   document.head.appendChild(style);
 }
+try { _ensureStudentInteractionA11yCss(); } catch (_) {}
 
 function getStudentInteractionThemeStyles(themeContext = {}) {
   const theme = themeContext.theme || 'light';
@@ -205,7 +210,7 @@ function getStudentInteractionThemeStyles(themeContext = {}) {
     title: 'text-slate-900',
     text: 'text-slate-700',
     muted: 'text-slate-600',
-    input: 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-500 focus:ring-indigo-500/20 focus:border-indigo-500',
+    input: 'bg-white border-slate-300 text-slate-900 placeholder:text-slate-600 focus:ring-indigo-500/20 focus:border-indigo-500',
     primary: 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg',
     secondary: 'bg-white border-2 border-slate-300 text-slate-700 hover:border-indigo-400 hover:text-indigo-700',
     focusOffset: 'focus:ring-offset-white',
@@ -1039,7 +1044,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
         </div>
         <div className="text-center mb-6 relative">
             <div className={cx('w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4', styles.iconBubble)} aria-hidden="true">
-                <Send size={32} className="ml-1" />
+                <Send size={32} className="ms-1" />
             </div>
             <h2 id={titleId} className={cx('text-2xl font-black mb-1', styles.title)}>{receipt ? receiptTitle : say('modals.submit_title', 'Submit Work')}</h2>
             <p id={descId} className={cx('text-sm font-medium', styles.text)}>{bt(receipt ? receiptBody : say('modals.submit_review', "Check your codename and work summary before turning it in."))}</p>
@@ -1274,8 +1279,8 @@ const DraftFeedbackInterface = React.memo(({
                   <div className={cx('h-full rounded-full', isMet ? styles.progressFillMet : styles.progressFillRevise)} style={{ width: `${pct}%` }} />
                 </div>
                 {grade.reason && (
-                    <div className={cx('mt-2 text-sm p-3 rounded-lg border-l-4', isMet ? styles.positive : styles.needsWork)}>
-                        <span className="font-bold mr-1">{say('mastery.feedback', 'Feedback')}:</span> {bt(grade.reason)}
+                    <div className={cx('mt-2 text-sm p-3 rounded-lg border-s-4', isMet ? styles.positive : styles.needsWork)}>
+                        <span className="font-bold me-1">{say('mastery.feedback', 'Feedback')}:</span> {bt(grade.reason)}
                     </div>
                 )}
               </div>
@@ -1334,7 +1339,7 @@ const DraftFeedbackInterface = React.memo(({
                     <summary className={cx('min-h-11 flex items-center cursor-pointer text-xs font-bold uppercase tracking-wider rounded-lg px-2', styles.title, focusRing)}>
                       {say('mastery.rubric_checklist', `Rubric checklist (${normalizedCriteria.length})`, { count: normalizedCriteria.length })}
                     </summary>
-                    <ul className={cx('mt-2 pl-5 list-disc space-y-1 text-sm', styles.text)}>
+                    <ul className={cx('mt-2 ps-5 list-disc space-y-1 text-sm', styles.text)}>
                       {normalizedCriteria.map((criterion, idx) => (
                         <li key={idx}>{bt(criterion)}</li>
                       ))}
@@ -1419,7 +1424,7 @@ const DraftFeedbackInterface = React.memo(({
              </div>
              <div className="flex items-center gap-2">
                  {typeof gradingDetails?.rawScore === 'number' && Number.isFinite(gradingDetails.rawScore) && (
-                   <div className={cx('hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg shadow-sm mr-2', styles.panel)}>
+                   <div className={cx('hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg shadow-sm me-2', styles.panel)}>
                        <Star size={16} className="text-yellow-500 fill-current" aria-hidden="true" />
                        <span className={cx('text-xs font-bold', styles.text)}>{say('mastery.current_progress', 'Current score')}: {gradingDetails.rawScore}/100</span>
                    </div>
@@ -1461,7 +1466,7 @@ const DraftFeedbackInterface = React.memo(({
                     <History size={14} aria-hidden="true" /> {say('mastery.locked_draft', `Previous Draft ${safeDraftCount}`, { count: safeDraftCount })}
                 </div>
                 <div role="region" tabIndex={0} aria-labelledby="mastery-locked-draft-heading" className={cx('p-6 rounded-xl h-96 overflow-y-auto font-serif relative whitespace-pre-wrap', styles.panelSoft, focusRing)}>
-                    <div className={cx('absolute top-4 right-4', styles.muted)} aria-hidden="true">
+                    <div data-si-end="4" className={cx('absolute top-4 end-4', styles.muted)} aria-hidden="true">
                         <Lock size={20} aria-hidden="true" />
                     </div>
                     {bt(previousDraft)}
@@ -1545,7 +1550,7 @@ const DraftFeedbackInterface = React.memo(({
         <div className="mb-8 relative inline-block">
             <div className="absolute inset-0 bg-yellow-400 blur-3xl opacity-20 rounded-full animate-pulse motion-reduce:animate-none" aria-hidden="true"></div>
             <Trophy size={120} className="text-yellow-500 fill-yellow-200 relative z-10 drop-shadow-lg mx-auto" aria-hidden="true" />
-            <div className={cx('absolute -top-4 right-0 sm:-right-12 border-2 px-4 py-1 rounded-full font-black text-sm rotate-12 shadow-md', styles.stat)}>
+            <div data-si-sm-end-neg="12" className={cx('absolute -top-4 end-0 sm:-end-12 border-2 px-4 py-1 rounded-full font-black text-sm rotate-12 shadow-md', styles.stat)}>
                 {say('mastery.mastery_achieved', 'Draft Criteria Met')}
             </div>
         </div>
@@ -1569,7 +1574,7 @@ const DraftFeedbackInterface = React.memo(({
             </div>}
         </div>
         {gradingDetails?.feedback?.strength && (
-             <div className={cx('p-6 rounded-2xl shadow-sm text-left mb-8 max-w-3xl mx-auto', styles.panel)}>
+             <div className={cx('p-6 rounded-2xl shadow-sm text-start mb-8 max-w-3xl mx-auto', styles.panel)}>
                  <h3 className={cx('font-bold flex items-center gap-2 mb-2', styles.title)}>
                      <Star size={16} className="text-yellow-500 fill-current" aria-hidden="true"/> {say('mastery.teacher_feedback', 'Strengths')}
                  </h3>

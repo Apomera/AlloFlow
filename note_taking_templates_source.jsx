@@ -140,6 +140,13 @@ function _ensureNoteTakingA11yCss() {
     hcPref + scopeWhere + ' button:is([aria-pressed="true"],[data-notebook-download-html="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"]):not(:disabled){background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}' +
     hcPref + scopeWhere + ' button:is([aria-pressed="true"],[data-notebook-download-html="true"],[class*="bg-indigo-600"],[class*="bg-indigo-700"],[class*="bg-emerald-700"]):not(:disabled) :where(span,svg){color:#000000 !important;}' +
     hcPref + scopeWhere + ' button:disabled{background-color:#000000 !important;border:2px dashed #94a3b8 !important;color:#cbd5e1 !important;opacity:1 !important;}' +
+    '[data-nt-rounded-e="sm"]{border-start-end-radius:0.25rem;border-end-end-radius:0.25rem}' +
+    '[data-nt-rounded-e="md"]{border-start-end-radius:0.375rem;border-end-end-radius:0.375rem}' +
+    '@media (min-width:640px){[data-nt-sm-border-e]{border-inline-end-width:1px;border-inline-start-width:0}}' +
+    darkPref + scopeWhere + ' button:is(:disabled,[aria-disabled="true"]){background-color:#0f172a !important;color:#cbd5e1 !important;border:2px dashed #64748b !important;opacity:1 !important;cursor:not-allowed !important}' +
+    hcPref + scopeWhere + ' button:is(:disabled,[aria-disabled="true"]),' + hcPref + scopeWhere + ' button:is(:disabled,[aria-disabled="true"]):hover{background-color:#000000 !important;background-image:none !important;color:#e2e8f0 !important;border:2px dashed #94a3b8 !important;opacity:1 !important;cursor:not-allowed !important}' +
+    hcPref + scopeWhere + ' button:hover:not(:disabled):not([aria-disabled="true"]){background-color:#00ff00 !important;background-image:none !important;color:#000000 !important}' +
+    hcPref + scopeWhere + ' button:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000 !important}' +
     '}' +
     '@media (forced-colors: active){' + focusSel + '{outline:2px solid Highlight;outline-offset:2px;}}' +
     '@media (prefers-reduced-motion: reduce){' + motionSel + '{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
@@ -771,16 +778,16 @@ const _NotesFeedbackPanel = ({ feedback, xpEarned, onDismiss, t, earlierDraft, e
           </p>
         ) : null}
         <div className="space-y-3">
-          <div className="bg-emerald-100/70 border-l-4 border-emerald-500 rounded-r-md p-3">
+          <div data-nt-rounded-e="md" className="bg-emerald-100/70 border-s-4 border-emerald-500 rounded-e-md p-3">
             <div className="text-xs font-black text-emerald-800 uppercase tracking-wider mb-1">{t('notes_feedback.strength_label') || 'What you did well'}</div>
             <div className="text-sm text-slate-700 leading-relaxed">{bt(feedback.strength)}</div>
           </div>
-          <div className="bg-amber-100/70 border-l-4 border-amber-500 rounded-r-md p-3">
+          <div data-nt-rounded-e="md" className="bg-amber-100/70 border-s-4 border-amber-500 rounded-e-md p-3">
             <div className="text-xs font-black text-amber-900 uppercase tracking-wider mb-1">{t('notes_feedback.growth_label') || 'One thing to try next time'}</div>
             <div className="text-sm text-slate-700 leading-relaxed">{bt(feedback.growthNudge)}</div>
           </div>
           {feedback.sourceAlignment && feedback.sourceAlignment.message ? (
-            <div className="bg-sky-100/70 border-l-4 border-sky-500 rounded-r-md p-3">
+            <div data-nt-rounded-e="md" className="bg-sky-100/70 border-s-4 border-sky-500 rounded-e-md p-3">
               <div className="text-xs font-black text-sky-800 uppercase tracking-wider mb-1">{t('notes_feedback.source_label') || 'About the source text'}</div>
               <div className="text-sm text-slate-700 leading-relaxed">{bt(feedback.sourceAlignment.message)}</div>
             </div>
@@ -1221,7 +1228,7 @@ const CornellNotesView = React.memo((props) => { if (props && typeof props.t ===
   const handleTitleChange = (e) => updateTemplate('title', e.target.value);
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 space-y-4" data-help-key="cornell_notes_panel">
-      <div className="bg-slate-50 border-l-4 border-indigo-600 p-3 rounded">
+      <div className="bg-slate-50 border-s-4 border-indigo-600 p-3 rounded">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
           <div className="text-xs font-bold text-indigo-700 uppercase tracking-wider">{_noteText(t, 'note_taking.heading_cornell', "Cornell Notes")}</div>
           <div className="flex flex-wrap items-center gap-2">
@@ -1290,7 +1297,7 @@ const CornellNotesView = React.memo((props) => { if (props && typeof props.t ===
       ) : null}
       <div className="border-2 border-slate-300 rounded-xl overflow-hidden bg-white" data-help-key="cornell_notes_two_column_grid">
         <div className={`${hasGuidance ? 'hidden sm:grid' : 'grid'} grid-cols-[35%_65%] bg-slate-100 border-b border-slate-300`}>
-          <div className="px-4 py-2 font-black text-xs uppercase tracking-wider text-slate-700 border-r border-slate-300" data-help-key="cornell_notes_cue_column">{_noteText(t, 'note_taking.cues_column', "Cues / Questions")}</div>
+          <div className="px-4 py-2 font-black text-xs uppercase tracking-wider text-slate-700 border-e border-slate-300" data-help-key="cornell_notes_cue_column">{_noteText(t, 'note_taking.cues_column', "Cues / Questions")}</div>
           <div className="px-4 py-2 font-black text-xs uppercase tracking-wider text-slate-700" data-help-key="cornell_notes_notes_column">{_noteText(t, 'note_taking.notes_column', "Notes")}</div>
         </div>
         {Array.from({ length: rowCount }).map((_, idx) => {
@@ -1301,7 +1308,7 @@ const CornellNotesView = React.memo((props) => { if (props && typeof props.t ===
           const isMaskedInStudy = effectiveStudyMode && cueText.trim() && noteText.trim() && !revealedRows.has(idx);
           return (
             <div key={idx} data-cornell-guided-row={guidance ? 'true' : undefined} className={`grid ${guidance ? 'grid-cols-1 sm:grid-cols-[35%_65%]' : 'grid-cols-[35%_65%]'} border-b border-slate-200 last:border-b-0 group`}>
-              <div className={`min-w-0 px-3 py-2 ${guidance ? 'border-b sm:border-b-0 sm:border-r' : 'border-r'} border-slate-200 relative`}>
+              <div data-nt-sm-border-e="" className={`min-w-0 px-3 py-2 ${guidance ? 'border-b sm:border-b-0 sm:border-e' : 'border-e'} border-slate-200 relative`}>
                 <textarea
                   value={cueText}
                   data-teacher-template-input={canAuthorTemplate ? 'true' : undefined}
@@ -1312,7 +1319,7 @@ const CornellNotesView = React.memo((props) => { if (props && typeof props.t ===
                   aria-label={_noteText(t, 'note_taking.cue_n', "Cue {n}").replace('{n}', () => idx + 1)}
                 />
               </div>
-              <div className={`${guidance ? 'min-w-0 pl-3 pr-9' : 'px-3'} py-2 relative`}>
+              <div className={`${guidance ? 'min-w-0 ps-3 pr-9' : 'px-3'} py-2 relative`}>
                 {isMaskedInStudy ? (
                   <button
                     type="button"
@@ -1347,7 +1354,7 @@ const CornellNotesView = React.memo((props) => { if (props && typeof props.t ===
                 {(!props.learnerReadOnly || canAuthorTemplate) && (
                 <button type="button"
                   onClick={() => handleRemoveRow(idx)}
-                  className="absolute right-1 top-1 opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-11 min-h-11 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs px-1"
+                  className="absolute end-1 top-1 opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-11 min-h-11 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs px-1"
                   aria-label={_noteText(t, 'note_taking.remove_row_n', "Remove row {n}").replace('{n}', () => idx + 1)}
                   title={_noteText(t, 'note_taking.remove_row', "Remove row")}
                 >✕</button>
@@ -1436,7 +1443,7 @@ const LabReportView = React.memo((props) => { if (props && typeof props.t === 'f
   const removeProcedureStepAt = (idx) => updateTemplate('procedure', procedure.filter((_, i) => i !== idx));
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 space-y-4" data-help-key="lab_report_panel">
-      <div className="bg-slate-50 border-l-4 border-sky-600 p-3 rounded">
+      <div className="bg-slate-50 border-s-4 border-sky-600 p-3 rounded">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
           <div className="text-xs font-bold text-sky-700 uppercase tracking-wider">{_noteText(t, 'note_taking.heading_lab', "Lab Report")}</div>
           <_NoteListenButton
@@ -1599,7 +1606,7 @@ const ReadingResponseView = React.memo((props) => { if (props && typeof props.t 
   const activeConnType = connTypes.find(ct => ct.id === connection.type) || connTypes[0];
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-4" data-help-key="reading_response_panel">
-      <div className="bg-slate-50 border-l-4 border-violet-600 p-3 rounded">
+      <div className="bg-slate-50 border-s-4 border-violet-600 p-3 rounded">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
           <div className="text-xs font-bold text-violet-700 uppercase tracking-wider">{_noteText(t, 'note_taking.heading_reading_response', "Reading Response")}</div>
           <_NoteListenButton
@@ -1737,7 +1744,7 @@ const DoubleEntryView = React.memo((props) => { if (props && typeof props.t === 
   const removeRow = (idx) => updateTemplate('entries', entries.filter((_, i) => i !== idx));
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 space-y-4" data-help-key="double_entry_panel">
-      <div className="bg-slate-50 border-l-4 border-rose-600 p-3 rounded">
+      <div className="bg-slate-50 border-s-4 border-rose-600 p-3 rounded">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
           <div className="text-xs font-bold text-rose-700 uppercase tracking-wider">{_noteText(t, 'note_taking.heading_double_entry', "Double-Entry Journal")}</div>
           <_NoteListenButton
@@ -1769,7 +1776,7 @@ const DoubleEntryView = React.memo((props) => { if (props && typeof props.t === 
       </div>
       <div className="border-2 border-slate-300 rounded-xl overflow-hidden bg-white" data-help-key="double_entry_grid">
         <div className="hidden sm:grid grid-cols-2 bg-slate-100 border-b border-slate-300">
-          <div className="px-4 py-2 font-black text-xs uppercase tracking-wider text-slate-700 border-r border-slate-300">{_noteText(t, 'note_taking.quote_column', "Quote / Passage from the text")}</div>
+          <div className="px-4 py-2 font-black text-xs uppercase tracking-wider text-slate-700 border-e border-slate-300">{_noteText(t, 'note_taking.quote_column', "Quote / Passage from the text")}</div>
           <div className="px-4 py-2 font-black text-xs uppercase tracking-wider text-slate-700">{_noteText(t, 'note_taking.response_column', "My response / thinking")}</div>
         </div>
         {Array.from({ length: rowCount }).map((_, idx) => {
@@ -1787,7 +1794,7 @@ const DoubleEntryView = React.memo((props) => { if (props && typeof props.t === 
                   aria-label={_noteText(t, 'note_taking.quote_n', "Quote {n}").replace('{n}', () => idx + 1)}
                 />
               </div>
-              <div className="px-3 py-2 pr-12 relative">
+              <div className="px-3 py-2 pe-12 relative">
                 <textarea
                   value={en.response || ''}
                   readOnly={!!props.learnerReadOnly}
@@ -1801,7 +1808,7 @@ const DoubleEntryView = React.memo((props) => { if (props && typeof props.t === 
                 <button type="button"
                   onClick={() => removeRow(idx)}
                   style={{ minWidth: '44px', minHeight: '44px' }}
-                  className="absolute right-1 top-1 opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-11 min-h-11 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs px-1"
+                  className="absolute end-1 top-1 opacity-60 hover:opacity-100 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 min-w-11 min-h-11 inline-flex items-center justify-center rounded text-slate-600 hover:text-red-700 text-xs px-1"
                   aria-label={_noteText(t, 'note_taking.remove_row_n', "Remove row {n}").replace('{n}', () => idx + 1)}
                   title={_noteText(t, 'note_taking.remove_row', "Remove row")}
                 >✕</button>
@@ -1876,7 +1883,7 @@ const GuidedNotesView = React.memo((props) => { if (props && typeof props.t === 
   const correctCount = blanks.filter(b => b && _normalizeBlank(b.studentAnswer) && _normalizeBlank(b.studentAnswer) === _normalizeBlank(b.answer)).length;
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-4" data-help-key="guided_notes_panel">
-      <div className="bg-slate-50 border-l-4 border-emerald-600 p-3 rounded">
+      <div className="bg-slate-50 border-s-4 border-emerald-600 p-3 rounded">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
           <div className="flex flex-wrap items-center gap-2">
             <div className="text-xs font-bold text-emerald-700 uppercase tracking-wider">{_noteText(t, 'note_taking.heading_guided', "Guided Notes")}</div>
@@ -2010,7 +2017,7 @@ const GuidedNotesView = React.memo((props) => { if (props && typeof props.t === 
               const sentenceId = 'nt-gn-' + String((generatedContent && generatedContent.id) || 'notes').replace(/[^A-Za-z0-9_-]/g, '-') + '-' + idx;
               return (
                 <li key={b.id || idx} className="text-sm text-slate-700 leading-relaxed">
-                  <span className="text-slate-600 text-xs font-bold mr-1">{idx + 1}.</span>
+                  <span className="text-slate-600 text-xs font-bold me-1">{idx + 1}.</span>
                   <span id={sentenceId + '-before'}>{bt(b.before || '')}</span>
                   <input
                     aria-describedby={sentenceId + '-before ' + sentenceId + '-after'}
@@ -2025,15 +2032,15 @@ const GuidedNotesView = React.memo((props) => { if (props && typeof props.t === 
                   />
                   <span id={sentenceId + '-after'}>{bt(b.after || '')}</span>
                   {revealed && studentAnswer.trim() && isCorrect ? (
-                    <span role="img" className="ml-1 text-xs font-black text-emerald-700" aria-label={_noteText(t, 'note_taking.correct', "Correct")}>✓</span>
+                    <span role="img" className="ms-1 text-xs font-black text-emerald-700" aria-label={_noteText(t, 'note_taking.correct', "Correct")}>✓</span>
                   ) : null}
                   {revealed && studentAnswer.trim() && !isCorrect ? (
-                    <span className="ml-2 text-xs font-bold text-emerald-700">
+                    <span className="ms-2 text-xs font-bold text-emerald-700">
                       <span role="img" className="text-rose-700" aria-label={_noteText(t, 'note_taking.incorrect', "Incorrect")}>✗ </span>→ {b.answer}
                     </span>
                   ) : null}
                   {revealed && !studentAnswer.trim() ? (
-                    <span className="ml-2 text-xs italic text-slate-600">{_noteText(t, 'notes_feedback.blank_not_tried','Try this blank first to check it.')}</span>
+                    <span className="ms-2 text-xs italic text-slate-600">{_noteText(t, 'notes_feedback.blank_not_tried','Try this blank first to check it.')}</span>
                   ) : null}
                 </li>
               );
@@ -2123,7 +2130,7 @@ const QAndAView = React.memo((props) => { if (props && typeof props.t === 'funct
   const allQuizShown = filteredQuizPairs.length > 0 && filteredQuizPairs.every(({ key }) => !!shown[key]);
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 space-y-4" data-help-key="qanda_panel">
-      <div className="bg-slate-50 border-l-4 border-cyan-600 p-3 rounded">
+      <div className="bg-slate-50 border-s-4 border-cyan-600 p-3 rounded">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
           <div className="text-xs font-bold text-cyan-700 uppercase tracking-wider">{_noteText(t, 'note_taking.heading_qa', "Q&A Study Notes")}</div>
           <div className="flex flex-wrap items-center gap-2">
@@ -2198,10 +2205,10 @@ const QAndAView = React.memo((props) => { if (props && typeof props.t === 'funct
             const mark = qaMarks[key] || '';
             return (
               <div key={key} className={`bg-white border rounded-lg p-4 ${mark === 'got-it' ? 'border-emerald-400' : mark === 'review' ? 'border-amber-400' : 'border-slate-200'}`}>
-                <div className="text-sm font-bold text-slate-800 mb-2"><span className="text-cyan-700 mr-1">{_noteText(t, 'note_taking.q_n', "Q{n}").replace('{n}', () => idx + 1)}.</span>{bt(p.question)}</div>
+                <div className="text-sm font-bold text-slate-800 mb-2"><span className="text-cyan-700 me-1">{_noteText(t, 'note_taking.q_n', "Q{n}").replace('{n}', () => idx + 1)}.</span>{bt(p.question)}</div>
                 {shown[key] ? (
                   <>
-                    <div className="text-sm text-slate-700 bg-cyan-50 border-l-4 border-cyan-400 rounded-r p-2">
+                    <div data-nt-rounded-e="sm" className="text-sm text-slate-700 bg-cyan-50 border-s-4 border-cyan-400 rounded-e p-2">
                       {(p.answer || '').trim() ? bt(p.answer) : <span className="italic text-slate-600">{_noteText(t, 'note_taking.no_answer_yet', "No answer written yet.")}</span>}
                     </div>
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
@@ -2361,7 +2368,7 @@ const NoteTakingView = React.memo((props) => { if (props && typeof props.t === '
     React.createElement('button', {
       type: 'button',
       onClick: ntAudio.stop,
-      className: 'min-h-9 px-2.5 py-1 rounded-full bg-rose-100 text-rose-900 border border-rose-300 text-xs font-bold hover:bg-rose-200',
+      className: 'min-h-11 px-2.5 py-1 rounded-full bg-rose-100 text-rose-900 border border-rose-300 text-xs font-bold hover:bg-rose-200',
     }, '⏹ ' + _noteText(props.t, 'note_taking.stop', 'Stop'))
   )) : null;
   // One delegated onInput grows the box as the student types; the wrapper is
@@ -2798,7 +2805,7 @@ const _NoteInsightsModal = ({ isOpen, onClose, insights, isLoading, t }) => { if
                 </div>
               ) : null}
               {Array.isArray(insights.patterns) && insights.patterns.map((p, i) => (
-                <div key={i} className="bg-white border-l-4 border-violet-400 rounded-r-xl p-4 shadow-sm">
+                <div key={i} className="bg-white border-s-4 border-violet-400 rounded-e-xl p-4 shadow-sm">
                   {p.title ? <div className="text-sm font-black text-violet-800 mb-1">{bt(p.title)}</div> : null}
                   {p.observation ? <div className="text-sm text-slate-700 leading-relaxed mb-2">{bt(p.observation)}</div> : null}
                   {p.tryNext ? (
@@ -3057,11 +3064,11 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
                 className={`min-h-11 px-3 py-1.5 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none ${isActive ? _accentClasses(f.accent, 'chip') : _accentClasses(f.accent, 'chipOff')}`}
                 aria-pressed={isActive}
               >
-                {f.label} <span className="ml-1">({count})</span>
+                {f.label} <span className="ms-1">({count})</span>
               </button>
             );
           })}
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ms-auto flex items-center gap-2">
             {typeof callGemini === 'function' && <button type="button"
               onClick={handleGenerateInsights}
               disabled={insightsLoading || noteEntries.length < 2 || typeof callGemini !== 'function'}
@@ -3119,7 +3126,7 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
                   <li key={entry.id}>
                     <button type="button"
                       onClick={() => onSelectEntry(entry)}
-                      className="w-full text-left bg-white border border-slate-200 rounded-lg p-3 hover:border-indigo-400 hover:shadow-md transition-all motion-reduce:transition-none group focus:ring-2 focus:ring-indigo-400"
+                      className="w-full text-start bg-white border border-slate-200 rounded-lg p-3 hover:border-indigo-400 hover:shadow-md transition-all motion-reduce:transition-none group focus:ring-2 focus:ring-indigo-400"
                       aria-label={_noteText(t, 'notebook.open_entry_aria', 'Open {kind}: {title}').replace('{kind}', meta.label).replace('{title}', title)}
                     >
                       <div className="flex items-start gap-3">

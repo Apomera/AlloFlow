@@ -12,6 +12,12 @@ const sinceRounds = require('../fixtures/firstresponse-since-91652c2fe5.json');
 // the layer above starts from, is undone first of all.
 const dec13Rounds = require('../fixtures/firstresponse-2026-12-13-rounds.json');
 const DEC13_MARKER = "console.warn('[FirstResponse] state hydration failed:'";
+// 2026-12-21: ce4fc405c3 removed the duplicate color: 'rose' key on registerTool
+// and 4ed7744f77 wrapped quick-launch core chips in <details data-firstresponse-quick-launch>.
+// Undo both first so dec13Rounds matches exact bytes.
+const dec16To19Rounds = require('../fixtures/firstresponse-2026-12-16-to-19-rounds.json');
+const DEC19_MARKER = 'data-firstresponse-quick-launch';
+const DEC16_DUP_KEY = "registerTool('firstResponse', { color: 'rose',";
 function undoRounds(source, edits, name) {
   for (const edit of [...edits].reverse()) {
     const at = source.indexOf(edit.new);
@@ -21,6 +27,8 @@ function undoRounds(source, edits, name) {
   return source;
 }
 function revertSinceRounds(source) {
+  if (source.includes(DEC19_MARKER)) source = undoRounds(source, [dec16To19Rounds[1]], '2026-12-19');
+  if (source.includes(DEC13_MARKER) && !source.includes(DEC16_DUP_KEY)) source = undoRounds(source, [dec16To19Rounds[0]], '2026-12-16');
   if (source.includes(DEC13_MARKER)) source = undoRounds(source, dec13Rounds, '2026-12-13');
   return undoRounds(source, sinceRounds, 'since-91652c2fe5');
 }

@@ -10,6 +10,28 @@
   var bilingual = window.AlloPacketStationBilingual;
   var qrCrypto = window.AlloPacketQrCrypto;
   var zipLib = window.AlloPacketZip;
+  function studioHelpers() { return window.AlloPacketStudioHelpers || null; }
+  function safeLocalStorage() {
+    var h = studioHelpers();
+    if (h && typeof h.safeLocalStorage === 'function') return h.safeLocalStorage(window);
+    try { return window.localStorage || null; } catch (_) { return null; }
+  }
+  function parseJsonHelper(raw, opts) {
+    var h = studioHelpers();
+    if (h && typeof h.safeJsonParse === 'function') return h.safeJsonParse(raw, opts);
+    var fb = opts && Object.prototype.hasOwnProperty.call(opts, 'fallback') ? opts.fallback : null;
+    var throwErr = !!(opts && opts.throwOnError);
+    try {
+      var text = String(raw == null ? '' : raw);
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+      return JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    } catch (e) { if (throwErr) throw e; return fb; }
+  }
+  function isFileWithinLimit(f, maxBytes) {
+    var h = studioHelpers();
+    if (h && typeof h.isFileWithinLimit === 'function') return h.isFileWithinLimit(f, maxBytes);
+    return !!(f && typeof f.size === 'number' && Number.isFinite(f.size) && f.size >= 0 && f.size <= maxBytes);
+  }
 
   var $ = function (id) { return document.getElementById(id); };
   var el = function (tag, cls, text) {
@@ -144,23 +166,21 @@
   }
 
   function remember() {
-    try {
-      var light = Object.assign({}, state, { images: {}, audio: {} });
-      localStorage.setItem(STORE_KEY, JSON.stringify(light));
-    } catch (_) {}
+    var light = Object.assign({}, state, { images: {}, audio: {} });
+    var h = studioHelpers();
+    if (h && typeof h.writeStorageItem === 'function') { h.writeStorageItem(window, STORE_KEY, JSON.stringify(light)); return; }
+    try { var ls = safeLocalStorage(); if (ls) ls.setItem(STORE_KEY, JSON.stringify(light)); } catch (_) {}
   }
 
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
   function readSharedUdlDefaults() {
     var empty = { fontFamily: '', pageSize: '', form: '', bilingualLang: '' };
     try {
-      var ls = typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
+      var ls = safeLocalStorage();
       if (!ls || typeof ls.getItem !== 'function') return empty;
       var raw = ls.getItem(SHARED_UDL_KEY);
       if (!raw) return empty;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = parseJsonHelper(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
       var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
@@ -186,11 +206,10 @@
   function recall() {
     var base = defaultState();
     try {
-      var raw = localStorage.getItem(STORE_KEY);
+      var ls = safeLocalStorage();
+      var raw = ls && typeof ls.getItem === 'function' ? ls.getItem(STORE_KEY) : null;
       if (!raw) return applySharedUdlDefaults(base);
-      var parsed = JSON.parse(raw, function (k, v) {
-        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
-      });
+      var parsed = parseJsonHelper(raw);
       if (!parsed || typeof parsed !== 'object') return base;
       var folders = aac.normalizeFolders(parsed.folders);
       return Object.assign(base, parsed, {
@@ -1261,6 +1280,11 @@
       if (!ho.startDownload(document, content, name, mime)) throw new Error(CANNOT_SAVE_SAID);
       return;
     }
+    var h = studioHelpers();
+    if (h && typeof h.downloadBlob === 'function') {
+      if (!h.downloadBlob(document, window, name, content, mime, { revokeMs: 60000 })) throw new Error(CANNOT_SAVE_SAID);
+      return;
+    }
     var blob = content instanceof Blob ? content : new Blob([content], { type: mime });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
@@ -1436,7 +1460,7 @@
 
   function handleReopenFile(file) {
     if (!file) return;
-    if (typeof file.size === 'number' && file.size > 10 * 1024 * 1024) {
+    if (!isFileWithinLimit(file, 10 * 1024 * 1024)) {
       reopenPending = null;
       if ($('reopen-line')) $('reopen-line').textContent = 'That board file is over 10 MB. Choose a smaller AAC board HTML file.';
       if ($('reopen-list')) $('reopen-list').textContent = '';
@@ -1548,7 +1572,7 @@
         return;
       }
       var statusEl = $(kind === 'image' ? 't-img-status' : 't-audio-status');
-      if (file.size > maxBytes) {
+      if (!isFileWithinLimit(file, maxBytes)) {
         if (statusEl) statusEl.textContent = 'File is too large. Choose a file under ' + Math.round(maxBytes / 1024) + ' KB.';
         inp.value = '';
         return;
@@ -1995,7 +2019,7 @@
 
     // Forget saved draft
     if ($('forget')) $('forget').addEventListener('click', function () {
-      try { localStorage.removeItem(STORE_KEY); } catch (_) {}
+      try { var ls = safeLocalStorage(); if (ls && typeof ls.removeItem === 'function') ls.removeItem(STORE_KEY); } catch (_) {}
       var ho = window.AlloPacketHandoff;
       if (ho && typeof ho.clearSavedQrPublicKey === 'function') ho.clearSavedQrPublicKey();
       stopPreview();
@@ -2017,9 +2041,7 @@
     }
 
     var safeJsonParse = function (raw) {
-      return JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      return parseJsonHelper(raw, { throwOnError: true });
     };
 
     // Import Open Board Format (.obf) board from Symbol Studio or Cboard directly into packets-aac.html
@@ -2123,7 +2145,7 @@
         var f = $('obf-import-file').files && $('obf-import-file').files[0];
         $('obf-import-file').value = '';
         if (!f) return;
-        if (typeof f.size === 'number' && f.size > 10 * 1024 * 1024) {
+        if (!isFileWithinLimit(f, 10 * 1024 * 1024)) {
           announce('That .obf file is too large (max 10 MB).');
           return;
         }
@@ -2140,7 +2162,7 @@
         var f = $('t-sym-pack-file').files && $('t-sym-pack-file').files[0];
         $('t-sym-pack-file').value = '';
         if (!f) return;
-        if (typeof f.size === 'number' && f.size > 10 * 1024 * 1024) {
+        if (!isFileWithinLimit(f, 10 * 1024 * 1024)) {
           if ($('t-sym-status')) $('t-sym-status').textContent = 'That symbol pack file is too large (max 10 MB).';
           return;
         }

@@ -6639,7 +6639,7 @@ const KaraokeAudioControls = ({
                 'data-karaoke-dismiss-save-error': 'true',
                 onClick: audio.dismissSaveError,
                 'aria-label': say('common.dismiss', 'Dismiss'),
-                className: 'min-h-9 min-w-9 inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 hover:bg-slate-50',
+                className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 hover:bg-slate-50',
             }, React.createElement('span', { 'aria-hidden': 'true' }, '✕'))
         ),
         canRegen && React.createElement('button', {
@@ -6672,10 +6672,10 @@ const KaraokeAudioControls = ({
                         type: 'button',
                         'data-help-key': 'karaoke_edit_audio_line',
                         onClick: () => audio.playFrom(entry.index),
-                        className: 'min-h-9 flex-1 text-left text-slate-800 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded',
+                        className: 'min-h-11 flex-1 text-start text-slate-800 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded',
                     }, (ready ? '✓ ' : '') + entry.text),
                     React.createElement('span', {
-                        className: 'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ' + (
+                        className: 'shrink-0 rounded-full border px-2 py-0.5 text-xs font-bold ' + (
                             ready
                                 ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                                 : 'border-slate-200 bg-slate-100 text-slate-600'
@@ -6687,7 +6687,7 @@ const KaraokeAudioControls = ({
                         'data-help-key': 'karaoke_edit_audio_regen',
                         disabled: Boolean(audio.regenSegId) || audio.prep.busy,
                         onClick: () => audio.regenerateEntry(entry),
-                        className: 'min-h-9 shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50',
+                        className: 'min-h-11 shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50',
                     }, isBusy ? '…' : say('common.regenerate_audio', 'Regenerate'))
                 );
             })

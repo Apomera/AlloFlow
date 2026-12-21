@@ -45,7 +45,7 @@ exports[`STEM tool render goldens (default state) > renders + pins a digest for 
   "buttons": 71,
   "inputs": 9,
   "lengthBucket": 260,
-  "sha": "3dc46339f7a59bce",
+  "sha": "b886fc93c4ec9fb4",
   "svgs": 3,
 }
 `;
@@ -84,8 +84,8 @@ exports[`STEM tool render goldens (default state) > renders + pins a digest for 
 {
   "buttons": 46,
   "inputs": 1,
-  "lengthBucket": 169,
-  "sha": "7c227b279d686df8",
+  "lengthBucket": 173,
+  "sha": "f2ac3cad7061f6bf",
   "svgs": 3,
 }
 `;
@@ -102,10 +102,10 @@ exports[`STEM tool render goldens (default state) > renders + pins a digest for 
 
 exports[`STEM tool render goldens (default state) > renders + pins a digest for musicSynth 1`] = `
 {
-  "buttons": 126,
+  "buttons": 127,
   "inputs": 15,
-  "lengthBucket": 355,
-  "sha": "e35a3bf2fc2314b2",
+  "lengthBucket": 358,
+  "sha": "5ddf12c2fbdbce03",
   "svgs": 5,
 }
 `;
@@ -115,7 +115,7 @@ exports[`STEM tool render goldens (default state) > renders + pins a digest for 
   "buttons": 41,
   "inputs": 0,
   "lengthBucket": 136,
-  "sha": "bf973b382d5e37a8",
+  "sha": "9225f9e1a2a28aa0",
   "svgs": 2,
 }
 `;
@@ -132,10 +132,10 @@ exports[`STEM tool render goldens (default state) > renders + pins a digest for 
 
 exports[`STEM tool render goldens (default state) > renders + pins a digest for worldBuilder 1`] = `
 {
-  "buttons": 20,
+  "buttons": 21,
   "inputs": 7,
-  "lengthBucket": 158,
-  "sha": "aac6c4c08aee75f9",
+  "lengthBucket": 159,
+  "sha": "b44aede4cb3a7ea4",
   "svgs": 7,
 }
 `;

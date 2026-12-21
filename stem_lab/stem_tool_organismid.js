@@ -826,7 +826,7 @@
       }
 
       return h('figure', { className: 'oid-plate', style: { background: C.raised, borderColor: C.border } },
-        h('svg', { viewBox: '0 0 280 144', role: 'img', 'aria-label': node.name + ' morphology plate: ' + caption },
+        h('svg', { viewBox: '0 0 280 144', role: 'img', 'aria-label': __alloT('stem.organismid.morphology_plate_aria', '{name} morphology plate: {caption}').replace('{name}', node.name).replace('{caption}', caption) },
           !contrast ? h('defs', null,
             h('radialGradient', { id: 'oid-plate-spot', cx: '50%', cy: '46%', r: '56%' },
               h('stop', { offset: '0%', stopColor: col, stopOpacity: dark ? 0.18 : 0.12 }),
@@ -1029,7 +1029,7 @@
         h('svg', {
           viewBox: '0 0 560 140',
           role: 'img',
-          'aria-label': 'Visual dichotomous key flowchart showing current progress through the teaching key. Current status: ' + (route.question || route.result || 'Start')
+          'aria-label': __alloT('stem.organismid.dichotomous_key_svg_aria', 'Visual dichotomous key flowchart showing current progress through the teaching key. Current status: {status}').replace('{status}', route.question || route.result || __alloT('stem.organismid.status_start', 'Start'))
         },
           !contrast ? h('defs', null,
             h('linearGradient', { id: 'oid-key-well', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },

@@ -1531,7 +1531,7 @@ describe('AlloFlow Remediation MCP Enhancements (2026-12-18)', () => {
         if (/(?:inflateSync|inflateRawSync)\(/.test(line) && !line.includes('maxOutputLength')) {
           unboundedInflates.push(`${name}:${idx + 1}`);
         }
-        if (line.includes('JSON.parse(') && !line.includes('__proto__') && !line.includes('safeReviver')) {
+        if (line.includes('JSON.parse(') && !line.includes('__proto__') && !line.includes('safeReviver') && !line.includes('safeJsonReviver')) {
           bareJsonParses.push(`${name}:${idx + 1}: ${line.trim()}`);
         }
       });

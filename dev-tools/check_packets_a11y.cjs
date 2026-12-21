@@ -1072,6 +1072,10 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
     await p.waitForSelector('#mr-board:not([hidden])', { timeout: 8000 });
     await wait(p, 150);
   }, true);
+  site('story trail: main', '/packets-story-trail.html', async (p) => {
+    await p.waitForSelector('#main', { timeout: 15000 });
+    await wait(p, 150);
+  }, true);
   return S;
 }
 

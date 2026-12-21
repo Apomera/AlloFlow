@@ -1686,24 +1686,32 @@ function _ensureLiveLessonRunA11yCss() {
     'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(div,strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"]):not([role="progressbar"] *){color:#f1f5f9 !important}' +
     'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(input,select,textarea){background-color:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important}' +
     'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] button{background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#64748b !important}' +
+    'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) button:is(:disabled,[aria-disabled="true"]){opacity:.55 !important;cursor:not-allowed !important;border-color:#475569 !important}' +
     'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] button[aria-pressed="true"]{background-color:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important}' +
     'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] [role="progressbar"]{background-color:#334155 !important}' +
     'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] [role="progressbar"] > span{background-color:#60a5fa !important}' +
     'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-lesson-walkthrough-bar="true"]{background-color:#0f172a !important;border-color:#475569 !important;color:#f8fafc !important}' +
+    'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-lesson-walkthrough-bar="true"] :is(.bg-amber-300,.bg-amber-400){background-color:#fcd34d !important;color:#1e1b4b !important}' +
+    'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-lesson-walkthrough-bar="true"] .bg-emerald-400{background-color:#34d399 !important;color:#052e16 !important}' +
     'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-lesson-walkthrough-bar="true"] :is(input,select,textarea){background-color:#1e293b !important;color:#f8fafc !important;border-color:#64748b !important}' +
     'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :focus-visible{outline:3px solid #93c5fd !important;outline-offset:2px !important}' +
     /* High Contrast parity */
     ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}' +
-    ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(section,article,details,div[style*="border"],div[style*="background"],input,select,textarea,button):not([role="progressbar"]):not([data-group-color-dot="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}' +
+    ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(section,article,details,div[style*="border"],div[style*="background"],input,select,textarea,button:where(:not(:disabled):not([aria-disabled="true"]))):not([role="progressbar"]):not([data-group-color-dot="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}' +
     ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"] *):not(button[aria-pressed="true"] *):not([data-walkthrough-next="true"] *){color:#ffffff !important}' +
     ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(button[aria-pressed="true"],[data-walkthrough-next="true"]){background:#ffff00 !important;color:#000000 !important;border:2px solid #ffffff !important}' +
     ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(button[aria-pressed="true"],[data-walkthrough-next="true"]) *{color:#000000 !important}' +
     ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) [data-live-lesson-run] [role="progressbar"]{background:#000000 !important;border:1px solid #fbbf24 !important}' +
     ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) [data-live-lesson-run] [role="progressbar"] > span{background:#ffff00 !important}' +
-    ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}' +
+    ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) button:hover:not(:disabled):not([aria-disabled="true"]){background:#ffff00 !important;color:#000000 !important;border-color:#ffffff !important}' +
+    ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) button:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000 !important}' +
+    ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) button:is(:disabled,[aria-disabled="true"]),:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) button:is(:disabled,[aria-disabled="true"]):hover{background:#000000 !important;color:#cbd5e1 !important;border:2px dashed #9ca3af !important;opacity:.75 !important;cursor:not-allowed !important}' +
+    ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) button:is(:disabled,[aria-disabled="true"]) *{color:#cbd5e1 !important}' +
+':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}' +
     '@media (prefers-contrast: more){:root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}}';
   document.head.appendChild(style);
 }
+try { _ensureLiveLessonRunA11yCss(); } catch (_) {}
 
 function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   if (typeof React.useEffect === 'function') {
@@ -3862,19 +3870,19 @@ function LessonWalkthroughStageBar(props) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-indigo-700 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-indigo-100">
+            <span className="rounded-full bg-indigo-700 px-2.5 py-0.5 text-xs font-black uppercase tracking-wider text-indigo-100">
               {_alloW2T('walkthrough.private_preview', 'Private Preview')} · {currentIndex + 1}/{steps.length}
             </span>
             <span className="truncate text-sm font-black text-white">{title}</span>
             {step.studentSafe === false && (
-              <span className="rounded-full bg-amber-300 px-2 py-0.5 text-[10px] font-black text-amber-950">
+              <span className="rounded-full bg-amber-300 px-2 py-0.5 text-xs font-black text-amber-950">
                 {_alloW2T('walkthrough.teacher_only', 'Teacher only')}
               </span>
             )}
             {bgRunning && (
               <span
                 data-walkthrough-bg-build="true"
-                className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/20 border border-sky-300/60 px-2.5 py-0.5 text-[11px] font-bold text-sky-100"
+                className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/20 border border-sky-300/60 px-2.5 py-0.5 text-xs font-bold text-sky-100"
               >
                 <span aria-hidden="true">⏳</span>
                 {_alloW2T('walkthrough.building_bg', 'Building')} {Number(backgroundBuildProgress.completedCount) || 0}/{Number(backgroundBuildProgress.totalCount) || 0}
@@ -3883,7 +3891,7 @@ function LessonWalkthroughStageBar(props) {
                     type="button"
                     data-walkthrough-stop-bg="true"
                     onClick={onStopBackgroundBuild}
-                    className="ml-1 rounded bg-sky-900 px-1.5 py-0.5 text-[10px] font-black text-white hover:bg-sky-800"
+                    className="ms-1 rounded bg-sky-900 px-1.5 py-0.5 text-xs font-black text-white hover:bg-sky-800"
                   >
                     {_alloW2T('common.stop', 'Stop')}
                   </button>
@@ -4030,7 +4038,7 @@ function LessonWalkthroughStageBar(props) {
       {alloVoiceActive && (
         <div
           data-walkthrough-voice-strip="true"
-          className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-500/50 bg-indigo-900/70 px-2.5 py-1.5 text-[11px]"
+          className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-500/50 bg-indigo-900/70 px-2.5 py-1.5 text-xs"
         >
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 px-2 py-0.5 font-black text-emerald-200">
@@ -4050,7 +4058,7 @@ function LessonWalkthroughStageBar(props) {
                 data-walkthrough-standby-toggle="true"
                 aria-pressed={!!voiceStandbyActive}
                 onClick={onToggleVoiceStandby}
-                className={`min-h-11 rounded-full border px-3 py-1.5 text-[11px] font-bold ${voiceStandbyActive ? 'border-amber-300 bg-amber-400 text-amber-950' : 'border-indigo-400 bg-indigo-950 text-indigo-100 hover:bg-indigo-800'}`}
+                className={`min-h-11 rounded-full border px-3 py-1.5 text-xs font-bold ${voiceStandbyActive ? 'border-amber-300 bg-amber-400 text-amber-950' : 'border-indigo-400 bg-indigo-950 text-indigo-100 hover:bg-indigo-800'}`}
               >
                 {voiceStandbyActive ? 'Hey Allo On' : 'Hey Allo'}
               </button>
@@ -4061,7 +4069,7 @@ function LessonWalkthroughStageBar(props) {
                 type="button"
                 data-walkthrough-quick-chip={phrase}
                 onClick={() => { if (typeof onVoiceQuickCommand === 'function') onVoiceQuickCommand(phrase); }}
-                className="min-h-11 rounded-full border border-indigo-400/60 bg-indigo-950/80 px-3 py-1.5 text-[11px] font-semibold text-indigo-100 hover:bg-indigo-800"
+                className="min-h-11 rounded-full border border-indigo-400/60 bg-indigo-950/80 px-3 py-1.5 text-xs font-semibold text-indigo-100 hover:bg-indigo-800"
               >
                 “{phrase}”
               </button>
@@ -4071,7 +4079,7 @@ function LessonWalkthroughStageBar(props) {
       )}
       {cueOpen && isTeacher && typeof onChangePresenterCue === 'function' && (
         <div data-walkthrough-cue-editor="true" className="mt-2.5 grid grid-cols-1 gap-2 rounded-xl bg-indigo-900/80 p-2.5 sm:grid-cols-2">
-          <label className="block text-[11px] font-bold text-indigo-100">
+          <label className="block text-xs font-bold text-indigo-100">
             {_alloW2T('live_lesson.cue_say_ask', 'Private cue — Say / ask')}
             <input
               type="text"
@@ -4081,7 +4089,7 @@ function LessonWalkthroughStageBar(props) {
               className="mt-1 min-h-11 w-full rounded-lg border border-indigo-400 bg-white px-2.5 py-1.5 text-xs text-slate-900"
             />
           </label>
-          <label className="block text-[11px] font-bold text-indigo-100">
+          <label className="block text-xs font-bold text-indigo-100">
             {_alloW2T('live_lesson.cue_next_move', 'Private cue — Next move')}
             <input
               type="text"

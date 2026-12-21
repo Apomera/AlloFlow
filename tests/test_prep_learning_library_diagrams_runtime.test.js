@@ -32,9 +32,9 @@ globalThis.__diagramRuntimeApi = {
   chapterSearchText: testPrepNativeChapterSearchText,
   chapterSpeechText: testPrepNativeChapterSpeechText
 };`;
-  // Rendered components call the top-of-file i18n helper _alloE2T; load the real one.
+  // Rendered components call the top-of-file i18n helpers (_alloE2T, tr, _alloE2Plural); load the real ones.
   const helperStart = source.indexOf('var _alloE2PropT = null;');
-  const helperEnd = source.indexOf('\n}\n', source.indexOf('function _alloE2T(')) + 3;
+  const helperEnd = source.indexOf('\n}\n', source.indexOf('function _alloE2Plural(')) + 3;
   expect(helperStart).toBeGreaterThanOrEqual(0);
   expect(helperEnd).toBeGreaterThan(helperStart);
   const compiled = transformSync(source.slice(helperStart, helperEnd) + source.slice(start, end) + expose, {

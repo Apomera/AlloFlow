@@ -1242,7 +1242,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
               onClick: copyPrepGuide,
               className: 'min-h-11 rounded-xl px-4 py-2 text-xs font-black disabled:opacity-50 disabled:cursor-not-allowed',
               style: { background: pal.btn, color: pal.btnText, minHeight: 44 },
-              title: prepCount ? 'Copy the selected generic prompts' : 'Select at least one prompt first'
+              title: prepCount ? __alloT('stem.elig.copy_prompts_title', 'Copy the selected generic prompts') : __alloT('stem.elig.select_prompt_first_title', 'Select at least one prompt first')
             }, 'Copy selected guide'),
             h('button', {
               type: 'button',
@@ -1250,7 +1250,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
               onClick: printPrepGuide,
               className: 'min-h-11 rounded-xl px-4 py-2 text-xs font-black border disabled:opacity-50 disabled:cursor-not-allowed',
               style: { background: pal.panel, borderColor: pal.border, color: pal.text, minHeight: 44 },
-              title: prepCount ? 'Open the print dialog; choose Save as PDF if preferred' : 'Select at least one prompt first'
+              title: prepCount ? __alloT('stem.elig.print_prompts_title', 'Open the print dialog; choose Save as PDF if preferred') : __alloT('stem.elig.select_prompt_first_title', 'Select at least one prompt first')
             }, 'Print / PDF'),
             h('button', {
               type: 'button',
@@ -1259,7 +1259,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
               onClick: downloadPrepGuide,
               className: 'min-h-11 rounded-xl px-4 py-2 text-xs font-black border transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed',
               style: { background: pal.panel, borderColor: pal.border, color: pal.text, minHeight: 44 },
-              title: prepCount ? 'Download the selected generic prompts as a text file' : 'Select at least one prompt first'
+              title: prepCount ? __alloT('stem.elig.download_prompts_title', 'Download the selected generic prompts as a text file') : __alloT('stem.elig.select_prompt_first_title', 'Select at least one prompt first')
             }, 'Download .txt'),
             h('p', { className: 'text-xs', style: { color: pal.muted } }, prepCount ? 'Only the selected generic prompts are exported.' : 'Select at least one prompt to copy or print.')
           ),
@@ -1539,6 +1539,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
       backAria: 'Back to Leadership Hub'
     };
 
+    var __alloT = function (k, fb) { var v; try { v = (typeof props.t === 'function') ? props.t(k, fb) : null; } catch (e) { v = null; } return (v == null || v === '' || v === k) ? (fb != null ? fb : k) : v; };
+
     return h('div', {
       className: 'fixed inset-0 z-[270] bg-black/40 flex items-center justify-center overflow-y-auto p-3 sm:p-4',
       style: { zIndex: 270 },
@@ -1561,7 +1563,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
           type: 'button',
           onClick: close,
           className: 'absolute top-3 right-3 z-10 min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-xl ' + (isContrast ? 'text-yellow-300 border border-yellow-300 bg-black' : (isDark ? 'text-slate-200 hover:text-white hover:bg-slate-800' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100')),
-          'aria-label': 'Close Diagnosis, Evaluation and School Eligibility'
+          'aria-label': __alloT('stem.elig.a11y_close_diagnosis_evaluation_and_school_eligibili', 'Close Diagnosis, Evaluation and School Eligibility')
         }, '\u00d7'),
         cfg ? cfg.render(ctx) : h('div', { className: 'p-8', role: 'alert' }, 'Diagnosis and eligibility guidance could not be loaded.')
       )

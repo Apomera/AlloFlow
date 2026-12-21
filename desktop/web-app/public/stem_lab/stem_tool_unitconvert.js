@@ -5101,7 +5101,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 var el = document.getElementById('uc-guess-toggle');
                 var active = document.activeElement;
                 if (el && active !== el && (!active || active === document.body)) el.focus();
-                if (++looks < 6) setTimeout(keepFocus, 40);
+                if (++looks < 7) setTimeout(keepFocus, looks === 1 ? 0 : 40);
               })();
             } }),
             t('stem.unitconvert.guess_toggle', 'Guess before I see the answer'));

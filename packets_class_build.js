@@ -319,7 +319,7 @@
     }
     const rawManifest = /<script type="application\/json" id="packet-manifest">([\s\S]*?)<\/script>/.exec(packet.html);
     if (!rawManifest) throw Error('The player could not be prepared. Reload the page and try again.');
-    const manifest = JSON.parse(rawManifest[1]);
+    const manifest = JSON.parse(rawManifest[1], (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
     saved.classCredits = manifest.attributions || [];
     saved.classNotices = manifest.notices || [];
     return { lesson: saved, html: packet.html, total: items.length, sample, notes, meanings, choices, guidedDiWarmup };

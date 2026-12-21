@@ -1,10 +1,20 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { JSDOM } from 'jsdom';
 
 const require = createRequire(import.meta.url);
 const engine = require('../packets_story_trail.js');
+
+function transformJsx(jsxSource) {
+  return execFileSync(
+    process.execPath,
+    ['-e', "let s='';process.stdin.setEncoding('utf8');process.stdin.on('data',d=>s+=d);process.stdin.on('end',()=>process.stdout.write(require('esbuild').transformSync(s,{loader:'jsx',format:'cjs'}).code));"],
+    { input: jsxSource, encoding: 'utf8' }
+  );
+}
 
 const ROOT = process.cwd();
 const SRC_PATH = path.join(ROOT, 'desktop', 'web-app', 'src', 'story_trail_cottage.jsx');
@@ -27,6 +37,20 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
     expect(src).toContain('buildStandaloneStoryTrailHtml');
     expect(src).toContain('Download 1-file Student Story Trail (.html)');
     expect(src).toContain('importBackupJson');
+    expect(src).toContain('className="st-sr-only"');
+    expect(src).toContain('ctrl.destroy()');
+    expect(src).toContain('diScript.async = false;');
+    expect(src).toContain('script.async = false;');
+    expect(src).toContain('if (!ctrlRef.current) return;');
+    expect(src).toContain('if (imported && imported.ok && imported.item)');
+    expect(src).toContain('${imported.item.name}');
+    expect(src).toContain('onRunCompleteRef');
+    expect(src).toContain('onExportResultRef');
+    expect(src).toContain('onListeningChange:');
+    expect(src).toContain('onSoundList:');
+    expect(src).toContain('getCurrentConfig');
+    expect(src).toContain('mountedConfigKeyRef');
+    expect(src).not.toContain('}, [ready, initialConfig, onRunComplete, onExportResult]);');
     expect(src).toContain('__proto__');
     expect(src).toContain('homeLang:');
     expect(src).toContain('soundBook:');
@@ -132,9 +156,338 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
     expect(end).toBeGreaterThan(start);
     const modalSrc = appSrc.slice(start, end);
     expect(modalSrc).toContain('./packets_story_trail.js');
+    expect(modalSrc).toContain('./packets_di_example_builder.js');
     expect(modalSrc).toContain('./packets-story-trail.css');
+    expect(modalSrc).toContain('ev.defaultPrevented');
+    expect(modalSrc).toContain('dialog[open], .st-sound-shelf[open], [data-st-journal], [data-st-album], .st-plaque');
+    expect(modalSrc).toContain('prevFocusRef');
+    expect(modalSrc).toContain('onCloseRef');
+    expect(modalSrc).toContain('}, [isOpen]);');
+    expect(modalSrc).not.toContain('}, [isOpen, onClose]);');
+    expect(modalSrc).toContain('}, [isOpen, ready]);');
+    expect(modalSrc).not.toContain('}, [isOpen, ready, studentNickname, disableAnimations]);');
+    expect(modalSrc).toContain('onListeningChange:');
+    expect(modalSrc).toContain('onSoundList:');
+    expect(modalSrc).toContain('getCurrentConfig');
+    expect(modalSrc).toContain('closeBtnRef');
+    expect(modalSrc).toContain('modalRef');
+    expect(modalSrc).toContain("ev.key === 'Tab'");
+    expect(modalSrc).toContain('diScript.async = false;');
+    expect(modalSrc).toContain('script.async = false;');
+    expect(modalSrc).toContain('if (!ctrlRef.current) return;');
+    expect(modalSrc).toContain('ctrl.destroy()');
+    expect(modalSrc).toContain('aria-labelledby="allohaven-cottage-modal-title"');
+    expect(modalSrc).toContain('getWorksheetHtml');
+    expect(modalSrc).toContain('getFamilyCardHtml');
+    expect(modalSrc).toContain('getWeekStripHtml');
+    expect(modalSrc).toContain('getCertificateHtml');
+    expect(modalSrc).toContain('data-st-react-keys="1"');
+    expect(modalSrc).toContain('buildTeacherPrepHtml');
+    expect(modalSrc).toContain('inspectRunScaffolds');
+    expect(modalSrc).toContain('buildStandaloneStoryTrailHtml');
+    expect(modalSrc).toContain('ensureKokoroVoices');
+    expect(modalSrc).toContain('exportBackupJson');
+    expect(modalSrc).toContain('importBackupJson');
+    expect(modalSrc).toContain('className="sr-only"');
     expect(modalSrc).toContain('__proto__');
     expect(modalSrc).toContain('stopKokoroVoice');
+    expect(modalSrc).not.toContain('curRun.vocabEntries');
     expect(modalSrc).not.toMatch(/\binnerHTML\b|\bouterHTML\b|\beval\s*\(|\bfetch\s*\(|window\.(?:prompt|confirm|alert)\s*\(/);
+  });
+
+  it('M87: executes AlloWordwrightCottageModal and WordwrightCottagePanel behaviorally in JSDOM + React 18', async () => {
+    const webModules = path.join(ROOT, 'desktop', 'web-app');
+    const React = require(require.resolve('react', { paths: [webModules] }));
+    const ReactDOMClient = require(require.resolve('react-dom/client', { paths: [webModules] }));
+    const { act } = React;
+
+    const dom = new JSDOM('<!doctype html><html><head></head><body><button id="opener">Open Cottage</button><div id="root"></div></body></html>', {
+      url: 'http://127.0.0.1/',
+      runScripts: 'outside-only',
+    });
+    const prevDescriptors = {};
+    const saveGlobal = (key, value) => {
+      prevDescriptors[key] = Object.getOwnPropertyDescriptor(globalThis, key);
+      Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
+    };
+    const restoreGlobals = () => {
+      for (const key of Object.keys(prevDescriptors)) {
+        if (prevDescriptors[key]) Object.defineProperty(globalThis, key, prevDescriptors[key]);
+        else delete globalThis[key];
+      }
+    };
+
+    const capturedDownloads = [];
+    const origGetClientRects = dom.window.HTMLElement.prototype.getClientRects;
+    dom.window.HTMLElement.prototype.getClientRects = function () {
+      return this.hidden ? [] : [{ width: 10, height: 10 }];
+    };
+    const origCreateObjectURL = dom.window.URL.createObjectURL;
+    const origRevokeObjectURL = dom.window.URL.revokeObjectURL;
+    dom.window.URL.createObjectURL = (blob) => {
+      capturedDownloads.push({ blob, url: `blob:m87-${capturedDownloads.length}` });
+      return `blob:m87-${capturedDownloads.length - 1}`;
+    };
+    dom.window.URL.revokeObjectURL = () => {};
+    dom.window.HTMLAnchorElement.prototype.click = function () {
+      if (capturedDownloads.length) capturedDownloads[capturedDownloads.length - 1].download = this.download;
+    };
+
+    try {
+      saveGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+      saveGlobal('window', dom.window);
+      saveGlobal('document', dom.window.document);
+      saveGlobal('navigator', dom.window.navigator);
+      saveGlobal('HTMLElement', dom.window.HTMLElement);
+      saveGlobal('Event', dom.window.Event);
+      saveGlobal('KeyboardEvent', dom.window.KeyboardEvent);
+      saveGlobal('Blob', dom.window.Blob);
+      saveGlobal('URL', dom.window.URL);
+
+      dom.window.eval(fs.readFileSync(path.join(ROOT, 'packets_di_example_builder.js'), 'utf8'));
+      dom.window.eval(fs.readFileSync(path.join(ROOT, 'packets_story_trail.js'), 'utf8'));
+      dom.window.AlloPacketStoryTrail.ensureKokoroVoices = () => Promise.resolve(null);
+
+      // Compile AlloWordwrightCottageModal from App.jsx
+      const appSrc = fs.readFileSync(path.join(ROOT, 'desktop', 'web-app', 'src', 'App.jsx'), 'utf8');
+      const mStart = appSrc.indexOf('function AlloWordwrightCottageModal(');
+      const mEnd = appSrc.indexOf('\nfunction App() {', mStart);
+      const modalCode = transformJsx(`${appSrc.slice(mStart, mEnd)}\nmodule.exports = AlloWordwrightCottageModal;`);
+      const modalMod = { exports: null };
+      new Function('React', 'useState', 'useEffect', 'useRef', 'module', modalCode)(React, React.useState, React.useEffect, React.useRef, modalMod);
+      const AlloWordwrightCottageModal = modalMod.exports;
+
+      // Seed an unseen teacher note reward before opening
+      dom.window.localStorage.setItem(
+        'alloflow_allohaven_classroom_reward_inbox_v1',
+        JSON.stringify([{ id: 'm87-rw-1', reasonId: 'kind-peer', label: 'Helped a partner blend' }])
+      );
+
+      const doc = dom.window.document;
+      const opener = doc.getElementById('opener');
+      opener.focus();
+      let closed = 0;
+      const root = ReactDOMClient.createRoot(doc.getElementById('root'));
+
+      await act(async () => {
+        root.render(React.createElement(AlloWordwrightCottageModal, {
+          isOpen: true,
+          onClose: () => { closed += 1; },
+          onSwitchClassic: () => {},
+          studentNickname: 'Maya',
+          disableAnimations: false,
+        }));
+      });
+
+      // 1. Focus lands on Close button on open; unseen teacher reward imported once
+      const modalStatus = () => doc.querySelector('[data-allohaven-cottage-modal="1"] > div > p[role="status"]');
+      expect(doc.activeElement.textContent.trim()).toBe('Close');
+      expect(modalStatus().textContent).toContain('Teacher note souvenir ready:');
+      expect(JSON.parse(dom.window.localStorage.getItem('alloflow-story-trail-rewards-seen/1'))).toContain('m87-rw-1');
+
+      // 2. Tab / Shift+Tab wrap inside modal, and yield to inner dialog[open]
+      const modal = doc.querySelector('[data-allohaven-cottage-modal="1"]');
+      const focusables = () => [...modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => el && !el.hidden && (el.offsetParent !== null || el.getClientRects().length > 0));
+      const list = focusables();
+      const first = list[0];
+      const last = list[list.length - 1];
+      last.focus();
+      act(() => {
+        doc.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+      });
+      expect(doc.activeElement).toBe(first);
+      act(() => {
+        doc.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }));
+      });
+      expect(doc.activeElement).toBe(last);
+
+      // Open Listening library inner dialog: Tab must NOT wrap to modal outer buttons, and assigning listening updates notice + standalone export
+      await act(async () => {
+        doc.querySelector('[data-st-action="listen-library"]').click();
+      });
+      const openDialog = doc.querySelector('dialog[open]');
+      expect(openDialog).toBeTruthy();
+      const dlgFocusables = [...openDialog.querySelectorAll('button:not([disabled]), select:not([disabled])')];
+      dlgFocusables[dlgFocusables.length - 1].focus();
+      const tabEv = new dom.window.KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+      act(() => { doc.dispatchEvent(tabEv); });
+      expect(tabEv.defaultPrevented).toBe(false);
+
+      const assignBtn = openDialog.querySelector('[data-st-practice="listen-assign"]');
+      expect(assignBtn).toBeTruthy();
+      await act(async () => { assignBtn.click(); });
+      expect(modalStatus().textContent).toContain('to the next student file.');
+
+      // Close listening dialog via its close button
+      await act(async () => { openDialog.querySelector('[data-st-practice="close"]').click(); });
+      expect(doc.querySelector('dialog[open]')).toBeNull();
+
+      // Export 1-file Student Story Trail and verify listening task is embedded
+      capturedDownloads.length = 0;
+      const standaloneBtn = [...modal.querySelectorAll('button')].find((b) => b.textContent.includes('Download 1-file Student Story Trail'));
+      await act(async () => {
+        standaloneBtn.click();
+        await Promise.resolve();
+      });
+      expect(capturedDownloads.length).toBeGreaterThanOrEqual(1);
+      const exportedHtml = await capturedDownloads[0].blob.text();
+      expect(capturedDownloads[0].download).toBe('AlloFlow-story-trail-student.html');
+      expect(exportedHtml).toContain('"listening"');
+
+      // 3. Place pending souvenir (opens plaque), verify Escape closes plaque and Trail Journal before modal
+      const placePending = doc.querySelector('[data-st-action="place-pending"]');
+      expect(placePending).toBeTruthy();
+      await act(async () => { placePending.click(); });
+      expect(doc.querySelector('.st-plaque')).toBeTruthy();
+      act(() => {
+        doc.querySelector('.st-plaque').dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      });
+      expect(doc.querySelector('.st-plaque')).toBeNull();
+      expect(closed).toBe(0);
+
+      await act(async () => { doc.querySelector('[data-st-action="toggle-journal"]').click(); });
+      expect(doc.querySelector('[data-st-journal]')).toBeTruthy();
+      act(() => {
+        doc.querySelector('[data-st-journal]').dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      });
+      expect(doc.querySelector('[data-st-journal]')).toBeNull();
+      expect(closed).toBe(0);
+      act(() => {
+        (doc.activeElement || modal).dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      });
+      expect(closed).toBe(1);
+
+      // Verify M133 modal parity: Family Card, 5-Day Week Strip, Certificate, and keyboard legend
+      expect(modal.querySelector('[data-st-react-keys="1"]')).toBeTruthy();
+      for (const [label, fname, snippet] of [
+        ['Print Family Card (.html)', 'AlloFlow-family-card.html', 'Family At-Home Card'],
+        ['Print 5-Day Week Strip (.html)', 'AlloFlow-week-strip.html', '5-Day Week Strip:'],
+        ['Print Certificate (.html)', 'AlloFlow-trail-certificate.html', 'Trail Milestone Certificate']
+      ]) {
+        const b = [...modal.querySelectorAll('button')].find((el) => el.textContent.trim() === label);
+        expect(b, `missing modal button ${label}`).toBeTruthy();
+        await act(async () => { b.click(); });
+        const dl = capturedDownloads[capturedDownloads.length - 1];
+        expect(dl.download).toBe(fname);
+        expect(await dl.blob.text()).toContain(snippet);
+      }
+
+      // 4. Start trail errand, then re-render with changed studentNickname + disableAnimations=true: stays on trail and enables reducedMotion
+      await act(async () => { doc.querySelector('[data-st-action="start-trail"]').click(); });
+      expect(doc.querySelector('[data-st-choice]')).toBeTruthy();
+      await act(async () => {
+        root.render(React.createElement(AlloWordwrightCottageModal, {
+          isOpen: true,
+          onClose: () => { closed += 1; },
+          onSwitchClassic: () => {},
+          studentNickname: 'Noah',
+          disableAnimations: true,
+        }));
+      });
+      expect(doc.querySelector('[data-st-choice]')).toBeTruthy();
+      expect(doc.querySelector('[data-st-udl="reducedMotion"]').getAttribute('aria-pressed')).toBe('true');
+
+      // 5. Closing restores focus to opener; reopening clears stale notice and does not re-import already-seen reward
+      await act(async () => {
+        root.render(React.createElement(AlloWordwrightCottageModal, {
+          isOpen: false,
+          onClose: () => { closed += 1; },
+          onSwitchClassic: () => {},
+          studentNickname: 'Noah',
+          disableAnimations: true,
+        }));
+      });
+      expect(doc.activeElement).toBe(opener);
+
+      await act(async () => {
+        root.render(React.createElement(AlloWordwrightCottageModal, {
+          isOpen: true,
+          onClose: () => { closed += 1; },
+          onSwitchClassic: () => {},
+          studentNickname: 'Noah',
+          disableAnimations: true,
+        }));
+      });
+      expect(modal.isConnected).toBe(false);
+      expect(modalStatus()).toBeNull();
+      await act(async () => { root.unmount(); });
+
+      // 6. WordwrightCottagePanel fallback Save results (.json) downloads instead of silently no-oping
+      const panelSrc = fs.readFileSync(SRC_PATH, 'utf8');
+      const panelCode = transformJsx(panelSrc);
+      const panelMod = { exports: {} };
+      const customRequire = (id) => (id === 'react' ? React : require(id));
+      new Function('require', 'module', 'exports', panelCode)(customRequire, panelMod, panelMod.exports);
+      const WordwrightCottagePanel = panelMod.exports.WordwrightCottagePanel;
+
+      const panelRoot = ReactDOMClient.createRoot(doc.getElementById('root'));
+      capturedDownloads.length = 0;
+      await act(async () => {
+        panelRoot.render(React.createElement(WordwrightCottagePanel, {
+          initialConfig: { subject: 'math', words: '6 + 4', seed: 'm87-res', stop1: 'brook', stop2: 'garden' },
+        }));
+      });
+
+      await act(async () => { doc.querySelector('[data-st-action="start-trail"]').click(); });
+      for (let guard = 0; guard < 18; guard++) {
+        const placeBtn = doc.querySelector('[data-st-action="place-pending"], [data-st-place], [data-st-action="place-item"]');
+        const saveResBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Save results (.json)');
+        if (saveResBtn) break;
+        const choices = [...doc.querySelectorAll('[data-st-choice]')];
+        if (choices.length) {
+          for (const ch of choices) {
+            await act(async () => { ch.click(); });
+            if (doc.querySelector('[data-st-post-decode="1"]')) break;
+          }
+          const nBtn = doc.querySelector('[data-st-action="next-trial"]');
+          if (nBtn) await act(async () => { nBtn.click(); });
+          continue;
+        }
+        const enterBtn = doc.querySelector('[data-st-action="enter-stop"]');
+        if (enterBtn) { await act(async () => { enterBtn.click(); }); continue; }
+        const pickZone = doc.querySelector('[data-st-zone]:not([disabled])');
+        if (placeBtn) { await act(async () => { placeBtn.click(); }); continue; }
+        if (doc.querySelector('.st-pending') && pickZone) { await act(async () => { pickZone.click(); }); continue; }
+        break;
+      }
+
+      const saveResBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Save results (.json)');
+      expect(saveResBtn).toBeTruthy();
+      await act(async () => { saveResBtn.click(); });
+      expect(capturedDownloads.length).toBeGreaterThanOrEqual(1);
+      const lastDl = capturedDownloads[capturedDownloads.length - 1];
+      expect(lastDl.download).toBe('AlloFlow-story-trail-results.json');
+      expect(JSON.parse(await lastDl.blob.text()).kind).toBe('alloflow-take-home-result');
+      expect(doc.querySelector('section[aria-label="Wordwright\'s Cottage Story Trail"] > p[role="status"]').textContent).toContain('Downloaded Story Trail results JSON.');
+
+      // Verify M100/M123/M131 React panel Family Card, 5-Day Week Strip, Certificate, and keyboard legend
+      expect(doc.querySelector('[data-st-react-keys="1"]')).toBeTruthy();
+      const fcBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Print Family Card (.html)');
+      const wkBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Print 5-Day Week Strip (.html)');
+      const certBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Print Certificate (.html)');
+      expect(fcBtn).toBeTruthy();
+      expect(wkBtn).toBeTruthy();
+      expect(certBtn).toBeTruthy();
+      await act(async () => { fcBtn.click(); });
+      const fcDl = capturedDownloads[capturedDownloads.length - 1];
+      expect(fcDl.download).toBe('AlloFlow-family-card.html');
+      expect(await fcDl.blob.text()).toContain('Family At-Home Card');
+      await act(async () => { wkBtn.click(); });
+      const wkDl = capturedDownloads[capturedDownloads.length - 1];
+      expect(wkDl.download).toBe('AlloFlow-week-strip.html');
+      expect(await wkDl.blob.text()).toContain('5-Day Week Strip:');
+      await act(async () => { certBtn.click(); });
+      const certDl = capturedDownloads[capturedDownloads.length - 1];
+      expect(certDl.download).toBe('AlloFlow-trail-certificate.html');
+      expect(await certDl.blob.text()).toContain('Trail Milestone Certificate');
+
+      await act(async () => { panelRoot.unmount(); });
+    } finally {
+      dom.window.HTMLElement.prototype.getClientRects = origGetClientRects;
+      dom.window.URL.createObjectURL = origCreateObjectURL;
+      dom.window.URL.revokeObjectURL = origRevokeObjectURL;
+      restoreGlobals();
+    }
   });
 });

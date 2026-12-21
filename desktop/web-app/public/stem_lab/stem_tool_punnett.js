@@ -4345,7 +4345,7 @@ window.StemLab = window.StemLab || {
                   ),
                   h('input', {
                     id: 'punnett-chi2-n-slider', type: 'range', min: 16, max: 320, step: 16, value: sampleN,
-                    'aria-valuetext': trFmt('stem.punnett.w42_chi2_n_vt', '{n} offspring', { n: sampleN }),
+                    'aria-valuetext': __alloT('stem.punnett.w42_chi2_n_vt', '{n} offspring').replace('{n}', sampleN),
                     onChange: function(e) { setChiState({ sampleN: parseInt(e.target.value, 10) || 64 }); },
                     style: { width: '100%' }
                   })
@@ -4561,7 +4561,7 @@ window.StemLab = window.StemLab || {
                 ),
                 h('input', {
                   id: 'punnett-bayes-kids-slider', type: 'range', min: 0, max: 8, step: 1, value: unaffectedKids,
-                  'aria-valuetext': trFmt('stem.punnett.w42_bayes_kids_vt', '{k} unaffected children', { k: unaffectedKids }),
+                  'aria-valuetext': __alloT('stem.punnett.w42_bayes_kids_vt', '{k} unaffected children').replace('{k}', unaffectedKids),
                   onChange: function(e) { setBState({ unaffectedKids: parseInt(e.target.value, 10) || 0 }); },
                   style: { width: '100%' }
                 })
@@ -5844,7 +5844,7 @@ window.StemLab = window.StemLab || {
                   h('label', { htmlFor: 'punnett-pop-frequency', className: 'text-[0.6875rem] font-bold text-slate-600 block mb-1' }, 'Starting Allele Frequency (p = ' + popFreqA.toFixed(2) + ', q = ' + (1 - popFreqA).toFixed(2) + ')'),
                   h('input', {
                     id: 'punnett-pop-frequency', type: 'range', min: '0.01', max: '0.99', step: '0.01', value: popFreqA,
-                    'aria-valuetext': trFmt('stem.punnett.w42_pop_freq_vt', 'p equals {p}, q equals {q}', { p: popFreqA.toFixed(2), q: (1 - popFreqA).toFixed(2) }),
+                    'aria-valuetext': __alloT('stem.punnett.w42_pop_freq_vt', 'p equals {p}, q equals {q}').replace('{p}', popFreqA.toFixed(2)).replace('{q}', (1 - popFreqA).toFixed(2)),
                     onChange: function(e) { upd('popFreqA', parseFloat(e.target.value)); },
                     className: 'pun-range', style: { '--pun-fill': punR2(Math.max(0, Math.min(1, (popFreqA - 0.01) / 0.98))) * 100 + '%' }
                   })
@@ -5855,7 +5855,7 @@ window.StemLab = window.StemLab || {
                   h('label', { htmlFor: 'punnett-pop-size', className: 'text-[0.6875rem] font-bold text-slate-600 block mb-1' }, 'Population Size: ' + popSize),
                   h('input', {
                     id: 'punnett-pop-size', type: 'range', min: '10', max: '1000', step: '10', value: popSize,
-                    'aria-valuetext': trFmt('stem.punnett.w42_pop_size_vt', '{n} individuals', { n: popSize }),
+                    'aria-valuetext': __alloT('stem.punnett.w42_pop_size_vt', '{n} individuals').replace('{n}', popSize),
                     onChange: function(e) { upd('popSize', parseInt(e.target.value, 10)); },
                     className: 'pun-range', style: { '--pun-fill': punR2(Math.max(0, Math.min(1, (popSize - 10) / 990))) * 100 + '%' }
                   })
@@ -5866,7 +5866,7 @@ window.StemLab = window.StemLab || {
                   h('label', { htmlFor: 'punnett-pop-generations', className: 'text-[0.6875rem] font-bold text-slate-600 block mb-1' }, 'Generations: ' + popGens),
                   h('input', {
                     id: 'punnett-pop-generations', type: 'range', min: '10', max: '100', step: '5', value: popGens,
-                    'aria-valuetext': trFmt('stem.punnett.w42_pop_gens_vt', '{n} generations', { n: popGens }),
+                    'aria-valuetext': __alloT('stem.punnett.w42_pop_gens_vt', '{n} generations').replace('{n}', popGens),
                     onChange: function(e) { upd('popGens', parseInt(e.target.value, 10)); },
                     className: 'pun-range', style: { '--pun-fill': punR2(Math.max(0, Math.min(1, (popGens - 10) / 90))) * 100 + '%' }
                   })
@@ -5877,7 +5877,7 @@ window.StemLab = window.StemLab || {
                   h('label', { htmlFor: 'punnett-pop-selection', className: 'text-[0.6875rem] font-bold text-slate-600 block mb-1' }, 'Selection Against aa Genotype (s = ' + popSelection.toFixed(2) + ')'),
                   h('input', {
                     id: 'punnett-pop-selection', type: 'range', min: '0', max: '1', step: '0.05', value: popSelection,
-                    'aria-valuetext': trFmt('stem.punnett.w42_pop_sel_vt', 'selection s equals {s}', { s: popSelection.toFixed(2) }),
+                    'aria-valuetext': __alloT('stem.punnett.w42_pop_sel_vt', 'selection s equals {s}').replace('{s}', popSelection.toFixed(2)),
                     onChange: function(e) { upd('popSelection', parseFloat(e.target.value)); },
                     className: 'pun-range pun-range-amber', style: { '--pun-fill': punR2(Math.max(0, Math.min(1, (popSelection - 0) / 1))) * 100 + '%' }
                   })
@@ -5888,7 +5888,7 @@ window.StemLab = window.StemLab || {
                   h('label', { htmlFor: 'punnett-pop-mutation', className: 'text-[0.6875rem] font-bold text-slate-600 block mb-1' }, 'Symmetric Mutation Rate (\u03BC = ' + popMutation.toFixed(4) + ')'),
                   h('input', {
                     id: 'punnett-pop-mutation', type: 'range', min: '0', max: '0.01', step: '0.0005', value: popMutation,
-                    'aria-valuetext': trFmt('stem.punnett.w42_pop_mut_vt', 'mutation rate {m}', { m: popMutation.toFixed(4) }),
+                    'aria-valuetext': __alloT('stem.punnett.w42_pop_mut_vt', 'mutation rate {m}').replace('{m}', popMutation.toFixed(4)),
                     onChange: function(e) { upd('popMutation', parseFloat(e.target.value)); },
                     className: 'pun-range pun-range-red', style: { '--pun-fill': punR2(Math.max(0, Math.min(1, (popMutation - 0) / 0.01))) * 100 + '%' }
                   })
@@ -6732,7 +6732,7 @@ window.StemLab = window.StemLab || {
                       h('label', { htmlFor: 'fd-' + sl.key, className: 'block text-[0.6875rem] font-bold text-slate-700 mb-1' },
                         sl.label + ': ', h('span', { className: 'font-mono text-violet-700' }, sl.val)),
                       h('input', { id: 'fd-' + sl.key, type: 'range', min: sl.min, max: sl.max, step: sl.step, value: sl.val,
-                        'aria-valuetext': trFmt('stem.punnett.w42_fd_slider_vt', '{lbl}: {val}', { lbl: sl.label, val: sl.val }),
+                        'aria-valuetext': __alloT('stem.punnett.w42_fd_slider_vt', '{lbl}: {val}').replace('{lbl}', sl.label).replace('{val}', sl.val),
                         onChange: function(e) { var p = {}; p[sl.key] = parseInt(e.target.value, 10); setIQ(p); },
                         className: 'w-full' }));
                   })

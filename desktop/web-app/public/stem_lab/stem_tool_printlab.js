@@ -4025,8 +4025,8 @@
             viewBox: '0 0 400 92',
             role: 'img',
             'data-pl-fig': 'pipeline',
-            'aria-label': __alloT('stem.printlab.pipeline_svg_aria', 'Print Lab workflow pipeline currently on step {step} of 4 ({tab}), printer bed {bed} millimeters, preflight status {status}.')
-              .replace('{step}', String(activeStepIdx + 1)).replace('{tab}', activeTab).replace('{bed}', bedW + ' by ' + bedD + ' by ' + bedH).replace('{status}', preflightStatus),
+            'aria-label': __alloT('stem.printlab.pipeline_svg_aria', 'Print Lab workflow pipeline currently on step {step} of 4 ({tab}), printer bed {w} by {d} by {h} millimeters, preflight status {status}.')
+              .replace('{step}', String(activeStepIdx + 1)).replace('{tab}', activeTab).replace('{w}', String(bedW)).replace('{d}', String(bedD)).replace('{h}', String(bedH)).replace('{status}', preflightStatus),
             style: { width: '100%', maxWidth: 460, height: 'auto', display: 'block', flex: '1 1 300px' }
           },
             h('text', { x: 10, y: 20, fill: isContrast ? '#ffff00' : '#67e8f9', fontSize: 18, fontWeight: 900, fontFamily: 'system-ui, sans-serif', letterSpacing: '0.04em' }, 'FABRICATION PIPELINE'),

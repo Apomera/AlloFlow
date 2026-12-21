@@ -12,12 +12,12 @@ describe('project-load error announcement accessibility', () => {
   });
 
   it('announces invalid and unreadable projects once through the accessible toast path', () => {
-    expect(source).toContain("addToast(t('errors.project_file_invalid') || t('toasts.invalid_project_file') || 'This project file is not valid.', 'error')");
-    expect(source).toContain("addToast(t('errors.project_file_load_failed') || t('toasts.project_load_failed') || 'The project file could not be loaded.', 'error')");
-    expect(source.match(/errors\.project_file_invalid/g)).toHaveLength(1);
+    // ad0d7b53b8 unified invalid-shape project JSON into the ownership-guarded catch path.
+    expect(source).toContain("if (!Array.isArray(lifecycleHistory)) throw new Error('Project JSON does not contain a history array.');");
+    expect(source).toContain("t('errors.project_file_load_failed') || t('toasts.project_load_failed') || 'The project file could not be loaded.'");
     // "Once" means once PER FAILURE, and counting call sites was a proxy for it
     // that broke as soon as the silent paths were fixed. There are now three
-    // mutually exclusive ways a project load can fail -- the parse throwing,
+    // mutually exclusive ways a project load can fail -- the parse/validation throwing,
     // reader.onerror, and readAsText itself throwing -- and the last two used to
     // announce NOTHING, so a read failure left the user with no feedback at all.
     // Each announces exactly once and each is ownership-guarded, so a superseded
@@ -25,7 +25,7 @@ describe('project-load error announcement accessibility', () => {
     // Anchor every marker from the project-load region: this file has an
     // earlier, unrelated FileReader whose onerror/onabort/readAsText would
     // otherwise be matched instead, silently slicing the wrong function.
-    const at = source.indexOf('errors.project_file_invalid');
+    const at = source.indexOf("if (!Array.isArray(lifecycleHistory)) throw new Error(");
     expect(at).toBeGreaterThan(-1);
     const from = (needle, start) => source.indexOf(needle, start);
     const loadFailPaths = [

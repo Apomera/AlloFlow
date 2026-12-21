@@ -17775,7 +17775,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       return h('button', { type: 'button',
                         key: L.id,
                         onClick: function () { updI('aiLevel', L.id); },
-                        'aria-label': 'Reading level: ' + L.label + (active ? ' (selected)' : ''),
+                        'aria-label': __alloT(active ? 'stem.beehive.reading_level_selected_aria' : 'stem.beehive.reading_level_aria', active ? 'Reading level: {label} (selected)' : 'Reading level: {label}').replace('{label}', L.label),
                         'aria-pressed': active,
                         className: 'px-2 py-1 rounded text-[0.6875rem] font-bold ' + (active ? 'bg-amber-500 text-amber-950' : 'transition-colors motion-reduce:transition-none bg-amber-950 text-amber-300 border border-amber-500/40 hover:bg-amber-800')
                       }, L.label);
@@ -17808,7 +17808,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 420 96',
                   role: 'img',
                   focusable: 'false',
-                  'aria-label': 'Temporal polyethism spatial progression from inner brood nest to outdoor meadow: ' + fmtPop(nurseCount) + ' nurses, ' + fmtPop(builderCount) + ' wax builders, ' + fmtPop(guardCount + fannerCount) + ' entrance guards and fanners, and ' + fmtPop(foragerCount + scoutCount) + ' outdoor foragers and scouts.',
+                  'aria-label': __alloT('stem.beehive.polyethism_svg_aria', 'Temporal polyethism spatial progression from inner brood nest to outdoor meadow: {nurses} nurses, {builders} wax builders, {guards} entrance guards and fanners, and {foragers} outdoor foragers and scouts.').replace('{nurses}', fmtPop(nurseCount)).replace('{builders}', fmtPop(builderCount)).replace('{guards}', fmtPop(guardCount + fannerCount)).replace('{foragers}', fmtPop(foragerCount + scoutCount)),
                   className: 'w-full h-auto block rounded-lg border border-amber-700/40 bg-amber-950/60'
                 },
                   h('text', { x: 12, y: 15, fill: '#fef3c7', fontSize: 9.5, fontWeight: 'bold' }, 'Inner Brood Core'),
@@ -17865,7 +17865,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     viewBox: '0 0 420 102',
                     role: 'img',
                     focusable: 'false',
-                    'aria-label': 'Nectar to honey moisture reduction schematic from 80 percent water floral nectar to under 18.6 percent wax-capped honey. Current stores: ' + honey + ' pounds floral honey' + (fedSyrupLbs > 0 ? ' plus ' + fedSyrupLbs + ' pounds fed sugar syrup survival fuel' : '') + '.',
+                    'aria-label': fedSyrupLbs > 0
+                      ? __alloT('stem.beehive.honey_moisture_syrup_svg_aria', 'Nectar to honey moisture reduction schematic from 80 percent water floral nectar to under 18.6 percent wax-capped honey. Current stores: {honey} pounds floral honey plus {syrup} pounds fed sugar syrup survival fuel.').replace('{honey}', honey).replace('{syrup}', fedSyrupLbs)
+                      : __alloT('stem.beehive.honey_moisture_svg_aria', 'Nectar to honey moisture reduction schematic from 80 percent water floral nectar to under 18.6 percent wax-capped honey. Current stores: {honey} pounds floral honey.').replace('{honey}', honey),
                     className: 'w-full h-auto block rounded-lg border border-amber-700/40 bg-amber-950/60 mb-2'
                   },
                     h('rect', { x: 8, y: 8, width: 88, height: 54, rx: 6, fill: 'rgba(14,116,144,0.35)', stroke: '#38bdf8', strokeWidth: 1 }),

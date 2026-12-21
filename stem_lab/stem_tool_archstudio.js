@@ -8240,6 +8240,13 @@ function __alloAST(k, fb) {
             #arch-studio-region .arch-workspace-bar{gap:8px;padding:6px 9px}
             #arch-studio-region .arch-workspace-bar .arch-studio-view-switch button{padding:7px 9px!important}
           }
+          @media(max-height:520px){
+            #arch-studio-region{height:auto!important;min-height:100%;overflow:visible!important}
+            #arch-studio-region .arch-studio-main{height:auto!important;min-height:0!important;overflow:visible!important}
+            #arch-studio-region .arch-studio-viewport{min-height:0!important;overflow:visible!important}
+            #arch-studio-region .arch-workspace-content{overflow:visible!important}
+            #arch-studio-region .arch-studio-stage{height:auto!important;min-height:220px!important}
+          }
           @media(min-width:1101px){
             #arch-studio-region .arch-studio-brand{flex:1 1 300px!important}
             #arch-studio-region .arch-workspace-button{padding-inline:9px!important}

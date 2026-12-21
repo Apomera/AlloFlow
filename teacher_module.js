@@ -14178,7 +14178,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
             setSelectedStudentId(entry.studentId);
             setDashboardView("detail");
           },
-          className: "text-xs font-bold px-2.5 py-1 rounded-full bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 transition-colors motion-reduce:transition-none",
+          className: "min-h-11 inline-flex items-center text-xs font-bold px-2.5 py-1 rounded-full bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 transition-colors motion-reduce:transition-none",
           "data-testid": `triage-student-${entry.studentId}`
         },
         entry.studentName,
@@ -14199,7 +14199,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         {
           type: "button",
           onClick: handleBulkMarkGraded,
-          className: "text-xs font-bold text-green-700 bg-green-50 hover:bg-green-100 border border-green-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none",
+          className: "min-h-11 inline-flex items-center text-xs font-bold text-green-700 bg-green-50 hover:bg-green-100 border border-green-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none",
           title: t("dashboard.bulk.mark_graded_tooltip") || "Mark all currently-filtered students as graded"
         },
         /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, _alloW2DT("teacher.ui.mark_all_graded", "\u2705 Mark all graded")),
@@ -14209,7 +14209,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         {
           type: "button",
           onClick: handleBulkUnmarkGraded,
-          className: "text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none",
+          className: "min-h-11 inline-flex items-center text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none",
           title: t("dashboard.bulk.unmark_graded_tooltip") || "Clear graded flag on all currently-filtered students"
         },
         /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, _alloW2DT("teacher.ui.clear_graded", "\u2B1C Clear graded")),
@@ -14220,7 +14220,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
           type: "button",
           onClick: handleBulkExportNotebooksPDF,
           disabled: filteredNotebookCount === 0,
-          className: "text-xs font-bold text-violet-800 bg-violet-50 hover:bg-violet-100 border border-violet-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
+          className: "min-h-11 inline-flex items-center text-xs font-bold text-violet-800 bg-violet-50 hover:bg-violet-100 border border-violet-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
           title: filteredNotebookCount === 0 ? t("dashboard.bulk.no_notebook_in_filter") || "No filtered students have notebook entries" : t("dashboard.bulk.export_notebooks_tooltip") || "Export all filtered students' notebooks as one PDF (cut-apart classroom set)"
         },
         /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, _alloW2DT("teacher.ui.export_notebooks", "\u{1F4D3} Export notebooks ("), filteredNotebookCount, ")"),
@@ -14232,7 +14232,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
           "data-testid": "teacher-bulk-export-notebooks-html",
           onClick: handleBulkExportNotebooksHtml,
           disabled: filteredNotebookCount === 0,
-          className: "text-xs font-bold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
+          className: "min-h-11 inline-flex items-center text-xs font-bold text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
           title: filteredNotebookCount === 0 ? "No filtered students have notebook entries" : "Export all filtered students' study notebooks as a fast, offline-safe HTML study packet (CSP-hardened)"
         },
         /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, "\u{1F4C4} Export Notebook HTML (", filteredNotebookCount, ")"),
@@ -14243,7 +14243,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
           type: "button",
           onClick: handleBulkExportAdventurePortfolios,
           disabled: filteredAdventureCount === 0,
-          className: "text-xs font-bold text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
+          className: "min-h-11 inline-flex items-center text-xs font-bold text-purple-800 bg-purple-50 hover:bg-purple-100 border border-purple-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
           title: filteredAdventureCount === 0 ? "No filtered students have Adventure sessions" : "Export all filtered students' Adventure writing portfolios as a printable HTML pack"
         },
         /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, "\u{1F5FA}\uFE0F Export Adventure portfolios (", filteredAdventureCount, ")"),
@@ -14255,7 +14255,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
           "data-testid": "teacher-bulk-export-persona-portfolios",
           onClick: handleBulkExportPersonaPortfolios,
           disabled: filteredPersonaCount === 0,
-          className: "text-xs font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
+          className: "min-h-11 inline-flex items-center text-xs font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
           title: filteredPersonaCount === 0 ? "No filtered students have Persona reflections or Role Swaps" : "Export all filtered students' Persona inquiry portfolios as a printable HTML pack (private transcripts excluded)"
         },
         /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, "\u{1F3AD} Export Persona portfolios (", filteredPersonaCount, ")"),
@@ -14267,7 +14267,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
           "data-testid": "teacher-bulk-export-socratic-sheets",
           onClick: handleBulkExportSocraticSheets,
           disabled: filteredSocraticCount === 0,
-          className: "text-xs font-bold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
+          className: "min-h-11 inline-flex items-center text-xs font-bold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
           title: filteredSocraticCount === 0 ? "No filtered students have submitted Socratic check-ins or offline study notes" : "Export all filtered students' Socratic Teach-Back check-ins and offline study notes as a printable HTML pack (private scratchpad chat excluded)"
         },
         /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, "\u{1F4AC} Export Socratic sheets (", filteredSocraticCount, ")"),
@@ -14279,7 +14279,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
           "data-testid": "teacher-bulk-export-dbq-portfolios",
           onClick: handleBulkExportDbqPortfolios,
           disabled: filteredDbqCount === 0,
-          className: "text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
+          className: "min-h-11 inline-flex items-center text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
           title: filteredDbqCount === 0 ? "No filtered students have DBQ submissions" : "Export all filtered students' DBQ synthesis portfolios as a printable HTML pack"
         },
         /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, "\u{1F4DC} Export DBQ portfolios (", filteredDbqCount, ")"),
@@ -14291,7 +14291,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
           "data-testid": "teacher-bulk-export-triage-html",
           onClick: handleBulkExportTriageSummaryHtml,
           disabled: filteredCount === 0,
-          className: "text-xs font-bold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-400 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
+          className: "min-h-11 inline-flex items-center text-xs font-bold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-400 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
           title: "Export a 1-page printable Class Support Triage & Small-Group Plan HTML sheet for the currently filtered students"
         },
         /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, "\u{1F3AF} Export Triage HTML (", filteredCount, ")"),
@@ -14303,7 +14303,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
           "data-testid": "teacher-bulk-export-master-portfolios",
           onClick: handleBulkExportMasterPortfoliosHtml,
           disabled: filteredCount === 0,
-          className: "text-xs font-bold text-indigo-950 bg-indigo-100 hover:bg-indigo-200 border border-indigo-400 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
+          className: "min-h-11 inline-flex items-center text-xs font-bold text-indigo-950 bg-indigo-100 hover:bg-indigo-200 border border-indigo-400 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
           title: "Export a single page-broken, printable Classroom Conference / IEP Portfolio HTML packet containing every currently filtered student's work, Teacher Grade Overrides, and comments"
         },
         /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, "\u{1F4C1} Export All Portfolios (", filteredCount, ")"),
@@ -14314,7 +14314,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
           type: "button",
           onClick: handleBulkGenerateFeedback,
           disabled: filteredNotebookCount === 0 || !!_teacherAiDoor(t)?.disabled,
-          className: "text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
+          className: "min-h-11 inline-flex items-center text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-2 sm:px-2.5 py-1 rounded-full transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed",
           title: _teacherAiDoor(t)?.title || (filteredNotebookCount === 0 ? t("dashboard.bulk.no_notebook_in_filter") || "No filtered students have notebook entries" : t("dashboard.bulk.feedback_tooltip") || "AI generates one short feedback note per student, ready to print + hand back")
         },
         /* @__PURE__ */ React.createElement("span", { className: "hidden sm:inline" }, _alloW2DT("teacher.ui.ai_feedback_sheets", "\u{1F4AC} AI feedback sheets ("), filteredNotebookCount, ")"),
@@ -14357,7 +14357,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       {
         type: "button",
         onClick: () => setStudentSearch(""),
-        className: "text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700",
+        className: "min-h-11 inline-flex items-center text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700",
         "data-testid": "teacher-roster-search-clear"
       },
       "Clear (",
@@ -14383,7 +14383,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         key,
         "data-testid": `teacher-filter-${key}`,
         onClick: () => setStudentFilter(key),
-        className: "text-xs font-bold px-3 py-1.5 rounded-full transition-all motion-reduce:transition-none border " + (studentFilter === key ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50")
+        className: "min-h-11 inline-flex items-center text-xs font-bold px-3 py-1.5 rounded-full transition-all motion-reduce:transition-none border " + (studentFilter === key ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50")
       },
       label,
       " (",

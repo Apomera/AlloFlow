@@ -6,6 +6,53 @@
 
   var api = window.AlloPacketCat;
   var POOL_INDEX_URL = 'packets_cat_pools/index.json';
+  function studioHelpers() { return window.AlloPacketStudioHelpers || null; }
+  function safeJsonParse(raw, opts) {
+    var h = studioHelpers();
+    if (h && typeof h.safeJsonParse === 'function') return h.safeJsonParse(raw, opts);
+    var fb = opts && Object.prototype.hasOwnProperty.call(opts, 'fallback') ? opts.fallback : null;
+    var throwErr = !!(opts && opts.throwOnError);
+    try {
+      var text = String(raw == null ? '' : raw);
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+      return JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    } catch (e) { if (throwErr) throw e; return fb; }
+  }
+  function isFileWithinLimit(f, maxBytes) {
+    var h = studioHelpers();
+    if (h && typeof h.isFileWithinLimit === 'function') return h.isFileWithinLimit(f, maxBytes);
+    return !!(f && typeof f.size === 'number' && Number.isFinite(f.size) && f.size >= 0 && f.size <= maxBytes);
+  }
+  function copyTextSafe(text, onOk, onFail) {
+    var h = studioHelpers();
+    if (h && typeof h.copyTextSafe === 'function') {
+      h.copyTextSafe(text, document, window, { onOk: onOk, onFail: onFail });
+      return;
+    }
+    var runFb = function () {
+      var ok = false;
+      try {
+        if (document.body && typeof document.execCommand === 'function') {
+          var prev = document.activeElement;
+          var ta = document.createElement('textarea');
+          ta.value = String(text == null ? '' : text);
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          try { if (typeof ta.focus === 'function') ta.focus(); ta.select(); ok = !!document.execCommand('copy'); }
+          finally { if (ta.parentNode) ta.parentNode.removeChild(ta); if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} } }
+        }
+      } catch (_) { ok = false; }
+      if (ok) { if (typeof onOk === 'function') onOk(); } else if (typeof onFail === 'function') onFail();
+    };
+    try {
+      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+        window.navigator.clipboard.writeText(String(text == null ? '' : text)).then(function () { if (typeof onOk === 'function') onOk(); }, runFb);
+        return;
+      }
+    } catch (_) {}
+    runFb();
+  }
   var $ = function (id) { return (typeof document !== 'undefined' && document) ? document.getElementById(id) : null; };
   var el = function (tag, cls, text) {
     var n = document.createElement(tag);
@@ -88,9 +135,7 @@
       if (!ls || typeof ls.getItem !== 'function') return null;
       var raw = ls.getItem(CAT_PREFS_KEY);
       if (!raw) return null;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = safeJsonParse(raw);
       return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
     } catch (_) {
       return null;
@@ -153,28 +198,7 @@
         copyBtn.textContent = 'Copied';
         window.setTimeout(function () { copyBtn.textContent = 'Copy family note'; }, 2000);
       };
-      var execFallback = function () {
-        try {
-          var ta = document.createElement('textarea');
-          ta.value = copyPayload;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          var prevFocus = document.activeElement;
-          document.body.appendChild(ta);
-          if (typeof ta.focus === 'function') ta.focus();
-          ta.select();
-          var ok = document.execCommand && document.execCommand('copy');
-          document.body.removeChild(ta);
-          if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
-          if (ok) done();
-        } catch (_) {}
-      };
-      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-        window.navigator.clipboard.writeText(copyPayload).then(done, execFallback);
-      } else {
-        execFallback();
-      }
+      copyTextSafe(copyPayload, done);
     });
     bar.appendChild(copyBtn);
     box.appendChild(bar);
@@ -931,30 +955,7 @@
         var txt = missedRehearseWords.slice(0, 20).join(', ');
         var onOk = function () { cpMissedBtn.textContent = 'Copied missed words'; };
         var onFail = function () { cpMissedBtn.textContent = 'Copy unavailable'; };
-        var viaTa = function () {
-          try {
-            if (!document.body || typeof document.execCommand !== 'function') return false;
-            var prev = document.activeElement;
-            var ta = document.createElement('textarea');
-            ta.value = txt;
-            ta.readOnly = true;
-            ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.focus();
-            ta.select();
-            var ok = false;
-            try { ok = !!document.execCommand('copy'); } catch (_) { ok = false; }
-            document.body.removeChild(ta);
-            if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
-            return ok;
-          } catch (_) { return false; }
-        };
-        var fb = function () { if (viaTa()) onOk(); else onFail(); };
-        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-          window.navigator.clipboard.writeText(txt).then(onOk, fb);
-        } else {
-          fb();
-        }
+        copyTextSafe(txt, onOk, onFail);
       });
       wcWrap.appendChild(cpMissedBtn);
       nextBox.appendChild(wcWrap);
@@ -972,14 +973,30 @@
   }
 
   function downloadBlob(name, blob) {
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
+    var h = studioHelpers();
+    if (h && typeof h.downloadBlob === 'function') {
+      return h.downloadBlob(document, window, name, blob, undefined, { revokeMs: 5000 });
+    }
+    if (!window.URL || typeof window.URL.createObjectURL !== 'function') return false;
+    var url = '';
+    try {
+      url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.hidden = true;
+      document.body.appendChild(a);
+      try {
+        a.click();
+      } finally {
+        a.remove();
+      }
+      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
+      return true;
+    } catch (_) {
+      if (url) { try { URL.revokeObjectURL(url); } catch (__) {} }
+      return false;
+    }
   }
 
   function downloadFile(name, text, type) {
@@ -1327,7 +1344,7 @@
         var f = $('cat-open-file').files && $('cat-open-file').files[0];
         $('cat-open-file').value = '';
         if (!f || typeof f.arrayBuffer !== 'function') return;
-        if (typeof f.size === 'number' && f.size > 10 * 1024 * 1024) {
+        if (!isFileWithinLimit(f, 10 * 1024 * 1024)) {
           if ($('cat-setup-said')) $('cat-setup-said').textContent = 'That file is over 10 MB. Choose a smaller activity HTML file.';
           return;
         }
@@ -1340,14 +1357,12 @@
         var f = $('cat-local-pool-file').files && $('cat-local-pool-file').files[0];
         $('cat-local-pool-file').value = '';
         if (!f || typeof f.text !== 'function') return;
-        if (typeof f.size === 'number' && f.size > 50 * 1024 * 1024) {
+        if (!isFileWithinLimit(f, 50 * 1024 * 1024)) {
           if ($('cat-setup-said')) $('cat-setup-said').textContent = 'That pool file is too large (max 50 MB).';
           return;
         }
         f.text().then(function (txt) {
-          var parsed = JSON.parse(txt, function (k, v) {
-            return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-          });
+          var parsed = safeJsonParse(txt, { throwOnError: true });
           if (!parsed || parsed.format !== 'alloflow-cat-pool/1' || !Array.isArray(parsed.items) || !parsed.items.length) {
             throw new Error('Not a valid CAT audio pool JSON');
           }
@@ -1631,25 +1646,9 @@
           window.setTimeout(function () { btn.textContent = 'Copy examiner directions'; }, 2000);
           if ($('cat-setup-said')) $('cat-setup-said').textContent = 'Copied examiner directions to clipboard.';
         };
-        var execFallback = function () {
-          try {
-            if (document.body && typeof document.execCommand === 'function') {
-              var ta = document.createElement('textarea');
-              ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-              document.body.appendChild(ta); ta.focus(); ta.select();
-              var ok = document.execCommand('copy'); document.body.removeChild(ta);
-              if (ok) { onCopied(); return; }
-            }
-          } catch (_) {}
+        copyTextSafe(text, onCopied, function () {
           if ($('cat-setup-said')) $('cat-setup-said').textContent = 'Could not copy examiner directions on this browser.';
-        };
-        try {
-          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-            window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
-          } else {
-            execFallback();
-          }
-        } catch (_) { execFallback(); }
+        });
       });
       beginBtn.parentNode.appendChild(btn);
     }
@@ -1712,25 +1711,9 @@
           window.setTimeout(function () { btn.textContent = 'Copy score summary'; }, 2000);
           if ($('cat-done-said')) $('cat-done-said').textContent = 'Copied score summary to clipboard.';
         };
-        var execFallback = function () {
-          try {
-            if (document.body && typeof document.execCommand === 'function') {
-              var ta = document.createElement('textarea');
-              ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-              document.body.appendChild(ta); ta.focus(); ta.select();
-              var ok = document.execCommand('copy'); document.body.removeChild(ta);
-              if (ok) { onCopied(); return; }
-            }
-          } catch (_) {}
+        copyTextSafe(text, onCopied, function () {
           if ($('cat-done-said')) $('cat-done-said').textContent = 'Could not copy score summary on this browser.';
-        };
-        try {
-          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-            window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
-          } else {
-            execFallback();
-          }
-        } catch (_) { execFallback(); }
+        });
       });
       anchor.parentNode.insertBefore(btn, anchor.nextSibling);
 
@@ -1874,7 +1857,7 @@
           try {
             var rawCatUdl = window.localStorage && window.localStorage.getItem('alloflow-packets-packs-udl/1');
             if (rawCatUdl) {
-              var pUdl = JSON.parse(rawCatUdl, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+              var pUdl = safeJsonParse(rawCatUdl, { throwOnError: true });
               if (pUdl && typeof pUdl === 'object') {
                 if (typeof pUdl.fontFamily === 'string') catUdl.fontFamily = pUdl.fontFamily.trim().toLowerCase();
                 if (typeof pUdl.pageSize === 'string') catUdl.pageSize = pUdl.pageSize.trim().toLowerCase();

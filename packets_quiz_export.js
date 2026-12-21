@@ -11,6 +11,22 @@
 
   var DRAFT_KIND = 'alloflow-quiz-draft/1';
 
+  function studioHelpers() {
+    return (root && root.AlloPacketStudioHelpers) ? root.AlloPacketStudioHelpers : null;
+  }
+  function parseJsonStrict(raw) {
+    var sh = studioHelpers();
+    if (sh && typeof sh.safeJsonParse === 'function') return sh.safeJsonParse(raw, { throwOnError: true });
+    return JSON.parse(String(raw || '').replace(/^\uFEFF/, ''), function (k, v) {
+      return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+    });
+  }
+  function fileWithinLimit(file, maxBytes) {
+    var sh = studioHelpers();
+    if (sh && typeof sh.isFileWithinLimit === 'function') return sh.isFileWithinLimit(file, maxBytes);
+    return !!(file && typeof file.size === 'number' && Number.isFinite(file.size) && file.size >= 0 && file.size <= maxBytes);
+  }
+
   var STARTER_TEMPLATES = [
     {
       id: 'k2_phonics',
@@ -68,6 +84,8 @@
   }
 
   function escHtml(v) {
+    var sh = studioHelpers();
+    if (sh && typeof sh.escHtml === 'function') return sh.escHtml(v);
     return String(v == null ? '' : v)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -846,9 +864,7 @@
   function extractCodeNamesFromRoster(rawText) {
     var parsed = null;
     try {
-      parsed = JSON.parse(String(rawText || '').replace(/^\uFEFF/, ''), function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      parsed = parseJsonStrict(String(rawText || ''));
     } catch (_) {
       return { ok: false, error: 'Could not read that file as valid JSON.' };
     }
@@ -1263,9 +1279,7 @@
   function parseQuizDraftFile(rawText) {
     var parsed = null;
     try {
-      parsed = JSON.parse(String(rawText || '').replace(/^\uFEFF/, ''), function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      parsed = parseJsonStrict(String(rawText || ''));
     } catch (_) {
       return { ok: false, error: 'Could not read that file as valid JSON.' };
     }
@@ -1393,8 +1407,14 @@
 
   function downloadBlob(doc, win, fileName, text, mime) {
     var blobParts = Array.isArray(text) ? text : [text];
+    var resolvedMime = mime || 'text/html;charset=utf-8';
+    var B = win && typeof win.Blob === 'function' ? win.Blob : (typeof Blob === 'function' ? Blob : null);
+    var sh = studioHelpers();
+    if (sh && typeof sh.downloadBlob === 'function' && B && win && win.URL && typeof win.URL.createObjectURL === 'function') {
+      return sh.downloadBlob(doc, win, fileName, new B(blobParts, { type: resolvedMime }), resolvedMime, { revokeMs: 15000 });
+    }
     var url = win.URL && typeof win.URL.createObjectURL === 'function'
-      ? win.URL.createObjectURL(new win.Blob(blobParts, { type: mime || 'text/html;charset=utf-8' })) : '';
+      ? win.URL.createObjectURL(new win.Blob(blobParts, { type: resolvedMime })) : '';
     if (!url) return false;
     var a = doc.createElement('a');
     a.href = url;
@@ -1531,7 +1551,7 @@
         var f = $('qe-bank-file').files && $('qe-bank-file').files[0];
         $('qe-bank-file').value = '';
         if (!f) return;
-        if (typeof f.size === 'number' && f.size > 2 * 1024 * 1024) {
+        if (typeof f.size === 'number' && !fileWithinLimit(f, 2 * 1024 * 1024)) {
           $('qe-status').textContent = 'That quiz bank file is over 2 MB. Choose a smaller CSV, TSV, or TXT file.';
           return;
         }
@@ -1564,7 +1584,7 @@
         var f = $('qe-packet-file').files && $('qe-packet-file').files[0];
         $('qe-packet-file').value = '';
         if (!f) return;
-        if (typeof f.size === 'number' && f.size > 10 * 1024 * 1024) {
+        if (typeof f.size === 'number' && !fileWithinLimit(f, 10 * 1024 * 1024)) {
           $('qe-status').textContent = 'That HTML packet file is over 10 MB. Choose a smaller packet file.';
           return;
         }
@@ -1652,7 +1672,7 @@
         var f = $('qe-json-file').files && $('qe-json-file').files[0];
         $('qe-json-file').value = '';
         if (!f) return;
-        if (typeof f.size === 'number' && f.size > 2 * 1024 * 1024) {
+        if (typeof f.size === 'number' && !fileWithinLimit(f, 2 * 1024 * 1024)) {
           $('qe-status').textContent = 'That draft JSON file is over 2 MB. Choose a smaller quiz draft.';
           return;
         }
@@ -1729,7 +1749,7 @@
         var f = $('qe-roster-file').files && $('qe-roster-file').files[0];
         $('qe-roster-file').value = '';
         if (!f) return;
-        if (typeof f.size === 'number' && f.size > 2 * 1024 * 1024) {
+        if (typeof f.size === 'number' && !fileWithinLimit(f, 2 * 1024 * 1024)) {
           $('qe-status').textContent = 'That roster JSON file is over 2 MB. Choose a smaller roster file.';
           return;
         }

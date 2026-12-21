@@ -2582,7 +2582,7 @@ function AtlasTab({ t, onRequestClose, canLaunchTeacherTools, initialHubId, init
                   type="button"
                   onClick={clearSearch}
                   aria-label={t('about.atlas_search_clear_aria') || 'Clear Atlas search'}
-                  className="absolute end-0 top-0 min-h-11 min-w-11 flex items-center justify-center rounded-r-lg text-slate-600 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600"
+                  className="absolute end-0 top-0 min-h-11 min-w-11 flex items-center justify-center rounded-e-lg text-slate-600 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600"
                 >
                   <span aria-hidden="true">&times;</span>
                 </button>
@@ -3421,7 +3421,7 @@ function InfoModal({
               {/* UDL: CAST's definition, the goal, then the three principles in CAST's order (why, what, how). */}
               <section aria-labelledby="about-udl-heading" className="space-y-3">
                 <h4 id="about-udl-heading" className="text-base font-bold text-slate-900">{t('about.what_is_udl') || 'What is UDL?'}</h4>
-                <div className="rounded-r-xl border-s-4 border-indigo-400 bg-indigo-50 px-4 py-3">
+                <div className="rounded-e-xl border-s-4 border-indigo-400 bg-indigo-50 px-4 py-3">
                   <blockquote><p className="text-sm leading-relaxed text-slate-800">{t('about.udl_definition') || 'Universal Design for Learning (UDL) is a framework to improve and optimize teaching and learning for all people based on scientific insights into how humans learn.'}</p></blockquote>
                   <p className="mt-1 text-xs font-semibold text-slate-600">{t('about.udl_definition_source') || 'CAST, the nonprofit that publishes the UDL Guidelines'}</p>
                 </div>

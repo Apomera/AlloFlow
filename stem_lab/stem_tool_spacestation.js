@@ -3061,7 +3061,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h('g',{fill:'#c4d8ee',fontSize:10},[plan.startAltitude,plan.targetAltitude].map(function(alt){
             return h('text',{key:alt,x:52,y:height(alt)+3,textAnchor:'end'},Math.round(alt)+' km');
           }),h('text',{x:60,y:98},'Arrival'),h('text',{x:348,y:98,textAnchor:'end'},(duration/60).toFixed(1)+' min later'))),
-        h('input',{type:'range',min:0,max:1000,value:Math.round(props.fraction*1000),'aria-label':__alloT('stem.spacestation.second_arrival_aria', 'Minutes after arrival'),'aria-valuetext':minutes+' min',
+        h('input',{type:'range',min:0,max:1000,value:Math.round(props.fraction*1000),'aria-label':__alloT('stem.spacestation.second_arrival_aria', 'Minutes after arrival'),'aria-valuetext':__alloAriaFill(__alloT('stem.spacestation.val_minutes', '{minutes} min'), { minutes: minutes }),
           style:{width:'100%',accentColor:'#fbbf24'},onChange:function(e){props.seek(+e.target.value/1000);}})),
       h('div',{className:'iss-experiment-actions'},['Arrival','¼ orbit','½ orbit'].map(function(label,i){
         return h('button',{key:i,type:'button','data-iss-return-step':i,'aria-pressed':props.fraction===i/2,onClick:function(){props.seek(i/2);}},label);
@@ -4945,7 +4945,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('label',{className:'iss-experiment-control',htmlFor:'iss-review-time'},
           h('span',null,'Recorded time',h('strong',{'data-review-time':''},point.time.toFixed(2)+' / '+last.time.toFixed(2)+' s')),
           h('input',{id:'iss-review-time',type:'range',min:0,max:rows.length-1,step:1,value:rows.indexOf(point),
-            'aria-valuetext':point.time.toFixed(2)+' seconds, '+point.gap.toFixed(2)+' metres to the plane',
+            'aria-valuetext':__alloAriaFill(__alloT('stem.spacestation.val_review_time', '{time} seconds, {gap} metres to the plane'), { time: point.time.toFixed(2), gap: point.gap.toFixed(2) }),
             onChange:function(e){go(rows[Number(e.target.value)].time);}})),
         h('div',{className:'iss-experiment-actions'},
           act('Start',function(){go(first.time);},{'data-review-start':''}),
@@ -5413,7 +5413,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('label',{className:'iss-experiment-control',htmlFor:'iss-flight-look'},
           h('span',null,'Inspect pulse and coast',h('strong',null,'+'+shown.seconds.toFixed(2)+' s  ·  '+shown.gap.toFixed(2)+' m gap')),
           h('input',{id:'iss-flight-look',type:'range',min:0,max:plan.burn.samples.length-1,step:1,value:plan.burn.samples.indexOf(shown),
-            'aria-valuetext':shown.seconds.toFixed(2)+' seconds ahead, offset '+shown.offset.toFixed(3)+' metres'+(pair.reference?', comparison '+pair.reference.offset.toFixed(3)+' metres':''),onChange:function(e){time[1](plan.burn.samples[Number(e.target.value)].seconds);}})),
+            'aria-valuetext':pair.reference?__alloAriaFill(__alloT('stem.spacestation.val_flight_look_cmp', '{seconds} seconds ahead, offset {offset} metres, comparison {cmp} metres'), { seconds: shown.seconds.toFixed(2), offset: shown.offset.toFixed(3), cmp: pair.reference.offset.toFixed(3) }):__alloAriaFill(__alloT('stem.spacestation.val_flight_look', '{seconds} seconds ahead, offset {offset} metres'), { seconds: shown.seconds.toFixed(2), offset: shown.offset.toFixed(3) }),onChange:function(e){time[1](plan.burn.samples[Number(e.target.value)].seconds);}})),
         h('div',{className:'iss-experiment-actions'},
           button('Start',function(){time[1](0);},{'data-flight-rewind':''}),
           lead?button('Pulse 1 end',function(){time[1](plan.burn.firstEnd.seconds);},{'data-flight-first-end':''}):null,
@@ -5476,7 +5476,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('label',{className:'iss-experiment-control',htmlFor:'iss-flight-pulse'},
               h('span',null,'Pulse',h('strong',null,seconds[0].toFixed(2)+' s')),
               h('input',{type:'range',min:.25,max:4,step:.25,value:seconds[0],id:'iss-flight-pulse',
-                'aria-valuetext':seconds[0].toFixed(2)+' seconds',onChange:function(e){seconds[1](Number(e.target.value));edit();}})),
+                'aria-valuetext':__alloAriaFill(__alloT('stem.spacestation.val_seconds', '{seconds} seconds'), { seconds: seconds[0].toFixed(2) }),onChange:function(e){seconds[1](Number(e.target.value));edit();}})),
             h('div',{className:'iss-experiment-actions'},button(lead?'Test both':s.paused?'Test pulse':'Pause & test',rehearse,{'data-flight-test':'',disabled:s.propellant<=0}))):null),
         plan?h('div',{className:'iss-flight-comparison','data-flight-compare':''},
           h('div',null,h('b',{style:{color:'#efa9ff'}},'○ '+referenceLabel+'   '),status(plan.coast),' · ',plan.coast.end.offset.toFixed(3),' m · ',plan.coast.end.speed.toFixed(3),' m/s'),
@@ -6632,7 +6632,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h('div',{style:{display:'flex',flexWrap:'wrap',gap:'4px 14px'}},
             h('span',{style:{color:'#ffce69'}},returning?'━━ Trial':'━━ Transfer'),h('span',{style:{color:'#53edff'}},returning?'◯ Full burn':'◯ Original orbit'),returning?null:h('span',{style:{color:'#c4b5fd'}},'━━ Target'),
             props.vectors?h('span',{style:{color:'#76ffae'}},'→ Velocity'):null,props.vectors?h('span',{style:{color:'#ff94d4'}},'→ Gravity'):null),
-          h('label',{style:{display:'flex',alignItems:'center',gap:10}},'View tilt '+tilt[0]+'°',h('input',{type:'range',min:0,max:70,value:tilt[0],'aria-valuetext':tilt[0]+' degrees',style:{flex:1,minWidth:0},onChange:function(e){tilt[1](+e.target.value);}})),
+          h('label',{style:{display:'flex',alignItems:'center',gap:10}},'View tilt '+tilt[0]+'°',h('input',{type:'range',min:0,max:70,value:tilt[0],'aria-valuetext':__alloAriaFill(__alloT('stem.spacestation.val_degrees', '{deg} degrees'), { deg: tilt[0] }),style:{flex:1,minWidth:0},onChange:function(e){tilt[1](+e.target.value);}})),
           returning?h(issSecondBurnPanel,{React:React,plan:plan,trial:trial,fraction:fraction,seek:seekTrial,changeBurn:changeBurn,close:closeTrial,resetKey:preview[0].token}):h('div',null,
           h('strong',{'data-iss-phase-gap':compare.degrees,style:{fontVariantNumeric:'tabular-nums'}},phase+' · '+compare.separation.toFixed(1)+' km apart'),
           h('div',null,!transfer?'Choose a different target altitude to separate the two paths.':props.stage===0?'The cyan ring tracks a second craft in the original circle. Which craft will be ahead at arrival?':
@@ -6649,7 +6649,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               h('g',{fill:'#b5d4f4',fontSize:10},h('text',{x:9,y:12},'Ahead'),h('text',{x:9,y:86},'Behind'),
                 h('text',{x:50,y:curve.y(0)+3},'0°'),h('text',{x:64,y:100},'First burn'),h('text',{x:352,y:100,textAnchor:'end'},'Arrival'))),
             h('input',{type:'range',min:0,max:1000,step:1,value:Math.round(props.progress*1000),style:{width:'100%',accentColor:'#fbbf24'},
-              'aria-label':__alloT('stem.spacestation.transfer_coast_aria', 'Explore coast time in 3-D'),'aria-valuetext':(f.elapsedSeconds/60).toFixed(1)+' min, '+phase,
+              'aria-label':__alloT('stem.spacestation.transfer_coast_aria', 'Explore coast time in 3-D'),'aria-valuetext':__alloAriaFill(__alloT('stem.spacestation.val_coast_time', '{min} min, {phase}'), { min: (f.elapsedSeconds/60).toFixed(1), phase: phase }),
               onChange:function(e){props.seek(+e.target.value/1000,1);}})):null,
           transfer?h('div',{className:'iss-experiment-actions'},
             [['Departure',0,0],['First burn',0,1],['Early coast',.2,1],['Same angle',curve.alignment,1],['Arrival',1,1],['Second burn',1,2]].map(function(step,i){
@@ -23159,7 +23159,7 @@ var i = 0;
             slider('iss-lowg-mass', 'Crew + gear', mass, 'kg', 50, 110, 5, function (value) { change({ lowGMass: value }); }),
             slider('iss-lowg-impulse', 'Push impulse', impulse, 'N·s', 2, 22, 1, function (value) { change({ lowGImpulse: value }); }),
             h('div', { className: 'iss-learning-visual', 'data-iss-lowg-trajectory': trial.status.toLowerCase().replace(' ', '-'), tabIndex: 0, role: 'region', 'aria-label': __alloT('stem.spacestation.lowg_trajectory_scroll', 'Freefall trajectory diagram. Use arrow keys to scroll when needed.') },
-              h('svg', { viewBox: '0 0 620 158', role: 'img', 'aria-label': phase + ' at ' + trial.position.toFixed(2) + ' m. The rail starts at 2.5 m and ends at 2.75 m.',
+              h('svg', { viewBox: '0 0 620 158', role: 'img', 'aria-label': __alloAriaFill(__alloT('stem.spacestation.lowg_svg_aria', '{phase} at {pos} m. The rail starts at 2.5 m and ends at 2.75 m.'), { phase: phase, pos: trial.position.toFixed(2) }),
                 ref: function (node) {
                   if (!node || node.dataset.clock === String(trial.time)) return;
                   node.dataset.clock = String(trial.time);

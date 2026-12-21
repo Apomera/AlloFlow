@@ -459,7 +459,7 @@ describe('host wiring and copy', () => {
   // A fresh {} here on every render restarted the Canvas autosave effect before its 1.5s
   // debounce could fire, so the workspace was never saved while the app kept re-rendering.
   it('keeps the autosave dependency phonemeMastery stable between renders', () => {
-    expect(anti).toContain('const phonemeMastery = useMemo(() => phonemeMasteryStore.scopes?.[wordSoundsMasteryScopeKey] || {}, [phonemeMasteryStore, wordSoundsMasteryScopeKey]);');
+    expect(anti).toContain('const phonemeMastery = useMemo(() => activeMasteryStore.scopes?.[wordSoundsMasteryScopeKey] || {}, [activeMasteryStore, wordSoundsMasteryScopeKey]);');
     expect(anti).not.toContain('const phonemeMastery = phonemeMasteryStore.scopes?.[wordSoundsMasteryScopeKey] || {};');
   });
 

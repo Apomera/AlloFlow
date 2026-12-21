@@ -34,10 +34,10 @@
       { "kind": "new Function", "signature": "new Function('u','return import(u)')", "count": 1, "rationale": "Dynamic import() wrapper preventing esbuild static resolution of pinned Harper WASM ESM bundle" }
     ],
     "view_pdf_audit_module.js": [
-      { "kind": "new Function", "signature": "new Function('u','return import(u)')", "count": 2, "rationale": "Dynamic import() wrappers for pinned ESM helpers (mathml2omml / PDF export) shielded from esbuild bundling" }
+      { "kind": "new Function", "signature": "new Function('u','return import(u)')", "count": 1, "rationale": "Dynamic import() wrapper for pinned ESM helper (mathml2omml / PDF export) shielded from esbuild bundling" }
     ],
     "view_pdf_audit_source.jsx": [
-      { "kind": "new Function", "signature": "new Function('u','return import(u)')", "count": 2, "rationale": "Dynamic import() wrappers for pinned ESM helpers (mathml2omml / PDF export) shielded from esbuild bundling" }
+      { "kind": "new Function", "signature": "new Function('u','return import(u)')", "count": 1, "rationale": "Dynamic import() wrapper for pinned ESM helper (mathml2omml / PDF export) shielded from esbuild bundling" }
     ],
     "voice_module.js": [
       { "kind": "new Function", "signature": "new Function('u','return import(u)')", "count": 2, "rationale": "Dynamic import() capability check and ESM shim for @xenova/transformers CDN loader" }

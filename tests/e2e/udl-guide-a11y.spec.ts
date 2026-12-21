@@ -62,12 +62,14 @@ async function mountGuide(page: Page, overrides: Record<string, unknown> = {}) {
   // real CSS below so geometry-dependent assertions measure something real.
   await page.addStyleTag({
     content: `
-      .min-w-\\[24px\\]{min-width:24px}.min-h-\\[24px\\]{min-height:24px}
+      .min-w-\\[24px\\]{min-width:24px}.min-h-\\[24px\\]{min-height:24px}.min-w-11{min-width:44px}.min-h-11{min-height:44px}.min-h-0{min-height:0}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.overflow-x-hidden{overflow-x:hidden}
       .inline-flex{display:inline-flex}.items-center{align-items:center}.justify-center{justify-content:center}
-      .p-1{padding:4px}.h-6{height:24px}.w-6{width:24px}.shrink-0{flex-shrink:0}.px-2{padding-left:8px;padding-right:8px}.py-1\.5{padding-top:6px;padding-bottom:6px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+      .p-1{padding:4px}.h-6{height:24px}.w-6{width:24px}.shrink-0{flex-shrink:0}.px-2{padding-left:8px;padding-right:8px}.py-1\\.5{padding-top:6px;padding-bottom:6px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+      .text-xs{font-size:0.75rem;line-height:1rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-base{font-size:1rem;line-height:1.5rem}
+      .p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.mb-2{margin-bottom:0.5rem}.gap-1{gap:0.25rem}.gap-2{gap:0.5rem}
       .fixed{position:fixed}.absolute{position:absolute}.inset-0{inset:0}.flex{display:flex}.flex-col{flex-direction:column}
-      .w-96{width:24rem}.top-24{top:6rem}.right-4{right:1rem}.bottom-4{bottom:1rem}.flex-1{flex:1}
-      body{margin:0;font-family:system-ui,sans-serif}
+      .w-96{width:24rem}.top-24{top:6rem}.right-4{right:1rem}.end-4{inset-inline-end:1rem}.bottom-4{bottom:1rem}.flex-1{flex:1}
+      body{margin:0;font-family:system-ui,sans-serif}p,h2,h3{margin:0}
     `,
   });
   await page.addScriptTag({ content: MODULE });

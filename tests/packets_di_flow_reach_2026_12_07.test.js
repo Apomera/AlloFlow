@@ -35,6 +35,7 @@ describe('Dynamic check can be found from the pages a teacher starts on', () => 
     expect([...first.querySelectorAll('a.goal-pack')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['Or start from a ready pack', 'packets-packs.html#pack=oer_phonics_cvc_k2'],
       ['Or teach on a miss: Dynamic check with a Teacher script', DEEP_LINK], // 2026-12-09: Dynamic check name (owner)
+      ["Or play Wordwright's Cottage (90s story trail & cottage)", 'packets-story-trail.html'],
     ]);
     // Still nine goals: the link sits inside the Word Sounds goal, in the style the other goals already use.
     expect(doc.querySelectorAll('.goal-picker > .goal-grid > .goal-item')).toHaveLength(9);
@@ -77,7 +78,7 @@ describe('Dynamic check can be found from the pages a teacher starts on', () => 
     // "a Direct Instruction script: I do, we do, you do" is said once on the page.
     expect(squash(doc.body.textContent).split('I do, we do, you do').length - 1).toBe(1);
     expect(squash(doc.body.textContent)).toContain('Sixty-seven ready-to-use packs'); // 2026-12-07 round 4: 67 packs
-    expect(doc.querySelector('time').getAttribute('datetime')).toBe('2026-12-12'); // 2026-12-12: pilot-readiness update
+    expect(doc.querySelector('time').getAttribute('datetime')).toBe('2026-12-18'); // 2026-12-18: Story Trail update
   });
 
   it('the guide says how much help to choose, with the five names, and states the limits', () => {

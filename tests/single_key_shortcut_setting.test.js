@@ -101,7 +101,7 @@ describe('Help Mode stays reachable without the shortcut', () => {
     expect(region).toContain('onClick={handleHelpButton}');
     expect(region).toContain('aria-label={helpButtonLabel}');
     expect(region).not.toContain('singleKeyShortcuts');
-    const handler = sliceBetween(source, '  const handleHelpButton = (event) => {', '\n  };', { file: 'view_header_source.jsx', label: 'Help button handler' });
+    const handler = sliceBetween(source, '  const handleHelpButton = () => {', '\n  };', { file: 'view_header_source.jsx', label: 'Help button handler' });
     expect(handler).toContain('if (isHelpMode || !helpMenuAvailable) { setShowHelpMenu(false); handleToggleIsHelpMode(); return; }');
     expect(handler).not.toContain('singleKeyShortcuts');
     expect(source).toContain("const helpButtonLabel = isHelpMode ? t('help_mode.deactivate') : (helpMenuAvailable ? helpMenuTitle : t('help_mode.activate'));");

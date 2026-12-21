@@ -312,8 +312,9 @@ describe('Round 16 — Wave 56: AlloBot Privacy/Evidence, Classroom Import, Mana
     expect(bridge).toContain('SENSITIVE_AUDIT_KEY_RE');
 
     const misc = fs.readFileSync(path.join(ROOT, 'misc_handlers_module.js'), 'utf8');
-    // Cleared via the student-aware storage helper now (07ab565373).
-    expect(misc).toContain("const st = _miscStudentStorage(); if (st) st.removeItem('alloflow_student_progress_summary');");
+    // Cleared via the learner-aware storage helper (incomingStudent passed once to _miscStudentStorage).
+    expect(misc).toContain("const _restoreStore = _miscStudentStorage(learnerFile);");
+    expect(misc).toContain("_mirrorClear('alloflow_student_progress_summary');");
     expect(misc).toContain("Object.prototype.hasOwnProperty.call(vis, visitKey)");
 
     const phaseO = fs.readFileSync(path.join(ROOT, 'phase_o_misc_handlers_module.js'), 'utf8');

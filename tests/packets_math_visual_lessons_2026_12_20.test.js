@@ -51,7 +51,7 @@ function ui(id, student, review = false, slot = '', framed = false) {
       expect(d.querySelectorAll('.mr-steps li')).toHaveLength(n);
     }
     press('Solve one together');
-    const current = bank.routines.find(r => r.items[1].prompt === d.querySelector('#mr-board h2').textContent);
+    const current = bank.routines.find(r => r.items[1].prompt === d.querySelector(student ? '#mr-board h2' : '#mr-board h1').textContent);
     const step = current.items[1].step;
     expect(d.querySelector('#mr-step-question').textContent).toBe(step.question);
     expect(d.querySelector('#mr-board input, .mr-answer')).toBeNull();
@@ -1956,7 +1956,7 @@ describe('Visual math lessons from the picker to Packets Results', () => {
       expect(card.querySelector('.mr-step details, .mr-answer')).toBeNull();
       u.press('6'); solve();
       u.press('Cover and explain'); u.press('Try one independently');
-      expect(d.querySelector('#mr-board h2').textContent).toBe(r.items[2].prompt);
+      expect(d.querySelector('#mr-board h1, #mr-board h2').textContent).toBe(r.items[2].prompt);
       expect(card.querySelector('.mr-step, .mr-coach')).toBeNull();
       for (const item of r.items.slice(2)) {
         if (student) { u.type(item.answer); u.press('Continue'); }
@@ -2550,7 +2550,7 @@ describe('Visual math lessons from the picker to Packets Results', () => {
     expect(verifier.verifyPacket(u.saved()).result).toBe('closed');
     expect(u.saved()).not.toContain('14 beads');
     u.press('Start a fresh review');
-    expect(u.d.querySelector('#mr-board h2').textContent).toContain('13 beads');
+    expect(u.d.querySelector('#mr-board h1, #mr-board h2').textContent).toContain('13 beads');
     u.press('Not yet');
     u.press('Cover and try together');
     u.press('Only complete groups');
@@ -2640,5 +2640,213 @@ describe('Visual math lessons from the picker to Packets Results', () => {
     expect(qe).toContain('That HTML packet file is over 10 MB.');
     expect(qe).toContain('That draft JSON file is over 2 MB.');
     expect(qe).toContain('That roster JSON file is over 2 MB.');
+  });
+
+  it('adds prefers-contrast, prefers-reduced-motion, RTL logical styles, and print-hidden read-aloud/language controls', () => {
+    const css = read('packets-math-routines.css');
+    expect(css).toContain('@media (prefers-contrast: more)');
+    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(css).toContain('@media (forced-colors:active)');
+    expect(css).toContain('border-inline-start');
+    expect(css).toMatch(/@media print \{[^}]*\.mr-listen-bar[^}]*\.mr-lang-bar/);
+    const html = read('packets-math-routines.html');
+    expect(html).toContain('id="mr-home-lang"');
+    expect(html).toContain('id="mr-listen-status"');
+  });
+
+  it('supports offline localService-only Read-Aloud with graceful fallback, aria-pressed, and pagehide cancel', () => {
+    // 1. Unavailable speechSynthesis hides the button gracefully
+    const noSpeech = ui('make-ten', true, 'focus');
+    expect(noSpeech.d.querySelector('.mr-listen-bar').hidden).toBe(true);
+
+    // 2. Remote-only voices keep Listen disabled and never call speak()
+    const remoteHtml = api.studentFile('make-ten', 'focus');
+    const spoken = [];
+    let cancelled = 0;
+    const remoteWin = new JSDOM(remoteHtml, {
+      url: 'https://packets.test/packets-math-routines.html',
+      runScripts: 'dangerously',
+      beforeParse(view) {
+        view.TextEncoder = TextEncoder;
+        view.scrollTo = () => {};
+        view.HTMLElement.prototype.scrollIntoView = () => {};
+        view.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+        view.speechSynthesis = {
+          getVoices: () => [{ lang: 'en-US', localService: false, default: true }],
+          speak: u => spoken.push(u.text),
+          cancel: () => { cancelled++; },
+          addEventListener: () => {}
+        };
+      }
+    }).window;
+    open.push(remoteWin);
+    const remoteBtn = remoteWin.document.querySelector('.mr-listen-btn');
+    expect(remoteBtn.disabled).toBe(true);
+    expect(remoteWin.document.querySelector('.mr-listen-note').hidden).toBe(false);
+    remoteBtn.click();
+    expect(spoken).toHaveLength(0);
+
+    // 3. Local voice enables Listen/Stop toggle, reads prompt & step & explanation invitation, and cancels on pagehide
+    const localUtterances = [];
+    let lastUtterance = null;
+    let localCancels = 0;
+    const liveHtml = read('packets-math-routines.html');
+    const liveWin = new JSDOM(liveHtml, {
+      url: 'https://packets.test/packets-math-routines.html#routine=make-ten',
+      runScripts: 'outside-only',
+      beforeParse(view) {
+        view.TextEncoder = TextEncoder;
+        view.scrollTo = () => {};
+        view.HTMLElement.prototype.scrollIntoView = () => {};
+        view.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; lastUtterance = this; } };
+        view.speechSynthesis = {
+          getVoices: () => [{ lang: 'en-US', localService: true, default: true }],
+          speak: u => localUtterances.push(u),
+          cancel: () => { localCancels++; },
+          addEventListener: () => {}
+        };
+      }
+    }).window;
+    open.push(liveWin);
+    for (const s of liveWin.document.querySelectorAll('script[src]')) liveWin.eval(read(s.getAttribute('src')));
+    const previewBtn = liveWin.document.querySelector('#mr-preview-listen .mr-listen-btn');
+    expect(previewBtn.disabled).toBe(false);
+    expect(previewBtn.getAttribute('aria-pressed')).toBe('false');
+    previewBtn.click();
+    expect(localUtterances).toHaveLength(1);
+    expect(previewBtn.textContent).toBe('Stop');
+    expect(previewBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(liveWin.document.getElementById('mr-listen-status').textContent).toContain('Reading aloud');
+    previewBtn.click();
+    expect(previewBtn.textContent).toBe('Listen');
+    expect(previewBtn.getAttribute('aria-pressed')).toBe('false');
+    const cancelsBeforeHide = localCancels;
+    previewBtn.click();
+    liveWin.dispatchEvent(new liveWin.Event('pagehide'));
+    expect(localCancels).toBeGreaterThan(cancelsBeforeHide);
+    expect(previewBtn.getAttribute('aria-pressed')).toBe('false');
+    // Check onend resets state cleanly
+    previewBtn.click();
+    lastUtterance.onend();
+    expect(previewBtn.textContent).toBe('Listen');
+    expect(previewBtn.getAttribute('aria-pressed')).toBe('false');
+    // Standalone student step practice reads worked step & explanation invitation without learner responses
+    const stuHtml = api.studentFile('make-ten', 'focus');
+    const stuSpoken = [];
+    const stuWin = new JSDOM(stuHtml, {
+      url: 'https://packets.test/packets-math-routines.html',
+      runScripts: 'dangerously',
+      beforeParse(view) {
+        view.TextEncoder = TextEncoder;
+        view.scrollTo = () => {};
+        view.HTMLElement.prototype.scrollIntoView = () => {};
+        view.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+        view.speechSynthesis = {
+          getVoices: () => [{ lang: 'en-US', localService: true, default: true }],
+          speak: u => stuSpoken.push(u.text),
+          cancel: () => {},
+          addEventListener: () => {}
+        };
+      }
+    }).window;
+    open.push(stuWin);
+    const stuListen = stuWin.document.querySelector('#mr-board .mr-listen-btn');
+    expect(stuListen).toBeTruthy();
+    stuListen.click();
+    expect(stuSpoken[0]).toMatch(/^A\. /);
+    expect(stuSpoken[0]).not.toContain('Test07');
+    // Step transitions A -> B -> Finish cancel active speech and never leave aria-pressed="true"
+    const stepCancelWin = new JSDOM(api.studentFile('make-ten', 'focus'), {
+      url: 'https://packets.test/packets-math-routines.html',
+      runScripts: 'dangerously',
+      beforeParse(view) {
+        view.TextEncoder = TextEncoder;
+        view.scrollTo = () => {};
+        view.HTMLElement.prototype.scrollIntoView = () => {};
+        view.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+        view.__c = 0;
+        view.speechSynthesis = {
+          getVoices: () => [{ lang: 'en-US', localService: true, default: true }],
+          speak: () => {},
+          cancel: () => { view.__c++; },
+          addEventListener: () => {}
+        };
+      }
+    }).window;
+    open.push(stepCancelWin);
+    const clickText = t => Array.from(stepCancelWin.document.querySelectorAll('button')).find(b => b.textContent === t && !b.closest('[hidden]')).click();
+    let lb = stepCancelWin.document.querySelector('#mr-board .mr-listen-btn');
+    lb.click();
+    expect(lb.getAttribute('aria-pressed')).toBe('true');
+    const c0 = stepCancelWin.__c;
+    clickText('Show step A');
+    expect(stepCancelWin.__c).toBeGreaterThan(c0);
+    expect(stepCancelWin.document.querySelector('#mr-board .mr-listen-btn').getAttribute('aria-pressed')).toBe('false');
+    stepCancelWin.document.querySelector('#mr-board .mr-listen-btn').click();
+    const c1 = stepCancelWin.__c;
+    clickText('Go to step B');
+    expect(stepCancelWin.__c).toBeGreaterThan(c1);
+    expect(stepCancelWin.document.querySelector('#mr-board .mr-listen-btn').getAttribute('aria-pressed')).toBe('false');
+    stepCancelWin.document.querySelector('#mr-board .mr-listen-btn').click();
+    const c2 = stepCancelWin.__c;
+    clickText('Build a model');
+    expect(stepCancelWin.__c).toBeGreaterThan(c2);
+    clickText('Back to this step');
+    clickText('Show step B');
+    stepCancelWin.document.querySelector('#mr-board .mr-listen-btn').click();
+    const c3 = stepCancelWin.__c;
+    clickText('Finish the example');
+    expect(stepCancelWin.__c).toBeGreaterThan(c3);
+    expect(stepCancelWin.document.querySelector('#mr-board .mr-listen-btn').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('supports optional zero-network homeLang glossaries and family notes (including RTL Arabic) without leaking learner data', () => {
+    // None default leaves printable sheets clean
+    expect(api.printFile('make-ten', false, 'extra')).not.toContain('class="mr-lang-print"');
+    expect(api.langGlossary('make-ten', '__proto__')).toBeNull();
+    // All 20 lessons produce glossary entries across all 6 bundled languages
+    for (const code of Object.keys(api.homeLangs)) {
+      for (const r of bank.routines) {
+        const g = api.langGlossary(r.id, code);
+        expect(g.terms.length, r.id + ':' + code).toBeGreaterThanOrEqual(4);
+      }
+    }
+    // Live selector updates preview box & RTL dir for Arabic
+    const u = ui('fraction-to-percent', false);
+    const sel = u.d.getElementById('mr-home-lang');
+    expect(sel.value).toBe('');
+    expect(u.d.getElementById('mr-lang-box').hidden).toBe(true);
+    sel.value = 'es';
+    sel.dispatchEvent(new u.d.defaultView.Event('change'));
+    expect(u.d.querySelector('#mr-lang-box .mr-lang-box').getAttribute('lang')).toBe('es');
+    expect(u.d.querySelector('#mr-lang-box').textContent).toContain('porcentaje');
+    sel.value = 'ar';
+    sel.dispatchEvent(new u.d.defaultView.Event('change'));
+    const arBox = u.d.querySelector('#mr-lang-box .mr-lang-box');
+    expect(arBox.getAttribute('dir')).toBe('rtl');
+    expect(arBox.getAttribute('lang')).toBe('ar');
+    // Printable Extra Practice sheets (standard & large) include family note & key terms with zero scripts/codes
+    const esExtra = api.printFile('make-ten', false, 'extra', false, 'es');
+    expect(esExtra).toContain('class="mr-lang-print"');
+    expect(esExtra).toContain('Nota para la familia');
+    expect(esExtra).toContain('decenas');
+    expect(esExtra).not.toMatch(/<script|Listen for|First try|If you hear|Test07/);
+    const arLarge = api.largeFile('equivalent-fractions', '1', false, 'extra', 'ar');
+    expect(arLarge).toContain('dir="rtl"');
+    expect(arLarge).toContain('كسر');
+    expect(arLarge).not.toMatch(/<script|Listen for|First try|If you hear/);
+    // Standalone files with homeLang verify cleanly as closed with matching script SHA-256
+    const esStudent = api.studentFile('make-ten', false, 0, 'es');
+    const esReport = verifier.verifyPacket(esStudent);
+    expect(esReport.result).toBe('closed');
+    expect(esReport.script.verdict).toBe('agree');
+    expect(esReport.counts.notExpected).toBe(0);
+    expect(esReport.counts.look).toBe(0);
+    expect(esReport.about.homeLanguages).toEqual(['es']);
+    const arMix = api.mixStudentFile(api.mixes[5].ids, 'A', 'ar');
+    const arReport = verifier.verifyPacket(arMix);
+    expect(arReport.result).toBe('closed');
+    expect(arReport.script.verdict).toBe('agree');
+    expect(arReport.about.homeLanguages).toEqual(['ar']);
   });
 });

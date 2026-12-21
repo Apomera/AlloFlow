@@ -891,13 +891,13 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
       type: "button",
       disabled: busy || escapeState.isPaused || !canTravelTo(room),
       onClick: () => resolveTravel(room.id),
-      className: `flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:opacity-60 ${isLeading ? 'border-indigo-500 bg-indigo-50 text-indigo-950 hover:bg-indigo-100' : 'border-indigo-200 bg-white text-indigo-800 hover:bg-indigo-50'}`
+      className: `flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-start text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:opacity-60 ${isLeading ? 'border-indigo-500 bg-indigo-50 text-indigo-950 hover:bg-indigo-100' : 'border-indigo-200 bg-white text-indigo-800 hover:bg-indigo-50'}`
     }, /*#__PURE__*/React.createElement("span", null, canTravelTo(room) ? room.emoji : '🔒', " ", room.name, " ", /*#__PURE__*/React.createElement("span", {
-      className: "ml-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700"
+      className: "ms-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-700"
     }, kindLabel), isCleared ? /*#__PURE__*/React.createElement("span", {
-      className: "ml-1 inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-bold text-emerald-900"
+      className: "ms-1 inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-bold text-emerald-900"
     }, tr('cleared_tag', 'Cleared ✓')) : isVisited ? /*#__PURE__*/React.createElement("span", {
-      className: "ml-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600"
+      className: "ms-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-600"
     }, tr('visited_tag', 'Visited')) : null, !canTravelTo(room) && /*#__PURE__*/React.createElement("span", {
       className: "block text-xs font-normal"
     }, tr('travel_gate_locked', 'The Mastery Gate needs {count} more concept sigil(s).', {
@@ -939,7 +939,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     }, /*#__PURE__*/React.createElement("span", {
       className: "min-w-0 flex-1 break-words"
     }, /*#__PURE__*/React.createElement("strong", {
-      className: "mr-1"
+      className: "me-1"
     }, String.fromCharCode(65 + idx), "."), md.inline(opt)), /*#__PURE__*/React.createElement("span", {
       className: "shrink-0 font-bold text-fuchsia-900"
     }, count)), actionTotal > 0 && /*#__PURE__*/React.createElement("div", {
@@ -955,7 +955,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     "data-cq-teacher-key": true,
     className: "mt-2 rounded-lg border border-emerald-200 bg-white p-2 text-xs text-slate-800"
   }, /*#__PURE__*/React.createElement("summary", {
-    className: "flex min-h-9 cursor-pointer items-center font-bold text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+    className: "flex min-h-11 cursor-pointer items-center font-bold text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, tr('teacher_answer_key_toggle', 'Show teacher answer key (projector-safe)')), /*#__PURE__*/React.createElement("p", {
     className: "mt-1.5 font-bold text-emerald-900"
   }, String.fromCharCode(65 + teacherKeyIndex), ". ", md.inline(teacherKeyOption)), teacherKeyExplanation && /*#__PURE__*/React.createElement("p", {

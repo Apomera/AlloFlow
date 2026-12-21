@@ -164,7 +164,7 @@ describe('compact reading tools layout and builder zoom scaling', () => {
   it('keeps sidebar resource labels untruncated, balances Glossary mode pills, allows dismissing the brand tip, and marks the status bar for AlloBot clearance', () => {
     expect(view).toContain('data-builder-status-bar="true"');
     expect(view).toContain("alloflow-bottom-chrome-change");
-    expect(view).toContain('className="ml-6 mb-1.5 grid grid-cols-2 gap-1"');
+    expect(view).toContain('className="ms-6 mb-1.5 grid grid-cols-2 gap-1"');
     expect(view).toContain('alloflow_builder_brand_tip_dismissed');
     expect(view).toContain('className="grid grid-cols-2 gap-1" data-help-key="doc_builder_format"');
     expect(view).toContain('group-open:rotate-90');
@@ -204,7 +204,7 @@ describe('compact reading tools layout and builder zoom scaling', () => {
     expect(pipeline).toContain('html[data-alloflow-theme="sepia"] .alloflow-math-sym-btn');
     expect(pipeline).toContain('html[data-alloflow-theme="hc"] .alloflow-dbq-doc-head');
     expect(view).toContain('data-builder-display-modes');
-    expect(view).toContain('border-left:1px solid rgba(255,255,255,0.28);');
+    expect(view).toContain('border-inline-start:1px solid rgba(255,255,255,0.28);');
     expect(view).toContain('data-builder-settings-close');
     expect(view).toContain('.allo-docsuite #builder-quick-access-customize > div { z-index:115; }');
     expect(view).toContain('.allo-docsuite .builder-ribbon-tabs [role="tablist"] { flex:1 1 auto; min-width:0; flex-wrap:nowrap; overflow-x:auto;');
@@ -222,6 +222,6 @@ describe('compact reading tools layout and builder zoom scaling', () => {
     expect(view).toContain('.allo-docsuite .builder-tool-tray:has(#builder-document-templates[open]) { min-height:min(26rem,58dvh); }');
     expect(view).toContain(':not([class*="bg-black/"]):not([class*="bg-slate-950/"])');
     expect(view).toContain('[aria-current="location"]');
-    expect(view).toContain('className="absolute left-0 top-full z-50 mt-1 w-72 max-w-[calc(100vw-1.5rem)]');
+    expect(view).toContain('className="absolute start-0 top-full z-50 mt-1 w-72 max-w-[calc(100vw-1.5rem)]');
   });
 });

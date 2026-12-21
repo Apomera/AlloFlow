@@ -17,6 +17,61 @@
   var doc = document, win = window;
   var $ = function (id) { return doc.getElementById(id); };
   var engine = win.AlloPacketVoiceEngine || null, builder = win.AlloPacketReadAlong || null, loader = win.AlloWordSoundsTakeHome || null;
+  function studioHelpers() { return win.AlloPacketStudioHelpers || null; }
+  function safeLocalStorage() {
+    var h = studioHelpers();
+    if (h && typeof h.safeLocalStorage === 'function') return h.safeLocalStorage(win);
+    try { return win.localStorage || null; } catch (_) { return null; }
+  }
+  function parseJsonHelper(raw, opts) {
+    var h = studioHelpers();
+    if (h && typeof h.safeJsonParse === 'function') return h.safeJsonParse(raw, opts);
+    var fb = opts && Object.prototype.hasOwnProperty.call(opts, 'fallback') ? opts.fallback : null;
+    var throwErr = !!(opts && opts.throwOnError);
+    try {
+      var text = String(raw == null ? '' : raw);
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+      return JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    } catch (e) { if (throwErr) throw e; return fb; }
+  }
+  function isFileWithinLimit(f, maxBytes) {
+    var h = studioHelpers();
+    if (h && typeof h.isFileWithinLimit === 'function') return h.isFileWithinLimit(f, maxBytes);
+    return !!(f && typeof f.size === 'number' && Number.isFinite(f.size) && f.size >= 0 && f.size <= maxBytes);
+  }
+  function copyTextSafe(txt, onOk, onFail) {
+    var h = studioHelpers();
+    if (h && typeof h.copyTextSafe === 'function') {
+      h.copyTextSafe(txt, doc, win, { onOk: onOk, onFail: onFail });
+      return;
+    }
+    var runFb = function () {
+      var ok = false;
+      try {
+        if (doc && doc.body && typeof doc.execCommand === 'function') {
+          var prev = doc.activeElement;
+          var ta = doc.createElement('textarea');
+          ta.value = String(txt == null ? '' : txt);
+          ta.readOnly = true;
+          ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+          doc.body.appendChild(ta);
+          try { ta.focus(); ta.select(); ok = !!doc.execCommand('copy'); }
+          finally {
+            if (ta.parentNode) ta.parentNode.removeChild(ta);
+            if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+          }
+        }
+      } catch (_) { ok = false; }
+      if (ok) { if (typeof onOk === 'function') onOk(); } else if (typeof onFail === 'function') onFail();
+    };
+    try {
+      if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+        var p = win.navigator.clipboard.writeText(String(txt == null ? '' : txt));
+        if (p && typeof p.then === 'function') { p.then(function () { if (typeof onOk === 'function') onOk(); }, runFb); return; }
+      }
+    } catch (_) {}
+    runFb();
+  }
   var TRY_PAGE = 'packets-try.html', MP3_KBPS = 64, MIC_RATE = 22050, RECORD_MS = 30000, MAX_STUDENTS = 40, MAX_GLOSSARY_CLIPS = 25;
   var MAX_REOPEN_BYTES = 60 * 1024 * 1024;
   var MAX_ROSTER_BYTES = 256 * 1024;
@@ -643,7 +698,7 @@
           var req = ctrl ? win.fetch(u, { signal: ctrl.signal }) : win.fetch(u);
           tasks.push(req.then(function (r) { return r && r.ok ? r.text() : null; }).then(function (txt) {
             if (!txt || txt.length > 8 * 1024 * 1024) return;
-            var data = JSON.parse(txt, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+            var data = parseJsonHelper(txt, { throwOnError: true });
             if (data && bank) { bank.add(data); loadedPicShards[u] = true; }
           }, function () {}).finally(function () { if (timer !== null) win.clearTimeout(timer); }));
         });
@@ -2270,17 +2325,22 @@
 
   function loadLocalPresets() {
     try {
-      var raw = win.localStorage && win.localStorage.getItem(PRESET_KEY);
+      var ls = safeLocalStorage();
+      var raw = ls && typeof ls.getItem === 'function' ? ls.getItem(PRESET_KEY) : null;
       if (!raw) return [];
-      var parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      var parsed = parseJsonHelper(raw);
       if (!Array.isArray(parsed)) return [];
       return parsed.filter(function (p) { return p && typeof p.name === 'string' && p.name.trim() && p.data && typeof p.data === 'object'; }).slice(0, MAX_PRESETS);
     } catch (_) { return []; }
   }
   function writeLocalPresets(list) {
+    var payload = JSON.stringify((Array.isArray(list) ? list : []).slice(0, MAX_PRESETS));
+    var h = studioHelpers();
+    if (h && typeof h.writeStorageItem === 'function') return h.writeStorageItem(win, PRESET_KEY, payload);
     try {
-      if (win.localStorage) win.localStorage.setItem(PRESET_KEY, JSON.stringify((Array.isArray(list) ? list : []).slice(0, MAX_PRESETS)));
-      return true;
+      var ls = safeLocalStorage();
+      if (ls && typeof ls.setItem === 'function') { ls.setItem(PRESET_KEY, payload); return true; }
+      return false;
     } catch (_) { return false; }
   }
   function capturePresetData() {
@@ -2798,7 +2858,7 @@
   function loadRosterFile(file) {
     setText('batch-problem', '');
     if (!file) return;
-    if (file.size > MAX_ROSTER_BYTES) { setText('batch-problem', 'That text file is too large. Choose a plain .txt list of code names.'); return; }
+    if (!isFileWithinLimit(file, MAX_ROSTER_BYTES)) { setText('batch-problem', 'That text file is too large. Choose a plain .txt list of code names.'); return; }
     if (typeof win.FileReader !== 'function') { setText('batch-problem', 'This browser cannot read local files here.'); return; }
     var reader = new win.FileReader();
     reader.onload = function () {
@@ -2837,7 +2897,7 @@
   function loadPassageFile(file) {
     setText('passage-problem', '');
     if (!file) return;
-    if (file.size > MAX_ROSTER_BYTES) { setText('passage-problem', 'That text file is too large. Choose a plain .txt or .md file.'); return; }
+    if (!isFileWithinLimit(file, MAX_ROSTER_BYTES)) { setText('passage-problem', 'That text file is too large. Choose a plain .txt or .md file.'); return; }
     if (typeof win.FileReader !== 'function') { setText('passage-problem', 'This browser cannot read local files here.'); return; }
     var reader = new win.FileReader();
     reader.onload = function () {
@@ -3857,34 +3917,7 @@
       var copyBtn = el('button', 'btn', 'Copy text');
       copyBtn.type = 'button';
       copyBtn.id = 'pc-ra-script-copy';
-      var copyTextRa = function (txt, onOk, onFail) {
-        var viaTa = function () {
-          try {
-            if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
-            var prev = doc.activeElement;
-            var ta = doc.createElement('textarea');
-            ta.value = String(txt);
-            ta.readOnly = true;
-            ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
-            doc.body.appendChild(ta);
-            ta.focus();
-            ta.select();
-            var ok = false;
-            try { ok = !!doc.execCommand('copy'); } catch (_) { ok = false; }
-            doc.body.removeChild(ta);
-            if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
-            return ok;
-          } catch (_) { return false; }
-        };
-        var fb = function () { if (viaTa()) onOk(); else onFail(); };
-        try {
-          if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-            var p = win.navigator.clipboard.writeText(txt);
-            if (p && typeof p.then === 'function') { p.then(onOk, fb); return; }
-          }
-        } catch (_) {}
-        fb();
-      };
+      var copyTextRa = function (txt, onOk, onFail) { copyTextSafe(txt, onOk, onFail); };
       copyBtn.addEventListener('click', function () {
         var hostNow = $('pc-ra-script-host');
         var statusNow = $('pc-ra-script-status');
@@ -4122,32 +4155,9 @@
       copyBtnRa.addEventListener('click', function () {
         var summaryText = (title || 'Read-Along') + ' \u2014 Got it: ' + okCount + ', Ask again: ' + unique.length
           + (unique.length ? (' (' + unique.join(', ') + ')') : '') + '.';
-        var viaTa = function () {
-          try {
-            if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
-            var prev = doc.activeElement;
-            var ta = doc.createElement('textarea');
-            ta.value = summaryText;
-            ta.readOnly = true;
-            ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
-            doc.body.appendChild(ta);
-            ta.focus();
-            ta.select();
-            var ok = false;
-            try { ok = !!doc.execCommand('copy'); } catch (_) { ok = false; }
-            doc.body.removeChild(ta);
-            if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
-            return ok;
-          } catch (_) { return false; }
-        };
         var onOk = function () { if (statusNode) statusNode.textContent = 'Copied live tally summary.'; };
         var onFail = function () { if (statusNode) statusNode.textContent = summaryText; };
-        var fb = function () { if (viaTa()) onOk(); else onFail(); };
-        if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-          win.navigator.clipboard.writeText(summaryText).then(onOk, fb);
-        } else {
-          fb();
-        }
+        copyTextSafe(summaryText, onOk, onFail);
       });
       missedBar.appendChild(doc.createTextNode(' '));
       missedBar.appendChild(copyBtnRa);
@@ -6110,7 +6120,7 @@
       show('reopen', true);
       var readReopenFile = function (file) {
         if (!file) return;
-        if (file.size > MAX_REOPEN_BYTES) { reopenNote('This file is too large to be a read-along file made here.'); return; }
+        if (!isFileWithinLimit(file, MAX_REOPEN_BYTES)) { reopenNote('This file is too large to be a read-along file made here.'); return; }
         var done = function (buf) {
           var text = typeof win.TextDecoder === 'function' ? new win.TextDecoder('utf-8').decode(buf) : '';
           reopen(text, file.name, buf);
@@ -6227,7 +6237,7 @@
       var raw = win.sessionStorage.getItem(key);
       win.sessionStorage.removeItem(key);
       win.history.replaceState(null, '', win.location.href.split('#')[0]);
-      draft = JSON.parse(raw);
+      draft = parseJsonHelper(raw, { throwOnError: true });
       if (!draft || !Number.isFinite(draft.at) || Math.abs(Date.now() - draft.at) > 120000 ||
           typeof draft.text !== 'string' || !draft.text.trim() || draft.text.length > builder.MAX_CHARS ||
           builder.sentenceCount(draft.text) > builder.MAX_SENTENCES ||
@@ -6310,11 +6320,10 @@
   function readSharedUdlDefaults() {
     var empty = { fontFamily: '', pageSize: '', bilingualLang: '' };
     try {
-      var raw = win.localStorage && win.localStorage.getItem(SHARED_UDL_KEY);
+      var ls = safeLocalStorage();
+      var raw = ls && typeof ls.getItem === 'function' ? ls.getItem(SHARED_UDL_KEY) : null;
       if (!raw) return empty;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
-      });
+      var parsed = parseJsonHelper(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
       var ff = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       var ps = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
@@ -6796,7 +6805,7 @@
     var btn = $('forget');
     if (!btn) return;
     btn.addEventListener('click', function () {
-      try { if (win.localStorage) win.localStorage.removeItem(PRESET_KEY); } catch (_) {}
+      try { var ls = safeLocalStorage(); if (ls && typeof ls.removeItem === 'function') ls.removeItem(PRESET_KEY); } catch (_) {}
       if ($('forget-said')) $('forget-said').textContent = 'Saved support presets cleared from this browser.';
     });
   }

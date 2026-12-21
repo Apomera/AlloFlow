@@ -8,7 +8,11 @@
 // translated labels), whose exact inverse to b3cdbac0a1 is undone before the rest.
 // The 2026-12-13 round (47369aed58) made seven silent storage/audio catches log a
 // warning; it is the newest, so its exact inverse to 395cee1899 is undone first of all.
+// The 2026-12-18 Release commit (46de136cda) wrapped two reference cards in <details>
+// disclosures; it sits on top of 2026-12-13, so undo it first.
 const edits = require('../fixtures/cephalopod-post-merge-visual-fixes.json');
+const detailsCardsRound = require('../fixtures/cephalopod-2026-12-18-details-cards.json');
+const DETAILS_CARDS_MARKER = 'data-cephalopod-remarkable';
 const catchLoggingRound = require('../fixtures/cephalopod-2026-12-13-catch-logging.json');
 const CATCH_LOGGING_MARKER = '[CephalopodLab] leaderboard storage write failed:';
 const sinceNov07Round = require('../fixtures/cephalopod-2026-11-07-to-12-08-rounds.json');
@@ -30,6 +34,7 @@ function reverseEdits(text, list, name) {
 function restorePostMergeVisualSource(source) {
   const crlf = source.includes('\r\n');
   let restored = source.replace(/\r\n/g, '\n');
+  if (restored.includes(DETAILS_CARDS_MARKER)) restored = reverseEdits(restored, detailsCardsRound, 'Details-cards');
   if (restored.includes(CATCH_LOGGING_MARKER)) restored = reverseEdits(restored, catchLoggingRound, 'Catch-logging');
   if (restored.includes(SINCE_NOV07_MARKER)) restored = reverseEdits(restored, sinceNov07Round, 'Since-11-07');
   if (restored.includes(SELECTED_ROWS_MARKER)) restored = reverseEdits(restored, selectedRowsRound, 'Selected-rows');

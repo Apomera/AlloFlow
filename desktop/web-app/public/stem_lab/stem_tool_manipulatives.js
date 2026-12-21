@@ -1616,8 +1616,8 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'flex gap-1.5' },
             h('span', { className: 'text-xs font-bold text-emerald-700 self-center', style: { color: ctx.isContrast ? '#ffff00' : undefined } }, score.correct + '/' + score.total),
             h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.badges', 'Badges'), onClick: function() { upd({ showBadgesPanel: !showBadgesPanel }); }, className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full border transition-all motion-reduce:transition-none ' + (showBadgesPanel ? 'bg-amber-100 border-amber-600 text-amber-700' : 'bg-slate-100 border-slate-200 text-slate-600') }, '\uD83C\uDFC5 ' + Object.keys(earnedBadges).length + '/' + badgeDefs.length),
-            h('button', { type: 'button', onClick: function() { upd({ soundEnabled: !soundEnabled }); }, 'aria-label': soundEnabled ? 'Mute sound' : 'Enable sound', className: 'text-sm px-1' }, soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07'),
-            callGemini && h('button', { type: 'button', 'aria-label': aiLoading ? 'AI Tutor thinking' : 'Ask AI Tutor', 'aria-busy': aiLoading, onClick: askAI, disabled: aiLoading, className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full border transition-all motion-reduce:transition-none ' + (aiLoading ? 'bg-pink-100 border-pink-700 text-pink-700' : 'bg-pink-50 border-pink-700 text-pink-700 hover:bg-pink-100') }, aiLoading ? '\u23F3' : '\uD83E\uDD16 Tutor')
+            h('button', { type: 'button', onClick: function() { upd({ soundEnabled: !soundEnabled }); }, 'aria-label': soundEnabled ? __alloT('stem.manipulatives.mute_sound_aria', 'Mute sound') : __alloT('stem.manipulatives.enable_sound_aria', 'Enable sound'), className: 'text-sm px-1' }, soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07'),
+            callGemini && h('button', { type: 'button', 'aria-label': aiLoading ? __alloT('stem.manipulatives.ai_tutor_thinking_aria', 'AI Tutor thinking') : __alloT('stem.manipulatives.ask_ai_tutor_aria', 'Ask AI Tutor'), 'aria-busy': aiLoading, onClick: askAI, disabled: aiLoading, className: 'text-[0.6875rem] font-bold px-2 py-0.5 rounded-full border transition-all motion-reduce:transition-none ' + (aiLoading ? 'bg-pink-100 border-pink-700 text-pink-700' : 'bg-pink-50 border-pink-700 text-pink-700 hover:bg-pink-100') }, aiLoading ? '\u23F3' : '\uD83E\uDD16 Tutor')
           )
         ),
 
@@ -1691,7 +1691,7 @@ window.StemLab = window.StemLab || {
             h('details', { className: 'text-sm' },
               h('summary', { className: 'font-bold text-slate-700' }, __alloT('stem.manipulatives.related_tools', 'Related tools') + ': ' + activeGroup.label),
               h('div', { className: 'flex flex-wrap gap-1 mt-2' }, choices.filter(function(item) { return activeGroup.ids.indexOf(item.id) >= 0; }).map(function(item) {
-              return h('button', {key:item.id,type:'button','aria-pressed':manipMode===item.id,'aria-label':'Switch to '+item.label+' mode',onClick:function(){switchMode(item.id);},className:'rounded-lg border px-3 py-2 text-xs font-bold '+(manipMode===item.id?'bg-orange-100 text-orange-900':'bg-white text-slate-700')},item.icon+' '+item.label);
+              return h('button', {key:item.id,type:'button','aria-pressed':manipMode===item.id,'aria-label':__alloT('stem.manipulatives.switch_mode_aria','Switch to {mode} mode').replace('{mode}', item.label),onClick:function(){switchMode(item.id);},className:'rounded-lg border px-3 py-2 text-xs font-bold '+(manipMode===item.id?'bg-orange-100 text-orange-900':'bg-white text-slate-700')},item.icon+' '+item.label);
             })))
           );
         })(),
@@ -2345,7 +2345,9 @@ window.StemLab = window.StemLab || {
               sfxClick();
               announceToSR && announceToSR('Ten frame now shows ' + newCount);
             },
-            'aria-label': 'Cell ' + (tfi + 1) + (filled ? ', filled' : ', empty') + '. Click to ' + (filled ? 'remove' : 'fill') + '.',
+            'aria-label': filled
+              ? __alloT('stem.manipulatives.ten_frame_cell_filled_aria', 'Cell {n}, filled. Click to remove.').replace('{n}', String(tfi + 1))
+              : __alloT('stem.manipulatives.ten_frame_cell_empty_aria', 'Cell {n}, empty. Click to fill.').replace('{n}', String(tfi + 1)),
             className: 'aspect-square border-2 rounded-md bg-white flex items-center justify-center transition-colors motion-reduce:transition-none hover:bg-orange-50 ' + (filled ? 'border-orange-700' : 'border-orange-300'),
             style: { minWidth: 44, minHeight: 44, padding: 0 }
           },

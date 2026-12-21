@@ -281,12 +281,12 @@ function PersonaWorkspaceView({
                                                 <blockquote className="mt-2 border-s-2 border-sky-200 ps-2 text-slate-600 space-y-1.5" aria-label={safeT('persona.bound_source_excerpt') || 'Bound lesson source excerpt'}>
                                                     {indexedSourceParagraphs.slice(0, 8).map((para) => (
                                                         <p key={para.index} data-persona-workspace-source-para={para.index} className="leading-relaxed">
-                                                            <span className="mr-1.5 inline-block rounded bg-sky-100 px-1 py-0.5 font-mono text-[11px] font-bold text-sky-900">{para.tag}</span>
+                                                            <span className="me-1.5 inline-block rounded bg-sky-100 px-1 py-0.5 font-mono text-xs font-bold text-sky-900">{para.tag}</span>
                                                             {para.text}
                                                         </p>
                                                     ))}
                                                     {indexedSourceParagraphs.length > 8 && (
-                                                        <p className="text-[11px] italic text-slate-500">+{indexedSourceParagraphs.length - 8} more indexed paragraphs available inside the interview Source Drawer.</p>
+                                                        <p className="text-xs italic text-slate-600">+{indexedSourceParagraphs.length - 8} more indexed paragraphs available inside the interview Source Drawer.</p>
                                                     )}
                                                 </blockquote>
                                             ) : sourceExcerpt && (
@@ -587,7 +587,7 @@ function PersonaWorkspaceView({
                                         <fieldset className="space-y-3">
                                             <legend className="text-sm font-black text-slate-800">
                                                 {safeT('persona.edit_quests') || 'Quest objectives'}{' '}
-                                                <span className="ml-1 inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">{editorQuests.length}/6</span>
+                                                <span className="ms-1 inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">{editorQuests.length}/6</span>
                                             </legend>
                                             {editorQuests.map((quest, questIndex) => (
                                                 <div key={quest.id || questIndex} className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 md:grid-cols-[1fr_150px_auto] md:items-end">
@@ -668,7 +668,7 @@ function PersonaWorkspaceView({
                                         <fieldset data-persona-starter-questions-editor className="space-y-3">
                                             <legend className="text-sm font-black text-slate-800">
                                                 {safeT('persona.edit_starter_questions') || 'Starter questions (also used in Role Swap)'}{' '}
-                                                <span className="ml-1 inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">{editorStarterQuestions.length}/6</span>
+                                                <span className="ms-1 inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">{editorStarterQuestions.length}/6</span>
                                             </legend>
                                             {editorStarterQuestions.map((questionText, qIdx) => (
                                                 <div key={qIdx} className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 md:grid-cols-[1fr_auto] md:items-end">

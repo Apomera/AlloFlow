@@ -1202,7 +1202,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               season==='winter'?predictFirst('tracks',t('stem.birdlab.w3d_how_will_a_hopping_bird_s_tracks_look_different_from_a', 'How will a hopping bird\'s tracks look different from a walking bird\'s?'),[t('stem.birdlab.w3d_they_will_look_the_same', 'They will look the same'),t('stem.birdlab.w3d_one_line_of_alternating_prints', 'One line of alternating prints'),t('stem.birdlab.w3d_pairs_of_prints_side_by_side', 'Pairs of prints side by side')],h('p',{className:'birdlab-3d-hint','data-birdlab-tracks-note':'true'},t('stem.birdlab.w3d_look_for_tracks_in_the_snow_birds_that_hop_such_as_juncos', 'Look for tracks in the snow. Birds that hop, such as juncos, sparrows and cardinals, leave prints in side-by-side pairs. Birds that walk, such as mourning doves and ruffed grouse, leave a line of alternating prints. Old tracks soften, and falling snow fills them in. The snow under pines stays thin, because the boughs catch it.'))):null,
               !free?h('div', {className:'birdlab-3d-eyebrow birdlab-3d-lighting-label'}, t('stem.birdlab.w3d_woodland_neighbors', 'Woodland neighbors')):null, !free?h('div', {className:'birdlab-3d-lighting-buttons', role:'group', 'aria-label':t('stem.birdlab.a11y_observe_woodland_birds', 'Observe woodland birds')}, presentResidents.map(function(other) { return h('button', {key:other.id,type:'button',disabled:disabled,'data-birdlab-resident-camera':other.id,'aria-pressed':String(state.camera===other.id),onClick:function(){command('setCamera',other.id,{camera:other.id});}},other.label); })):null,
               h('div', {className:'birdlab-3d-eyebrow birdlab-3d-lighting-label'}, 'Graphics quality'),
-              h('div', {className:'birdlab-3d-lighting-buttons', role:'group', 'aria-label':'3D graphics quality', 'data-birdlab-quality-group':qualityPref},
+              h('div', {className:'birdlab-3d-lighting-buttons', role:'group', 'aria-label':t('stem.birdlab.a11y_3d_graphics_quality', '3D graphics quality'), 'data-birdlab-quality-group':qualityPref},
                 [{value:'auto', label:'Auto'}, {value:'high', label:'Standard'}, {value:'low', label:'Light (Chromebook)'}].map(function(qOpt) {
                   return h('button', {
                     key:qOpt.value, type:'button', 'data-birdlab-quality':qOpt.value, 'aria-pressed':String(qualityPref === qOpt.value),
@@ -22888,7 +22888,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     emerald: ['#d1fae5', '#6ee7b7', '#047857', '#064e3b'],
     teal:    ['#ccfbf1', '#5eead4', '#0f766e', '#134e4a']
   };
-  function birdLabCompactBackBar(h, title, onMenu, menuLabel, isContrast) {
+  function birdLabCompactBackBar(h, title, onMenu, menuLabel, isContrast, backTitle) {
     return h('div', {
       className: 'birdlab-backbar flex flex-wrap items-center gap-3 rounded-2xl p-3.5 mb-4 shadow',
       style: isContrast
@@ -22898,7 +22898,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       h('button', {
         type: 'button',
         onClick: onMenu,
-        title: 'Back to BirdLab menu',
+        title: backTitle,
         className: 'px-3.5 py-2 rounded-xl font-bold text-sm transition-colors motion-reduce:transition-none active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300',
         style: isContrast
           ? { minHeight: 44, minWidth: 44, backgroundColor: '#000000', color: '#ffff00', border: '2px solid #ffff00' }
@@ -23028,7 +23028,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     }
 
     return h('div', { className: 'p-4 max-w-5xl mx-auto' },
-      birdLabCompactBackBar(h, icon + ' ' + title, props.onMenu, __alloT('stem.birdlab.menu_32', '← Menu'), isContrast),
+      birdLabCompactBackBar(h, icon + ' ' + title, props.onMenu, __alloT('stem.birdlab.menu_32', '← Menu'), isContrast, __alloT('stem.birdlab.a11y_back_to_birdlab_menu', 'Back to BirdLab menu')),
       h('p', { className: 'text-sm text-slate-700 italic mb-3' }, items.length + ' species in this group.'),
       items.length >= 3 && h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': title + ' mode' },
         h('button', {
@@ -23225,7 +23225,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var __alloFill = function (template, values) { return String(template).replace(/{([A-Za-z0-9_]+)}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; }); };
     var isContrast = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
     return h('div', { className: 'p-4 max-w-5xl mx-auto' },
-      birdLabCompactBackBar(h, __alloT('stem.birdlab.bird_reproduction_deep_2', '🥚 Bird Reproduction Deep'), props.onMenu, __alloT('stem.birdlab.menu_31', '← Menu'), isContrast),
+      birdLabCompactBackBar(h, __alloT('stem.birdlab.bird_reproduction_deep_2', '🥚 Bird Reproduction Deep'), props.onMenu, __alloT('stem.birdlab.menu_31', '← Menu'), isContrast, __alloT('stem.birdlab.a11y_back_to_birdlab_menu', 'Back to BirdLab menu')),
       h('p', { className: 'text-sm text-slate-700 italic mb-4' }, __alloT('stem.birdlab.how_birds_make_eggs_brood_them_hatch_c', 'How birds make eggs, brood them, hatch chicks, raise young. The biology of bird reproduction.')),
       h(BirdlabShellDiffusionStudy, {translateStudy:__alloT, React: React }),
       h('div', { className: 'space-y-3' },
@@ -25313,7 +25313,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 viewBox: '0 0 640 40',
                 className: 'w-full h-auto block',
                 role: 'img',
-                'aria-label': 'Life list discovery progress: ' + lifeCount + ' of ' + totalBirdsCount + ' species recorded (' + lifePct + ' percent)'
+                'aria-label': __alloT('stem.birdlab.a11y_life_list_progress', 'Life list discovery progress: {count} of {total} species recorded ({pct} percent)').replace('{count}', lifeCount).replace('{total}', totalBirdsCount).replace('{pct}', lifePct)
               },
                 h('text', { x: 10, y: 15, fill: isContrast ? '#ffff00' : '#a7f3d0', fontSize: 11, fontWeight: 700 }, 'SPECIES DISCOVERY TRACK'),
                 h('text', { x: 630, y: 15, textAnchor: 'end', fill: '#ffffff', fontSize: 11, fontWeight: 700 }, lifePct + '% (' + lifeCount + '/' + totalBirdsCount + ')'),
@@ -25593,7 +25593,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', {
               className: 'mt-3 flex flex-wrap gap-2',
               role: 'group',
-              'aria-label': 'Learning tracks',
+              'aria-label': __alloT('stem.birdlab.a11y_learning_tracks', "Learning tracks"),
               'data-birdlab-tracks': 'true'
             },
               [
@@ -28354,8 +28354,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             'data-birdlab-assignment-target': targetObservationRequired ? 'true' : undefined,
                             'data-birdlab-appearance-cycles': b.appearanceEveryCycles || 1,
                             'aria-label': targetObservationRequired
-                              ? 'Target Search bird in ' + areaDesc + '. Hold binocular focus to confirm the ' + sp.name + '.'
-                              : (isFound ? 'Identified: ' + sp.name + '. Click to review.' : 'Moving bird in ' + areaDesc + ': ' + b.hint + '. Hold binocular focus to identify.'),
+                              ? __alloT('stem.birdlab.a11y_target_search_bird_hold', 'Target Search bird in {area}. Hold binocular focus to confirm the {name}.').replace('{area}', areaDesc).replace('{name}', sp.name)
+                              : (isFound ? __alloT('stem.birdlab.a11y_identified_click_review', 'Identified: {name}. Click to review.').replace('{name}', sp.name) : __alloT('stem.birdlab.a11y_moving_bird_hold', 'Moving bird in {area}: {hint}. Hold binocular focus to identify.').replace('{area}', areaDesc).replace('{hint}', b.hint)),
                             className: 'birdlab-bird-btn',
                             style: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }
                           }, isFound && !targetObservationRequired && h('span', { 'aria-hidden': true, style: { position: 'absolute', top: '-4px', right: '-4px', background: '#047857', color: '#fff', fontSize: '10px', fontWeight: 800, borderRadius: '999px', padding: '2px 5px' } }, '✓'))
@@ -28721,8 +28721,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             onClick: revealNextAssignmentClue,
                             className: 'rounded-lg border-2 px-3 py-2 text-xs font-black focus:outline-none focus:ring-4 ring-amber-500/25 ' + (hintsLeft > 0 && assignmentNextClue && assignmentClueRevealedIds.length < HINT_BUDGET ? 'border-amber-700 bg-white text-amber-900 hover:bg-amber-100' : 'border-slate-300 bg-slate-100 text-slate-600 cursor-not-allowed'),
                             'aria-label': assignmentNextClue && hintsLeft > 0 && assignmentClueRevealedIds.length < HINT_BUDGET
-                              ? 'Reveal ' + assignmentNextClue.label.toLowerCase() + ' clue ' + (assignmentClueRevealedIds.length + 1) + ' of ' + assignmentClueLadderIds.length + '. ' + hintsLeft + ' hints remain.'
-                              : 'No more Target Search clues are available.'
+                              ? __alloT('stem.birdlab.a11y_reveal_clue_progress', 'Reveal {label} clue {n} of {total}. {left} hints remain.').replace('{label}', assignmentNextClue.label.toLowerCase()).replace('{n}', assignmentClueRevealedIds.length + 1).replace('{total}', assignmentClueLadderIds.length).replace('{left}', hintsLeft)
+                              : __alloT('stem.birdlab.a11y_no_more_target_search_clues', 'No more Target Search clues are available.')
                           }, assignmentNextClue && hintsLeft > 0 && assignmentClueRevealedIds.length < HINT_BUDGET
                             ? '💡 Reveal ' + assignmentNextClue.label.toLowerCase() + ' clue (' + hintsLeft + ')'
                             : 'No more clues'),
@@ -29462,10 +29462,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       } else handleBirdClick(b, 'hinted'); // accessibility direct-identify
                     },
                     'aria-label': isFound && !targetObservationRequired
-                      ? sp.name + ' — found. Click to review.'
+                      ? __alloT('stem.birdlab.a11y_bird_found_click_review', '{name} — found. Click to review.').replace('{name}', sp.name)
                       : (hintMode
-                          ? 'Reveal hint for ' + sp.name + (targetObservationRequired ? ', the active Target Search bird' : '') + (btnDisabled ? ' (no hints remaining)' : '')
-                          : 'Identify ' + sp.name + (targetObservationRequired ? ', the active Target Search bird,' : '') + ' directly'),
+                          ? __alloT('stem.birdlab.a11y_reveal_hint_for_bird', 'Reveal hint for {name}{active}{empty}').replace('{name}', sp.name).replace('{active}', targetObservationRequired ? __alloT('stem.birdlab.a11y_active_target_search_suffix', ', the active Target Search bird') : '').replace('{empty}', btnDisabled ? __alloT('stem.birdlab.a11y_no_hints_remaining_suffix', ' (no hints remaining)') : '')
+                          : __alloT('stem.birdlab.a11y_identify_bird_directly', 'Identify {name}{active} directly').replace('{name}', sp.name).replace('{active}', targetObservationRequired ? __alloT('stem.birdlab.a11y_active_target_search_comma_suffix', ', the active Target Search bird,') : '')),
                     className: 'text-left p-2 rounded-lg border-2 transition focus:outline-none focus:ring-2 ring-emerald-500/40 ' +
                       (isFound && !targetObservationRequired
                         ? 'bg-emerald-50 border-emerald-400'
@@ -30420,7 +30420,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 __alloT('stem.birdlab.a_bird_s_bill_tells_you_what_it_eats_i', 'A bird\'s bill tells you what it eats. Its feet tell you where it lives. Look at any bird and you can read its lifestyle from those two parts alone — without ever seeing it eat or move. This module shows the common bill shapes and foot patterns, and which species in BirdLab\'s habitats use each.'))
             ),
             // Mode tabs: Explore reference vs Interactive Adaptation Match Quiz
-            h('div', { role: 'tablist', 'aria-label': 'Beak and Feet Lab modes', className: 'flex flex-wrap gap-2' },
+            h('div', { role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_beak_and_feet_lab_modes', "Beak and Feet Lab modes"), className: 'flex flex-wrap gap-2' },
               h('button', {
                 type: 'button', role: 'tab', 'data-bf-tab': 'explore',
                 'aria-selected': bfMode === 'explore' ? 'true' : 'false',
@@ -30481,8 +30481,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       : 'Look at this unlabeled foot anatomy. What lifestyle is it adapted for?'),
                   h('div', { className: 'flex items-center justify-center bg-amber-50/70 border-2 border-amber-200 rounded-xl p-4 mx-auto', style: { maxWidth: 320, minHeight: 140 } },
                     curQuizItem.kind === 'beak'
-                      ? h('svg', { viewBox: '0 0 35 20', role: 'img', 'aria-label': 'Unlabeled bird bill shape diagram', style: { width: 210, height: 120, maxWidth: '100%' } }, curQuizItem.svg(h))
-                      : h('svg', { viewBox: '0 0 40 40', role: 'img', 'aria-label': 'Unlabeled bird foot anatomy diagram', style: { width: 124, height: 124, maxWidth: '100%' } }, curQuizItem.svg(h))
+                      ? h('svg', { viewBox: '0 0 35 20', role: 'img', 'aria-label': __alloT('stem.birdlab.a11y_unlabeled_bird_bill_shape_diagram', "Unlabeled bird bill shape diagram"), style: { width: 210, height: 120, maxWidth: '100%' } }, curQuizItem.svg(h))
+                      : h('svg', { viewBox: '0 0 40 40', role: 'img', 'aria-label': __alloT('stem.birdlab.a11y_unlabeled_bird_foot_anatomy_diagram', "Unlabeled bird foot anatomy diagram"), style: { width: 124, height: 124, maxWidth: '100%' } }, curQuizItem.svg(h))
                   )
                 ),
                 h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2.5' },
@@ -31341,7 +31341,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     (mode === 'compare' ? 'bg-violet-700 text-white border-violet-800 shadow' : 'bg-white text-slate-800 border-slate-300 hover:border-violet-500')
                 }, '⇄ Compare Two Calls')
               ),
-              h('div', { className: 'flex items-center gap-1.5', role: 'group', 'aria-label': 'Playback speed', 'data-birdlab-call-speed': String(playbackRate) },
+              h('div', { className: 'flex items-center gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_playback_speed', "Playback speed"), 'data-birdlab-call-speed': String(playbackRate) },
                 h('span', { className: 'text-xs font-bold text-slate-700' }, 'Speed:'),
                 [1, 0.75].map(function(sp) {
                   var on = playbackRate === sp;
@@ -31573,7 +31573,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('div', { className: 'flex flex-wrap gap-1' },
                       results.map(function(r, i) {
                         return h('div', { key: i,
-                          title: 'Q' + (i + 1) + ': ' + r.species + (r.correct ? ' ✓' : ' (you said: ' + (r.picked || 'no answer') + ')'),
+                          title: __alloT(r.correct ? 'stem.birdlab.a11y_quiz_review_correct_title' : 'stem.birdlab.a11y_quiz_review_wrong_title', r.correct ? 'Q{n}: {species} ✓' : 'Q{n}: {species} (you said: {picked})').replace('{n}', i + 1).replace('{species}', r.species).replace('{picked}', r.picked || __alloT('stem.birdlab.a11y_no_answer', 'no answer')),
                           style: {
                             width: 14, height: 14, borderRadius: 3,
                             background: r.correct ? '#10b981' : '#f43f5e',
@@ -34441,7 +34441,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     )
                   ),
                   // Species picker
-                  h('div', { role: 'radiogroup', 'aria-label': 'Choose a migrating species', className: 'grid grid-cols-2 md:grid-cols-4 gap-2' },
+                  h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.birdlab.a11y_choose_a_migrating_species', "Choose a migrating species"), className: 'grid grid-cols-2 md:grid-cols-4 gap-2' },
                     SIM_MIGRATORS.map(function(m) {
                       var on = m.id === simSp;
                       return h('button', {
@@ -34491,7 +34491,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     ),
                     h('div', { className: 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5' },
                       h('div', { className: 'text-xs font-bold text-slate-800' }, '🏙️ City Night Lighting (Lights Out)'),
-                      h('div', { role: 'radiogroup', 'aria-label': 'City night lighting', className: 'flex flex-wrap gap-1.5' },
+                      h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.birdlab.a11y_city_night_lighting', "City night lighting"), className: 'flex flex-wrap gap-1.5' },
                         [
                           { id: 'bright', label: '💡 Bright cities' },
                           { id: 'partial', label: '🌆 Partial dim' },
@@ -34510,7 +34510,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     ),
                     h('div', { className: 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5' },
                       h('div', { className: 'text-xs font-bold text-slate-800' }, '🌬️ Migration Wind & Weather'),
-                      h('div', { role: 'radiogroup', 'aria-label': 'Migration wind conditions', className: 'flex flex-wrap gap-1.5' },
+                      h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.birdlab.a11y_migration_wind_conditions', "Migration wind conditions"), className: 'flex flex-wrap gap-1.5' },
                         [
                           { id: 'headwind', label: '⛈️ Headwind / storm' },
                           { id: 'calm', label: '🌤️ Calm' },
@@ -34529,7 +34529,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     ),
                     h('div', { className: 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5' },
                       h('div', { className: 'text-xs font-bold text-slate-800' }, '🌡️ Spring Food-Peak Timing (Climate)'),
-                      h('div', { role: 'radiogroup', 'aria-label': 'Spring phenology match', className: 'flex flex-wrap gap-1.5' },
+                      h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.birdlab.a11y_spring_phenology_match', "Spring phenology match"), className: 'flex flex-wrap gap-1.5' },
                         [
                           { id: 0, label: '✓ Synced (0 wk)' },
                           { id: 1, label: '⚠ 1 wk mismatch' },
@@ -34554,7 +34554,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('svg', {
                         viewBox: '0 0 500 180', width: '100%', style: { display: 'block' },
                         role: 'img',
-                        'aria-label': sp.name + ' modeled energy reserve: Staging ' + leg0 + '%, Crossing ' + leg1 + '%, Stopover ' + leg2 + '%, Arrival ' + leg3 + '%. Survival estimate ' + survivalPct + '%.'
+                        'aria-label': __alloT('stem.birdlab.a11y_energy_reserve_aria', '{name} modeled energy reserve: Staging {leg0}%, Crossing {leg1}%, Stopover {leg2}%, Arrival {leg3}%. Survival estimate {surv}%.').replace('{name}', sp.name).replace('{leg0}', leg0).replace('{leg1}', leg1).replace('{leg2}', leg2).replace('{leg3}', leg3).replace('{surv}', survivalPct)
                       },
                         h('defs', null,
                           h('linearGradient', { id: 'migEnergyFill', x1: '0', y1: '0', x2: '0', y2: '1' },
@@ -35274,7 +35274,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { className: 'flex items-center justify-between gap-3 flex-wrap' },
                     h('div', null,
                       h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700 mb-1' }, '1. Choose Your Action Scale'),
-                      h('div', { role: 'radiogroup', 'aria-label': 'Conservation action scale', className: 'flex flex-wrap gap-1.5' },
+                      h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.birdlab.a11y_conservation_action_scale', "Conservation action scale"), className: 'flex flex-wrap gap-1.5' },
                         [
                           { id: 'home', label: '🏡 Home / Yard (1×)' },
                           { id: 'school', label: '🏫 School Campus (4× reach)' },
@@ -35297,7 +35297,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', { className: 'text-[0.6875rem] font-bold text-slate-700' }, impactTier + ' (' + scaleMult + '× community multiplier)')
                     )
                   ),
-                  h('div', { className: 'h-3 bg-slate-200 rounded-full overflow-hidden border border-slate-300', role: 'progressbar', 'aria-label': 'Conservation threat coverage', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': coveragePct },
+                  h('div', { className: 'h-3 bg-slate-200 rounded-full overflow-hidden border border-slate-300', role: 'progressbar', 'aria-label': __alloT('stem.birdlab.a11y_conservation_threat_coverage', "Conservation threat coverage"), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': coveragePct },
                     h('div', { className: 'h-full bg-emerald-600 transition-all motion-reduce:transition-none', style: { width: coveragePct + '%' } })
                   )
                 ),
@@ -36135,7 +36135,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('input', {
                         id: 'bio-add-species', type: 'text', value: bioNewSp,
                         onChange: function(e) { setBioNewSp(e.target.value); },
-                        placeholder: 'e.g., Northern Cardinal, Yellow Warbler...',
+                        placeholder: __alloT('stem.birdlab.a11y_placeholder_bio_add_species', 'e.g., Northern Cardinal, Yellow Warbler...'),
                         className: 'w-full px-3 py-1.5 rounded-lg border-2 border-slate-500 text-sm text-slate-900 bg-white'
                       })
                     ),
@@ -36168,8 +36168,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           )
                         ),
                         h('div', { className: 'flex items-center gap-1' },
-                          h('button', { type: 'button', 'aria-label': 'Decrease count for ' + r.name, onClick: function() { adjustBioCount(r.id, -1); }, className: 'px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 text-xs font-black hover:bg-slate-200' }, '−'),
-                          h('button', { type: 'button', 'aria-label': 'Increase count for ' + r.name, onClick: function() { adjustBioCount(r.id, 1); }, className: 'px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 text-xs font-black hover:bg-slate-200' }, '+')
+                          h('button', { type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_decrease_count_for', 'Decrease count for {name}').replace('{name}', r.name), onClick: function() { adjustBioCount(r.id, -1); }, className: 'px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 text-xs font-black hover:bg-slate-200' }, '−'),
+                          h('button', { type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_increase_count_for', 'Increase count for {name}').replace('{name}', r.name), onClick: function() { adjustBioCount(r.id, 1); }, className: 'px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 text-xs font-black hover:bg-slate-200' }, '+')
                         )
                       );
                     })
@@ -36621,7 +36621,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }).slice(0, 24)
             : quickOutdoorIds.map(function(id) { return encFind(id); }).filter(Boolean);
           return h('div', { className: 'min-h-screen bg-slate-50', 'data-fo-outdoor-picker': 'true' },
-            h(BackBar, { icon: '🌿', title: 'Log Real Outdoor Sighting' }),
+            h(BackBar, { icon: '🌿', title: __alloT('stem.birdlab.a11y_log_real_outdoor_sighting', "Log Real Outdoor Sighting") }),
             h('div', { className: 'p-6 max-w-3xl mx-auto space-y-4' },
               h('div', { className: 'bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 flex items-start justify-between gap-3 flex-wrap' },
                 h('div', { className: 'flex-1 min-w-0' },
@@ -36642,7 +36642,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'data-fo-outdoor-search': 'true',
                   value: outdoorQuery,
                   onChange: function(e) { setOutdoorQuery(e.target.value); },
-                  placeholder: 'Type a bird name, scientific name, or group (e.g., cardinal, warbler, hawk)...',
+                  placeholder: __alloT('stem.birdlab.a11y_placeholder_outdoor_search', 'Type a bird name, scientific name, or group (e.g., cardinal, warbler, hawk)...'),
                   className: 'w-full p-2.5 rounded-xl border-2 border-emerald-300 text-sm text-slate-900 focus:outline-none focus:border-emerald-600'
                 }),
                 h('div', { className: 'text-xs text-slate-600 font-semibold' },
@@ -36677,7 +36677,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'data-fo-outdoor-custom': 'true',
                     value: outdoorCustom,
                     onChange: function(e) { setOutdoorCustom(e.target.value); },
-                    placeholder: 'e.g., Unidentified Buteo hawk, European Starling...',
+                    placeholder: __alloT('stem.birdlab.a11y_placeholder_outdoor_custom', 'e.g., Unidentified Buteo hawk, European Starling...'),
                     className: 'flex-1 min-w-[200px] p-2 rounded-lg border-2 border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-emerald-500'
                   }),
                   h('button', {
@@ -37707,13 +37707,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('input', {
                     type: 'search',
                     'data-fo-nb-search': 'true',
-                    'aria-label': 'Search field notebook entries',
+                    'aria-label': __alloT('stem.birdlab.a11y_search_field_notebook_entries', "Search field notebook entries"),
                     value: nbQuery,
                     onChange: function(e) { setNbQuery(e.target.value); },
-                    placeholder: 'Search species, location, notes, or reflection...',
+                    placeholder: __alloT('stem.birdlab.a11y_placeholder_nb_search', 'Search species, location, notes, or reflection...'),
                     className: 'flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border-2 border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-teal-500'
                   }),
-                  h('div', { role: 'group', 'aria-label': 'Filter observations by source', className: 'flex flex-wrap gap-1' },
+                  h('div', { role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_filter_observations_by_source', "Filter observations by source"), className: 'flex flex-wrap gap-1' },
                     [
                       { id: 'all', label: 'All' },
                       { id: 'sim', label: '🔭 Field Sim' },
@@ -38741,8 +38741,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('button', {
                 type: 'button',
                 onClick: function() { pickPair(rightKey, leftKey); },
-                'aria-label': 'Swap left and right species',
-                title: 'Swap left and right species',
+                'aria-label': __alloT('stem.birdlab.a11y_swap_left_and_right_species', "Swap left and right species"),
+                title: __alloT('stem.birdlab.a11y_swap_left_and_right_species', "Swap left and right species"),
                 className: 'px-3 py-2.5 rounded-xl bg-white border-2 border-slate-300 text-slate-800 text-xs font-bold hover:border-teal-500 transition'
               }, '⇄ Swap'),
               h('div', null,
@@ -39094,7 +39094,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'p-4 max-w-4xl mx-auto space-y-4' },
             // View mode toggle + Export / Print controls
             h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
-              h('div', { role: 'tablist', 'aria-label': 'Life list scope', className: 'flex flex-wrap gap-2', 'data-lifelist-tabs': 'true' },
+              h('div', { role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_life_list_scope', "Life list scope"), className: 'flex flex-wrap gap-2', 'data-lifelist-tabs': 'true' },
                 h('button', {
                   type: 'button', role: 'tab', 'aria-selected': llTab === 'core' ? 'true' : 'false',
                   'data-lifelist-tab': 'core',
@@ -39201,14 +39201,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     type: 'search',
                     value: almanacQuery,
                     onChange: function(e) { setAlmanacQuery(e.target.value); },
-                    placeholder: 'Filter 177 species by name or group...',
-                    'aria-label': 'Filter almanac species',
+                    placeholder: __alloT('stem.birdlab.a11y_placeholder_almanac_filter', 'Filter 177 species by name or group...'),
+                    'aria-label': __alloT('stem.birdlab.a11y_filter_almanac_species', "Filter almanac species"),
                     className: 'flex-1 min-w-[200px] px-3 py-2 rounded-lg border-2 border-teal-600 bg-white text-sm text-slate-900'
                   }),
                   h('select', {
                     value: almanacGroup,
                     onChange: function(e) { setAlmanacGroup(e.target.value); },
-                    'aria-label': 'Filter almanac by bird group',
+                    'aria-label': __alloT('stem.birdlab.a11y_filter_almanac_by_bird_group', "Filter almanac by bird group"),
                     className: 'px-3 py-2 rounded-lg border-2 border-teal-600 bg-white text-sm font-bold text-slate-900'
                   },
                     h('option', { value: 'all' }, 'All groups (' + BIRD_ENC.length + ')'),
@@ -39275,7 +39275,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-6xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.nest_gallery_maine_breeding_birds', '🪺 Nest Gallery — Maine Breeding Birds'), menuLabel: __alloT('stem.birdlab.menu_2', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.click_any_species_to_see_its_nest_stru', 'Click any species to see its nest structure, dimensions, materials, eggs, and story. 19 Maine breeding species and their nests.')),
-          h('div', { role: 'group', 'aria-label': 'Filter nests by architecture', className: 'flex flex-wrap gap-1.5 mb-3', 'data-nest-filters': 'true' },
+          h('div', { role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_filter_nests_by_architecture', "Filter nests by architecture"), className: 'flex flex-wrap gap-1.5 mb-3', 'data-nest-filters': 'true' },
             [
               { id: 'all', label: 'All (' + nestCounts.all + ')' },
               { id: 'cup', label: 'Cup / Woven (' + nestCounts.cup + ')' },
@@ -39436,7 +39436,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-6xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.egg_gallery_maine_bird_eggs_to_scale', '🥚 Egg Gallery — Maine Bird Eggs to Scale'), menuLabel: __alloT('stem.birdlab.menu_3', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.eggs_shown_to_relative_scale_click_any', 'Eggs shown to relative scale. Click any egg to read its species story.')),
-          h('div', { role: 'tablist', 'aria-label': 'Egg Gallery modes', className: 'flex flex-wrap gap-2 mb-3' },
+          h('div', { role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_egg_gallery_modes', "Egg Gallery modes"), className: 'flex flex-wrap gap-2 mb-3' },
             h('button', {
               type: 'button', role: 'tab', 'data-egg-tab': 'browse', 'aria-selected': eggMode === 'browse' ? 'true' : 'false',
               onClick: function() { setEggMode('browse'); },
@@ -39614,7 +39614,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.feather_anatomy_interactive_lab', '🪶 Feather Anatomy Interactive Lab'), menuLabel: __alloT('stem.birdlab.menu_4', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.click_any_labeled_part_of_the_feather_', 'Click any labeled part of the feather to learn its name and function. Feathers are the most complex skin structures of any vertebrate.')),
-          h('div', { role: 'tablist', 'aria-label': 'Feather Anatomy modes', className: 'flex flex-wrap gap-2 mb-4' },
+          h('div', { role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_feather_anatomy_modes', "Feather Anatomy modes"), className: 'flex flex-wrap gap-2 mb-4' },
             h('button', {
               type: 'button', role: 'tab', 'data-feather-tab': 'explore', 'aria-selected': fMode === 'explore' ? 'true' : 'false',
               onClick: function() { setFMode('explore'); },
@@ -39642,7 +39642,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     // unreachable without a pointer, so the content did not exist.
                     role: 'button', tabIndex: 0,
                     'aria-pressed': active ? 'true' : 'false',
-                    'aria-label': fMode === 'quiz' ? ('Structure #' + (i + 1)) : p.label,
+                    'aria-label': fMode === 'quiz' ? __alloT('stem.birdlab.a11y_structure_number', 'Structure #{n}').replace('{n}', i + 1) : p.label,
                     'data-feather-part': p.id,
                     onKeyDown: function(pid) { return function(ev) {
                       if (ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') return;
@@ -40198,7 +40198,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'birdlab-tracks-view p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.tracks_sign_reading_bird_evidence', '👣 Tracks + Sign — Reading Bird Evidence'), menuLabel: __alloT('stem.birdlab.menu_7', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.tracking_reading_sign_reveals_birds_yo', 'Tracking + reading sign reveals birds you never see. Footprints, droppings, feeding evidence, pellets — each tells a story.')),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Tracks and Sign mode' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_tracks_and_sign_mode', "Tracks and Sign mode") },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': trMode === 'browse' ? 'true' : 'false',
               'data-track-tab': 'browse',
@@ -40495,7 +40495,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', null,
                 h('div', { className: 'birdlab-equipment-view' },
                   h('div', { className: 'birdlab-equipment-view-label' }, h('span', null, __alloT('stem.birdlab.flight_lab_track', 'BODY ROUTE')), h('strong', null, names[kind])),
-                  h('svg', { viewBox: '0 0 640 340', role: 'img', 'aria-label': __alloFill(__alloT('stem.birdlab.flight_lab_scene_label', '{value1} body route, with a separate changing wing posture. An illustrative sequence, not measured motion.'), { value1: names[kind] })+(comparing?' Comparison B: '+names[otherKind]+', at the same sequence percentage.':'') },
+                  h('svg', { viewBox: '0 0 640 340', role: 'img', 'aria-label': __alloFill(__alloT('stem.birdlab.flight_lab_scene_label', '{value1} body route, with a separate changing wing posture. An illustrative sequence, not measured motion.'), { value1: names[kind] })+(comparing?__alloT('stem.birdlab.a11y_flight_comparison_b_suffix', ' Comparison B: {name}, at the same sequence percentage.').replace('{name}', names[otherKind]):'') },
                     h('defs', null, h('linearGradient', { id: 'birdlab-flight-study-sky', x1: 0, y1: 0, x2: 0, y2: 1 }, h('stop', { offset: '0%', stopColor: '#284e49' }), h('stop', { offset: '100%', stopColor: '#779889' }))),
                     h('rect', { width: 640, height: 340, fill: 'url(#birdlab-flight-study-sky)' }),
                     h('circle', { cx: 537, cy: 59, r: 31, fill: '#c1c89a', opacity: .45 }),
@@ -40619,7 +40619,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.maine_owls_deep_dive_2', '🦉 Maine Owls Deep Dive'), menuLabel: __alloT('stem.birdlab.menu_9', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Maine\'s ' + OWL_PROFILES.length + ' owl species — year-round residents, winter visitors, breeders, secretive specialists.'),
-          h('div', { role: 'tablist', 'aria-label': 'Maine Owls modes', className: 'flex flex-wrap gap-2 mb-3' },
+          h('div', { role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_maine_owls_modes', "Maine Owls modes"), className: 'flex flex-wrap gap-2 mb-3' },
             h('button', {
               type: 'button', role: 'tab', 'data-owl-tab': 'browse', 'aria-selected': owlMode === 'browse' ? 'true' : 'false',
               onClick: function() { _birdStopActiveTone(); setOwlPlaying(false); setOwlMode('browse'); },
@@ -40785,7 +40785,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.maine_raptors_deep_dive_2', '🦅 Maine Raptors Deep Dive'), menuLabel: __alloT('stem.birdlab.menu_10', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Hawks, eagles, falcons, harriers, vultures — Maine\'s ' + RAPTOR_PROFILES.length + ' birds-of-prey species. Each with hunting + breeding + conservation profile.'),
-          h('div', { role: 'tablist', 'aria-label': 'Maine Raptors modes', className: 'flex flex-wrap gap-2 mb-3' },
+          h('div', { role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_maine_raptors_modes', "Maine Raptors modes"), className: 'flex flex-wrap gap-2 mb-3' },
             h('button', {
               type: 'button', role: 'tab', 'data-raptor-tab': 'browse', 'aria-selected': rapMode === 'browse' ? 'true' : 'false',
               onClick: function() { setRapMode('browse'); },
@@ -40986,7 +40986,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.maine_warblers_deep_dive_2', '🌈 Maine Warblers Deep Dive'), menuLabel: __alloT('stem.birdlab.menu_11', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Warblers — the hardest ID family for new birders. ' + WARBLER_PROFILES.length + ' species seen in Maine, nearly all of them breeders. Each tiny, fast-moving, and seasonal. Master them and you\'ve made it.'),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Maine Warblers mode' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_maine_warblers_mode', "Maine Warblers mode") },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': wbMode === 'browse' ? 'true' : 'false',
               'data-warbler-tab': 'browse',
@@ -41357,7 +41357,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.maine_waterfowl_deep_dive', '🦆 Maine Waterfowl Deep Dive'), menuLabel: __alloT('stem.birdlab.menu_16', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Maine\'s ' + WATERFOWL.length + ' waterfowl species — dabblers, divers, mergansers, sea ducks, geese, swans.'),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Maine Waterfowl mode' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_maine_waterfowl_mode', "Maine Waterfowl mode") },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': wfMode === 'browse' ? 'true' : 'false',
               'data-waterfowl-tab': 'browse',
@@ -41524,7 +41524,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.maine_shorebirds_deep_dive', '🦴 Maine Shorebirds Deep Dive'), menuLabel: __alloT('stem.birdlab.menu_17', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, 'Maine\'s ' + SHOREBIRDS.length + ' shorebird species — plovers, sandpipers, yellowlegs, snipe. Mostly migrants; some breeders.'),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Maine Shorebirds mode' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_maine_shorebirds_mode', "Maine Shorebirds mode") },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': sbMode === 'browse' ? 'true' : 'false',
               'data-shorebird-tab': 'browse',
@@ -41673,7 +41673,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.gulf_of_maine_seabirds_deep_dive', '🌊 Gulf of Maine Seabirds Deep Dive'), menuLabel: __alloT('stem.birdlab.menu_18', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.gulf_of_maine_seabirds_alcids_puffin_r', 'Gulf of Maine seabirds — alcids (puffin/razorbill/murre/guillemot), pelagic species, terns.')),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Gulf of Maine Seabirds mode' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_gulf_of_maine_seabirds_mode', "Gulf of Maine Seabirds mode") },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': seaMode === 'browse' ? 'true' : 'false',
               'data-seabird-tab': 'browse',
@@ -42126,7 +42126,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE AVIAN METABOLIC ATHLETE & ALLOMETRIC SCALING LAB ──
           h('section', {
             'data-physiology-lab': 'true',
-            'aria-label': 'Interactive Avian Metabolic Athlete and Energy Scaling Lab',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_avian_metabolic_athlete_and_energy_scaling_l', "Interactive Avian Metabolic Athlete and Energy Scaling Lab"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-rose-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -42148,7 +42148,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Select avian athlete' },
+            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_select_avian_athlete', "Select avian athlete") },
               PHYS_ATHLETES.map(function(a) {
                 var active = a.id === ath.id;
                 return h('button', {
@@ -42162,7 +42162,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-3' },
                 h('div', null,
                   h('div', { className: 'text-xs font-bold text-slate-800 mb-1.5' }, 'Physiological State:'),
-                  h('div', { className: 'grid grid-cols-2 gap-1.5', role: 'group', 'aria-label': 'Activity state' },
+                  h('div', { className: 'grid grid-cols-2 gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_activity_state', "Activity state") },
                     PHYS_STATES.map(function(st) {
                       var active = pAct === st.id;
                       return h('button', {
@@ -42180,7 +42180,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'phys-temp-slider', type: 'range', min: -20, max: 30, step: 5, value: pTempC,
-                    'aria-valuetext': (pTempC < 0 ? 'minus ' + Math.abs(pTempC) : pTempC) + ' degrees Celsius',
+                    'aria-valuetext': __alloT(pTempC < 0 ? 'stem.birdlab.a11y_minus_degrees_c_vt' : 'stem.birdlab.a11y_degrees_c_vt', pTempC < 0 ? 'minus {n} degrees Celsius' : '{n} degrees Celsius').replace('{n}', pTempC < 0 ? Math.abs(pTempC) : pTempC),
                     onChange: function(e) { setPTempC(Number(e.target.value)); },
                     className: 'w-full accent-rose-700'
                   })
@@ -42334,7 +42334,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE DINOSAUR-TO-BIRD CLADOGRAM & TRAIT LAB ──
           h('section', {
             'data-evolution-lab': 'true',
-            'aria-label': 'Interactive Dinosaur-to-Bird Cladogram and Trait Explorer',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_dinosaur_to_bird_cladogram_and_trait_explore', "Interactive Dinosaur-to-Bird Cladogram and Trait Explorer"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-amber-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -42344,7 +42344,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('h2', { className: 'text-xl font-black text-stone-900 tracking-tight' }, 'Dinosaur-to-Bird Cladogram & Shared-Trait Explorer'),
                 h('p', { className: 'text-xs text-slate-700 mt-1' }, 'Click any derived trait below to light up every lineage that shares it — proving birds nested right inside Theropoda — or test yourself with the Fossil Trait Detective quiz.')
               ),
-              h('div', { className: 'flex flex-wrap gap-2', role: 'tablist', 'aria-label': 'Evolution lab mode' },
+              h('div', { className: 'flex flex-wrap gap-2', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_evolution_lab_mode', "Evolution lab mode") },
                 h('button', {
                   type: 'button', role: 'tab', 'aria-selected': evoTab === 'cladogram' ? 'true' : 'false',
                   'data-evo-tab': 'cladogram',
@@ -42361,7 +42361,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             evoTab === 'cladogram' && h('div', { className: 'space-y-4' },
               // Trait filter buttons
-              h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'Highlight evolutionary trait on cladogram' },
+              h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_highlight_evolutionary_trait_on_cladogram', "Highlight evolutionary trait on cladogram") },
                 EVO_TRAITS.map(function(tr) {
                   var active = tr.id === curTrait.id;
                   return h('button', {
@@ -42380,7 +42380,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('svg', {
                   viewBox: '0 0 600 185', className: 'w-full h-auto',
                   role: 'img',
-                  'aria-label': 'Cladogram from Early Theropods to Modern Maine Birds highlighting ' + curTrait.label + ' across ' + cladesWithTrait.length + ' of 6 lineages.'
+                  'aria-label': __alloT('stem.birdlab.a11y_cladogram_aria', 'Cladogram from Early Theropods to Modern Maine Birds highlighting {trait} across {n} of 6 lineages.').replace('{trait}', curTrait.label).replace('{n}', cladesWithTrait.length)
                 },
                   // Main diagonal evolutionary spine
                   h('line', { x1: 42, y1: 158, x2: 550, y2: 36, stroke: '#78716c', strokeWidth: 3.5, strokeLinecap: 'round' }),
@@ -42401,7 +42401,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   })
                 ),
                 // Keyboard-accessible clade selector buttons
-                h('div', { className: 'flex flex-wrap gap-1.5 mt-2', role: 'group', 'aria-label': 'Inspect lineage node' },
+                h('div', { className: 'flex flex-wrap gap-1.5 mt-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_inspect_lineage_node', "Inspect lineage node") },
                   EVO_CLADES.map(function(cl) {
                     var hasTr = cl.traits.indexOf(curTrait.id) !== -1;
                     var active = cl.id === curClade.id;
@@ -42544,7 +42544,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.gull_id_maine_s_hardest_group', '🐦 Gull ID — Maine\'s Hardest Group'), menuLabel: __alloT('stem.birdlab.menu_25', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.7_maine_gull_species_birders_consider_', '7 Maine gull species. Birders consider gulls among hardest ID — multiple plumages over 3–4 years.')),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Maine Gull ID mode' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_maine_gull_id_mode', "Maine Gull ID mode") },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': gMode === 'browse' ? 'true' : 'false',
               'data-gull-tab': 'browse',
@@ -42757,7 +42757,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE BOREAL SEED-CROP & WINTER FINCH IRRUPTION FORECASTER ──
           h('section', {
             'data-irruption-lab': 'true',
-            'aria-label': 'Interactive Boreal Seed-Crop and Maine Winter Irruption Forecaster',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_boreal_seed_crop_and_maine_winter_irruption', "Interactive Boreal Seed-Crop and Maine Winter Irruption Forecaster"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-indigo-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -42766,7 +42766,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('h2', { className: 'text-xl font-black text-indigo-950 tracking-tight' }, 'Maine Winter Finch & Snowy Owl Irruption Forecaster'),
               h('p', { className: 'text-xs text-slate-700 mt-1' }, 'Modeled after the annual Winter Finch Forecast: adjust northern Quebec/Ontario cone, birch, and berry crops — plus Arctic lemming cycles — to predict which northern visitors will flood Maine this winter.')
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Load winter irruption preset' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_load_winter_irruption_preset', "Load winter irruption preset") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Presets:'),
               [
                 { id: 'super', label: '🔥 Super-Flight Winter (2020–21)' },
@@ -42803,7 +42803,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }),
                 h('div', { className: 'pt-2 border-t border-indigo-200' },
                   h('div', { className: 'text-xs font-bold text-slate-800 mb-1.5' }, '🦉 Arctic Tundra Lemming Cycle (Snowy Owl Driver):'),
-                  h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Arctic lemming cycle' },
+                  h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_arctic_lemming_cycle', "Arctic lemming cycle") },
                     h('button', {
                       type: 'button', 'data-irr-lemming': 'boom', 'aria-pressed': irrLemming === 'boom' ? 'true' : 'false',
                       onClick: function() { setIrrLemming('boom'); bridgeHostXp('irruption-forecast-lab', 20, 'Forecasted Maine Winter Finch & Snowy Owl Irruption'); },
@@ -42844,7 +42844,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         ),
                         h('div', { className: 'text-[0.625rem] text-slate-700 truncate' }, sp.driver + ' — ' + sp.tip)
                       ),
-                      sEnc && h('button', { type: 'button', 'aria-label': 'Open ' + sp.name + ' in Encyclopedia', onClick: function() { openEncyclopedia(sEnc.id); }, className: 'px-2 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[0.6875rem] font-bold shrink-0' }, '📚')
+                      sEnc && h('button', { type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_open_in_encyclopedia', 'Open {name} in Encyclopedia').replace('{name}', sp.name), onClick: function() { openEncyclopedia(sEnc.id); }, className: 'px-2 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[0.6875rem] font-bold shrink-0' }, '📚')
                     );
                   })
                 )
@@ -42992,7 +42992,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE MAINE ENDANGERED SPECIES TRIAGE & GRANT ALLOCATOR ──
           h('section', {
             'data-endangered-lab': 'true',
-            'aria-label': 'Interactive Maine Endangered Bird Recovery Budget Simulator',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_maine_endangered_bird_recovery_budget_simula', "Interactive Maine Endangered Bird Recovery Budget Simulator"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-rose-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -43013,7 +43013,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Conservation budget strategy presets' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_conservation_budget_strategy_presets', "Conservation budget strategy presets") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Strategies:'),
               h('button', { type: 'button', 'data-end-preset': 'balanced', onClick: function() { applyTriagePreset('balanced'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-950' }, '⚖️ Balanced ($20k each)'),
               h('button', { type: 'button', 'data-end-preset': 'coastal', onClick: function() { applyTriagePreset('coastal'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-950' }, '🌊 Emergency Coastal Triage'),
@@ -43044,20 +43044,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('div', { className: 'flex items-center gap-1.5 shrink-0' },
                     h('button', {
-                      type: 'button', 'aria-label': 'Decrease funding for ' + o.prog.species,
+                      type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_decrease_funding_for', 'Decrease funding for {name}').replace('{name}', o.prog.species),
                       'data-end-dec': o.prog.id, disabled: o.tokens <= 0,
                       onClick: function() { adjustAlloc(o.prog.id, -1); },
                       className: 'px-2.5 py-1 rounded-lg border text-xs font-black ' + (o.tokens <= 0 ? 'bg-slate-200 border-slate-300 text-slate-700 cursor-not-allowed' : 'bg-white border-slate-300 text-slate-900 hover:bg-slate-100')
                     }, '−'),
                     h('span', { className: 'w-12 text-center font-mono text-xs font-black text-rose-950' }, '$' + (o.tokens * 10) + 'k'),
                     h('button', {
-                      type: 'button', 'aria-label': 'Increase funding for ' + o.prog.species,
+                      type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_increase_funding_for', 'Increase funding for {name}').replace('{name}', o.prog.species),
                       'data-end-inc': o.prog.id, disabled: o.tokens >= 4 || remTokens <= 0,
                       onClick: function() { adjustAlloc(o.prog.id, 1); },
                       className: 'px-2.5 py-1 rounded-lg text-xs font-black ' + (o.tokens >= 4 || remTokens <= 0 ? 'bg-slate-200 border border-slate-300 text-slate-700 cursor-not-allowed' : 'bg-rose-700 hover:bg-rose-800 text-white')
                     }, '+'),
                     sEnc && h('button', {
-                      type: 'button', 'aria-label': 'Open ' + o.prog.species + ' in Encyclopedia',
+                      type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_open_in_encyclopedia', 'Open {name} in Encyclopedia').replace('{name}', o.prog.species),
                       onClick: function() { openEncyclopedia(sEnc.id); },
                       className: 'px-2 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold'
                     }, '📚')
@@ -43195,12 +43195,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE DABBLER VS. DIVER CLASSIFIER & HYDRODYNAMICS LAB ──
           h('section', {
             'data-duck-id-lab': 'true',
-            'aria-label': 'Interactive Dabbler vs Diver Classifier and Foraging Physics Lab',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_dabbler_vs_diver_classifier_and_foraging_phy', "Interactive Dabbler vs Diver Classifier and Foraging Physics Lab"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-sky-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
             h('div', { className: 'flex flex-wrap gap-2 items-center justify-between' },
-              h('div', { className: 'flex flex-wrap gap-2', role: 'tablist', 'aria-label': 'Duck ID Lab Mode' },
+              h('div', { className: 'flex flex-wrap gap-2', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_duck_id_lab_mode', "Duck ID Lab Mode") },
                 h('button', {
                   type: 'button', role: 'tab', 'aria-selected': dkTab === 'quiz' ? 'true' : 'false',
                   'data-duck-tab': 'quiz',
@@ -43272,14 +43272,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('label', { htmlFor: 'duck-depth-slider', className: 'block text-xs font-extrabold text-slate-800' }, 'Water Depth: ' + dkDepth + ' ft' + (dkDepth <= 4 ? ' (Shallow Marsh)' : dkDepth <= 18 ? ' (Inland Lake / River)' : ' (Deep Gulf of Maine)')),
                   h('input', {
                     id: 'duck-depth-slider', type: 'range', min: 1, max: 60, step: 1, value: dkDepth,
-                    'aria-valuetext': dkDepth + ' feet',
+                    'aria-valuetext': __alloT('stem.birdlab.a11y_feet_vt', '{n} feet').replace('{n}', dkDepth),
                     onChange: function(e) { setDkDepth(Number(e.target.value)); },
                     className: 'w-full accent-sky-700'
                   })
                 ),
                 h('div', { className: 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2' },
                   h('div', { className: 'text-xs font-extrabold text-slate-800' }, 'Takeoff Runway Clearance:'),
-                  h('div', { className: 'flex gap-2', role: 'group', 'aria-label': 'Takeoff runway clearance' },
+                  h('div', { className: 'flex gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_takeoff_runway_clearance', "Takeoff runway clearance") },
                     [['tight', '🌿 Tight Brushy Pool'], ['open', '🌊 Open Lake / Ocean Runway']].map(function(pair) {
                       var active = dkRunway === pair[0];
                       return h('button', {
@@ -43697,7 +43697,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('div', { className: 'p-4 space-y-4' },
               h('div', { className: 'flex flex-wrap gap-2 items-center justify-between' },
-                h('div', { role: 'radiogroup', 'aria-label': 'Maine warming scenario', className: 'flex flex-wrap gap-1.5' },
+                h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.birdlab.a11y_maine_warming_scenario', "Maine warming scenario"), className: 'flex flex-wrap gap-1.5' },
                   CLIMATE_SCENARIOS.map(function(sc) {
                     var on = scenario === sc.val;
                     return h('button', {
@@ -43709,7 +43709,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }, sc.label);
                   })
                 ),
-                h('div', { role: 'group', 'aria-label': 'Filter indicator species by ecosystem', className: 'flex flex-wrap gap-1' },
+                h('div', { role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_filter_indicator_species_by_ecosystem', "Filter indicator species by ecosystem"), className: 'flex flex-wrap gap-1' },
                   [
                     { id: 'all', label: 'All (6)' },
                     { id: 'coast', label: '🌊 Coast' },
@@ -43927,7 +43927,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Season selector
               h('div', null,
                 h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5' }, '1. Season'),
-                h('div', { role: 'radiogroup', 'aria-label': 'Backyard season', className: 'flex flex-wrap gap-1.5' },
+                h('div', { role: 'radiogroup', 'aria-label': __alloT('stem.birdlab.a11y_backyard_season', "Backyard season"), className: 'flex flex-wrap gap-1.5' },
                   FEEDER_SEASONS.map(function(s) {
                     var on = fSeason === s.id;
                     return h('button', {
@@ -44305,7 +44305,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-3xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.dichotomous_key_walk_through_id', '🔑 Dichotomous Key — Walk Through ID'), menuLabel: __alloT('stem.birdlab.menu_41', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.step_by_step_bird_identification_answe', 'Step-by-step bird identification. Answer questions about the bird you saw + reach a likely species ID.')),
-          h('div', { role: 'tablist', 'aria-label': 'Dichotomous key mode', className: 'flex flex-wrap gap-2 mb-4', 'data-dk-modes': 'true' },
+          h('div', { role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_dichotomous_key_mode', "Dichotomous key mode"), className: 'flex flex-wrap gap-2 mb-4', 'data-dk-modes': 'true' },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': dkMode === 'free' ? 'true' : 'false',
               'data-dk-mode': 'free',
@@ -44337,7 +44337,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             )
           ),
           // Live Decision Trail breadcrumb
-          history.length > 0 && h('div', { className: 'mb-3 flex flex-wrap items-center gap-1.5', 'data-dk-trail': 'true', 'aria-label': 'Decision trail' },
+          history.length > 0 && h('div', { className: 'mb-3 flex flex-wrap items-center gap-1.5', 'data-dk-trail': 'true', 'aria-label': __alloT('stem.birdlab.a11y_decision_trail', "Decision trail") },
             h('button', { type: 'button', onClick: function() {
               var prev = history.slice(0, -1);
               var prevStep = history[history.length - 1].nodeId || 'start';
@@ -44349,7 +44349,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 key: idx,
                 type: 'button',
                 onClick: function() { setHistory(history.slice(0, idx)); setStep(entry.nodeId); },
-                title: 'Jump back to step ' + (idx + 1),
+                title: __alloT('stem.birdlab.a11y_jump_back_to_step', 'Jump back to step {n}').replace('{n}', idx + 1),
                 className: 'px-2.5 py-1 rounded-full bg-violet-100 text-violet-900 border border-violet-300 text-xs font-semibold hover:bg-violet-200'
               }, (idx + 1) + '. ' + entry.choiceLabel);
             })
@@ -44672,7 +44672,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.aging_sexing_birds_2', '🎂 Aging + Sexing Birds'), menuLabel: __alloT('stem.birdlab.menu_45', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.8_topics_on_aging_sexing_songbirds_rap', '8 topics on aging + sexing — songbirds, raptors, gulls, waterfowl. The skills experienced birders use.')),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Aging and Sexing mode', 'data-agesex-lab': 'true' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_aging_and_sexing_mode', "Aging and Sexing mode"), 'data-agesex-lab': 'true' },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': asTab === 'browse' ? 'true' : 'false',
               'data-agesex-tab': 'browse',
@@ -44688,7 +44688,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           asTab === 'quiz' && qItem && h('section', {
             'data-agesex-quiz': 'true',
-            'aria-label': 'Aging and Sexing Plumage Detective Quiz',
+            'aria-label': __alloT('stem.birdlab.a11y_aging_and_sexing_plumage_detective_quiz', "Aging and Sexing Plumage Detective Quiz"),
             className: 'bg-white rounded-2xl shadow-lg border-2 border-amber-300 p-5 space-y-4 mb-5',
             style: { color: '#0f172a' }
           },
@@ -44867,7 +44867,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.bird_shape_size_quick_reference_2', '📐 Bird Shape + Size Quick Reference'), menuLabel: __alloT('stem.birdlab.menu_46', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.8_morphological_features_for_id_at_a_g_2', '8 morphological features for ID at a glance — bill length + shape, wing shape, tail length + shape, body size + shape, leg length.')),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Bird Shape Reference Mode', 'data-shapediff-lab': 'true' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_bird_shape_reference_mode', "Bird Shape Reference Mode"), 'data-shapediff-lab': 'true' },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': sdTab === 'browse' ? 'true' : 'false',
               'data-shapediff-tab': 'browse',
@@ -44883,7 +44883,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           sdTab === 'quiz' && qShape && h('section', {
             'data-shapediff-quiz': 'true',
-            'aria-label': 'Morphology Shape to Function Detective Quiz',
+            'aria-label': __alloT('stem.birdlab.a11y_morphology_shape_to_function_detective_quiz', "Morphology Shape to Function Detective Quiz"),
             className: 'bg-white rounded-2xl shadow-lg border-2 border-sky-300 p-5 space-y-4 mb-5',
             style: { color: '#0f172a' }
           },
@@ -45170,7 +45170,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE EXTINCTION VORTEX & CONSERVATION SAFEGUARDS SIMULATOR ──
           h('section', {
             'data-extinct-lab': 'true',
-            'aria-label': 'Interactive Extinction Vortex and Conservation Safeguards Simulator',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_extinction_vortex_and_conservation_safeguard', "Interactive Extinction Vortex and Conservation Safeguards Simulator"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-stone-400 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -45188,7 +45188,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, '📚 Living Parallel: ' + curCase.modernParallel)
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Select historical extinction case study' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_select_historical_extinction_case_study', "Select historical extinction case study") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Case Study:'),
               Object.keys(EXT_CASES).map(function(cid) {
                 var c = EXT_CASES[cid];
@@ -45201,7 +45201,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, c.name + ' (' + c.extinctYear + ')');
               })
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Conservation history presets and exports' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_conservation_history_presets_and_exports', "Conservation history presets and exports") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Scenarios:'),
               h('button', { type: 'button', 'data-ext-preset': 'historical', onClick: function() { applyExtPreset('historical'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-950' }, '⚠️ 1800s Unregulated'),
               h('button', { type: 'button', 'data-ext-preset': 'mbta', onClick: function() { applyExtPreset('mbta'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950' }, '📜 Hunting Ban Only (MBTA)'),
@@ -45251,7 +45251,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 364 166', className: 'w-full h-auto rounded-xl',
                   style: { background: '#0f172a' },
                   role: 'img',
-                  'aria-label': '50-year extinction vortex comparison for ' + curCase.name + ': historical trajectory drops to 0 percent while protected trajectory ends at ' + endPct + ' percent.'
+                  'aria-label': __alloT('stem.birdlab.a11y_extinction_vortex_aria', '50-year extinction vortex comparison for {name}: historical trajectory drops to 0 percent while protected trajectory ends at {pct} percent.').replace('{name}', curCase.name).replace('{pct}', endPct)
                 },
                   [20, 58, 97, 136].map(function(gy, gi) {
                     var val = Math.round(115 - gi * 38.3);
@@ -45644,7 +45644,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE CBC 15-MILE CIRCLE EFFORT-NORMALIZATION & 50-YEAR TREND LAB ──
           h('section', {
             'data-cbc-lab': 'true',
-            'aria-label': 'Interactive Christmas Bird Count Effort Normalization and 50-Year Maine Trend Lab',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_christmas_bird_count_effort_normalization_an', "Interactive Christmas Bird Count Effort Normalization and 50-Year Maine Trend Lab"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-emerald-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -45662,7 +45662,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, '📚 ' + spObj.name)
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Choose Maine CBC indicator species' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_choose_maine_cbc_indicator_species', "Choose Maine CBC indicator species") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Species:'),
               Object.keys(CBC_SPECIES).map(function(sid) {
                 var sp = CBC_SPECIES[sid];
@@ -45674,7 +45674,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, sp.name);
               })
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Normalization mode and exports' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_normalization_mode_and_exports', "Normalization mode and exports") },
               h('button', {
                 type: 'button', 'data-cbc-mode': 'normalized', 'aria-pressed': cbcMode === 'normalized' ? 'true' : 'false',
                 onClick: function() { setCbcMode('normalized'); markCbcXp(); },
@@ -45697,14 +45697,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'Your 15-Mile Circle Effort: ' + cbcHrs + ' party-hours' + (cbcHrs <= 25 ? ' (Small Rural Circle)' : cbcHrs <= 80 ? ' (Midsize Maine Circle)' : ' (Large Coastal/City Circle)')),
                   h('input', {
                     id: 'cbc-hours-slider', type: 'range', min: 10, max: 140, step: 5, value: cbcHrs,
-                    'aria-valuetext': cbcHrs + ' party-hours',
+                    'aria-valuetext': __alloT('stem.birdlab.a11y_party_hours_vt', '{n} party-hours').replace('{n}', cbcHrs),
                     onChange: function(e) { setCbcHrs(Number(e.target.value)); markCbcXp(); },
                     className: 'w-full accent-emerald-700'
                   })
                 ),
                 h('div', null,
                   h('div', { className: 'text-xs font-extrabold text-slate-800 mb-1.5' }, 'Count-Day Winter Weather Visibility:'),
-                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'CBC count-day weather' },
+                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_cbc_count_day_weather', "CBC count-day weather") },
                     [['clear', '☀️ Clear Calm (100%)'], ['snow', '🌨️ Light Snow (72%)'], ['blizzard', '💨 Blizzard (42%)']].map(function(pair) {
                       var active = cbcWx === pair[0];
                       return h('button', {
@@ -45742,7 +45742,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 364 166', className: 'w-full h-auto rounded-xl',
                   style: { background: '#0f172a' },
                   role: 'img',
-                  'aria-label': '50-year Maine Christmas Bird Count trend chart for ' + spObj.name + ' in ' + cbcMode + ' mode showing ' + displayedTrendPct + ' percent change from 1975 to 2025.'
+                  'aria-label': __alloT('stem.birdlab.a11y_cbc_trend_aria', '50-year Maine Christmas Bird Count trend chart for {name} in {mode} mode showing {pct} percent change from 1975 to 2025.').replace('{name}', spObj.name).replace('{mode}', cbcMode).replace('{pct}', displayedTrendPct)
                 },
                   [24, 61, 98, 136].map(function(gy) {
                     return h('line', { key: gy, x1: 42, y1: gy, x2: 346, y2: gy, stroke: '#1e293b', strokeWidth: 1 });
@@ -45946,7 +45946,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE WIND-DRIFT & THERMAL HAWKWATCH LAB ──
           h('section', {
             'data-hawkwatch-lab': 'true',
-            'aria-label': 'Interactive Maine Hawkwatch Wind-Drift and Thermal Simulator',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_maine_hawkwatch_wind_drift_and_thermal_simul', "Interactive Maine Hawkwatch Wind-Drift and Thermal Simulator"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-orange-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -45955,7 +45955,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('h2', { className: 'text-xl font-black text-orange-950 tracking-tight' }, 'Maine Hawkwatch Wind-Drift & Kettle Forecaster'),
               h('p', { className: 'text-xs text-slate-700 mt-1' }, 'Test how wind direction, wind speed, cumulus thermals, and passing cold fronts steer migrating raptors over Cadillac Mountain (fall) and Bradbury Mountain (spring).')
             ),
-            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Select Maine Hawkwatch site' },
+            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_select_maine_hawkwatch_site', "Select Maine Hawkwatch site") },
               ['cadillac', 'bradbury'].map(function(sid) {
                 var st = HW_SITES[sid];
                 var active = hwSiteId === sid;
@@ -45971,7 +45971,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'p-4 rounded-xl bg-orange-50/70 border border-orange-200 space-y-3' },
                 h('div', null,
                   h('div', { className: 'text-xs font-bold text-slate-800 mb-1.5' }, 'Wind Coming FROM (meteorological direction):'),
-                  h('div', { className: 'grid grid-cols-4 gap-1.5', role: 'group', 'aria-label': 'Wind direction' },
+                  h('div', { className: 'grid grid-cols-4 gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_wind_direction', "Wind direction") },
                     HW_DIRS.map(function(dir) {
                       var active = hwDir === dir.id;
                       return h('button', {
@@ -45989,14 +45989,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'hw-wind-speed', type: 'range', min: 0, max: 35, step: 1, value: hwSpeed,
-                    'aria-valuetext': hwSpeed + ' miles per hour',
+                    'aria-valuetext': __alloT('stem.birdlab.a11y_mph_vt', '{n} miles per hour').replace('{n}', hwSpeed),
                     onChange: function(e) { setHwSpeed(Number(e.target.value)); },
                     className: 'w-full accent-orange-700'
                   })
                 ),
                 h('div', null,
                   h('div', { className: 'text-xs font-bold text-slate-800 mb-1.5' }, 'Sky & Thermal Lift:'),
-                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'Sky and thermal conditions' },
+                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_sky_and_thermal_conditions', "Sky and thermal conditions") },
                     [
                       { id: 'cumulus', label: '☀️ Cumulus Thermals' },
                       { id: 'partly', label: '⛅ Partly Cloudy' },
@@ -46023,7 +46023,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('svg', {
                     viewBox: '0 0 220 220', width: 176, height: 176, style: { flexShrink: 0 },
                     role: 'img',
-                    'aria-label': 'Flight vector diagram: hawk heading ' + site.hawkHeading + ' degrees plus wind from ' + hwDir + ' at ' + hwSpeed + ' mph gives ground track ' + groundBearing + ' degrees at ' + groundSpeed + ' mph.'
+                    'aria-label': __alloT('stem.birdlab.a11y_flight_vector_aria', 'Flight vector diagram: hawk heading {heading} degrees plus wind from {dir} at {speed} mph gives ground track {bearing} degrees at {gspeed} mph.').replace('{heading}', site.hawkHeading).replace('{dir}', hwDir).replace('{speed}', hwSpeed).replace('{bearing}', groundBearing).replace('{gspeed}', groundSpeed)
                   },
                     h('circle', { cx: cx, cy: cy, r: 92, fill: '#f8fafc', stroke: '#cbd5e1', strokeWidth: 1.5 }),
                     // Stylized Maine coast diagonal (SW to NE)
@@ -46224,7 +46224,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE URBAN ACOUSTIC MASKING & CITY GREEN-CORRIDOR SIMULATOR ──
           h('section', {
             'data-urban-ecology-lab': 'true',
-            'aria-label': 'Interactive Urban Acoustic Masking and City Bird Corridor Simulator',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_urban_acoustic_masking_and_city_bird_corrido', "Interactive Urban Acoustic Masking and City Bird Corridor Simulator"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-sky-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -46245,7 +46245,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Urban ecology presets and exports' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_urban_ecology_presets_and_exports', "Urban ecology presets and exports") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Scenarios:'),
               h('button', { type: 'button', 'data-urban-preset': 'concrete', onClick: function() { applyUrbPreset('concrete'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-950' }, '🚗 Concrete Arterial (78 dB)'),
               h('button', { type: 'button', 'data-urban-preset': 'downtown', onClick: function() { applyUrbPreset('downtown'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950' }, '🏙 Downtown River Edge'),
@@ -46259,7 +46259,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('label', { htmlFor: 'urban-noise-slider', className: 'block text-xs font-extrabold text-slate-800 mb-1' }, 'Ambient City Traffic Noise: ' + uNoise + ' dB' + (uNoise >= 72 ? ' (Heavy Arterial)' : uNoise >= 58 ? ' (Moderate Street)' : ' (Quiet Park)')),
                   h('input', {
                     id: 'urban-noise-slider', type: 'range', min: 40, max: 80, step: 2, value: uNoise,
-                    'aria-valuetext': uNoise + ' decibels',
+                    'aria-valuetext': __alloT('stem.birdlab.a11y_decibels_vt', '{n} decibels').replace('{n}', uNoise),
                     onChange: function(e) { setUNoise(Number(e.target.value)); markUrbXp(); },
                     className: 'w-full accent-sky-700'
                   })
@@ -46300,12 +46300,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', { className: 'flex items-center gap-1 shrink-0' },
                         h('button', {
                           type: 'button', 'data-urban-play': vs.voice.id,
-                          'aria-label': 'Hear ' + vs.voice.species + ' frequency sketch',
+                          'aria-label': __alloT('stem.birdlab.a11y_hear_frequency_sketch', 'Hear {name} frequency sketch').replace('{name}', vs.voice.species),
                           onClick: function() { playUrbanVoice(vs.voice); },
                           className: 'px-2 py-1 rounded text-[0.6875rem] font-bold text-white ' + (uPlaying === vs.voice.id ? 'bg-rose-700' : 'bg-sky-800 hover:bg-sky-900')
                         }, uPlaying === vs.voice.id ? '■' : '▶'),
                         spEnc && h('button', {
-                          type: 'button', 'aria-label': 'Open ' + vs.voice.species + ' in Encyclopedia',
+                          type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_open_in_encyclopedia', 'Open {name} in Encyclopedia').replace('{name}', vs.voice.species),
                           onClick: function() { openEncyclopedia(spEnc.id); },
                           className: 'px-2 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-[0.6875rem] font-bold'
                         }, '📚')
@@ -46321,7 +46321,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 364 170', className: 'w-full h-auto rounded-xl',
                   style: { background: '#0f172a' },
                   role: 'img',
-                  'aria-label': 'Urban frequency masking spectrogram at ' + uNoise + ' decibels showing low-frequency traffic wall up to ' + noiseCeilingKhz.toFixed(1) + ' kilohertz and ' + audibleCount + ' of 4 bird vocal bands audible.'
+                  'aria-label': __alloT('stem.birdlab.a11y_urban_masking_aria', 'Urban frequency masking spectrogram at {db} decibels showing low-frequency traffic wall up to {khz} kilohertz and {n} of 4 bird vocal bands audible.').replace('{db}', uNoise).replace('{khz}', noiseCeilingKhz.toFixed(1)).replace('{n}', audibleCount)
                 },
                   [0, 2, 4, 6].map(function(khz) {
                     var gy = yKhz(khz);
@@ -46524,7 +46524,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE AVIAN COGNITION & CHICKADEE CACHING LAB ──
           h('section', {
             'data-cognition-lab': 'true',
-            'aria-label': 'Interactive Avian Cognition and Spatial Caching Memory Lab',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_avian_cognition_and_spatial_caching_memory_l', "Interactive Avian Cognition and Spatial Caching Memory Lab"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-purple-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -46534,7 +46534,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('h2', { className: 'text-xl font-black text-purple-950 tracking-tight' }, 'Chickadee Spatial Memory & Maine Raven Cognition Lab'),
                 h('p', { className: 'text-xs text-slate-700 mt-1' }, 'Test your own spatial caching memory against a winter Black-capped Chickadee (~30% autumn hippocampus growth!), then explore Bernd Heinrich\'s classic Maine Common Raven insight experiments.')
               ),
-              h('div', { className: 'flex flex-wrap gap-2', role: 'tablist', 'aria-label': 'Avian cognition lab mode' },
+              h('div', { className: 'flex flex-wrap gap-2', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_avian_cognition_lab_mode', "Avian cognition lab mode") },
                 h('button', {
                   type: 'button', role: 'tab', 'aria-selected': cogTab === 'caching' ? 'true' : 'false',
                   'data-cog-tab': 'caching',
@@ -46558,7 +46558,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       : cogPhase === 'retrieve' ? '❄️ Winter: Find Your Seeds (' + searchesLeft + ' searches left)'
                         : '🎯 Winter Result: Found ' + foundCount + ' / ' + cogCount + ' (' + accuracyPct + '%)'
                   ),
-                  h('div', { className: 'flex gap-1', role: 'group', 'aria-label': 'Caching difficulty' },
+                  h('div', { className: 'flex gap-1', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_caching_difficulty', "Caching difficulty") },
                     [4, 6, 8].map(function(cnt) {
                       return h('button', {
                         key: cnt, type: 'button', 'data-cog-diff': String(cnt), 'aria-pressed': cogCount === cnt ? 'true' : 'false',
@@ -46584,7 +46584,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       'data-cog-branch': String(idx),
                       'data-cog-has-seed': hasSeed ? 'true' : 'false',
                       disabled: cogPhase !== 'retrieve' || clicked,
-                      'aria-label': 'Spruce branch ' + (idx + 1) + (showSeed ? ': cached seed' : showMiss ? ': empty crevice' : ': inspect crevice'),
+                      'aria-label': __alloT(showSeed ? 'stem.birdlab.a11y_spruce_branch_seed' : showMiss ? 'stem.birdlab.a11y_spruce_branch_empty' : 'stem.birdlab.a11y_spruce_branch_inspect', showSeed ? 'Spruce branch {n}: cached seed' : showMiss ? 'Spruce branch {n}: empty crevice' : 'Spruce branch {n}: inspect crevice').replace('{n}', idx + 1),
                       onClick: function() { inspectBranch(idx); },
                       className: 'h-12 rounded-xl border-2 text-xs font-extrabold flex flex-col items-center justify-center transition ' + bgCls
                     },
@@ -46783,7 +46783,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE ECOSYSTEM SERVICES & NATIVE FOOD-WEB CALCULATOR ──
           h('section', {
             'data-ecoservices-lab': 'true',
-            'aria-label': 'Interactive Avian Ecosystem Services Calculator',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_avian_ecosystem_services_calculator', "Interactive Avian Ecosystem Services Calculator"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-emerald-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -46792,7 +46792,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('h2', { className: 'text-xl font-black text-emerald-950 tracking-tight' }, 'Maine Landscape Bird Services & Native Food-Web Calculator'),
               h('p', { className: 'text-xs text-slate-700 mt-1' }, 'One pair of chickadees feeds ~6,000–9,000 caterpillars per brood (Narango, Tallamy & Marra 2018). Adjust parcel size, native-plant cover, and land care to quantify the free ecological work birds perform.')
             ),
-            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Select Maine landscape preset' },
+            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_select_maine_landscape_preset', "Select Maine landscape preset") },
               ECO_PARCELS.map(function(p) {
                 var active = p.id === curParcel.id;
                 return h('button', {
@@ -46811,7 +46811,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'eco-acres-slider', type: 'range', min: 5, max: 500, step: 5, value: ecoAcres,
-                    'aria-valuetext': ecoAcres + ' acres',
+                    'aria-valuetext': __alloT('stem.birdlab.a11y_acres_vt', '{n} acres').replace('{n}', ecoAcres),
                     onChange: function(e) { setEcoAcres(Number(e.target.value)); bridgeHostXp('ecoservices-lab', 20, 'Modeled Avian Ecosystem Services'); },
                     className: 'w-full accent-emerald-700'
                   })
@@ -47055,7 +47055,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE BIOMAGNIFICATION & RAPTOR RECOVERY SIMULATOR ──
           h('section', {
             'data-biomagnification-lab': 'true',
-            'aria-label': 'Interactive Trophic Biomagnification and Raptor Recovery Lab',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_trophic_biomagnification_and_raptor_recovery', "Interactive Trophic Biomagnification and Raptor Recovery Lab"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-emerald-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -47083,7 +47083,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             // Food chain selector + Policy presets
-            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Select Maine raptor food chain' },
+            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_select_maine_raptor_food_chain', "Select Maine raptor food chain") },
               BIOMAG_CHAINS.map(function(ch) {
                 var active = ch.id === curChain.id;
                 return h('button', {
@@ -47093,7 +47093,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, '🦅 ' + ch.species + ' (' + ch.levels.length + ' levels)');
               })
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Load historical policy scenario' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_load_historical_policy_scenario', "Load historical policy scenario") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Policy Presets:'),
               BIOMAG_PRESETS.map(function(p) {
                 return h('button', {
@@ -47115,7 +47115,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     ),
                     h('input', {
                       id: 'biomag-base-ppm', type: 'range', min: 0, max: 0.12, step: 0.001, value: bmBase,
-                      'aria-valuetext': fmtPpm(bmBase) + ' parts per million',
+                      'aria-valuetext': __alloT('stem.birdlab.a11y_ppm_vt', '{n} parts per million').replace('{n}', fmtPpm(bmBase)),
                       onChange: function(e) { setBmBase(Number(e.target.value)); bridgeHostXp('biomagnification-lab', 20, 'Modeled Raptor Biomagnification & Recovery'); },
                       className: 'w-full accent-emerald-700'
                     })
@@ -47127,7 +47127,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     ),
                     h('input', {
                       id: 'biomag-factor', type: 'range', min: 3, max: 12, step: 1, value: bmFactor,
-                      'aria-valuetext': bmFactor + ' times per step, ' + totalMult.toLocaleString() + ' times in total',
+                      'aria-valuetext': __alloT('stem.birdlab.a11y_biomagnification_mult_vt', '{step} times per step, {total} times in total').replace('{step}', bmFactor).replace('{total}', totalMult.toLocaleString()),
                       onChange: function(e) { setBmFactor(Number(e.target.value)); bridgeHostXp('biomagnification-lab', 20, 'Modeled Raptor Biomagnification & Recovery'); },
                       className: 'w-full accent-emerald-700'
                     })
@@ -47201,7 +47201,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       viewBox: '0 0 300 132',
                       className: 'w-full h-auto',
                       role: 'img',
-                      'aria-label': '20-year population trajectory for ' + curChain.species + ' from ' + curChain.startPairs + ' to ' + endPairs + ' breeding pairs.'
+                      'aria-label': __alloT('stem.birdlab.a11y_raptor_trajectory_aria', '20-year population trajectory for {name} from {start} to {end} breeding pairs.').replace('{name}', curChain.species).replace('{start}', curChain.startPairs).replace('{end}', endPairs)
                     },
                       h('line', { x1: 36, y1: 22, x2: 36, y2: 114, stroke: '#94a3b8', strokeWidth: 1.5 }),
                       h('line', { x1: 36, y1: 114, x2: 286, y2: 114, stroke: '#94a3b8', strokeWidth: 1.5 }),
@@ -47351,7 +47351,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE BIRD-SAFE WIND SITING & CLIMATE TRADE-OFF LAB ──
           h('section', {
             'data-wind-siting-lab': 'true',
-            'aria-label': 'Interactive Bird-Safe Wind Energy Siting Lab',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_bird_safe_wind_energy_siting_lab', "Interactive Bird-Safe Wind Energy Siting Lab"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-sky-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -47360,7 +47360,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('h2', { className: 'text-xl font-black text-sky-950 tracking-tight' }, 'Maine Bird-Safe Wind Siting & Mitigation Simulator'),
               h('p', { className: 'text-xs text-slate-700 mt-1' }, 'Design a Maine wind array that maximizes carbon-free power while protecting eagles, seabirds, and nocturnal warblers using real wildlife-engineering mitigations.')
             ),
-            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Select Maine wind siting zone' },
+            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_select_maine_wind_siting_zone', "Select Maine wind siting zone") },
               WIND_ZONES.map(function(z) {
                 var active = z.id === zone.id;
                 return h('button', {
@@ -47379,7 +47379,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'wind-turbines-slider', type: 'range', min: 5, max: 60, step: 5, value: wTurbines,
-                    'aria-valuetext': wTurbines + ' turbines',
+                    'aria-valuetext': __alloT('stem.birdlab.a11y_turbines_vt', '{n} turbines').replace('{n}', wTurbines),
                     onChange: function(e) { setWTurbines(Number(e.target.value)); },
                     className: 'w-full accent-sky-700'
                   })
@@ -47658,7 +47658,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE MARK-RECAPTURE BIRD BANDING POPULATION LAB ──
           h('section', {
             'data-mark-recapture-lab': 'true',
-            'aria-label': 'Interactive Bird Banding Mark-Recapture Population Lab',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_bird_banding_mark_recapture_population_lab', "Interactive Bird Banding Mark-Recapture Population Lab"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-violet-300 p-5 mb-6 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -47686,7 +47686,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             // Station selector
-            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Select Maine banding station' },
+            h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_select_maine_banding_station', "Select Maine banding station") },
               MR_STATIONS.map(function(st) {
                 var active = st.id === curStation.id;
                 return h('button', {
@@ -47710,7 +47710,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'mr-slider-m', type: 'range', min: 10, max: 60, step: 1, value: mrM,
-                    'aria-valuetext': mrM + ' birds',
+                    'aria-valuetext': __alloT('stem.birdlab.a11y_birds_vt', '{n} birds').replace('{n}', mrM),
                     onChange: function(e) { setMrM(Number(e.target.value)); },
                     className: 'w-full accent-violet-700'
                   })
@@ -47722,7 +47722,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ),
                   h('input', {
                     id: 'mr-slider-c', type: 'range', min: 10, max: 60, step: 1, value: mrC,
-                    'aria-valuetext': mrC + ' birds',
+                    'aria-valuetext': __alloT('stem.birdlab.a11y_birds_vt', '{n} birds').replace('{n}', mrC),
                     onChange: function(e) { setMrC(Number(e.target.value)); },
                     className: 'w-full accent-violet-700'
                   })
@@ -47783,7 +47783,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       viewBox: '0 0 288 ' + svgH,
                       className: 'w-full h-auto',
                       role: 'img',
-                      'aria-label': 'Day 2 recapture tray: ' + latestTrial.R + ' banded birds and ' + (latestTrial.C - latestTrial.R) + ' unbanded birds out of ' + latestTrial.C + ' captured.'
+                      'aria-label': __alloT('stem.birdlab.a11y_recapture_tray_aria', 'Day 2 recapture tray: {banded} banded birds and {unbanded} unbanded birds out of {total} captured.').replace('{banded}', latestTrial.R).replace('{unbanded}', latestTrial.C - latestTrial.R).replace('{total}', latestTrial.C)
                     },
                       Array.from({ length: latestTrial.C }, function(_, i) {
                         var isRecap = i < latestTrial.R;
@@ -48173,7 +48173,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               '✓ Mastered ' + masteredCount + ' / ' + QUIZ_BANK.length + (reviewCount > 0 ? ' · ↻ Review ' + reviewCount : ''))
           ),
           // Topic filter pills + Review-only toggle
-          h('div', { className: 'flex flex-wrap gap-1.5 mb-3', role: 'group', 'aria-label': 'Filter questions by topic', 'data-quizbank-topics': 'true' },
+          h('div', { className: 'flex flex-wrap gap-1.5 mb-3', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_filter_questions_by_topic', "Filter questions by topic"), 'data-quizbank-topics': 'true' },
             ['All'].concat(topics).map(function(tp) {
               var on = activeTopic === tp && !reviewOnly;
               return h('button', {
@@ -48534,7 +48534,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.birds_by_color_visual_id', '🎨 Birds By Color — Visual ID'), menuLabel: __alloT('stem.birdlab.menu_82', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.7_color_groups_maine_birds_with_each_c', '7 color groups + Maine birds with each. Color is one of the first cues but never the only one.')),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Birds By Color mode', 'data-color-lab': 'true' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_birds_by_color_mode', "Birds By Color mode"), 'data-color-lab': 'true' },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': cbTab === 'browse' ? 'true' : 'false',
               'data-color-tab': 'browse',
@@ -48550,7 +48550,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           cbTab === 'quiz' && qItem && h('section', {
             'data-color-quiz': 'true',
-            'aria-label': 'Color and Field-Mark Quick-ID Quiz',
+            'aria-label': __alloT('stem.birdlab.a11y_color_and_field_mark_quick_id_quiz', "Color and Field-Mark Quick-ID Quiz"),
             className: 'bg-white rounded-2xl shadow-lg border-2 border-orange-300 p-5 space-y-4 mb-5',
             style: { color: '#0f172a' }
           },
@@ -48746,7 +48746,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.bird_behavior_glossary', '🧠 Bird Behavior Glossary'), menuLabel: __alloT('stem.birdlab.menu_83', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.25_behavior_terms_birders_use_mobbing_', '25 behavior terms birders use — mobbing, caching, lekking, philopatry, anting, mantling + more.')),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Bird Behavior Glossary Mode', 'data-behavior-gloss-lab': 'true' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_bird_behavior_glossary_mode', "Bird Behavior Glossary Mode"), 'data-behavior-gloss-lab': 'true' },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': bgTab === 'browse' ? 'true' : 'false',
               'data-bg-tab': 'browse',
@@ -48762,7 +48762,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           bgTab === 'quiz' && qEtho && h('section', {
             'data-bg-quiz': 'true',
-            'aria-label': 'Avian Ethology and Posture Detective Quiz',
+            'aria-label': __alloT('stem.birdlab.a11y_avian_ethology_and_posture_detective_quiz', "Avian Ethology and Posture Detective Quiz"),
             className: 'bg-white rounded-2xl shadow-lg border-2 border-violet-300 p-5 space-y-4 mb-5',
             style: { color: '#0f172a' }
           },
@@ -48978,7 +48978,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE WINDOW-COLLISION ENGINEERING & BIRD-SAFE YARD AUDIT ──
           h('section', {
             'data-bird-friendly-lab': 'true',
-            'aria-label': 'Interactive Window Collision Engineering and Bird-Safe Yard Audit',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_window_collision_engineering_and_bird_safe_y', "Interactive Window Collision Engineering and Bird-Safe Yard Audit"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-emerald-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -48999,7 +48999,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Yard audit presets and exports' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_yard_audit_presets_and_exports', "Yard audit presets and exports") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Presets:'),
               h('button', { type: 'button', 'data-bf-preset': 'bare', onClick: function() { applyBfPreset('bare'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-950' }, '⚠️ Bare Glass + Lawn'),
               h('button', { type: 'button', 'data-bf-preset': 'myth', onClick: function() { applyBfPreset('myth'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950' }, '🦅 2 Hawk Decals (Myth)'),
@@ -49011,7 +49011,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200' },
                 h('div', null,
                   h('div', { className: 'text-xs font-extrabold text-slate-800 mb-1.5' }, '1. Window Glass Treatment (Exterior Surface):'),
-                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'Window glass treatment' },
+                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_window_glass_treatment', "Window glass treatment") },
                     [['bare', 'Bare Reflective Glass'], ['hawks', '1–2 Hawk Decals'], ['rule2x2', '2"×2" Grid / BirdSavers']].map(function(pair) {
                       var active = bfWin === pair[0];
                       return h('button', {
@@ -49025,7 +49025,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ),
                 h('div', null,
                   h('div', { className: 'text-xs font-extrabold text-slate-800 mb-1.5' }, '2. Feeder Distance from Nearest Window:'),
-                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'Feeder distance from glass' },
+                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_feeder_distance_from_glass', "Feeder distance from glass") },
                     [['danger', '5–25 ft (Strike Zone)'], ['close', '< 3 ft (Low Momentum)'], ['far', '> 30 ft (Safe Buffer)']].map(function(pair) {
                       var active = bfDist === pair[0];
                       return h('button', {
@@ -49066,7 +49066,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 320 175', className: 'w-full h-auto rounded-xl',
                   style: { background: '#0f172a' },
                   role: 'img',
-                  'aria-label': 'Window collision blueprint showing ' + (bfWin === 'rule2x2' ? '2 by 2 inch exterior marker grid reducing strike hazard to ' : bfWin === 'hawks' ? 'two scattered hawk decals leaving wide strike gaps with hazard at ' : 'bare reflective glass reflecting sky and trees with hazard at ') + winRiskPct + ' percent.'
+                  'aria-label': __alloT(bfWin === 'rule2x2' ? 'stem.birdlab.a11y_window_blueprint_rule2x2' : bfWin === 'hawks' ? 'stem.birdlab.a11y_window_blueprint_hawks' : 'stem.birdlab.a11y_window_blueprint_bare', bfWin === 'rule2x2' ? 'Window collision blueprint showing 2 by 2 inch exterior marker grid reducing strike hazard to {pct} percent.' : bfWin === 'hawks' ? 'Window collision blueprint showing two scattered hawk decals leaving wide strike gaps with hazard at {pct} percent.' : 'Window collision blueprint showing bare reflective glass reflecting sky and trees with hazard at {pct} percent.').replace('{pct}', winRiskPct)
                 },
                   h('rect', { x: 24, y: 22, width: 176, height: 120, rx: 6, fill: '#1e3a5f', stroke: '#94a3b8', strokeWidth: 3 }),
                   // Reflected sky + Maine spruce silhouette inside window pane
@@ -49241,7 +49241,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE MAINE SPRING PHENOLOGY & ARRIVAL-WAVE SIMULATOR ──
           h('section', {
             'data-spring-phenology-lab': 'true',
-            'aria-label': 'Interactive Maine Spring Phenology and Migration Mismatch Simulator',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_maine_spring_phenology_and_migration_mismatc', "Interactive Maine Spring Phenology and Migration Mismatch Simulator"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-emerald-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -49262,7 +49262,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Spring phenology presets and exports' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_spring_phenology_presets_and_exports', "Spring phenology presets and exports") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Scenarios:'),
               h('button', { type: 'button', 'data-pheno-preset': 'cold', onClick: function() { applyPhenoPreset('cold'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-50 hover:bg-sky-100 border border-sky-300 text-sky-950' }, '❄️ 1970s Cold Spring'),
               h('button', { type: 'button', 'data-pheno-preset': 'normal', onClick: function() { applyPhenoPreset('normal'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-950' }, '🌱 Historical Normal'),
@@ -49277,14 +49277,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'Maine Spring Temperature Anomaly: ' + (spTemp >= 0 ? '+' : '') + spTemp.toFixed(1) + '°C'),
                   h('input', {
                     id: 'spring-temp-slider', type: 'range', min: -3, max: 4, step: 0.5, value: spTemp,
-                    'aria-valuetext': (spTemp > 0 ? 'plus ' : spTemp < 0 ? 'minus ' : '') + Math.abs(spTemp).toFixed(1) + ' degrees Celsius',
+                    'aria-valuetext': __alloT(spTemp > 0 ? 'stem.birdlab.a11y_plus_degrees_c_vt' : spTemp < 0 ? 'stem.birdlab.a11y_minus_degrees_c_vt' : 'stem.birdlab.a11y_degrees_c_vt', spTemp > 0 ? 'plus {n} degrees Celsius' : spTemp < 0 ? 'minus {n} degrees Celsius' : '{n} degrees Celsius').replace('{n}', Math.abs(spTemp).toFixed(1)),
                     onChange: function(e) { setSpTemp(Number(e.target.value)); markPhenoXp(); },
                     className: 'w-full accent-emerald-700'
                   })
                 ),
                 h('div', null,
                   h('div', { className: 'text-xs font-extrabold text-slate-800 mb-1.5' }, 'Nocturnal Spring Migration Wind Nights:'),
-                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'Migration wind nights' },
+                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_migration_wind_nights', "Migration wind nights") },
                     [['headwind', '💨 North Headwinds (+4d delay)'], ['normal', '⚖️ Average Winds'], ['surge', '🚀 Warm SW Tailwinds (−4d)']].map(function(pair) {
                       var active = spWind === pair[0];
                       return h('button', {
@@ -49308,7 +49308,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', { className: 'flex items-center gap-1.5 shrink-0' },
                         h('span', { className: 'font-mono font-black text-emerald-950', 'data-pheno-arrival': r.bird.id + ':' + r.arrDay }, r.label),
                         bEnc && h('button', {
-                          type: 'button', 'aria-label': 'Open ' + r.bird.species + ' in Encyclopedia',
+                          type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_open_in_encyclopedia', 'Open {name} in Encyclopedia').replace('{name}', r.bird.species),
                           onClick: function() { openEncyclopedia(bEnc.id); },
                           className: 'px-2 py-0.5 rounded bg-teal-700 hover:bg-teal-800 text-white text-[0.6875rem] font-bold'
                         }, '📚')
@@ -49325,7 +49325,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 364 172', className: 'w-full h-auto rounded-xl',
                   style: { background: '#0f172a' },
                   role: 'img',
-                  'aria-label': 'Maine spring arrival phenology chart showing caterpillar peak on ' + dayToLabel(catPeakDay) + ' and Blackpoll Warbler arrival on ' + birdResults[3].label
+                  'aria-label': __alloT('stem.birdlab.a11y_spring_phenology_chart_aria', 'Maine spring arrival phenology chart showing caterpillar peak on {peak} and Blackpoll Warbler arrival on {warbler}').replace('{peak}', dayToLabel(catPeakDay)).replace('{warbler}', birdResults[3].label)
                 },
                   [[1, 'Mar 1'], [32, 'Apr 1'], [62, 'May 1'], [93, 'Jun 1']].map(function(mk) {
                     var mx = xForDay(mk[0]);
@@ -49363,7 +49363,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             months: [__alloT('stem.birdlab.sa_mar', 'MAR'), __alloT('stem.birdlab.sa_apr', 'APR'), __alloT('stem.birdlab.sa_may', 'MAY')],
             note: __alloT('stem.birdlab.sa_note', 'Sorted by arrival, not alphabetically, so the wave is visible: a thin early trickle of blackbirds and robins, then a broad pile-up in mid May when most insect-eaters arrive at once. Bars show the window each species is expected in, not a single date — arrival shifts with the season and with the weather.')
           }),
-          h('div', { className: 'flex flex-wrap gap-1.5 mb-2.5 items-center', role: 'group', 'aria-label': 'Filter Maine spring arrivals table by month' },
+          h('div', { className: 'flex flex-wrap gap-1.5 mb-2.5 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_filter_maine_spring_arrivals_table_by_month', "Filter Maine spring arrivals table by month") },
             h('span', { className: 'text-xs font-extrabold text-slate-700 mr-1' }, 'Filter arrival wave:'),
             [['all', 'All (' + SPRING_ARRIVALS.length + ')'], ['march', 'Early March'], ['april', 'April Wave'], ['may', 'Mid-May Peak']].map(function(pair) {
               var active = spFilter === pair[0];
@@ -49389,7 +49389,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', { className: 'flex items-center gap-1.5 flex-wrap' },
                         h('span', null, s.species),
                         sEnc && h('button', {
-                          type: 'button', 'aria-label': 'Open ' + s.species + ' in Encyclopedia',
+                          type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_open_in_encyclopedia', 'Open {name} in Encyclopedia').replace('{name}', s.species),
                           onClick: function() { openEncyclopedia(sEnc.id); },
                           className: 'px-1.5 py-0.5 rounded bg-teal-700 hover:bg-teal-800 text-white text-[0.6875rem] font-bold'
                         }, '📚')
@@ -49536,7 +49536,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE NOCTURNAL MIGRATION RADAR (NEXRAD) & FLIGHT-CALL LAB ──
           h('section', {
             'data-night-radar-lab': 'true',
-            'aria-label': 'Interactive Maine Nocturnal Migration Radar and Flight-Call Bioacoustics Lab',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_maine_nocturnal_migration_radar_and_flight_c', "Interactive Maine Nocturnal Migration Radar and Flight-Call Bioacoustics Lab"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-indigo-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -49557,7 +49557,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Nocturnal radar presets and exports' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_nocturnal_radar_presets_and_exports', "Nocturnal radar presets and exports") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Nights:'),
               h('button', { type: 'button', 'data-night-preset': 'peak', onClick: function() { applyNightPreset('peak'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-950' }, '🌌 Peak Sept NW Flight (Dark Sky)'),
               h('button', { type: 'button', 'data-night-preset': 'skyglow', onClick: function() { applyNightPreset('skyglow'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-950' }, '💡 Low-Cloud Bright City Trap'),
@@ -49567,7 +49567,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-4 items-start' },
               h('div', { className: 'space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200' },
-                h('div', { className: 'flex flex-wrap gap-1.5 items-center', role: 'group', 'aria-label': 'Migration season' },
+                h('div', { className: 'flex flex-wrap gap-1.5 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_migration_season', "Migration season") },
                   h('span', { className: 'text-xs font-extrabold text-slate-800 mr-1' }, 'Season:'),
                   [['spring', '🌱 Spring (Northbound)'], ['fall', '🍂 Fall (Southbound)']].map(function(pair) {
                     var active = nrSeason === pair[0];
@@ -49578,7 +49578,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }, pair[1]);
                   })
                 ),
-                h('div', { className: 'flex flex-wrap gap-1.5 items-center', role: 'group', 'aria-label': 'Aloft wind direction' },
+                h('div', { className: 'flex flex-wrap gap-1.5 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_aloft_wind_direction', "Aloft wind direction") },
                   h('span', { className: 'text-xs font-extrabold text-slate-800 mr-1' }, 'Wind:'),
                   [['tail', '🚀 Tailwind'], ['calm', '⚖️ Light/Calm'], ['head', '🛑 Headwind']].map(function(pair) {
                     var active = nrWind === pair[0];
@@ -49589,7 +49589,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }, pair[1]);
                   })
                 ),
-                h('div', { className: 'flex flex-wrap gap-1.5 items-center', role: 'group', 'aria-label': 'Sky and ceiling condition' },
+                h('div', { className: 'flex flex-wrap gap-1.5 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_sky_and_ceiling_condition', "Sky and ceiling condition") },
                   h('span', { className: 'text-xs font-extrabold text-slate-800 mr-1' }, 'Sky:'),
                   [['clear', '✨ Clear'], ['overcast', '☁️ Low Overcast'], ['rain', '🌧️ Rain/Fog']].map(function(pair) {
                     var active = nrSky === pair[0];
@@ -49600,7 +49600,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }, pair[1]);
                   })
                 ),
-                h('div', { className: 'flex flex-wrap gap-1.5 items-center', role: 'group', 'aria-label': 'City skyglow lighting' },
+                h('div', { className: 'flex flex-wrap gap-1.5 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_city_skyglow_lighting', "City skyglow lighting") },
                   h('span', { className: 'text-xs font-extrabold text-slate-800 mr-1' }, 'City Lights:'),
                   [['bright', '💡 Bright Skyline'], ['dark', '🌑 Lights Out Maine']].map(function(pair) {
                     var active = nrLights === pair[0];
@@ -49624,12 +49624,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('div', { className: 'flex items-center gap-1 shrink-0' },
                         h('button', {
                           type: 'button', 'data-night-play': nc.id,
-                          'aria-label': 'Hear ' + nc.species + ' nocturnal voice',
+                          'aria-label': __alloT('stem.birdlab.a11y_hear_nocturnal_voice', 'Hear {name} nocturnal voice').replace('{name}', nc.species),
                           onClick: function() { playNightCall(nc); },
                           className: 'px-2 py-1 rounded text-[0.6875rem] font-bold text-white ' + (nrPlaying === nc.id ? 'bg-rose-700' : 'bg-indigo-800 hover:bg-indigo-900')
                         }, nrPlaying === nc.id ? '■' : '▶'),
                         spEnc && h('button', {
-                          type: 'button', 'aria-label': 'Open ' + nc.species + ' in Encyclopedia',
+                          type: 'button', 'aria-label': __alloT('stem.birdlab.a11y_open_in_encyclopedia', 'Open {name} in Encyclopedia').replace('{name}', nc.species),
                           onClick: function() { openEncyclopedia(spEnc.id); },
                           className: 'px-2 py-1 rounded bg-teal-700 hover:bg-teal-800 text-white text-[0.6875rem] font-bold'
                         }, '📚')
@@ -49645,7 +49645,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 320 190', className: 'w-full h-auto rounded-xl',
                   style: { background: '#020617' },
                   role: 'img',
-                  'aria-label': 'Simulated KGYX Gray Maine NEXRAD radar scope showing ' + (birdsAloft / 1000000).toFixed(2) + ' million birds aloft at ' + dbz + ' dBZ with ' + lightRisk + ' city skyglow risk.'
+                  'aria-label': __alloT('stem.birdlab.a11y_nexrad_radar_aria', 'Simulated KGYX Gray Maine NEXRAD radar scope showing {millions} million birds aloft at {dbz} dBZ with {risk} city skyglow risk.').replace('{millions}', (birdsAloft / 1000000).toFixed(2)).replace('{dbz}', dbz).replace('{risk}', lightRisk)
                 },
                   // Concentric NEXRAD range rings
                   [24, 48, 72].map(function(rr) {
@@ -49898,7 +49898,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // ── INTERACTIVE AVIAN EPIDEMIOLOGY & FEEDER OUTBREAK SIMULATOR (SIR / Re) ──
           h('section', {
             'data-epidemiology-lab': 'true',
-            'aria-label': 'Interactive Avian Epidemiology and Feeder Outbreak SIR Simulator',
+            'aria-label': __alloT('stem.birdlab.a11y_interactive_avian_epidemiology_and_feeder_outbreak_sir_s', "Interactive Avian Epidemiology and Feeder Outbreak SIR Simulator"),
             className: 'bg-white rounded-2xl shadow-md border-2 border-rose-300 p-5 mb-5 space-y-4',
             style: { color: '#0f172a' }
           },
@@ -49916,7 +49916,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, '📚 ' + pInfo.focal)
               )
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Choose Maine avian pathogen scenario' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_choose_maine_avian_pathogen_scenario', "Choose Maine avian pathogen scenario") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Pathogen:'),
               Object.keys(EPI_PATHOGENS).map(function(pid) {
                 var p = EPI_PATHOGENS[pid];
@@ -49929,7 +49929,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, p.shortName + ' (R₀ ' + p.baseR0 + ')');
               })
             ),
-            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': 'Biosecurity presets and exports' },
+            h('div', { className: 'flex flex-wrap gap-2 items-center', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_biosecurity_presets_and_exports', "Biosecurity presets and exports") },
               h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider text-slate-600' }, 'Presets:'),
               h('button', { type: 'button', 'data-epi-preset': 'unmitigated', onClick: function() { applyEpiPreset('unmitigated'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-950' }, '⚠️ Crowded Uncleaned'),
               h('button', { type: 'button', 'data-epi-preset': 'bleach', onClick: function() { applyEpiPreset('bleach'); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950' }, '🧼 Weekly Bleach Only'),
@@ -49941,7 +49941,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200' },
                 h('div', null,
                   h('div', { className: 'text-xs font-extrabold text-slate-800 mb-1.5' }, 'Flock / Feeder Density (contact rate β):'),
-                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'Flock crowding level' },
+                  h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.birdlab.a11y_flock_crowding_level', "Flock crowding level") },
                     [['low', 'Low (0.65×)'], ['med', 'Medium (1.0×)'], ['high', 'High Crowding (1.35×)']].map(function(pair) {
                       var active = epCrowd === pair[0];
                       return h('button', {
@@ -49995,7 +49995,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   viewBox: '0 0 364 166', className: 'w-full h-auto rounded-xl',
                   style: { background: '#0f172a' },
                   role: 'img',
-                  'aria-label': '30-day SIR outbreak simulation for ' + pInfo.shortName + ': Effective Re ' + rEff.toFixed(2) + ', peak active infection ' + sirSeries.peakPct + ' percent, ' + sirSeries.protectedPct + ' percent protected at day 30.'
+                  'aria-label': __alloT('stem.birdlab.a11y_sir_outbreak_aria', '30-day SIR outbreak simulation for {name}: Effective Re {reff}, peak active infection {peak} percent, {prot} percent protected at day 30.').replace('{name}', pInfo.shortName).replace('{reff}', rEff.toFixed(2)).replace('{peak}', sirSeries.peakPct).replace('{prot}', sirSeries.protectedPct)
                 },
                   [20, 49, 78, 107, 136].map(function(gy, gi) {
                     var pct = 100 - gi * 25;
@@ -50196,7 +50196,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             viewBox: '0 0 240 66', className: 'w-full h-auto rounded-lg',
             style: { background: '#0f172a', maxWidth: 280 },
             role: 'img',
-            'aria-label': (hideLabel ? 'Mystery bird voice spectrogram contour' : typeName + ' voice spectrogram contour') + ' (' + sk.band + ')'
+            'aria-label': (hideLabel ? __alloT('stem.birdlab.a11y_mystery_spectrogram_aria', 'Mystery bird voice spectrogram contour ({band})') : __alloT('stem.birdlab.a11y_type_spectrogram_aria', '{type} voice spectrogram contour ({band})').replace('{type}', typeName)).replace('{band}', sk.band)
           },
             [14, 30, 46].map(function(gy) { return h('line', { key: gy, x1: 8, y1: gy, x2: 232, y2: gy, stroke: '#1e293b', strokeWidth: 1 }); }),
             sk.notes.map(function(n, ni) {
@@ -50240,7 +50240,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { className: 'p-4 max-w-5xl mx-auto' },
           h(BackBar, { compact: true, title: __alloT('stem.birdlab.bird_voice_types_categorize_sounds', '🎵 Bird Voice Types — Categorize Sounds'), menuLabel: __alloT('stem.birdlab.menu_99', '← Menu') }),
           h('p', { className: 'text-sm text-slate-700 italic mb-3' }, __alloT('stem.birdlab.12_categories_of_bird_sounds_whistled_', '12 categories of bird sounds — whistled, buzzed, repeated phrase, jumble, trill, mournful, liquid, insect-like, mechanical, cackle, caw, hoot.')),
-          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': 'Bird Voice Types mode', 'data-voice-types-lab': 'true' },
+          h('div', { className: 'flex flex-wrap gap-2 mb-4', role: 'tablist', 'aria-label': __alloT('stem.birdlab.a11y_bird_voice_types_mode', "Bird Voice Types mode"), 'data-voice-types-lab': 'true' },
             h('button', {
               type: 'button', role: 'tab', 'aria-selected': vtTab === 'explore' ? 'true' : 'false',
               'data-voice-tab': 'explore',

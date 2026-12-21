@@ -6352,7 +6352,7 @@ window.StemLab = window.StemLab || {
               )
             )
           ),
-          h('details', { 'data-epidemic-model-boundary': 'true', role: 'note', style: { padding: '8px 12px', borderRadius: 10, background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(217,119,6,0.35)', color: ctx.isContrast ? '#fde68a' : '#78350f', fontSize: 11.5, lineHeight: 1.5 } },
+          h('details', { 'data-epidemic-model-boundary': 'true', style: { padding: '8px 12px', borderRadius: 10, background: 'rgba(245,158,11,0.10)', border: '1px solid rgba(217,119,6,0.35)', color: ctx.isContrast ? '#fde68a' : '#78350f', fontSize: 11.5, lineHeight: 1.5 } },
             h('summary', { style: { cursor: 'pointer', fontWeight: 700, listStylePosition: 'inside' } }, 'Model boundary'),
             h('p', { style: { margin: '6px 0 0' } }, 'This deterministic, closed-population SIR model assumes homogeneous mixing, lasting recovery, no births or deaths, and immediate complete immunity for the vaccinated percentage. Presets are teaching estimates, not forecasts or medical guidance.')
           ),

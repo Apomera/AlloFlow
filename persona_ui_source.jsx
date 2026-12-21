@@ -95,6 +95,9 @@ var _ensurePersonaUiA11yCss = function() {
         ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-persona-ui="true"] :where(button) *{color:#ffff00!important}' +
         'html body :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-persona-ui="true"] button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-blue-6"],[class*="bg-blue-7"],[class*="bg-purple-6"],[class*="bg-purple-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' +
         'html body :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-persona-ui="true"] button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-blue-6"],[class*="bg-blue-7"],[class*="bg-purple-6"],[class*="bg-purple-7"]) *{color:#000000!important}' +
+        ':is(.theme-dark,html.dark,.dark,[data-reading-theme="dark"]) [data-persona-ui="true"] button:is(:disabled,[aria-disabled="true"]){background-color:#1e293b!important;color:#cbd5e1!important;border:2px dashed #64748b!important;opacity:1!important;cursor:not-allowed!important}' +
+        ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-persona-ui="true"] button:is(:disabled,[aria-disabled="true"]),:is(.theme-contrast,[data-reading-theme="highContrast"]) [data-persona-ui="true"] button:is(:disabled,[aria-disabled="true"]):hover{background-color:#000000!important;background-image:none!important;color:#e2e8f0!important;border:2px dashed #94a3b8!important;opacity:1!important;cursor:not-allowed!important}' +
+        ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-persona-ui="true"] button:is(:disabled,[aria-disabled="true"]) *,:is(.theme-contrast,[data-reading-theme="highContrast"]) [data-persona-ui="true"] button:is(:disabled,[aria-disabled="true"]):hover *{color:#e2e8f0!important}' +
         '}' +
         '@media (forced-colors: active){[data-persona-ui="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
         '@media (prefers-reduced-motion: reduce){[data-persona-ui="true"],[data-persona-ui="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
@@ -162,7 +165,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
             <div className="flex items-center gap-2 mb-2">
                 <Sparkles size={14} aria-hidden="true" className="text-amber-600 fill-current" />
                 <h5 className="text-xs font-bold text-amber-900 uppercase tracking-wider">{_pSay(t, 'blueprint.lesson_focus', 'Lesson focus')}</h5>
-                {isEditing && <span className="text-xs text-amber-900 italic ml-auto">{_pSay(t, 'persona.edits_apply_before_generation', 'Edits apply before generation')}</span>}
+                {isEditing && <span className="text-xs text-amber-900 italic ms-auto">{_pSay(t, 'persona.edits_apply_before_generation', 'Edits apply before generation')}</span>}
             </div>
             <div className="mb-2">
                 <p className="text-xs font-bold text-amber-900 uppercase tracking-wider mb-0.5">{_pSay(t, 'persona.essential_question', 'Essential Question')}</p>
@@ -185,7 +188,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
               <summary data-help-key="golden_thread_details_toggle" className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded text-xs font-semibold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 [&::-webkit-details-marker]:hidden">
                 <span>
                   {_pSay(t, 'blueprint.concepts_and_vocabulary', 'Concepts and vocabulary')}
-                  {totalFocusItems > 0 && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-950 font-bold">{totalFocusItems}</span>}
+                  {totalFocusItems > 0 && <span className="ms-1.5 px-1.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-950 font-bold">{totalFocusItems}</span>}
                 </span>
                 <ChevronDown size={14} aria-hidden="true" className="shrink-0 transition-transform motion-reduce:transition-none group-open/focus:rotate-180" />
               </summary>
@@ -202,7 +205,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
                                         data-help-key="golden_thread_core_concepts"
                                         onClick={() => removeConcept(i)}
                                         aria-label={_pSay(t, 'persona.remove_concept_aria', 'Remove concept ' + c, { concept: c })}
-                                        className="ml-1 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-amber-900 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 font-bold leading-none"
+                                        className="ms-1 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-amber-900 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 font-bold leading-none"
                                     >×</button>
                                 )}
                             </span>
@@ -251,7 +254,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
                                         data-help-key="golden_thread_key_vocabulary"
                                         onClick={() => removeTerm(i)}
                                         aria-label={_pSay(t, 'persona.remove_term_aria', 'Remove term ' + term, { term: term })}
-                                        className="ml-1 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-indigo-900 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 font-bold leading-none"
+                                        className="ms-1 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-indigo-900 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 font-bold leading-none"
                                     >×</button>
                                 )}
                             </span>
@@ -859,7 +862,7 @@ const InteractiveBlueprintCard = React.memo(({ config, run, isRunning, onStopRun
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{reorderStatus}</div>
       {isEditing ? (
           <>
-            <div data-help-key="blueprint_resource_list" className="space-y-2 mb-4 max-h-[300px] overflow-y-auto custom-scrollbar pr-1">
+            <div data-help-key="blueprint_resource_list" className="space-y-2 mb-4 max-h-[300px] overflow-y-auto custom-scrollbar pe-1">
                 {items.map((item, idx) => (
                     <div
                         key={item.id}
@@ -871,7 +874,7 @@ const InteractiveBlueprintCard = React.memo(({ config, run, isRunning, onStopRun
                         aria-label={t('blueprint.step_position_aria', { position: idx + 1, total: items.length }) || `Plan step ${idx + 1} of ${items.length}`}
                         className={`group flex items-start gap-2 p-3 rounded-lg border-2 transition-all motion-reduce:transition-none ${draggedItemIndex === idx ? 'opacity-50 border-dashed border-indigo-300 bg-indigo-50' : 'bg-slate-50 border-slate-200 hover:border-indigo-200'}`}
                     >
-                        <div className="mt-1 flex flex-col items-center gap-1 text-slate-600 cursor-grab active:cursor-grabbing hover:text-indigo-500">
+                        <div className="mt-1 flex flex-col items-center gap-1 text-slate-600 cursor-grab active:cursor-grabbing hover:text-indigo-700">
                             <GripVertical size={16} aria-hidden="true" />
                             <button type="button" onClick={() => handleMoveItem(idx, -1)} disabled={idx === 0} className="w-7 h-7 min-w-11 min-h-11 inline-flex items-center justify-center rounded border border-slate-400 bg-white text-indigo-700 hover:bg-indigo-50 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label={t('blueprint.move_up_aria', { position: idx + 1 }) || `Move plan step ${idx + 1} up`}><ChevronUp size={16} aria-hidden="true" /></button>
                             <button type="button" onClick={() => handleMoveItem(idx, 1)} disabled={idx === items.length - 1} className="w-7 h-7 min-w-11 min-h-11 inline-flex items-center justify-center rounded border border-slate-400 bg-white text-indigo-700 hover:bg-indigo-50 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label={t('blueprint.move_down_aria', { position: idx + 1 }) || `Move plan step ${idx + 1} down`}><ChevronDown size={16} aria-hidden="true" /></button>
@@ -1071,7 +1074,7 @@ const InteractiveBlueprintCard = React.memo(({ config, run, isRunning, onStopRun
                               the per-step warnLog line the executor emits. */}
                           {_statusStyle && !_suppressStatusBadge && (
                               <span
-                                  className={`ml-2 inline-flex items-center gap-1 text-xs font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${_statusStyle.cls}`}
+                                  className={`ms-2 inline-flex items-center gap-1 text-xs font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${_statusStyle.cls}`}
                                   role="status"
                                   aria-live={_status === 'running' ? 'polite' : 'off'}
                                   title={(_safeFailure && _safeFailure.summary) || undefined}
@@ -1082,7 +1085,7 @@ const InteractiveBlueprintCard = React.memo(({ config, run, isRunning, onStopRun
                           )}
                           {_auditBadge && (
                               <span
-                                  className={`ml-1 text-xs font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${_auditBadge.cls}`}
+                                  className={`ms-1 text-xs font-bold px-1.5 py-0.5 rounded border uppercase tracking-wider ${_auditBadge.cls}`}
                                   data-testid="bp-audit-badge"
                               >
                                   {_auditBadge.label}
@@ -1103,7 +1106,7 @@ const InteractiveBlueprintCard = React.memo(({ config, run, isRunning, onStopRun
                                   aria-controls={`bp-desc-${item.id}`}
                                   data-testid="bp-desc-toggle"
                                   data-help-key="blueprint_resource_desc_toggle"
-                                  className="ml-1 inline-flex min-h-11 items-center rounded border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                  className="ms-1 inline-flex min-h-11 items-center rounded border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                   title={t('blueprint.what_is_this') || 'What does this resource do?'}
                                   aria-label={`${t('blueprint.what_is_this') || 'What does this resource do?'}: ${getToolLabel(item.type)}`}
                               >
@@ -1136,7 +1139,7 @@ const InteractiveBlueprintCard = React.memo(({ config, run, isRunning, onStopRun
                                   }}
                                   title={t('blueprint.preview_step') || 'Preview this resource'}
                                   aria-label={`${t('blueprint.preview_step') || 'Preview this resource'}: ${getToolLabel(item.type)}`}
-                                  className="ml-1 inline-flex min-h-11 items-center text-xs font-bold px-2.5 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-100 hover:border-slate-400 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                  className="ms-1 inline-flex min-h-11 items-center text-xs font-bold px-2.5 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-100 hover:border-slate-400 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                               >
                                   {t('blueprint.preview_step_short') || 'Preview'}
                               </button>
@@ -1150,7 +1153,7 @@ const InteractiveBlueprintCard = React.memo(({ config, run, isRunning, onStopRun
                                   onClick={() => onRebuildStep(item.id)}
                                   title={t('blueprint.rebuild_step') || 'Rebuild just this step'}
                                   aria-label={`${t('blueprint.rebuild_step') || 'Rebuild just this step'}: ${getToolLabel(item.type)}`}
-                                  className="ml-1 inline-flex min-h-11 items-center text-xs font-bold px-2.5 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-100 hover:border-slate-400 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-40 disabled:cursor-not-allowed"
+                                  className="ms-1 inline-flex min-h-11 items-center text-xs font-bold px-2.5 py-1 rounded border border-slate-300 text-slate-700 hover:bg-slate-100 hover:border-slate-400 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-40 disabled:cursor-not-allowed"
                               >
                                   {t('blueprint.rebuild_step_short') || 'Rebuild'}
                               </button>
@@ -1257,7 +1260,7 @@ const InteractiveBlueprintCard = React.memo(({ config, run, isRunning, onStopRun
                                                                   const selection = _previewSelection(variant);
                                                                   onPreviewStep(item.id, selection.resourceId, selection);
                                                               }}
-                                                              className="ml-auto inline-flex min-h-11 items-center rounded border border-emerald-300 bg-white px-2.5 py-1 font-bold text-emerald-800 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+                                                              className="ms-auto inline-flex min-h-11 items-center rounded border border-emerald-300 bg-white px-2.5 py-1 font-bold text-emerald-800 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
                                                           >
                                                               {t('blueprint.preview_step_short') || 'Preview'}
                                                           </button>
@@ -1609,7 +1612,7 @@ const CharacterColumn = React.memo(({ character, side, onRetryPortrait }) => {
                 <div className="h-full bg-amber-600 transition-all motion-reduce:transition-none duration-500" style={{ width: `${(xp / 300) * 100}%` }} />
             </div>
         </div>
-        <div tabIndex={sortedQuests.length > 0 ? 0 : undefined} className="w-full max-w-[280px] text-left flex-1 min-h-0 overflow-y-auto custom-scrollbar mt-4 px-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+        <div tabIndex={sortedQuests.length > 0 ? 0 : undefined} className="w-full max-w-[280px] text-start flex-1 min-h-0 overflow-y-auto custom-scrollbar mt-4 px-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
             <h4 className="text-xs font-bold text-slate-700 uppercase tracking-widest mb-2 flex items-center justify-between gap-1">
                  <span className="inline-flex items-center gap-1"><Search size={10} aria-hidden="true"/> {_pSay(t, 'persona.objectives_label', 'Objectives')}</span>
                  {sortedQuests.length > 0 && (

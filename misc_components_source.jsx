@@ -310,12 +310,12 @@ const ClozeInput = React.memo(({ targetWord, onCorrect, isSolved, acceptedAnswer
               aria-invalid={status === 'error'}
           />
           {status === 'success' && (
-              <span data-cloze-check-badge="true" aria-hidden="true" className="absolute -top-2 -right-2 text-green-500 bg-white rounded-full shadow-sm animate-in motion-reduce:animate-none zoom-in duration-300"><CheckCircle2 size={16} className="fill-green-100"/></span>
+              <span data-cloze-check-badge="true" aria-hidden="true" data-mc-end-neg="2" className="absolute -top-2 -end-2 text-green-700 bg-white rounded-full shadow-sm animate-in motion-reduce:animate-none zoom-in duration-300"><CheckCircle2 size={16} className="fill-green-100"/></span>
           )}
           {showPassageForm && (
               <span
                 data-cloze-passage-form="true"
-                className="ms-1 align-middle text-[11px] font-semibold text-green-700 whitespace-nowrap"
+                className="ms-1 align-middle text-xs font-semibold text-green-700 whitespace-nowrap"
                 title={t('games.fill_blank.passage_form', { word: _passageForm }) || `In the passage: ${_passageForm}`}
               >
                   ({_passageForm})
@@ -944,7 +944,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                 <div data-ws-review-header="true" className="p-4 sm:p-6 border-b bg-gradient-to-r from-pink-700 to-violet-700 text-white flex-shrink-0">
                     <div className="flex flex-wrap items-center gap-2">
                         <h2 id="word-sounds-review-title" className="text-xl sm:text-2xl font-black">{t('word_sounds.pre_activity_review') || '📋 Pre-Activity Review'}</h2>
-                        <div className="relative ml-1 sm:ml-2">
+                        <div data-mc-sm-ms="2" className="relative ms-1 sm:ms-2">
                             <button
                                 type="button"
                                 aria-label={t('word_sounds.phonics_counting_guide_title') || 'Phonics Counting Guide'}
@@ -961,7 +961,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                 }}
                                 className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-white/90 hover:text-white hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-violet-500 text-base"
                             ><span aria-hidden="true">ℹ️</span></button>
-                            {isCountingGuideOpen && <div id="word-sounds-counting-guide" role="note" className="absolute right-0 sm:left-0 sm:right-auto top-full mt-2 w-[min(18rem,calc(100vw-2rem))] p-3 bg-slate-800 text-white text-xs rounded-lg shadow-xl z-50">
+                            {isCountingGuideOpen && <div id="word-sounds-counting-guide" role="note" data-mc-sm-start="0" className="absolute end-0 sm:start-0 sm:end-auto top-full mt-2 w-[min(18rem,calc(100vw-2rem))] p-3 bg-slate-800 text-white text-xs rounded-lg shadow-xl z-50">
                                 <strong className="block mb-1">{t('word_sounds.phonics_counting_guide_title') || '📖 Phonics Counting Guide'}</strong>
                                 <p className="mb-2">{t('word_sounds.r_controlled_explanation_prefix') || 'R-controlled vowels (ar, er, ir, or, ur) are counted as '}<strong>{t('word_sounds.single_sounds') || 'single sounds'}</strong>{t('word_sounds.r_controlled_explanation_suffix') || ' because the vowel and R blend together.'}</p>
                                 <p className="text-slate-200">{t('word_sounds.r_controlled_example') || 'Example: "star" = 3 sounds (s-t-ar), not 4. This aligns with Orton-Gillingham and Wilson Reading methods.'}</p>
@@ -1536,7 +1536,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                         ? { icon: '⚠', tone: 'bg-red-50 text-red-800 border-red-200', text: reviewText('review_audio_failed_try_again', 'Audio failed: try again') }
                                                         : { icon: '○', tone: 'bg-slate-50 text-slate-700 border-slate-200', text: reviewText('review_audio_state_none', 'No audio yet') };
                                             return (
-                                                <span data-ws-audio-state={audioState} className={`inline-flex max-w-[14rem] items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold leading-tight ${look.tone}`}>
+                                                <span data-ws-audio-state={audioState} className={`inline-flex max-w-[14rem] items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-bold leading-tight ${look.tone}`}>
                                                     <span aria-hidden="true">{look.icon}</span>
                                                     <span>{look.text}</span>
                                                 </span>
@@ -1599,7 +1599,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                                 disabled={isGeneratingImage(idx) || !_wsImageAiReady}
                                                                 aria-busy={isGeneratingImage(idx)}
                                                                 aria-label={isGeneratingImage(idx) ? (t('word_sounds.generating_image_aria') || 'Generating image') : (t('common.regenerate_image') || 'Regenerate image')}
-                                                                className="absolute -top-2 -right-2 w-6 h-6 bg-white rounded-full min-w-11 min-h-11 shadow-lg flex items-center justify-center opacity-0 group-hover/img:opacity-100 group-focus-within/img:opacity-100 focus:opacity-100 transition-opacity motion-reduce:transition-none border border-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                                                                data-mc-end-neg="2" className="absolute -top-2 -end-2 w-6 h-6 bg-white rounded-full min-w-11 min-h-11 shadow-lg flex items-center justify-center opacity-0 group-hover/img:opacity-100 group-focus-within/img:opacity-100 focus:opacity-100 transition-opacity motion-reduce:transition-none border border-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed"
                                                                 data-help-key="word_sounds_review_image_gen" title={t('common.regenerate_image') || 'Regenerate image'}
                                                             >
                                                                 {isGeneratingImage(idx) ? <RefreshCw size={10} className="animate-spin motion-reduce:animate-none text-indigo-700" aria-hidden="true"/> : <RefreshCw size={10} className="text-indigo-700" aria-hidden="true"/>}
@@ -1753,7 +1753,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                         }}
                                                         disabled={regeneratingIndex === idx || !_wsTextAiReady}
                                                         aria-busy={regeneratingIndex === idx}
-                                                        className={`min-h-11 text-[11px] px-3 py-1 rounded-full flex items-center gap-1 font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 disabled:opacity-50 disabled:cursor-not-allowed ${regeneratingIndex === idx ? 'bg-slate-100 text-slate-700' : 'bg-violet-100 text-violet-800 hover:bg-violet-200'}`}
+                                                        className={`min-h-11 text-xs px-3 py-1 rounded-full flex items-center gap-1 font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 disabled:opacity-50 disabled:cursor-not-allowed ${regeneratingIndex === idx ? 'bg-slate-100 text-slate-700' : 'bg-violet-100 text-violet-800 hover:bg-violet-200'}`}
                                                         title={t('word_sounds.recheck_phonemes_tooltip') || 'Re-check phonemes with Gemini'}
                                                     >
                                                         {regeneratingIndex === idx ? <div className="animate-spin motion-reduce:animate-none h-3 w-3 border-2 border-current border-t-transparent rounded-full" aria-hidden="true" /> : <span aria-hidden="true">✨</span>}
@@ -1788,7 +1788,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                         onDragEnd={handleDragEnd}
                                                     >
                                                         <span className="inline-flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-pink-100 to-violet-100 text-violet-800 font-bold rounded-lg border-2 border-violet-200" title={typeof PHONEME_GUIDE !== 'undefined' && PHONEME_GUIDE[phonemeLabel(p)] ? `${PHONEME_GUIDE[phonemeLabel(p)].label} (${PHONEME_GUIDE[phonemeLabel(p)].ipa}) — ${PHONEME_GUIDE[phonemeLabel(p)].examples}` : phonemeLabel(p)}>
-                                                            <span className="text-slate-600 text-xs mr-1" aria-hidden="true">⠿</span>
+                                                            <span className="text-slate-600 text-xs me-1" aria-hidden="true">⠿</span>
                                                             {phonemeLabel(p)}
                                                             <button type="button" onClick={() => handlePhonemeReorder(idx, i, i - 1)} disabled={i === 0} aria-label={t('word_sounds.move_phoneme_earlier_aria', { phoneme: phonemeLabel(p) || 'phoneme' }) || `Move ${phonemeLabel(p) || 'phoneme'} earlier`} className="min-w-11 min-h-11 flex items-center justify-center rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700" title={t('word_sounds.move_earlier') || 'Move earlier'}><span aria-hidden="true">◀</span></button>
                                                             <button type="button" onClick={() => handlePhonemeReorder(idx, i, i + 1)} disabled={i === (word.phonemes || []).length - 1} aria-label={t('word_sounds.move_phoneme_later_aria', { phoneme: phonemeLabel(p) || 'phoneme' }) || `Move ${phonemeLabel(p) || 'phoneme'} later`} className="min-w-11 min-h-11 flex items-center justify-center rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700" title={t('word_sounds.move_later') || 'Move later'}><span aria-hidden="true">▶</span></button>
@@ -1812,7 +1812,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                         {/* IPA-first vs letters-first toggle. IPA is the language-neutral
                                                             spine (default); letters-first suits young readers. Each chip's
                                                             "spellings" reveal shows the graphemes the sound corresponds with. */}
-                                                        <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden text-[11px] font-bold shrink-0" role="group" aria-label={t('word_sounds.bank_label_mode') || 'Sound label style'}>
+                                                        <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden text-xs font-bold shrink-0" role="group" aria-label={t('word_sounds.bank_label_mode') || 'Sound label style'}>
                                                             <button type="button" onClick={() => setBankLabelModePersist('ipa')}
                                                                 aria-pressed={bankLabelMode === 'ipa'}
                                                                 title={t('word_sounds.bank_show_ipa') || 'Show the sound in IPA (international phonetic symbols) first'}
@@ -1820,7 +1820,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                             <button type="button" onClick={() => setBankLabelModePersist('letters')}
                                                                 aria-pressed={bankLabelMode === 'letters'}
                                                                 title={t('word_sounds.bank_show_letters') || 'Show the letters (graphemes) first'}
-                                                                className={`min-h-11 px-3 py-1 border-l border-slate-300 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 ${bankLabelMode === 'letters' ? 'bg-pink-700 text-white' : 'bg-white text-slate-700 hover:bg-pink-50'}`}>{t('word_sounds.bank_letters_btn') || 'Aa letters'}</button>
+                                                                className={`min-h-11 px-3 py-1 border-s border-slate-300 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700 ${bankLabelMode === 'letters' ? 'bg-pink-700 text-white' : 'bg-white text-slate-700 hover:bg-pink-50'}`}>{t('word_sounds.bank_letters_btn') || 'Aa letters'}</button>
                                                         </div>
                                                     </div>
                                                     {Object.entries(PHONEME_BANK).map(([category, phonemes]) => (
@@ -1862,7 +1862,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                                                 <button type="button"
                                                                                     aria-label={(typeof PHONEME_GUIDE !== 'undefined' && PHONEME_GUIDE[p] ? PHONEME_GUIDE[p].label : _ipaLabel) + ' — ' + (t('common.play_tts') || 'Play sound')}
                                                                                     onClick={() => onPlayAudio && onPlayAudio(p)}
-                                                                                    className="min-w-11 min-h-11 px-2 py-1 bg-slate-100 hover:bg-pink-200 text-slate-700 hover:text-pink-800 transition-colors motion-reduce:transition-none border-r border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700"
+                                                                                    className="min-w-11 min-h-11 px-2 py-1 bg-slate-100 hover:bg-pink-200 text-slate-700 hover:text-pink-800 transition-colors motion-reduce:transition-none border-e border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700"
                                                                                     title={typeof PHONEME_GUIDE !== 'undefined' && PHONEME_GUIDE[p] ? `🔊 ${PHONEME_GUIDE[p].label} (${PHONEME_GUIDE[p].ipa}) — ${PHONEME_GUIDE[p].examples}` : `Play the ${_ipaLabel} sound`}
                                                                                 ><span aria-hidden="true">🔊</span></button>
                                                                                 <button type="button"
@@ -1875,20 +1875,20 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                                                     title={_addTitle}
                                                                                 >
                                                                                     <span className={bankLabelMode === 'ipa' ? 'text-sm font-bold text-slate-800' : 'text-sm font-mono text-slate-800'}>{_lead}</span>
-                                                                                    <span className={bankLabelMode === 'ipa' ? 'text-[10px] font-mono text-slate-600 mt-0.5' : 'text-[10px] text-slate-600 mt-0.5'}>{_caption}</span>
+                                                                                    <span className={bankLabelMode === 'ipa' ? 'text-xs font-mono text-slate-600 mt-0.5' : 'text-xs text-slate-600 mt-0.5'}>{_caption}</span>
                                                                                 </button>
                                                                                 {_hasDetails && (
                                                                                     <button type="button"
                                                                                         onClick={() => setExpandedBankKey(_isExp ? null : _bankKey)}
                                                                                         aria-expanded={_isExp}
                                                                                         aria-label={(t('word_sounds.bank_show_spellings') || 'Show spellings for') + ' ' + _ipaLabel}
-                                                                                        className="min-w-11 min-h-11 px-1.5 py-1 bg-slate-50 hover:bg-pink-100 text-slate-700 hover:text-pink-800 transition-colors motion-reduce:transition-none border-l border-slate-300 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700"
+                                                                                        className="min-w-11 min-h-11 px-1.5 py-1 bg-slate-50 hover:bg-pink-100 text-slate-700 hover:text-pink-800 transition-colors motion-reduce:transition-none border-s border-slate-300 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-700"
                                                                                         title={t('word_sounds.bank_show_spellings') || 'Show the letters that spell this sound'}
                                                                                     ><span aria-hidden="true">{_isExp ? '▴' : '⋯'}</span></button>
                                                                                 )}
                                                                             </div>
                                                                             {_isExp && (
-                                                                                <div className="mt-1 mb-1 px-2.5 py-2 bg-white border border-pink-200 rounded-lg text-[11px] text-slate-700 max-w-[240px]">
+                                                                                <div className="mt-1 mb-1 px-2.5 py-2 bg-white border border-pink-200 rounded-lg text-xs text-slate-700 max-w-[240px]">
                                                                                     <span className="font-bold text-pink-800">{_ipaLabel}</span>
                                                                                     {(_disp.keyWord || (_teachEntry && _teachEntry.key)) ? <span className="text-slate-600"> · as in {_disp.keyWord || _teachEntry.key}</span> : null}
                                                                                     {Array.isArray(_disp.graphemes) && _disp.graphemes.length > 0 && (
@@ -2113,7 +2113,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                             <div className="flex items-center justify-between mb-2">
                                                 <label className="text-xs font-bold text-amber-700 uppercase tracking-wider block">{t('word_sounds.sound_swap_label') || 'Sound Swap (Manipulation Activity)'}</label>
                                                 {word.manipulationTask?.type && (
-                                                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                                                    <span className="text-xs font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
                                                         {word.manipulationTask.type}
                                                     </span>
                                                 )}
@@ -2121,7 +2121,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                             {word.manipulationTask ? (
                                                 <div className="space-y-2 p-3 bg-amber-50 border-2 border-amber-200 rounded-lg">
                                                     <div>
-                                                        <label className="text-[10px] font-bold text-amber-900 uppercase tracking-wider block mb-1">{t('word_sounds.instruction_label') || 'Instruction (spoken to student)'}</label>
+                                                        <label className="text-xs font-bold text-amber-900 uppercase tracking-wider block mb-1">{t('word_sounds.instruction_label') || 'Instruction (spoken to student)'}</label>
                                                         <div className="flex items-center gap-1">
                                                             <input
                                                                 aria-label={t('word_sounds.sound_swap_instruction_aria') || 'Sound Swap instruction'}
@@ -2148,7 +2148,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                         </div>
                                                     </div>
                                                     <div>
-                                                        <label className="text-[10px] font-bold text-amber-900 uppercase tracking-wider block mb-1">{t('word_sounds.answer_distractors_label') || 'Answer (correct) + Distractors'}</label>
+                                                        <label className="text-xs font-bold text-amber-900 uppercase tracking-wider block mb-1">{t('word_sounds.answer_distractors_label') || 'Answer (correct) + Distractors'}</label>
                                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                                             <div className="flex items-center gap-1">
                                                                 <input
@@ -2380,7 +2380,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                                                                             {isGeneratingImage(idx) ? <RefreshCw size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true"/> : <Send size={12} aria-hidden="true"/>}
                                                                         </button>
                                                                     </div>
-                                                                    <span className="text-[11px] text-slate-700 italic">{t('word_sounds.nano_mode_hint') || '✨ Nano Mode: Type custom edits like "make it blue" or "add a hat"'}</span>
+                                                                    <span className="text-xs text-slate-700 italic">{t('word_sounds.nano_mode_hint') || '✨ Nano Mode: Type custom edits like "make it blue" or "add a hat"'}</span>
                                                                 </div>
                                                             )}
                                                         </div>
@@ -2531,9 +2531,16 @@ function _ensureMiscComponentsA11yCss() {
         ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-ws-review-dialog="true"] :is(input, select, textarea) { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
         ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-ws-review-dialog="true"] :is(input, textarea)::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }',
         ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) :focus-visible { outline: 3px solid #00ffff !important; outline-offset: 2px !important; }',
+        '[data-mc-end-neg="2"]{inset-inline-end:-0.5rem;}',
+        '@media (min-width:640px){[data-mc-sm-ms="2"]{margin-inline-start:0.5rem;}[data-mc-sm-start="0"]{inset-inline-start:0;inset-inline-end:auto;}}',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) button:is(:disabled,[aria-disabled="true"]) { background-color: #0f172a !important; color: #cbd5e1 !important; border: 2px dashed #64748b !important; opacity: 1 !important; cursor: not-allowed !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) button:is(:disabled,[aria-disabled="true"]) * { color: #cbd5e1 !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) button:is(:disabled,[aria-disabled="true"]), :is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) button:is(:disabled,[aria-disabled="true"]):hover { background-color: #000000 !important; background-image: none !important; color: #e2e8f0 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; cursor: not-allowed !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) button:is(:disabled,[aria-disabled="true"]) *, :is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) button:is(:disabled,[aria-disabled="true"]):hover * { color: #e2e8f0 !important; }',
     ].join('\n');
     document.head.appendChild(st);
 }
+try { _ensureMiscComponentsA11yCss(); } catch (_) {}
 
 // ─── DictationButton (UDL Action & Expression — Speech-to-Text) ───────────────
 // Lightweight, browser-guarded speech-to-text button that appends dictated

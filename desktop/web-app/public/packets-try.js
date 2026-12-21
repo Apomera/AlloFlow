@@ -52,7 +52,7 @@
     if (!classView) return true;
     var block = /<script type="application\/json" id="packet-manifest">([\s\S]*?)<\/script>/.exec(html);
     try {
-      var manifest = block && JSON.parse(block[1]);
+      var manifest = block && JSON.parse(block[1], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (manifest && manifest.kind === 'alloflow-packet-manifest' && !manifest.learner) return true;
     } catch (_) {}
     if (presenting) setPresent(false);

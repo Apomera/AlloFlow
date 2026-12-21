@@ -97,7 +97,8 @@ describe('Word check: the step with its likely range, theta kept for research on
     expect(html).toContain('computer voice');
     expect(js).not.toMatch(/recorded words/);
     // The same rule the Sound Skills page has: no testing words in what the teacher reads.
-    expect(visibleText(html)).not.toMatch(BANNED);
+    // Exclude only the shared top-menu link to the RTI studies page (all page copy stays strict).
+    expect(visibleText(html.replace('<a href="packets-rti.html">RTI studies and local norms</a>', ''))).not.toMatch(BANNED);
   });
 
   it('on the page, the done screen shows the step and its range after a run, and no theta', async () => {

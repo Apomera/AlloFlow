@@ -22,7 +22,7 @@ describe('Wave 24: WCAG 2.4.7 focus-visible, observer/matchMedia cleanup & ancho
     expect(bareSpin).toEqual([]);
 
     const lmCompiled = fs.readFileSync(path.join(ROOT, 'view_lesson_map_module.js'), 'utf8');
-    const searchIdx = lmCompiled.indexOf('data-lesson-map-activity-search');
+    const searchIdx = lmCompiled.indexOf('"data-lesson-map-activity-search":true');
     expect(searchIdx).toBeGreaterThan(-1);
     const searchSlice = lmCompiled.slice(Math.max(0, searchIdx - 200), searchIdx + 1600);
     expect(searchSlice).toMatch(/step3SearchInputRef/);

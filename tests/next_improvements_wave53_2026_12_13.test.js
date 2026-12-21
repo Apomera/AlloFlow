@@ -207,6 +207,7 @@ describe('Wave 53: Lesson Block, Week Planner, Shared Family/Studio Copy & Drive
       frCopied = frDoc.activeElement && frDoc.activeElement.tagName === 'TEXTAREA' ? frDoc.activeElement.value : '';
       return true;
     };
+    frWin.eval(fs.readFileSync(path.join(ROOT, 'packets_teach_studio_core.js'), 'utf8'));
     frWin.eval(fs.readFileSync(path.join(ROOT, 'packets_fraction_teach_studio.js'), 'utf8'));
     frWin.eval(fs.readFileSync(path.join(ROOT, 'packets_family_note.js'), 'utf8'));
     frDoc.dispatchEvent(new frWin.Event('DOMContentLoaded'));

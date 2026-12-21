@@ -14,6 +14,27 @@
   var handoff = window.AlloPacketHandoff;
   var zipLib = window.AlloPacketZip;
 
+  function studioHelpers() {
+    return (typeof window !== 'undefined' && window.AlloPacketStudioHelpers) ? window.AlloPacketStudioHelpers : null;
+  }
+  function parseJsonSafe(raw, fallback) {
+    var sh = studioHelpers();
+    if (sh && typeof sh.safeJsonParse === 'function') return sh.safeJsonParse(raw, { fallback: fallback });
+    if (typeof raw !== 'string' || !raw) return fallback;
+    try {
+      return JSON.parse(raw, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) {
+      return fallback;
+    }
+  }
+  function fileWithinLimit(file, maxBytes) {
+    var sh = studioHelpers();
+    if (sh && typeof sh.isFileWithinLimit === 'function') return sh.isFileWithinLimit(file, maxBytes);
+    return !!(file && typeof file.size === 'number' && Number.isFinite(file.size) && file.size >= 0 && file.size <= maxBytes);
+  }
+
   var KIND_LABELS = {
     quiz: 'Quiz (Multiple-Choice & Short Answer)',
     cloze: 'Cloze (Fill in the Blanks)',
@@ -77,6 +98,8 @@
   };
 
   function wsEsc(val) {
+    var sh = studioHelpers();
+    if (sh && typeof sh.escHtml === 'function') return sh.escHtml(val);
     return String(val == null ? '' : val)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -126,13 +149,18 @@
   function readSharedUdlDefaults() {
     var empty = { fontFamily: '', pageSize: '', bilingualLang: '' };
     try {
-      var ls = typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
-      if (!ls || typeof ls.getItem !== 'function') return empty;
-      var raw = ls.getItem(SHARED_UDL_KEY);
+      var sh = studioHelpers();
+      var winRef = typeof window !== 'undefined' ? window : null;
+      var raw = '';
+      if (sh && typeof sh.readStorageItem === 'function' && winRef) {
+        raw = sh.readStorageItem(winRef, SHARED_UDL_KEY, '') || '';
+      } else {
+        var ls = winRef ? winRef.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
+        if (!ls || typeof ls.getItem !== 'function') return empty;
+        raw = ls.getItem(SHARED_UDL_KEY);
+      }
       if (!raw) return empty;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = parseJsonSafe(raw, null);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
       var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
@@ -228,18 +256,25 @@
     try {
       var copy = Object.assign({}, state);
       if (copy.jsonText && copy.jsonText.length > 200000) copy.jsonText = '';
-      localStorage.setItem(STORE_KEY, JSON.stringify(copy));
+      var serialized = JSON.stringify(copy);
+      var sh = studioHelpers();
+      if (sh && typeof sh.writeStorageItem === 'function' && typeof window !== 'undefined') {
+        sh.writeStorageItem(window, STORE_KEY, serialized);
+      } else {
+        localStorage.setItem(STORE_KEY, serialized);
+      }
     } catch (_) {}
   }
 
   function recall() {
     var base = defaultState();
     try {
-      var raw = localStorage.getItem(STORE_KEY);
+      var sh = studioHelpers();
+      var raw = (sh && typeof sh.readStorageItem === 'function' && typeof window !== 'undefined')
+        ? sh.readStorageItem(window, STORE_KEY, '')
+        : localStorage.getItem(STORE_KEY);
       if (!raw) return applySharedUdlDefaults(base);
-      var parsed = JSON.parse(raw, function (k, v) {
-        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
-      });
+      var parsed = parseJsonSafe(raw, null);
       if (!parsed || typeof parsed !== 'object') return base;
       return Object.assign(base, parsed, {
         allowReadAloudInCheck: !!parsed.allowReadAloudInCheck,
@@ -1831,6 +1866,14 @@
         said.textContent = 'Copied compile summary to clipboard.';
         announce('Copied compile summary to clipboard.');
       };
+      var onFail = function () {
+        said.textContent = 'Could not copy compile summary on this browser.';
+      };
+      var sh = studioHelpers();
+      if (sh && typeof sh.copyTextSafe === 'function') {
+        sh.copyTextSafe(text, document, window, { onOk: onCopied, onFail: onFail });
+        return;
+      }
       var execFallback = function () {
         try {
           if (document.body && typeof document.execCommand === 'function') {
@@ -1841,7 +1884,7 @@
             if (ok) { onCopied(); return; }
           }
         } catch (_) {}
-        said.textContent = 'Could not copy compile summary on this browser.';
+        onFail();
       };
       try {
         if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
@@ -1915,6 +1958,11 @@
     var ho = window.AlloPacketHandoff;
     if (ho && typeof ho.startDownload === 'function') {
       if (!ho.startDownload(document, content, name, mime)) throw new Error(CANNOT_SAVE_SAID);
+      return;
+    }
+    var sh = studioHelpers();
+    if (sh && typeof sh.downloadBlob === 'function' && window.URL && typeof window.URL.createObjectURL === 'function') {
+      if (!sh.downloadBlob(document, window, name, content, mime, { revokeMs: 60000 })) throw new Error(CANNOT_SAVE_SAID);
       return;
     }
     var blob = content instanceof Blob ? content : new Blob([content], { type: mime });
@@ -2006,7 +2054,7 @@
 
   function loadJsonFile(file) {
     if (!file) return;
-    if (typeof file.size === 'number' && file.size > 10 * 1024 * 1024) {
+    if (typeof file.size === 'number' && !fileWithinLimit(file, 10 * 1024 * 1024)) {
       announce('That JSON file is over 10 MB. Choose a smaller activity JSON file.');
       return;
     }
@@ -2120,7 +2168,7 @@
 
   function handleReopenFile(file) {
     if (!file) return;
-    if (typeof file.size === 'number' && file.size > 10 * 1024 * 1024) {
+    if (typeof file.size === 'number' && !fileWithinLimit(file, 10 * 1024 * 1024)) {
       reopenPending = null;
       if ($('reopen-line')) $('reopen-line').textContent = 'That packet file is over 10 MB. Choose a smaller compiled packet HTML file.';
       if ($('reopen-list')) $('reopen-list').textContent = '';

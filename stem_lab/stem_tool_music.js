@@ -5904,7 +5904,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 // Engine toggle
                 React.createElement("div", { className: "flex gap-0.5 ml-auto" },
                   [{ id: 'standard', label: __alloT('stem.music.synth', '\u223F Synth') }, { id: 'plucked', label: __alloT('stem.music.plucked', '\uD83C\uDFB8 Plucked') }].map(function (eng) {
-                    return React.createElement("button", { type: 'button', "aria-label": eng.label + " engine",
+                    return React.createElement("button", { type: 'button', "aria-label": __alloT('stem.music.engine_aria', '{label} engine').replace('{label}', eng.label),
                       key: eng.id,
                       'aria-pressed': synthEngine === eng.id,
                       onClick: function () {
@@ -5948,7 +5948,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                       return React.createElement("div", {
                         key: idx,
                         role: 'button', tabIndex: dimmed ? -1 : 0,
-                        'aria-label': key.note + key.octave + (dimmed ? ' (out of scale)' : ''),
+                        'aria-label': dimmed ? __alloT('stem.music.key_out_of_scale_aria', '{note} (out of scale)').replace('{note}', key.note + key.octave) : key.note + key.octave,
                         'aria-pressed': isActive ? 'true' : 'false',
                         onMouseDown: function (e) { e.preventDefault(); pressKey(); },
                         onMouseUp: releaseKey,
@@ -5964,7 +5964,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                     return React.createElement("div", {
                       key: idx,
                       role: 'button', tabIndex: dimmed ? -1 : 0,
-                      'aria-label': key.note + key.octave + (dimmed ? ' (out of scale)' : ''),
+                      'aria-label': dimmed ? __alloT('stem.music.key_out_of_scale_aria', '{note} (out of scale)').replace('{note}', key.note + key.octave) : key.note + key.octave,
                       'aria-pressed': isActive ? 'true' : 'false',
                       onMouseDown: function (e) { e.preventDefault(); pressKey(); },
                       onMouseUp: releaseKey,
@@ -6181,12 +6181,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 React.createElement("div", { className: "grid grid-cols-2 gap-3" },
                   React.createElement("div", null,
                     React.createElement("label", { className: "text-[0.6875rem] font-bold text-amber-700" }, "Mod Ratio: " + (d.fmRatio || 2) + ":1"),
-                    React.createElement("input", { 'aria-label': __alloT('stem.music.a11y_mod_ratio', 'Mod Ratio'), type: "range", 'aria-valuetext': ((d.fmRatio || 2) + ' to 1 ratio'), min: "0.5", max: "8", step: "0.5", value: d.fmRatio || 2, onChange: function(e) { upd('fmRatio', parseFloat(e.target.value)); }, className: "w-full accent-amber-600" }),
+                    React.createElement("input", { 'aria-label': __alloT('stem.music.a11y_mod_ratio', 'Mod Ratio'), type: "range", 'aria-valuetext': __alloT('stem.music.fm_ratio_valuetext', '{ratio} to 1 ratio').replace('{ratio}', d.fmRatio || 2), min: "0.5", max: "8", step: "0.5", value: d.fmRatio || 2, onChange: function(e) { upd('fmRatio', parseFloat(e.target.value)); }, className: "w-full accent-amber-600" }),
                     React.createElement("div", { className: "flex justify-between text-[0.6875rem] text-amber-700" }, React.createElement("span", null, "Sub-harmonic"), React.createElement("span", null, __alloT('stem.music.bright', "Bright")))
                   ),
                   React.createElement("div", null,
                     React.createElement("label", { className: "text-[0.6875rem] font-bold text-amber-700" }, "Mod Depth: " + (d.fmDepth || 1.5)),
-                    React.createElement("input", { type: "range", 'aria-label': __alloT('stem.music.fm_mod_depth', 'FM modulation depth'), 'aria-valuetext': ('depth ' + (d.fmDepth || 1.5)), min: "0", max: "10", step: "0.1", value: d.fmDepth || 1.5, onChange: function(e) { upd('fmDepth', parseFloat(e.target.value)); }, className: "w-full accent-amber-600" }),
+                    React.createElement("input", { type: "range", 'aria-label': __alloT('stem.music.fm_mod_depth', 'FM modulation depth'), 'aria-valuetext': __alloT('stem.music.fm_depth_valuetext', 'depth {depth}').replace('{depth}', d.fmDepth || 1.5), min: "0", max: "10", step: "0.1", value: d.fmDepth || 1.5, onChange: function(e) { upd('fmDepth', parseFloat(e.target.value)); }, className: "w-full accent-amber-600" }),
                     React.createElement("div", { className: "flex justify-between text-[0.6875rem] text-amber-700" }, React.createElement("span", null, __alloT('stem.music.pure', "Pure")), React.createElement("span", null, __alloT('stem.music.metallic', "Metallic")))
                   )
                 )
@@ -6199,12 +6199,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 React.createElement("div", { className: "grid grid-cols-2 gap-3" },
                   React.createElement("div", null,
                     React.createElement("label", { className: "text-[0.6875rem] font-bold text-indigo-700" }, "Voices: " + (d.superVoices || 5)),
-                    React.createElement("input", { type: "range", 'aria-label': __alloT('stem.music.supersaw_voice_count', 'Supersaw voice count'), 'aria-valuetext': ((d.superVoices || 5) + ' voices'), min: "2", max: "9", step: "1", value: d.superVoices || 5, onChange: function(e) { upd('superVoices', parseInt(e.target.value)); }, className: "w-full accent-indigo-600" }),
+                    React.createElement("input", { type: "range", 'aria-label': __alloT('stem.music.supersaw_voice_count', 'Supersaw voice count'), 'aria-valuetext': __alloT('stem.music.supersaw_voices_valuetext', '{n} voices').replace('{n}', d.superVoices || 5), min: "2", max: "9", step: "1", value: d.superVoices || 5, onChange: function(e) { upd('superVoices', parseInt(e.target.value)); }, className: "w-full accent-indigo-600" }),
                     React.createElement("div", { className: "flex justify-between text-[0.6875rem] text-indigo-700" }, React.createElement("span", null, __alloT('stem.music.thin_2', "Thin (2)")), React.createElement("span", null, __alloT('stem.music.massive_9', "Massive (9)")))
                   ),
                   React.createElement("div", null,
                     React.createElement("label", { className: "text-[0.6875rem] font-bold text-indigo-700" }, "Detune: " + (d.superDetune || 15) + " cents"),
-                    React.createElement("input", { type: "range", 'aria-label': __alloT('stem.music.supersaw_detune_cents', 'Supersaw detune in cents'), 'aria-valuetext': ((d.superDetune || 15) + ' cents'), min: "2", max: "50", step: "1", value: d.superDetune || 15, onChange: function(e) { upd('superDetune', parseInt(e.target.value)); }, className: "w-full accent-indigo-600" }),
+                    React.createElement("input", { type: "range", 'aria-label': __alloT('stem.music.supersaw_detune_cents', 'Supersaw detune in cents'), 'aria-valuetext': __alloT('stem.music.supersaw_detune_valuetext', '{n} cents').replace('{n}', d.superDetune || 15), min: "2", max: "50", step: "1", value: d.superDetune || 15, onChange: function(e) { upd('superDetune', parseInt(e.target.value)); }, className: "w-full accent-indigo-600" }),
                     React.createElement("div", { className: "flex justify-between text-[0.6875rem] text-indigo-700" }, React.createElement("span", null, __alloT('stem.music.tight', "Tight")), React.createElement("span", null, __alloT('stem.music.wide', "Wide")))
                   )
                 )

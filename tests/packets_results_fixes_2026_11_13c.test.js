@@ -185,8 +185,8 @@ describe('1. the group in two tables', () => {
     // The cue sits in the box, above its table, so the table is still the box's table (the region holds it).
     expect(page.tables().every((table) => table.parentNode.firstElementChild.classList.contains('scroll-cue'))).toBe(true);
     const css = read('packets-results.css');
-    expect(css).toContain('#group-table .data tbody th { position: sticky; left: 0;');
-    expect(css).toContain('#group-table .data thead th:first-child { position: sticky; left: 0; z-index: 2;');
+    expect(css).toContain('#group-table .data tbody th { position: sticky; inset-inline-start: 0;');
+    expect(css).toContain('#group-table .data thead th:first-child { position: sticky; inset-inline-start: 0; z-index: 2;');
     expect(css).toMatch(/\.scroll-cue \{ position: sticky; left: 0;/);
     expect(css).toMatch(/\.table-scroll\.is-wide \{ background: linear-gradient\([^;]*local,[^;]*scroll, var\(--surface\); \}/);
   });

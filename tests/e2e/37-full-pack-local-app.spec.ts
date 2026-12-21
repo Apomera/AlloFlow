@@ -408,7 +408,7 @@ test('actual Blueprint restore distinguishes an available variant from a pruned 
     }] });
     localStorage.setItem(key, JSON.stringify(value));
   }, { key: BLUEPRINT_STORE_KEY, value: envelope, artifactId: liveArtifactId });
-  await page.reload();
+  await bootAlloFlow(page, 'full');
   await page.getByRole('button', { name: /Message|AI Guide & Assistant/i }).first().click({ timeout: 120000 });
 
   const card = page.locator('[data-help-key="blueprint_card_panel"]').first();

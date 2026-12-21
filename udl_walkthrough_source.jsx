@@ -650,7 +650,7 @@ function UdlWalkLookForCard({ lookFor, entry, onCycle, onNoOpp, onNote, tt }) {
             >{(entry && entry.note) ? tt('udlwalk.edit_note', 'Edit note') : tt('udlwalk.add_note', 'Add note')}</button>
           </div>
           {showExamples && (
-            <ul className="mt-1.5 text-xs text-slate-600 list-disc pl-4 space-y-0.5">
+            <ul className="mt-1.5 text-xs text-slate-600 list-disc ps-4 space-y-0.5">
               {lookFor.examples.map((ex, i) => <li key={i}>{ex}</li>)}
             </ul>
           )}
@@ -764,14 +764,14 @@ function UdlWalkTrendChart({ trend, tt }) {
         <table className="mt-1 text-xs border-collapse">
           <thead>
             <tr>
-              <th scope="col" className="text-left p-1 text-slate-600">{tt('udlwalk.trend_month', 'Month')}</th>
-              {UDLWALK_PRINCIPLES.map((p) => <th key={p.id} scope="col" className="text-left p-1 text-slate-600">{tt('udlwalk.principle_' + p.id, p.label)}</th>)}
+              <th scope="col" className="text-start p-1 text-slate-600">{tt('udlwalk.trend_month', 'Month')}</th>
+              {UDLWALK_PRINCIPLES.map((p) => <th key={p.id} scope="col" className="text-start p-1 text-slate-600">{tt('udlwalk.principle_' + p.id, p.label)}</th>)}
             </tr>
           </thead>
           <tbody>
             {trend.buckets.map((b, i) => (
               <tr key={b} className="border-t border-slate-200">
-                <th scope="row" className="text-left p-1 font-normal text-slate-700">{udlwalkMonthLabel(b)}</th>
+                <th scope="row" className="text-start p-1 font-normal text-slate-700">{udlwalkMonthLabel(b)}</th>
                 {UDLWALK_PRINCIPLES.map((p) => {
                   const cell = trend.series[p.id][i];
                   return <td key={p.id} className="p-1 text-slate-700">{cell ? (Math.round(cell.rate * 100) + '% (n=' + cell.n + ')') : '—'}</td>;
@@ -1526,7 +1526,7 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
                   const vCount = visitCountByTeacher[r.id] || 0;
                   return (
                     <button key={r.id} type="button" data-help-key="udlwalk_pick_classroom" onClick={() => startDraft(r.id)}
-                      className="min-h-11 p-3 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-left focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none"
+                      className="min-h-11 p-3 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-start focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none"
                     >
                       <span className="block font-bold text-sm text-indigo-800">{udlwalkTeacherDisplay(r, config.anonymizeTeachers)}</span>
                       <span className="mt-0.5 flex flex-wrap items-center justify-between gap-1 text-xs text-slate-600">
@@ -1631,7 +1631,7 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
                   <div className="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                     {UDLWALK_STUDENT_INDICATORS.map((ind) => (
                       <button key={ind.id} type="button" onClick={() => logMoment(ind.id)}
-                        className="min-h-11 p-2 rounded-lg border border-sky-300 bg-white hover:bg-sky-50 text-left"
+                        className="min-h-11 p-2 rounded-lg border border-sky-300 bg-white hover:bg-sky-50 text-start"
                       >
                         <span className="block text-xs font-bold text-sky-800">{tt('udlwalk.' + ind.id, ind.label)}</span>
                         <span className="block text-xs text-slate-600">{ind.detail}</span>
@@ -1727,13 +1727,13 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
                   return (
                     <li key={s.id}>
                       <button type="button" onClick={() => setViewSessionId(s.id)}
-                        className="w-full min-h-11 flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-300 bg-white hover:bg-indigo-50 text-left"
+                        className="w-full min-h-11 flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-300 bg-white hover:bg-indigo-50 text-start"
                       >
                         <span className="min-w-0">
                           <span className="block font-bold text-sm text-slate-800">{udlwalkTeacherDisplay(teacher, config.anonymizeTeachers)}</span>
                           <span className="block text-xs text-slate-600">{s.date} · {s.durationMin} {tt('udlwalk.minutes', 'min')}{(s.observer && s.observer.initials) ? (' · ' + tt('udlwalk.observer_short', 'obs.') + ' ' + s.observer.initials) : ''} · {(s.studentIndicators || []).length} {tt('udlwalk.moments_short', 'moments')}</span>
                         </span>
-                        <span className="shrink-0 text-right">
+                        <span className="shrink-0 text-end">
                           <span className="block text-xs font-bold text-green-700">{obs}/{rated.length} <span className="font-normal text-slate-600">{tt('udlwalk.observed_short', 'observed')}</span></span>
                           {s.sharedWithTeacher && <span className="block text-xs font-bold text-green-700">{tt('udlwalk.shared_badge', '✓ shared')}</span>}
                         </span>
@@ -1764,10 +1764,10 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
                   <div>
                     <div className="overflow-x-auto bg-white border border-slate-300 rounded-xl p-2">
                       <table className="w-full text-xs border-collapse">
-                        <caption className="text-left text-sm font-bold text-slate-700 p-1">{tt('udlwalk.heatmap_caption', 'Share of ratings marked "observed", by guideline')}</caption>
+                        <caption className="text-start text-sm font-bold text-slate-700 p-1">{tt('udlwalk.heatmap_caption', 'Share of ratings marked "observed", by guideline')}</caption>
                         <thead>
                           <tr>
-                            <th scope="col" className="text-left p-1.5 text-slate-600">{tt('udlwalk.heatmap_guideline', 'Guideline')}</th>
+                            <th scope="col" className="text-start p-1.5 text-slate-600">{tt('udlwalk.heatmap_guideline', 'Guideline')}</th>
                             {agg.grades.map((g) => <th key={g} scope="col" className="p-1.5 text-slate-600">{g === UDLWALK_UNGRADED ? tt('udlwalk.ungraded', 'No grade') : g}</th>)}
                             <th scope="col" className="p-1.5 text-slate-700 font-bold">{tt('udlwalk.heatmap_all', 'All')}</th>
                           </tr>
@@ -1777,7 +1777,7 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
                             const total = cellView(agg.totals[g.id]);
                             return (
                               <tr key={g.id} className="border-t border-slate-200">
-                                <th scope="row" className="text-left p-1.5 font-normal text-slate-700">
+                                <th scope="row" className="text-start p-1.5 font-normal text-slate-700">
                                   <span className="font-bold">{g.label}</span>{' '}
                                   <span className="text-xs text-slate-600">({(UDLWALK_PRINCIPLES.find((p) => p.id === g.principle) || {}).label})</span>
                                 </th>

@@ -82,6 +82,12 @@
     "vendor/harper",
     "vendor/skyschool-*",
     "vendor/opensheetmusicdisplay-*",
-    "vendor/vexflow-*"
+    "vendor/vexflow-*",
+    "audio_bank.json",
+    "media/demos/alloflow-full-workflow.mp4",
+    "media/demos/alloflow-lesson-map.mp4",
+    "media/demos/alloflow-offline-packets.mp4",
+    "media/demos/alloflow-accessibility.mp4",
+    "Inside_AlloFlow_s_Automated_Differentiation_Engine.mp3"
   ]
 }

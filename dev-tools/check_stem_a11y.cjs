@@ -223,8 +223,13 @@ function loadScript(file) {
 }
 
 const dir = path.join(ROOT, 'stem_lab');
-const files = fs.readdirSync(dir).filter(function (f) { return /^stem_tool_.*\.js$/.test(f); }).sort();
+const dataFiles = fs.readdirSync(dir).filter(function (f) { return /^stem_data_.*\.js$/.test(f); }).sort();
 const loadErrors = [];
+dataFiles.forEach(function (f) {
+  try { loadScript(path.join(dir, f)); }
+  catch (e) { loadErrors.push({ file: f, error: (e && e.message) || String(e) }); }
+});
+const files = fs.readdirSync(dir).filter(function (f) { return /^stem_tool_.*\.js$/.test(f); }).sort();
 files.forEach(function (f) {
   try { loadScript(path.join(dir, f)); }
   catch (e) { loadErrors.push({ file: f, error: (e && e.message) || String(e) }); }

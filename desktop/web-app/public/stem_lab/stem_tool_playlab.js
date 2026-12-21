@@ -6160,7 +6160,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                 type: 'button',
                 key: 'plsc-' + sc.id,
                 onClick: function() { applyPlayLabScenario(sc.id); },
-                'aria-label': sc.label + ' scenario: ' + plNote(sc.teach),
+                'aria-label': __alloT('stem.playlab.scenario_aria', '{label} scenario: {teach}').replace('{label}', sc.label).replace('{teach}', plNote(sc.teach)),
                 'data-pl-focusable': 'true',
                 title: plNote(sc.teach),
                 style: {
@@ -6183,9 +6183,9 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                     h('button', {
                       type: 'button',
                       onClick: function() { loadSavedPlay(sp); },
-                      'aria-label': sp.name + ' (custom scenario)',
+                      'aria-label': __alloT('stem.playlab.custom_scenario_aria', '{name} (custom scenario)').replace('{name}', sp.name),
                       'data-pl-focusable': 'true',
-                      title: 'Custom scenario: ' + sp.name + ' — saved ' + new Date(sp.createdAt).toLocaleDateString(),
+                      title: __alloT('stem.playlab.custom_scenario_title', 'Custom scenario: {name} — saved {date}').replace('{name}', sp.name).replace('{date}', new Date(sp.createdAt).toLocaleDateString()),
                       style: {
                         padding: '6px 11px', cursor: 'pointer',
                         border: '1px solid #a78bfa',
@@ -6197,7 +6197,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                     h('button', {
                       type: 'button',
                       onClick: function() { deleteSavedPlay(sp.id); },
-                      'aria-label': 'Delete custom scenario: ' + sp.name,
+                      'aria-label': __alloT('stem.playlab.delete_custom_scenario_aria', 'Delete custom scenario: {name}').replace('{name}', sp.name),
                       'data-pl-focusable': 'true',
                       title: __alloT('stem.playlab.delete_this_custom_scenario', 'Delete this custom scenario'),
                       style: {
@@ -6241,7 +6241,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                 type: 'button',
                 key: 'plsc-print',
                 onClick: printPlayLabActivitySheet,
-                'aria-label': 'Print activity sheet for ' + (isSoccer ? 'soccer' : 'football') + ' scenarios',
+                'aria-label': __alloT('stem.playlab.print_sheet_aria', 'Print activity sheet for {sport} scenarios').replace('{sport}', isSoccer ? __alloT('stem.playlab.sport_soccer', 'soccer') : __alloT('stem.playlab.sport_football', 'football')),
                 'data-pl-focusable': 'true',
                 title: __alloT('stem.playlab.open_a_printable_activity_sheet_with_a', 'Open a printable activity sheet with all scenarios + discussion questions'),
                 style: {
@@ -6326,7 +6326,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
               return h('span', {
                 key: 'plbadge-' + b.id,
                 role: 'listitem',
-                'aria-label': b.label + (earned ? ' (earned)' : ' (locked)') + ': ' + b.hint,
+                'aria-label': __alloT('stem.playlab.badge_aria', '{label} ({state}): {hint}').replace('{label}', b.label).replace('{state}', earned ? __alloT('stem.playlab.badge_earned', 'earned') : __alloT('stem.playlab.badge_locked', 'locked')).replace('{hint}', b.hint),
                 title: b.hint,
                 style: {
                   padding: '5px 10px', borderRadius: 999,
@@ -6389,7 +6389,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
             : ('📊 Matchup map — ' + Object.keys(d.scouted || {}).filter(function(k) { return k.indexOf('soccer|') !== 0; }).length + ' of ' + (PLAYS.length * COVERAGES.length) + ' matchups run. Run a play to fill in its square.')),
           h('div', {
             role: 'table',
-            'aria-label': 'Matchup grades — rows = ' + (isSoccer ? 'concepts' : 'plays') + ', columns = ' + (isSoccer ? 'shapes' : 'coverages'),
+            'aria-label': __alloT('stem.playlab.matchup_grades_aria', 'Matchup grades — rows = {rows}, columns = {cols}').replace('{rows}', isSoccer ? __alloT('stem.playlab.row_concepts', 'concepts') : __alloT('stem.playlab.row_plays', 'plays')).replace('{cols}', isSoccer ? __alloT('stem.playlab.col_shapes', 'shapes') : __alloT('stem.playlab.col_coverages', 'coverages')),
             style: { marginTop: 10, overflowX: 'auto' }
           },
             (function() {

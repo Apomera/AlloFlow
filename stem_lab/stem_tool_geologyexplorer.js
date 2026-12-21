@@ -11293,8 +11293,10 @@ function updateCoreRig3d(dt3d) {
           h('details', { 'data-geology-mission-details': 'true' },
             h('summary', { className: 'cursor-pointer select-none px-3 py-2 text-xs font-bold leading-snug ' + ink },
               h('span', { className: 'uppercase tracking-wider ' + (isDark ? 'text-amber-300' : 'text-amber-700') }, t('stem.geology.mission.' + SCENE.id + '.eyebrow', mission.eyebrow)),
+              ' · ',
               h('span', { className: 'sr-only' }, tf('stem.geology.a11y.of_mission_checks_complete', '{done} of {length} mission checks complete', { done: done, length: items.length })),
-              ' · ' + done + '/' + items.length + ' · ' + t('stem.geology.mission.' + SCENE.id + '.question', mission.question)),
+              h('span', { 'aria-hidden': 'true' }, done + '/' + items.length),
+              ' · ' + t('stem.geology.mission.' + SCENE.id + '.question', mission.question)),
             h('div', { className: 'flex flex-col gap-2 border-t p-3 sm:flex-row sm:items-start sm:justify-between ' + (isDark ? 'border-slate-700' : 'border-slate-200') },
               h('div', { className: 'min-w-0' },
                 h('p', { className: 'text-[11.5px] leading-relaxed ' + muted }, t('stem.geology.mission.' + SCENE.id + '.evidence', mission.evidencePrompt)),
@@ -12456,7 +12458,7 @@ function updateCoreRig3d(dt3d) {
             h('div', { key: 'axis', className: 'mt-3', 'data-geology-evidence-axis-panel': SCENE.id }, [
               h('div', { key: 'axis-head', className: 'flex items-center justify-between gap-2 text-xs font-black uppercase tracking-wider ' + muted }, [h('span', { key: 'label' }, axis.label), h('span', { key: 'value', className: 'text-right' }, axis.value)]),
               h('div', { key: 'bar', className: 'mt-1 h-2 rounded-full bg-gradient-to-r ' + axis.gradient, style: { height: '0.5rem', minWidth: '1px' }, role: 'img', 'aria-label': axis.ariaLabel, 'data-geology-evidence-axis': SCENE.id }),
-              h('div', { key: 'labels', className: 'mt-1 grid grid-cols-3 gap-2 text-xs ' + muted }, axis.labels.map(function (label, labelIndex) { return h('span', { key: label, className: labelIndex === 1 ? 'text-center' : (labelIndex === 2 ? 'text-right' : '') }, label); })),
+              h('div', { key: 'labels', className: 'mt-1 grid grid-cols-3 gap-2 text-xs ' + muted }, axis.labels.map(function (label, labelIndex) { return h('span', { key: labelIndex + '-' + label, className: labelIndex === 1 ? 'text-center' : (labelIndex === 2 ? 'text-right' : '') }, label); })),
               h('p', { key: 'axis-copy', className: 'mt-1 text-[10.5px] leading-snug ' + muted }, cue.depth)
             ]),
             h('div', { key: 'foot', className: 'mt-3 flex flex-wrap items-center gap-2' }, [
@@ -13270,6 +13272,8 @@ function updateCoreRig3d(dt3d) {
                     var activeStarter = scene === st.id;
                     return h('button', {
                       key: 'geo-st-' + st.id, type: 'button',
+                      'aria-label': tf('stem.geology.a11y.open_world_starter', 'Quick start: {label}', { label: SCENES[st.id].label }),
+                      'aria-pressed': activeStarter ? 'true' : 'false',
                       className: 'geo-starter-chip ' + (activeStarter ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-amber-50 hover:bg-slate-800'),
                       'data-active': activeStarter ? 'true' : 'false',
                       onClick: function () { switchScene(st.id); }

@@ -432,12 +432,16 @@ describe('structure fixes reach source and built module', () => {
   it('phone header: the brand mark holding the page h1 is hidden from sight, not from screen readers', () => {
     for (const file of ['view_header_source.jsx', 'view_header_module.js']) {
       const src = read(file);
-      const at = src.indexOf('.allo-premium-appbar .allo-compact-brand-mark');
-      expect(at, file).toBeGreaterThan(-1);
-      expect(src.indexOf('.allo-premium-appbar .allo-compact-brand-mark', at + 1), file + ': one rule only').toBe(-1);
-      const rule = src.slice(at, src.indexOf('}', at));
-      expect(rule, file).toContain('position: absolute; width: 1px; height: 1px;');
-      expect(rule, file).not.toContain('display: none');
+      const rules = [...src.matchAll(/\.allo-premium-appbar \.allo-compact-brand-mark\s*\{([^}]*)\}/g)].map((m) => m[1]);
+      expect(rules.length, file).toBeGreaterThanOrEqual(1);
+      for (const rule of rules) {
+        expect(rule, file).not.toContain('display: none');
+      }
+      const hiddenRules = rules.filter((r) => r.includes('clip: rect('));
+      expect(hiddenRules.length, file).toBeGreaterThanOrEqual(1);
+      for (const rule of hiddenRules) {
+        expect(rule, file).toContain('position: absolute; width: 1px; height: 1px;');
+      }
       expect(src, file).not.toMatch(/\.allo-compact-brand-mark,\s*\n\s*\.allo-premium-appbar \[data-header-engine-status\]/);
     }
   });

@@ -7,6 +7,18 @@
 (function () {
   'use strict';
 
+  var _studioHelpers = function () { return (typeof window !== 'undefined' && window.AlloPacketStudioHelpers) || null; };
+  function _safeJsonParse(raw) {
+    var sh = _studioHelpers();
+    if (sh && typeof sh.safeJsonParse === 'function') return sh.safeJsonParse(raw, { throwOnError: true });
+    return JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+  }
+  function _escHtml(v) {
+    var sh = _studioHelpers();
+    if (sh && typeof sh.escHtml === 'function') return sh.escHtml(v);
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
   var STORE_KEY = 'alloflow-packets-results/1';
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   // The three lines that say what a comparison inside a group is, and is not.
@@ -699,9 +711,7 @@
     if (!raw) return false;
     var bundle = null;
     try {
-      bundle = reader.readBundle(JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      }));
+      bundle = reader.readBundle(_safeJsonParse(raw));
     } catch (_) { bundle = null; }
     if (!bundle || !bundle.ok || !bundle.sessions.length) { forgetStored(); return false; }
     takeBundle(bundle, { read: 0, look: 0 });
@@ -8062,6 +8072,12 @@
   // Take it with you
   // ---------------------------------------------------------------------------
   function saveFile(name, text, type) {
+    var sh = _studioHelpers();
+    if (sh && typeof sh.downloadBlob === 'function') {
+      if (sh.downloadBlob(doc, window, name, text, type)) return true;
+      setText('take-said', 'This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.');
+      return false;
+    }
     var url = '';
     try { url = URL.createObjectURL(new Blob([text], { type: type })); } catch (_) { url = ''; }
     if (!url) { setText('take-said', 'This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.'); return false; }
@@ -8369,9 +8385,7 @@
   function unlockResultsBundleText(rawText, fileName) {
     var parsed;
     try {
-      parsed = JSON.parse(rawText.trimStart(), function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      parsed = _safeJsonParse(rawText.trimStart());
     } catch (_) { return Promise.resolve(null); }
     if (!parsed || parsed.kind !== 'packets-rti-locked/1') return Promise.resolve(rawText);
     return ensureResultsVault().then(function (vault) {
@@ -8794,9 +8808,7 @@
       if (!st || typeof st.getItem !== 'function') return empty;
       var raw = st.getItem(SHARED_UDL_KEY);
       if (!raw) return empty;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = _safeJsonParse(raw);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
       var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
@@ -9601,6 +9613,14 @@
     return s || ('student-' + String(fallbackIdx || 1));
   }
   function saveZipBlob(name, parts) {
+    var sh = _studioHelpers();
+    if (sh && typeof sh.downloadBlob === 'function') {
+      var zipBlob = null;
+      try { zipBlob = new Blob(parts, { type: 'application/zip' }); } catch (_) { zipBlob = null; }
+      if (zipBlob && sh.downloadBlob(doc, window, name, zipBlob, 'application/zip')) return true;
+      setText('take-said', 'This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.');
+      return false;
+    }
     var url = '';
     try { url = URL.createObjectURL(new Blob(parts, { type: 'application/zip' })); } catch (_) { url = ''; }
     if (!url) { setText('take-said', 'This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.'); return false; }
@@ -10055,7 +10075,7 @@
       if (doc.body && doc.body.classList.contains('print-one-page-summary')) scopeEl = $('student-progress-summary');
       else if (doc.body && doc.body.classList.contains('print-mtss-huddle')) scopeEl = $('group-mtss-host');
       if (!scopeEl) scopeEl = doc.querySelector('#view-learner:not([hidden]), #view-group:not([hidden]), #view-check:not([hidden])') || doc.querySelector('main') || doc.body;
-      var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+      var esc = _escHtml;
       var bodyText = '';
       if (scopeEl) {
         var clone = scopeEl.cloneNode(true);
@@ -10067,6 +10087,10 @@
         + '<title>' + esc(titleText || 'Results Report') + '</title>'
         + '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5}pre{white-space:pre-wrap;font:inherit}</style>'
         + '</head><body><h1>' + esc(titleText || 'Results Report') + '</h1><pre>' + esc(bodyText) + '</pre></body></html>';
+      var sh = _studioHelpers();
+      if (sh && typeof sh.downloadBlob === 'function') {
+        return sh.downloadBlob(doc, window, (filenameBase || 'packets-report') + '.html', html, 'text/html;charset=utf-8', { revokeMs: 2000 });
+      }
       var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       var url = URL.createObjectURL(blob);
       var a = doc.createElement('a');

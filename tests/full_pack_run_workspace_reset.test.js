@@ -25,7 +25,7 @@ describe('Full Pack run record and workspace resets', () => {
     expect(clear).toContain('setBlueprintExecutionResult(null);');
     expect(clear).toContain('setFullPackRun(null);');
     // it is nulled before the settings reset, with the other run records
-    expect(clear.indexOf('setFullPackRun(null);')).toBeLessThan(clear.indexOf('resetCanvasWorkspaceSettings();'));
+    expect(clear.indexOf('setFullPackRun(null);')).toBeLessThan(clear.indexOf('resetCanvasWorkspaceSettings('));
   });
 
   it('Clear workspace (handleClearHistory) nulls the Full Pack run too', () => {

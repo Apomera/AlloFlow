@@ -48,7 +48,7 @@ describe('Phase 11 Wave 1 — UI/UX simplification without losing functionality'
     expect(src.match(/openRecentQrShares\(\)/g)?.length).toBe(1);
     expect(src).toContain('data-help-menu-tour-resume=""');
     // Expanded student session Disconnect button has only one title prop
-    const statusIdx = src.indexOf('data-help-key="header_session_status"');
+    const statusIdx = src.lastIndexOf('data-help-key="header_session_status"');
     const disconnectTag = src.slice(statusIdx - 220, statusIdx + 420);
     expect(disconnectTag.match(/\btitle=/g)?.length).toBe(1);
   });

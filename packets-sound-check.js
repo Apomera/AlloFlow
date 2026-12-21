@@ -4,6 +4,53 @@
   'use strict';
 
   var api = window.AlloSoundCheck;
+  function studioHelpers() { return window.AlloPacketStudioHelpers || null; }
+  function safeJsonParse(raw, opts) {
+    var h = studioHelpers();
+    if (h && typeof h.safeJsonParse === 'function') return h.safeJsonParse(raw, opts);
+    var fb = opts && Object.prototype.hasOwnProperty.call(opts, 'fallback') ? opts.fallback : null;
+    var throwErr = !!(opts && opts.throwOnError);
+    try {
+      var text = String(raw == null ? '' : raw);
+      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+      return JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    } catch (e) { if (throwErr) throw e; return fb; }
+  }
+  function isFileWithinLimit(f, maxBytes) {
+    var h = studioHelpers();
+    if (h && typeof h.isFileWithinLimit === 'function') return h.isFileWithinLimit(f, maxBytes);
+    return !!(f && typeof f.size === 'number' && Number.isFinite(f.size) && f.size >= 0 && f.size <= maxBytes);
+  }
+  function copyTextSafe(text, onOk, onFail) {
+    var h = studioHelpers();
+    if (h && typeof h.copyTextSafe === 'function') {
+      h.copyTextSafe(text, document, window, { onOk: onOk, onFail: onFail });
+      return;
+    }
+    var runFb = function () {
+      var ok = false;
+      try {
+        if (document.body && typeof document.execCommand === 'function') {
+          var prev = document.activeElement;
+          var ta = document.createElement('textarea');
+          ta.value = String(text == null ? '' : text);
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          try { if (typeof ta.focus === 'function') ta.focus(); ta.select(); ok = !!document.execCommand('copy'); }
+          finally { if (ta.parentNode) ta.parentNode.removeChild(ta); if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} } }
+        }
+      } catch (_) { ok = false; }
+      if (ok) { if (typeof onOk === 'function') onOk(); } else if (typeof onFail === 'function') onFail();
+    };
+    try {
+      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+        window.navigator.clipboard.writeText(String(text == null ? '' : text)).then(function () { if (typeof onOk === 'function') onOk(); }, runFb);
+        return;
+      }
+    } catch (_) {}
+    runFb();
+  }
   var $ = function (id) { return document.getElementById(id); };
   var el = function (tag, cls, text) {
     var n = document.createElement(tag);
@@ -69,9 +116,7 @@
       if (!ls || typeof ls.getItem !== 'function') return null;
       var raw = ls.getItem(SC_PREFS_KEY);
       if (!raw) return null;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = safeJsonParse(raw);
       return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
     } catch (_) {
       return null;
@@ -138,28 +183,7 @@
         copyBtn.textContent = 'Copied';
         window.setTimeout(function () { copyBtn.textContent = 'Copy family note'; }, 2000);
       };
-      var execFallback = function () {
-        try {
-          var ta = document.createElement('textarea');
-          ta.value = copyPayload;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          var prevFocus = document.activeElement;
-          document.body.appendChild(ta);
-          if (typeof ta.focus === 'function') ta.focus();
-          ta.select();
-          var ok = document.execCommand && document.execCommand('copy');
-          document.body.removeChild(ta);
-          if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
-          if (ok) done();
-        } catch (_) {}
-      };
-      if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-        window.navigator.clipboard.writeText(copyPayload).then(done, execFallback);
-      } else {
-        execFallback();
-      }
+      copyTextSafe(copyPayload, done);
     });
     bar.appendChild(copyBtn);
     box.appendChild(bar);
@@ -815,21 +839,7 @@
             scCopyMissed.textContent = 'Copied';
             window.setTimeout(function () { scCopyMissed.textContent = 'Copy missed words'; }, 2000);
           };
-          var fb = function () {
-            try {
-              var ta = document.createElement('textarea');
-              ta.value = payload; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-              document.body.appendChild(ta); ta.focus(); ta.select();
-              var copied = document.execCommand && document.execCommand('copy');
-              document.body.removeChild(ta);
-              if (copied) okDone();
-            } catch (_) {}
-          };
-          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-            window.navigator.clipboard.writeText(payload).then(okDone, fb);
-          } else {
-            fb();
-          }
+          copyTextSafe(payload, okDone);
         });
         scHostAnchor.parentNode.insertBefore(scCopyMissed, scWordCards.nextSibling);
       }
@@ -896,14 +906,26 @@
   }
 
   function downloadBlob(name, blob) {
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
+    var h = studioHelpers();
+    if (h && typeof h.downloadBlob === 'function') {
+      return h.downloadBlob(document, window, name, blob, undefined, { revokeMs: 5000 });
+    }
+    if (!window.URL || typeof window.URL.createObjectURL !== 'function') return false;
+    var url = '';
+    try {
+      url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.hidden = true;
+      document.body.appendChild(a);
+      try { a.click(); } finally { a.remove(); }
+      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 5000);
+      return true;
+    } catch (_) {
+      if (url) { try { URL.revokeObjectURL(url); } catch (__) {} }
+      return false;
+    }
   }
 
   function downloadFile(name, text, type) {
@@ -1226,7 +1248,7 @@
         var f = $('sc-open-file').files && $('sc-open-file').files[0];
         $('sc-open-file').value = '';
         if (!f || typeof f.arrayBuffer !== 'function') return;
-        if (typeof f.size === 'number' && f.size > 10 * 1024 * 1024) {
+        if (!isFileWithinLimit(f, 10 * 1024 * 1024)) {
           if ($('sc-setup-said')) $('sc-setup-said').textContent = 'That file is over 10 MB. Choose a smaller sound-check HTML file.';
           return;
         }
@@ -1523,25 +1545,9 @@
           window.setTimeout(function () { btn.textContent = 'Copy examiner directions'; }, 2000);
           if ($('sc-setup-said')) $('sc-setup-said').textContent = 'Copied examiner directions to clipboard.';
         };
-        var execFallback = function () {
-          try {
-            if (document.body && typeof document.execCommand === 'function') {
-              var ta = document.createElement('textarea');
-              ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-              document.body.appendChild(ta); ta.focus(); ta.select();
-              var ok = document.execCommand('copy'); document.body.removeChild(ta);
-              if (ok) { onCopied(); return; }
-            }
-          } catch (_) {}
+        copyTextSafe(text, onCopied, function () {
           if ($('sc-setup-said')) $('sc-setup-said').textContent = 'Could not copy examiner directions on this browser.';
-        };
-        try {
-          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-            window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
-          } else {
-            execFallback();
-          }
-        } catch (_) { execFallback(); }
+        });
       });
       beginBtn.parentNode.appendChild(btn);
     }
@@ -1600,25 +1606,9 @@
           window.setTimeout(function () { btn.textContent = 'Copy score summary'; }, 2000);
           if ($('sc-done-said')) $('sc-done-said').textContent = 'Copied score summary to clipboard.';
         };
-        var execFallback = function () {
-          try {
-            if (document.body && typeof document.execCommand === 'function') {
-              var ta = document.createElement('textarea');
-              ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-              document.body.appendChild(ta); ta.focus(); ta.select();
-              var ok = document.execCommand('copy'); document.body.removeChild(ta);
-              if (ok) { onCopied(); return; }
-            }
-          } catch (_) {}
+        copyTextSafe(text, onCopied, function () {
           if ($('sc-done-said')) $('sc-done-said').textContent = 'Could not copy score summary on this browser.';
-        };
-        try {
-          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-            window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
-          } else {
-            execFallback();
-          }
-        } catch (_) { execFallback(); }
+        });
       });
       anchor.parentNode.insertBefore(btn, anchor.nextSibling);
 
@@ -1772,7 +1762,7 @@
           try {
             var rawScUdl = window.localStorage && window.localStorage.getItem('alloflow-packets-packs-udl/1');
             if (rawScUdl) {
-              var pUdl = JSON.parse(rawScUdl, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+              var pUdl = safeJsonParse(rawScUdl, { throwOnError: true });
               if (pUdl && typeof pUdl === 'object') {
                 if (typeof pUdl.fontFamily === 'string') scUdl.fontFamily = pUdl.fontFamily.trim().toLowerCase();
                 if (typeof pUdl.pageSize === 'string') scUdl.pageSize = pUdl.pageSize.trim().toLowerCase();

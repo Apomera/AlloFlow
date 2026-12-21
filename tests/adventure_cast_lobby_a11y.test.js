@@ -35,7 +35,7 @@ describe('adventure shop accessibility', () => {
   it('provides visible focus, larger targets, sufficient text contrast, and decorative icon hiding', () => {
     expect(source).toContain('min-w-11 min-h-11 bg-indigo-800');
     expect(source).toContain('min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300');
-    expect(source.match(/text-\[11px\] text-slate-200 font-bold uppercase tracking-wider/g)).toHaveLength(2);
+    expect(source.match(/text-xs text-slate-200 font-bold uppercase tracking-wider/g)).toHaveLength(2);
     expect(source).toContain('text-xs text-slate-300 italic text-right ml-auto');
     expect(source).toContain('<ShoppingBag size={24} aria-hidden="true" />');
   });

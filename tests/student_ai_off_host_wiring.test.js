@@ -95,7 +95,7 @@ describe('exposures closed', () => {
     expect(anti).toContain('handleAiRefineSource, handleFormatText, handleAnalysisTextChange,\n                    callGemini: studentAiFeaturesHidden ? null : callGemini,');
     expect(anti).toContain('handleUpdateQuestionRoutingRules,\n                    callGemini: studentAiFeaturesHidden ? null : callGemini, callTTS,');
     expect(anti).toContain('callGemini: studentAiFeaturesHidden ? null : callGemini, addToast, VisualPanelGrid,');
-    expect(anti).toContain("organizerLearnerWork: isTeacherMode ? null : (studentResponses[generatedContent?.id]?.organizerWork || null),\n        callImagen: studentAiFeaturesHidden ? null : callImagen,");
+    expect(anti).toContain("organizerLearnerWork: isTeacherMode ? null : (studentResponses[activeResponseId]?.organizerWork || null),\n        callImagen: studentAiFeaturesHidden ? null : callImagen,");
   });
   it('Fluency recording cannot send student audio when student AI is off', () => {
     const reader = readFileSync('view_simplified_source.jsx', 'utf8');

@@ -35,6 +35,12 @@ function _ensureConceptPictionaryA11yCss() {
       `${on(HC, ' button:not([data-pictionary-backdrop]):not([aria-label*="Color"]) *')} { color: #ffff00 !important; }`,
       `${on(HC, ' canvas')} { background-color: #ffffff !important; border: 3px solid #ffff00 !important; }`,
       `${on(HC, ' :focus-visible')} { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }`,
+      `${on(DARK, ' button:is(:disabled,[aria-disabled="true"]):not([data-pictionary-backdrop])')} { background-color: #1e293b !important; color: #cbd5e1 !important; border: 2px dashed #64748b !important; opacity: 1 !important; cursor: not-allowed !important; }`,
+      `${on(DARK, ' button:is(:disabled,[aria-disabled="true"]):not([data-pictionary-backdrop]) *')} { color: #cbd5e1 !important; }`,
+      `${on(HC, ' button:is(:disabled,[aria-disabled="true"]):not([data-pictionary-backdrop])')}, ${on(HC, ' button:is(:disabled,[aria-disabled="true"]):not([data-pictionary-backdrop]):hover')} { background-color: #000000 !important; background-image: none !important; color: #e2e8f0 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; cursor: not-allowed !important; }`,
+      `${on(HC, ' button:is(:disabled,[aria-disabled="true"]):not([data-pictionary-backdrop]) *')}, ${on(HC, ' button:is(:disabled,[aria-disabled="true"]):not([data-pictionary-backdrop]):hover *')} { color: #e2e8f0 !important; }`,
+      `${on(HC, ' button:hover:not(:disabled):not([aria-disabled="true"]):not([data-pictionary-backdrop]):not([aria-label*="Color"])')} { background-color: #00ff00 !important; background-image: none !important; color: #000000 !important; }`,
+      `${on(HC, ' button:hover:not(:disabled):not([aria-disabled="true"]):not([data-pictionary-backdrop]):not([aria-label*="Color"]) *')} { color: #000000 !important; }`,
       `}`
     ].join('\n');
     document.head.appendChild(st);
@@ -2159,7 +2165,7 @@ const DrawerToolbox = React.memo((props) => { if (typeof props?.t === 'function'
           aria-label={_alloW2DT("pictionary.ui.clear_canvas", "Clear canvas")}
         ><span aria-hidden="true">✕ </span>{_alloW2DT("pictionary.ui.clear", "Clear")}</button>
       ) : null}
-      <span data-active-draw-tool={mode === 'eraser' ? 'eraser' : activeColorName} className="ml-auto rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
+      <span data-active-draw-tool={mode === 'eraser' ? 'eraser' : activeColorName} className="ms-auto rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
         {mode === 'eraser' ? _alloW2DT("pictionary.ui.tool_eraser", "Tool: Eraser") : _alloW2DT("pictionary.ui.tool_pen", "Tool: {v1} pen", { v1: activeColorName })}
       </span>
     </div>
@@ -2244,7 +2250,7 @@ const SketchResponseGallery = React.memo((props) => { if (typeof props?.t === 'f
         <button type="button"
           onClick={onApproveSubmitted}
           disabled={submittedCount === 0}
-          className={`ml-auto px-3 py-2 text-xs font-bold rounded-lg border border-emerald-300 text-emerald-800 bg-white hover:bg-emerald-50 disabled:opacity-40 ${galBtnFocus}`}
+          className={`ms-auto px-3 py-2 text-xs font-bold rounded-lg border border-emerald-300 text-emerald-800 bg-white hover:bg-emerald-50 disabled:opacity-40 ${galBtnFocus}`}
         >{_alloW2DT("pictionary.ui.approve_submitted", "Approve submitted")}</button>
       </div>
       {participants.length > 0 ? (
@@ -2290,7 +2296,7 @@ const SketchResponseGallery = React.memo((props) => { if (typeof props?.t === 'f
       ) : showcaseRound ? (
         <div className="flex items-center gap-2 rounded-lg border border-violet-300 bg-violet-50 p-2">
           <span role="status" className="text-xs font-bold text-violet-950">{showcaseRound.candidates.length} {_alloW2DT("pictionary.ui.sketches", "sketches ·")} {votesCast} {_alloW2DT("pictionary.ui.votes_received", "votes received")}</span>
-          <button type="button" onClick={onCloseShowcase} className={`ml-auto px-3 py-2 text-xs font-black rounded-lg bg-violet-700 text-white hover:bg-violet-800 ${galBtnFocus}`}>{_alloW2DT("pictionary.ui.close_and_reveal_totals", "Close and reveal totals")}</button>
+          <button type="button" onClick={onCloseShowcase} className={`ms-auto px-3 py-2 text-xs font-black rounded-lg bg-violet-700 text-white hover:bg-violet-800 ${galBtnFocus}`}>{_alloW2DT("pictionary.ui.close_and_reveal_totals", "Close and reveal totals")}</button>
         </div>
       ) : (
         <button type="button"
@@ -2351,7 +2357,7 @@ const SketchResponseGallery = React.memo((props) => { if (typeof props?.t === 'f
               <div key={participant.uid} role="listitem" className="p-2 bg-white border border-slate-200 rounded-lg">
                 <div className="flex items-center gap-2 mb-2">
                   <strong className="text-xs text-slate-800">{displayParticipantName}</strong>
-                  <span className="ml-auto text-xs font-bold text-slate-600">
+                  <span className="ms-auto text-xs font-bold text-slate-600">
                     {status === 'submitted' ? (attempt > 1 ? _alloW2DT("pictionary.ui.revision_submitted", "✓ revision submitted") : _alloW2DT("pictionary.ui.submitted_2", "✓ submitted")) : strokes.length > 0 ? (attempt > 1 ? 'revising' : 'drawing') : 'waiting'}
                   </span>
                 </div>
@@ -2395,7 +2401,7 @@ const SketchResponseGallery = React.memo((props) => { if (typeof props?.t === 'f
                         <strong>{_alloW2DT("pictionary.ui.feedback_sent", "Feedback sent:")}</strong> {feedback.text}
                       </div>
                     ) : null}
-                    <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-amber-950">
+                    <div className="mb-1 flex items-center justify-between text-xs font-semibold text-amber-950">
                       <span>{_alloW2DT("pictionary.ui.private_feedback_note", "Private feedback note")}</span>
                       <span>{feedbackDraft.length}/{SKETCH_FEEDBACK_MAX_LENGTH}</span>
                     </div>
@@ -2409,7 +2415,7 @@ const SketchResponseGallery = React.memo((props) => { if (typeof props?.t === 'f
                           key={sIdx}
                           type="button"
                           onClick={() => onFeedbackDraftChange(participant.uid, feedbackDraft.trim() ? (feedbackDraft.trim() + ' ' + stem) : stem)}
-                          className={`min-h-11 px-2 py-1 text-[11px] font-semibold rounded border border-amber-300 bg-white text-amber-950 hover:bg-amber-100 ${galBtnFocus}`}
+                          className={`min-h-11 px-2 py-1 text-xs font-semibold rounded border border-amber-300 bg-white text-amber-950 hover:bg-amber-100 ${galBtnFocus}`}
                         >+ {stem.slice(0, 32)}…</button>
                       ))}
                     </div>
@@ -2440,7 +2446,7 @@ const SketchResponseGallery = React.memo((props) => { if (typeof props?.t === 'f
                       <button type="button"
                         onClick={() => onSendFeedback(participant.uid)}
                         disabled={!feedbackDraft.trim() || feedbackBusy}
-                        className={`ml-auto px-3 py-2 text-xs font-black rounded-lg bg-amber-700 text-white hover:bg-amber-800 disabled:opacity-40 ${galBtnFocus}`}
+                        className={`ms-auto px-3 py-2 text-xs font-black rounded-lg bg-amber-700 text-white hover:bg-amber-800 disabled:opacity-40 ${galBtnFocus}`}
                       >{attempt < 2 && props.collectionActive ? _alloW2DT("pictionary.ui.send_allow_one_revision", "Send + allow one revision") : _alloW2DT("pictionary.ui.send_final_feedback", "Send final feedback")}</button>
                     </div>
                     {visionNotice ? (
@@ -3599,18 +3605,18 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
                   <div className="flex items-center gap-3">
                     <span className="px-2 py-1 rounded-lg bg-blue-100 border border-blue-300 text-blue-900 text-sm font-black">A · {picTeamScores.A || 0}</span>
                     <span className="px-2 py-1 rounded-lg bg-rose-100 border border-rose-300 text-rose-900 text-sm font-black">B · {picTeamScores.B || 0}</span>
-                    <button type="button" onClick={assignTeams} title={_alloW2DT("pictionary.ui.re_split_the_current_roster_into", "Re-split the current roster into two teams (resets scores)")} className="ml-auto min-h-11 px-3 py-1.5 text-xs font-bold rounded border border-slate-300 bg-white hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">{_alloW2DT("pictionary.ui.re_team", "↻ re-team")}</button>
+                    <button type="button" onClick={assignTeams} title={_alloW2DT("pictionary.ui.re_split_the_current_roster_into", "Re-split the current roster into two teams (resets scores)")} className="ms-auto min-h-11 px-3 py-1.5 text-xs font-bold rounded border border-slate-300 bg-white hover:bg-slate-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">{_alloW2DT("pictionary.ui.re_team", "↻ re-team")}</button>
                   </div>
                   <div className="text-xs text-slate-600 leading-snug">
                     {Object.keys(picTeams).length === 0 ? _alloW2DT("pictionary.ui.no_students_in_the_roster_yet", "No students in the roster yet.") : projectorMode ? (
                       <>
                         <span className="font-bold text-blue-800">A:</span> {Object.keys(picTeams).filter(u => picTeams[u] === 'A').length}
-                        <span className="font-bold text-rose-800 ml-3">B:</span> {Object.keys(picTeams).filter(u => picTeams[u] === 'B').length}
+                        <span className="font-bold text-rose-800 ms-3">B:</span> {Object.keys(picTeams).filter(u => picTeams[u] === 'B').length}
                       </>
                     ) : (
                       <>
                         <span className="font-bold text-blue-800">A:</span> {Object.keys(picTeams).filter(u => picTeams[u] === 'A').map(u => (roster[u] && roster[u].name) || 'Student').join(', ') || '—'}
-                        <span className="font-bold text-rose-800 ml-2">B:</span> {Object.keys(picTeams).filter(u => picTeams[u] === 'B').map(u => (roster[u] && roster[u].name) || 'Student').join(', ') || '—'}
+                        <span className="font-bold text-rose-800 ms-2">B:</span> {Object.keys(picTeams).filter(u => picTeams[u] === 'B').map(u => (roster[u] && roster[u].name) || 'Student').join(', ') || '—'}
                       </>
                     )}
                   </div>
@@ -3662,7 +3668,7 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
                               <span>{_alloW2DT("pictionary.ui.enable_word_bank", "Share lesson word bank with guessers (UDL support)")}</span>
                             </label>
                             {!canShareWordBank && (
-                              <p className="text-[11px] text-amber-800">{_alloW2DT("pictionary.ui.word_bank_needs_distractors", "Generate or add at least 2 lesson concepts first so the word bank doesn't expose the answer.")}</p>
+                              <p className="text-xs text-amber-800">{_alloW2DT("pictionary.ui.word_bank_needs_distractors", "Generate or add at least 2 lesson concepts first so the word bank doesn't expose the answer.")}</p>
                             )}
                           </div>
                         );
@@ -3726,9 +3732,9 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
                               onClick={() => toggleDrawer(s.uid)}
                               aria-pressed={isDrawer}
                               disabled={activityMode === PICTIONARY_ACTIVITY_MODE && !isDrawer && drawerUids.length >= 4}
-                              className={'w-full min-h-11 text-left flex items-center justify-between p-2 rounded text-sm border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ' + (isDrawer ? (activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? 'bg-indigo-50 border-indigo-300 text-indigo-900' : 'bg-rose-50 border-rose-300 text-rose-900') : 'bg-white border-slate-200 hover:bg-slate-50 disabled:opacity-40')}
+                              className={'w-full min-h-11 text-start flex items-center justify-between p-2 rounded text-sm border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ' + (isDrawer ? (activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? 'bg-indigo-50 border-indigo-300 text-indigo-900' : 'bg-rose-50 border-rose-300 text-rose-900') : 'bg-white border-slate-200 hover:bg-slate-50 disabled:opacity-40')}
                             >
-                              <span>{s.name}{s.connected ? '' : <span className="ml-2 text-xs text-slate-600 italic">{preRoundIdleRoster ? _alloW2DT("pictionary.ui.joins_on_start", "(joins on start)") : _alloW2DT("pictionary.ui.offline", "(offline)")}</span>}</span>
+                              <span>{s.name}{s.connected ? '' : <span className="ms-2 text-xs text-slate-600 italic">{preRoundIdleRoster ? _alloW2DT("pictionary.ui.joins_on_start", "(joins on start)") : _alloW2DT("pictionary.ui.offline", "(offline)")}</span>}</span>
                               <span className="text-xs font-bold">{isDrawer ? (activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? _alloW2DT("pictionary.ui.selected_lower", "selected") : _alloW2DT("pictionary.ui.drawer", "🎨 drawer")) : (activityMode === SKETCH_RESPONSE_ACTIVITY_MODE ? _alloW2DT("pictionary.ui.not_selected", "not selected") : _alloW2DT("pictionary.ui.guesser_lower", "guesser"))}</span>
                             </button>
                           </li>
@@ -3954,7 +3960,7 @@ const SketchVotePanel = React.memo((props) => { if (typeof props?.t === 'functio
               <div key={candidate.candidateId} role="listitem" className="rounded-lg border border-violet-200 bg-white p-2">
                 <div className="mb-1 flex items-center gap-2 text-xs font-bold text-violet-950">
                   <span>{candidate.label}</span>
-                  <span className="ml-auto">{candidate.count} · {candidate.percent}%</span>
+                  <span className="ms-auto">{candidate.count} · {candidate.percent}%</span>
                 </div>
                 <PictionaryCanvas strokes={candidate.strokes || []} drawingEnabled={false} showWatchingBadge={false} ariaLabel={candidate.label + ' voting result'} />
               </div>
@@ -3995,11 +4001,11 @@ const SketchVotePanel = React.memo((props) => { if (typeof props?.t === 'functio
               disabled={candidate.own}
               onClick={() => onSelect(candidate.candidateId)}
               onKeyDown={onRadioKeyDown}
-              className={'rounded-lg border-2 p-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2 ' + (candidate.own ? 'cursor-not-allowed border-slate-200 bg-slate-100 opacity-70' : selected ? 'border-violet-600 bg-white ring-2 ring-violet-200' : 'border-violet-200 bg-white hover:border-violet-400')}
+              className={'rounded-lg border-2 p-2 text-start transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2 ' + (candidate.own ? 'cursor-not-allowed border-slate-200 bg-slate-100 opacity-70' : selected ? 'border-violet-600 bg-white ring-2 ring-violet-200' : 'border-violet-200 bg-white hover:border-violet-400')}
             >
               <span className="mb-1 flex items-center justify-between gap-2 text-xs font-black text-violet-950">
                 <span>{candidate.label}{candidate.own ? (" " + _alloW2DT("pictionary.ui.your_sketch", "· your sketch")) : ''}</span>
-                {selected ? <span className="rounded-full bg-violet-700 px-2 py-0.5 text-[11px] font-black text-white">{_alloW2DT("pictionary.ui.selected", "Selected")}</span> : null}
+                {selected ? <span className="rounded-full bg-violet-700 px-2 py-0.5 text-xs font-black text-white">{_alloW2DT("pictionary.ui.selected", "Selected")}</span> : null}
               </span>
               <PictionaryCanvas strokes={candidate.strokes || []} drawingEnabled={false} showWatchingBadge={false} ariaLabel={candidate.label + ' anonymous voting candidate'} />
             </button>
@@ -4491,7 +4497,7 @@ const PictionaryGuestOverlay = React.memo((props) => { if (typeof props?.t === '
                   <div className="text-xs font-bold uppercase tracking-wider text-indigo-700">{sharedSketch.label || _alloW2DT("pictionary.ui.anonymous_sketch", "Anonymous sketch")}</div>
                   <div className="text-sm font-bold text-indigo-950">{sharedSketch.prompt || _alloW2DT("pictionary.ui.class_sketch_response", "Class sketch response")}</div>
                 </div>
-                <button type="button" data-help-key="pictionary_guest_shared_dismiss" onClick={() => setSharedSketch(null)} className="ml-auto min-h-11 px-3 py-2 text-xs font-bold rounded-lg border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">{_alloW2DT("pictionary.ui.dismiss", "Dismiss")}</button>
+                <button type="button" data-help-key="pictionary_guest_shared_dismiss" onClick={() => setSharedSketch(null)} className="ms-auto min-h-11 px-3 py-2 text-xs font-bold rounded-lg border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">{_alloW2DT("pictionary.ui.dismiss", "Dismiss")}</button>
               </div>
               <PictionaryCanvas
                 strokes={sharedSketch.strokes || []}

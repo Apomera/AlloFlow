@@ -3802,9 +3802,9 @@ var wsActivityExampleText = function (id) {
         const checkBadge = (key) => {
             const c = checks[key];
             if (!c) return null;
-            if (c.state === 'checking') return <span className="text-[10px] text-slate-600 italic">{_alloW2DT("word_sounds.ui.checking", "checking…")}</span>;
+            if (c.state === 'checking') return <span className="text-xs text-slate-600 italic">{_alloW2DT("word_sounds.ui.checking", "checking…")}</span>;
             const good = c.match === true && c.clipped !== false;
-            return <span className={`text-[10px] font-semibold ${good ? 'text-emerald-700' : 'text-amber-700'}`} title={c.note || ''}>{good ? T('word_sounds.voice_pack_sounds_right', '✓ sounds right') : ('⚠ ' + (c.note || T('word_sounds.voice_pack_try_again', 'try again')))}</span>;
+            return <span className={`text-xs font-semibold ${good ? 'text-emerald-700' : 'text-amber-700'}`} title={c.note || ''}>{good ? T('word_sounds.voice_pack_sounds_right', '✓ sounds right') : ('⚠ ' + (c.note || T('word_sounds.voice_pack_try_again', 'try again')))}</span>;
         };
         return (
             <div ref={modalRootRef} tabIndex={-1} data-ws-voice-pack-dialog="true" className="fixed inset-0 z-[400] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={T('word_sounds.voice_pack_dialog_label', 'Phoneme Voice Pack editor')}>
@@ -3823,7 +3823,7 @@ var wsActivityExampleText = function (id) {
                         </select>
                         <button type="button" onClick={newPack} className="min-h-11 px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold text-slate-600 hover:bg-slate-100 transition-colors motion-reduce:transition-none">➕ {T('word_sounds.voice_pack_new', 'New')}</button>
                         <button type="button" onClick={deletePack} disabled={lib.packs.length <= 1} className={`min-h-11 px-2.5 py-1 rounded-lg border font-bold transition-colors motion-reduce:transition-none ${lib.packs.length <= 1 ? 'text-slate-500 border-slate-200 cursor-not-allowed' : 'text-rose-800 border-rose-200 hover:bg-rose-50'}`}>🗑️ {T('word_sounds.voice_pack_delete', 'Delete')}</button>
-                        {isStudent ? <input type="text" value={pack.studentName || ''} onChange={(e) => setStudentName(e.target.value)} placeholder={T('word_sounds.voice_pack_student_name', 'Student name (optional)')} aria-label={T('word_sounds.voice_pack_student_name_label', 'Student name')} className="min-h-11 border border-slate-300 rounded-lg px-2 py-1 text-xs ml-auto min-w-[120px] placeholder:text-slate-500" /> : null}
+                        {isStudent ? <input type="text" value={pack.studentName || ''} onChange={(e) => setStudentName(e.target.value)} placeholder={T('word_sounds.voice_pack_student_name', 'Student name (optional)')} aria-label={T('word_sounds.voice_pack_student_name_label', 'Student name')} className="min-h-11 border border-slate-300 rounded-lg px-2 py-1 text-xs ms-auto min-w-[120px] placeholder:text-slate-500" /> : null}
                     </div>
                     <div className="px-5 py-2.5 border-b border-slate-200 flex items-center gap-3 flex-wrap text-xs">
                         <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden" role="group" aria-label={T('word_sounds.voice_pack_type_label', 'Pack type')}>
@@ -3836,7 +3836,7 @@ var wsActivityExampleText = function (id) {
                         <label className={`inline-flex items-center gap-1.5 font-semibold cursor-pointer ${aiAvailable ? 'text-slate-700' : 'text-slate-500 cursor-not-allowed'}`} title={aiAvailable ? T('word_sounds.voice_pack_aicheck_title', 'Coach: judges each clip against the target sound (sends it to Gemini)') : T('word_sounds.voice_pack_aicheck_needs_canvas', 'AI coach needs Canvas')}>
                             <input type="checkbox" checked={aiCheckOn} disabled={!aiAvailable} onChange={(e) => setAiCheckOn(e.target.checked)} /> 🎯 {T('word_sounds.voice_pack_aicheck', 'AI coach')}
                         </label>
-                        {aiCheckOn ? <span className="text-[10px] text-amber-700">{T('word_sounds.voice_pack_aicheck_note', 'Each clip is sent to Gemini for analysis.')}</span> : null}
+                        {aiCheckOn ? <span className="text-xs text-amber-700">{T('word_sounds.voice_pack_aicheck_note', 'Each clip is sent to Gemini for analysis.')}</span> : null}
                         {!aiAvailable && typeof window !== 'undefined' && typeof window.AlloAiSetupNotice === 'function' ? React.createElement(window.AlloAiSetupNotice, { feature: 'AI pronunciation check', compact: true }) : null}
                     </div>
                     <div className="px-5 py-3 bg-violet-50 border-b border-violet-100 text-xs text-slate-700">
@@ -3865,8 +3865,8 @@ var wsActivityExampleText = function (id) {
                             const improving = histKeys.filter((k) => { const a = pack.history[k]; return a.length >= 2 && !isGood(a[0]) && isGood(a[a.length - 1]); }).length;
                             return (
                                 <div className="space-y-3">
-                                    <div className="text-[10px] text-slate-600 leading-snug">{T('word_sounds.voice_pack_progress_legend', 'A practice log, not a test: each dot is one recording, oldest to newest. Green = sounded right (the student or the AI coach), amber = keep practicing, grey = not yet judged.')}</div>
-                                    <div className="text-[11px] font-semibold text-slate-600">{histKeys.length} {T('word_sounds.voice_pack_progress_sounds', 'sounds practiced')} · {totalAttempts} {T('word_sounds.voice_pack_progress_recordings', 'recordings')}{improving > 0 ? (' · ' + improving + ' ' + T('word_sounds.voice_pack_progress_improving', 'improving')) : ''}</div>
+                                    <div className="text-xs text-slate-600 leading-snug">{T('word_sounds.voice_pack_progress_legend', 'A practice log, not a test: each dot is one recording, oldest to newest. Green = sounded right (the student or the AI coach), amber = keep practicing, grey = not yet judged.')}</div>
+                                    <div className="text-xs font-semibold text-slate-600">{histKeys.length} {T('word_sounds.voice_pack_progress_sounds', 'sounds practiced')} · {totalAttempts} {T('word_sounds.voice_pack_progress_recordings', 'recordings')}{improving > 0 ? (' · ' + improving + ' ' + T('word_sounds.voice_pack_progress_improving', 'improving')) : ''}</div>
                                     {histKeys.map((k) => {
                                         const arr = pack.history[k];
                                         const lbl = phonemePackLabel(k);
@@ -3877,7 +3877,7 @@ var wsActivityExampleText = function (id) {
                                                 <div className="flex items-center gap-1 flex-wrap flex-1 min-w-0">
                                                     {arr.map((e, i) => { const cls = isGood(e) ? 'bg-emerald-500' : (isBad(e) ? 'bg-amber-400' : 'bg-slate-300'); return <span key={i} title={new Date(e.ts).toLocaleDateString() + (e.ai ? (e.ai.match ? (" " + _alloW2DT("word_sounds.ui.ai_matches", "· AI: matches")) : (" " + _alloW2DT("word_sounds.ui.ai_keep_practicing", "· AI: keep practicing"))) : '') + (e.self === 'good' ? (" " + _alloW2DT("word_sounds.ui.me_ok", "· me: ok")) : (e.self === 'retry' ? (" " + _alloW2DT("word_sounds.ui.me_try_again", "· me: try again")) : ''))} className={`inline-block w-2.5 h-2.5 rounded-full ${cls}`}></span>; })}
                                                 </div>
-                                                <div className="text-[10px] text-slate-600 shrink-0">{arr.length}× · {new Date(last.ts).toLocaleDateString()}</div>
+                                                <div className="text-xs text-slate-600 shrink-0">{arr.length}× · {new Date(last.ts).toLocaleDateString()}</div>
                                             </div>
                                         );
                                     })}
@@ -3896,8 +3896,8 @@ var wsActivityExampleText = function (id) {
                             const readyWords = PHONEME_PACK_WORDS.filter(wordReady);
                             return (
                                 <div className="rounded-xl border-2 border-amber-200 bg-amber-50 p-3">
-                                    <div className="text-[11px] font-bold text-amber-700 uppercase tracking-wider mb-0.5">🔊 {T('word_sounds.voice_pack_words_title', 'Hear a word in your voice')}</div>
-                                    <div className="text-[10px] text-slate-600 mb-2">{readyWords.length > 0 ? T('word_sounds.voice_pack_words_ready', 'Tap a word to hear it built from YOUR sounds.') : T('word_sounds.voice_pack_words_hint', 'Record the sounds in a word, then tap it to hear the whole word in your own voice.')} {readyWords.length > 0 ? ('(' + readyWords.length + '/' + PHONEME_PACK_WORDS.length + ')') : ''}</div>
+                                    <div className="text-xs font-bold text-amber-700 uppercase tracking-wider mb-0.5">🔊 {T('word_sounds.voice_pack_words_title', 'Hear a word in your voice')}</div>
+                                    <div className="text-xs text-slate-600 mb-2">{readyWords.length > 0 ? T('word_sounds.voice_pack_words_ready', 'Tap a word to hear it built from YOUR sounds.') : T('word_sounds.voice_pack_words_hint', 'Record the sounds in a word, then tap it to hear the whole word in your own voice.')} {readyWords.length > 0 ? ('(' + readyWords.length + '/' + PHONEME_PACK_WORDS.length + ')') : ''}</div>
                                     <div className="flex flex-wrap gap-1.5">
                                         {PHONEME_PACK_WORDS.map((w) => {
                                             const ready = wordReady(w);
@@ -3912,7 +3912,7 @@ var wsActivityExampleText = function (id) {
                          })()}
                          {Object.keys(PHONEME_PACK_GROUPS).map((group) => (
                              <div key={group}>
-                                 <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-2">{group}</div>
+                                 <div className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">{group}</div>
                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                      {PHONEME_PACK_GROUPS[group].map((key) => {
                                          const has = !!clips[key];
@@ -3922,13 +3922,13 @@ var wsActivityExampleText = function (id) {
                                          return (
                                              <div key={key} data-voice-pack-key={key} aria-current={key === focusPackKey ? 'true' : undefined} className={`flex items-center gap-1.5 rounded-xl border-2 px-2 py-1.5 ${has ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white'}${key === focusPackKey ? ' ring-4 ring-indigo-500' : ''}`}>
                                                  <div className="flex-1 min-w-0">
-                                                     <div className="font-black text-slate-800 leading-tight">/{label}/ {has && <span className="text-emerald-700">✓</span>}{has && pack.ai && pack.ai[key] ? <span data-voice-pack-ai-badge className="ml-1 text-[10px] font-bold text-violet-700">{T('word_sounds.voice_pack_ai_badge', 'AI voice')}</span> : null}</div>
-                                                     <div className="text-[10px] text-slate-600">{renderExampleWithGrapheme(key, PHONEME_PACK_EXAMPLES[key])}</div>
-                                                     {PHONEME_PACK_CUES[key] ? <div className="text-[10px] text-violet-700 leading-snug">{PHONEME_PACK_CUES[key]}</div> : null}
+                                                     <div className="font-black text-slate-800 leading-tight">/{label}/ {has && <span className="text-emerald-700">✓</span>}{has && pack.ai && pack.ai[key] ? <span data-voice-pack-ai-badge className="ms-1 text-xs font-bold text-violet-700">{T('word_sounds.voice_pack_ai_badge', 'AI voice')}</span> : null}</div>
+                                                     <div className="text-xs text-slate-600">{renderExampleWithGrapheme(key, PHONEME_PACK_EXAMPLES[key])}</div>
+                                                     {PHONEME_PACK_CUES[key] ? <div className="text-xs text-violet-700 leading-snug">{PHONEME_PACK_CUES[key]}</div> : null}
                                                      {has ? (
                                                          <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                                                             {hasRef ? <button type="button" onClick={() => playCompare(key)} className="min-h-11 px-2 inline-flex items-center text-[10px] font-bold text-amber-800 hover:underline">🔁 {T('word_sounds.voice_pack_compare', 'compare')}</button> : null}
-                                                             <span className="text-[10px] text-slate-600">{T('word_sounds.voice_pack_me', 'me:')}</span>
+                                                             {hasRef ? <button type="button" onClick={() => playCompare(key)} className="min-h-11 px-2 inline-flex items-center text-xs font-bold text-amber-800 hover:underline">🔁 {T('word_sounds.voice_pack_compare', 'compare')}</button> : null}
+                                                             <span className="text-xs text-slate-600">{T('word_sounds.voice_pack_me', 'me:')}</span>
                                                              <button type="button" onClick={() => rateSelf(key, 'good')} aria-label={T('word_sounds.voice_pack_self_good', 'I think {label} sounds right', { label: label })} className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-sm leading-none transition-opacity motion-reduce:transition-none ${selfChecks[key] === 'good' ? '' : 'opacity-30'} hover:opacity-100`}>😀</button>
                                                              <button type="button" onClick={() => rateSelf(key, 'retry')} aria-label={T('word_sounds.voice_pack_self_retry', 'I want to try {label} again', { label: label })} className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-sm leading-none transition-opacity motion-reduce:transition-none ${selfChecks[key] === 'retry' ? '' : 'opacity-30'} hover:opacity-100`}>🤔</button>
                                                              {checkBadge(key)}
@@ -3950,7 +3950,7 @@ var wsActivityExampleText = function (id) {
                          </div>
                          ) : (
                              <div className="space-y-2">
-                                 <div className="text-[10px] text-slate-600 leading-snug">{category === 'cheers' ? T('word_sounds.voice_pack_cheers_intro', "Record praise in your (or a parent's) voice. The app plays it when the student gets things right, as a personalized reinforcer. Tap 👂 to hear the default first.") : T('word_sounds.voice_pack_instr_intro', 'Record the task directions in your own voice, clear and unhurried. Empty ones keep the default narration. Tap 👂 to hear the default first.')}</div>
+                                 <div className="text-xs text-slate-600 leading-snug">{category === 'cheers' ? T('word_sounds.voice_pack_cheers_intro', "Record praise in your (or a parent's) voice. The app plays it when the student gets things right, as a personalized reinforcer. Tap 👂 to hear the default first.") : T('word_sounds.voice_pack_instr_intro', 'Record the task directions in your own voice, clear and unhurried. Empty ones keep the default narration. Tap 👂 to hear the default first.')}</div>
                                  {(category === 'cheers' ? PHONEME_PACK_CHEERS : PHONEME_PACK_INSTRS).map((slot) => {
                                      const hasI = !!instr[slot.id];
                                      const recI = recordingKey === slot.id;
@@ -3959,7 +3959,7 @@ var wsActivityExampleText = function (id) {
                                          <div key={slot.id} className={`flex items-center gap-1.5 rounded-xl border-2 px-2 py-1.5 ${hasI ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white'}`}>
                                              <div className="flex-1 min-w-0">
                                                  <div className="font-bold text-slate-800 text-sm leading-tight">{slot.label} {hasI && <span className="text-emerald-700">✓</span>}</div>
-                                                 {slot.hint ? <div className="text-[10px] text-slate-600 leading-snug">{slot.hint}</div> : null}
+                                                 {slot.hint ? <div className="text-xs text-slate-600 leading-snug">{slot.hint}</div> : null}
                                              </div>
                                              <button type="button" onClick={() => playInstrReference(slot.id)} disabled={!hasRefI} aria-label={T('word_sounds.voice_pack_hear_default_for', 'Hear the default for {label}', { label: slot.label })} title={T('word_sounds.voice_pack_hear_default', 'Hear the default')} className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors motion-reduce:transition-none ${hasRefI ? 'bg-amber-100 text-amber-800 hover:bg-amber-200' : 'bg-slate-50 text-slate-500 cursor-not-allowed'}`}>👂</button>
                                              <button type="button" onClick={() => startRecording(slot.id, { instr: true, label: slot.label })} disabled={!consentOk} aria-label={recI ? T('word_sounds.voice_pack_stop_recording', 'Stop recording {label}', { label: slot.label }) : T('word_sounds.voice_pack_record', 'Record {label}', { label: slot.label })} className={`w-11 h-11 rounded-full flex items-center justify-center text-sm transition-colors motion-reduce:transition-none ${recI ? 'bg-red-600 text-white animate-pulse motion-reduce:animate-none' : (consentOk ? 'bg-violet-100 text-violet-700 hover:bg-violet-200' : 'bg-slate-50 text-slate-500 cursor-not-allowed')}`}>{recI ? '⏹' : '🎙️'}</button>
@@ -4811,7 +4811,7 @@ function useWordSoundsSyllableExitGuard(getDirtyWords, translate) {
       } },
       h('h2', { id: titleId, className: 'font-bold text-lg' }, tr('word_sounds.syllable_exit_title', 'Discard unfinished syllable edits?')),
       h('p', { id: descriptionId, className: 'my-3' }, tr('word_sounds.syllable_exit_help', 'Unfinished edits for {words} will be lost when you leave. Saved counts and recordings will be kept.', { words: pending.join(', ') })),
-      h('button', { type: 'button', onClick: keepEditing, className: 'min-h-11 rounded-lg border border-violet-500 px-4 py-2 mr-2' }, tr('word_sounds.syllable_keep_editing', 'Keep editing')),
+      h('button', { type: 'button', onClick: keepEditing, className: 'min-h-11 rounded-lg border border-violet-500 px-4 py-2 me-2' }, tr('word_sounds.syllable_keep_editing', 'Keep editing')),
       h('button', { type: 'button', className: 'min-h-11 rounded-lg border border-amber-500 px-4 py-2', onClick: () => {
         const action = actionRef.current; actionRef.current = null; restoreRef.current = false; setPending(null); action?.();
       } }, tr('word_sounds.syllable_discard_edits', 'Discard edits')))) : null;
@@ -4829,7 +4829,7 @@ function WordSoundsSyllableDraftNotice({ words, onReview, onUseSaved, translate 
   return h('div', { role: 'alert', tabIndex: -1, 'data-syllable-unsaved-notice': true, className: 'my-3 rounded-xl border border-amber-400 bg-amber-50 p-4 text-amber-950' },
     h('p', { className: 'font-bold' }, tr('word_sounds.syllable_unsaved_title', 'Unsaved syllable edits')),
     h('p', { className: 'my-2 text-sm' }, tr('word_sounds.syllable_unsaved_start', 'You have unfinished syllable edits for {words}. Review and save them, or start with the saved counts and recordings. Unsaved edits will not be used.', { words: [...new Set(words)].join(', ') })),
-    h('button', { type: 'button', onClick: onReview, className: 'min-h-11 rounded-lg border border-amber-500 bg-white px-3 py-2 mr-2 focus-visible:ring-2' }, tr('word_sounds.syllable_review_edits', 'Review edits')),
+    h('button', { type: 'button', onClick: onReview, className: 'min-h-11 rounded-lg border border-amber-500 bg-white px-3 py-2 me-2 focus-visible:ring-2' }, tr('word_sounds.syllable_review_edits', 'Review edits')),
     h('button', { type: 'button', onClick: onUseSaved, className: 'min-h-11 rounded-lg border border-amber-500 bg-white px-3 py-2 focus-visible:ring-2' }, tr('word_sounds.syllable_use_saved', 'Use saved version')));
 }
 // Conservative, optional edits: retain quiet speech plus a 200 ms margin and never boost more than 6 dB.
@@ -5512,7 +5512,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                 : tr('word_sounds.count_needs_review', 'Check the spoken word and confirm its syllable count before using it for counting.')}</p>
             {resolution.source === 'cmudict' && /^en-/i.test(WS_CORE.packAudioLanguageKey(language)) && WS_CORE.packAudioLanguageKey(language) !== 'en-us' && <p className="text-sm mb-2">{tr('word_sounds.count_dictionary_locale_note', 'The dictionary uses US English. Check this word against the pronunciation you are teaching.')}</p>}
             {(resolution.reason === 'count_recording_conflict' || recordingNeedsCountReview) && onRepairRecording && <button type="button" onClick={() => { stopPreview(); setHeard(null); setConfirmed(false); setSpokenReview(false); onRepairRecording(); }} className="min-h-11 border border-violet-300 rounded-lg px-3 py-2 my-2">{tr('word_sounds.count_repair_recording', 'Inspect or repair the syllable recording')}</button>}
-            {previewWord && <button data-syllable-count-listen type="button" onClick={busy ? stopPreview : hearWord} className="min-h-11 border border-violet-300 rounded-lg px-3 py-2 mr-2 focus-visible:ring-2 focus-visible:ring-violet-600">{busy ? tr('word_sounds.count_stop_preview', 'Stop word preview') : tr('word_sounds.count_hear_word', 'Listen to whole word')}</button>}
+            {previewWord && <button data-syllable-count-listen type="button" onClick={busy ? stopPreview : hearWord} className="min-h-11 border border-violet-300 rounded-lg px-3 py-2 me-2 focus-visible:ring-2 focus-visible:ring-violet-600">{busy ? tr('word_sounds.count_stop_preview', 'Stop word preview') : tr('word_sounds.count_hear_word', 'Listen to whole word')}</button>}
             {!currentAudioContext.fingerprint && !heard && <label className="flex items-start gap-2 my-3 text-sm"><input type="checkbox" checked={spokenReview} disabled={busy} onChange={event => { setSpokenReview(event.target.checked); setConfirmed(false); }} />{tr('word_sounds.count_spoken_option', 'Use my spoken pronunciation for now (no saved audio). I will say the whole word in this lesson. A generated clip will require review again.')}</label>}
             <label htmlFor={fieldId} className="block mt-3 text-sm font-semibold">{tr('word_sounds.count_answer', 'Syllable count')}</label>
             <input id={fieldId} type="number" min="1" max="12" step="1" value={count} onChange={event => {
@@ -8493,7 +8493,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
         const generatedCount = Math.min(generatedCountAll, selectedIndices.size);
         if (isMinimized) {
             return (
-                <div className="fixed bottom-4 right-4 z-[100] bg-white rounded-2xl shadow-2xl border-2 border-violet-500 p-4 animate-in motion-reduce:animate-none slide-in-from-bottom-10 fade-in w-80">
+                <div data-ws-end="4" className="fixed bottom-4 end-4 z-[100] bg-white rounded-2xl shadow-2xl border-2 border-violet-500 p-4 animate-in motion-reduce:animate-none slide-in-from-bottom-10 fade-in w-80">
                      <div className="flex justify-between items-center mb-3">
                          <div className="flex items-center gap-2">
                              <Loader2 className={`text-violet-600 ${isProcessing ? 'animate-spin motion-reduce:animate-none' : ''}`} size={20} />
@@ -8513,7 +8513,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                      {syllableExitGuard.notice}
                      {isProcessing && (
                          <div className="space-y-2" role="status" aria-live="polite" aria-busy="true">
-                             <div className="flex justify-between text-xs font-bold text-violet-600">
+                             <div className="flex justify-between text-xs font-bold text-violet-800">
                                  <span>{tf('word_sounds.preparing_heading', 'Getting the lesson ready...')}</span>
                                  <span>{generatedCount} / {selectedIndices.size}</span>
                              </div>
@@ -8524,7 +8524,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                  />
                              </div>
                              {prewarmTotal > 0 && (
-                                 <div className="flex justify-between text-[11px] font-medium text-teal-600">
+                                 <div className="flex justify-between text-xs font-medium text-teal-800">
                                      <span>{_alloW2DT("word_sounds.ui.preloading_voices", "🔊 Preloading voices")}</span>
                                      <span>{prewarmCount} / {prewarmTotal}</span>
                                  </div>
@@ -8665,7 +8665,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                 </div>
                                 <div>
                                     <span className="font-bold text-emerald-800">{tf('word_sounds.words_prepared_count', '{count} words prepared', { count: preloadedWords.length })}</span>
-                                    <span className="text-emerald-700 text-sm ml-2">
+                                    <span className="text-emerald-700 text-sm ms-2">
                                         {preloadedWords.slice(0, 5).map(w => w.targetWord || w.word || w).join(', ')}
                                         {preloadedWords.length > 5 && _alloW2DT("word_sounds.ui.more", ", +{v1} more", { v1: preloadedWords.length - 5 })}
                                     </span>
@@ -8738,7 +8738,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                         );
                     })()}
                     <nav aria-label={tf('word_sounds.setup_steps_nav', 'Setup sections')} data-ws-setup-steps="true" className="bg-slate-100 border-b border-slate-200 px-4 sm:px-6 py-2 flex flex-wrap items-center gap-2 shrink-0">
-                        <span className="text-xs font-bold text-slate-700 uppercase tracking-wider mr-1">{tf('word_sounds.jump_to_step', 'Quick jump:')}</span>
+                        <span className="text-xs font-bold text-slate-700 uppercase tracking-wider me-1">{tf('word_sounds.jump_to_step', 'Quick jump:')}</span>
                         {[
                             { id: 'ws-step-lesson', label: tf('word_sounds.step_lesson', '1. Lesson & Activities') },
                             { id: 'ws-step-goals-words', label: tf('word_sounds.step_goals_words', '2. Words & Goals') },
@@ -8785,7 +8785,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                 </div>
                                 {sessionType === 'assessment' && (
                                     <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
-                                        <p className="text-[11px] font-semibold text-amber-800 leading-snug">
+                                        <p className="text-xs font-semibold text-amber-800 leading-snug">
                                             {tf('word_sounds.assessment_note', 'Timed, no hints — a single-skill probe for progress monitoring, not practice. Lesson plans are turned off in this mode.')}
                                         </p>
                                         <label htmlFor="ws-probe-skill" className="block text-xs font-bold text-amber-900">{tf('word_sounds.probe_skill', 'Probe skill')}</label>
@@ -8820,7 +8820,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                             nowhere still looks identical while the child takes it,
                                             so the only honest place to tell the teacher is here,
                                             before they start. */}
-                                        <p className="text-[11px] font-semibold text-amber-800 leading-snug" role="note">
+                                        <p className="text-xs font-semibold text-amber-800 leading-snug" role="note">
                                             {probeStudentTrimmed
                                                 ? tf('word_sounds.probe_student_saved', 'Saved to the progress-monitoring record for {name}.', { name: probeStudentTrimmed })
                                                 : tf('word_sounds.probe_student_unsaved', 'No student named. This run is scored on screen only, and is NOT saved to any record.')}
@@ -9361,7 +9361,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                             </div>
                             <div className="space-y-2">
                                 <h3 className="text-xs font-bold text-slate-600 uppercase tracking-widest px-1">{tf('word_sounds.voice_pack_section', 'Voice')}</h3>
-                                <button type="button" onClick={() => setShowVoicePack(true)} data-help-key="ws_gen_voice_pack" className="w-full min-h-11 p-3 rounded-xl border-2 border-violet-200 bg-violet-50 hover:bg-violet-100 transition-colors motion-reduce:transition-none flex items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-1">
+                                <button type="button" onClick={() => setShowVoicePack(true)} data-help-key="ws_gen_voice_pack" className="w-full min-h-11 p-3 rounded-xl border-2 border-violet-200 bg-violet-50 hover:bg-violet-100 transition-colors motion-reduce:transition-none flex items-center gap-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-1">
                                     <span className="text-xl" aria-hidden="true">🎙️</span>
                                     <span className="flex-1 min-w-0">
                                         <span className="block font-bold text-violet-700 text-sm">{tf('word_sounds.voice_pack_cta', 'Record your own sounds')}</span>
@@ -9503,7 +9503,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                                     onSaveRecording={saveReviewedSyllableRecording} onUseWithoutRecording={useCountWithoutRecording} />
                                 {Object.entries(detachedSyllableRecordings).map(([key, saved]) => <p key={key} role="status" className="text-sm my-2">
                                     {tf('word_sounds.count_recording_excluded', 'The old syllable recording for {word} is excluded from this lesson. Its original saved clips are kept.', { word: saved.word })}
-                                    <button type="button" className="min-h-11 border rounded-lg px-3 py-2 ml-2" onClick={() => undoCountRecordingExclusion(key)}>{tf('word_sounds.count_recording_undo', 'Undo for {word}', { word: saved.word })}</button>
+                                    <button type="button" className="min-h-11 border rounded-lg px-3 py-2 ms-2" onClick={() => undoCountRecordingExclusion(key)}>{tf('word_sounds.count_recording_undo', 'Undo for {word}', { word: saved.word })}</button>
                                 </p>)}
                                 <p role="status" aria-live="polite" className="text-sm mt-2">{countLibraryNotice}</p>
                             </details>}
@@ -9679,6 +9679,12 @@ function _ensureWordSoundsSetupA11yCss() {
         ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-setup-dialog="true"], [data-ws-voice-pack-dialog="true"]) :is([data-ws-starting-point][aria-disabled="true"], [data-ws-setup-start-btn="true"]:disabled) { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; }',
         ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-setup-dialog="true"], [data-ws-voice-pack-dialog="true"]) [data-ws-starting-point][aria-disabled="true"] span { color: #cbd5e1 !important; }',
         ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-setup-dialog="true"], [data-ws-voice-pack-dialog="true"]) :focus-visible { outline: 3px solid #00ffff !important; outline-offset: 2px !important; }',
+        '[data-ws-end="4"]{inset-inline-end:1rem;}',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) :is([data-ws-setup-dialog="true"], [data-ws-voice-pack-dialog="true"]) button:is(:disabled,[aria-disabled="true"]) { background-color: #0f172a !important; color: #cbd5e1 !important; border: 2px dashed #64748b !important; opacity: 1 !important; cursor: not-allowed !important; }',
+        ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) :is([data-ws-setup-dialog="true"], [data-ws-voice-pack-dialog="true"]) button:is(:disabled,[aria-disabled="true"]) * { color: #cbd5e1 !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-setup-dialog="true"], [data-ws-voice-pack-dialog="true"]) button:is(:disabled,[aria-disabled="true"]), :is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-setup-dialog="true"], [data-ws-voice-pack-dialog="true"]) button:is(:disabled,[aria-disabled="true"]):hover { background-color: #000000 !important; background-image: none !important; color: #e2e8f0 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; cursor: not-allowed !important; }',
+        ':is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-setup-dialog="true"], [data-ws-voice-pack-dialog="true"]) button:is(:disabled,[aria-disabled="true"]) *, :is(.theme-contrast, [data-reading-theme="highContrast"]) :is([data-ws-setup-dialog="true"], [data-ws-voice-pack-dialog="true"]) button:is(:disabled,[aria-disabled="true"]):hover * { color: #e2e8f0 !important; }',
     ].join('\n');
     document.head.appendChild(st);
 }
+try { _ensureWordSoundsSetupA11yCss(); } catch (_) {}

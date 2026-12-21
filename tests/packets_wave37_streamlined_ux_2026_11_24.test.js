@@ -84,10 +84,10 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
     // 2026-12-13: Math Intervention Studio (packets-math-studio.html, 24 -> 25) joined Math & STEM.
     // 2026-12-14: the 12-13 releases added 17 links (311a3ff572: 25 -> 35, 47369aed58: 35 -> 42): the fourteen teaching
     // studios, Lesson block, Week planner and Offline Quiz & Paper Exit Ticket. Each one leads to a page that exists.
-    // 2026-12-18: +1 Wordwright's Cottage (Story Trail) (42 -> 43).
+    // 2026-12-18 / 2026-12-20: +1 Wordwright's Cottage (Story Trail) (42 -> 43), +1 Visual Math Lessons (packets-math-routines.html, 43 -> 44).
     const builtLinks = [...dom.window.document.querySelectorAll('details.top-menu nav a[href]')].map((a) => a.getAttribute('href'));
-    expect(builtLinks).toHaveLength(43);
-    expect(new Set(builtLinks).size).toBe(43);
+    expect(builtLinks).toHaveLength(44);
+    expect(new Set(builtLinks).size).toBe(44);
     for (const href of builtLinks) expect(fs.existsSync(path.join(ROOT, href)), href).toBe(true);
     expect(builtLinks.filter((href) => /-teach\.html$/.test(href))).toHaveLength(14);
     for (const href of ['packets-lesson-block.html', 'packets-week-planner.html', 'packets-quiz-export.html']) expect(builtLinks).toContain(href);

@@ -155,7 +155,7 @@ describe('host wiring guardrails', () => {
 
   it.each(HOSTS)('%s workspace clear files the plan first and leaves the cabinet alone (red-team iv)', (file) => {
     const src = read(file);
-    const clear = sliceBetween(src, 'const clearCanvasWorkspaceState', 'resetCanvasWorkspaceSettings();', { file });
+    const clear = sliceBetween(src, 'const clearCanvasWorkspaceState', 'resetCanvasWorkspaceSettings(', { file });
     expect(clear.indexOf('archiveLivePlan();')).toBeGreaterThan(-1);
     expect(clear.indexOf('archiveLivePlan();')).toBeLessThan(clear.indexOf('setActiveBlueprint(null)'));
     expect(clear).not.toContain('BLUEPRINT_ARCHIVE');

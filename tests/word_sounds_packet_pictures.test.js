@@ -466,7 +466,8 @@ describe('the builder: pictures off', () => {
     // styles; rhyming items now carry their `rime` for that cue, the only change to the lesson data, +84 bytes).
     // Same 134 items. Before: 306f0622.../473335.
     // 2026-12-15: the warm-up and word-preview intros no longer say 'Nothing here is scored.' (packets_fewer_words rule), -48 bytes. Before: ac7f71e1.../499324.
-    all: { sha256: '2a8e91915be90e9d74abf14defa39e25478d672175245ec413314fee5983ae50', bytes: 499276, items: 134 },
+    // Re-pinned 2026-12-21: ad0d7b53b8 added +153 bytes in shared finishItem (reserving independent firstTry credit on math_ccc/math_rehearsal when a worked example is used); lesson payload (7b3c017d...) and items (134) are unchanged.
+    all: { sha256: '7ab2542d683b4bdf710c192132876151f9ab97a9aeadfddc908ed4e5b9d2c623', bytes: 499429, items: 134 },
     // Re-pinned 2026-11-12 (evening), as "all" above; the loader before still gives b3221d74.../71353.
     // Re-pinned 2026-11-12 (night), as "all" above; the loader before still gives 202974c1.../79452.
     // Re-pinned 2026-11-13 (polish pass, as "all" above: the R key and the end screen's practice line, +977 bytes); the loader before still gives dc61bb4c.../84670.
@@ -495,7 +496,8 @@ describe('the builder: pictures off', () => {
     // Re-pinned 2026-12-14, as "all": fa4ff5a8f9 (+5547 bytes), 311a3ff572 and its rebuilt loader (+6309 bytes). Same 5
     // items and the same lesson data (416a7223... below). Before: f4a2f044.../261969.
     // 2026-12-15: as "all", -48 bytes. Before: edae6f6c.../273825.
-    isolation: { sha256: '8bac82036103c7487d337e5b0aa07b0bfd1f3a5155fda0735982c1948cc22172', bytes: 273777, items: 5 },
+    // Re-pinned 2026-12-21: as "all" above, +153 bytes from ad0d7b53b8 shared finishItem; lesson payload (416a7223...) and items (5) are unchanged.
+    isolation: { sha256: '2829d8fd904ef691ae6fd6df75f17b386cc760ed554016ca80fdd8d0309043f8', bytes: 273930, items: 5 },
   };
   const CASES = { all: {}, isolation: { words: CVC.slice(0, 5), activities: ['isolation'], title: undefined } };
 
