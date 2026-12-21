@@ -21,12 +21,6 @@
     "desktop/mcp/remediation_narration.cjs": [
       { "kind": "indirect-eval", "signature": "(0,eval)('('+fn+')')", "count": 1, "rationale": "Playwright page.evaluate bridge deserializing first-party normalizeClip.toString()" }
     ],
-    "host_handlers_module.js": [
-      { "kind": "Function()", "signature": "Function(''use strict'; return('+jsExpr+')')", "count": 1, "rationale": "Pre-existing evaluateMathExpression (strictly stripped to [0-9+\\-*/().%^ ] before evaluation; candidate for future recursive-descent parser replacement to remove unsafe-eval reliance)" }
-    ],
-    "host_handlers_source.jsx": [
-      { "kind": "Function()", "signature": "Function(''use strict'; return('+jsExpr+')')", "count": 1, "rationale": "Pre-existing evaluateMathExpression source (strictly stripped to [0-9+\\-*/().%^ ] before evaluation; candidate for future recursive-descent parser replacement)" }
-    ],
     "view_export_preview_module.js": [
       { "kind": "new Function", "signature": "new Function('u','return import(u)')", "count": 1, "rationale": "Dynamic import() wrapper preventing esbuild static resolution of pinned Harper WASM ESM bundle" }
     ],

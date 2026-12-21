@@ -64,12 +64,17 @@
   }
 
   function parseConnectionFile(raw) {
+    var _h = typeof window !== 'undefined' && window.AlloPacketStudioHelpers;
     var parsed = null;
-    try {
-      parsed = JSON.parse(String(raw || ''), function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
-    } catch (_) { parsed = null; }
+    if (_h && typeof _h.safeJsonParse === 'function') {
+      parsed = _h.safeJsonParse(String(raw || ''), { fallback: null });
+    } else {
+      try {
+        parsed = JSON.parse(String(raw || ''), function (k, v) {
+          return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+        });
+      } catch (_) { parsed = null; }
+    }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
         parsed.kind !== 'alloflow-mailbox-connection/1' || parsed.version !== 1 ||
         typeof parsed.url !== 'string' || typeof parsed.adminToken !== 'string') {
@@ -126,6 +131,8 @@
   }
 
   function escHtml(v) {
+    var _h = typeof window !== 'undefined' && window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.escHtml === 'function') return _h.escHtml(v);
     return String(v == null ? '' : v)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -775,6 +782,11 @@
         onFail();
       }
     };
+    var _h = win && win.AlloPacketStudioHelpers;
+    if (_h && typeof _h.copyTextSafe === 'function') {
+      _h.copyTextSafe(payload, doc, win, { onOk: onOk, onFail: onFail });
+      return;
+    }
     if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
       try {
         var p = win.navigator.clipboard.writeText(payload);
@@ -1007,7 +1019,8 @@
       var f = $('drive-conn-file').files && $('drive-conn-file').files[0];
       $('drive-conn-file').value = '';
       if (!f) return;
-      if (f.size > 32768) { $('drive-connect-status').textContent = 'Choose a small Class Mailbox connection file (.json).'; return; }
+      var _h = win && win.AlloPacketStudioHelpers;
+      if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(f, 32768) : f.size > 32768) { $('drive-connect-status').textContent = 'Choose a small Class Mailbox connection file (.json).'; return; }
       f.text().then(function (txt) {
         var parsed = parseConnectionFile(txt);
         if (!parsed) { $('drive-connect-status').textContent = 'That file is not a valid Class Mailbox connection file.'; return; }
@@ -1074,7 +1087,8 @@
 
       if (files.length === 1) {
         var file = files[0];
-        if (file.size > MAX_BYTES) { $('drive-file-status').textContent = 'This file is over 20 MB. Choose a smaller file.'; return; }
+        var _h = win && win.AlloPacketStudioHelpers;
+        if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, MAX_BYTES) : file.size > MAX_BYTES) { $('drive-file-status').textContent = 'This file is over 20 MB. Choose a smaller file.'; return; }
         $('drive-file-status').textContent = 'Sending privately to your Google Drive…';
         try {
           var buf = await file.arrayBuffer();
@@ -1113,7 +1127,8 @@
         var f = files[i];
         var fname = String(f.name || ('Packets-file-' + (i + 1))).trim().slice(0, 120);
         $('drive-file-status').textContent = 'Sending ' + (i + 1) + ' of ' + files.length + ': ' + fname + '…';
-        if (f.size > MAX_BYTES) {
+        var _hb = win && win.AlloPacketStudioHelpers;
+        if (_hb && typeof _hb.isFileWithinLimit === 'function' ? !_hb.isFileWithinLimit(f, MAX_BYTES) : f.size > MAX_BYTES) {
           failed++;
           appendResultRow(fname, '', 'Skipped (over 20 MB limit)', true);
           continue;
@@ -1165,7 +1180,8 @@
         var f = $('form-packet-file').files && $('form-packet-file').files[0];
         $('form-packet-file').value = '';
         if (!f) return;
-        if (f.size > MAX_BYTES) { $('drive-form-status').textContent = 'That HTML file is over 20 MB.'; return; }
+        var _hf = win && win.AlloPacketStudioHelpers;
+        if (_hf && typeof _hf.isFileWithinLimit === 'function' ? !_hf.isFileWithinLimit(f, MAX_BYTES) : f.size > MAX_BYTES) { $('drive-form-status').textContent = 'That HTML file is over 20 MB.'; return; }
         f.text().then(function (html) {
           var extracted = extractFormFromPacket(html, win.AlloPacketVerify);
           if (!extracted.ok) {

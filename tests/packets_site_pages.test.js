@@ -514,7 +514,7 @@ describe('the pages as files', () => {
     // 2026-11-27 (Help Ladder Section 1.1): added shared phoneme_bank_data.js before packets-words.js.
     // 2026-12-01: packets_l1_phonology.js powers the Home language sound focus helper in Step 2.
     // 2026-12-12: packets_sound_teach_studio.js powers direct 3-beat Sound Teaching Sequences outside Dynamic check.
-    expect(scripts).toEqual(['packets-page.js', 'word_sounds_phonemes_en.js', 'word_sounds_core.js', 'word_sounds_wordlist_en.js', 'word_sounds_take_home_loader.js', 'word_sounds_packet_builder.js',
+    expect(scripts).toEqual(['packets-page.js', 'packets_studio_helpers.js', 'word_sounds_phonemes_en.js', 'word_sounds_core.js', 'word_sounds_wordlist_en.js', 'word_sounds_take_home_loader.js', 'word_sounds_packet_builder.js',
       'word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js',
       'packets_my_words.js', 'phoneme_bank_data.js', 'packets-words.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets-print-cards.js', 'packets_station_bilingual.js', 'packets_l1_phonology.js', 'packets_sound_teach_studio.js', 'packets-make.js']);
     // The picture index is small (it says which words have a picture); the drawings load only when a file is made with them.

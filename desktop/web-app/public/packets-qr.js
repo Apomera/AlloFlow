@@ -119,9 +119,10 @@
       try {
         var raw = st.getItem(COLLECTED_SESSION_KEY);
         if (!raw) return false;
-        var parsed = JSON.parse(raw, function (k, v) {
-          return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-        });
+        var _h = root && root.AlloPacketStudioHelpers;
+        var parsed = _h && typeof _h.safeJsonParse === 'function'
+          ? _h.safeJsonParse(raw, { fallback: null })
+          : JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         if (!Array.isArray(parsed) || !parsed.length) return false;
         var restored = parsed.filter(function (row) {
           return row && typeof row === 'object' && typeof row.id === 'string' && row.result && typeof row.result === 'object' && typeof row.csvName === 'string' && typeof row.csvText === 'string';
@@ -176,6 +177,11 @@
     }
     function downloadBlob(name, parts, mime) {
       var blob = new root.Blob(Array.isArray(parts) ? parts : [parts], { type: mime || 'application/octet-stream' });
+      var _h = root && root.AlloPacketStudioHelpers;
+      if (_h && typeof _h.downloadBlob === 'function') {
+        _h.downloadBlob(doc, root, name, blob, mime || 'application/octet-stream', { revokeMs: 60000 });
+        return;
+      }
       var url = root.URL.createObjectURL(blob);
       var a = doc.createElement('a');
       a.download = name;
@@ -486,7 +492,8 @@
     loadKeyFile.addEventListener('change', function () {
       var file = loadKeyFile.files && loadKeyFile.files[0];
       if (!file) return;
-      if (typeof file.size === 'number' && file.size > MAX_KEY_FILE_BYTES) {
+      var _h = root && root.AlloPacketStudioHelpers;
+      if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, MAX_KEY_FILE_BYTES) : (typeof file.size === 'number' && file.size > MAX_KEY_FILE_BYTES)) {
         setStatus(keyStatus, 'That file is too large to be an AlloFlow teacher key (.json). Choose the small key file you saved earlier.', 'warn');
         return;
       }
@@ -494,11 +501,16 @@
         var raw = text.trim();
         var parsedObj = null;
         if (raw.charAt(0) === '{') {
-          try {
-            parsedObj = JSON.parse(raw, function (k, v) {
-              return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-            });
-          } catch (_) { parsedObj = null; }
+          var _h = root && root.AlloPacketStudioHelpers;
+          if (_h && typeof _h.safeJsonParse === 'function') {
+            parsedObj = _h.safeJsonParse(raw, { fallback: null });
+          } else {
+            try {
+              parsedObj = JSON.parse(raw, function (k, v) {
+                return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+              });
+            } catch (_) { parsedObj = null; }
+          }
         }
         var sk = Q.parseSecretKey(parsedObj || raw);
         if (!sk) {
@@ -563,6 +575,11 @@
         } catch (_) {}
         fallback();
       };
+      var _h = root && root.AlloPacketStudioHelpers;
+      if (_h && typeof _h.copyTextSafe === 'function') {
+        _h.copyTextSafe(activeKey.publicKey, root.document, root, { onOk: onKeyCopied, onFail: fallback });
+        return;
+      }
       try {
         root.navigator.clipboard.writeText(activeKey.publicKey).then(onKeyCopied, execFallback);
       } catch (_) { execFallback(); }
@@ -1266,6 +1283,11 @@
         } catch (_) {}
         onFail();
       };
+      var _h = root && root.AlloPacketStudioHelpers;
+      if (_h && typeof _h.copyTextSafe === 'function') {
+        _h.copyTextSafe(payload, doc, root, { onOk: onCopied, onFail: onFail });
+        return;
+      }
       try {
         if (root.navigator && root.navigator.clipboard && typeof root.navigator.clipboard.writeText === 'function') {
           root.navigator.clipboard.writeText(payload).then(onCopied, execFallback);
@@ -1382,9 +1404,10 @@
       try {
         var rawUdl = root.localStorage && root.localStorage.getItem(QR_SHARED_UDL_KEY);
         if (!rawUdl) return empty;
-        var parsedUdl = JSON.parse(rawUdl, function (k, v) {
-          return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-        });
+        var _h = root && root.AlloPacketStudioHelpers;
+        var parsedUdl = _h && typeof _h.safeJsonParse === 'function'
+          ? _h.safeJsonParse(rawUdl, { fallback: null })
+          : JSON.parse(rawUdl, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         if (!parsedUdl || typeof parsedUdl !== 'object' || Array.isArray(parsedUdl)) return empty;
         var ff = typeof parsedUdl.fontFamily === 'string' ? parsedUdl.fontFamily.trim().toLowerCase() : '';
         var ps = typeof parsedUdl.pageSize === 'string' ? parsedUdl.pageSize.trim().toLowerCase() : '';

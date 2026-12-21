@@ -205,11 +205,12 @@
     try {
       var ls = typeof window !== 'undefined' ? window.localStorage : (typeof localStorage !== 'undefined' ? localStorage : null);
       if (!ls || typeof ls.getItem !== 'function') return empty;
-      var raw = ls.getItem(SHARED_UDL_KEY);
+      var _h = typeof window !== 'undefined' && window.AlloPacketStudioHelpers;
+      var raw = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, SHARED_UDL_KEY, null) : ls.getItem(SHARED_UDL_KEY);
       if (!raw) return empty;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = _h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(raw, { fallback: null })
+        : JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
       var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
@@ -235,11 +236,12 @@
   function recall() {
     var base = defaultState();
     try {
-      var raw = localStorage.getItem(STORE_KEY);
+      var _h = typeof window !== 'undefined' && window.AlloPacketStudioHelpers;
+      var raw = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, STORE_KEY, null) : localStorage.getItem(STORE_KEY);
       if (!raw) return applySharedUdlDefaults(base);
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = _h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(raw, { fallback: null })
+        : JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!parsed || typeof parsed !== 'object') return base;
       if (parsed.activity === 'mixed' || builder.ACTIVITIES.indexOf(parsed.activity) >= 0) base.activity = parsed.activity;
       if (typeof parsed.starterId === 'string') base.starterId = parsed.starterId;
@@ -1666,6 +1668,11 @@
       if (!ho.startDownload(document, blob, filename)) throw new Error(CANNOT_SAVE_SAID);
       return;
     }
+    var _h = window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.downloadBlob === 'function') {
+      _h.downloadBlob(document, window, filename, blob, '', { revokeMs: 60000 });
+      return;
+    }
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -1839,7 +1846,8 @@
 
   function handleReopenFile(file) {
     if (!file) return;
-    if (file.size > MAX_REOPEN_BYTES) {
+    var _h = typeof window !== 'undefined' && window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, MAX_REOPEN_BYTES) : file.size > MAX_REOPEN_BYTES) {
       reopenPending = null;
       showReopenNote('That file is larger than 60 MB.', [], null);
       return;

@@ -23,7 +23,7 @@ const KEY = 'alloflow-packets-math-practice/1';
 const RULE = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
 // 2026-11-14 (T1/makers2): packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added for reopen & batch .zip.
 // 2026-11-26 (Wave 56): packets_station_bilingual.js added for Station Mode & home-language bridge.
-const SCRIPTS = ['packets-page.js', 'word_sounds_take_home_loader.js', 'packet_math_practice_builder.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_station_bilingual.js', 'packets-math-practice.js'];
+const SCRIPTS = ['packets-page.js', 'packets_studio_helpers.js', 'word_sounds_take_home_loader.js', 'packet_math_practice_builder.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_station_bilingual.js', 'packets-math-practice.js'];
 const X = String.fromCharCode(0xD7), MINUS = String.fromCharCode(0x2212), DIVIDE = String.fromCharCode(0xF7);
 
 // The loader as a page loads it, the builder, the "Check a file" core and the results reader.
@@ -823,9 +823,10 @@ describe('the page as files', () => {
     const doc = parse(PAGE);
     const loads = 1 + doc.querySelectorAll('link').length + doc.querySelectorAll('script[src]').length;
     // 2026-11-14 (T1/makers2): 12 files; 2026-11-19 (Wave 2A): 13 files; 2026-11-26 (Wave 56): 14 files (page + icon + 3 stylesheets + 9 scripts).
-    expect(loads).toBe(14);
+    // 2026-12-21: 15 files (+packets_studio_helpers.js).
+    expect(loads).toBe(15);
     const items = [...doc.querySelectorAll('details.proof .proof-body > ul:first-child > li')].map((li) => squash(li.textContent));
-    expect(items[3]).toBe('This page loads fourteen files, all from this site: the page itself, three stylesheets, nine scripts and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page\'s source. It loads no fonts, no trackers and nothing from another site. Try it opens this site\'s preview page in a new tab.');
+    expect(items[3]).toBe('This page loads fifteen files, all from this site: the page itself, three stylesheets, ten scripts and the icon in the browser tab. They are the same files whatever you choose, and each is named near the top of the page\'s source. It loads no fonts, no trackers and nothing from another site. Try it opens this site\'s preview page in a new tab.');
     expect(squash(doc.querySelector('.proof-line').textContent)).toBe('This page runs without AI. No account. Nothing you choose leaves your device.');
     expect(squash(doc.querySelector('.foot').textContent)).toBe(squash(parse('packets-check.html').querySelector('.foot').textContent));
     expect(squash(doc.getElementById('when-line').textContent)).toBe('Accuracy first: use cover, copy, compare until the facts are right. Practice for speed comes later.');

@@ -217,6 +217,8 @@
   }
 
   function escHtml(value) {
+    var _h = typeof window !== 'undefined' && window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.escHtml === 'function') return _h.escHtml(value);
     return String(value == null ? '' : value)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -314,11 +316,12 @@
     var fallback = normalizeUdlDefaults({});
     try {
       if (!window.localStorage) return fallback;
-      var raw = window.localStorage.getItem(UDL_STORE_KEY);
+      var _h = window.AlloPacketStudioHelpers;
+      var raw = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, UDL_STORE_KEY, null) : window.localStorage.getItem(UDL_STORE_KEY);
       if (!raw) return fallback;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
-      });
+      var parsed = _h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(raw, { fallback: null })
+        : JSON.parse(raw, function (k, v) { return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v; });
       return normalizeUdlDefaults(parsed);
     } catch (_) {
       return fallback;
@@ -481,6 +484,11 @@
   }
 
   function downloadBlob(blob, filename) {
+    var _h = window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.downloadBlob === 'function') {
+      _h.downloadBlob(document, window, filename, blob, '', { revokeMs: 60000 });
+      return;
+    }
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -1977,6 +1985,11 @@
       } catch (_) {}
       if (typeof onFallback === 'function') onFallback();
     };
+    var _h = window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.copyTextSafe === 'function') {
+      _h.copyTextSafe(text, document, window, { onOk: onCopied, onFail: function () { if (typeof onFallback === 'function') onFallback(); } });
+      return;
+    }
     try {
       if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
         window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
@@ -3155,6 +3168,11 @@
           } catch (_) {}
           showStatus('Filtered link ready to copy: ' + url);
         };
+        var _h = window.AlloPacketStudioHelpers;
+        if (_h && typeof _h.copyTextSafe === 'function') {
+          _h.copyTextSafe(url, document, window, { onOk: onCopied, onFail: function () { showStatus('Filtered link ready to copy: ' + url); } });
+          return;
+        }
         try {
           if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
             window.navigator.clipboard.writeText(url).then(onCopied, execFallback);

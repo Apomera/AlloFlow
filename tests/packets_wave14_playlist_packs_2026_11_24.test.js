@@ -525,7 +525,7 @@ describe('Wave 5A — #5 Static, CSP, A11y, US English, Contrast & siteBuild.pla
     const cssFiles = ['packets-playlist.css', 'packets-packs.css'];
     const pageSpecs = [
       { file: 'packets-playlist.html', countWord: 'twenty-two', countNum: 22, feedbackHash: '#from-packets-playlist' },
-      { file: 'packets-packs.html', countWord: 'twenty-two', countNum: 22, feedbackHash: '#from-packets-packs' },
+      { file: 'packets-packs.html', countWord: 'twenty-three', countNum: 23, feedbackHash: '#from-packets-packs' },
     ];
 
     for (const jf of jsFiles) {

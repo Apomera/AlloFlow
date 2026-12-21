@@ -646,8 +646,8 @@ describe('Wave 4C — Maker Page UI, Reopen Round-Trip, Batch .zip & #5 Static/C
     expect(proof.hasAttribute('open')).toBe(false);
     expect(proof.querySelector('summary').textContent.trim()).toMatch(/^This page runs without AI\. No account\. Nothing you choose leaves your device\./);
     const assetCount = 1 + d.querySelectorAll('link[rel="icon"], link[rel="stylesheet"], script[src]').length;
-    expect(assetCount).toBe(14);
-    expect(d.getElementById('file-count').textContent.trim()).toBe('fourteen');
+    expect(assetCount).toBe(15);
+    expect(d.getElementById('file-count').textContent.trim()).toBe('fifteen');
 
     // Footer & Look inside a file naming
     expect(d.querySelector('footer a[href="packets-feedback.html#from-packets-sel"]')).toBeTruthy();

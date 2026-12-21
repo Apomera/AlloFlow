@@ -29,6 +29,14 @@
     es: {
       code: 'es', name: 'Spanish', nativeName: 'Español', dir: 'ltr',
       heading: 'Nota para la familia', glossHeading: 'Palabras clave',
+      cuesHeading: 'Frases de apoyo',
+      cues: {
+        promptCue: 'Lee el problema en voz alta o mira el dibujo primero.',
+        stepA: 'Paso A: Encuentra el primer grupo o la primera parte.',
+        stepB: 'Paso B: Da el siguiente paso usando el modelo.',
+        finishCue: 'Final: Da el total y explica cómo lo sabes.',
+        speechHint: 'Voz en el dispositivo: pulse Escuchar (Alt+L) si hay una voz sin conexión.'
+      },
       note: 'Esta práctica funciona sin internet, sin cuenta y sin IA. Pídale a su hijo o hija que explique cómo pensó en uno de los problemas usando sus propias palabras o un dibujo.',
       badge: 'Sin internet · Sin cuenta · Sin IA'
     },
@@ -47,6 +55,14 @@
     ar: {
       code: 'ar', name: 'Arabic', nativeName: 'العربية', dir: 'rtl',
       heading: 'ملاحظة للأسرة', glossHeading: 'كلمات مفتاحية',
+      cuesHeading: 'خطوات مساعدة',
+      cues: {
+        promptCue: 'اقرأ المسألة بصوت مسموع أو انظر إلى الرسم أولاً.',
+        stepA: 'الخطوة أ: أوجد المجموعة الأولى أو الجزء الأول.',
+        stepB: 'الخطوة ب: انتقل إلى الخطوة التالية باستخدام النموذج.',
+        finishCue: 'النهاية: اذكر الناتج واشرح كيف عرفت ذلك.',
+        speechHint: 'صوت الجهاز: اضغط على استمع (Alt+L) إذا توفر صوت دون إنترنت.'
+      },
       note: 'يعمل هذا التدريب بدون إنترنت وبدون حساب وبدون ذكاء اصطناعي. اطلب من طفلك أن يشرح طريقة حله لإحدى المسائل بكلماته الخاصة أو بالرسم.',
       badge: 'بدون إنترنت · بدون حساب · بدون ذكاء اصطناعي'
     },
@@ -145,15 +161,22 @@
   }
 
   function langPrintHtml(lesson, code) {
-    if (!lesson || !lesson.extra) return '';
+    if (!lesson || (!lesson.extra && !lesson.mix)) return '';
     var data = langGlossary(lesson, code);
     if (!data) return '';
     var p = data.pack;
+    var cuesHtml = p.cues
+      ? '<p><b>' + escapeHtml(p.cuesHeading || 'Steps') + '</b></p><ul class="mr-lang-cues">' +
+        ['promptCue', 'stepA', 'stepB', 'finishCue', 'speechHint'].map(function (k) {
+          return p.cues[k] ? '<li>' + escapeHtml(p.cues[k]) + '</li>' : '';
+        }).join('') + '</ul>'
+      : '';
     return '<aside class="mr-lang-print" lang="' + escapeHtml(p.code) + '" dir="' + escapeHtml(p.dir) + '">' +
       '<p><b>' + escapeHtml(p.glossHeading) + ' (' + escapeHtml(p.nativeName) + ')</b></p>' +
       '<ul>' + data.terms.map(function (t) {
         return '<li><strong lang="en" dir="ltr">' + escapeHtml(t.key) + '</strong> — ' + escapeHtml(t.tr) + '</li>';
       }).join('') + '</ul>' +
+      cuesHtml +
       '<p><b>' + escapeHtml(p.heading) + '</b> &nbsp; ' + escapeHtml(p.note) + '</p>' +
       '<p class="mr-lang-badge">' + escapeHtml(p.badge) + '</p></aside>';
   }
@@ -187,6 +210,12 @@
       en.setAttribute('dir', 'ltr');
       put(li, 'span', t.tr);
     });
+    if (p.cues) {
+      var cueList = put(box, 'ul', '', 'mr-lang-cues');
+      ['promptCue', 'stepA', 'stepB', 'finishCue', 'speechHint'].forEach(function (k) {
+        if (p.cues[k]) put(cueList, 'li', p.cues[k]);
+      });
+    }
     put(box, 'p', p.heading + ': ' + p.note, 'mr-lang-note');
     put(box, 'p', p.badge, 'mr-lang-badge');
   }
@@ -260,7 +289,7 @@
         local[0];
     }
 
-    function stop(announce) {
+    function stop(announce, message) {
       if (timer && win && typeof win.clearTimeout === 'function') {
         win.clearTimeout(timer);
         timer = null;
@@ -273,7 +302,7 @@
       if (supported) {
         try { ss.cancel(); } catch (_) {}
       }
-      if (announce) status('');
+      if (announce) status(typeof message === 'string' ? message : '');
     }
 
     function refresh() {
@@ -284,13 +313,38 @@
         entry.btn.disabled = supported && !hasVoice;
         entry.note.hidden = !supported || hasVoice;
       });
-      if (!hasVoice && activeBtn) stop(true);
+      if (!hasVoice && activeBtn) stop(true, 'No on-device voice available on this browser.');
     }
 
     if (win && typeof win.addEventListener === 'function') {
       win.addEventListener('pagehide', function () { stop(false); });
       win.addEventListener('beforeunload', function () { stop(false); });
       win.addEventListener('beforeprint', function () { stop(false); });
+    }
+    if (doc && typeof doc.addEventListener === 'function') {
+      doc.addEventListener('keydown', function (event) {
+        if (event.defaultPrevented || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (String(event.key || '').toLowerCase() !== 'l') return;
+        var opt = doc.getElementById('mr-alt-l');
+        if (opt && !opt.checked) return;
+        var target = event.target;
+        var tag = target && target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (target && target.isContentEditable)) return;
+        if (!supported) { status('Read-aloud is unavailable in this browser.'); return; }
+        var board = doc.getElementById('mr-board');
+        var scope = (board && !board.hidden) ? board : (doc.getElementById('mr-preview-listen') || doc);
+        var btn = Array.from(scope.querySelectorAll('.mr-listen-btn')).find(function (b) {
+          return !b.closest('[hidden]');
+        });
+        if (!btn) return;
+        event.preventDefault();
+        if (btn.disabled || !localVoice()) {
+          refresh();
+          status('No on-device voice available.');
+          return;
+        }
+        btn.click();
+      });
     }
     if (supported) {
       if (typeof ss.addEventListener === 'function') {
@@ -310,7 +364,7 @@
       var note = put(wrap, 'span', 'No on-device voice available.', 'mr-listen-note');
       buttons.push({ wrap: wrap, btn: btn, note: note });
       btn.addEventListener('click', function () {
-        if (activeBtn === btn) { stop(true); return; }
+        if (activeBtn === btn) { stop(true, 'Stopped reading aloud.'); return; }
         var voice = localVoice();
         if (!voice) {
           refresh();
@@ -495,6 +549,11 @@
 
   function download(doc, file, body, type) {
     var view = doc.defaultView;
+    var helpers = view && view.AlloPacketStudioHelpers;
+    if (helpers && typeof helpers.downloadBlob === 'function') {
+      helpers.downloadBlob(doc, view, file, body, type + ';charset=utf-8', { revokeMs: 10000 });
+      return;
+    }
     var a = doc.createElement('a');
     a.href = view.URL.createObjectURL(new view.Blob([body], { type: type + ';charset=utf-8' }));
     a.download = file;
@@ -2069,7 +2128,7 @@
   }
 
   function escapeHtml(s) {
-    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   function safeJson(data) {
@@ -2264,7 +2323,7 @@
       '.mr-gloss[dir=rtl]{text-align:right}.mr-gloss summary{cursor:pointer;font-weight:700;color:#2a2580;min-height:2.75rem;display:flex;align-items:center}' +
       '.mr-gloss-list{list-style:none;margin:.35rem 0 .5rem;padding:0;display:grid;gap:.3rem}' +
       '.mr-gloss-list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem .75rem;padding:.25rem .45rem;background:#fff;border:1px solid #c8d4e1;border-radius:.35rem}' +
-      '.mr-gloss-en{font-weight:650}.mr-lang-note{margin:.35rem 0 0;font-size:.93rem}.mr-lang-badge{margin:.35rem 0 0;color:#475569;font-size:.85rem;font-weight:600}' +
+      '.mr-gloss-en{font-weight:650}.mr-lang-cues{list-style:none;margin:.35rem 0 0;padding:.4rem .55rem;background:#fff;border:1px solid #c8d4e1;border-inline-start:3px solid #3730a3;border-radius:.35rem;display:grid;gap:.2rem;font-size:.9rem}.mr-lang-note{margin:.35rem 0 0;font-size:.93rem}.mr-lang-badge{margin:.35rem 0 0;color:#475569;font-size:.85rem;font-weight:600}' +
       '@media (max-width:33rem){.mr-lang-bar select{width:100%}}' +
       '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}' +
       '@media (prefers-contrast:more){body{background:#fff;color:#000}.mr-card,.mr-step,.mr-coach,.mr-answer,.mr-lang-bar,.mr-gloss,.mr-gloss-list li,button,input,select{border-color:#000;border-width:2px}.mr-step,.mr-gloss{border-inline-start:4px solid #1e1b4b}.btn-primary,.mr-listen-btn[aria-pressed=true]{background:#1e1b4b;border-color:#1e1b4b;color:#fff}}' +
@@ -2500,7 +2559,7 @@
       }
     });
     function printSheet(which, trigger) {
-      request = ['steps', 'mat', 'mix', 'mix-steps', 'selection', 'original', 'plan', 'large', 'group-record'].includes(which) ? which : which === true;
+      request = ['steps', 'mat', 'mix', 'mix-steps', 'selection', 'original', 'plan', 'huddle-plan', 'large', 'group-record'].includes(which) ? which : which === true;
       if (save) {
         try { save(build(request, printItem), request, printItem, trigger); }
         finally { clear(); }
@@ -2761,25 +2820,25 @@
     return body + '</section><p>Next lesson ___________________________________________________________________</p></main>';
   }
 
-  function mixBody(ids, round, kind, all, paired) {
+  function mixBody(ids, round, kind, all, paired, homeLang) {
     if (kind === 'record') return mixRecord(ids);
     return (all ? ['A', 'B', 'C'] : [round]).map(function (letter) {
       var lesson = mixLesson(ids, letter);
       if (kind === 'guide') return mixKey(lesson);
       if (kind === 'strips' || kind === 'strips-key') return stripPage(lesson, kind === 'strips-key');
       if (kind === 'large') return lesson.blocks[0].items.map(function (item) {
-        return largeProblem(lesson, item.id) + (paired ? '\n' + workMat(lesson, item.id) : '');
+        return largeProblem(lesson, item.id, homeLang) + (paired ? '\n' + workMat(lesson, item.id) : '');
       }).join('\n');
-      return studentSheet(lesson);
+      return studentSheet(lesson, homeLang);
     }).join('\n');
   }
 
-  function mixFile(ids, round, kind, all, paired) {
+  function mixFile(ids, round, kind, all, paired, homeLang) {
     var names = { paper: 'Student pages', large: 'Large print' + (paired ? ' with work mats' : ''), guide: 'Teacher key', strips: 'Step strips', 'strips-key': 'Step key', record: 'Three-day record' };
     var presetBook = ids === 'all';
     var name = presetBook ? 'Eight sets' : 'Set ' + mixLesson(ids, round).number + ' · ' + (all || kind === 'record' ? 'A, B and C' : round);
-    var body = presetBook ? mixes.map(function (group) { return mixBody(group.ids, 'A', kind, true, paired); }).join('\n') :
-      mixBody(ids, round, kind, all, paired);
+    var body = presetBook ? mixes.map(function (group) { return mixBody(group.ids, 'A', kind, true, paired, homeLang); }).join('\n') :
+      mixBody(ids, round, kind, all, paired, homeLang);
     return printDocument('Mixed review · ' + name + ' · ' + names[kind], kind, body);
   }
 
@@ -2891,11 +2950,23 @@
     function get(id) { return doc.getElementById('mr-' + id); }
     var langSelect = get('home-lang');
     function selectedLang() { return langSelect ? normalizeHomeLang(langSelect.value) : ''; }
+    function syncLangHash(code) {
+      if (!view || !view.history || typeof view.history.replaceState !== 'function' || !view.location) return;
+      try {
+        var hp = new URLSearchParams(view.location.hash.slice(1));
+        if (code) hp.set('lang', code);
+        else hp.delete('lang');
+        var nextHash = hp.toString();
+        view.history.replaceState(null, '', view.location.pathname + view.location.search + (nextHash ? '#' + nextHash : ''));
+      } catch (_) {}
+    }
     function updatePreviewLang() {
       if (chosen) renderLangBox(get('lang-box'), chosen.id, selectedLang(), false);
     }
     if (langSelect) {
       langSelect.addEventListener('change', function () {
+        var code = selectedLang();
+        syncLangHash(code);
         updatePreviewLang();
         syncBoardLang(doc);
       });
@@ -3094,7 +3165,7 @@
         var paired = mode === 'large' && mixAddMat.checked;
         var name = 'Packets-mix-' + mixLesson(ids, letter).number + '-' + (all ? 'ABC' : letter) +
           '-' + (offline ? 'interactive' : mode === 'large' ? 'large-print' + (paired ? '-with-mats' : '') : kind) + '.html';
-        var body = offline ? mixStudentFile(ids, letter, selectedLang()) : mixFile(ids, letter, mode, all, paired);
+        var body = offline ? mixStudentFile(ids, letter, selectedLang()) : mixFile(ids, letter, mode, all, paired, selectedLang());
         download(doc, name, body, 'text/html');
         get('mix-status').textContent = offline ? 'Give the learner the file for review ' + letter + '. Ask them to save their results.' :
           'Open ' + name + ' and choose Print.' + (kind === 'guide' || kind === 'strips-key' ? ' Keep this key private.' : '');
@@ -3204,10 +3275,50 @@
     var planSkills = [];
     var planLarge = false;
     var planMat = false;
+    var huddlePlan = null;
+    function safeCodeOnly(code) {
+      return String(code || '').replace(/\s+/g, ' ').trim().slice(0, 40) || 'Learner';
+    }
+    function huddleCsvCell(x) {
+      var s = String(x == null ? '' : x);
+      if (/^[\s\uFEFF]*[=+\-@|]/.test(s) || /^[\t\r\n]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    function huddlePlanCsv(plan) {
+      var lines = [['packet_title', 'learner_code', 'skill_id', 'skill_title', 'status', 'step_help', 'problem_slot'].join(',')];
+      plan.rows.forEach(function (row) {
+        lines.push([plan.title, row.code, row.skillId, row.skillTitle, row.status, row.stepHelp, row.slot].map(huddleCsvCell).join(','));
+      });
+      return lines.join('\r\n') + '\r\n';
+    }
+    function huddlePlanHtml(plan) {
+      var body = '<main class="mr-sheet mr-huddle-plan"><header><p class="paper-type">AlloFlow Packets &nbsp; / &nbsp; Teacher huddle plan &nbsp; / &nbsp; Private — code names only</p>' +
+        '<h1>' + escapeHtml(plan.title) + '</h1></header>' +
+        '<p>Keep this sheet private. Learner codes only — never add full names or student emails.</p>' +
+        '<p><b>Summary</b> &nbsp; ' + escapeHtml(plan.evidence) + '</p>';
+      if (plan.ready.length) body += '<p><b>Ready to move on</b> &nbsp; ' + escapeHtml(plan.ready.join(', ')) + '</p>';
+      body += '<table><thead><tr><th>Code</th><th>Skill</th><th>Status</th><th>Step</th><th>Teacher note</th></tr></thead><tbody>' +
+        plan.rows.map(function (row) {
+          return '<tr><td>' + escapeHtml(row.code) + '</td><td>' + escapeHtml(row.skillTitle) + '</td><td>' + escapeHtml(row.status) + '</td><td>' + escapeHtml(row.stepHelp || '—') + '</td><td></td></tr>';
+        }).join('') +
+        '</tbody></table></main>';
+      return body;
+    }
+    function addHuddleExports(host, plan) {
+      var bar = put(host, 'div', '', 'mr-choices mr-huddle-actions');
+      choice(bar, 'Print huddle plan', function () { printSheet('huddle-plan'); }).className = 'btn btn-small';
+      choice(bar, 'Save huddle plan CSV', function () {
+        var slug = String(plan.slug || 'lesson').replace(/[^a-z0-9-]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'lesson';
+        var name = 'Packets-huddle-plan-' + slug + '.csv';
+        download(doc, name, huddlePlanCsv(plan), 'text/csv');
+        get('return-status').textContent = 'Saved ' + name + ' (code names only; keep private).';
+      }).className = 'btn btn-small';
+    }
     function clearReturn() {
       planSkills = [];
       planLarge = false;
       planMat = false;
+      huddlePlan = null;
       loadId++;
       get('file').value = '';
       get('plan').replaceChildren();
@@ -3336,14 +3447,16 @@
       }
       var forms = mix && Array.from(new Set(list.map(function (s) { return mixFromId(s.packetId).round; })));
       var title = mix ? 'Mixed review ' + forms.join(', ') + ' · Set ' + mixLesson(mix.ids, mix.round).number : routine.title;
-      get('return-status').textContent = title + (groupReturn ? ' · ' + learnerCodes.length + ' learners' : '') + ' · ' + report.evidence.map(function (row) {
-        return row.label + ' ' + row.count;
-      }).join(' · ');
+      var evidenceText = report.evidence.map(function (row) { return row.label + ' ' + row.count; }).join(' · ');
+      var planSlug = mix ? 'mix-' + mixLesson(mix.ids, mix.round).number + '-' + forms.join('') : routine.id;
+      get('return-status').textContent = title + (groupReturn ? ' · ' + learnerCodes.length + ' learners' : '') + ' · ' + evidenceText;
       if (groupReturn) {
         var groupSkills = new Set();
         var readyLearners = [];
         var skillNeeds = Object.create(null);
+        var groupRows = [];
         note(plan, 'p', 'Small-group results stay private on this screen. Blank step practice sheets below leave out every learner code and response.', 'mr-group-plan-meta');
+        var groupExportSlot = doc.createElement('div');
         var detailSections = [];
         learnerCodes.forEach(function (learnerCode) {
           var mine = list.filter(function (s) { return s.learner === learnerCode; });
@@ -3352,7 +3465,8 @@
           var box = doc.createElement('section');
           note(box, 'h3', learnerCode + ' · ' + myReport.evidence.map(function (row) { return row.label + ' ' + row.count; }).join(' · '));
           if (!myReport.reviewLessons.length) {
-            readyLearners.push(learnerCode);
+            readyLearners.push(safeCodeOnly(learnerCode));
+            groupRows.push({ code: safeCodeOnly(learnerCode), skillId: mix ? mix.ids.join(',') : routine.id, skillTitle: title, status: 'Ready to move on', stepHelp: '', slot: '' });
             note(box, 'p', 'All answers were independent.');
           } else {
             myReport.reviewLessons.forEach(function (review) {
@@ -3363,20 +3477,26 @@
               review.problems.forEach(function (p) {
                 var item = problemAt(skill, p.slot);
                 var data = myLatest.items.find(function (it) { return it.itemId === item.id; });
+                var stepNames = [];
                 note(box, 'p', (mix ? p.number + ' · ' + skill.title + ' · ' : '') + p.outcome + ' · ' + item.prompt);
                 if (p.response) note(box, 'p', p.response);
                 if (p.modelNote) note(box, 'p', p.modelNote);
                 note(box, 'p', errorCue(item, data && data.responses[0]), 'hint');
                 (p.stepHelp || []).forEach(function (step) {
-                  bucket.learners[learnerCode].add(step.index ? 'Step B' : 'Step A');
+                  var sLabel = step.index ? 'Step B' : 'Step A';
+                  bucket.learners[learnerCode].add(sLabel);
+                  if (stepNames.indexOf(sLabel) < 0) stepNames.push(sLabel);
                   note(box, 'p', step.note + ' Ask again without help. ' + item.work[step.index].question);
                 });
+                groupRows.push({ code: safeCodeOnly(learnerCode), skillId: skill.id, skillTitle: skill.title, status: p.outcome || 'Needs reteach', stepHelp: stepNames.join(', '), slot: p.slot });
                 returnToLesson(box, skill, p.slot, p.stepHelp && p.stepHelp.length ? p.stepHelp[0].index : undefined);
               });
             });
           }
           detailSections.push(box);
         });
+        huddlePlan = { title: title, slug: planSlug, evidence: evidenceText, ready: readyLearners.slice(), rows: groupRows };
+        addHuddleExports(groupExportSlot, huddlePlan);
         planSkills = Array.from(groupSkills);
         var roster = put(plan, 'section', '', 'mr-group-roster');
         note(roster, 'h3', 'Next-step groups');
@@ -3405,6 +3525,7 @@
           }).className = 'btn btn-small';
         });
         detailSections.forEach(function (sec) { plan.appendChild(sec); });
+        plan.appendChild(groupExportSlot);
         if (planSkills.length) {
           note(plan, 'p', 'Print one blank practice page per skill needed by anyone in the group. Keep the keys private.');
           var gChecks = put(plan, 'div', '', 'mr-check-row');
@@ -3459,6 +3580,9 @@
         }
         return true;
       }
+      var singleCode = safeCodeOnly(latest.learner);
+      var singleRows = [];
+      var singleExportSlot = doc.createElement('div');
       if (mix && list.length > 1) mixedHistory(plan, list, mix.ids);
       if (report.reviewLessons.length) {
         note(plan, 'p', 'Revisit these steps from the latest set. Open a problem to clear the responses and teach it with the solution covered.');
@@ -3473,14 +3597,25 @@
             if (p.response) note(group, 'p', p.response);
             if (p.modelNote) note(group, 'p', p.modelNote);
             note(group, 'p', errorCue(item, data && data.responses[0]));
+            var stepNames = [];
             (p.stepHelp || []).forEach(function (step) {
+              var sLabel = step.index ? 'Step B' : 'Step A';
+              if (stepNames.indexOf(sLabel) < 0) stepNames.push(sLabel);
               note(group, 'p', step.note + ' Ask again without help. ' + item.work[step.index].question);
             });
+            singleRows.push({ code: singleCode, skillId: skill.id, skillTitle: skill.title, status: p.outcome || 'Needs reteach', stepHelp: stepNames.join(', '), slot: p.slot });
             var firstPart = p.stepHelp && p.stepHelp.length ? p.stepHelp[0].index : undefined;
             returnToLesson(group, skill, p.slot, firstPart);
             plan.appendChild(group);
           });
         });
+      } else {
+        singleRows.push({ code: singleCode, skillId: mix ? mix.ids.join(',') : routine.id, skillTitle: title, status: 'Ready to move on', stepHelp: '', slot: '' });
+      }
+      huddlePlan = { title: title, slug: planSlug, evidence: evidenceText, ready: report.reviewLessons.length ? [] : [singleCode], rows: singleRows };
+      addHuddleExports(singleExportSlot, huddlePlan);
+      plan.appendChild(singleExportSlot);
+      if (report.reviewLessons.length) {
         planSkills = Array.from(new Set(report.reviewLessons.map(function (review) { return review.id; })));
         note(plan, 'p', 'Use different numbers to teach the step again. Print one blank practice page per skill listed above, or switch to large print for one problem per page. Keep the keys private.');
         var planChecks = put(plan, 'div', '', 'mr-check-row');
@@ -3562,7 +3697,12 @@
         message.textContent = 'Choose one CSV per mixed review letter, up to three files.';
         return;
       }
-      if (files.some(function (file) { return file.size > 2 * 1024 * 1024; })) {
+      var fileHelpers = view && view.AlloPacketStudioHelpers;
+      if (files.some(function (file) {
+        return fileHelpers && typeof fileHelpers.isFileWithinLimit === 'function'
+          ? !fileHelpers.isFileWithinLimit(file, 2 * 1024 * 1024)
+          : file.size > 2 * 1024 * 1024;
+      })) {
         message.textContent = 'Choose a lesson results CSV smaller than 2 MB.';
         return;
       }
@@ -3597,6 +3737,9 @@
         var recordLesson = activeMix || compile(chosen.id, recSet);
         return blankGroupRecord(recordLesson);
       }
+      if (request === 'huddle-plan') {
+        return huddlePlan ? huddlePlanHtml(huddlePlan) : '<main class="mr-sheet"><p>Open a returned CSV first to print a huddle plan.</p></main>';
+      }
       if (request === 'plan') {
         return planSkills.map(function (id) {
           return planLarge ? largeBody(id, 'all', planMat, 'focus') : paperBody(id, planMat ? 'pair' : 'paper', 'focus');
@@ -3612,20 +3755,20 @@
         var form = activeMix || compile(chosen.id, which === 'review' ? true : which);
         return largeProblem(form, itemId, selectedLang());
       }
-      if (activeMix) return request === 'mat' ? workMat(activeMix, itemId) : studentSheet(activeMix);
+      if (activeMix) return request === 'mat' ? workMat(activeMix, itemId) : studentSheet(activeMix, selectedLang());
       if (request === 'mat') return paperBody(get('board').hidden ? paperRange() : chosen.id, 'mat');
       if (request === 'steps') return paperBody(paperRange(), 'strips', selectedSet());
       if (request === true) return paperBody(chosen.id, 'paper', 'extra', selectedLang());
       var focus = doc.activeElement;
       if (targetMix && target && get('board').hidden && (request === 'original' ||
           (!request && (get('preview').contains(focus) || focus === doc.body)))) {
-        return mixBody(targetMix.ids, targetMix.round, 'paper', false);
+        return mixBody(targetMix.ids, targetMix.round, 'paper', false, false, selectedLang());
       }
       var inMix = get('mix').open && (get('mix').contains(focus) || focus === doc.body);
       if (get('board').hidden && (request === 'mix' || request === 'mix-steps' || (!request && inMix))) {
         if (!selectedMix) return '<main class="mr-sheet"><p>Choose different skills before printing a review.</p></main>';
         var mixKind = request === 'mix-steps' ? 'strips' : mixLarge.checked ? 'large' : 'paper';
-        return mixBody(selectedMix.ids, selectedMix.round, mixKind, printAll.checked, mixKind === 'large' && mixAddMat.checked);
+        return mixBody(selectedMix.ids, selectedMix.round, mixKind, printAll.checked, mixKind === 'large' && mixAddMat.checked, selectedLang());
       }
       if (get('board').hidden) {
         var set = selectedSet();
@@ -3793,6 +3936,8 @@
       });
     });
     var params = new URLSearchParams(view.location.hash.slice(1));
+    var initLang = normalizeHomeLang(params.get('lang'));
+    if (langSelect && initLang) langSelect.value = initLang;
     var route = routines.find(function (r) { return r.id === params.get('routine'); });
     var slot = params.get('problem');
     var incoming = mixFromId(params.get('mix'));

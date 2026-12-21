@@ -175,6 +175,8 @@
   var myPictures = Object.create(null), myClips = Object.create(null), myClipPortable = Object.create(null), myPicSyncRun = 0, vocabAudioKitWait = null;
   var previewOmit = Object.create(null), previewSlot = Object.create(null), previewSession = null, inPreviewAction = false;
   function readJsonSafe(raw) {
+    var _h = typeof window !== 'undefined' && window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.safeJsonParse === 'function') return _h.safeJsonParse(raw, { throwOnError: true });
     return JSON.parse(raw, function (k, v) {
       return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
     });
@@ -3000,7 +3002,8 @@
   function loadRosterFile(file) {
     setText('batch-problem', '');
     if (!file) return;
-    if (file.size > MAX_ROSTER_BYTES) { setText('batch-problem', 'That text file is too large. Choose a plain .txt list of code names.'); return; }
+    var _h = window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, MAX_ROSTER_BYTES) : file.size > MAX_ROSTER_BYTES) { setText('batch-problem', 'That text file is too large. Choose a plain .txt list of code names.'); return; }
     if (typeof FileReader !== 'function') { setText('batch-problem', 'This browser cannot read local files here.'); return; }
     var reader = new FileReader();
     reader.onload = function () {
@@ -3642,7 +3645,8 @@
         saveCustomPicture(targetKey, safe, 'Added picture for ');
       };
       var fallbackRead = function () {
-        if (file.size > 300 * 1024) {
+        var _h = window.AlloPacketStudioHelpers;
+        if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, 300 * 1024) : file.size > 300 * 1024) {
           setText('custom-pic-said', 'That picture is too large. Choose a smaller picture.');
           return;
         }
@@ -4443,7 +4447,8 @@
     }
     function readReopenFile(file) {
       if (!file) return;
-      if (file.size > MAX_REOPEN_BYTES) { reopenNote('This file is too large to be a file made here.'); return; }
+      var _h = window.AlloPacketStudioHelpers;
+      if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, MAX_REOPEN_BYTES) : file.size > MAX_REOPEN_BYTES) { reopenNote('This file is too large to be a file made here.'); return; }
       var done = function (buf) {
         var text = typeof TextDecoder === 'function' ? new TextDecoder('utf-8').decode(buf) : '';
         reopen(text, file.name, buf);

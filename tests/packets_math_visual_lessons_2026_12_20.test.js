@@ -1059,7 +1059,7 @@ describe('Visual math reviews across days', () => {
     expect(audioRefJs).toContain('window.addEventListener("pagehide", function(){');
     const aacJs = read('packets-aac.js');
     expect(aacJs).toContain('var safeJsonParse = function (raw)');
-    expect((aacJs.match(/f\.size > 10 \* 1024 \* 1024/g) || []).length).toBe(2);
+    expect((aacJs.match(/!isFileWithinLimit\([^,]+,\s*10 \* 1024 \* 1024\)/g) || []).length).toBe(3);
     expect(aacJs).not.toMatch(/typeof rawText === 'string' \? JSON\.parse\(rawText\)/);
     for (const studioJs of [
       'packets_area_model_teach_studio.js', 'packets_balance_teach_studio.js',
@@ -1068,7 +1068,7 @@ describe('Visual math reviews across days', () => {
       'packets_spelling_teach_studio.js', 'packets_time_teach_studio.js',
       'packets_vocab_teach_studio.js', 'packets_word_problem_teach_studio.js',
     ]) {
-      expect(read(studioJs), studioJs).toContain('f.size > 2 * 1024 * 1024');
+      expect(read(studioJs), studioJs).toContain('isFileWithinLimit(f, 2 * 1024 * 1024)');
     }
   });
 
@@ -2612,13 +2612,13 @@ describe('Visual math lessons from the picker to Packets Results', () => {
     expect(lb).toContain('if (f.size > 2 * 1024 * 1024) {\n        $(\'lb-setup-status\').textContent = \'That plan file is over 2 MB.');
 
     const ds = read('packets_district_setup.js');
-    expect(ds).toContain('if (f.size > 5 * 1024 * 1024) {\n          if ($(\'ds-multi-status\')) $(\'ds-multi-status\').textContent = \'That roster JSON file is over 5 MB.');
-    expect(ds).toContain('if (f.size > 2 * 1024 * 1024) {\n          if ($(\'ds-load-status\')) $(\'ds-load-status\').textContent = \'That config JSON file is over 2 MB.');
-    expect(ds).toContain('if (f.size > 10 * 1024 * 1024) {\n          $(\'ds-out-status\').textContent = \'That manifest file is over 10 MB.');
-    expect(ds).toContain('if (f.size > 10 * 1024 * 1024) {\n          $(\'ds-out-status\').textContent = \'That checksum file is over 10 MB.');
+    expect(ds).toContain('!fileWithinLimit(f, 5 * 1024 * 1024)) {\n          if ($(\'ds-multi-status\')) $(\'ds-multi-status\').textContent = \'That roster JSON file is over 5 MB.');
+    expect(ds).toContain('!fileWithinLimit(f, 2 * 1024 * 1024)) {\n          if ($(\'ds-load-status\')) $(\'ds-load-status\').textContent = \'That config JSON file is over 2 MB.');
+    expect(ds).toContain('!fileWithinLimit(f, 10 * 1024 * 1024)) {\n          $(\'ds-out-status\').textContent = \'That manifest file is over 10 MB.');
+    expect(ds).toContain('!fileWithinLimit(f, 10 * 1024 * 1024)) {\n          $(\'ds-out-status\').textContent = \'That checksum file is over 10 MB.');
 
     const rti = read('packets-rti.js');
-    expect(rti).toContain('if (files.length > 500 || files.some(f => f.size > 16777216) ||');
+    expect(rti).toContain('if (files.length > 500 || files.some(f => !fileWithinLimit(f, 16777216)) ||');
     expect(rti).toContain('Each file must be at most 16 MiB.');
     expect(rti).not.toContain('($(\'pick-file\').multiple && files.some(f => f.size > 16777216))');
   });
@@ -2848,5 +2848,114 @@ describe('Visual math lessons from the picker to Packets Results', () => {
     expect(arReport.result).toBe('closed');
     expect(arReport.script.verdict).toBe('agree');
     expect(arReport.about.homeLanguages).toEqual(['ar']);
+  });
+
+  it('Rev 50: adds Print huddle plan + CSV export, mixFile homeLang, #lang= hash persistence, es/ar cues, and Alt+L shortcut with opt-out', async () => {
+    // 1. es & ar step-cue/prompt templates with matching dir & speech hints
+    const esMix = api.mixFile(api.mixes[0].ids, 'A', 'paper', false, false, 'es');
+    expect(esMix).toContain('Frases de apoyo');
+    expect(esMix).toContain('Paso A:');
+    expect(esMix).toContain('Alt+L');
+    expect(esMix).not.toMatch(/<script|Listen for|First try|If you hear/);
+    const arMix = api.mixFile(api.mixes[0].ids, 'A', 'large', false, false, 'ar');
+    expect(arMix).toContain('dir="rtl"');
+    expect(arMix).toContain('خطوات مساعدة');
+    expect(arMix).toContain('الخطوة أ:');
+    expect(arMix).not.toMatch(/<script|Listen for|First try|If you hear/);
+
+    // 2. #lang= hash persistence + Alt+L shortcut + opt-out + Stop aria-live announcement
+    const liveHtml = read('packets-math-routines.html');
+    const spoken = [];
+    let cancels = 0;
+    const w = new JSDOM(liveHtml, {
+      url: 'https://packets.test/packets-math-routines.html#routine=make-ten&lang=ar',
+      runScripts: 'outside-only',
+      beforeParse(view) {
+        view.TextEncoder = TextEncoder;
+        view.scrollTo = () => {};
+        view.HTMLElement.prototype.scrollIntoView = () => {};
+        view.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+        view.speechSynthesis = {
+          getVoices: () => [{ lang: 'en-US', localService: true, default: true }],
+          speak: u => spoken.push(u.text),
+          cancel: () => { cancels++; },
+          addEventListener: () => {}
+        };
+      }
+    }).window;
+    open.push(w);
+    let savedCsv = '';
+    w.Blob = class { constructor(parts) { savedCsv = parts.join(''); } };
+    w.HTMLAnchorElement.prototype.click = () => {};
+    w.URL.createObjectURL = () => 'blob:local';
+    w.URL.revokeObjectURL = () => {};
+    for (const s of w.document.querySelectorAll('script[src]')) w.eval(read(s.getAttribute('src')));
+    const d = w.document;
+    expect(d.getElementById('mr-home-lang').value).toBe('ar');
+    expect(d.querySelector('#mr-lang-box .mr-lang-box').getAttribute('dir')).toBe('rtl');
+    expect(d.querySelector('#mr-lang-box').textContent).toContain('الخطوة أ:');
+    d.getElementById('mr-home-lang').value = 'es';
+    d.getElementById('mr-home-lang').dispatchEvent(new w.Event('change'));
+    expect(w.location.hash).toContain('lang=es');
+    expect(w.location.hash).toContain('routine=make-ten');
+    // Alt+L toggles read-aloud, stops with polite status, ignores input focus, and honors opt-out
+    const altL = target => {
+      const ev = new w.KeyboardEvent('keydown', { key: 'l', altKey: true, bubbles: true, cancelable: true });
+      target.dispatchEvent(ev);
+    };
+    altL(d.getElementById('mr-find'));
+    expect(spoken).toHaveLength(0);
+    altL(d.body);
+    expect(spoken).toHaveLength(1);
+    altL(d.body);
+    expect(cancels).toBeGreaterThan(0);
+    expect(d.getElementById('mr-listen-status').textContent).toContain('Stopped reading aloud');
+    d.getElementById('mr-alt-l').checked = false;
+    altL(d.body);
+    expect(spoken).toHaveLength(1);
+
+    // 3. #mr-plan Print huddle plan + CSV export (code names only, formula-injection safe, clears on collapse)
+    const r = bank.routines[5];
+    const stu = ui(r.id, true, false);
+    stu.model();
+    stu.type(r.items[1].answer);
+    stu.press('Try one independently');
+    stu.type(r.items[2].answer);
+    stu.press('Continue');
+    stu.type(r.items[3].answer);
+    stu.press('Continue');
+    stu.results();
+    const csv = stu.saved();
+    let printed = '';
+    w.print = () => {
+      w.dispatchEvent(new w.Event('beforeprint'));
+      printed = d.getElementById('mr-printout').innerHTML;
+      w.dispatchEvent(new w.Event('afterprint'));
+    };
+    const ret = d.getElementById('mr-return');
+    ret.open = true;
+    const files = [{ size: csv.length, text: async () => csv }];
+    Object.defineProperty(d.getElementById('mr-file'), 'files', { configurable: true, value: files });
+    d.getElementById('mr-file').dispatchEvent(new w.Event('change'));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const printBtn = Array.from(d.querySelectorAll('#mr-plan button')).find(b => b.textContent === 'Print huddle plan');
+    const csvBtn = Array.from(d.querySelectorAll('#mr-plan button')).find(b => b.textContent === 'Save huddle plan CSV');
+    expect(printBtn).toBeTruthy();
+    expect(csvBtn).toBeTruthy();
+    printBtn.click();
+    expect(printed).toContain('mr-huddle-plan');
+    expect(printed).toContain('Test07');
+    expect(printed).toContain('code names only');
+    expect(printed).not.toMatch(/<script/i);
+    csvBtn.click();
+    expect(savedCsv).toContain('packet_title,learner_code,skill_id,skill_title,status,step_help,problem_slot');
+    expect(savedCsv).toContain('"Test07"');
+    // Collapsing #mr-return clears plan & huddle snapshot
+    ret.open = false;
+    ret.dispatchEvent(new w.Event('toggle'));
+    expect(d.getElementById('mr-plan').children).toHaveLength(0);
+    printed = '';
+    printBtn.click();
+    expect(printed).toContain('Open a returned CSV first');
   });
 });

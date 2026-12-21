@@ -88,6 +88,11 @@
     "media/demos/alloflow-lesson-map.mp4",
     "media/demos/alloflow-offline-packets.mp4",
     "media/demos/alloflow-accessibility.mp4",
-    "Inside_AlloFlow_s_Automated_Differentiation_Engine.mp3"
+    "media/demos/alloflow-word-sounds-gameplay.mp4",
+    "Inside_AlloFlow_s_Automated_Differentiation_Engine.mp3",
+    "audio_bank_di_teach.json",
+    "packets_di_audio_bank.js",
+    "docs/pps-showcase-v9-drafts",
+    "docs/audits"
   ]
 }

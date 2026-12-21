@@ -182,10 +182,11 @@ describe('Wave 1-3: shared .top-menu switcher across all 6 makers', () => {
       expect(current.map((a) => [a.getAttribute('href'), a.textContent.trim()]), file).toEqual([[file, label]]);
     }
     // Check & Math Practice file counts (Wave 52: packets-check.html adds psychometric_literacy_probes.js + psychometric_probes.js -> 18; Wave 56: Math Practice adds packets_station_bilingual.js -> 14; Wave 57: Math Check adds packets_station_bilingual.js -> 19).
+    // 2026-12-21: +packets_studio_helpers.js -> packets-check 20, packets-math-practice 15.
     const checkDoc = parse('packets-check.html');
-    expect(1 + checkDoc.querySelectorAll('link').length + checkDoc.querySelectorAll('script[src]').length).toBe(19);
+    expect(1 + checkDoc.querySelectorAll('link').length + checkDoc.querySelectorAll('script[src]').length).toBe(20);
     const mpDoc = parse('packets-math-practice.html');
-    expect(1 + mpDoc.querySelectorAll('link').length + mpDoc.querySelectorAll('script[src]').length).toBe(14);
+    expect(1 + mpDoc.querySelectorAll('link').length + mpDoc.querySelectorAll('script[src]').length).toBe(15);
   });
 });
 

@@ -93,11 +93,12 @@
     var empty = { fontFamily: '', pageSize: '', form: '', bilingualLang: '' };
     try {
       if (!window.localStorage || typeof window.localStorage.getItem !== 'function') return empty;
-      var raw = window.localStorage.getItem(SHARED_UDL_KEY);
+      var _h = window.AlloPacketStudioHelpers;
+      var raw = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, SHARED_UDL_KEY, null) : window.localStorage.getItem(SHARED_UDL_KEY);
       if (!raw) return empty;
-      var parsed = JSON.parse(raw, function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var parsed = _h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(raw, { fallback: null })
+        : JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return empty;
       var f = typeof parsed.fontFamily === 'string' ? parsed.fontFamily.trim().toLowerCase() : '';
       var p = typeof parsed.pageSize === 'string' ? parsed.pageSize.trim().toLowerCase() : '';
@@ -133,9 +134,11 @@
   function recall() {
     var fresh = defaults(), saved = null;
     try {
-      saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || 'null', function (k, v) {
-        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
-      });
+      var _h = window.AlloPacketStudioHelpers;
+      var rawSaved = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, STORE_KEY, null) : window.localStorage.getItem(STORE_KEY);
+      saved = _h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(rawSaved || 'null', { fallback: null })
+        : JSON.parse(rawSaved || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     } catch (_) { saved = null; }
     if (!saved || saved.v !== 1) {
       hadSavedMakerState = false;
@@ -1787,6 +1790,11 @@
       } catch (_) {}
       fail();
     };
+    var _h = window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.copyTextSafe === 'function') {
+      _h.copyTextSafe(text, doc, window, { onOk: done, onFail: fail });
+      return;
+    }
     try {
       if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
         window.navigator.clipboard.writeText(text).then(done, execFallback);
@@ -2278,7 +2286,8 @@
   }
   function openReopenFile(file) {
     if (!file) return;
-    if (file.size > 60 * 1024 * 1024) { showReopen('This file is larger than 60 MB, so it cannot be opened here.', [], null); return; }
+    var _h = window.AlloPacketStudioHelpers;
+    if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, 60 * 1024 * 1024) : file.size > 60 * 1024 * 1024) { showReopen('This file is larger than 60 MB, so it cannot be opened here.', [], null); return; }
     var done = function (buf) {
       var text = typeof TextDecoder === 'function' ? new TextDecoder('utf-8').decode(buf) : '';
       reopenText(text, file.name, buf);
@@ -2592,7 +2601,8 @@
         var file = this.files && this.files[0];
         this.value = '';
         if (!file) return;
-        if (file.size > 65536) { setText('batch-problem', 'That text file is too large for a list of code names.'); return; }
+        var _h = window.AlloPacketStudioHelpers;
+        if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, 65536) : file.size > 65536) { setText('batch-problem', 'That text file is too large for a list of code names.'); return; }
         var r = new FileReader();
         r.onload = function () {
           var lines = String(r.result || '').replace(/^\uFEFF/, '').split(/\r?\n/).map(cleanRosterLine).filter(Boolean);

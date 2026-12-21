@@ -79,7 +79,11 @@
     var s = storage();
     var out = Object.create(null);
     try {
-      var held = s && JSON.parse(s.getItem(OWNERS) || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      var _h = window.AlloPacketStudioHelpers;
+      var heldRaw = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, OWNERS, '{}') : (s && s.getItem(OWNERS));
+      var held = s && (_h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(heldRaw || '{}', { fallback: null })
+        : JSON.parse(heldRaw || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));
       if (isObject(held)) {
         Object.keys(held).forEach(function (k) {
           if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype' && typeof held[k] === 'string') out[k] = held[k];
@@ -324,7 +328,11 @@
     var s = storage();
     if (!s) return [];
     try {
-      var raw = JSON.parse(s.getItem(PROGRESS_KEY) || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      var _h = window.AlloPacketStudioHelpers;
+      var rawProg = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(window, PROGRESS_KEY, '[]') : s.getItem(PROGRESS_KEY);
+      var raw = _h && typeof _h.safeJsonParse === 'function'
+        ? _h.safeJsonParse(rawProg || '[]', { fallback: null })
+        : JSON.parse(rawProg || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
       if (!Array.isArray(raw)) return [];
       return raw.map(cleanProgressRecord).filter(Boolean).slice(-MAX_PROGRESS_RECORDS);
     } catch (_) { return []; }
@@ -374,7 +382,12 @@
           if (!key || key.indexOf(KEY_PREFIX) !== 0) continue;
           var val = s.getItem(key);
           var parsed = null;
-          try { parsed = JSON.parse(val || '', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { parsed = null; }
+          var _h = window.AlloPacketStudioHelpers;
+          if (_h && typeof _h.safeJsonParse === 'function') {
+            parsed = _h.safeJsonParse(val || '', { fallback: null });
+          } else {
+            try { parsed = JSON.parse(val || '', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { parsed = null; }
+          }
           var lowKey = key.toLowerCase();
           if ((parsed && typeof parsed.name === 'string' && parsed.name.trim().toLowerCase() === target)
             || lowKey.slice(-(target.length + 1)) === ':' + target

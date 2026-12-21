@@ -85,6 +85,8 @@
     return Object.assign(Object.create(null), wBank || wordAudio, myWordAudio);
   }
   function safeJsonParse(raw) {
+    var _h = root && root.AlloPacketStudioHelpers;
+    if (_h && typeof _h.safeJsonParse === 'function') return _h.safeJsonParse(raw, { throwOnError: true });
     return JSON.parse(raw, function (k, v) {
       return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
     });
@@ -1874,7 +1876,8 @@
   function loadRosterFile(file) {
     setBatchProblem('');
     if (!file) return;
-    if (file.size > MAX_ROSTER_BYTES) { setBatchProblem('That text file is too large. Choose a plain .txt list of code names.'); return; }
+    var _h = root && root.AlloPacketStudioHelpers;
+    if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, MAX_ROSTER_BYTES) : file.size > MAX_ROSTER_BYTES) { setBatchProblem('That text file is too large. Choose a plain .txt list of code names.'); return; }
     if (typeof root.FileReader !== 'function') { setBatchProblem('This browser cannot read local files here.'); return; }
     var reader = new root.FileReader();
     reader.onload = function () {
@@ -3506,7 +3509,8 @@
     if (openPeBtn) openPeBtn.addEventListener('click', openInPresentExport);
     function readReopenFile(file) {
       if (!file) return;
-      if (file.size > MAX_REOPEN_BYTES) {
+      var _h = root && root.AlloPacketStudioHelpers;
+      if (_h && typeof _h.isFileWithinLimit === 'function' ? !_h.isFileWithinLimit(file, MAX_REOPEN_BYTES) : file.size > MAX_REOPEN_BYTES) {
         setReopenStatus('This file is too large to be a file made here.');
         return;
       }
@@ -4011,6 +4015,11 @@
         } catch (_) {}
         if ($('sr-status')) $('sr-status').textContent = 'Could not copy examiner directions on this browser.';
       };
+      var _h = root && root.AlloPacketStudioHelpers;
+      if (_h && typeof _h.copyTextSafe === 'function') {
+        _h.copyTextSafe(text, doc, root, { onOk: onCopied, onFail: function () { if ($('sr-status')) $('sr-status').textContent = 'Could not copy examiner directions on this browser.'; } });
+        return;
+      }
       try {
         if (root.navigator && root.navigator.clipboard && typeof root.navigator.clipboard.writeText === 'function') {
           root.navigator.clipboard.writeText(text).then(onCopied, execFallback);

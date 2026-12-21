@@ -13593,8 +13593,100 @@ const evaluateMathExpression = (expr) => {
       if (!expr || typeof expr !== 'string') return null;
       const sanitized = expr.replace(/[^0-9+\-*/().%^ ]/g, '');
       if (!sanitized.trim()) return null;
-      const jsExpr = sanitized.replace(/\^/g, '**');
-      const result = Function('"use strict"; return (' + jsExpr + ')')();
+      const tokens = [];
+      let i = 0;
+      while (i < sanitized.length) {
+        const ch = sanitized[i];
+        if (ch === ' ') { i += 1; continue; }
+        if ((ch >= '0' && ch <= '9') || ch === '.') {
+          let num = '';
+          let dots = 0;
+          while (i < sanitized.length && ((sanitized[i] >= '0' && sanitized[i] <= '9') || sanitized[i] === '.')) {
+            if (sanitized[i] === '.') dots += 1;
+            num += sanitized[i];
+            i += 1;
+          }
+          if (dots > 1 || num === '.') return null;
+          const val = Number(num);
+          if (!isFinite(val)) return null;
+          tokens.push({ t: 'num', v: val });
+        } else if (ch === '*' && sanitized[i + 1] === '*') {
+          tokens.push({ t: 'op', v: '^' });
+          i += 2;
+        } else if ('+-*/%^()'.indexOf(ch) >= 0) {
+          tokens.push({ t: ch === '(' || ch === ')' ? ch : 'op', v: ch });
+          i += 1;
+        } else {
+          return null;
+        }
+        if (tokens.length > 256) return null;
+      }
+      if (!tokens.length) return null;
+      let pos = 0;
+      let depth = 0;
+      const peek = () => tokens[pos] || null;
+      const parseExpr = () => {
+        let left = parseTerm();
+        while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+          const op = tokens[pos++].v;
+          const right = parseTerm();
+          left = op === '+' ? left + right : left - right;
+        }
+        return left;
+      };
+      const parseTerm = () => {
+        let left = parseUnary();
+        while (peek() && peek().t === 'op' && (peek().v === '*' || peek().v === '/' || peek().v === '%')) {
+          const op = tokens[pos++].v;
+          const right = parseUnary();
+          if (op === '*') left *= right;
+          else if (op === '/') left /= right;
+          else left %= right;
+        }
+        return left;
+      };
+      const parseUnary = () => {
+        if (++depth > 64) throw new Error('depth');
+        try {
+          if (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+            const op = tokens[pos++].v;
+            const v = parseUnary();
+            return op === '-' ? -v : +v;
+          }
+          return parsePower();
+        } finally {
+          depth -= 1;
+        }
+      };
+      const parsePower = () => {
+        const base = parsePrimary();
+        if (peek() && peek().t === 'op' && peek().v === '^') {
+          pos += 1;
+          const exp = parseUnary();
+          return Math.pow(base, exp);
+        }
+        return base;
+      };
+      const parsePrimary = () => {
+        const tok = peek();
+        if (!tok) throw new Error('eof');
+        if (tok.t === 'num') { pos += 1; return tok.v; }
+        if (tok.t === '(') {
+          pos += 1;
+          if (++depth > 64) throw new Error('depth');
+          try {
+            const val = parseExpr();
+            if (!peek() || peek().t !== ')') throw new Error('paren');
+            pos += 1;
+            return val;
+          } finally {
+            depth -= 1;
+          }
+        }
+        throw new Error('token');
+      };
+      const result = parseExpr();
+      if (pos !== tokens.length) return null;
       return typeof result === 'number' && isFinite(result) ? Math.round(result * 10000) / 10000 : null;
     } catch { return null; }
   };

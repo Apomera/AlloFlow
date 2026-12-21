@@ -20,7 +20,7 @@ const RULE = "default-src 'none'; script-src 'self'; style-src 'self'; img-src '
 // 2026-11-25 (Wave 42): packets_docx.js added for offline Word (.docx) export while preserving packets-check.js's zero-script-injection invariant.
 // 2026-11-26 (Wave 52): psychometric_literacy_probes.js and psychometric_probes.js added for printable Literacy CBM Examiner Sheets (NWF, LNF, RAN, ORF).
 // 2026-11-26 (Wave 57): packets_station_bilingual.js added for Shared-Device Station Mode on Math Check.
-const SCRIPTS = ['packets-page.js', 'psychometric_math_probes.js', 'psychometric_literacy_probes.js', 'psychometric_probes.js', 'word_sounds_take_home_loader.js', 'packet_check_builder.js', 'packets_check_directions.js', 'packets_station_bilingual.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_docx.js', 'packets-check.js'];
+const SCRIPTS = ['packets-page.js', 'packets_studio_helpers.js', 'psychometric_math_probes.js', 'psychometric_literacy_probes.js', 'psychometric_probes.js', 'word_sounds_take_home_loader.js', 'packet_check_builder.js', 'packets_check_directions.js', 'packets_station_bilingual.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets_docx.js', 'packets-check.js'];
 // Said on every page that makes or shows a check, word for word.
 const WHAT_A_CHECK_IS = 'A check to see how a student is doing. It is not for a grade and it is not a standardized test.';
 const PROOF_LINE = 'This page runs without AI. No account. Nothing you choose leaves your device.';
@@ -377,15 +377,16 @@ describe('the page as files', () => {
     // 2026-11-25 (Wave 42): 16 with packets_docx.js for offline Word (.docx) export.
     // 2026-11-26 (Wave 52): 18 with psychometric_literacy_probes.js and psychometric_probes.js for printable Literacy CBM Examiner Sheets.
     // 2026-11-26 (Wave 57): 19 with packets_station_bilingual.js for Shared-Device Station Mode.
-    expect(files.size).toBe(19);
+    // 2026-12-21: 20 with packets_studio_helpers.js.
+    expect(files.size).toBe(20);
     expect(doc.querySelectorAll('link[rel="stylesheet"]')).toHaveLength(3);
-    expect(squash(doc.querySelector('details.proof').textContent)).toContain('This page loads nineteen files, all from this site: the page itself, three stylesheets (one is only for printing), fourteen scripts and the icon in the browser tab.');
+    expect(squash(doc.querySelector('details.proof').textContent)).toContain('This page loads twenty files, all from this site: the page itself, three stylesheets (one is only for printing), fifteen scripts and the icon in the browser tab.');
     const megabytes = SCRIPTS.reduce((sum, file) => sum + statSync(file).size, 0) / 1e6;
     // Re-pinned 2026-11-12 from about 0.5 MB: the loader carries Hear all and the two picture activities of vocabulary files.
     // Re-pinned 2026-11-13 (release b) from about 0.6 MB: the engine carries two-tab, time-up-away and failed-sound handling.
     // Re-pinned 2026-11-14 (T1/makers2) from about 0.7 MB: packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added (~0.86 MB total).
     // Re-pinned 2026-11-16: every file carries the two reading fonts of Reading tools > Letters (Lexend, Atkinson Hyperlegible; +42.5 KB). The scripts are about 0.96 MB ("about 1 MB").
-    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 3.9 MB.');
+    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 4.0 MB.');
     expect(megabytes).toBeGreaterThan(0.9);
     // Re-pinned 2026-11-17 from 1.05: the six recorded lines of directions (packets_check_directions.js, 0.17 MB).
     // Re-pinned 2026-11-19 (Waves 5-7): take-home loader parity/a11y + worksheet/roster paste (~1.20 MB, still "about 1 MB").
@@ -402,7 +403,8 @@ describe('the page as files', () => {
     // 12-08/09 Packets work bring the scripts to ~3.37 MB; the page now says "about 3.4 MB".
     // 2026-12-11: 3.459 MB across the fourteen scripts. Match the visible estimate to one decimal place.
     // 2026-12-14: 3.936 MB after the 12-12 and 12-13 releases (3.82, 3.92, 3.94); the page now says "about 3.9 MB".
-    expect(megabytes.toFixed(1)).toBe('3.9');
+    // 2026-12-21: 4.0 MB after wiring packets_studio_helpers.js (15 scripts).
+    expect(megabytes.toFixed(1)).toBe('4.0');
     // "About 110 KB": every ready check, and a list of the teacher's own, with and without a teacher code.
     // Re-pinned 2026-11-12 from about 90 KB: every file now carries the reading tools (about 17 KB in a check).
     // Re-pinned 2026-11-12 from about 110 KB: every file carries Hear all and the reading tool "Read the choices" (hearAllIn),
