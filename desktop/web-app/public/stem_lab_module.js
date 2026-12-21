@@ -3446,7 +3446,9 @@
             var collect = function(c) {
               if (!c || c === group) return;
               if (typeof c.dispose === 'function' && objects.indexOf(c) === -1) objects.push(c);
-              if (c.geometry && geometries.indexOf(c.geometry) === -1) geometries.push(c.geometry);
+              // Three r128 shares one module-level BufferGeometry across every Sprite;
+              // disposing it breaks all subsequent sprites in the WebGL context.
+              if (c.geometry && !c.isSprite && geometries.indexOf(c.geometry) === -1) geometries.push(c.geometry);
               if (c.material) {
                 var list = Array.isArray(c.material) ? c.material : [c.material];
                 for (var mi = 0; mi < list.length; mi++) {
@@ -3460,7 +3462,12 @@
             // geometry/material disposal alone does not do that in pinned Three r128.
             for (var oi = 0; oi < objects.length; oi++) { try { objects[oi].dispose(); } catch (e) {} }
             for (var gi = 0; gi < geometries.length; gi++) { try { geometries[gi].dispose(); } catch (e) {} }
-            for (var mati = 0; mati < materials.length; mati++) { try { materials[mati].dispose(); } catch (e) {} }
+            for (var mati = 0; mati < materials.length; mati++) {
+              try {
+                if (materials[mati].map && typeof materials[mati].map.dispose === 'function') materials[mati].map.dispose();
+                materials[mati].dispose();
+              } catch (e) {}
+            }
             while (group.children.length) group.remove(group.children[group.children.length - 1]);
           }
 
@@ -3981,10 +3988,76 @@
           };
         },
 
+        // Crisp in-scene pill badge sprite for 3D callouts and axis ticks.
+        // Safely returns null when 2D canvas is unavailable (e.g. jsdom).
+        // Texture is stored on material.map and freed automatically by disposeGroup.
+        makeStudyLabel: function (T, text, opts) {
+          try {
+            if (!T || !T.CanvasTexture || !T.Sprite || !T.SpriteMaterial) return null;
+            if (typeof document === 'undefined' || !text) return null;
+            opts = opts || {};
+            var str = String(text);
+            var hc = !!opts.hc;
+            var cv = document.createElement('canvas');
+            var ctx2 = cv.getContext && cv.getContext('2d');
+            if (!ctx2) return null;
+            var fontPx = opts.fontPx || 44;
+            var font = '700 ' + fontPx + 'px system-ui,-apple-system,Segoe UI,sans-serif';
+            ctx2.font = font;
+            var padX = Math.round(fontPx * 0.48), padY = Math.round(fontPx * 0.28);
+            var tw = Math.ceil(ctx2.measureText(str).width);
+            cv.width = Math.max(32, tw + padX * 2);
+            cv.height = Math.max(24, fontPx + padY * 2);
+            ctx2.font = font;
+            var r = Math.min(cv.height / 2, opts.radius == null ? 16 : opts.radius);
+            var w = cv.width, ht = cv.height;
+            ctx2.beginPath();
+            ctx2.moveTo(r + 2, 2); ctx2.lineTo(w - r - 2, 2);
+            ctx2.quadraticCurveTo(w - 2, 2, w - 2, r + 2);
+            ctx2.lineTo(w - 2, ht - r - 2);
+            ctx2.quadraticCurveTo(w - 2, ht - 2, w - r - 2, ht - 2);
+            ctx2.lineTo(r + 2, ht - 2);
+            ctx2.quadraticCurveTo(2, ht - 2, 2, ht - r - 2);
+            ctx2.lineTo(2, r + 2);
+            ctx2.quadraticCurveTo(2, 2, r + 2, 2);
+            ctx2.closePath();
+            ctx2.fillStyle = hc ? '#000000' : (opts.bg || 'rgba(7,18,34,0.88)');
+            ctx2.fill();
+            ctx2.lineWidth = hc ? 4 : 3;
+            ctx2.strokeStyle = hc ? '#ffff00' : (opts.border || 'rgba(148,163,184,0.65)');
+            ctx2.stroke();
+            ctx2.fillStyle = hc ? '#ffff00' : (opts.color || '#f8fafc');
+            ctx2.textAlign = 'center';
+            ctx2.textBaseline = 'middle';
+            ctx2.fillText(str, w / 2, ht / 2 + 1);
+            var tex = new T.CanvasTexture(cv);
+            if (T.LinearFilter) { tex.minFilter = T.LinearFilter; tex.magFilter = T.LinearFilter; }
+            tex.needsUpdate = true;
+            var mat = new T.SpriteMaterial({ map: tex, transparent: true, depthTest: opts.depthTest === true, depthWrite: false });
+            var sp = new T.Sprite(mat);
+            var worldH = opts.height || 0.34;
+            sp.scale.set(worldH * (w / ht), worldH, 1);
+            if (Array.isArray(opts.pos)) sp.position.set(opts.pos[0], opts.pos[1], opts.pos[2]);
+            sp.renderOrder = opts.renderOrder == null ? 20 : opts.renderOrder;
+            sp.frustumCulled = false;
+            sp.name = 'Label: ' + str;
+            return sp;
+          } catch (e) { return null; }
+        },
+
         // Keep the editor mounted across view changes. Only a working 3D
         // surface can take its place. If graphics fail the original editor
         // comes straight back, with the learner's work and event handlers.
         StudyStage: function StudyStage(p) {
+          if (typeof document !== 'undefined' && document.head && !document.getElementById('allo-study-stage-css')) {
+            var ss = document.createElement('style');
+            ss.id = 'allo-study-stage-css';
+            ss.textContent = [
+              '[data-study-stage]{container-type:inline-size}',
+              '@container(max-width:520px){[data-study-stage]>[role="group"]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}[data-study-stage]>[role="group"] button{min-height:40px!important;padding:4px 6px!important;font-size:12px!important;overflow-wrap:normal!important;word-break:keep-all!important}}'
+            ].join('');
+            document.head.appendChild(ss);
+          }
           var React = p.React, h = React.createElement;
           var local = React.useState(p.initial || 0), ready = React.useState(false);
           var index = p.selected == null ? local[0] : p.selected;
@@ -4027,12 +4100,29 @@
             bar,
             view && h('div', { style: { marginTop: 6 } },
               h(window.StemLab.OrbitStudy, {
-                React: React, t: p.t, cfg: p.cfg, model: view.model, onReady: ready[1], onPick: view.onPick,
-                label: view.description || view.label, height: p.height, loadingHeight: 0
+                React: React, t: p.t, cfg: view.cfg || p.cfg, model: view.model, onReady: ready[1], onPick: view.onPick,
+                label: view.description || view.label, height: p.height, loadingHeight: 0, contrast: p.contrast,
+                presets: view.presets == null ? p.presets : view.presets
               }),
+              show && Array.isArray(view.legend) && view.legend.length > 0 && h('ul', {
+                role: 'list', 'aria-label': (typeof p.t === 'function' ? p.t('stem.common.study_legend', 'Model legend') : 'Model legend'),
+                'data-study-legend': true,
+                style: { listStyle: 'none', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center',
+                  gap: '6px 10px', margin: '5px 0 0', padding: '5px 9px', borderRadius: 9,
+                  background: p.contrast ? '#000' : '#0f2438', border: '1px solid ' + (p.contrast ? '#ffff00' : '#2f4f6b') }
+              }, view.legend.map(function (item, li) {
+                return h('li', { key: li, style: { display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12,
+                  fontWeight: 700, color: p.contrast ? '#ffff00' : '#e6f4fb', lineHeight: 1.25 } },
+                  h('span', { 'aria-hidden': true, style: { width: 11, height: item.line ? 3 : 11, borderRadius: item.line ? 2 : 3,
+                    background: item.color, border: '1px solid rgba(255,255,255,0.45)', flexShrink: 0, display: 'inline-block' } }),
+                  item.label);
+              })),
               show && view.caption && h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center',
-                justifyContent: 'center', gap: 8, fontSize: 13, lineHeight: 1.45, color: '#e3f7ff',
-                background: '#152e45', borderRadius: 9, marginTop: 5, padding: '7px 10px', overflowWrap: 'anywhere' }
+                justifyContent: 'center', gap: 8, fontSize: 13, lineHeight: 1.45,
+                color: p.contrast ? '#ffff00' : '#e3f7ff',
+                background: p.contrast ? '#000' : '#152e45',
+                border: p.contrast ? '1px solid #ffff00' : 'none',
+                borderRadius: 9, marginTop: 5, padding: '7px 10px', overflowWrap: 'anywhere' }
               }, view.caption)
             ),
             h('div', { 'data-study-editor': true, hidden: replace && !reserve,
@@ -4219,7 +4309,9 @@
                 cameraButton(4, 'M5 12H19', translate('study_minus', 'Zoom out'), function () { move(0, 0, 1 / 1.2); }),
                 cameraButton(5, 'M5 12H19 M12 5V19', translate('study_plus', 'Zoom in'), function () { move(0, 0, 1.2); })
               ),
-              h('div', { style: { display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 5, minWidth: 0, maxWidth: '100%' } },
+              h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 5, minWidth: 0, maxWidth: '100%' } },
+                shown && props.presets !== false && button(translate('study_front', 'Front'), translate('study_front_aria', 'Front angle'), function () { setPose({ x: Math.max(cfg.minPitch == null ? 5 : cfg.minPitch, 6), y: 0, zoom: 1 }); }),
+                shown && props.presets !== false && button(translate('study_top', 'Top'), translate('study_top_aria', 'Top angle'), function () { setPose({ x: 84, y: 0, zoom: 1 }); }),
                 shown && button(reset, reset, function () { setPose(home); }),
                 !alt && failed && button(retryLabel, retryLabel, retry, true),
                 !alt && !shown && !failed && h('span', { role: 'status', style: { color: '#e1f4fd', fontSize: 12 } }, translate('study_loading', 'Loading 3D…')),
