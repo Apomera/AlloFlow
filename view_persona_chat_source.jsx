@@ -1,3 +1,12 @@
+function _ensurePersonaChatRtlCss() {
+  if (typeof document === 'undefined' || !document.head || document.getElementById('allo-persona-chat-rtl-css')) return;
+  const st = document.createElement('style');
+  st.id = 'allo-persona-chat-rtl-css';
+  st.textContent = '[data-pc-tail="end"]{border-end-end-radius:0}[data-pc-tail="start"]{border-end-start-radius:0}';
+  document.head.appendChild(st);
+}
+try { _ensurePersonaChatRtlCss(); } catch (_) {}
+
 function PersonaEvidenceNote({ message, source, t, onCrossCheck, speakerName, mode }) {
   var label = function (key, fallback) { var value = t('persona.evidence.' + key); return value && value !== 'persona.evidence.' + key ? value : fallback; };
   var api = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PersonaEvidence;
@@ -432,10 +441,10 @@ function PersonaRoleSwap(props) {
     </div>
     <p className="mt-1 text-xs leading-relaxed text-slate-600">{label('intro', 'Pick a question. Answer it the way {name} would, in their voice, and back it up with evidence from the source.', { name: names.join(' & ') })}</p>
     {excerpt && <details className="mt-2 rounded-lg border border-teal-200 bg-teal-50/60 p-2 text-xs text-slate-800">
-      <summary className="cursor-pointer font-bold text-teal-900 min-h-8 py-1">{label('source', 'Read the source passage')}{indexedSource && indexedSource.paragraphs.length > 0 ? ' (¶1–¶' + indexedSource.paragraphs.length + ')' : ''}</summary>
+      <summary className="cursor-pointer font-bold text-teal-900 min-h-11 py-1">{label('source', 'Read the source passage')}{indexedSource && indexedSource.paragraphs.length > 0 ? ' (¶1–¶' + indexedSource.paragraphs.length + ')' : ''}</summary>
       <div data-persona-role-swap-passage tabIndex={0} role="region" aria-label={label('source', 'Read the source passage')} className="mt-1 max-h-48 overflow-y-auto whitespace-pre-wrap break-words leading-relaxed focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700 space-y-2">
         {indexedSource && indexedSource.paragraphs.length > 0 ? indexedSource.paragraphs.map(function (para) {
-          return <p key={para.index} className="leading-relaxed"><span className="me-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-teal-900">{para.tag}</span>{para.text}</p>;
+          return <p key={para.index} className="leading-relaxed"><span className="me-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-xs font-bold text-teal-900">{para.tag}</span>{para.text}</p>;
         }) : excerpt}
       </div>
     </details>}
@@ -468,7 +477,7 @@ function PersonaRoleSwap(props) {
     <fieldset className="mt-3 rounded-xl border border-slate-200 p-2">
       <legend className="px-1 text-xs font-bold text-slate-800">{label('check_title', 'Self-check')}</legend>
       {checkItems.map(function (item) {
-        return <label key={item[0]} className="flex min-h-8 items-start gap-2 text-xs leading-relaxed text-slate-800">
+        return <label key={item[0]} className="flex min-h-11 items-start gap-2 text-xs leading-relaxed text-slate-800">
           <input type="checkbox" data-role-swap-check={item[0]} checked={checks[item[0]] === true} onChange={function (e) { var on = e.target.checked; update(function (next) { next.checks[item[0]] = on; }); }} className="mt-0.5 h-4 w-4" />
           <span>{item[1]}</span>
         </label>;
@@ -750,22 +759,22 @@ function PersonaChatView(props) {
                 var sel = typeof window !== 'undefined' && window.getSelection ? String(window.getSelection().toString() || '').trim() : '';
                 if (sel) insertSourceCitation('"' + sel.slice(0, 240) + '"');
               }}
-              className="rounded-md border border-teal-300 bg-white px-2 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-100"
+              className="rounded-md border border-teal-300 bg-white px-2 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100"
             >
               Quote selected text
             </button>
           )}
-          <button type="button" onClick={function () { setIsSourceDrawerOpen(false); }} className="rounded-md border border-teal-300 bg-white px-2 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-100">Hide</button>
+          <button type="button" onClick={function () { setIsSourceDrawerOpen(false); }} className="rounded-md border border-teal-300 bg-white px-2 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100">Hide</button>
         </div>
       </div>
       <div className="space-y-2">
         {_indexedPersonaSource.paragraphs.map(function (para) {
           return <div key={para.index} className="rounded-lg border border-teal-200/80 bg-white p-2 leading-relaxed">
             <div className="flex items-start justify-between gap-2">
-              <p className="min-w-0 flex-1 whitespace-pre-wrap break-words"><span className="me-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-teal-900">{para.tag}</span>{para.text}</p>
+              <p className="min-w-0 flex-1 whitespace-pre-wrap break-words"><span className="me-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-xs font-bold text-teal-900">{para.tag}</span>{para.text}</p>
               {isPersonaFreeResponse && !showRoleSwap && (
                 <button type="button" data-persona-cite-para={para.index} onClick={function () { insertSourceCitation('[' + para.tag + ']'); }}
-                  className="shrink-0 rounded border border-teal-200 bg-teal-50 px-2 py-0.5 text-[11px] font-bold text-teal-900 hover:bg-teal-100">
+                  className="shrink-0 rounded border border-teal-200 bg-teal-50 px-2 py-0.5 text-xs font-bold text-teal-900 hover:bg-teal-100">
                   Cite {para.tag}
                 </button>
               )}
@@ -801,7 +810,7 @@ function PersonaChatView(props) {
             className="font-bold text-amber-950 underline decoration-amber-400">
             {showTeacherTierPreview ? 'Hide Teacher Choice Key & Audit' : 'Teacher Only: Preview Choice Key & Rigor Audit'}
           </button>
-          {audit && <span className={'rounded-full border px-2 py-0.5 text-[11px] font-bold ' + (audit.passed ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-100 border-amber-300 text-amber-900')}>
+          {audit && <span className={'rounded-full border px-2 py-0.5 text-xs font-bold ' + (audit.passed ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-100 border-amber-300 text-amber-900')}>
             {audit.passed ? '✓ Haladyna parity OK' : ('Skew flagged (' + (audit.metrics && audit.metrics.lengthRatio) + 'x)')}
           </span>}
         </div>
@@ -813,9 +822,9 @@ function PersonaChatView(props) {
               var flawName = opt && opt.flawType && _rigorApi && _rigorApi.FLAW_LABELS ? _rigorApi.FLAW_LABELS[opt.flawType] : '';
               return <li key={idx} className="flex flex-wrap items-center gap-1.5 rounded-lg bg-white px-2 py-1 border border-amber-100">
                 <span className="font-black text-slate-700">{String.fromCharCode(65 + idx)}.</span>
-                <span className={'rounded-full border px-2 py-0.5 text-[11px] font-bold ' + qualityTone(optTier)}>{qualityLabel(optTier)}</span>
-                {(moveName || flawName) && <span className="text-[11px] font-semibold text-slate-600">· {moveName || flawName}</span>}
-                {opt && opt.coachingTip && <span className="text-[11px] text-slate-600 w-full ps-4">{opt.coachingTip}</span>}
+                <span className={'rounded-full border px-2 py-0.5 text-xs font-bold ' + qualityTone(optTier)}>{qualityLabel(optTier)}</span>
+                {(moveName || flawName) && <span className="text-xs font-semibold text-slate-600">· {moveName || flawName}</span>}
+                {opt && opt.coachingTip && <span className="text-xs text-slate-600 w-full ps-4">{opt.coachingTip}</span>}
               </li>;
             })}
           </ul>
@@ -2245,7 +2254,7 @@ function PersonaChatView(props) {
     var recentTurns = (Array.isArray(personaState.chatHistory) ? personaState.chatHistory : []).slice(-8);
     if (!recentTurns.length && !_indexedPersonaSource.paragraphs.length) return null;
     return <details data-persona-reflection-reference className="rounded-xl border border-teal-200 bg-teal-50/60 p-3 text-xs text-slate-800">
-      <summary className="cursor-pointer font-bold text-teal-900 min-h-8 py-1">
+      <summary className="cursor-pointer font-bold text-teal-900 min-h-11 py-1">
         Review interview highlights &amp; source passage{_indexedPersonaSource.paragraphs.length ? ' (¶1–¶' + _indexedPersonaSource.paragraphs.length + ')' : ''}
       </summary>
       <div className="mt-2 max-h-44 overflow-y-auto space-y-2 custom-scrollbar">
@@ -2262,7 +2271,7 @@ function PersonaChatView(props) {
           <div className="space-y-1 pt-1">
             <p className="font-black uppercase tracking-wider text-teal-900">Source passage</p>
             {_indexedPersonaSource.paragraphs.map(function (p) {
-              return <p key={p.index} className="rounded bg-white px-2 py-1 border border-teal-100 leading-relaxed"><span className="mr-1.5 inline-block rounded bg-teal-100 px-1 py-0.5 font-mono text-[11px] font-bold text-teal-900">{p.tag}</span>{p.text}</p>;
+              return <p key={p.index} className="rounded bg-white px-2 py-1 border border-teal-100 leading-relaxed"><span className="me-1.5 inline-block rounded bg-teal-100 px-1 py-0.5 font-mono text-xs font-bold text-teal-900">{p.tag}</span>{p.text}</p>;
             })}
           </div>
         )}
@@ -2302,7 +2311,7 @@ function PersonaChatView(props) {
                             ({(personaResumeOffer.state.chatHistory || []).length} {t('persona.resume_messages')}{personaResumeOffer.savedAt ? ', ' + new Date(personaResumeOffer.savedAt).toLocaleString() : ''} — {t('persona.resume_device_note')}; {t('persona.resume_recent_limit', { count: 80 })})
                         </span>
                     </span>
-                    <span className="flex items-center gap-2 ml-auto">
+                    <span className="flex items-center gap-2 ms-auto">
                         <button type="button" onClick={_handleResumeSnapshot} disabled={Boolean(personaState.isLoading || personaState.isGeneratingTopicSpark)} className="min-h-11 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold bg-amber-700 hover:bg-amber-800 text-white px-4 py-2 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2">
                             {t('persona.resume_btn') || 'Resume'}
                         </button>
@@ -2597,7 +2606,7 @@ function PersonaChatView(props) {
                             })}
                         </div>
                         <div className="flex-1 flex overflow-hidden">
-                            <div className={`w-1/4 min-w-[250px] border-r border-slate-200 bg-white flex flex-col p-4 overflow-hidden hidden md:flex transition-all motion-reduce:transition-none ${activeSpeakerName && activeSpeakerName === personaState.selectedCharacters?.[0]?.name ? 'ring-2 ring-yellow-200 ring-inset shadow-inner' : ''}`}>
+                            <div className={`w-1/4 min-w-[250px] border-e border-slate-200 bg-white flex flex-col p-4 overflow-hidden hidden md:flex transition-all motion-reduce:transition-none ${activeSpeakerName && activeSpeakerName === personaState.selectedCharacters?.[0]?.name ? 'ring-2 ring-yellow-200 ring-inset shadow-inner' : ''}`}>
                                 <CharacterColumn character={personaState.selectedCharacters[0]} side="left" onRetryPortrait={handleRetryPortraitGeneration} />
                             </div>
                             <div className="flex-1 flex flex-col bg-slate-50/50 relative min-w-0 md:min-w-[320px]">
@@ -2619,14 +2628,14 @@ function PersonaChatView(props) {
                                         return (
                                             <div key={idx} className={`flex flex-col ${isUser ? 'items-end' : isCharB ? 'items-end' : 'items-start'}`}>
                                                  <div role="group"
-                                                    className={`relative overflow-hidden max-w-[85%] p-4 rounded-2xl text-sm shadow-sm leading-relaxed border transition-all motion-reduce:transition-none ${
-                                                    isUser ? 'bg-indigo-100 text-indigo-900 border-indigo-200 rounded-br-none' :
-                                                    isCharB ? 'bg-rose-50 text-slate-800 border-rose-200 rounded-br-none mr-2' :
-                                                    'bg-white text-slate-700 border-slate-200 rounded-bl-none ml-2'
+                                                    data-pc-tail={isUser || isCharB ? 'end' : 'start'} className={`relative overflow-hidden max-w-[85%] p-4 rounded-2xl text-sm shadow-sm leading-relaxed border transition-all motion-reduce:transition-none ${
+                                                    isUser ? 'bg-indigo-100 text-indigo-900 border-indigo-200' :
+                                                    isCharB ? 'bg-rose-50 text-slate-800 border-rose-200 me-2' :
+                                                    'bg-white text-slate-700 border-slate-200 ms-2'
                                                     } ${isMessagePlayingNow ? 'ring-2 ring-yellow-200 border-yellow-300 shadow-md' : ''}`}
                                                     aria-label={!isUser ? (t('a11y.message_speaker_read_aloud', { name: speakerLabel }) || ('Message from ' + speakerLabel + '. Click any sentence to hear it read aloud.')) : undefined}
                                                  >
-                                                    {isMessagePlayingNow && <div className="absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-300 animate-pulse motion-reduce:animate-none" />}
+                                                    {isMessagePlayingNow && <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-300 animate-pulse motion-reduce:animate-none" />}
                                                     {isUser ? (
                                                         bt(panelMainText.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1'))
                                                     ) : (
@@ -2911,7 +2920,7 @@ function PersonaChatView(props) {
                                 {/* Keep the panel free-response composer in a stable tree slot across loading/hints transitions so focus never drops. */}
                                 {!showRoleSwap && isPersonaFreeResponse && renderPersonaComposer(true)}
                             </div>
-                            <div className={`w-1/4 min-w-[250px] border-l border-slate-200 bg-white flex flex-col p-4 overflow-hidden hidden md:flex transition-all motion-reduce:transition-none ${activeSpeakerName && activeSpeakerName === personaState.selectedCharacters?.[1]?.name ? 'ring-2 ring-yellow-200 ring-inset shadow-inner' : ''}`}>
+                            <div className={`w-1/4 min-w-[250px] border-s border-slate-200 bg-white flex flex-col p-4 overflow-hidden hidden md:flex transition-all motion-reduce:transition-none ${activeSpeakerName && activeSpeakerName === personaState.selectedCharacters?.[1]?.name ? 'ring-2 ring-yellow-200 ring-inset shadow-inner' : ''}`}>
                                 <CharacterColumn character={personaState.selectedCharacters[1]} side="right" onRetryPortrait={handleRetryPortraitGeneration} />
                             </div>
                         </div>
@@ -3368,7 +3377,7 @@ function PersonaChatView(props) {
                              const idx = personaDisplayStartIndex + visibleIdx;
                              const isUser = msg.role === 'user';
                              const isMessagePlayingNow = _isPersonaMessagePlaying(idx);
-                             let bubbleClass = 'bg-white text-slate-700 border-slate-200 rounded-bl-none font-serif text-base';
+                             let bubbleClass = 'bg-white text-slate-700 border-slate-200 font-serif text-base';
                              let speakerName = isUser ? t('common.you') : (personaState.selectedCharacter?.name || t('common.character'));
                              let avatarUrl = !isUser ? _safePersonaChatAvatarUrl(personaState.avatarUrl || personaState.selectedCharacter?.avatarUrl || null) : null;
                              if (!isUser && msg.speakerName && personaState.selectedCharacters.length > 0) {
@@ -3377,12 +3386,12 @@ function PersonaChatView(props) {
                                  const charData = personaState.selectedCharacters.find(c => c.name === msg.speakerName);
                                  if (charData) avatarUrl = _safePersonaChatAvatarUrl(charData.avatarUrl);
                                  if (charIndex === 1) {
-                                     bubbleClass = 'bg-rose-50 text-slate-800 border-rose-200 rounded-bl-none border';
+                                     bubbleClass = 'bg-rose-50 text-slate-800 border-rose-200 border';
                                  } else {
-                                     bubbleClass = 'bg-white text-slate-700 border-slate-200 rounded-bl-none border font-serif';
+                                     bubbleClass = 'bg-white text-slate-700 border-slate-200 border font-serif';
                                  }
                              } else if (isUser) {
-                                 bubbleClass = 'bg-indigo-50 text-indigo-900 border-indigo-200 rounded-br-none border';
+                                 bubbleClass = 'bg-indigo-50 text-indigo-900 border-indigo-200 border';
                              }
                              return (
                              <div key={idx} className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
@@ -3394,8 +3403,8 @@ function PersonaChatView(props) {
                                              </div>
                                          </div>
                                      )}
-                                     <div className={`relative overflow-hidden p-4 rounded-2xl text-sm shadow-sm leading-relaxed transition-all motion-reduce:transition-none ${bubbleClass} ${isMessagePlayingNow ? 'ring-2 ring-yellow-200 border-yellow-300 shadow-md' : ''}`}>
-                                         {isMessagePlayingNow && <div className="absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-300 animate-pulse motion-reduce:animate-none" />}
+                                     <div data-pc-tail={isUser ? 'end' : 'start'} className={`relative overflow-hidden p-4 rounded-2xl text-sm shadow-sm leading-relaxed transition-all motion-reduce:transition-none ${bubbleClass} ${isMessagePlayingNow ? 'ring-2 ring-yellow-200 border-yellow-300 shadow-md' : ''}`}>
+                                         {isMessagePlayingNow && <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-300 animate-pulse motion-reduce:animate-none" />}
                                          {(() => {
                                              // Keep the English translation OUT of the TTS sentence spans:
                                              // new messages carry it in msg.translation; the split also
@@ -3503,7 +3512,7 @@ function PersonaChatView(props) {
                                             </div>
                                         </div>
                                     )}
-                                    <div className="bg-white p-3 rounded-2xl border border-yellow-200 rounded-bl-none text-xs text-slate-600 italic flex items-center gap-2 shadow-sm">
+                                    <div data-pc-tail="start" className="bg-white p-3 rounded-2xl border border-yellow-200 text-xs text-slate-600 italic flex items-center gap-2 shadow-sm">
                                         <History size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none text-yellow-600"/>
                                         <span>{t('persona.status_thinking', { name: personaState.selectedCharacter?.name })}</span>
                                         <span className="flex items-center gap-0.5 ms-1" aria-hidden="true">

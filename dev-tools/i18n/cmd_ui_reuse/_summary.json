@@ -9,10 +9,10 @@
     "keys": null
   },
   "totalIdentities": 2428,
-  "totalRecoverable": 292,
+  "totalRecoverable": 291,
   "totalApproved": 0,
-  "totalUnreviewed": 292,
-  "totalAmbiguous": 261,
+  "totalUnreviewed": 291,
+  "totalAmbiguous": 263,
   "totalContextSkipped": 6,
   "totalWritten": 0,
   "reviewNote": "Exact English matches identify candidates, not translation correctness. Writes require a value-bound review of the specific language and source-to-command pair.",
@@ -149,6 +149,7 @@
           "value": "ዝርዝሮች",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -470,6 +471,7 @@
           "key": "palette.expand",
           "candidates": [
             "အသေးစိတ်များ",
+            "အသေးစိတ်",
             "အသေးစိတ်အချက်အလက်များ"
           ]
         },
@@ -702,6 +704,7 @@
           "value": "详情",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -799,6 +802,7 @@
           "value": "詳細資訊",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -899,6 +903,7 @@
           "value": "جزئیات",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -1199,6 +1204,7 @@
           "value": "جزئیات",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -1611,6 +1617,7 @@
           "value": "Λεπτομέρειες",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -1847,6 +1854,7 @@
           "value": "Detay",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -2075,6 +2083,7 @@
           "value": "פרטים",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -2189,6 +2198,7 @@
           "value": "विवरण",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -2629,6 +2639,7 @@
           "value": "Dettagli",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -2746,6 +2757,7 @@
           "value": "詳細",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -3025,6 +3037,7 @@
           "value": "ព័ត៌មានលម្អិត",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -3224,6 +3237,7 @@
           "key": "palette.expand",
           "candidates": [
             "Utuntu dutoduto",
+            "Ido n'ido",
             "Ibisobanuro",
             "Idonido"
           ]
@@ -3280,14 +3294,13 @@
       ]
     },
     "korean": {
-      "recoverable": 7,
-      "ambiguous": 2,
+      "recoverable": 6,
+      "ambiguous": 3,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 7,
+      "unreviewed": 6,
       "recoverableKeys": [
         "cmd.cancelled_short",
-        "palette.expand",
         "palette.progress_failed",
         "palette.progress_ready",
         "palette.row_failed",
@@ -3301,18 +3314,6 @@
           "value": "중지됨",
           "sourceKeys": [
             "fullpack.status_stopped"
-          ],
-          "approved": false
-        },
-        {
-          "key": "palette.expand",
-          "english": "Details",
-          "value": "세부 정보",
-          "sourceKeys": [
-            "simplified.review_show_details",
-            "chat_guide.command_option_details",
-            "learner.progress_details",
-            "educator_evaluation.details_20260902"
           ],
           "approved": false
         },
@@ -3383,6 +3384,13 @@
         }
       ],
       "ambiguousKeys": [
+        {
+          "key": "palette.expand",
+          "candidates": [
+            "세부 정보",
+            "자세히"
+          ]
+        },
         {
           "key": "palette.progress_left",
           "candidates": [
@@ -4090,14 +4098,13 @@
       ]
     },
     "nepali": {
-      "recoverable": 5,
-      "ambiguous": 4,
+      "recoverable": 4,
+      "ambiguous": 5,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 5,
+      "unreviewed": 4,
       "recoverableKeys": [
         "cmd.cancelled_short",
-        "palette.expand",
         "palette.progress_ready",
         "palette.row_ready",
         "palette.row_running"
@@ -4109,18 +4116,6 @@
           "value": "रोकियो",
           "sourceKeys": [
             "fullpack.status_stopped"
-          ],
-          "approved": false
-        },
-        {
-          "key": "palette.expand",
-          "english": "Details",
-          "value": "विवरणहरू",
-          "sourceKeys": [
-            "simplified.review_show_details",
-            "chat_guide.command_option_details",
-            "learner.progress_details",
-            "educator_evaluation.details_20260902"
           ],
           "approved": false
         },
@@ -4163,6 +4158,13 @@
         }
       ],
       "ambiguousKeys": [
+        {
+          "key": "palette.expand",
+          "candidates": [
+            "विवरणहरू",
+            "विवरण"
+          ]
+        },
         {
           "key": "palette.progress_failed",
           "candidates": [
@@ -4258,6 +4260,7 @@
           "key": "palette.expand",
           "candidates": [
             "جزئیات",
+            "جزیات",
             "تفصیلات"
           ]
         },
@@ -4323,6 +4326,7 @@
           "value": "Szczegóły",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -4440,6 +4444,7 @@
           "value": "Detalhes",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -4544,6 +4549,7 @@
           "value": "Detalhes",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -5035,6 +5041,7 @@
           "value": "Faahfaahin",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -5113,17 +5120,18 @@
       ]
     },
     "spanish_castilian": {
-      "recoverable": 5,
+      "recoverable": 6,
       "ambiguous": 3,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 5,
+      "unreviewed": 6,
       "recoverableKeys": [
         "cmd.cancelled_short",
         "palette.expand",
         "palette.progress_paused",
         "palette.progress_ready",
-        "palette.row_ready"
+        "palette.row_ready",
+        "palette.row_running"
       ],
       "recoverableEntries": [
         {
@@ -5142,7 +5150,9 @@
           "sourceKeys": [
             "simplified.review_show_details",
             "export_preview.ui.left_out_details",
-            "learner.progress_details"
+            "chat_guide.command_option_details",
+            "learner.progress_details",
+            "educator_evaluation.details_20260902"
           ],
           "approved": false
         },
@@ -5154,6 +5164,7 @@
             "common.activity_controls.paused",
             "chat_guide.talk_paused",
             "math_fluency.paused",
+            "concept_quest.paused_badge",
             "research_hub.voice_note_paused",
             "connected_escape.paused_short",
             "voice.paused_badge"
@@ -5168,7 +5179,9 @@
             "end_session.status_ready",
             "brainstorm.status_ready",
             "educator_evaluation.ready_20260822",
-            "resource_read_aloud.ready"
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
           ],
           "approved": false
         },
@@ -5180,7 +5193,18 @@
             "end_session.status_ready",
             "brainstorm.status_ready",
             "educator_evaluation.ready_20260822",
-            "resource_read_aloud.ready"
+            "resource_read_aloud.ready",
+            "studio_sharing.ready",
+            "famann.ready_short"
+          ],
+          "approved": false
+        },
+        {
+          "key": "palette.row_running",
+          "english": "in progress",
+          "value": "en progreso",
+          "sourceKeys": [
+            "fullpack.in_progress_short"
           ],
           "approved": false
         }
@@ -5358,6 +5382,7 @@
           "value": "Maelezo",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -5977,6 +6002,7 @@
           "value": "Ayrıntılar",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -6140,6 +6166,7 @@
           "key": "palette.expand",
           "candidates": [
             "Деталі",
+            "Докладніше",
             "Подробиці"
           ]
         },
@@ -6208,6 +6235,7 @@
           "value": "تفصیلات",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"
@@ -6329,6 +6357,7 @@
           "value": "Chi tiết",
           "sourceKeys": [
             "simplified.review_show_details",
+            "export_preview.ui.left_out_details",
             "chat_guide.command_option_details",
             "learner.progress_details",
             "educator_evaluation.details_20260902"

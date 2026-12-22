@@ -290,7 +290,7 @@ window.StemLab = window.StemLab || {
       '.semiconductor-lab input[type="range"]{height:9px;border:1px solid #64748b;border-radius:999px;appearance:none;-webkit-appearance:none;cursor:pointer}',
       '.semiconductor-lab input[type="range"]::-webkit-slider-thumb{width:21px;height:21px;border:3px solid #ecfeff;border-radius:50%;appearance:none;-webkit-appearance:none;background:#0891b2;box-shadow:0 0 0 3px rgba(34,211,238,.22),0 2px 7px rgba(0,0,0,.5)}',
       '.semiconductor-lab input[type="range"]::-moz-range-thumb{width:17px;height:17px;border:3px solid #ecfeff;border-radius:50%;background:#0891b2;box-shadow:0 0 0 3px rgba(34,211,238,.22),0 2px 7px rgba(0,0,0,.5)}',
-      '.semiconductor-lab input[type="checkbox"]{width:18px;height:18px;flex:0 0 18px;accent-color:#22d3ee}',
+      '.semiconductor-lab input[type="checkbox"]{width:24px;height:24px;flex:0 0 24px;accent-color:#22d3ee}',
       '.semi-stat-card{min-height:58px;border-color:#64748b!important;background:linear-gradient(145deg,rgba(30,41,59,.96),rgba(15,23,42,.98))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}',
       '.semiconductor-lab canvas{border:2px solid #64748b!important;background-color:#020617!important;box-shadow:0 0 0 1px rgba(103,232,249,.12),inset 0 0 28px rgba(8,145,178,.08),0 14px 30px rgba(2,8,23,.28)!important}',
       '.semi-workspace{padding:10px;border:1px solid rgba(100,116,139,.82);border-radius:14px;background:rgba(2,6,23,.48)}',

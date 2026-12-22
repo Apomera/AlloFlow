@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const cards = require('../packets-print-cards.js');
@@ -270,14 +271,14 @@ describe('5. Wave 3 static hygiene checks (no banned words, no URL-like regexes,
     expect(read('packets-maze.html')).not.toContain('packets-print-cards.css');
 
     const pc = read('packets-print-cards.js');
-    const chIdx = pc.indexOf('function buildChoiceDiScriptModel');
-    const slice = pc.slice(chIdx, pc.indexOf('function create(doc, win)'));
+    const chIdx = indexOfOrThrow(pc, 'function buildChoiceDiScriptModel');
+    const slice = pc.slice(chIdx, indexOfOrThrow(pc, 'function create(doc, win)'));
     expect(slice).not.toMatch(BRITISH);
     expect(slice).not.toMatch(/\bAI\b/);
     expect(slice).not.toMatch(/\/\/[a-z0-9.-]+\.[a-z]{2,}/i);
 
     const classBuild = read('packets_class_build.js');
-    const qscIdx = classBuild.indexOf('function studentQuickStartCardsHtml');
+    const qscIdx = indexOfOrThrow(classBuild, 'function studentQuickStartCardsHtml');
     const classBuildDi = qscIdx > 0 ? classBuild.slice(0, qscIdx) : classBuild;
     expect(classBuild).not.toMatch(BRITISH);
     expect(classBuildDi).not.toMatch(/\bAI\b/);

@@ -6,6 +6,7 @@ import {Blob as NodeBlob} from 'node:buffer';
 import {parse} from '@babel/parser';
 import {React, baseProps, setupWordSounds} from './helpers/word_sounds_harness.js';
 import {installCanvasStub, makePackItem} from './helpers/word_sounds_pack_fixture.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const {createRoot} = require(resolve('desktop/web-app/node_modules/react-dom/client'));
@@ -25,8 +26,8 @@ function initializer(source, name) {
   return found;
 }
 // Run the extracted stats and tier functions with the shipped helpers.
-const wsFirstTryHelpers = analytics.slice(analytics.indexOf('  function _acWsRowFirstTry(row) {'), analytics.indexOf('  // Per sound: when it was last practised'));
-const quizHelpers = analytics.slice(analytics.indexOf('  function saHasQuizData('), analytics.indexOf('  function saEscapeReportText('));
+const wsFirstTryHelpers = analytics.slice(indexOfOrThrow(analytics, '  function _acWsRowFirstTry(row) {'), indexOfOrThrow(analytics, '  // Per sound: when it was last practised'));
+const quizHelpers = analytics.slice(indexOfOrThrow(analytics, '  function saHasQuizData('), indexOfOrThrow(analytics, '  function saEscapeReportText('));
 const makeStats = Function('window', quizHelpers + wsFirstTryHelpers + '; return (' + initializer(analytics, 'calculateStudentStats') + ')');
 const statsFor = makeStats(window);
 const classify = Function('rtiThresholds', quizHelpers + ';return (' + initializer(analytics, 'classifyRTITier') + ')')(null);
@@ -36,7 +37,7 @@ const dataFor = (history, score = {correct: 0, total: history.length}) => ({resp
 
 describe('Assessment Center student file import', () => {
   const host = readFileSync('AlloFlowANTI.txt', 'utf8');
-  const identity = Function('window', host.slice(host.indexOf('// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY'),
+  const identity = Function('window', host.slice(indexOfOrThrow(host, '// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY'),
     host.indexOf('// END ALLO_ARTIFACT_INSTANCE_IDENTITY')) + ';return window.AlloArtifactIdentity;')({});
   const importFiles = async (files, browser = {}) => {
     let students = [];
@@ -51,8 +52,8 @@ describe('Assessment Center student file import', () => {
       alloBotRef: { current: { speak } }, rosterKey: null, identityLinks: {},
       _acCanonicalStudentName: async value => value, extractSafetyFlags: () => [],
     };
-    const helpers = analytics.slice(analytics.indexOf('  function _acIsStudentSave('), analytics.indexOf('  function _acThReadJson(')) +
-      analytics.slice(analytics.indexOf('  function _acWsText('), analytics.indexOf('  var tr = _acWsText;'));
+    const helpers = analytics.slice(indexOfOrThrow(analytics, '  function _acIsStudentSave('), indexOfOrThrow(analytics, '  function _acThReadJson(')) +
+      analytics.slice(indexOfOrThrow(analytics, '  function _acWsText('), indexOfOrThrow(analytics, '  var tr = _acWsText;'));
     const handle = Function(...Object.keys(env), helpers + ';return (' + initializer(analytics, 'handleFileImport') + ')')(...Object.values(env));
     await handle({ target });
     expect(setIsProcessing).toHaveBeenLastCalledWith(false);
@@ -200,7 +201,7 @@ describe('Word Sounds zero accuracy remains measured evidence', () => {
     [{ '2026-12-10': { total: 2 }, '2026-12-12': { total: 3 }, '2026-12-13': { total: 0 } }, 2],
   ])('counts actual practice days in single-day and legacy Word Sounds records (%j)', (dailyProgress, days) => {
     const source = readFileSync('phase_k_helpers_source.jsx', 'utf8');
-    const progressHelpers = source.slice(source.indexOf('const _projectResponseId ='), source.indexOf('const syncProgressToFirestore ='));
+    const progressHelpers = source.slice(indexOfOrThrow(source, 'const _projectResponseId ='), indexOfOrThrow(source, 'const syncProgressToFirestore ='));
     const summarize = Function(progressHelpers + ';return (' + initializer(source, 'buildStudentProgressSummary') + ')')();
     const summary = summarize({wordSoundsDailyProgress: dailyProgress});
     const data = {wordSoundsState: {history: [], dailyProgress}};
@@ -239,7 +240,7 @@ describe('Word Sounds zero accuracy remains measured evidence', () => {
   });
   it('retains graded evidence counts and observed zeros in the saved project summary', () => {
     const phaseSource = readFileSync('phase_k_helpers_source.jsx', 'utf8');
-    const progressHelpers = phaseSource.slice(phaseSource.indexOf('const _projectResponseId ='), phaseSource.indexOf('const syncProgressToFirestore ='));
+    const progressHelpers = phaseSource.slice(indexOfOrThrow(phaseSource, 'const _projectResponseId ='), indexOfOrThrow(phaseSource, 'const syncProgressToFirestore ='));
     const summarize = Function(progressHelpers + ';return (' + initializer(phaseSource, 'buildStudentProgressSummary') + ')')();
     const measured = summarize({wordSoundsHistory: rows(), wordSoundsScore: {correct: 0, total: 10}});
     expect(measured.academic).toMatchObject({wordSoundsWords: 10, wordSoundsGradedAttempts: 10, wordSoundsAccuracy: 0});
@@ -259,7 +260,7 @@ describe('Word Sounds zero accuracy remains measured evidence', () => {
     try {
       // 2026-11-18: the export calls the module's own _acCsvCell (every cell quoted, a leading = + - @ made text; since
       // 2026-10-20) and _acLocalDate (the file's date); the real ones are loaded beside it, and the cells read unquoted.
-      const helper = (name, next) => analytics.slice(analytics.indexOf('  function ' + name + '('), analytics.indexOf(next, analytics.indexOf('  function ' + name + '(')));
+      const helper = (name, next) => analytics.slice(indexOfOrThrow(analytics, '  function ' + name + '('), indexOfOrThrow(analytics, next, { from: indexOfOrThrow(analytics, '  function ' + name + '(') }));
       const csvCell = Function(helper('_acCsvCell', '  function _acDownloadCsv(') + ';return _acCsvCell;')();
       const localDate = Function(helper('_acLocalDate', '  // Rows saved before Word Sounds keyed mastery') + ';return _acLocalDate;')();
       Function('importedStudents', 't', '_acCsvCell', '_acLocalDate', helper('saHasQuizData', '  function saEscapeReportText(') + ';return (' + initializer(analytics, 'handleExportCSV') + ')')(importedStudents, key => key, csvCell, localDate)();

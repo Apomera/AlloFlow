@@ -14,6 +14,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -200,7 +201,7 @@ describe('Wave 142: AAC & Frayer Tile-Level Bilingual RTL Sub-Labels + Present &
     const practiceRes = docx.buildVocabFrayerDocx(baseModel, { zip, mode: 'practice' });
     const practiceXml = listZipEntries(practiceRes.bytes)['word/document.xml'].toString('utf8');
     // Verify Target Word cell itself contains the translated sub-labels + RTL tags
-    const cardSection = practiceXml.slice(practiceXml.indexOf('Target Word:'));
+    const cardSection = practiceXml.slice(indexOfOrThrow(practiceXml, 'Target Word:'));
     expect(cardSection).toContain('h\u00e1bitat');
     expect(cardSection).toContain('\u0645\u0648\u0637\u0646');
     expect(cardSection).toContain('\u0645\u0641\u062a\u0631\u0633');
@@ -210,7 +211,7 @@ describe('Wave 142: AAC & Frayer Tile-Level Bilingual RTL Sub-Labels + Present &
 
     const checkRes = docx.buildVocabFrayerDocx(baseModel, { zip, mode: 'probe' });
     const checkXml = listZipEntries(checkRes.bytes)['word/document.xml'].toString('utf8');
-    const checkCards = checkXml.slice(checkXml.indexOf('Target Word:'));
+    const checkCards = checkXml.slice(indexOfOrThrow(checkXml, 'Target Word:'));
     // Opt-in UI directions remain available in Check mode while tested word translations, glossary, & worked examples are omitted
     expect(checkXml).toContain('Directions (Arabic)');
     expect(checkXml).not.toContain('\u0645\u0648\u0637\u0646');

@@ -875,7 +875,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                             <div className="flex items-center justify-between gap-2">
                               <div className="text-xs font-black uppercase tracking-wide text-slate-600">{t('storage.recovery_workspaces_label') || 'Recovery workspaces'}</div>
                               {capacityNearLimit && (
-                                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-black text-amber-900">
+                                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black text-amber-900">
                                   {retention.overTarget ? _alloS2T("canvas_recovery.ui.over_target", "Over target") : _alloS2T("canvas_recovery.ui.at_target", "At target")}
                                 </span>
                               )}

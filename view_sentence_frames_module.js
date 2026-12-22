@@ -1665,7 +1665,7 @@ function SentenceFramesView(props) {
       onClick: () => handleListenTranslation('item:' + idx, item.text_en),
       "aria-label": (speakingTranslationKey === 'item:' + idx ? label('common.stop', 'Stop') : label('common.listen', 'Listen')) + ' ' + _scaffoldTranslationTarget(generatedContent) + ' ' + visibleItemNumbers[idx],
       title: speakingTranslationKey === 'item:' + idx ? label('common.stop', 'Stop') : label('common.listen', 'Listen') + ' (' + _scaffoldTranslationTarget(generatedContent) + ')',
-      className: `no-print min-w-9 min-h-9 shrink-0 inline-flex items-center justify-center rounded-md border px-2 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speakingTranslationKey === 'item:' + idx ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'}`
+      className: `no-print min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded-md border px-2 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speakingTranslationKey === 'item:' + idx ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'}`
     }, /*#__PURE__*/React.createElement("span", {
       "aria-hidden": "true"
     }, speakingTranslationKey === 'item:' + idx ? '⏹' : '🔊')))), /*#__PURE__*/React.createElement("div", {
@@ -1780,7 +1780,7 @@ function SentenceFramesView(props) {
     onClick: () => handleListenTranslation('paragraph', generatedContent?.data?.text_en),
     "aria-label": (speakingTranslationKey === 'paragraph' ? label('common.stop', 'Stop') : label('common.listen', 'Listen')) + ' ' + _scaffoldTranslationTarget(generatedContent),
     title: speakingTranslationKey === 'paragraph' ? label('common.stop', 'Stop') : label('common.listen', 'Listen') + ' (' + _scaffoldTranslationTarget(generatedContent) + ')',
-    className: `no-print min-w-9 min-h-9 shrink-0 inline-flex items-center justify-center rounded-md border px-2 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speakingTranslationKey === 'paragraph' ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'}`
+    className: `no-print min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded-md border px-2 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speakingTranslationKey === 'paragraph' ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'}`
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, speakingTranslationKey === 'paragraph' ? '⏹' : '🔊'))))), canViewRubric && /*#__PURE__*/React.createElement("div", {

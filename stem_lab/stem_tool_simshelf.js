@@ -125,6 +125,58 @@
       cue: 'Match visual area models, number lines, and equivalent fractions across challenge levels.' }
   ];
 
+  var SS_POE_STUDY_CFG = {
+    attr: 'data-simshelf-3d', rot: { x: 26, y: -16 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x090f1e, hc ? 0 : 0x1b2440);
+      shade(0, -0.5, 0, 6.2, 4.0, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var doneCol = hc ? 0x00ff66 : 0x10b981;
+      var deck = new T.Mesh(new T.BoxGeometry(5.0, 0.12, 2.0), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+      deck.position.set(0, -0.06, 0); S.model.add(deck);
+      var stations = [
+        { x: -1.65, col: m.s1 ? doneCol : (hc ? 0xffff00 : 0xf59e0b), hex: hc ? (m.s1 ? '#00ff66' : '#ffff00') : (m.s1 ? '#34d399' : '#fbbf24'), lbl: '1 Predict' },
+        { x: 0.0, col: m.s2 ? doneCol : (hc ? 0x00ffff : 0x0ea5e9), hex: hc ? (m.s2 ? '#00ff66' : '#00ffff') : (m.s2 ? '#34d399' : '#38bdf8'), lbl: '2 Explore' },
+        { x: 1.65, col: m.s3 ? doneCol : (hc ? 0xff80ff : 0x8b5cf6), hex: hc ? (m.s3 ? '#00ff66' : '#ff80ff') : (m.s3 ? '#34d399' : '#a78bfa'), lbl: '3 Explain' }
+      ];
+      stations.forEach(function (st) {
+        var base = new T.Mesh(new T.CylinderGeometry(0.56, 0.62, 0.30, 6), new T.MeshStandardMaterial({ color: hc ? 0x0a0a0a : 0x1e293b, roughness: 0.6 }));
+        base.position.set(st.x, 0.15, 0); S.model.add(base);
+        var cap = new T.Mesh(new T.CylinderGeometry(0.52, 0.52, 0.06, 6), new T.MeshStandardMaterial({ color: st.col, emissive: st.col, emissiveIntensity: hc ? 0.42 : 0.24, roughness: 0.52 }));
+        cap.position.set(st.x, 0.33, 0); S.model.add(cap);
+        var orb = new T.Mesh(new T.SphereGeometry(0.18, 16, 12), new T.MeshStandardMaterial({ color: st.col, emissive: st.col, emissiveIntensity: 0.42, roughness: 0.25 }));
+        orb.position.set(st.x, 0.58, 0); S.model.add(orb);
+        if (mkLbl) {
+          S.model.add(mkLbl(T, st.lbl, { pos: [st.x, 1.06, 0], color: '#f8fafc', border: st.hex, height: 0.17, hc: hc }));
+        }
+      });
+      // Miniature PhET orbital ring tilted around Station 2 (Explore)
+      var orbit = new T.Mesh(new T.TorusGeometry(0.36, 0.024, 10, 28), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x7dd3fc, emissive: hc ? 0x00ffff : 0x38bdf8, emissiveIntensity: 0.4 }));
+      orbit.rotation.x = Math.PI * 0.34; orbit.rotation.y = 0.4; orbit.position.set(0, 0.58, 0); S.model.add(orbit);
+      // Curved luminous transfer arches between Predict -> Explore -> Explain
+      [[-1.12, -0.52], [0.52, 1.12]].forEach(function (pair) {
+        var arc = new T.CatmullRomCurve3([
+          new T.Vector3(pair[0], 0.36, 0),
+          new T.Vector3((pair[0] + pair[1]) * 0.5, 0.68, 0),
+          new T.Vector3(pair[1], 0.36, 0)
+        ]);
+        S.model.add(new T.Mesh(new T.TubeGeometry(arc, 18, 0.036, 8, false), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfbbf24, emissive: hc ? 0xffff00 : 0xf59e0b, emissiveIntensity: 0.35 })));
+      });
+      if (mkLbl && m.simLabel) {
+        S.model.add(mkLbl(T, String(m.simLabel).slice(0, 24), { pos: [0, 0.22, 0.88], color: '#fef3c7', border: hc ? '#ffff00' : '#f59e0b', height: 0.14, hc: hc }));
+      }
+      S.target.set(0, 0.48, 0.05);
+      S.fitPts = [
+        new T.Vector3(-2.55, -0.15, -1.05),
+        new T.Vector3(2.55, -0.15, 1.15),
+        new T.Vector3(-2.55, 1.32, 1.15),
+        new T.Vector3(2.55, 1.32, -1.05)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('simShelf', {
     icon: '\uD83C\uDF9A\uFE0F',
     label: 'Sim Shelf',
@@ -519,12 +571,13 @@
                 __alloT('stem.simShelf.telemetry_pred', 'Predicted: ') + predictedCount + ' · ' +
                 __alloT('stem.simShelf.telemetry_debrief', 'Debriefed: ') + debriefCount)
             ),
-            h('svg', {
-              viewBox: '0 0 640 132',
-              className: 'w-full h-auto block',
-              role: 'img',
-              'aria-label': __alloT('stem.simShelf.stage_svg_aria', 'Predict, Explore, and Explain inquiry workflow diagram showing current session progress')
-            },
+            (function () {
+              var ss2d = h('svg', {
+                viewBox: '0 0 640 132',
+                className: 'w-full h-auto block',
+                role: 'img',
+                'aria-label': __alloT('stem.simShelf.stage_svg_aria', 'Predict, Explore, and Explain inquiry workflow diagram showing current session progress')
+              },
               h('defs', null,
                 h('radialGradient', { id: 'ss-stage-glow', cx: '50%', cy: '45%', r: '62%' },
                   h('stop', { offset: '0%', stopColor: '#1e293b', stopOpacity: 0.72 }),
@@ -594,10 +647,33 @@
               // Active target caption inside viewBox
               h('text', { x: 20, y: 123, fill: isContrast ? '#ffff00' : '#fde68a', fontSize: 11, fontWeight: 600 },
                 selectedStarter.domain + ' · ' + selectedStarter.grades + ' — ' + selectedStarter.label),
-              !isContrast && h('g', { clipPath: 'url(#ss-stage-clip)' },
-                h('rect', { className: 'ss-sheen-sweep', x: 4, y: 4, width: 72, height: 124, fill: 'url(#ss-stage-sheen)' })
-              )
-            )
+                !isContrast && h('g', { clipPath: 'url(#ss-stage-clip)' },
+                  h('rect', { className: 'ss-sheen-sweep', x: 4, y: 4, width: 72, height: 124, fill: 'url(#ss-stage-sheen)' })
+                )
+              );
+              if (!(window.StemLab && window.StemLab.StudyStage)) return ss2d;
+              var ssModel = {
+                sig: [step1Done ? 1 : 0, step2Done ? 1 : 0, step3Done ? 1 : 0, selectedStarter.slug || 'all', isContrast ? 1 : 0].join('|'),
+                hc: isContrast, s1: step1Done, s2: step2Done, s3: step3Done, simLabel: selectedStarter.label
+              };
+              var ssCap = '3D Predict → Explore → Explain inquiry stage for ' + selectedStarter.label + ' (drag to orbit).';
+              var ssLeg = [
+                { color: isContrast ? '#ffff00' : '#f59e0b', label: __alloT('stem.simShelf.study_leg_pred', '1 · Predict first') },
+                { color: isContrast ? '#00ffff' : '#0ea5e9', label: __alloT('stem.simShelf.study_leg_exp', '2 · Explore sim') },
+                { color: isContrast ? '#ff80ff' : '#8b5cf6', label: __alloT('stem.simShelf.study_leg_ex', '3 · Explain & check') }
+              ];
+              return h('div', { style: { display: 'block', width: '100%', minWidth: 0 } },
+                h(window.StemLab.StudyStage, {
+                  React: React, t: __alloT, name: 'simshelf', compareColumns: 420,
+                  cfg: SS_POE_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+                  editorLabel: __alloT('stem.simShelf.study_2d', '2D workflow'),
+                  title: __alloT('stem.simShelf.study_views', 'Inquiry stage views'),
+                  views: [
+                    { label: __alloT('stem.simShelf.study_3d', '3D inquiry stage'), description: ssCap, caption: ssCap, legend: ssLeg, model: ssModel },
+                    { label: __alloT('stem.simShelf.study_compare', 'Compare'), paired: true, description: ssCap, caption: ssCap, legend: ssLeg, model: ssModel }
+                  ]
+                }, ss2d));
+            })()
           ),
 
           // Starter Preset Chips (hidden when teacher-locked or quiz mode)

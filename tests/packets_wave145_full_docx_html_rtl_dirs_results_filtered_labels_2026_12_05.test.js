@@ -17,6 +17,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -133,7 +134,7 @@ describe('Wave 145: 100% Student .docx & Printable HTML 10-Language RTL Directio
     const raPracXml = listZipEntries(docx.buildReadAlongDocx(raModel, { zip, mode: 'practice' }).bytes)['word/document.xml'].toString('utf8');
     expect(raPracXml).toContain('Directions (Arabic)');
     expect(raPracXml).toContain('Worked Example Reference (Practice)');
-    const raMatchXml = raPracXml.slice(raPracXml.indexOf('Part 3'));
+    const raMatchXml = raPracXml.slice(indexOfOrThrow(raPracXml, 'Part 3'));
     expect(raMatchXml).toContain('h\u00e1bitat');
     expect(raMatchXml).toContain('\u0645\u0648\u0637\u0646');
     expect(raMatchXml).toContain('\u0647\u062c\u0631\u0629');
@@ -141,13 +142,14 @@ describe('Wave 145: 100% Student .docx & Printable HTML 10-Language RTL Directio
     expect(raMatchXml).toContain('<w:bidi/>');
 
     const raChkXml = listZipEntries(docx.buildReadAlongDocx(raModel, { zip, mode: 'probe' }).bytes)['word/document.xml'].toString('utf8');
-    const raChkMatchXml = raChkXml.slice(raChkXml.indexOf('Part 3'));
     expect(raChkXml).toContain('Directions (Arabic)');
     expect(raChkXml).not.toContain('Worked Example Reference (Practice)');
     expect(raChkXml).not.toContain('Key Vocabulary / Bilingual Glossary');
-    expect(raChkMatchXml).not.toContain('\u0645\u0648\u0637\u0646');
-    expect(raChkMatchXml).not.toContain('h\u00e1bitat');
-    expect(raChkMatchXml).not.toContain('<w:rtl/>');
+    expect(raChkXml).not.toContain('Part 3');
+    expect(raChkXml).not.toContain('\u0645\u0648\u0637\u0646');
+    expect(raChkXml).not.toContain('h\u00e1bitat');
+    const raChkPart4 = indexOfOrThrow(raChkXml, 'Part 4');
+    expect(raChkXml.slice(raChkPart4)).not.toContain('<w:rtl/>');
 
     // 2. Choice / Sort / Write .docx: Farsi RTL vs Spanish LTR
     const choiceFaXml = listZipEntries(docx.buildChoiceWorksheetDocx({

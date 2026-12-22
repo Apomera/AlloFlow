@@ -3,6 +3,7 @@
 // Studio marks the family translation with its own lang (and dir for RTL), so
 // a screen reader does not read Somali or Arabic with an English voice.
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -45,9 +46,7 @@ describe('Communications Studio documents', () => {
 
 describe('Gemini Bridge printed message', () => {
     const source = read('view_gemini_bridge_source.jsx');
-    const start = source.indexOf('var BRIDGE_LANG_CODES = {');
-    const end = source.indexOf('var _bridgeActiveRec = null;');
-    const langAttrs = new Function(source.slice(start, end) + '\nreturn _bridgeLangAttrs;')();
+    const langAttrs = new Function(sliceBetween(source, 'var BRIDGE_LANG_CODES = {', 'var _bridgeActiveRec = null;', { file: 'view_gemini_bridge_source.jsx' }) + '\nreturn _bridgeLangAttrs;')();
 
     it('tags the translated block with its language and direction', () => {
         expect(langAttrs('Spanish')).toBe(' lang="es-ES"');
@@ -109,9 +108,9 @@ describe('print and preview shells declare a language', () => {
                 const bare = text.match(/<html>(?=[\s\S]{0,200}?<head[\s>])/gi) || [];
                 // 07ab565373: teacher shells write `<html ${_tdDocLangAttrs()}>`, a helper that always emits lang + dir.
                 if (text.includes('<html ${_tdDocLangAttrs()}>')) {
-                    const start = text.indexOf('function _tdDocLangAttrs()');
+                    const start = indexOfOrThrow(text, 'function _tdDocLangAttrs()', { file });
                     expect(start, file + ' defines _tdDocLangAttrs').toBeGreaterThanOrEqual(0);
-                    const fnSrc = text.slice(start, text.indexOf('\n}', start) + 2);
+                    const fnSrc = text.slice(start, indexOfOrThrow(text, '\n}', { from: start, file }) + 2);
                     const attrs = (lang, dir) => new Function('document', fnSrc + '\nreturn _tdDocLangAttrs();')({ documentElement: { lang, dir } });
                     expect(attrs('en', ''), file).toBe('lang="en" dir="ltr"');
                     expect(attrs('ar', ''), file).toBe('lang="ar" dir="rtl"');

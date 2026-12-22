@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 const source=readFileSync('stem_lab/stem_tool_raptorhunt.js','utf8');
-const start=source.indexOf('function layoutTargetLabel('),end=source.indexOf('        canvasEl._rhCommand',start);
+const start=indexOfOrThrow(source, 'function layoutTargetLabel('),end=indexOfOrThrow(source, '        canvasEl._rhCommand', { from: start });
 const layout=Function('return ('+source.slice(start,end).trim()+')')();
 describe('Raptor target caption placement',()=>{
   // Use the same cached rectangles as the flight loop without a WebGL scene.
-  const geometry=source.slice(source.indexOf('function freeTargetRegions('),source.indexOf('function clampProjectedTarget('));
+  const geometry=source.slice(indexOfOrThrow(source, 'function freeTargetRegions('),indexOfOrThrow(source, 'function clampProjectedTarget('));
   const place=Function(geometry+'\nreturn placeEdgeIndicator;')();
 
   it('keeps a bearing clear of a low flying pilot, meters, and controls as the camera moves',()=>{

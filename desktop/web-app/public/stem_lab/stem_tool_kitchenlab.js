@@ -4229,7 +4229,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-kitchenlab-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-kitchenlab-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"kitchenLab\"] [style]:is([style*=\"background: rgb(251, 146, 60)\"],[style*=\"background-color: rgb(251, 146, 60)\"],[style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"kitchenLab\"] [style]:is([style^=\"color: rgb(28, 20, 16)\"],[style*=\"; color: rgb(28, 20, 16)\"],[style^=\"color: rgb(146, 64, 14)\"],[style*=\"; color: rgb(146, 64, 14)\"],[style^=\"color: rgb(8, 47, 73)\"],[style*=\"; color: rgb(8, 47, 73)\"],[style^=\"color: rgb(5, 46, 22)\"],[style*=\"; color: rgb(5, 46, 22)\"],[style^=\"color: rgb(69, 26, 3)\"],[style*=\"; color: rgb(69, 26, 3)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"kitchenLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(28, 20, 16)\"],[style*=\"; color: rgb(28, 20, 16)\"],[style^=\"color: rgb(146, 64, 14)\"],[style*=\"; color: rgb(146, 64, 14)\"],[style^=\"color: rgb(8, 47, 73)\"],[style*=\"; color: rgb(8, 47, 73)\"],[style^=\"color: rgb(5, 46, 22)\"],[style*=\"; color: rgb(5, 46, 22)\"],[style^=\"color: rgb(69, 26, 3)\"],[style*=\"; color: rgb(69, 26, 3)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(251, 146, 60)\"],[style*=\"background-color: rgb(251, 146, 60)\"],[style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"kitchenLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(14, 165, 233)\"],[style*=\"background-color: rgb(14, 165, 233)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"kitchenLab\"] button:has(> span[style^=\"opacity: 0.45\"]) > span[style^=\"opacity: 0.45\"]{opacity:1!important}.theme-contrast [data-stem-tool-shell=\"kitchenLab\"] button:has(> span[style^=\"opacity: 0.45\"]) > span[style^=\"opacity: 1;\"]{text-decoration:underline!important;text-decoration-thickness:2px!important;text-underline-offset:3px!important}.theme-contrast [data-stem-tool-shell=\"kitchenLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"kitchenLab\"] [style]:is([style*=\"background: rgb(251, 146, 60)\"],[style*=\"background-color: rgb(251, 146, 60)\"],[style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"kitchenLab\"] [style]:is([style^=\"color: rgb(28, 20, 16)\"],[style*=\"; color: rgb(28, 20, 16)\"],[style^=\"color: rgb(146, 64, 14)\"],[style*=\"; color: rgb(146, 64, 14)\"],[style^=\"color: rgb(8, 47, 73)\"],[style*=\"; color: rgb(8, 47, 73)\"],[style^=\"color: rgb(5, 46, 22)\"],[style*=\"; color: rgb(5, 46, 22)\"],[style^=\"color: rgb(69, 26, 3)\"],[style*=\"; color: rgb(69, 26, 3)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"kitchenLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(28, 20, 16)\"],[style*=\"; color: rgb(28, 20, 16)\"],[style^=\"color: rgb(146, 64, 14)\"],[style*=\"; color: rgb(146, 64, 14)\"],[style^=\"color: rgb(8, 47, 73)\"],[style*=\"; color: rgb(8, 47, 73)\"],[style^=\"color: rgb(5, 46, 22)\"],[style*=\"; color: rgb(5, 46, 22)\"],[style^=\"color: rgb(69, 26, 3)\"],[style*=\"; color: rgb(69, 26, 3)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(251, 146, 60)\"],[style*=\"background-color: rgb(251, 146, 60)\"],[style*=\"background: rgb(34, 197, 94)\"],[style*=\"background-color: rgb(34, 197, 94)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"kitchenLab\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style*=\"background: rgb(14, 165, 233)\"],[style*=\"background-color: rgb(14, 165, 233)\"]):not(:empty):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"kitchenLab\"] button:has(> span[style^=\"opacity: 0.45\"]) > span[style^=\"opacity: 0.45\"]{opacity:1!important}.theme-contrast [data-stem-tool-shell=\"kitchenLab\"] button:has(> span[style^=\"opacity: 0.45\"]) > span[style^=\"opacity: 1;\"]{text-decoration:underline!important;text-decoration-thickness:2px!important;text-underline-offset:3px!important}.theme-contrast [data-stem-tool-shell=\"kitchenLab\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}}";
     document.head.appendChild(st);
     if (!document.getElementById('allo-kitchenlab-a11y-css')) {
       var a11ySt = document.createElement('style');
@@ -4259,8 +4259,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '[data-stem-tool-shell="kitchenLab"] .kl-temp-beacon { animation: kl-beacon-pulse 2.2s ease-in-out infinite; }',
       '[data-stem-tool-shell="kitchenLab"] .kl-beacon-ring { transform-box: fill-box; transform-origin: center; animation: kl-beacon-ring 2.3s ease-out infinite; }',
       '[data-stem-tool-shell="kitchenLab"] .kl-burner-glow { animation: kl-burner-glow 2.5s ease-in-out infinite; }',
-      '.theme-contrast [data-stem-tool-shell="kitchenLab"] .kl-steam-wisp, .theme-contrast [data-stem-tool-shell="kitchenLab"] .kl-bubble-simmer, .theme-contrast [data-stem-tool-shell="kitchenLab"] .kl-maillard-glow, .theme-contrast [data-stem-tool-shell="kitchenLab"] .kl-catchlight-sheen, .theme-contrast [data-stem-tool-shell="kitchenLab"] .kl-temp-beacon, .theme-contrast [data-stem-tool-shell="kitchenLab"] .kl-beacon-ring, .theme-contrast [data-stem-tool-shell="kitchenLab"] .kl-burner-glow { animation: none !important; }',
-      '.theme-contrast [data-stem-tool-shell="kitchenLab"] .kl-fx-decor { opacity: 0 !important; }',
+      '@media screen{.theme-contrast [data-stem-tool-shell="kitchenLab"] .kl-steam-wisp, .theme-contrast [data-stem-tool-shell="kitchenLab"] .kl-bubble-simmer, .theme-contrast [data-stem-tool-shell="kitchenLab"] .kl-maillard-glow, .theme-contrast [data-stem-tool-shell="kitchenLab"] .kl-catchlight-sheen, .theme-contrast [data-stem-tool-shell="kitchenLab"] .kl-temp-beacon, .theme-contrast [data-stem-tool-shell="kitchenLab"] .kl-beacon-ring, .theme-contrast [data-stem-tool-shell="kitchenLab"] .kl-burner-glow { animation: none !important; }}',
+      '@media screen{.theme-contrast [data-stem-tool-shell="kitchenLab"] .kl-fx-decor { opacity: 0 !important; }}',
       '@media (prefers-reduced-motion: reduce) { [data-stem-tool-shell="kitchenLab"] .kl-steam-wisp, [data-stem-tool-shell="kitchenLab"] .kl-bubble-simmer, [data-stem-tool-shell="kitchenLab"] .kl-maillard-glow, [data-stem-tool-shell="kitchenLab"] .kl-catchlight-sheen, [data-stem-tool-shell="kitchenLab"] .kl-temp-beacon, [data-stem-tool-shell="kitchenLab"] .kl-beacon-ring, [data-stem-tool-shell="kitchenLab"] .kl-burner-glow { animation: none !important; transform: none !important; } [data-stem-tool-shell="kitchenLab"] .kl-beacon-ring { opacity: 0.28 !important; } }'
     ].join('\n');
     document.head.appendChild(st);
@@ -4540,7 +4540,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           'linear-gradient(135deg, #1c1410 0%, #251a13 50%, #1c1410 100%)',
         backgroundRepeat: 'no-repeat, repeat, no-repeat',
         backgroundAttachment: 'fixed, scroll, fixed',
-        minHeight: '100vh',
+        minHeight: (typeof window !== 'undefined' && window.CSS && window.CSS.supports && window.CSS.supports('height', '100dvh')) ? '100dvh' : '100vh',
         color: 'var(--allo-stem-text, #f1f5f9)'
       };
 
@@ -4901,7 +4901,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { marginTop: 10 } },
               h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.55, marginBottom: 14 } },
                 __alloT('stem.kitchenlab.these_9_cause_90_of_all_severe_food_al', 'These 9 cause ~90% of all severe food allergic reactions in the US. Sesame was added in 2023. By law, packaged food must declare these. The "hidden in" column matters most — that\'s where surprises happen.')),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,280px), 1fr))', gap: 12 } },
                 ALLERGENS_9.map(function(a, i) {
                   return h('div', { key: i, style: { background: 'rgba(15,23,42,0.5)', borderTop: '1px solid rgba(100,116,139,0.3)', borderRight: '1px solid rgba(100,116,139,0.3)', borderBottom: '1px solid rgba(100,116,139,0.3)', borderLeft: '4px solid #eab308', padding: '12px 14px', borderRadius: 10 } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 } },
@@ -5292,7 +5292,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   style: { padding: '9px 14px', background: 'transparent', color: 'var(--allo-stem-text-soft, #94a3b8)', border: '1px solid rgba(100,116,139,0.4)', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer' } },
                   __alloT('stem.kitchenlab.clear_runs', 'Clear')) : null,
                 h('span', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, runs.length ? runs.length + (runs.length === 1 ? ' run logged' : ' runs logged') + ' (last 4 kept)' : __alloT('stem.kitchenlab.log_hint', 'Log a run, then change the temperature and log another to compare.'))),
-              runs.length ? h('div', { style: { overflowX: 'auto', marginTop: 12 } },
+              runs.length ? h('div', { tabIndex: 0, style: { overflowX: 'auto', marginTop: 12 } },
                 h('table', { style: { width: '100%', borderCollapse: 'collapse', minWidth: 520 }, 'data-kl-heat-runs': runs.length },
                   h('thead', null, h('tr', null, ['Pan', 'Food', 'Time', 'Surface', 'Interior', 'Sound', 'Oil'].map(function(hd) {
                     return h('th', { key: hd, scope: 'col', style: { textAlign: 'left', padding: '4px 8px', fontSize: 10, fontWeight: 800, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: '1px solid rgba(100,116,139,0.35)' } }, hd);
@@ -5429,7 +5429,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } }, __alloT('stem.kitchenlab.golden_at', 'Golden at ') + surfF + '°F:'),
                 h('span', { style: { fontSize: 24, fontWeight: 900, color: here === Infinity ? '#7dd3fc' : '#fde68a', fontFamily: 'ui-monospace, Menlo, monospace' } }, here === Infinity ? __alloT('stem.kitchenlab.never_below_threshold', 'never — below the threshold') : fmtMin(here)),
                 h('span', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, here === Infinity ? '' : '(burnt at ' + fmtMin(minutesToBrowning(surfF, scale[3])) + ')')),
-              h('div', { style: { overflowX: 'auto' } },
+              h('div', { tabIndex: 0, style: { overflowX: 'auto' } },
                 h('table', { style: { width: '100%', borderCollapse: 'collapse', minWidth: 360 } },
                   h('thead', null, h('tr', null, ['Surface', 'Golden', 'Burnt'].map(function(hd) { return h('th', { key: hd, scope: 'col', style: { textAlign: 'left', padding: '4px 8px', fontSize: 10, fontWeight: 800, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: '1px solid rgba(100,116,139,0.35)' } }, hd); }))),
                   h('tbody', null, ladder.map(function(r) {
@@ -5463,7 +5463,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('h3', { style: subheaderStyle() }, __alloT('stem.kitchenlab.caramelization_vs_maillard', '🆚 Caramelization vs Maillard')),
             h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.55, marginBottom: 14 } },
               __alloT('stem.kitchenlab.often_confused_they_re_different_react', 'Often confused — they\'re different reactions. Caramelization is sugar alone breaking down. Maillard needs amino acids + reducing sugars together. Most "browning" you see is Maillard, even when called "caramelizing."')),
-            h('div', { style: { overflowX: 'auto' } },
+            h('div', { tabIndex: 0, style: { overflowX: 'auto' } },
               h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: 12 } },
                 h('thead', null,
                   h('tr', { style: { borderBottom: '2px solid rgba(251,146,60,0.3)' } },
@@ -5484,7 +5484,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { marginTop: 10 } },
               h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.55, marginBottom: 14 } },
                 __alloT('stem.kitchenlab.same_chemistry_different_foods_each_ca', 'Same chemistry, different foods. Each carries its own characteristic flavor profile because amino acid + reducing sugar mixes differ.')),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: 12 } },
                 BROWNING_EXAMPLES.map(function(b, i) {
                   return h('div', { key: i,
                     style: { background: 'rgba(15,23,42,0.5)', borderTop: '1px solid rgba(100,116,139,0.3)', borderRight: '1px solid rgba(100,116,139,0.3)', borderBottom: '1px solid rgba(100,116,139,0.3)', borderLeft: '4px solid #fb923c', borderRadius: 10, padding: '12px 14px' } },
@@ -5503,7 +5503,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { marginTop: 10 } },
               h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.55, marginBottom: 14 } },
                 __alloT('stem.kitchenlab.the_acidity_of_your_food_dramatically_', 'The acidity of your food dramatically changes how fast Maillard runs. This is one of the most underused kitchen "cheat codes."')),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,260px), 1fr))', gap: 10 } },
                 PH_EFFECTS.map(function(p, i) {
                   var color = i === 0 ? '#fca5a5' : i === 1 ? '#94a3b8' : i === 2 ? '#86efac' : '#a78bfa';
                   return h('div', { key: i,
@@ -6636,7 +6636,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           })(),
 
           // Recipe cards
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 14 } },
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,280px), 1fr))', gap: 14 } },
             RECIPE_CATALOG.map(function(r) {
               var isCompleted = completed.indexOf(r.id) !== -1;
               var isPlayable = r.unlocked;
@@ -6731,7 +6731,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('span', { style: { fontWeight: 700 } }, n.label), h('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)' } }, ' ' + n.detail));
               })),
             renderCompareTrace(asWas.history, changed.history, asWas.snapshot.boilF, changed.snapshot.boilF),
-            h('div', { style: { overflowX: 'auto', marginTop: 10 } },
+            h('div', { tabIndex: 0, style: { overflowX: 'auto', marginTop: 10 } },
               h('table', { style: { borderCollapse: 'collapse', fontSize: 11, fontFamily: 'ui-monospace, Menlo, monospace', minWidth: 300 } },
                 h('thead', null, h('tr', null,
                   h('th', { scope: 'col', style: { textAlign: 'left', padding: '4px 10px 4px 0', color: 'var(--allo-stem-text-soft, #94a3b8)', fontWeight: 700, borderBottom: '1px solid rgba(100,116,139,0.3)' } }, ''),
@@ -6836,9 +6836,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ran ? h('div', { style: { marginTop: 14 } },
             h('div', { 'data-kl-bench-outcome': outcome, role: 'status', style: { fontSize: 13, fontWeight: 700, color: predRight === false ? '#fde68a' : '#86efac', marginBottom: 10, lineHeight: 1.5 } },
               (predWord ? 'You said ' + predWord + '. ' : '') + 'Result: ' + outcome + '.' + (predRight === true ? ' Called it.' : predRight === false ? ' Worth reading why.' : '')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 } }, side('A', choiceA, ra), side('B', choiceB, rb)),
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,260px), 1fr))', gap: 12 } }, side('A', choiceA, ra), side('B', choiceB, rb)),
             renderCompareTrace(ra.result.history, rb.result.history, ra.result.snapshot.boilF, rb.result.snapshot.boilF),
-            h('div', { style: { overflowX: 'auto', marginTop: 10 } },
+            h('div', { tabIndex: 0, style: { overflowX: 'auto', marginTop: 10 } },
               h('table', { style: { borderCollapse: 'collapse', fontSize: 11, fontFamily: 'ui-monospace, Menlo, monospace', minWidth: 320 } },
                 h('thead', null, h('tr', null,
                   h('th', { scope: 'col', style: { textAlign: 'left', padding: '4px 10px 4px 0', color: 'var(--allo-stem-text-soft, #94a3b8)', fontWeight: 700, borderBottom: '1px solid rgba(100,116,139,0.3)' } }, ''),
@@ -6931,7 +6931,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.55, margin: '0 0 12px' } },
             'Someone cooked this by the book with exactly one thing different, and it shows in the result. Read the trace and the numbers, then name the one thing.'),
           header, worksheetFallback,
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12, marginTop: 12 } },
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,260px), 1fr))', gap: 12, marginTop: 12 } },
             h('div', { style: { background: 'rgba(15,23,42,0.6)', border: '1px solid rgba(100,116,139,0.3)', borderRadius: 10, padding: '12px 14px', minWidth: 0 } },
               h('div', { style: { fontSize: 11, fontWeight: 800, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 6 } }, 'The plan: ' + rec.icon + ' ' + rec.name),
               h('ol', { style: { margin: 0, paddingLeft: 18, fontSize: 11, lineHeight: 1.6, color: 'var(--allo-stem-text, #e2e8f0)' } }, kase.plan.map(function(line, i) { return h('li', { key: i }, line); })),
@@ -7421,7 +7421,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20
             }
           },
-          h('div', { style: {
+          h('div', { tabIndex: 0, style: {
               maxWidth: 560, width: '100%',
               background: 'linear-gradient(135deg, #1c1410, #2a1d14)',
               border: '2px solid rgba(167,139,250,0.5)', borderRadius: 16,
@@ -8178,7 +8178,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   return h('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: 12, padding: '16px 0', textAlign: 'center', fontStyle: 'italic' } },
                     'No matches for "' + filter + '". Try a partial word or check spelling.');
                 }
-                return h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 10 } },
+                return h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,280px), 1fr))', gap: 10 } },
                   matches.map(function(g, i) {
                     var tagColor = g.tag === 'science' ? '#7dd3fc' :
                                    g.tag === 'principle' ? '#a78bfa' :
@@ -8286,7 +8286,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 12, lineHeight: 1.7 } },
                 h('p', { style: { margin: '0 0 12px 0' } },
                   __alloT('stem.kitchenlab.kitchen_lab_content_is_anchored_in_pub', 'Kitchen Lab content is anchored in publicly available food-safety guidance + culinary science references. Where temperatures or rules appear, the cited source is the authoritative one for the US:')),
-                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10 } },
+                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,260px), 1fr))', gap: 10 } },
                   [
                     { name: __alloT('stem.kitchenlab.usda_fsis', 'USDA FSIS'), topic: 'Safe cooking temps, meat handling, recall data', url: 'fsis.usda.gov' },
                     { name: __alloT('stem.kitchenlab.fda_food_code_2022', 'FDA Food Code 2022'), topic: 'Bacteria danger zone, cross-contamination, allergens-9 (FASTER Act 2023 added sesame)', url: 'fda.gov/food/retail-food-protection/fda-food-code' },
@@ -8578,9 +8578,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           '#kitchen-lab-region button:focus-visible,#kitchen-lab-region a:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}' +
           '#kitchen-lab-region [role=tab]{min-height:44px}' +
           '#kitchen-lab-region{--allo-stem-text:#e2e8f0;--allo-stem-text-soft:#94a3b8;}' +
-          '.theme-contrast #kitchen-lab-region{--allo-stem-text:#ffff00;--allo-stem-text-soft:#ffff00;}' +
-          '.theme-contrast #kitchen-lab-region .kl-telemetry-pill,.theme-contrast #kitchen-lab-region .kl-subject-badge,.theme-contrast #kitchen-lab-region .kl-preset-chip,.theme-contrast #kitchen-lab-region .kl-start-cta,.theme-contrast #kitchen-lab-region .kl-quick-lab{background:#000!important;color:#ffff00!important;border-color:#ffff00!important}' +
-          '.theme-contrast #kitchen-lab-region .kl-telemetry-pill strong{color:#ffff00!important}'),
+          '@media screen{.theme-contrast #kitchen-lab-region{--allo-stem-text:#ffff00;--allo-stem-text-soft:#ffff00;}}' +
+          '@media screen{.theme-contrast #kitchen-lab-region .kl-telemetry-pill,.theme-contrast #kitchen-lab-region .kl-subject-badge,.theme-contrast #kitchen-lab-region .kl-preset-chip,.theme-contrast #kitchen-lab-region .kl-start-cta,.theme-contrast #kitchen-lab-region .kl-quick-lab{background:#000!important;color:#ffff00!important;border-color:#ffff00!important}}' +
+          '@media screen{.theme-contrast #kitchen-lab-region .kl-telemetry-pill strong{color:#ffff00!important}}'),
         renderHeader(),
         renderTabs(),
         h('div', { role: 'tabpanel', id: 'stem-kitchen-panel-' + section, 'aria-labelledby': 'stem-kitchen-tab-' + section, tabIndex: 0, style: { padding: 20 } }, content),

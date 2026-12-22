@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const FILE = process.env.NUTRITIONLAB_FILE || 'stem_lab/stem_tool_nutritionlab.js';
@@ -31,8 +32,8 @@ afterEach(() => { unmount(); document.body.innerHTML = ''; });
 
 // The real list lengths, read from the file under test.
 function slice(startMarker, endMarker) {
-  const s = src.indexOf(startMarker);
-  const e = src.indexOf(endMarker, s);
+  const s = indexOfOrThrow(src, startMarker);
+  const e = indexOfOrThrow(src, endMarker, { from: s });
   return s >= 0 && e > s ? src.slice(s, e) : '';
 }
 const tileSrc = slice('var allTools = [', '\n    ];');

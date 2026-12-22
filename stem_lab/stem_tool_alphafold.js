@@ -218,7 +218,7 @@
       '.af-launcher[data-theme="light"] .af-route-card p{color:#334155;}',
       '.af-route-state{color:#cbd5e1;font-size:12px;font-weight:800;}',
       '.af-launcher[data-theme="light"] .af-route-state{color:#334155;}',
-      '.af-support-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:10px;}',
+      '.af-support-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(min(100%,260px),.8fr);gap:10px;}',
       '.af-details,.af-guardrail{border:1px solid #334155;border-radius:14px;background:#0f172a;color:#e2e8f0;}',
       '.af-launcher[data-theme="light"] .af-details{background:#ffffff;border-color:#cbd5e1;color:#0f172a;}',
       '.af-details summary{min-height:46px;padding:13px 15px;cursor:pointer;color:#f8fafc;font-size:13px;font-weight:850;}',
@@ -248,7 +248,7 @@
       '.theme-contrast .af-launcher :is(.af-fold-ribbon,.af-fold-segment,.af-residue-node),.af-launcher[data-theme="contrast"] :is(.af-fold-ribbon,.af-fold-segment,.af-residue-node){filter:none!important;}',
       '.theme-contrast .af-launcher :is(.af-fold-beacon,.af-ribbon-shimmer,.af-emb-shimmer,.af-bar-glint,.af-spectrum-sheen,.af-pae-sheen),.af-launcher[data-theme="contrast"] :is(.af-fold-beacon,.af-ribbon-shimmer,.af-emb-shimmer,.af-bar-glint,.af-spectrum-sheen,.af-pae-sheen){display:none!important;}',
       '.theme-contrast .af-launcher :is(.af-residue-node,.af-fold-spine,.af-hbond-arc,.af-pae-diag,.af-pae-cell-active,.af-status-dot),.af-launcher[data-theme="contrast"] :is(.af-residue-node,.af-fold-spine,.af-hbond-arc,.af-pae-diag,.af-pae-cell-active,.af-status-dot){animation:none!important;}',
-      '@media(forced-colors:active){.af-fold-ribbon,.af-fold-segment,.af-residue-node{filter:none!important;}.af-fold-beacon,.af-ribbon-shimmer,.af-emb-shimmer,.af-bar-glint,.af-spectrum-sheen,.af-pae-sheen{display:none!important;}.af-residue-node,.af-fold-spine,.af-hbond-arc,.af-pae-diag,.af-pae-cell-active,.af-status-dot{animation:none!important;}}'
+      '@media(forced-colors:active){.af-fold-ribbon,.af-fold-segment,.af-residue-node{filter:none!important;}.af-fold-beacon,.af-ribbon-shimmer,.af-emb-shimmer,.af-bar-glint,.af-spectrum-sheen,.af-pae-sheen{display:none!important;}.af-residue-node,.af-fold-spine,.af-hbond-arc,.af-pae-diag,.af-pae-cell-active,.af-status-dot{animation:none!important;}[data-stem-tool-shell="alphaFoldExplorer"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell="alphaFoldExplorer"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}'
     ].join('\n');
     if (document.head) document.head.appendChild(alphaFoldStyle);
   }

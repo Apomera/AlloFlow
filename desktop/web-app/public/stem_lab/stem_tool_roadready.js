@@ -134,7 +134,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.rr-learning-path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}.rr-learning-path button{display:flex;flex-direction:column;gap:8px;padding:18px;text-align:left;border:1px solid var(--allo-stem-border,#334155);border-radius:14px;background:var(--allo-stem-panel,#111827);color:var(--allo-stem-text,#e2e8f0);cursor:pointer;min-height:132px}.rr-learning-path strong{font-size:16px}.rr-learning-path small{font-size:13px;line-height:1.5;color:var(--allo-stem-text-soft,#94a3b8)}.rr-step-number{font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--rr-cyan,#22d3ee)}.rr-rule-brief{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rr-rule-brief article{padding:14px;border-radius:12px;background:var(--allo-stem-canvas,#0f172a);border:1px solid var(--allo-stem-border,#334155)}.rr-rule-brief h4{font-size:14px;margin:10px 0 6px}.rr-rule-brief p{font-size:13px;line-height:1.55;margin:0;color:var(--allo-stem-text-soft,#cbd5e1)}.rr-drive-dock{padding:6px;border-radius:12px;background:rgba(8,15,28,.92);border:1px solid #475569;box-shadow:0 6px 24px #0005}.rr-drive-dock button{min-height:38px}' +
       '@media(max-width:560px){.rr-drive-shell .touch-controls{bottom:calc(168px + env(safe-area-inset-bottom, 0px))!important}.rr-learning-path,.rr-rule-brief{grid-template-columns:1fr}.rr-learning-path button{min-height:0;padding:15px}.rr-rule-brief article{padding:14px}.rr-rule-brief h4{margin-top:4px}}' +
       ".rr-lesson-shell{padding:24px;max-width:1000px;margin:0 auto;color:var(--allo-stem-text,#e2e8f0)}.rr-lesson-shell *{box-sizing:border-box}.rr-lesson-shell button:focus-visible,[data-rr-view=\"scenarioBriefing\"] button:focus-visible{outline:3px solid var(--rr-amber,#fbbf24);outline-offset:3px}.rr-back-link{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--rr-blue,#60a5fa);background:none;border:0;cursor:pointer;font-size:13px;font-weight:700}.rr-lesson-eyebrow{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--rr-cyan,#22d3ee)}.rr-lesson-shell h2{font-size:clamp(25px,4vw,34px);letter-spacing:-.035em;margin:6px 0 8px;line-height:1.15}.rr-lesson-intro{font-size:14px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8);margin:0 0 22px;max-width:620px}.rr-vehicle-picker{padding:18px;border:1px solid var(--allo-stem-border,#334155);border-radius:16px;background:var(--allo-stem-panel,#111827);margin-bottom:28px}.rr-vehicle-picker h3{font-size:15px;margin:0 0 12px}.rr-vehicle-options{display:flex;flex-wrap:wrap;gap:8px}.rr-vehicle-options button{display:flex;align-items:center;gap:7px;min-height:44px;padding:9px 13px;border:1px solid var(--allo-stem-border,#334155);border-radius:9px;background:var(--allo-stem-canvas,#0f172a);color:var(--allo-stem-text,#e2e8f0);font-size:13px;font-weight:700;cursor:pointer}.rr-vehicle-options button[aria-pressed=\"true\"]{border-color:var(--rr-cyan,#22d3ee);box-shadow:inset 0 0 0 1px var(--rr-cyan,#22d3ee);background:color-mix(in srgb,var(--rr-cyan,#22d3ee) 12%,var(--allo-stem-canvas,#0f172a))}.rr-vehicle-picker p{font-size:13px;line-height:1.55;margin:12px 0 8px;color:var(--allo-stem-text-soft,#94a3b8)}.rr-vehicle-picker details{font-size:12px;color:var(--allo-stem-text-soft,#94a3b8);line-height:1.6}.rr-vehicle-picker summary{cursor:pointer;padding:5px 0;width:fit-content}.rr-lesson-group{margin:0 0 28px}.rr-lesson-group>header{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}.rr-lesson-group h3{font-size:19px;letter-spacing:-.02em;margin:0}.rr-lesson-group>header p{font-size:13px;color:var(--allo-stem-text-soft,#94a3b8);margin:0}.rr-lesson-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.rr-lesson-card{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:18px;text-align:left;border:1px solid var(--allo-stem-border,#334155);border-radius:14px;background:var(--allo-stem-panel,#111827);color:var(--allo-stem-text,#e2e8f0);cursor:pointer}@media(hover:hover){.rr-lesson-card:hover{border-color:var(--rr-cyan,#22d3ee);box-shadow:0 5px 18px #0002}.rr-vehicle-options button:hover{border-color:var(--rr-cyan,#22d3ee)}}.rr-lesson-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.rr-lesson-difficulty{font-size:11px;font-weight:700;color:var(--allo-stem-text-soft,#94a3b8)}.rr-limit-sign{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;width:54px;min-height:65px;border:2px solid #0f172a;outline:1px solid #cbd5e1;outline-offset:2px;border-radius:5px;background:#fff;color:#111827;padding:5px;line-height:1;box-shadow:0 3px 8px #0002}.rr-limit-sign small{font-size:8px;font-weight:800;letter-spacing:.04em}.rr-limit-sign strong{font-size:29px;letter-spacing:-.05em;margin:3px 0}.rr-limit-sign em{font-size:8px;font-weight:700;font-style:normal}.rr-lesson-name{font-size:18px;font-weight:800;line-height:1.25;letter-spacing:-.02em}.rr-lesson-skill{font-size:12px;font-weight:700;color:var(--rr-cyan,#22d3ee);margin-top:5px}.rr-lesson-description{font-size:13px;line-height:1.55;color:var(--allo-stem-text-soft,#94a3b8)}.rr-lesson-meta{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--allo-stem-text-soft,#94a3b8);text-transform:capitalize}.rr-lesson-meta span{padding:4px 7px;border:1px solid var(--allo-stem-border,#334155);border-radius:5px}.rr-lesson-goal{margin-top:auto;padding-top:12px;border-top:1px solid var(--allo-stem-border,#334155);font-size:12px;line-height:1.5}.rr-lesson-goal strong{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--allo-stem-text-soft,#94a3b8);margin-bottom:4px}.rr-lesson-open{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:var(--rr-blue,#60a5fa)}.rr-lesson-open small{font-size:11px;font-weight:500;color:var(--allo-stem-text-soft,#94a3b8)}.rr-briefing-steps{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:4px 0 18px;list-style:none;font-size:12px;color:var(--allo-stem-text-soft,#94a3b8)}.rr-briefing-steps li{display:flex;gap:7px;align-items:center}.rr-briefing-steps span{display:grid;place-items:center;width:23px;height:23px;border:1px solid var(--allo-stem-border,#475569);border-radius:50%;font-size:10px;font-weight:800}.rr-briefing-steps [aria-current=\"step\"]{font-weight:800;color:var(--rr-cyan,#22d3ee)}.rr-briefing-steps [aria-current=\"step\"] span{border-color:currentColor}.rr-briefing-header{padding:24px;background:linear-gradient(120deg,rgba(14,116,144,.18),transparent);border-bottom:1px solid var(--allo-stem-border,#334155);display:flex;align-items:center;gap:20px}.rr-briefing-header>div{min-width:0;flex:1}.rr-briefing-header h2{margin:5px 0 8px;font-size:clamp(24px,4vw,32px);letter-spacing:-.035em;line-height:1.15}.rr-briefing-header p{margin:0;font-size:14px;line-height:1.5;color:var(--allo-stem-text-soft,#94a3b8)}.rr-briefing-body{padding:22px;display:grid;gap:22px}.rr-briefing-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rr-briefing-vehicle{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;font-size:13px;padding:12px 14px;border:1px solid var(--allo-stem-border,#334155);border-radius:10px;background:var(--allo-stem-canvas,#0f172a)}.rr-briefing-vehicle small{display:block;color:var(--allo-stem-text-soft,#94a3b8);font-size:11px;margin-bottom:3px}.rr-briefing-vehicle>div{flex:1;min-width:130px}.rr-briefing-vehicle button{min-height:36px;padding:5px 10px;border:1px solid var(--allo-stem-border,#475569);border-radius:7px;background:transparent;color:var(--rr-blue,#60a5fa);font-size:12px;font-weight:700;cursor:pointer}@media(max-width:420px){.rr-briefing-vehicle button{width:100%;min-height:44px}.rr-briefing-body>div:last-child>button{flex:1 1 220px}}@media(max-width:560px){.rr-lesson-shell{padding:16px}.rr-vehicle-picker{padding:14px}.rr-vehicle-options button{flex:1 1 130px}.rr-briefing-header{padding:18px;gap:14px}.rr-briefing-body{padding:16px}.rr-briefing-header .rr-limit-sign{width:48px}.rr-lesson-card{padding:16px}}" +
-      ".rr-parking-shell{padding:18px;max-width:1020px;margin:0 auto;color:var(--allo-stem-text,#e2e8f0)}.rr-parking-shell *{box-sizing:border-box}.rr-parking-shell h2{font-size:27px;letter-spacing:-.03em;margin:8px 0}.rr-parking-intro{font-size:13px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8);margin:0 0 18px}.rr-parking-workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(270px,1fr);gap:18px;align-items:start}.rr-parking-scene{padding:10px;border:1px solid var(--allo-stem-border,#475569);border-radius:14px;background:var(--allo-stem-canvas,#0f172a)}.rr-parking-scene canvas{width:100%;height:auto;aspect-ratio:420/320;display:block;border-radius:8px}.rr-parking-scene-heading{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 2px 10px;font-size:12px;font-weight:700}.rr-parking-scene-heading span{color:var(--allo-stem-text-soft,#94a3b8);font-weight:400}.rr-parking-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:12px 2px 4px;color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-legend span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;background:#22d3ee;margin-right:6px}.rr-parking-legend span:last-child:before{background:transparent;border:1px dashed #4ade80}.rr-parking-key-help{font-size:12px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8);margin:10px 2px 2px}.rr-parking-sidebar{display:grid;gap:14px}.rr-parking-readout{padding:15px;background:var(--allo-stem-panel,#111827);border:1px solid var(--allo-stem-border,#334155);border-radius:14px}.rr-parking-response{display:grid;gap:5px;padding:10px 12px;margin-bottom:12px;border-radius:9px;background:rgba(14,116,144,.12);font-size:12px}.rr-parking-response strong{font-size:13px;color:var(--rr-cyan,#22d3ee)}.rr-parking-response span{color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-steering-track{position:relative;height:4px;background:var(--allo-stem-border,#475569);margin:6px 5px;border-radius:4px}.rr-parking-steering-track:after{content:'';position:absolute;left:50%;top:-3px;height:10px;width:1px;background:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-steering-track i{position:absolute;top:-3px;width:10px;height:10px;transform:translateX(-50%);border-radius:50%;background:var(--rr-cyan,#22d3ee);z-index:1}.rr-parking-readout h3{font-size:14px;margin:0 0 12px;font-weight:800}.rr-parking-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rr-parking-metrics>div{min-width:0;border:1px solid var(--allo-stem-border,#334155);border-radius:9px;padding:10px;background:var(--allo-stem-canvas,#0f172a)}.rr-parking-metrics dt{font-size:11px;color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-metrics dd{font-size:21px;font-weight:800;margin:5px 0;letter-spacing:-.02em}.rr-parking-metrics small{font-size:11px;line-height:1.4;color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-readiness{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.45;background:rgba(14,116,144,.12);border:1px solid var(--allo-stem-border,#334155)}.rr-parking-readiness[data-ready=\"true\"]{border-color:var(--rr-cyan,#22d3ee);color:var(--rr-cyan,#22d3ee)}.rr-parking-coach{padding:15px;border:1px solid var(--allo-stem-border,#334155);background:var(--allo-stem-panel,#111827);border-radius:14px;font-size:13px;line-height:1.6}.rr-parking-coach h3{font-size:14px;margin:0 0 8px;font-weight:800}.rr-parking-coach p{margin:0 0 10px}.rr-parking-coach small{font-size:12px;color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-shell button:focus-visible{outline:3px solid var(--rr-amber,#fbbf24);outline-offset:3px}@media(max-width:680px){.rr-parking-shell{padding:14px}.rr-parking-workspace{grid-template-columns:minmax(0,1fr)}.rr-parking-sidebar>[role=group]{order:0}.rr-parking-shell h2{font-size:24px}.rr-parking-scene{max-width:460px;width:100%;margin:auto}}" +
+      ".rr-parking-shell{padding:18px;max-width:1020px;margin:0 auto;color:var(--allo-stem-text,#e2e8f0)}.rr-parking-shell *{box-sizing:border-box}.rr-parking-shell h2{font-size:27px;letter-spacing:-.03em;margin:8px 0}.rr-parking-intro{font-size:13px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8);margin:0 0 18px}.rr-parking-workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(min(100%,270px),1fr);gap:18px;align-items:start}.rr-parking-scene{padding:10px;border:1px solid var(--allo-stem-border,#475569);border-radius:14px;background:var(--allo-stem-canvas,#0f172a)}.rr-parking-scene canvas{width:100%;height:auto;aspect-ratio:420/320;display:block;border-radius:8px}.rr-parking-scene-heading{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 2px 10px;font-size:12px;font-weight:700}.rr-parking-scene-heading span{color:var(--allo-stem-text-soft,#94a3b8);font-weight:400}.rr-parking-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:12px 2px 4px;color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-legend span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;background:#22d3ee;margin-right:6px}.rr-parking-legend span:last-child:before{background:transparent;border:1px dashed #4ade80}.rr-parking-key-help{font-size:12px;line-height:1.6;color:var(--allo-stem-text-soft,#94a3b8);margin:10px 2px 2px}.rr-parking-sidebar{display:grid;gap:14px}.rr-parking-readout{padding:15px;background:var(--allo-stem-panel,#111827);border:1px solid var(--allo-stem-border,#334155);border-radius:14px}.rr-parking-response{display:grid;gap:5px;padding:10px 12px;margin-bottom:12px;border-radius:9px;background:rgba(14,116,144,.12);font-size:12px}.rr-parking-response strong{font-size:13px;color:var(--rr-cyan,#22d3ee)}.rr-parking-response span{color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-steering-track{position:relative;height:4px;background:var(--allo-stem-border,#475569);margin:6px 5px;border-radius:4px}.rr-parking-steering-track:after{content:'';position:absolute;left:50%;top:-3px;height:10px;width:1px;background:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-steering-track i{position:absolute;top:-3px;width:10px;height:10px;transform:translateX(-50%);border-radius:50%;background:var(--rr-cyan,#22d3ee);z-index:1}.rr-parking-readout h3{font-size:14px;margin:0 0 12px;font-weight:800}.rr-parking-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rr-parking-metrics>div{min-width:0;border:1px solid var(--allo-stem-border,#334155);border-radius:9px;padding:10px;background:var(--allo-stem-canvas,#0f172a)}.rr-parking-metrics dt{font-size:11px;color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-metrics dd{font-size:21px;font-weight:800;margin:5px 0;letter-spacing:-.02em}.rr-parking-metrics small{font-size:11px;line-height:1.4;color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-readiness{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.45;background:rgba(14,116,144,.12);border:1px solid var(--allo-stem-border,#334155)}.rr-parking-readiness[data-ready=\"true\"]{border-color:var(--rr-cyan,#22d3ee);color:var(--rr-cyan,#22d3ee)}.rr-parking-coach{padding:15px;border:1px solid var(--allo-stem-border,#334155);background:var(--allo-stem-panel,#111827);border-radius:14px;font-size:13px;line-height:1.6}.rr-parking-coach h3{font-size:14px;margin:0 0 8px;font-weight:800}.rr-parking-coach p{margin:0 0 10px}.rr-parking-coach small{font-size:12px;color:var(--allo-stem-text-soft,#94a3b8)}.rr-parking-shell button:focus-visible{outline:3px solid var(--rr-amber,#fbbf24);outline-offset:3px}@media(max-width:680px){.rr-parking-shell{padding:14px}.rr-parking-workspace{grid-template-columns:minmax(0,1fr)}.rr-parking-sidebar>[role=group]{order:0}.rr-parking-shell h2{font-size:24px}.rr-parking-scene{max-width:460px;width:100%;margin:auto}}" +
       '.touch-controls button{min-width:44px;min-height:44px}' +
       '[dir="rtl"] .rr-learning-path button,[dir="rtl"] .rr-lesson-card{text-align:right}[dir="rtl"] .rr-parking-legend span:before{margin-right:0;margin-left:6px}' +
       '#roadready-certificate{box-sizing:border-box}' +
@@ -11905,7 +11905,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var timer = setInterval(function() { if (typeof document !== 'undefined' && document.hidden) return; setReadings(parkingPracticeMetrics(props.carRef.current, props.scenario)); }, 200);
       return function() { clearInterval(timer); };
     }, [props.carRef, props.scenario]);
-    var metric = function(label, value, hint, wide) { return h('div', { key: label, style: wide ? { gridColumn: '1 / -1' } : undefined }, h('dt', null, label), h('dd', null, value), h('small', null, hint)); };
+    var metric = function(label, value, hint, wide) { return h('div', { key: label, style: wide ? { gridColumn: '1 / -1' } : undefined }, h('dt', null, label), h('dd', null, value, h('small', { style: { display: 'block', fontWeight: 400, letterSpacing: 'normal', marginTop: 4 } }, hint))); };
     return h('section', { className: 'rr-parking-readout', 'aria-label': tr('stem.roadready.live_parking_measurements','Live parking measurements') },
       h('h3', null, 'Check your position'),
       h('div', { className: 'rr-parking-response', 'aria-label': tr('stem.roadready.car_response','Car response') },
@@ -12113,8 +12113,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var gfx = canvas.getContext('2d');
       rrCanvasRtl(gfx); // RTL: Arabic labels read right to left, boxes unchanged
       var lastT = performance.now();
+      var drillDisposed = false;
 
       var step = function(now) {
+        if (drillDisposed) return;
+        if (typeof document !== 'undefined' && document.hidden) { animRef.current = 0; return; }
         var dt = Math.min(0.05, (now - lastT) / 1000);
         lastT = now;
         timeRef.current += dt;
@@ -12293,8 +12296,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         gfx.fillText('R = reset', 20, 60);
       };
 
-      animRef.current = requestAnimationFrame(step);
-      return function() { if (animRef.current) cancelAnimationFrame(animRef.current); };
+      var onDrillVis = function() {
+        if (typeof document === 'undefined') return;
+        if (document.hidden) {
+          if (animRef.current) { cancelAnimationFrame(animRef.current); animRef.current = 0; }
+        } else if (!drillDisposed && !animRef.current) {
+          lastT = performance.now();
+          animRef.current = requestAnimationFrame(step);
+        }
+      };
+      if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onDrillVis);
+      if (!(typeof document !== 'undefined' && document.hidden)) animRef.current = requestAnimationFrame(step);
+      return function() {
+        drillDisposed = true;
+        if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onDrillVis);
+        if (animRef.current) cancelAnimationFrame(animRef.current);
+      };
     }, [scn.id]);
 
     return h('div', { 'data-rr-drill': 'true', tabIndex: -1, className: 'rr-page', style: { padding: '14px', maxWidth: '760px', margin: '0 auto' } },
@@ -12419,8 +12436,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var gfx = canvas.getContext('2d');
       rrCanvasRtl(gfx); // RTL: Arabic labels read right to left, boxes unchanged
       var lastT = performance.now();
+      var drillDisposed = false;
 
       var step = function(now) {
+        if (drillDisposed) return;
+        if (typeof document !== 'undefined' && document.hidden) { animRef.current = 0; return; }
         var dt = Math.min(0.05, (now - lastT) / 1000);
         lastT = now;
         timeRef.current += dt;
@@ -12542,8 +12562,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
       };
 
-      animRef.current = requestAnimationFrame(step);
+      var onDrillVis = function() {
+        if (typeof document === 'undefined') return;
+        if (document.hidden) {
+          if (animRef.current) { cancelAnimationFrame(animRef.current); animRef.current = 0; }
+        } else if (!drillDisposed && !animRef.current) {
+          lastT = performance.now();
+          animRef.current = requestAnimationFrame(step);
+        }
+      };
+      if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onDrillVis);
+      if (!(typeof document !== 'undefined' && document.hidden)) animRef.current = requestAnimationFrame(step);
       return function() {
+        drillDisposed = true;
+        if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onDrillVis);
         if (animRef.current) cancelAnimationFrame(animRef.current);
       };
     }, [st]);
@@ -12771,7 +12803,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
       // Keep authored maneuver physics at 60 ticks/second on every display.
       var drillClock = { last: performance.now(), remainder: 0 };
+      var drillDisposed = false;
       var step = function(now) {
+        if (drillDisposed) return;
+        if (typeof document !== 'undefined' && document.hidden) { animRef.current = 0; return; }
         var ticks = drivingDrillTicks(drillClock, typeof now === 'number' ? now : performance.now());
         for (var tick = 0; tick < ticks && !doneRef.current; tick++) update();
         render();
@@ -12862,8 +12897,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
       };
 
-      animRef.current = requestAnimationFrame(step);
-      return function() { if (animRef.current) cancelAnimationFrame(animRef.current); };
+      var onDrillVis = function() {
+        if (typeof document === 'undefined') return;
+        if (document.hidden) {
+          if (animRef.current) { cancelAnimationFrame(animRef.current); animRef.current = 0; }
+        } else if (!drillDisposed && !animRef.current) {
+          drillClock.last = performance.now();
+          animRef.current = requestAnimationFrame(step);
+        }
+      };
+      if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onDrillVis);
+      if (!(typeof document !== 'undefined' && document.hidden)) animRef.current = requestAnimationFrame(step);
+      return function() {
+        drillDisposed = true;
+        if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onDrillVis);
+        if (animRef.current) cancelAnimationFrame(animRef.current);
+      };
     }, []);
 
     return h('div', { 'data-rr-drill': 'true', tabIndex: -1, style: { padding: '14px', maxWidth: '900px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
@@ -13041,7 +13090,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       rrCanvasRtl(gfx); // RTL: Arabic labels read right to left, boxes unchanged
       // Keep authored maneuver physics at 60 ticks/second on every display.
       var drillClock = { last: performance.now(), remainder: 0 };
+      var drillDisposed = false;
       var step = function(now) {
+        if (drillDisposed) return;
+        if (typeof document !== 'undefined' && document.hidden) { animRef.current = 0; return; }
         var ticks = drivingDrillTicks(drillClock, typeof now === 'number' ? now : performance.now());
         for (var tick = 0; tick < ticks && !doneRef.current; tick++) update();
         render();
@@ -13127,8 +13179,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         gfx.restore();
 
       };
-      animRef.current = requestAnimationFrame(step);
-      return function() { if (animRef.current) cancelAnimationFrame(animRef.current); };
+      var onDrillVis = function() {
+        if (typeof document === 'undefined') return;
+        if (document.hidden) {
+          if (animRef.current) { cancelAnimationFrame(animRef.current); animRef.current = 0; }
+        } else if (!drillDisposed && !animRef.current) {
+          drillClock.last = performance.now();
+          animRef.current = requestAnimationFrame(step);
+        }
+      };
+      if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onDrillVis);
+      if (!(typeof document !== 'undefined' && document.hidden)) animRef.current = requestAnimationFrame(step);
+      return function() {
+        drillDisposed = true;
+        if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onDrillVis);
+        if (animRef.current) cancelAnimationFrame(animRef.current);
+      };
     }, []);
 
     return h('div', { 'data-rr-drill': 'true', tabIndex: -1, style: { padding: '14px', maxWidth: '900px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
@@ -18303,7 +18369,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var step = function(now) {
           if (loopDisposed || !drivingRef.current) return;
           if (typeof document !== 'undefined' && document.hidden) {
-            animRef.current = requestAnimationFrame(step);
+            animRef.current = null;
             return;
           }
           var fault = driveFaultRef.current;
@@ -18329,6 +18395,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             if (!loopDisposed && drivingRef.current) animRef.current = requestAnimationFrame(step);
           }
         };
+        var onDriveVis = function() {
+          if (typeof document === 'undefined') return;
+          if (document.hidden) {
+            if (animRef.current) { cancelAnimationFrame(animRef.current); animRef.current = null; }
+          } else if (!loopDisposed && drivingRef.current && !animRef.current) {
+            animRef.current = requestAnimationFrame(step);
+          }
+        };
+        if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onDriveVis);
         if (typeof window !== 'undefined' && window.__testHooks && window.__testHooks.roadReady) {
           window.__testHooks.roadReady.driveLoop = {
             step: function(now) { return step(now); },
@@ -37555,6 +37630,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           loopDisposed = true;
           drivingRef.current = false;
           keysRef.current = {};
+          if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onDriveVis);
           if (animRef.current) cancelAnimationFrame(animRef.current);
           animRef.current = null;
           window.removeEventListener('resize', onResize);
@@ -39059,7 +39135,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rr-mission-complete-title', 'aria-describedby': 'rr-mission-complete-desc',
             style: { position: 'absolute', inset: 0, background: 'rgba(2,6,23,0.8)', zIndex: 32, display: 'grid', placeItems: 'center', padding: '18px', backdropFilter: 'blur(5px)' }
           },
-            h('div', { className: 'rr-mission-dialog-card', style: { width: 'min(460px, 100%)', maxHeight: 'calc(100% - 12px)', overflowY: 'auto', boxSizing: 'border-box', borderRadius: '16px', padding: '22px', background: 'var(--allo-stem-panel, #0f172a)', border: '2px solid ' + (missionComplete.passed ? '#4ade80' : '#fbbf24'), boxShadow: '0 20px 60px rgba(0,0,0,0.45)' } },
+            h('div', { className: 'rr-mission-dialog-card', tabIndex: 0, style: { width: 'min(460px, 100%)', maxHeight: 'calc(100% - 12px)', overflowY: 'auto', boxSizing: 'border-box', borderRadius: '16px', padding: '22px', background: 'var(--allo-stem-panel, #0f172a)', border: '2px solid ' + (missionComplete.passed ? '#4ade80' : '#fbbf24'), boxShadow: '0 20px 60px rgba(0,0,0,0.45)' } },
               h('div', { style: { color: missionComplete.passed ? 'var(--rr-green, #4ade80)' : 'var(--rr-amber, #fbbf24)', fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.1em' } }, missionComplete.passed ? 'Mission passed' : 'Segment complete · review needed'),
               h('h2', { id: 'rr-mission-complete-title', style: { margin: '5px 0 4px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '22px' } }, missionComplete.mission.title),
               h('p', { id: 'rr-mission-complete-desc', style: { margin: '0 0 13px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '12px', lineHeight: 1.5 } }, 'The car is safely paused. Your debrief will show one strength and the best next practice focus.'),
@@ -39080,7 +39156,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rr-pause-title', 'aria-describedby': 'rr-pause-desc',
             style: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', background: 'rgba(0,0,0,0.75)', zIndex: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', animation: reducedMotionRef.current ? 'none' : 'rr-fade-in 0.3s ease-out', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)' }
           },
-            h('div', { className: 'rr-pause-dialog-card', style: { background: 'linear-gradient(135deg, rgba(15,23,42,0.95), rgba(2,6,23,0.95))', borderRadius: '18px', padding: 'clamp(20px, 5vw, 36px) clamp(20px, 6vw, 44px)', border: '2px solid #22d3ee', boxShadow: '0 20px 60px rgba(34,211,238,0.3)', textAlign: 'center', width: 'min(420px, calc(100% - 24px))', maxHeight: 'calc(100% - 24px)', overflowY: 'auto', boxSizing: 'border-box' } },
+            h('div', { className: 'rr-pause-dialog-card', tabIndex: 0, style: { background: 'linear-gradient(135deg, rgba(15,23,42,0.95), rgba(2,6,23,0.95))', borderRadius: '18px', padding: 'clamp(20px, 5vw, 36px) clamp(20px, 6vw, 44px)', border: '2px solid #22d3ee', boxShadow: '0 20px 60px rgba(34,211,238,0.3)', textAlign: 'center', width: 'min(420px, calc(100% - 24px))', maxHeight: 'calc(100% - 24px)', overflowY: 'auto', boxSizing: 'border-box' } },
               h('div', { style: { fontSize: '64px', marginBottom: '12px', animation: reducedMotionRef.current ? 'none' : 'rr-pulse-soft 2s ease-in-out infinite' }, 'aria-hidden': 'true' }, '⏸'),
               h('h2', { id: 'rr-pause-title', style: { fontSize: '28px', fontWeight: 900, color: 'var(--rr-cyan, #22d3ee)', margin: '0 0 8px 0', letterSpacing: '0.12em' } }, 'PAUSED'),
               h('div', { id: 'rr-pause-desc', style: { fontSize: '12px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '22px' } }, __alloT('stem.roadready.take_a_breath_check_your_mirrors_plan_', 'Take a breath. Check your mirrors. Plan your next move.')),
@@ -39109,7 +39185,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'rr-drive-fault-title', 'aria-describedby': 'rr-drive-fault-desc', 'data-rr-drive-fault': 'true',
             style: { position: 'absolute', inset: 0, background: 'rgba(2,6,23,0.85)', zIndex: 34, display: 'grid', placeItems: 'center', padding: '18px' }
           },
-            h('div', { style: { width: 'min(420px, 100%)', maxHeight: 'calc(100% - 12px)', overflowY: 'auto', boxSizing: 'border-box', borderRadius: '16px', padding: '22px', background: '#0f172a', border: '2px solid #fbbf24', color: '#e2e8f0', textAlign: 'center' } },
+            h('div', { tabIndex: 0, style: { width: 'min(420px, 100%)', maxHeight: 'calc(100% - 12px)', overflowY: 'auto', boxSizing: 'border-box', borderRadius: '16px', padding: '22px', background: '#0f172a', border: '2px solid #fbbf24', color: '#e2e8f0', textAlign: 'center' } },
               h('h2', { id: 'rr-drive-fault-title', style: { margin: '0 0 8px', fontSize: '20px', color: '#fbbf24' } }, __alloT('stem.roadready.drive_fault_title', 'The drive stopped')),
               h('p', { id: 'rr-drive-fault-desc', style: { margin: '0 0 16px', fontSize: '14px', lineHeight: 1.5 } }, __alloT('stem.roadready.drive_fault_text', 'Something went wrong in the drive. You can keep going or go back to the menu.')),
               h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' } },
@@ -41263,7 +41339,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             __alloT('stem.roadready.no_errors_marked_great_drive_keep_prac', '🌟 No errors marked! Great drive — keep practicing similar scenarios.')
           ),
           // Timeline
-          rrList(pr.errors).length > 0 ? h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px', maxHeight: '200px', overflowY: 'auto' } },
+          rrList(pr.errors).length > 0 ? h('div', { tabIndex: 0, style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px', maxHeight: '200px', overflowY: 'auto' } },
             h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '6px' } }, 'TIMELINE'),
             rrList(pr.errors).map(function(e, i) {
               var mm = Math.floor(e.t / 60); var ss = Math.floor(e.t % 60);
@@ -41401,7 +41477,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   __alloT('stem.roadready.clean_drive_no_deductions_recorded', '🌟 Clean drive — no deductions recorded.')
           ),
           // Timeline
-          ded.length > 0 ? h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px', maxHeight: '220px', overflowY: 'auto' } },
+          ded.length > 0 ? h('div', { tabIndex: 0, style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px', maxHeight: '220px', overflowY: 'auto' } },
             h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '6px' } }, 'TIMELINE'),
             ded.map(function(e, i) {
               var mm = Math.floor(e.t / 60); var ss = Math.floor(e.t % 60);
@@ -41572,7 +41648,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           h('div', { style: { marginBottom: '16px' } },
             h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, cfg.factsTitle || 'Key rules'),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               cfg.facts.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
                   h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
@@ -41987,7 +42063,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Quick-facts carousel
           h('div', { style: { marginBottom: '16px' } },
             h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.before_the_drill_six_things_to_know', 'Before the drill: six things to know')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               MOOSE_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
                   h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
@@ -42161,7 +42237,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           h('div', { style: { marginBottom: '16px' } },
             h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.key_rules', 'Key rules')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               EMG_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
                   h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
@@ -42320,7 +42396,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           h('div', { style: { marginBottom: '16px' } },
             h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.key_rules_2', 'Key rules')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               BUS_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
                   h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
@@ -42493,7 +42569,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           h('div', { style: { marginBottom: '16px' } },
             h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.before_the_drill_four_things_to_know', 'Before the drill: four things to know')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               RR_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
                   h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
@@ -42668,7 +42744,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           h('div', { style: { marginBottom: '16px' } },
             h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.before_the_drill_six_things_to_know_2', 'Before the drill: six things to know')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               WINTER_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
                   h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
@@ -42841,7 +42917,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           h('div', { style: { marginBottom: '16px' } },
             h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.key_rules_3', 'Key rules')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               CONSTR_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
                   h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
@@ -43014,7 +43090,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           h('div', { style: { marginBottom: '16px' } },
             h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.the_maine_gdl_system', 'The Maine GDL system')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '8px' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               GDL_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
                   h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
@@ -44639,7 +44715,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             )
           ),
           // Key facts grid
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '10px', marginBottom: '14px' } },
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: '10px', marginBottom: '14px' } },
             [
               { icon: '🚴', title: __alloT('stem.roadready.cyclists_are_vehicles', 'Cyclists are vehicles'), body: 'They can use the full lane, not just the shoulder. Especially when road surface or lane width makes shoulder-riding unsafe. Do NOT honk at cyclists taking the lane — they\'re legal.' },
               { icon: '🏍️', title: __alloT('stem.roadready.motorcyclists_swerve_for_reasons', 'Motorcyclists swerve for reasons'), body: __alloT('stem.roadready.what_looks_like_reckless_lane_weaving_', 'What looks like reckless lane weaving is usually: avoiding potholes, gravel, oil spots, grates, debris. A pothole that barely registers in your sedan can throw a motorcycle rider.') },
@@ -44860,7 +44936,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Results
           filtered.length === 0 ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '8px', padding: '28px', textAlign: 'center', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '12px' } },
             __alloT('stem.roadready.no_matches_try_different_keywords_or_s', 'No matches. Try different keywords or switch to "All".')
-          ) : h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '10px' } },
+          ) : h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '10px' } },
             filtered.map(function(f) {
               return h('button', { key: f.view, type: 'button', onClick: function() { upd('view', f.view); },
                 style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '8px', padding: '12px', minHeight: '104px', boxSizing: 'border-box', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', textAlign: 'left', display: 'flex', gap: '10px', alignItems: 'flex-start' }
@@ -48898,7 +48974,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         ctx.React.createElement('details', { style: { marginTop: '14px', textAlign: 'left' } },
           ctx.React.createElement('summary', { style: { fontSize: '12px', color: 'var(--allo-stem-text-soft, #94a3b8)', cursor: 'pointer' } }, __alloT('stem.roadready.error_screen_details', 'Details for an adult')),
           ctx.React.createElement('p', { style: { fontSize: '12px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px' } }, String(renderErr.message || renderErr)),
-          ctx.React.createElement('pre', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px', textAlign: 'left', maxHeight: '200px', overflow: 'auto', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', padding: '8px', borderRadius: '8px' } }, renderErr.stack || '')
+          ctx.React.createElement('pre', { tabIndex: 0, style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px', textAlign: 'left', maxHeight: '200px', overflow: 'auto', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', padding: '8px', borderRadius: '8px' } }, renderErr.stack || '')
         )
       );
     }

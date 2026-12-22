@@ -941,12 +941,12 @@ function SpedTimelinesPanel(props) {
               {filteredOpenCases.length > 0 && (
                 <div className="bg-white border border-slate-300 rounded-xl p-2 mb-3 overflow-x-auto">
                   <table className="w-full text-xs border-collapse">
-                    <caption className="text-left text-sm font-bold text-slate-700 p-1">{tt('spedtl.open_caption', 'Open timelines, most urgent first')}</caption>
+                    <caption className="text-start text-sm font-bold text-slate-700 p-1">{tt('spedtl.open_caption', 'Open timelines, most urgent first')}</caption>
                     <thead>
                       <tr>
-                        <th scope="col" className="text-left p-1.5 text-slate-600">{tt('spedtl.col_student', 'Student')}</th>
-                        <th scope="col" className="text-left p-1.5 text-slate-600">{tt('spedtl.col_type', 'Type')}</th>
-                        <th scope="col" className="text-left p-1.5 text-slate-600">{tt('spedtl.col_provider', 'Provider')}</th>
+                        <th scope="col" className="text-start p-1.5 text-slate-600">{tt('spedtl.col_student', 'Student')}</th>
+                        <th scope="col" className="text-start p-1.5 text-slate-600">{tt('spedtl.col_type', 'Type')}</th>
+                        <th scope="col" className="text-start p-1.5 text-slate-600">{tt('spedtl.col_provider', 'Provider')}</th>
                         <th scope="col" className="p-1.5 text-slate-600">{tt('spedtl.col_due', 'Due')}</th>
                         <th scope="col" className="p-1.5 text-slate-600">{tt('spedtl.col_days', 'Days')}</th>
                         <th scope="col" className="p-1.5 text-slate-600"><span className="sr-only">{tt('spedtl.col_done', 'Mark complete')}</span></th>
@@ -955,7 +955,7 @@ function SpedTimelinesPanel(props) {
                     <tbody>
                       {filteredOpenCases.map((c) => (
                         <tr key={c.id} className="border-t border-slate-200">
-                          <th scope="row" className="text-left p-1.5 font-bold text-slate-800">{c.code}</th>
+                          <th scope="row" className="text-start p-1.5 font-bold text-slate-800">{c.code}</th>
                           <td className="p-1.5 text-slate-700">{typeLabel(c.type)}</td>
                           <td className="p-1.5 text-slate-700">{c.provider || '—'}</td>
                           <td className="p-1.5 text-center text-slate-700">{c.dueDate || '—'}</td>
@@ -992,7 +992,7 @@ function SpedTimelinesPanel(props) {
                             data-spedtl-provider-filter={p.provider}
                             aria-pressed={activeProv}
                             onClick={() => setDashProviderFilter((cur) => (cur === p.provider ? '' : p.provider))}
-                            className={'w-full min-h-11 text-left text-xs p-2 rounded-lg border transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ' + (activeProv ? 'bg-indigo-50 border-indigo-500 ring-1 ring-indigo-500' : p.overdue > 0 ? 'bg-rose-50 border-rose-300 hover:bg-rose-100' : 'bg-slate-50 border-slate-200 hover:bg-slate-100')}
+                            className={'w-full min-h-11 text-start text-xs p-2 rounded-lg border transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ' + (activeProv ? 'bg-indigo-50 border-indigo-500 ring-1 ring-indigo-500' : p.overdue > 0 ? 'bg-rose-50 border-rose-300 hover:bg-rose-100' : 'bg-slate-50 border-slate-200 hover:bg-slate-100')}
                           >
                             <span className="font-bold text-slate-800">{p.provider}</span>{' — '}
                             <span className="text-slate-700">{p.open} {tt('spedtl.open_short', 'open')}{p.overdue > 0 ? (', ' + p.overdue + ' ' + tt('spedtl.overdue_short', 'overdue')) : ''}{p.urgent > 0 ? (', ' + p.urgent + ' ' + tt('spedtl.urgent_short', 'due ≤14d')) : ''}</span>

@@ -1,13 +1,9 @@
 import { describe, it, expect } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync('host_handlers_source.jsx', 'utf8');
-const helperStart = source.indexOf('const _writeHistoryCopy =');
-const helperEnd = source.indexOf('const _revisionLive =', helperStart);
-const start = source.indexOf('const handleQuizChange =');
-const end = source.indexOf('const handleFactCheck =', start);
-if (helperStart < 0 || helperEnd <= helperStart || start < 0 || end <= start) throw new Error('Quiz edit handler boundaries are missing.');
-const create = new Function('__d', source.slice(helperStart, helperEnd) + '\n' + source.slice(start, end) + '\nreturn { handleQuizChange, handleQuizQuestionAction };');
+const create = new Function('__d', sliceBetween(source, 'const _writeHistoryCopy =', 'const _revisionLive =', { file: 'host_handlers_source.jsx' }) + '\n' + sliceBetween(source, 'const handleQuizChange =', 'const handleFactCheck =', { file: 'host_handlers_source.jsx' }) + '\nreturn { handleQuizChange, handleQuizQuestionAction };');
 
 function harness() {
   const original = { type: 'mcq', question: 'Which is living?', options: ['Tree', 'Rock'], correctAnswer: 'Tree', optionFeedback: ['A tree grows.', 'A rock is nonliving.'] };

@@ -795,9 +795,15 @@ function enrichComplexTableHeadersInHtml(html) {
     }
 
     // Collect edits (applied back-to-front so string offsets stay exact).
+    // Complex merged-cell tables use pure id + headers across every <th>/<td> (removing conflicting
+    // scope attributes so IBM Equal Access table_headers_related passes cleanly alongside WCAG H43).
     const edits = [];
     for (let rIdx = 0; rIdx < rows.length; rIdx += 1) {
       for (const cell of rows[rIdx].cells) {
+        const cleanedAttrs = cell.tag === 'th'
+          ? cell.attrs.replace(/\s*\bscope\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+          : cell.attrs;
+        const hadScope = cell.tag === 'th' && cleanedAttrs !== cell.attrs;
         const addAttrs = [];
         if (cell.tag === 'th' && !cell.existingId && cell.assignedId) {
           addAttrs.push(`id="${cell.assignedId}"`);
@@ -830,16 +836,26 @@ function enrichComplexTableHeadersInHtml(html) {
                 if (cand && cand.tag === 'th' && cand.isColHeader && cand.rowIdx < rIdx) pushId(cand.assignedId);
               }
             }
+          } else if (cell.tag === 'th' && !cell.isColHeader && rIdx > 0) {
+            // Row header cell in <tbody>/<tfoot>: link to column headers directly above its column span
+            for (let rr = 0; rr < rIdx; rr += 1) {
+              const rowArr = grid[rr] || [];
+              for (let cc = cell.colStart; cc <= cell.colEnd; cc += 1) {
+                const cand = rowArr[cc];
+                if (cand && cand.tag === 'th' && cand.isColHeader) pushId(cand.assignedId);
+              }
+            }
           }
           if (hdrIds.length) {
             addAttrs.push(`headers="${hdrIds.join(' ')}"`);
           }
         }
-        if (addAttrs.length) {
+        if (addAttrs.length || hadScope) {
+          const prefix = addAttrs.length ? ` ${addAttrs.join(' ')}` : '';
           edits.push({
             start: cell.absStart,
             end: cell.absEnd,
-            replacement: `<${cell.tag} ${addAttrs.join(' ')}${cell.attrs}>`,
+            replacement: `<${cell.tag}${prefix}${cleanedAttrs}>`,
           });
         }
       }
@@ -852,6 +868,73 @@ function enrichComplexTableHeadersInHtml(html) {
     }
     return out;
   });
+}
+
+/**
+ * Deterministically enrich HTML footnotes and endnotes with bidirectional doc-noteref /
+ * doc-footnote (or doc-endnote) ARIA semantics and accessible back-links so Chromium's
+ * tagged PDF output keeps paired reference/note structure intact without breaking PDF/UA-2.
+ * Idempotent: skips notes that already carry an .allo-backref link.
+ */
+function enrichFootnotesAndEndnotesInHtml(html) {
+  let out = String(html || '');
+  if (!out || !/(?:doc-noteref|doc-footnote|doc-endnote|href\s*=\s*["']#(?:fn|note|footnote|endnote))/i.test(out)) {
+    return out;
+  }
+  const refToNote = new Map();
+  let refSeq = 0;
+
+  // 1. Annotate footnote/endnote reference links and record refId -> targetId pairs
+  out = out.replace(/<a\b([^>]*)>/gi, (whole, attrs) => {
+    const hrefM = /\bhref\s*=\s*(?:"(#(?:fn|note|footnote|endnote)[^"]*)"|'(#(?:fn|note|footnote|endnote)[^']*)')/i.exec(attrs);
+    const isNoteref = /\brole\s*=\s*(?:"doc-noteref"|'doc-noteref')/i.test(attrs)
+      || /\bepub:type\s*=\s*(?:"noteref"|'noteref')/i.test(attrs)
+      || Boolean(hrefM);
+    if (!isNoteref) return whole;
+    const anyHrefM = hrefM || /\bhref\s*=\s*(?:"(#[^"]+)"|'(#[^']+)')/i.exec(attrs);
+    if (!anyHrefM) return whole;
+    const targetId = String(anyHrefM[1] || anyHrefM[2] || '').replace(/^#/, '').trim();
+    if (!targetId) return whole;
+    let idM = /\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(attrs);
+    let refId = idM ? String(idM[1] || idM[2]).trim() : '';
+    let nextAttrs = attrs;
+    if (!refId) {
+      refSeq += 1;
+      refId = `allo-noteref-${refSeq}`;
+      nextAttrs += ` id="${refId}"`;
+    }
+    if (!/\brole\s*=/i.test(nextAttrs)) nextAttrs += ' role="doc-noteref"';
+    if (!/\baria-describedby\s*=/i.test(nextAttrs)) nextAttrs += ` aria-describedby="${targetId}"`;
+    if (!refToNote.has(targetId)) {
+      refToNote.set(targetId, { refId, index: refToNote.size + 1 });
+    }
+    return `<a${nextAttrs}>`;
+  });
+
+  if (refToNote.size === 0) return out;
+
+  // 2. Pair matching target note containers (<aside>, <li>, <div>, <p>) with doc-footnote/endnote role & back-link
+  for (const [targetId, meta] of refToNote.entries()) {
+    const escapedId = targetId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const noteRe = new RegExp(`<(aside|li|div|p)\\b([^>]*\\bid\\s*=\\s*(?:"${escapedId}"|'${escapedId}')[^>]*)>([\\s\\S]*?)<\\/\\1>`, 'i');
+    out = out.replace(noteRe, (whole, tag, attrs, inner) => {
+      let nextAttrs = attrs;
+      const isEndnote = /endnote/i.test(targetId) || /\bdoc-endnote\b/i.test(attrs);
+      if (!/\brole\s*=/i.test(nextAttrs)) {
+        nextAttrs += ` role="${isEndnote ? 'doc-endnote' : 'doc-footnote'}"`;
+      }
+      if (!/\baria-label\s*=/i.test(nextAttrs) && !/\baria-labelledby\s*=/i.test(nextAttrs)) {
+        nextAttrs += ` aria-label="${isEndnote ? 'Endnote' : 'Footnote'} ${meta.index}"`;
+      }
+      const hasBackref = /class\s*=\s*(?:"[^"]*\ballo-backref\b[^"]*"|'[^']*\ballo-backref\b[^']*')/i.test(inner);
+      const backref = hasBackref
+        ? ''
+        : ` <a class="allo-backref" href="#${meta.refId}" aria-label="Back to reference ${meta.index}">&#8617;</a>`;
+      return `<${tag}${nextAttrs}>${inner}${backref}</${tag}>`;
+    });
+  }
+
+  return out;
 }
 
 function normalizeDefinitionListsForPdfUa(html) {
@@ -872,6 +955,116 @@ function normalizeDefinitionListsForPdfUa(html) {
     next = next.replace(/<(dt|dd)(\b[^>]*)>([\s\S]*?)<\/\1>/gi, (_m, t, attrs, inner) => wrapTermOrDef(t, attrs || '', inner));
     return `<dl${dlAttrs}>${next}</dl>`;
   });
+}
+
+function findBalancedTagSpans(html, tagName) {
+  const re = new RegExp(`<(/?)${tagName}\\b([^>]*)>`, 'gi');
+  const stack = [];
+  const spans = [];
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const isClose = m[1] === '/';
+    const rawTag = m[0];
+    if (!isClose) {
+      if (/\/>\s*$/.test(rawTag)) continue;
+      stack.push({ start: m.index, openEnd: m.index + rawTag.length, attrs: m[2] || '' });
+    } else if (stack.length > 0) {
+      const open = stack.pop();
+      spans.push({
+        start: open.start,
+        openEnd: open.openEnd,
+        closeStart: m.index,
+        end: m.index + rawTag.length,
+        attrs: open.attrs,
+      });
+    }
+  }
+  return spans;
+}
+
+function mergeClassAttr(attrs, clsToAdd) {
+  if (/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i.test(attrs)) {
+    return attrs.replace(/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i, (_m, dq, sq) => {
+      const cur = (dq !== undefined ? dq : sq).trim();
+      const parts = cur ? cur.split(/\s+/) : [];
+      if (!parts.includes(clsToAdd)) parts.push(clsToAdd);
+      return `class="${parts.join(' ')}"`;
+    });
+  }
+  return `${attrs} class="${clsToAdd}"`;
+}
+
+/**
+ * Unwrap <figure> containers whose only visual content is decorative empty-alt <img>
+ * elements so Chromium does not emit PDF/UA-2 ISO 14289-2 8.2.5.28.2 failing /Figure
+ * tags without /Alt. Preserves <figcaption> text as a paragraph.
+ */
+function unwrapDecorativeFiguresForPdfUa(html) {
+  const src = String(html || '');
+  if (!/<figure\b/i.test(src)) return src;
+  const spans = findBalancedTagSpans(src, 'figure')
+    .sort((a, b) => a.start - b.start);
+  const topSpans = [];
+  let cursor = 0;
+  for (const s of spans) {
+    if (s.start < cursor) continue;
+    topSpans.push(s);
+    cursor = s.end;
+  }
+  const NON_DECORATIVE_MEDIA_RE = /<(?:table|math|svg|canvas|video|audio)\b/i;
+  let out = src;
+  for (let i = topSpans.length - 1; i >= 0; i--) {
+    const s = topSpans[i];
+    const inner = src.slice(s.openEnd, s.closeStart);
+    if (NON_DECORATIVE_MEDIA_RE.test(inner)) continue;
+    const imgs = [...inner.matchAll(/<img\b([^>]*)>/gi)];
+    if (imgs.length === 0) continue;
+    let allDecorativeEmptyAlt = true;
+    for (const im of imgs) {
+      const a = im[1] || '';
+      const altMatch = /\balt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]*))/i.exec(a);
+      if (!altMatch) { allDecorativeEmptyAlt = false; break; }
+      const altVal = altMatch[1] !== undefined ? altMatch[1] : (altMatch[2] !== undefined ? altMatch[2] : (altMatch[3] || ''));
+      if (altVal.trim() !== '') { allDecorativeEmptyAlt = false; break; }
+    }
+    if (!allDecorativeEmptyAlt) continue;
+    const nextInner = inner
+      .replace(/<img\b([^>]*?)(\/?)>/gi, (_m, rawAttrs, selfClose) => {
+        let a = rawAttrs || '';
+        if (!/\brole\s*=/i.test(a)) a += ' role="presentation"';
+        if (!/\baria-hidden\s*=/i.test(a)) a += ' aria-hidden="true"';
+        return `<img${a}${selfClose}>`;
+      })
+      .replace(/<figcaption(\b[^>]*)>/gi, (_m, fa) => `<p${mergeClassAttr(fa || '', 'allo-decorative-caption')}>`)
+      .replace(/<\/figcaption>/gi, '</p>');
+    const divAttrs = mergeClassAttr(s.attrs || '', 'allo-decorative-figure-block');
+    out = out.slice(0, s.start) + `<div${divAttrs}>${nextInner}</div>` + out.slice(s.end);
+  }
+  return out;
+}
+
+/**
+ * Balanced-depth wrapper for bare inline content inside role="note" or
+ * .allo-unsigned-banner <div> elements (even when nested inside outer <div>s)
+ * to prevent ISO 32005 Table 5 Document-Span (<Document> -> <Span>) failures.
+ */
+function wrapBareNoteInlineContentForPdfUa(html) {
+  const src = String(html || '');
+  if (!/<div\b/i.test(src)) return src;
+  const NOTE_DIV_RE = /\brole\s*=\s*["']?note\b|\bclass\s*=\s*["'][^"']*\ballo-unsigned-banner\b/i;
+  const BLOCK_CHILD_RE = /<(?:div|p|h[1-6]|ul|ol|li|dl|table|thead|tbody|tfoot|tr|section|article|header|footer|main|nav|aside|figure|figcaption|blockquote|pre|hr|form|fieldset|details|summary|math|svg|iframe|canvas|video|audio|address)\b/i;
+  const spans = findBalancedTagSpans(src, 'div')
+    .filter((s) => NOTE_DIV_RE.test(s.attrs))
+    .sort((a, b) => b.openEnd - a.openEnd);
+  let out = src;
+  for (const s of spans) {
+    const inner = out.slice(s.openEnd, s.closeStart);
+    if (BLOCK_CHILD_RE.test(inner)) continue;
+    const stripped = inner.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '').trim();
+    if (!stripped) continue;
+    out = out.slice(0, s.openEnd) + `<p style="margin:0">${inner}</p>` + out.slice(s.closeStart);
+  }
+  return out;
 }
 
 function wrapBareDivInlineContentForPdfUa(html) {
@@ -995,12 +1188,16 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
   // that trigger veraPDF ISO 14289-2 .notdef / ToUnicode failures in Chromium-printed PDFs.
   html = html.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\uFFFD\uE000-\uF8FF]/g, '');
 
-  // Prevent ISO 32005 Table 5 Document-Span failures from <dl> (<dt>/<dd> and plain <div> wrappers)
-  // and leaf <div>s containing bare inline text;
+  // Prevent ISO 32005 Table 5 Document-Span failures from <dl>, nested role="note" /
+  // .allo-unsigned-banner <div>s, and leaf <div>s containing bare inline text;
+  // unwrap decorative alt="" <figure> wrappers so Chromium artifacts them cleanly (8.2.5.28.2);
   // ensure every <th> table header carries explicit scope="col"|"colgroup"|"row"|"rowgroup",
   // and bind multi-row / spanned complex tables with explicit WCAG 1.3.1 H43 id + headers.
   html = normalizeDefinitionListsForPdfUa(html);
+  html = enrichFootnotesAndEndnotesInHtml(html);
+  html = wrapBareNoteInlineContentForPdfUa(html);
   html = wrapBareDivInlineContentForPdfUa(html);
+  html = unwrapDecorativeFiguresForPdfUa(html);
   html = ensureTableHeaderScopesInHtml(html);
   html = enrichComplexTableHeadersInHtml(html);
 
@@ -1160,6 +1357,24 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
       + '@media print{figure{break-inside:avoid;page-break-inside:avoid;}figcaption{break-before:avoid;page-break-before:avoid;}caption{caption-side:top;break-after:avoid;page-break-after:avoid;}}'
       + '</style>';
     html = html.replace(/<\/head>/i, () => figurePrintCss + '</head>');
+  }
+
+  // Suppress decorative print border/background slivers on common wrapper boxes (keeps
+  // honest unsigned banners visible with clean dark text) so Chromium does not emit
+  // unartifacted sliver paths that fail ISO 14289-2 8.2.2 test 1, and cap figure image
+  // height so figures stay single-page (avoiding 8.2.5.28.2 split MCR wrappers).
+  if (!/data-allo-print-border-sliver-guard/i.test(html) && /<\/head>/i.test(html)) {
+    const sliverGuardCss = '<style data-allo-print-border-sliver-guard="1">'
+      + '@media print{'
+      + 'header.doc-header,.doc-visuals,.w25-recovered,.w25-fig,.allo-unsigned-banner,figure,.allo-decorative-figure-block{box-shadow:none!important;border-color:transparent!important;border-radius:0!important;background-image:none!important;background-color:transparent!important;}'
+      + 'header.doc-header,.doc-visuals,.w25-recovered,.w25-fig,.allo-unsigned-banner{color:#0f172a!important;}'
+      + 'header.doc-header a,.allo-unsigned-banner a{color:#0b4f8a!important;}'
+      + 'figure,.allo-decorative-figure-block{break-inside:avoid;page-break-inside:avoid;}'
+      + 'figure img,.allo-decorative-figure-block img{max-width:100%;width:auto;max-height:7.2in;height:auto;display:block;margin:0 auto;}'
+      + '.allo-decorative-caption{font-size:0.85em;color:#334155;margin:0.35em 0 0;}'
+      + '}'
+      + '</style>';
+    html = html.replace(/<\/head>/i, () => sliverGuardCss + '</head>');
   }
 
   // Offline MathML print typography & page-break guard (Round 13 Track B)
@@ -4384,8 +4599,11 @@ module.exports = {
   detectSlideDeckLayout,
   applySlideDeck16x9Preset,
   prepareHtmlForChromiumPdf,
+  enrichFootnotesAndEndnotesInHtml,
   ensureTableHeaderScopesInHtml,
   enrichComplexTableHeadersInHtml,
+  unwrapDecorativeFiguresForPdfUa,
+  wrapBareNoteInlineContentForPdfUa,
   wrapBareDivInlineContentForPdfUa,
   wrapUntaggedPrefix,
   sanitizeToUnicodeCmapStream,

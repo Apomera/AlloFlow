@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
@@ -515,11 +516,7 @@ describe('Add up results reads a vocabulary file', () => {
 
 describe('Class Analytics files a vocabulary file under "Vocabulary"', () => {
   const analytics = read('student_analytics_module.js');
-  const cut = (source, start, end) => {
-    const a = source.indexOf(start), b = source.indexOf(end, a + start.length);
-    if (a < 0 || b < 0) throw Error('not found: ' + start);
-    return source.slice(a, b);
-  };
+  const cut = (source, start, end) => sliceBetween(source, start, end);
   const AC = new Function(
     cut(analytics, '  function _acTrimStudentData(data) {', '  function _acRestoreImportedStudents(raw) {') +
     cut(analytics, '  function _acWsSoundMastered(entry) {', '  async function _acCanonicalStudentName(') +

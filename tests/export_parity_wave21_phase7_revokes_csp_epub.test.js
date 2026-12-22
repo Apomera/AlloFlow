@@ -12,6 +12,7 @@
  * - Freshness of 14 previously stale clean CDN ?v= pins + Phase 7 deliverables
  */
 import { beforeAll, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -24,22 +25,16 @@ describe('Wave 21 — Phase 7 (Async Blob Revokes, Strict CSP, DOCX/ODT Dividers
 
   beforeAll(() => {
     const pdfAuditSrc = read('view_pdf_audit_source.jsx');
-    const specStart = pdfAuditSrc.indexOf('function _htmlToDocxSpec(');
-    const specEnd = pdfAuditSrc.indexOf('const _ODT_STYLES_XML =', specStart);
     const odtHelpers = new Function(
-      pdfAuditSrc.slice(specStart, specEnd)
+      sliceBetween(pdfAuditSrc, 'function _htmlToDocxSpec(', 'const _ODT_STYLES_XML =', { file: 'view_pdf_audit_source.jsx' })
       + '\nreturn { _htmlToDocxSpec, _htmlToOdtContentXml, _expXmlEsc, _dataImageInfo, _imageDisplayPx };'
     )();
 
-    const ommlStart = pdfAuditSrc.indexOf('function _ommlEsc(');
-    const ommlEnd = pdfAuditSrc.indexOf('// Inline SVG -> 2x HiDPI PNG', ommlStart);
-    const _mathmlToOmmlXml = new Function(pdfAuditSrc.slice(ommlStart, ommlEnd) + '\nreturn _mathmlToOmmlXml;')();
+    const _mathmlToOmmlXml = new Function(sliceBetween(pdfAuditSrc, 'function _ommlEsc(', '// Inline SVG -> 2x HiDPI PNG', { file: 'view_pdf_audit_source.jsx' }) + '\nreturn _mathmlToOmmlXml;')();
 
-    const docxStart = pdfAuditSrc.indexOf('function _resolveActiveBrandForOffice(');
-    const docxEnd = pdfAuditSrc.indexOf('async function _buildPptxBlobFromSlides(', docxStart);
     const docxExports = new Function(
       '_dataImageInfo', '_imageDisplayPx', '_mathmlToOmmlXml', '_docxTableWidths',
-      pdfAuditSrc.slice(docxStart, docxEnd) + '\nreturn { _buildDocxBlobFromSpec, _resolveActiveBrandForOffice };'
+      sliceBetween(pdfAuditSrc, 'function _resolveActiveBrandForOffice(', 'async function _buildPptxBlobFromSlides(', { file: 'view_pdf_audit_source.jsx' }) + '\nreturn { _buildDocxBlobFromSpec, _resolveActiveBrandForOffice };'
     )(
       odtHelpers._dataImageInfo,
       odtHelpers._imageDisplayPx,
@@ -51,9 +46,7 @@ describe('Wave 21 — Phase 7 (Async Blob Revokes, Strict CSP, DOCX/ODT Dividers
       }
     );
 
-    const daisyOpfStart = pdfAuditSrc.indexOf('const _DAISY_OPF_XML =');
-    const daisyOpfEnd = pdfAuditSrc.indexOf('// ── EPUB3 Media Overlays', daisyOpfStart);
-    const _DAISY_OPF_XML = new Function('_expXmlEsc', pdfAuditSrc.slice(daisyOpfStart, daisyOpfEnd) + '\nreturn _DAISY_OPF_XML;')(odtHelpers._expXmlEsc);
+    const _DAISY_OPF_XML = new Function('_expXmlEsc', sliceBetween(pdfAuditSrc, 'const _DAISY_OPF_XML =', '// ── EPUB3 Media Overlays', { file: 'view_pdf_audit_source.jsx' }) + '\nreturn _DAISY_OPF_XML;')(odtHelpers._expXmlEsc);
 
     helpers = {
       _htmlToDocxSpec: odtHelpers._htmlToDocxSpec,

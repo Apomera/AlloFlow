@@ -4,6 +4,7 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
 
@@ -22,7 +23,7 @@ function loadIifeModule(relPath) {
 
 function loadHelpStrings() {
   const src = readFileSync(resolve(ROOT, 'help_strings.js'), 'utf8');
-  const start = src.indexOf('{');
+  const start = indexOfOrThrow(src, '{', { file: 'help_strings.js' });
   const end = src.lastIndexOf('}');
   return vm.runInNewContext('(' + src.slice(start, end + 1) + ')');
 }

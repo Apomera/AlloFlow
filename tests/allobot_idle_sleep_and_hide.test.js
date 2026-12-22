@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 
 // The project has no React dependency, so AlloBot cannot be mounted and driven
@@ -27,7 +28,7 @@ describe('AlloBot idle sleep', () => {
     expect(speakGuard).toBeGreaterThan(speakStart);
     expect(speakGuard).toBeLessThan(firstAudio);
     // Nothing in speak() may clear the sleep flag.
-    const speakBody = source.slice(speakStart, source.indexOf('const handleTypingState', speakStart));
+    const speakBody = sliceBetween(source, 'const speak = useCallback(', 'const handleTypingState');
     expect(speakBody).not.toContain('setIsSleeping(false)');
   });
 
@@ -42,12 +43,12 @@ describe('AlloBot idle sleep', () => {
     // summon() wakes and speaks in the same tick. The ref-sync effect has not
     // run at that point, so waking via setState alone would leave speak()
     // reading "still asleep" and silence the greeting it just triggered.
-    const wake = source.slice(source.indexOf('const wake = useCallback('), source.indexOf('const summon = useCallback('));
+    const wake = sliceBetween(source, 'const wake = useCallback(', 'const summon = useCallback(');
     expect(wake.indexOf('isSleepingRef.current = false;')).toBeLessThan(wake.indexOf('setIsSleeping(false);'));
   });
 
   it('silences audio already in flight when it falls asleep', () => {
-    const silence = source.slice(source.indexOf('const silenceSpeech = useCallback('), source.indexOf('const fallAsleep = useCallback('));
+    const silence = sliceBetween(source, 'const silenceSpeech = useCallback(', 'const fallAsleep = useCallback(');
     expect(silence).toContain('speechRequestAbortRef.current?.abort()');
     expect(silence).toContain('currentAudioRef.current.pause()');
     // Scoped, not global (L7/A3): cancelOwnedBrowserSpeech(true) only calls
@@ -57,16 +58,14 @@ describe('AlloBot idle sleep', () => {
     expect(silence).toContain('speechGenerationRef.current += 1;');
     expect(silence).toContain('cancelOwnedBrowserSpeech(true)');
     expect(silence).toContain('releaseAlloBotAudioUrl(lastAudioUrlRef.current)');
-    const fall = source.slice(source.indexOf('const fallAsleep = useCallback('), source.indexOf('// The corner "X"'));
+    const fall = sliceBetween(source, 'const fallAsleep = useCallback(', '// The corner "X"');
     expect(fall).toContain('isSleepingRef.current = true;');
     expect(fall).toContain('silenceSpeech();');
   });
 
   it('stops audio when the bot is unmounted mid-sentence', () => {
     // Hiding the bot drops the component; a detached <audio> keeps playing.
-    const marker = source.indexOf('// Hiding the bot unmounts');
-    const cleanup = source.slice(marker, source.indexOf('const latestPositionRef', marker));
-    expect(marker).toBeGreaterThan(-1);
+    const cleanup = sliceBetween(source, '// Hiding the bot unmounts', 'const latestPositionRef');
     expect(cleanup).toContain('speechGenerationRef.current += 1;');
     expect(cleanup).toContain('currentAudioRef.current.pause()');
     expect(cleanup).toContain('cancelOwnedBrowserSpeech(true)');
@@ -87,14 +86,14 @@ describe('AlloBot idle sleep', () => {
     expect(flight).toContain('flightAudioNodesRef.current = { noise, noiseFilter, noiseGain, osc, oscGain };');
     expect(flight).toContain('return stopFlightAudio;');
     expect(flight).toContain('[isFlightActive, soundEnabled, isDocumentHidden, stopFlightAudio]');
-    const mute = source.slice(source.indexOf('const handleGlobalMute ='), source.indexOf('const fallAsleep = useCallback('));
+    const mute = sliceBetween(source, 'const handleGlobalMute =', 'const fallAsleep = useCallback(');
     expect(mute).toContain('silenceSpeech();');
     expect(mute).toContain('stopFlightAudio();');
   });
 
   it('naps after three idle minutes and treats work in progress as activity', () => {
     expect(source).toContain('idleSleepMs = 180000');
-    const effect = source.slice(source.indexOf('const idleBusyRef = useRef(false);'), source.indexOf('React.useImperativeHandle'));
+    const effect = sliceBetween(source, 'const idleBusyRef = useRef(false);', 'React.useImperativeHandle');
     // A long generation must not put the bot under mid-answer and swallow it.
     expect(effect).toContain("effectiveMood === 'thinking'");
     expect(effect).toContain('isTalking || isDragging || isListening || isSystemAudioActive');
@@ -113,22 +112,21 @@ describe('AlloBot idle sleep', () => {
   it('leaves the bot where the user put it when it wakes', () => {
     // Sleep is automatic now; snapping home on every wake would keep stealing a
     // dragged position.
-    const summon = source.slice(source.indexOf('const summon = useCallback('), source.indexOf('const fallAsleep = useCallback('));
+    const summon = sliceBetween(source, 'const summon = useCallback(', 'const fallAsleep = useCallback(');
     expect(summon).not.toContain('setPosition(');
   });
 });
 
 describe('AlloBot dismissal', () => {
   it('hides the bot outright from the corner control when the host can', () => {
-    const handler = source.slice(source.indexOf('const handleSleep = (e) =>'), source.indexOf('// ── Idle auto-sleep'));
+    const handler = sliceBetween(source, 'const handleSleep = (e) =>', '// ── Idle auto-sleep');
     expect(handler).toContain('if (onHide) {');
     // Silence first, then unmount — otherwise the clip outlives the component.
     expect(handler.indexOf('silenceSpeech();')).toBeLessThan(handler.indexOf('onHide();'));
     // Dismissal must not flip isSleeping on the way out: the sleep cap and the
     // greyed-out styling would show for the 400ms of the puff, so a bot being
     // dismissed would visibly doze off before vanishing.
-    const hidePath = handler
-      .slice(handler.indexOf('if (onHide) {'), handler.indexOf('if (motionDisabled) {', handler.indexOf('if (onHide) {')))
+    const hidePath = sliceBetween(handler, 'if (onHide) {', 'if (motionDisabled) {')
       .split('\n').filter((line) => !line.trim().startsWith('//')).join('\n');
     expect(hidePath).not.toContain('fallAsleep(');
     // Without a host handler it still degrades to the old minimise behaviour.
@@ -157,7 +155,7 @@ describe('AlloBot dismissal', () => {
   // 2026-11-23: the toggle is in the expanded header only and the header is compact by
   // default, so focus fell to <body>. The compact Help "?" opens the menu that shows the bot again.
   it('falls back to the compact Help button when the expanded toggle is not on screen', () => {
-    const body = app.slice(app.indexOf('  const handleHideBot = React.useCallback('), app.indexOf('  const handleToggleIsHelpMode = '));
+    const body = sliceBetween(app, '  const handleHideBot = React.useCallback(', '  const handleToggleIsHelpMode = ');
     const hide = (onScreen) => {
       const focused = [], visible = [];
       const document = { querySelector: (selector) => (onScreen.includes(selector) ? { focus: () => focused.push(selector) } : null) };
@@ -202,7 +200,7 @@ describe('AlloBot orbit controls on touch', () => {
   it('pushes the controls apart far enough not to overlap at touch size', () => {
     // Four 44px targets fanned out around a 64px avatar on tap (-22px CSS / -top-5)
     // leave a clear center tap target on AlloBot and zero button overlap.
-    const pos = source.slice(source.indexOf('const satellitePos = {'), source.indexOf('const stopTouch'));
+    const pos = sliceBetween(source, 'const satellitePos = {', 'const stopTouch');
     for (const corner of ['tl', 'tr', 'bl', 'br']) {
       expect(pos).toContain(`${corner}: coarsePointer ?`);
       expect(pos).toContain('-5');

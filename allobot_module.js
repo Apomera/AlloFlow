@@ -394,7 +394,7 @@ const SpeechBubble = React.memo(({ text, isVisible, isTruncated, onReadMore, onT
           e.stopPropagation();
           if (onReadMore) onReadMore();
         },
-        className: "allobot-bubble-read-more mt-1 inline-flex min-h-6 items-center px-1 text-[11px] font-black text-indigo-700 hover:text-indigo-900 underline cursor-pointer pointer-events-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
+        className: "allobot-bubble-read-more mt-1 inline-flex min-h-6 items-center px-1 text-xs font-black text-indigo-700 hover:text-indigo-900 underline cursor-pointer pointer-events-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
       },
       t("common.read_more")
     ),

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -286,7 +287,7 @@ describe('producer and publication integration, inspected without running deploy
     expect(source).not.toMatch(/git (?:commit|push)|node build\.js|npm run build|npx/);
     expect(source).not.toMatch(/firebase deploy|ALLOFLOW_FIREBASE_PROJECT/);
     expect(source.match(/wrangler pages deploy/g)).toHaveLength(1);
-    const publisher = source.indexOf('  wrangler pages deploy'), verify = source.indexOf('"$RELEASE_GATE" verified-source');
+    const publisher = indexOfOrThrow(source, '  wrangler pages deploy'), verify = indexOfOrThrow(source, '"$RELEASE_GATE" verified-source');
     expect(verify).toBeGreaterThan(source.indexOf('"$RELEASE_GATE" stage'));
     expect(verify).toBeGreaterThan(source.indexOf('cd "$VERIFIED_STAGE/payload/site"'));
     expect(publisher).toBeGreaterThan(verify);

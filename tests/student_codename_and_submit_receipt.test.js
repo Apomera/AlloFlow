@@ -6,6 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = resolve(__dirname, '..');
 const read = (p) => readFileSync(resolve(ROOT, p), 'utf8');
@@ -13,8 +14,8 @@ const MIRRORS = presentCopies(['', 'desktop/web-app/public/', 'desktop/app-build
 
 describe('submit dialog', () => {
   const src = read('student_interaction_source.jsx');
-  const start = src.indexOf('const StudentSubmitModal = React.memo(');
-  const modal = src.slice(start, src.indexOf('const DraftFeedbackInterface', start));
+  const start = indexOfOrThrow(src, 'const StudentSubmitModal = React.memo(');
+  const modal = src.slice(start, indexOfOrThrow(src, 'const DraftFeedbackInterface', { from: start }));
 
   it('sends as the codename already chosen and only shows the pickers on request', () => {
     expect(modal).toContain('const hasKnownName = !!(knownName.adj && knownName.animal);');
@@ -61,7 +62,7 @@ describe('codename dialog', () => {
   });
   // 2026-11-29: ui_strings held the OLD KEY NAMES as the values of the two new keys, so
   // every student saw "modals.student_entry_sub" and a button labelled "entry.start".
-  const body = src.slice(src.indexOf('const entryFresh = ('), src.indexOf('if (!isOpen) return null;', src.indexOf('const entryFresh = (')));
+  const body = src.slice(indexOfOrThrow(src, 'const entryFresh = ('), indexOfOrThrow(src, 'if (!isOpen) return null;', { from: indexOfOrThrow(src, 'const entryFresh = (') }));
   const makeFresh = (table) => new Function('t', body + '\nreturn entryFresh;')((k) => (k in table ? table[k] : undefined));
   const ARGS = ['entry.start_plain', 'entry.start', 'Start New Adventure', 'Start'];
   it('English shows the new wording', () => {

@@ -164,6 +164,62 @@ describe('Wave 23: Bar 2 CMS Integration & Round-Trip Adapters', () => {
       expect(plan.planCsv).toContain(`"'-2 Negative"`);
     });
 
+    it('supports v9 FINALSITE_UPLOAD_MANIFEST.csv rows via MatchedLiveURL without colliding blank-URL Packets', () => {
+      const v9ManifestCsv = [
+        'DocSlug,Title,MatchedLiveURL,SharedMeetingPortalURL,MatchStatus,PublishReady,QualityGate,Bytes',
+        '803_dec15_agenda,"Dec 15 Board Agenda",https://pps.diligent.community/document/dec15.pdf,,MATCHED_MEETING_AGENDA,YES,APPROVED_FOR_PUBLISH,120000',
+        '804_dec15_packet,"Dec 15 Board Packet",,https://pps.diligent.community/document/dec15.pdf,NEEDS_DIRECT_PACKET_URL_FROM_MEETING_PORTAL,YES,APPROVED_FOR_PUBLISH,4500000',
+      ].join('\r\n');
+      const finalsiteCsv = [
+        'ResourceID,Title,URL,Bytes',
+        'fs-803,"Dec 15 Meeting",https://pps.diligent.community/document/dec15.pdf,120000',
+      ].join('\r\n');
+
+      const plan = Adapters.planFinalsiteSync({
+        manifestCsv: v9ManifestCsv,
+        finalsiteCsv,
+        allowedHosts: ['pps.diligent.community', '*.portlandschools.org'],
+        remediatedBaseUrl: 'https://accessible.portlandschools.org/docs',
+      });
+
+      expect(plan.summary.duplicateConflictGroups).toBe(0);
+      expect(plan.summary.replaceReadyCount).toBe(1);
+      expect(plan.summary.blockedInvalidUrlCount).toBe(1);
+      const agenda = plan.actions.find((a) => a.docId === '803_dec15_agenda');
+      expect(agenda.action).toBe('REPLACE_READY');
+      expect(agenda.sourceUrl).toBe('https://pps.diligent.community/document/dec15.pdf');
+      expect(agenda.proposedReplacementUrl).toBe('https://accessible.portlandschools.org/docs/803-dec15-agenda');
+      const packet = plan.actions.find((a) => a.docId === '804_dec15_packet');
+      expect(packet.validationReason).toBe('MISSING_SOURCE_URL');
+    });
+
+    it('blocks OCR_DRAFT_NEEDS_PROOFREAD fail-closed across Finalsite, WordPress, and Static Hub adapters', () => {
+      const fsPlan = Adapters.planFinalsiteSync({
+        manifestRows: [
+          { DocSlug: '663_mou', Title: 'PEA MOU', MatchedLiveURL: 'https://example.org/663.pdf', PublishReady: 'YES', QualityGate: 'OCR_DRAFT_NEEDS_PROOFREAD' },
+        ],
+        finalsiteRows: [
+          { ResourceID: 'fs-663', Title: 'PEA MOU', URL: 'https://example.org/663.pdf', Bytes: 12000 },
+        ],
+      });
+      expect(fsPlan.summary.replaceReadyCount).toBe(0);
+      expect(fsPlan.summary.holdNotApprovedCount).toBe(1);
+      expect(fsPlan.actions[0].action).toBe('HOLD_NOT_APPROVED');
+
+      const wpPlan = Adapters.planWordPressSync({
+        siteUrl: 'https://example.org',
+        items: [{ id: '663_mou', title: 'PEA MOU', fileName: '663.pdf', qualityGate: 'OCR_DRAFT_NEEDS_PROOFREAD' }],
+      });
+      expect(wpPlan.summary.mediaPayloadCount).toBe(0);
+      expect(wpPlan.blockedItems[0].reason).toBe('QUALITY_GATE_OCR_DRAFT_NEEDS_PROOFREAD');
+
+      const hubPlan = Adapters.planStaticHubDeploy({
+        files: [{ id: '663_mou', title: 'PEA MOU', slug: '663-mou', bytes: 12000, qualityGate: 'OCR_DRAFT_NEEDS_PROOFREAD' }],
+      });
+      expect(hubPlan.summary.deployableCount).toBe(0);
+      expect(hubPlan.blockedFiles[0].reason).toBe('QUALITY_GATE_BLOCKED');
+    });
+
     it('fails closed on apply: true with or without credentials', () => {
       expect(() => Adapters.planFinalsiteSync({ apply: true, env: {} })).toThrow(/missing FINALSITE_BASE_URL/i);
       expect(() => Adapters.planFinalsiteSync({

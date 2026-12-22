@@ -655,9 +655,12 @@ describe("Wave 9B: pilot capability truth alignment", () => {
       "spa",
       "ara",
       "heb",
+      "fas",
       "urd",
       "fra",
       "por",
+      "khm",
+      "vie",
     ]);
 
     for (const capabilities of [
@@ -671,9 +674,12 @@ describe("Wave 9B: pilot capability truth alignment", () => {
           "spa",
           "ara",
           "heb",
+          "fas",
           "urd",
           "fra",
           "por",
+          "khm",
+          "vie",
         ],
         privacySafeReportTool: true,
         independentPdfUaValidation: true,

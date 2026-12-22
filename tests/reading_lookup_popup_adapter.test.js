@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
 import { loadReadingLookupCandidate } from './reading_lookup_candidate.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Exercise integrated production modules; explicit overrides retain frozen
 // candidate/baseline reproduction without transforming source during the test.
@@ -24,9 +25,9 @@ beforeAll(() => {
   matchPassageSense = window.AlloDictionary.matchPassageSense;
   delete window.AlloDictionary;
   const hostSource = readFileSync(process.env.ALLO_LOOKUP_HOST_CANDIDATE || 'host_handlers_source.jsx', 'utf8');
-  const imageStart = hostSource.indexOf('const handleFetchWordImage = async (word) => {'), imageEnd = hostSource.indexOf('const _legacyResolveReadAloudAudio =', imageStart);
+  const imageStart = indexOfOrThrow(hostSource, 'const handleFetchWordImage = async (word) => {'), imageEnd = indexOfOrThrow(hostSource, 'const _legacyResolveReadAloudAudio =', { from: imageStart });
   // 7a763f7390: the handler awaits ensureSymbolBank (offline pictures first), defined just above it.
-  const bankStart = hostSource.indexOf('const ensureSymbolBank = async () => {'), bankEnd = hostSource.indexOf('const _SYMBOL_PREP_STOPWORDS', bankStart);
+  const bankStart = indexOfOrThrow(hostSource, 'const ensureSymbolBank = async () => {'), bankEnd = indexOfOrThrow(hostSource, 'const _SYMBOL_PREP_STOPWORDS', { from: bankStart });
   if (imageStart < 0 || imageEnd < 0 || bankStart < 0 || bankEnd < 0) throw Error('Image handler extraction failed');
   createImageHandler = new Function('__d', hostSource.slice(bankStart, bankEnd) + hostSource.slice(imageStart, imageEnd) + '\nreturn handleFetchWordImage;');
   loadAlloModule(process.env.ALLO_VIEW_CANDIDATE || 'view_simplified_module.js'); View = window.AlloModules.SimplifiedView;

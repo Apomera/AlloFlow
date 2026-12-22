@@ -393,7 +393,8 @@
       "pad_right": "Move right",
       "pad_up": "Move up",
       "pad_down": "Move down",
-      "pad_jump": "Jump"
+      "pad_jump": "Jump",
+      "open_world_starter": "Quick start: {label}"
     },
     "sits_title": "Where it sits",
     "reveal_layer": "Hidden inside the block — cut it open to see this layer",

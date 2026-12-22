@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { webcrypto } from 'node:crypto';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (file) => readFileSync(file, 'utf8');
@@ -126,7 +127,7 @@ describe('Wave 56: IEP & Family Conference .docx Export Options on packets-resul
       const src = read(file);
       const at = src.indexOf('var ' + name + ' = {');
       expect(at, name).toBeGreaterThan(-1);
-      return [...src.slice(at, src.indexOf('\n  };', at)).matchAll(/\n\s+([a-z]{2}): \{/g)].map((m) => m[1]);
+      return [...src.slice(at, indexOfOrThrow(src, '\n  };', { from: at })).matchAll(/\n\s+([a-z]{2}): \{/g)].map((m) => m[1]);
     };
     expect(tableKeys('packets-results.js', 'REPORT_FAMILY_PREVIEW')).toEqual(offered);
     expect(tableKeys('packets_docx.js', 'FAMILY_SUMMARY_COPY')).toEqual(offered);

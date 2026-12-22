@@ -1,12 +1,5 @@
 {
   "climateExplorer": {
-    "study_2d": "2D chart",
-    "study_3d": "3D CO₂ & temp",
-    "study_compare": "Compare",
-    "study_views": "Keeling curve views",
-    "study_leg_co2": "Mauna Loa CO₂ (ppm)",
-    "study_leg_temp": "Temp anomaly (°C)",
-    "study_leg_ref": "400 ppm / 0 °C refs",
     "first_calculation": "First Calculation",
     "calculate_your_carbon_footprint": "Calculate your carbon footprint",
     "low_footprint": "Low Footprint",
@@ -623,6 +616,13 @@
     "keeling_source_note": "The plotted values are a fixed, rounded educational sample of NOAA Mauna Loa CO₂ and NASA GISS temperature records through 2024. The source pages provide the complete records, methods, and later updates.",
     "keeling_noaa_source": "NOAA: monthly and annual Mauna Loa CO₂ records",
     "keeling_nasa_source": "NASA GISS: surface temperature analysis",
-    "keeling_temp_short": "Temp. (°C)"
+    "keeling_temp_short": "Temp. (°C)",
+    "study_2d": "2D chart",
+    "study_3d": "3D CO₂ & temp",
+    "study_compare": "Compare",
+    "study_views": "Keeling curve views",
+    "study_leg_co2": "Mauna Loa CO₂ (ppm)",
+    "study_leg_temp": "Temp anomaly (°C)",
+    "study_leg_ref": "400 ppm / 0 °C refs"
   }
 }

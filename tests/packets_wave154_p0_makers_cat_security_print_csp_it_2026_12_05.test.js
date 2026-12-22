@@ -11,6 +11,7 @@ import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
 import { openMaker } from './helpers/packets_maker_page.js';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = resolve(process.cwd());
@@ -391,7 +392,7 @@ describe('Wave 154: P0 Makers, Adaptive CAT Resume, Check Security, Print/DOCX, 
     expect(editedHtml).toContain('station-bar');
 
     // Source invariant for applyItemEdits (Sealed QR wrapLoader + options parity)
-    const editFn = makeSrc.slice(makeSrc.indexOf('function applyItemEdits('), makeSrc.indexOf('function drawItemEditor('));
+    const editFn = makeSrc.slice(indexOfOrThrow(makeSrc, 'function applyItemEdits('), indexOfOrThrow(makeSrc, 'function drawItemEditor('));
     expect(editFn).toContain('autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader');
     expect(editFn).toContain('editBuildOpts.bilingualGlossary = editGloss');
     expect(editFn).toContain('if (state.includeAttribution === false) editBuildOpts.includeAttribution = false');

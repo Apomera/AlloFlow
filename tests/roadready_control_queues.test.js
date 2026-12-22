@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 // Browser and simulation tests here run past vitest's 5 s default, on CI too.
 vi.setConfig({ testTimeout: 60000 });
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 let RR, makeUpdater;
 beforeAll(() => {
@@ -11,8 +12,8 @@ beforeAll(() => {
   loadTool('stem_lab/stem_tool_roadready.js', 'roadReady');
   RR = window.__RR_TEST_EXPORTS__.roadReady;
   const source = readFileSync('stem_lab/stem_tool_roadready.js', 'utf8');
-  const start = source.indexOf('        var updateTraffic = function(dt) {');
-  const end = source.indexOf('        var updateWildlife = function(dt)', start);
+  const start = indexOfOrThrow(source, '        var updateTraffic = function(dt) {');
+  const end = indexOfOrThrow(source, '        var updateWildlife = function(dt)', { from: start });
   if (start < 0 || end < 0) throw new Error('Cannot locate production traffic update');
   makeUpdater = new Function('scope', 'with(scope) {' + source.slice(start, end) + '\nreturn updateTraffic;}');
 });

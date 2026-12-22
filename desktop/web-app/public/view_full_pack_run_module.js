@@ -540,7 +540,7 @@ function FullPackRunView(props) {
       className: "mt-0.5 text-xs text-slate-600"
     }, planSummaries.length ? `${planSelected} ${t('fullpack.resources_in_pack') || 'resources in your pack'}` : t('fullpack.preparing_plan') || 'Preparing generation plan…'), fullPackRun.status === 'ready' && planSummaries.length > 0 && /*#__PURE__*/React.createElement("div", {
       "data-testid": "full-pack-plan-pills",
-      className: "mt-1.5 flex flex-wrap items-center gap-1 text-[11px] font-bold"
+      className: "mt-1.5 flex flex-wrap items-center gap-1 text-xs font-bold"
     }, /*#__PURE__*/React.createElement("span", {
       className: "rounded-full border border-slate-200 bg-white px-2 py-0.5 text-slate-700 tabular-nums"
     }, "~", Math.max(1, planMinutes), " ", t('fullpack.minutes') || 'minutes'), planReused > 0 && /*#__PURE__*/React.createElement("span", {
@@ -682,7 +682,7 @@ function FullPackRunView(props) {
       }
     })), /*#__PURE__*/React.createElement("div", {
       "data-testid": "full-pack-status-breakdown",
-      className: "mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-bold tabular-nums"
+      className: "mt-2 flex flex-wrap items-center gap-1.5 text-xs font-bold tabular-nums"
     }, completedRows > 0 && /*#__PURE__*/React.createElement("span", {
       className: "rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-800"
     }, "\u2713 ", completedRows, " ", t('fullpack.status_complete') || 'Complete'), inProgressRows > 0 && /*#__PURE__*/React.createElement("span", {

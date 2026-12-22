@@ -4050,7 +4050,7 @@ onSpeak: function(formats) {
         var renderTutor = function() {
           var SUGGESTED = ['What is a variable?', 'How do I solve for x?', 'Explain factoring', 'What is PEMDAS?'];
           return h('div', null,
-            h('div', { style: { maxHeight: '260px', overflowY: 'auto', marginBottom: '8px', padding: '8px', borderRadius: '12px', background: CARD, border: '1px solid ' + BORDER } },
+            h('div', { tabIndex: 0, style: { maxHeight: '260px', overflowY: 'auto', marginBottom: '8px', padding: '8px', borderRadius: '12px', background: CARD, border: '1px solid ' + BORDER } },
               tutorChat.length === 0 ? h('p', { style: { fontSize: '12px', color: MUTED, textAlign: 'center', padding: '20px 0' } }, __alloT('stem.algebraCAS.ask_the_ai_tutor_anything_about_algebr', 'Ask the AI tutor anything about algebra!')) :
               tutorChat.map(function(msg, i) {
                 var isUser = msg.role === 'user';
@@ -4183,7 +4183,7 @@ onSpeak: function(formats) {
                         : { padding: '2px 8px', borderRadius: '999px', fontSize: '10px', fontWeight: '700', background: 'rgba(16,185,129,0.22)', color: '#a7f3d0', border: '1px solid rgba(52,211,153,0.4)' }
                     }, tr('stem.algebraCAS.exact_engine_pill', 'Exact Linear Engine'))
                   ),
-                  h('h3', { style: { fontSize: '18px', fontWeight: '800', margin: 0, color: isContrast ? '#ffff00' : '#ffffff' } }, __alloT('stem.algebraCAS.algebra_cas', '\uD83E\uDDEE Algebra CAS')),
+                  h('h2', { style: { fontSize: '18px', fontWeight: '800', margin: 0, color: isContrast ? '#ffff00' : '#ffffff' } }, __alloT('stem.algebraCAS.algebra_cas', '\uD83E\uDDEE Algebra CAS')),
                   h('p', { style: { fontSize: '11px', color: isContrast ? '#fde047' : '#e0e7ff', margin: '2px 0 0 0', lineHeight: 1.4 } }, _safeOwnGet(GRADE_INTROS, band, 'Step-by-step symbolic math'))
                 )
               ),

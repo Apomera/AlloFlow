@@ -8,6 +8,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const React = require(resolve('desktop/web-app/node_modules/react'));
@@ -398,10 +399,10 @@ describe('no quiz is not a 0% quiz', () => {
   // The review-group rules themselves are tested in student_analytics.test.js.
   it('a quiz the student never opened is left out of the saved average', () => {
     const src = read('phase_k_helpers_module.js');
-    const start = src.indexOf('const buildStudentProgressSummary = ');
-    const end = src.indexOf('\nconst ', start + 10);
+    const start = indexOfOrThrow(src, 'const buildStudentProgressSummary = ');
+    const end = indexOfOrThrow(src, '\nconst ', { from: start + 10 });
     expect(start).toBeGreaterThan(0);
-    const progressHelpers = src.slice(src.indexOf('const _projectResponseId ='), src.indexOf('const syncProgressToFirestore ='));
+    const progressHelpers = src.slice(indexOfOrThrow(src, 'const _projectResponseId ='), indexOfOrThrow(src, 'const syncProgressToFirestore ='));
     const build = new Function(progressHelpers + src.slice(start, end) + '\nreturn buildStudentProgressSummary;')();
     const q = (id) => ({ id, type: 'quiz', data: { questions: [{ correctAnswer: 'a' }, { correctAnswer: 'b' }] } });
     const base = { history: [q('one'), q('two')] };

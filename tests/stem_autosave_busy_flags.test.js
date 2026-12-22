@@ -4,11 +4,12 @@
 // on save AND on restore (older saves already hold one).
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const hostSource = readFileSync('stem_lab/stem_lab_module.js', 'utf8');
 function hostBlock(name) {
-  const start = hostSource.indexOf('// ' + name + '_START');
-  const end = hostSource.indexOf('// ' + name + '_END', start);
+  const start = indexOfOrThrow(hostSource, '// ' + name + '_START');
+  const end = indexOfOrThrow(hostSource, '// ' + name + '_END', { from: start });
   if (start < 0 || end < 0) throw new Error('Missing host helper: ' + name);
   return hostSource.slice(start, end);
 }

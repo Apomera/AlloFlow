@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { webcrypto } from 'node:crypto';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Wave 1A: Closed-loop follow-up packet generation, 1-page printable student progress & UDL supports
 // summary, and local MTSS triage export bridge on packets-results.html (zero network, zero innerHTML).
@@ -339,7 +340,7 @@ describe('Wave 1A static CSP, security, a11y, US spelling, and site-build invari
     const css = read('packets-results.css');
     const sharedCss = read('packets.css');
     expect(css).not.toMatch(/:root|--[\w-]+\s*:|@import|url\(|@font-face|animation|@keyframes/i);
-    const screenCss = css.slice(0, css.indexOf('@media print'));
+    const screenCss = css.slice(0, indexOfOrThrow(css, '@media print'));
     expect(screenCss.match(/#[0-9a-f]{3,8}\b/gi)).toBeNull();
     for (const v of new Set(css.match(/var\(--[\w-]+\)/g) || [])) {
       expect(sharedCss, v).toContain(v.slice(4, -1) + ':');
@@ -506,7 +507,7 @@ describe('Feature 1: Closed-loop follow-up packet generation and maker #import-d
 
   it('packets-math-practice.html consumes #import-draft cleanly (rehearsal with >=3 review facts, ccc with <3) and passes copy rules', async () => {
     const mpJs = read('packets-math-practice.js');
-    const draftSection = mpJs.slice(mpJs.indexOf('function applyMathPracticeDraft'), mpJs.indexOf('function goTo('));
+    const draftSection = mpJs.slice(indexOfOrThrow(mpJs, 'function applyMathPracticeDraft'), indexOfOrThrow(mpJs, 'function goTo('));
     expect(BRITISH.exec(draftSection)).toBeNull();
     expect(MATH_NOT_SAID.exec(draftSection)).toBeNull();
 

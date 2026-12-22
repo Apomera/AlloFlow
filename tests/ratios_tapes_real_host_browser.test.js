@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium } from 'playwright';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const root = process.cwd();
 const FILE = process.env.RATIOS_DEEP_FILE || 'stem_lab/stem_tool_ratios.js';
@@ -16,8 +17,8 @@ const reactDomUmd = fs.readFileSync(path.join(MOD, 'react-dom/umd/react-dom.prod
 const cssDirectory = path.join(root, 'app/static/css');
 const appCss = fs.readFileSync(path.join(cssDirectory, fs.readdirSync(cssDirectory).find((f) => /^main\.[a-z0-9]+\.css$/i.test(f))), 'utf8');
 const moduleSrc = fs.readFileSync(path.join(root, 'stem_lab/stem_lab_module.js'), 'utf8');
-const a0 = moduleSrc.indexOf('window.AlloModules.StemLab = function StemLabModal(props) {');
-const setters = [...new Set([...moduleSrc.slice(a0, moduleSrc.indexOf('} = props;', a0)).matchAll(/^\s+(set\w+),?$/gm)].map((m) => m[1]))];
+const a0 = indexOfOrThrow(moduleSrc, 'window.AlloModules.StemLab = function StemLabModal(props) {');
+const setters = [...new Set([...moduleSrc.slice(a0, indexOfOrThrow(moduleSrc, '} = props;', { from: a0 })).matchAll(/^\s+(set\w+),?$/gm)].map((m) => m[1]))];
 
 const MIX = { labView: 'missions', showGrade6Missions: true, missionTab: 'mixture' };
 const TAPES = [

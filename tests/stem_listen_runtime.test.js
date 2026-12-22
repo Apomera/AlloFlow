@@ -3,15 +3,12 @@
 // STEM_LISTEN_HUB points the suite at a hub copy; against the untouched base it fails.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const HUB = process.env.STEM_LISTEN_HUB || 'stem_lab/stem_lab_module.js';
 const SRC = readFileSync(HUB, 'utf8');
 const BEGIN = '// STEM_LISTEN_RUNTIME_BEGIN', END = '// STEM_LISTEN_RUNTIME_END';
-function runtime() {
-  const s = SRC.indexOf(BEGIN), e = SRC.indexOf(END);
-  if (s < 0 || e < s) throw new Error('STEM_LISTEN_RUNTIME block missing from ' + HUB);
-  return SRC.slice(s, e);
-}
+const runtime = () => sliceBetween(SRC, BEGIN, END, { file: HUB, label: 'STEM_LISTEN_RUNTIME' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const flush = async () => { for (let i = 0; i < 4; i++) await sleep(0); };
 

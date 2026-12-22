@@ -3,6 +3,7 @@
 // named to students in About and Changelog.
 // FRACTIONS_LEFTOVERS_SRC points the suite at another copy for the fail-first proof.
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -87,9 +88,9 @@ describe('1. the length model label', () => {
 
 describe('2. strip parts in the contrast theme', () => {
   const src = fs.readFileSync(FILE, 'utf8');
-  const blockStart = src.indexOf("st.id = 'allo-fractions-hc-extra-css'");
-  const line = src.slice(blockStart, src.indexOf('\n', src.indexOf('st.textContent', blockStart)));
-  const extra = line.slice(line.indexOf('"') + 1, line.lastIndexOf('"')).replace(/\\"/g, '"');
+  const blockStart = indexOfOrThrow(src, "st.id = 'allo-fractions-hc-extra-css'", { file: FILE });
+  const line = src.slice(blockStart, indexOfOrThrow(src, '\n', { from: indexOfOrThrow(src, 'st.textContent', { from: blockStart, file: FILE }), file: FILE }));
+  const extra = line.slice(indexOfOrThrow(line, '"') + 1, line.lastIndexOf('"')).replace(/\\"/g, '"');
   // The real rules in a real stylesheet, on top of the host's: every button black ink, and green under the pointer.
   const rulesFor = (sel) => extra.split('}').filter(Boolean).filter((r) => r.split('{')[0].split(/,(?=\.theme-contrast)/).some((s) => s.trim().endsWith(sel))).map((r) => r.split('{')[1]).join(';');
   it.each([

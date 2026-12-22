@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -10,10 +11,7 @@ import { resolve } from 'node:path';
 
 // ALLO_PIPELINE_SOURCE lets a run point at a private copy instead of the shared generated file.
 const source = readFileSync(process.env.ALLO_PIPELINE_SOURCE || resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8');
-const start = source.indexOf('function _alloScanActiveContent(pdfDoc, PDFLibNS)');
-const end = source.indexOf('// ── S7', start);
-if (start < 0 || end < 0) throw new Error('active-content scanner not found');
-const scanActiveContent = new Function(`${source.slice(start, end)}\nreturn _alloScanActiveContent;`)();
+const scanActiveContent = new Function(`${sliceBetween(source, 'function _alloScanActiveContent(pdfDoc, PDFLibNS)', '// ── S7', { file: 'doc_pipeline_source.jsx', label: '_alloScanActiveContent' })}\nreturn _alloScanActiveContent;`)();
 
 const require = createRequire(import.meta.url);
 const PDF = require(resolve(process.cwd(), 'desktop/mcp/vendor/pdf-lib.min.js'));

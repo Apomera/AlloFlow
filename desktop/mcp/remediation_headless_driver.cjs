@@ -50,6 +50,12 @@ const AccessibleHtmlEdit = require('./accessible_html_edit.cjs');
 const ScanCorrections = require('./scan_reading_corrections.cjs');
 const ChromiumPdf = require('./remediation_chromium_pdf.cjs');
 const SourceMasthead = require('./source_masthead_extractor.cjs');
+const MessyPdfHeuristics = require('./messy_pdf_heuristics.cjs');
+const MessyPdfAutoRescue = require('./messy_pdf_auto_rescue.cjs');
+const OcrRoutingPolicy = require('./ocr_routing_policy.cjs');
+const VisualFidelity = require('./remediation_visual_fidelity.cjs');
+let ReviewHotspotAnalyzer = null;
+try { ReviewHotspotAnalyzer = require('./review_hotspot_analyzer.cjs'); } catch (_) { ReviewHotspotAnalyzer = null; }
 let NodeExporters = null;
 try { NodeExporters = require('./remediation_node_exporters.cjs'); } catch (_) {}
 
@@ -1854,6 +1860,8 @@ function activeContentDecision(activeScan) {
   return { error: activeScan.any ? 'active_content_requires_review' : null, detected: activeScan.any, verified: true };
 }
 
+const { extractXlsxWorkbookToSemanticHtml } = require('./xlsx_ooxml_extractor.cjs');
+
 function createDriver(options) {
   const o = options || {};
   const readExternalInputFile = typeof o.readInputFile === 'function' ? o.readInputFile : (file, encoding) => fs.readFileSync(file, encoding);
@@ -2672,19 +2680,31 @@ function createDriver(options) {
   async function audit(opts) {
     const fileName = path.basename(opts.filePath);
     const b64 = readDocBase64(opts.filePath);
+    let xlsxSemantic = null;
+    if (/\.(xlsx|xlsm)$/i.test(fileName)) {
+      try {
+        xlsxSemantic = extractXlsxWorkbookToSemanticHtml(Buffer.from(b64, 'base64'), { fileName });
+      } catch (_) {
+        xlsxSemantic = null;
+      }
+    }
     (opts.onLog || log)('audit: ' + fileName + ' (' + Math.round(b64.length * 0.75 / 1024) + ' KB)');
-    return withRunPage(Object.assign({ fileName, base64ForRender: b64 }, opts), (page) =>
-      page.evaluate(async ({ b64, fileName, auditorCount, textFamily }) => {
+    const res = await withRunPage(Object.assign({ fileName, base64ForRender: b64 }, opts), (page) =>
+      page.evaluate(async ({ b64, fileName, auditorCount, textFamily, xlsxPlainText }) => {
         let effB64 = b64;
         if (textFamily) {
-          // Mirror of the browser intake (view_pdf_audit batch reader): sheet → markdown tables,
-          // text → UTF-8 decode, both → the pipeline-native text/plain payload.
+          // Prefer pure-Node OOXML semantic extractor text for .xlsx/.xlsm (preserves currency/%,
+          // multi-sheet headings, and merged spans); fall back to SheetJS markdown for .xls/.xlsb/.ods.
           const p0 = window.__mcpPipeline;
           let textValue;
           if (textFamily === 'sheet') {
-            const cs = await p0.convertXlsxToMarkdownTables(b64, { fileName });
-            textValue = '# ' + String(fileName || 'Spreadsheet').replace(/\.(xlsx|xlsm|xls|xlsb|ods)$/i, '') + '\n\n' + ((cs && cs.text) || '')
-              + ((cs && cs.truncatedRows) ? ('\n\n*Note: ' + cs.truncatedRows + ' row(s) beyond the first 200 per sheet were omitted.*') : '');
+            if (typeof xlsxPlainText === 'string' && xlsxPlainText.trim()) {
+              textValue = xlsxPlainText;
+            } else {
+              const cs = await p0.convertXlsxToMarkdownTables(b64, { fileName });
+              textValue = '# ' + String(fileName || 'Spreadsheet').replace(/\.(xlsx|xlsm|xls|xlsb|ods)$/i, '') + '\n\n' + ((cs && cs.text) || '')
+                + ((cs && cs.truncatedRows) ? ('\n\n*Note: ' + cs.truncatedRows + ' row(s) beyond the first 200 per sheet were omitted.*') : '');
+            }
           } else {
             textValue = new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
           }
@@ -2721,27 +2741,50 @@ function createDriver(options) {
           },
           _fullAudit: a,
         };
-      }, { b64, fileName, auditorCount: HEADLESS_AUDITOR_COUNT, textFamily: textFamilyKind(fileName) })
+      }, { b64, fileName, auditorCount: HEADLESS_AUDITOR_COUNT, textFamily: textFamilyKind(fileName), xlsxPlainText: xlsxSemantic && xlsxSemantic.hasData ? xlsxSemantic.plainText : null })
     );
+    if (res && xlsxSemantic && xlsxSemantic.hasData) {
+      res.xlsxSemanticMeta = {
+        method: xlsxSemantic.method,
+        sheetCount: xlsxSemantic.sheetCount,
+        tableCount: xlsxSemantic.tableCount,
+        rowCount: xlsxSemantic.rowCount,
+        mergedCellCount: xlsxSemantic.mergedCellCount,
+      };
+    }
+    return res;
   }
 
   async function remediate(opts) {
     loadVendorBundle();
     const fileName = path.basename(opts.filePath);
     const b64 = readDocBase64(opts.filePath);
+    let xlsxSemantic = null;
+    if (/\.(xlsx|xlsm)$/i.test(fileName)) {
+      try {
+        xlsxSemantic = extractXlsxWorkbookToSemanticHtml(Buffer.from(b64, 'base64'), { fileName });
+      } catch (_) {
+        xlsxSemantic = null;
+      }
+    }
     const _isPdfInput = /\.pdf$/i.test(fileName);
     (opts.onLog || log)('remediate: ' + fileName + ' (' + Math.round(b64.length * 0.75 / 1024) + ' KB, target ' + (opts.targetScore || 95) + ')');
     const runOut = await withRunPage(Object.assign({ fileName, base64ForRender: b64 }, opts), (page) =>
-      page.evaluate(async ({ b64: _rawB64, scanReadingFn, scanLayerCautionFn, fileName, targetScore, fixPasses, polishPasses, wantTaggedPdf, isPdfInput, pdfuaPart, wantAutoContinue, autoContinueRounds, pdfLibCdn, auditorCount, resumeCheckpoint, pageRange, textFamily, sourceCoverageFn, candidateRejectionFn, candidateRejectionSchema, verificationEvidenceFn }) => {
+      page.evaluate(async ({ b64: _rawB64, scanReadingFn, scanLayerCautionFn, fileName, targetScore, fixPasses, polishPasses, wantTaggedPdf, isPdfInput, pdfuaPart, wantAutoContinue, autoContinueRounds, pdfLibCdn, auditorCount, resumeCheckpoint, pageRange, textFamily, xlsxPlainText, sourceCoverageFn, candidateRejectionFn, candidateRejectionSchema, verificationEvidenceFn }) => {
         const pipeline = window.__mcpPipeline;
-        // Text-family conversion — same mirror of the browser intake as audit()'s evaluate.
+        // Text-family conversion — prefer pure-Node OOXML semantic extractor for .xlsx/.xlsm;
+        // fall back to SheetJS markdown for .xls/.xlsb/.ods or malformed archives.
         let b64 = _rawB64;
         if (textFamily) {
           let textValue;
           if (textFamily === 'sheet') {
-            const cs = await pipeline.convertXlsxToMarkdownTables(_rawB64, { fileName });
-            textValue = '# ' + String(fileName || 'Spreadsheet').replace(/\.(xlsx|xlsm|xls|xlsb|ods)$/i, '') + '\n\n' + ((cs && cs.text) || '')
-              + ((cs && cs.truncatedRows) ? ('\n\n*Note: ' + cs.truncatedRows + ' row(s) beyond the first 200 per sheet were omitted.*') : '');
+            if (typeof xlsxPlainText === 'string' && xlsxPlainText.trim()) {
+              textValue = xlsxPlainText;
+            } else {
+              const cs = await pipeline.convertXlsxToMarkdownTables(_rawB64, { fileName });
+              textValue = '# ' + String(fileName || 'Spreadsheet').replace(/\.(xlsx|xlsm|xls|xlsb|ods)$/i, '') + '\n\n' + ((cs && cs.text) || '')
+                + ((cs && cs.truncatedRows) ? ('\n\n*Note: ' + cs.truncatedRows + ' row(s) beyond the first 200 per sheet were omitted.*') : '');
+            }
           } else {
             textValue = new TextDecoder().decode(Uint8Array.from(atob(_rawB64), (c) => c.charCodeAt(0)));
           }
@@ -3358,6 +3401,7 @@ function createDriver(options) {
           ? [Math.max(1, Number(opts.pageRange[0]) || 1), Math.max(1, Number(opts.pageRange[1]) || 1)]
           : null,
         textFamily: textFamilyKind(fileName),
+        xlsxPlainText: xlsxSemantic && xlsxSemantic.hasData ? xlsxSemantic.plainText : null,
         // Tagged-PDF export is a PDF-in → PDF-out artifact by default; when exportMode is
         // 'clean_rebuild', skip in-place createTaggedPdf so the Node-side Chromium/typeset
         // builder produces the tagged PDF for both PDF and non-PDF inputs.
@@ -5314,6 +5358,33 @@ function createDriver(options) {
       };
     }
     const b64 = readDocBase64(o.filePath);
+    if (ext === '.xlsx' || ext === '.xlsm') {
+      try {
+        const semantic = extractXlsxWorkbookToSemanticHtml(Buffer.from(b64, 'base64'), { fileName });
+        if (semantic && semantic.hasData) {
+          return {
+            kind: ext.replace('.', ''),
+            text: semantic.plainText,
+            html: semantic.html,
+            method: semantic.method,
+            error: null,
+            sourceCharCount: semantic.plainText.length,
+            sheetCount: semantic.sheetCount,
+            tableCount: semantic.tableCount,
+            rowCount: semantic.rowCount,
+            mergedCellCount: semantic.mergedCellCount,
+            truncatedRows: semantic.truncatedRows,
+            mediaImages: 0,
+            pageCount: null,
+            isScanned: false,
+            pageErrors: null,
+            unmappedGlyphRatio: 0,
+          };
+        }
+      } catch (_) {
+        // Malformed or encrypted archive — fall through cleanly to SheetJS markdown fallback.
+      }
+    }
     return withHtmlPage(false, async (page) => page.evaluate(async ({ data, kind, fileName: fn }) => {
       const p = window.__mcpPipeline;
       // Each extractor returns its OWN shape. The Office ones use `fullText` (with a `method`
@@ -5523,15 +5594,58 @@ function createDriver(options) {
     const o = opts || {};
     const fileName = path.basename(String(o.filePath || ''));
     if (!/\.pdf$/i.test(fileName)) throw new Error('finalize_requires_a_pdf');
-    const html = String(o.editedHtml || '');
+    let html = String(o.editedHtml || '');
     if (!html.trim()) throw new Error('finalize_requires_html');
+    const wantAutoMessyPdfAudit = o.autoMessyPdfAudit !== false;
+    let autoMessyRescueMeta = null;
+    if (wantAutoMessyPdfAudit && MessyPdfAutoRescue && typeof MessyPdfAutoRescue.runMessyPdfAutoRescue === 'function') {
+      try {
+        const preDeKern = MessyPdfAutoRescue.deKernHtmlText ? MessyPdfAutoRescue.deKernHtmlText(html) : null;
+        const flaggedKerning = Boolean(preDeKern && preDeKern.replacements > 0);
+        if (flaggedKerning || o.enableTableRescueInFinalize === true) {
+          const rescued = MessyPdfAutoRescue.runMessyPdfAutoRescue({
+            ...(o.enableTableRescueInFinalize === true && o.filePath ? { pdfPath: o.filePath } : {}),
+            html,
+            enableDeKerning: true,
+            enableTableRescue: o.enableTableRescueInFinalize === true,
+          });
+          if (rescued && typeof rescued.html === 'string' && rescued.html.trim()) {
+            html = rescued.html;
+          }
+          autoMessyRescueMeta = {
+            gateStatus: rescued ? rescued.gateStatus : null,
+            deKernReplacements: rescued && rescued.deKerning ? rescued.deKerning.replacements : 0,
+            tableRescued: Boolean(rescued && rescued.tableRescue && rescued.tableRescue.rescued),
+          };
+        } else {
+          autoMessyRescueMeta = { gateStatus: 'clean', deKernReplacements: 0, tableRescued: false };
+        }
+      } catch (_) {
+        autoMessyRescueMeta = null;
+      }
+    }
     const b64 = readDocBase64(o.filePath);
     const hasModelBridge = typeof o.modelBridge === 'function';
     (o.onLog || log)('finalize: ' + fileName + ' from a person-edited accessible version (' + Math.round(html.length / 1024) + ' KB)' + (hasModelBridge ? '; running host-agent AI semantic audit + deterministic checks' : '; no AI model is used'));
     const noModel = async () => { throw new Error('This step uses no AI model.'); };
     const exportMode = o.exportMode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout';
-    const out = await withRunPage(Object.assign({}, o, { fileName, modelBridge: hasModelBridge ? o.modelBridge : noModel }), (page) =>
-      page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, applySourceTheme, applySourceMasthead, pdfSubject, wordingCorrections, furniture, reviewer, scanReading, runAiReview, carryFn, pdfLibCdn, pdfjsWorker, extractThemeFn, extractMastheadFn, applyMastheadFn, sourceCoverageFn, verificationEvidenceFn, activeContentFn, lookalikeFindFn, lookalikeApplyFn }) => {
+    const wantSourceMasthead = o.applySourceTheme === true && process.env.ALLOFLOW_DISABLE_SOURCE_MASTHEAD !== '1';
+    const out = await withRunPage(Object.assign({}, o, { fileName, modelBridge: hasModelBridge ? o.modelBridge : noModel }), async (page) => {
+      let preMastheadRes = null;
+      if (wantSourceMasthead) {
+        try {
+          preMastheadRes = await page.evaluate(SourceMasthead.extractPage1MastheadFn, {
+            b64,
+            workers: [vendorAssetUrl(PDFJS_WORKER_ASSET)],
+          });
+        } catch (_) {
+          preMastheadRes = null;
+        }
+        await page.exposeFunction('__mcpApplySourceMasthead', async (docHtml, masthead) =>
+          SourceMasthead.applySourceMastheadToHtml(docHtml, masthead)
+        );
+      }
+      return page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, applySourceTheme, applySourceMasthead, preMastheadRes, pdfSubject, wordingCorrections, furniture, reviewer, scanReading, runAiReview, carryFn, pdfLibCdn, pdfjsWorker, extractThemeFn, sourceCoverageFn, verificationEvidenceFn, activeContentFn, lookalikeFindFn, lookalikeApplyFn }) => {
         const pipeline = window.__mcpPipeline;
         const progress = (stage, msg) => { try { window.__mcpProgress(stage + ' — ' + msg); } catch (_) {} };
         const bin = atob(b64);
@@ -5586,10 +5700,12 @@ function createDriver(options) {
             const themed = await attempt(() => pipeline.applySourceThemeToHtml(workingHtml, sourceVisualTheme));
             if (typeof themed === 'string' && themed.trim()) workingHtml = themed;
           }
-          if (applySourceMasthead === true && extractMastheadFn && applyMastheadFn) {
-            const mastheadRes = await attempt(() => (0, eval)('(' + extractMastheadFn + ')')({ b64, workers: [pdfjsWorker] }));
+          if (applySourceMasthead === true) {
+            const mastheadRes = preMastheadRes;
             if (mastheadRes && mastheadRes.found) {
-              const applied = await attempt(() => (0, eval)('(' + applyMastheadFn + ')')(workingHtml, mastheadRes));
+              const applied = typeof window.__mcpApplySourceMasthead === 'function'
+                ? await attempt(() => window.__mcpApplySourceMasthead(workingHtml, mastheadRes))
+                : null;
               if (applied && typeof applied.html === 'string' && applied.injected) {
                 workingHtml = applied.html;
               }
@@ -5912,7 +6028,8 @@ function createDriver(options) {
         pdfuaPart: o.pdfuaPart === 2 ? 2 : 1,
         exportMode,
         applySourceTheme: o.applySourceTheme === true,
-        applySourceMasthead: o.applySourceTheme === true && process.env.ALLOFLOW_DISABLE_SOURCE_MASTHEAD !== '1',
+        applySourceMasthead: wantSourceMasthead,
+        preMastheadRes,
         pdfSubject: typeof o.pdfSubject === 'string' ? o.pdfSubject : '',
         wordingCorrections: Array.isArray(o.wordingCorrections) ? o.wordingCorrections.filter((c) => c && typeof c.before === 'string' && typeof c.after === 'string').slice(0, 100).map((c) => ({ before: c.before, after: c.after })) : [],
         furniture: Array.isArray(o.furnitureTexts) ? o.furnitureTexts.filter((t) => typeof t === 'string').slice(0, 2000) : null,
@@ -5922,15 +6039,14 @@ function createDriver(options) {
         pdfLibCdn: vendorAssetUrl('pdf-lib.min.js'),
         pdfjsWorker: vendorAssetUrl(PDFJS_WORKER_ASSET),
         extractThemeFn: _extractSourceVisualThemeFn.toString(),
-        extractMastheadFn: SourceMasthead.extractPage1MastheadFn.toString(),
-        applyMastheadFn: SourceMasthead.applySourceMastheadToHtml.toString(),
         sourceCoverageFn: NarrationPlanner.assessSourceCoverage.toString(),
         verificationEvidenceFn: Verification.compactVerificationEvidence.toString(),
         activeContentFn: activeContentDecision.toString(),
         carryFn: ScanCorrections.carryCorrectionsOntoReading.toString(),
         lookalikeFindFn: Verification.findLookalikeCorrections.toString(),
         lookalikeApplyFn: Verification.applyLookalikeCorrections.toString(),
-      }));
+      });
+    });
     if (exportMode === 'clean_rebuild' && out && !out.taggedPdfError && !out.activeContentDetected) {
       const coverageHold = !!(out.contentCoverage && out.contentCoverage.reviewRequired);
       try {
@@ -6239,6 +6355,35 @@ function createDriver(options) {
         }
       }
     }
+    // Automatic Wave 23–29 deterministic messy-PDF heuristics, OCR route classification & review hotspot metadata
+    if (wantAutoMessyPdfAudit && out && typeof out === 'object') {
+      try {
+        const qaHtmlForAudit = out.accessibleHtml || out.html || html || '';
+        const plainForAudit = qaHtmlForAudit.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        const heuristics = MessyPdfHeuristics && typeof MessyPdfHeuristics.detectGarbledOrScannedPdf === 'function'
+          ? MessyPdfHeuristics.detectGarbledOrScannedPdf(plainForAudit, 0, 1)
+          : null;
+        const ocrRoute = OcrRoutingPolicy && typeof OcrRoutingPolicy.planOcrEscalation === 'function'
+          ? OcrRoutingPolicy.planOcrEscalation(heuristics || {}, {
+              allowExternalVision: false,
+              containsStudentRecords: Boolean(o.containsStudentRecords),
+            })
+          : null;
+        const hotspots = ReviewHotspotAnalyzer && typeof ReviewHotspotAnalyzer.analyzeReviewHotspots === 'function'
+          ? ReviewHotspotAnalyzer.analyzeReviewHotspots(qaHtmlForAudit)
+          : null;
+        out.autoMessyPdfAudit = {
+          advisoryOnly: true,
+          complianceClaim: false,
+          rescue: autoMessyRescueMeta,
+          heuristics: heuristics ? { status: heuristics.status, flags: heuristics.flags || [] } : null,
+          ocrRoute: ocrRoute ? { route: ocrRoute.route, status: ocrRoute.status, reason: ocrRoute.reason } : null,
+          hotspots: hotspots ? { totalHotspots: hotspots.totalHotspots, reviewTier: hotspots.reviewTier, estimatedReviewMinutes: hotspots.estimatedReviewMinutes, counts: hotspots.counts } : null,
+        };
+      } catch (_) {
+        // fail-soft advisory metadata
+      }
+    }
     return out;
   }
 
@@ -6505,7 +6650,7 @@ function createDriver(options) {
   return {
     audit, remediate, validatePdfUa, validatePdfUaCli, selfTest, renderPdfToPageImages, exportAccessibleOffice,
     fixContrast, buildConformanceReport, inspectTaggedPdf, extractSourceVisualTheme, applySourceTheme, generateResourcePack, describeImages, transcribeMedia, translateHtml,
-    redactDocumentHtml, extractDocumentText, inspectFormFields, applyFormFields, simplifyHtml,
+    redactDocumentHtml, extractDocumentText, extractXlsxWorkbookToSemanticHtml, inspectFormFields, applyFormFields, simplifyHtml,
     auditWithBothEngines, htmlDerivatives, accessibleHtmlTool, stitchHtmlSections, exportAltFormat, auditHtml, finalizeEdited, readPdfAnnotations,
     renderTypesetTaggedPdf, factReviewAction, getBrowser, openManagedContext,
     cancelActiveRun, close,
@@ -6632,6 +6777,67 @@ module.exports = {
   vendoredSubstituteFontRoots,
   ChromiumPdf,
   NodeExporters,
+  MessyPdfHeuristics,
+  MessyPdfAutoRescue,
+  OcrRoutingPolicy,
+  runMessyPdfAutoRescue(opts) {
+    return MessyPdfAutoRescue.runMessyPdfAutoRescue(opts);
+  },
+  analyzeMessyPdfHeuristics(opts) {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const text = typeof o.text === 'string' ? o.text : '';
+    const imageCount = Number.isFinite(Number(o.imageCount)) && Number(o.imageCount) >= 0
+      ? Number(o.imageCount)
+      : (o.hasImages === true ? 1 : 0);
+    const pageCount = Number.isFinite(Number(o.pageCount)) && Number(o.pageCount) >= 0
+      ? Math.max(1, Number(o.pageCount))
+      : 1;
+    const detection = MessyPdfHeuristics.detectGarbledOrScannedPdf(text, imageCount, pageCount);
+    const repairedPreview = o.previewRepair === true
+      ? MessyPdfHeuristics.repairKerningAndFauxBold(text)
+      : undefined;
+    const autoRescue = o.enableAutoRescue === true && typeof o.html === 'string'
+      ? MessyPdfAutoRescue.runMessyPdfAutoRescue({
+          pdfPath: o.pdfPath,
+          html: o.html,
+          pdfMeta: o.pdfMeta || { imageCount, pageCount, expectsTables: Boolean(o.expectsTables) },
+          heuristicsReport: o.heuristicsReport || detection,
+          enableTableRescue: o.enableTableRescue !== false,
+          enableDeKerning: o.enableDeKerning !== false,
+          pythonBin: o.pythonBin,
+          timeoutMs: o.timeoutMs,
+          forceTableRescue: Boolean(o.forceTableRescue),
+        })
+      : undefined;
+    return Object.assign({}, detection, {
+      ...(repairedPreview !== undefined ? { repairedPreview } : {}),
+      ...(autoRescue !== undefined ? { autoRescue } : {}),
+      advisoryOnly: true,
+      complianceClaim: false,
+    });
+  },
+  planDocumentOcrRoute(docSignals, opts) {
+    const ds = docSignals && typeof docSignals === 'object' ? docSignals : {};
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const pageClassification = ds.pageSignals && typeof ds.pageSignals === 'object'
+      ? OcrRoutingPolicy.classifyPdfPageSignals(ds.pageSignals)
+      : null;
+    const language = ds.language || ds.lang || ds.bcp47 || ds.detectedLang;
+    const merged = Object.assign({}, ds, {
+      ...(language !== undefined ? { language } : {}),
+      ...(pageClassification ? { classification: ds.classification || pageClassification.classification } : {}),
+      ...(!ds.pages && pageClassification ? { pages: [pageClassification] } : {}),
+    });
+    const plan = OcrRoutingPolicy.planOcrEscalation(merged, Object.assign({}, o, {
+      // Fail-closed: never silently drop student-record flag from either object
+      containsStudentRecords: Boolean(ds.containsStudentRecords || o.containsStudentRecords),
+    }));
+    return Object.assign({}, plan, {
+      ...(pageClassification ? { pageClassification } : {}),
+      advisoryOnly: true,
+      complianceClaim: false,
+    });
+  },
   runAccessibleHtmlToolNode(opts) {
     const o = opts || {};
     if (o.mode !== 'outline' && o.mode !== 'edit') throw new Error('accessible_html_mode_unknown');
@@ -6652,6 +6858,9 @@ module.exports = {
   REPO_ROOT,
   ASSETS_ROOT,
   MODULE_FILES,
+  extractXlsxWorkbookToSemanticHtml,
+  buildDualOutputPlan: VisualFidelity.buildDualOutputPlan,
+  evaluateDualOutputFidelity: VisualFidelity.evaluateDualOutputFidelity,
 };
 
 // ── Direct CLI (for manual testing without an MCP client) ──────────────────

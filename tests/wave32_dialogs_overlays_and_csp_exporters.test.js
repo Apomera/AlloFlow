@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import axe from 'axe-core';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const MODULES_DIR = resolve(process.cwd(), 'desktop/web-app/node_modules');
@@ -681,7 +682,7 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
       totalStaticDocs += starts.length;
       for (let i = 0; i < starts.length; i++) {
         const start = starts[i];
-        const end = entry.src.indexOf('</html>', start);
+        const end = indexOfOrThrow(entry.src, '</html>', { from: start });
         expect(end, `${entry.file} doc #${i + 1} should have closing </html>`).toBeGreaterThan(start);
         const block = entry.src.slice(start, end + 7);
         const cssWindow = block.includes('${css}') ? entry.src.slice(Math.max(0, start - 4500), end + 7) : block;
@@ -781,14 +782,14 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     const DOC_LANG = `var ld = { lang: 'en', dir: 'ltr' }, ldPr = ld, ldFba = ld, _ldProbe = ld, _ldMeet = ld, _ldScreen = ld, _ldProg = ld, _ldJourney = ld, docLang = 'en', docDir = 'ltr';
       var SA_REPORT_CSP = ${JSON.stringify(saCsp)};
       var blDocLangDir = function () { return ld; }, _saReportLangDir = function () { return ld; };
-      ${saSrc.slice(saSrc.indexOf('  function saHasQuizData(stats) {'), saSrc.indexOf('  function saEscapeReportText(value) {'))}
+      ${saSrc.slice(indexOfOrThrow(saSrc, '  function saHasQuizData(stats) {'), indexOfOrThrow(saSrc, '  function saEscapeReportText(value) {'))}
       var escHtml = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };`;
     const docFn = (...args) => {
       const body = args.pop();
       return new Function(...args, `${DOC_LANG}\nreturn (function () {\n${body}\n})();`);
     };
     const sliceBetween = (src, startMarker, endMarker) => {
-      const s = src.indexOf(startMarker);
+      const s = indexOfOrThrow(src, startMarker);
       expect(s, `Missing start marker: ${startMarker}`).toBeGreaterThanOrEqual(0);
       const e = src.indexOf(endMarker, s);
       expect(e, `Missing end marker: ${endMarker}`).toBeGreaterThan(s);
@@ -902,8 +903,8 @@ describe('Wave 32: Dialogs, Overlays & Zero-CSP Exporters WCAG + Security Audit'
     );
 
     // Doc 8: PoetTree Chapbook
-    const ptChapStart = ptSrc.indexOf("var coverHtml = '<header class=\"page cover\">'");
-    const ptChapEnd = ptSrc.indexOf("+ '</body></html>';", ptChapStart) + "+ '</body></html>';".length;
+    const ptChapStart = indexOfOrThrow(ptSrc, "var coverHtml = '<header class=\"page cover\">'");
+    const ptChapEnd = indexOfOrThrow(ptSrc, "+ '</body></html>';", { from: ptChapStart }) + "+ '</body></html>';".length;
     const ptChapBody = ptSrc.slice(ptChapStart, ptChapEnd);
     const ptChapbookHtml = docFn('coverTitle', 'safeAuthor', 'pool', 'dateStr', 'FORMS', 'esc', `${ptChapBody}\nreturn html;`)(
       'Watershed Poems', 'Azure Fox',

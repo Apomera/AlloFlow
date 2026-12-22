@@ -1,12 +1,5 @@
 {
   "lawNav": {
-    "study_2d": "2D diagram",
-    "study_3d": "3D rule layers",
-    "study_compare": "Compare",
-    "study_views": "Statutory layer views",
-    "study_leg_fed": "Federal floor (eCFR)",
-    "study_leg_state": "State layer (adds above)",
-    "study_leg_floor": "Baseline: never less",
     "amended": "Title last amended",
     "amended_caveat": "(section-level history is not shown — absence of a change here is not evidence of none)",
     "amended_tip": "Reported by eCFR for the whole title, not this section alone",
@@ -125,6 +118,13 @@
     "copy_verbatim": "Copy verbatim",
     "downloaded_sr": "Verbatim section downloaded (.txt).",
     "download_fail_sr": "Download unavailable in this environment.",
-    "download_verbatim": "Download .txt"
+    "download_verbatim": "Download .txt",
+    "study_2d": "2D diagram",
+    "study_3d": "3D rule layers",
+    "study_compare": "Compare",
+    "study_views": "Statutory layer views",
+    "study_leg_fed": "Federal floor (eCFR)",
+    "study_leg_state": "State layer (adds above)",
+    "study_leg_floor": "Baseline: never less"
   }
 }

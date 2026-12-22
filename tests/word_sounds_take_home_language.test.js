@@ -4,6 +4,7 @@
 // sends 12 translated ordinals (word_sounds.take_home_player_ordinal_1..12) when all 12 exist. The file also
 // always said lang="en" and read left to right: it now takes the app's <html lang> and dir, as printouts do.
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 
@@ -50,7 +51,7 @@ describe('take-home ordinals, language and direction', () => {
     expect(questionText({})).toContain('What is the first sound in the word?');
   });
   it('the file takes the app interface language and direction', () => {
-    const at = MODULE.indexOf("// The file's language and direction follow the app's interface language");
+    const at = indexOfOrThrow(MODULE, "// The file's language and direction follow the app's interface language");
     expect(at).toBeGreaterThan(0);
     const block = MODULE.slice(at, at + 400);
     expect(block).toContain('labels.lang = docEl.lang;');

@@ -17,6 +17,7 @@
 import { describe, it, expect } from 'vitest';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const tool = require('../dev-tools/make_word_sounds_packet.cjs');
@@ -191,7 +192,7 @@ describe('Finish the Sentence and Read the Story: the answer\'s own spelling, on
   for (const [word, sentence, options] of cases) {
     it('"' + word + '" among ' + JSON.stringify(options) + ': one choice for it, graded right', () => {
       const row = { word, targetWord: word, activityItems: { read_sentence: { sentence, options },
-        read_passage: { story: sentence + ' It is fun.', parts: [{ before: sentence.slice(0, sentence.indexOf(word)).trim(), after: sentence.slice(sentence.indexOf(word) + word.length).trim() }, { text: 'It is fun.' }], options } } };
+        read_passage: { story: sentence + ' It is fun.', parts: [{ before: sentence.slice(0, indexOfOrThrow(sentence, word)).trim(), after: sentence.slice(indexOfOrThrow(sentence, word) + word.length).trim() }, { text: 'It is fun.' }], options } } };
       for (const id of ['read_sentence', 'read_passage']) {
         const made = loader.ADAPTERS[id].prepare(row, env(word, row));
         expect(made.item, id).toBeTruthy();

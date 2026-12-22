@@ -65,9 +65,12 @@
       '[data-coding-tool="true"] .coding-mode-toggle > button:focus-visible { position: relative; z-index: 1; }' +
       '[data-coding-tool="true"] button { transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease; }' +
       '[data-coding-tool="true"] button:not([disabled]):hover { transform: translateY(-1px); }' +
+      '@media screen {' +
       'html:not(.theme-contrast) [data-coding-tool="true"] .coding-run-btn:not([disabled]) { background-color: #15803d !important; color: #ffffff !important; }' +
       'html:not(.theme-contrast) [data-coding-tool="true"] .coding-run-btn:not([disabled]):hover { background-color: #166534 !important; }' +
+      '}' +
       '.theme-contrast [data-coding-tool="true"] .coding-run-btn:not([disabled]) { background-color: #000000 !important; color: #00ff00 !important; border: 2px solid #00ff00 !important; }' +
+      '@media (forced-colors: active) { [data-coding-tool="true"] .coding-mode-toggle > button { border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; } [data-coding-tool="true"] .coding-mode-toggle > button[aria-pressed="true"], [data-stem-tool-shell="codingPlayground"] button:is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]), [data-coding-tool="true"] button:is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } }' +
       '@media (prefers-reduced-motion: reduce) { [data-coding-tool="true"] button { transition: none !important; transform: none !important; } }';
     if (document.head) document.head.appendChild(style);
   })();
@@ -3099,6 +3102,7 @@
           // Right: Active-block execution trace list
           h('div', {
             className: 'rounded-lg p-2.5 flex flex-col',
+            tabIndex: 0,
             style: { backgroundColor: isContrast ? '#000000' : '#0f172a', border: isContrast ? '1px solid #ffff00' : '1px solid rgba(99,102,241,0.35)', maxHeight: '420px', overflowY: 'auto', minWidth: 0 }
           },
             h('div', { className: 'text-xs font-bold mb-2', style: { color: isContrast ? '#ffff00' : '#c7d2fe' } },
@@ -6136,7 +6140,7 @@
           return React.createElement("div", {
             "data-coding-tool": "true",
             className: "grid gap-4 relative",
-            style: { gridTemplateColumns: codeMode === 'visual' && playgroundMode === 'turtle' ? 'minmax(480px, 1.25fr) minmax(320px, 1fr)' : '220px 1fr', gridTemplateRows: 'auto auto' }
+            style: { gridTemplateColumns: codeMode === 'visual' && playgroundMode === 'turtle' ? 'minmax(min(100%,480px), 1.25fr) minmax(min(100%,320px), 1fr)' : '220px 1fr', gridTemplateRows: 'auto auto' }
           },
             (ctx.renderTutorial || function () { return null; })('codingPlayground', ctx._tutCoding || []),
             React.createElement(CodingActivityCleanup, { React: React }),
@@ -6418,7 +6422,7 @@
                   }, className: "flex-1 px-2 py-1 rounded text-[0.625rem] font-bold", style: { background: sm.bg, color: sm.color, border: '1px solid ' + sm.border, cursor: 'pointer' } }, t('stem.coding.log_this_complexity', '📋 Log this complexity')),
                   React.createElement("button", { type: 'button', onClick: function() { setIQ({ n: 100, loopDepth: 1, dataStruct: 'array', recursion: 0 }); }, className: "px-2 py-1 rounded text-[0.625rem]", style: { background: '#0a0a1a', color: '#94a3b8', border: '1px solid #1e293b', cursor: 'pointer' } }, t('stem.coding.reset', 'Reset'))
                 ),
-                iq.log.length > 0 && React.createElement("div", { className: "p-1.5 rounded text-[0.5625rem] font-mono mb-2", style: { background: '#0a0a1a', maxHeight: 70, overflow: 'auto', border: '1px solid #1e293b' } },
+                iq.log.length > 0 && React.createElement("div", { tabIndex: 0, className: "p-1.5 rounded text-[0.5625rem] font-mono mb-2", style: { background: '#0a0a1a', maxHeight: 70, overflow: 'auto', border: '1px solid #1e293b' } },
                   iq.log.slice(-5).map(function(e, i) { return React.createElement("div", { key: i }, e.t + '  ' + e.state + ' · n' + e.n + ' ld' + e.ld + ' ' + e.ds + ' rec' + e.rec + ' → ' + e.ops + ' ops'); })
                 ),
                 React.createElement("label", { htmlFor: "coding-complexity-hypothesis", className: "block text-[0.625rem] font-bold opacity-85 mb-1" }, t('stem.coding.your_hypothesis_which_change_buys_the_', 'Your hypothesis (which change buys the biggest speedup — smaller n, fewer loops, or different data structure?)')),
@@ -6717,7 +6721,7 @@
             // ══════════════════════════
             // ROBOT GRID MODE UI
             // ══════════════════════════
-            playgroundMode === 'robot' && React.createElement("div", { className: "coding-robot-layout col-span-2 grid gap-4", style: { gridTemplateColumns: codeMode === 'visual' ? "minmax(480px, 1.25fr) minmax(320px, 1fr) 260px" : "200px 1fr 260px" } },
+            playgroundMode === 'robot' && React.createElement("div", { className: "coding-robot-layout col-span-2 grid gap-4", style: { gridTemplateColumns: codeMode === 'visual' ? "minmax(min(100%,480px), 1.25fr) minmax(min(100%,320px), 1fr) 260px" : "200px 1fr 260px" } },
               // Robot Toolbox
               codeMode === 'visual' ? React.createElement(CodingBlocklyWorkspace, {
                 React: React,
@@ -6730,7 +6734,7 @@
                 onProgramChange: function(nextProgram, nextWorkspaceState) {
                   updMulti({ robotBlocks: nextProgram, robotBlocklyState: nextWorkspaceState });
                 }
-              }) : React.createElement("div", { className: "coding-toolbox bg-slate-800/80 backdrop-blur-sm rounded-xl p-3 border border-slate-700/60 shadow-lg", style: { maxHeight: '500px', overflowY: 'auto' } },
+              }) : React.createElement("div", { tabIndex: 0, className: "coding-toolbox bg-slate-800/80 backdrop-blur-sm rounded-xl p-3 border border-slate-700/60 shadow-lg", style: { maxHeight: '500px', overflowY: 'auto' } },
                 React.createElement("h3", { className: "text-xs font-bold text-slate-300 uppercase tracking-wider mb-2" }, t('stem.coding.robot_commands', "\uD83E\uDD16 Robot Commands")),
                 React.createElement("div", { className: "space-y-1" },
                   ROBOT_BLOCKS.map(function(rb) {
@@ -6952,7 +6956,7 @@
                   })
                 ),
                 // Robot Program controls (always visible in Robot mode, including Visual Blocks)
-                React.createElement("div", { className: "bg-slate-800/60 rounded-xl p-3 border border-slate-700/50", style: { maxHeight: '200px', overflowY: 'auto' } },
+                React.createElement("div", { tabIndex: 0, className: "bg-slate-800/60 rounded-xl p-3 border border-slate-700/50", style: { maxHeight: '200px', overflowY: 'auto' } },
                   React.createElement("div", { className: "flex items-center justify-between mb-2" },
                     React.createElement("h3", { className: "text-xs font-bold text-slate-300 uppercase tracking-wider" }, "\uD83D\uDCDD Program (" + robotBlocks.length + ")"),
                     React.createElement("div", { className: "flex gap-1" },
@@ -6989,7 +6993,7 @@
                 )
               ),
               // Right sidebar — Robot Challenges
-              React.createElement("div", { className: "bg-slate-800/60 backdrop-blur-sm rounded-xl p-3 border border-slate-700/50", style: { maxHeight: '600px', overflowY: 'auto' } },
+              React.createElement("div", { tabIndex: 0, className: "bg-slate-800/60 backdrop-blur-sm rounded-xl p-3 border border-slate-700/50", style: { maxHeight: '600px', overflowY: 'auto' } },
                 React.createElement("h3", { className: "text-xs font-bold text-slate-300 uppercase tracking-wider mb-2" }, t('stem.coding.robot_challenges', "\uD83C\uDFAF Robot Challenges")),
                 React.createElement("div", { className: "space-y-1.5" },
                   ROBOT_CHALLENGES.map(function(ch, ci) {

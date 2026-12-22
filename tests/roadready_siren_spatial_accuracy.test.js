@@ -1,14 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 let RR, makeUpdater;
 beforeAll(() => {
   RR = require('../dev-tools/roadready_model.cjs').loadRoadReady();
   const source = readFileSync('stem_lab/stem_tool_roadready.js', 'utf8');
-  const start = source.indexOf('        var _nextDrillSpawn = 20;');
-  const end = source.indexOf('        var updateCyclists = function(dt)', start);
+  const start = indexOfOrThrow(source, '        var _nextDrillSpawn = 20;');
+  const end = indexOfOrThrow(source, '        var updateCyclists = function(dt)', { from: start });
   if (start < 0 || end < 0) throw new Error('Cannot locate production emergency updater');
   makeUpdater = new Function('scope', 'with(scope) {' + source.slice(start, end) + '\nreturn updateEmergency;}');
 });

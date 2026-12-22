@@ -32,7 +32,156 @@ try {
   // Standalone fallback disclaimer above remains active.
 }
 
+let MessyPdfAutoRescue = null;
+try {
+  MessyPdfAutoRescue = require('./messy_pdf_auto_rescue.cjs');
+} catch (_) {
+  MessyPdfAutoRescue = null;
+}
+
+let OcrRoutingPolicy = null;
+try {
+  OcrRoutingPolicy = require('./ocr_routing_policy.cjs');
+} catch (_) {
+  OcrRoutingPolicy = null;
+}
+
+let ReviewHotspotAnalyzer = null;
+try {
+  ReviewHotspotAnalyzer = require('./review_hotspot_analyzer.cjs');
+} catch (_) {
+  ReviewHotspotAnalyzer = null;
+}
+
+let DecisionModelAdapter = null;
+try {
+  DecisionModelAdapter = require('./decision_model_adapter.cjs');
+} catch (_) {
+  DecisionModelAdapter = null;
+}
+
+let RemediationChromiumPdf = null;
+try {
+  RemediationChromiumPdf = require('./remediation_chromium_pdf.cjs');
+} catch (_) {
+  RemediationChromiumPdf = null;
+}
+
+let NodeExporters = null;
+try {
+  NodeExporters = require('./remediation_node_exporters.cjs');
+} catch (_) {
+  NodeExporters = null;
+}
+
+function loadPlaywrightRuntime() {
+  const candidates = [
+    'playwright',
+    path.join(__dirname, 'runtime', 'node_modules', 'playwright-core'),
+    path.join(__dirname, 'runtime', 'node_modules', 'playwright'),
+  ];
+  for (const cand of candidates) {
+    try {
+      const mod = require(cand);
+      if (mod && mod.chromium && typeof mod.chromium.launch === 'function') return mod;
+    } catch (_) {
+      // try next fallback
+    }
+  }
+  return null;
+}
+
+function findVerapdfJar() {
+  const candidates = [
+    process.env.ALLOFLOW_VERAPDF_JAR || '',
+    path.join(__dirname, '..', '..', 'verapdf', 'verapdf-cli.jar'),
+    path.join(__dirname, '..', 'assets', 'verapdf', 'verapdf-cli.jar'),
+  ].filter(Boolean);
+  for (const c of candidates) {
+    try {
+      if (fs.existsSync(c) && fs.statSync(c).isFile()) return c;
+    } catch (_) {}
+  }
+  return null;
+}
+
+function runDefaultVerapdf({ pdfPath, pdfuaPart }) {
+  const { spawnSync } = require('node:child_process');
+  const jar = findVerapdfJar();
+  if (!jar) return { status: 'skipped', reason: 'verapdf_jar_missing', ok: null, failed: null, passed: null };
+  const javaProbe = spawnSync('java', ['-version'], { encoding: 'utf8', windowsHide: true, timeout: 15000 });
+  if (javaProbe.error || javaProbe.status !== 0) {
+    return { status: 'skipped', reason: 'java_unavailable', ok: null, failed: null, passed: null };
+  }
+  const flavour = pdfuaPart === 1 ? 'ua1' : 'ua2';
+  const res = spawnSync('java', ['-jar', jar, '-f', flavour, '--format', 'json', '--maxfailuresdisplayed', '5', pdfPath], {
+    encoding: 'utf8',
+    windowsHide: true,
+    maxBuffer: 64 * 1024 * 1024,
+    timeout: 180000,
+  });
+  if (res.error) return { status: 'skipped', reason: 'verapdf_error', ok: null, failed: null, passed: null, detail: String(res.error.message || '').slice(0, 160) };
+  const out = String(res.stdout || '');
+  const idx = out.indexOf('{');
+  if (idx < 0) return { status: 'skipped', reason: 'verapdf_no_json', ok: null, failed: null, passed: null };
+  try {
+    const parsed = JSON.parse(out.slice(idx), safeReviver);
+    const vr = parsed && parsed.report && Array.isArray(parsed.report.jobs) && parsed.report.jobs[0] && Array.isArray(parsed.report.jobs[0].validationResult)
+      ? parsed.report.jobs[0].validationResult[0]
+      : null;
+    if (!vr || !vr.details) return { status: 'skipped', reason: 'verapdf_missing_result', ok: null, failed: null, passed: null };
+    const failed = Number(vr.details.failedChecks || 0);
+    const passed = Number(vr.details.passedChecks || 0);
+    return { status: 'completed', profile: flavour, ok: Boolean(vr.compliant) && failed === 0, failed, passed, violations: failed };
+  } catch (_) {
+    return { status: 'skipped', reason: 'verapdf_parse_error', ok: null, failed: null, passed: null };
+  }
+}
+
+async function runDefaultA11yAudit({ html, launchBrowserFn }) {
+  const axeCandidates = [
+    path.join(__dirname, 'vendor', 'axe.min.js'),
+    path.join(__dirname, 'vendor', 'axe-core', 'axe.min.js'),
+  ];
+  const axePath = axeCandidates.find((p) => { try { return fs.existsSync(p); } catch (_) { return false; } });
+  if (!axePath) return { status: 'skipped', reason: 'axe_vendor_missing', ok: null, violations: null };
+  const pw = launchBrowserFn ? null : loadPlaywrightRuntime();
+  if (!launchBrowserFn && !pw) return { status: 'skipped', reason: 'playwright_unavailable', ok: null, violations: null };
+  let browser = null;
+  try {
+    browser = launchBrowserFn ? await launchBrowserFn() : await pw.chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+    const ctx = await browser.newContext({ javaScriptEnabled: true, offline: true, bypassCSP: true, viewport: { width: 1280, height: 800 } });
+    try {
+      const page = await ctx.newPage();
+      await page.setContent(String(html || ''), { waitUntil: 'load', timeout: 60000 });
+      await page.addScriptTag({ content: fs.readFileSync(axePath, 'utf8') });
+      const res = await page.evaluate(async () => {
+        const ax = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } });
+        return {
+          violations: ax.violations.length,
+          passes: ax.passes.length,
+          violationIds: ax.violations.map((v) => `${v.id}(${v.nodes.length})`),
+        };
+      });
+      return { status: 'completed', engine: 'axe-core', ok: res.violations === 0, violations: res.violations, passes: res.passes, violationIds: res.violationIds };
+    } finally {
+      await ctx.close().catch(() => {});
+    }
+  } catch (err) {
+    return { status: 'skipped', reason: 'chromium_unavailable', ok: null, violations: null, detail: String((err && err.message) || err).slice(0, 160) };
+  } finally {
+    if (browser && typeof browser.close === 'function') {
+      try { await browser.close(); } catch (_) {}
+    }
+  }
+}
+
 const SCHEMA_VERSION = 'alloflow.day2_intake_queue.v2';
+
+function safeReviver(key, value) {
+  if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined;
+  return value;
+}
 const AUDIT_LOG_FILE = 'audit_log.jsonl';
 const PRIVACY_ERR_FILE = 'privacy_safe_errors.jsonl';
 
@@ -55,10 +204,12 @@ const SUPPORTED_EXTENSIONS = Object.freeze({
 
 const ALLOWED_GATES = Object.freeze([
   'NEEDS_HUMAN_QA',
+  'READY_FOR_HUMAN_QA',
   'NEEDS_LEGAL_APPROVAL',
   'NEEDS_RE_APPROVAL',
   'REQUIRES_RE_EXTRACTION',
   'OCR_PENDING',
+  'OCR_DRAFT_NEEDS_PROOFREAD',
   'APPROVED_FOR_PUBLISH',
   'REJECTED',
 ]);
@@ -76,6 +227,8 @@ const ALLOWED_DECISIONS = Object.freeze({
 });
 
 const DERIVED_ARTIFACT_KINDS = Object.freeze([
+  'html',
+  'walkthrough',
   'taggedPdf',
   'audioMp3',
   'brf',
@@ -162,7 +315,7 @@ function appendAuditLog(rootDir, event) {
   if (fs.existsSync(logPath)) {
     const rawLines = fs.readFileSync(logPath, 'utf8').split(/\r?\n/).filter(Boolean);
     if (rawLines.length > 0) {
-      const last = JSON.parse(rawLines[rawLines.length - 1]);
+      const last = JSON.parse(rawLines[rawLines.length - 1], safeReviver);
       seq = Number(last.seq || rawLines.length) + 1;
       prevEntrySha256 = String(last.entrySha256 || 'GENESIS');
     }
@@ -196,7 +349,7 @@ function verifyAuditLogChain(rootDir) {
   for (let i = 0; i < lines.length; i++) {
     let parsed;
     try {
-      parsed = JSON.parse(lines[i]);
+      parsed = JSON.parse(lines[i], safeReviver);
     } catch (_) {
       return { valid: false, count: lines.length, brokenAtSeq: i + 1, reason: 'invalid_json' };
     }
@@ -359,7 +512,7 @@ function stateFilePath(rootDir) {
 function loadState(rootDir) {
   const sp = stateFilePath(rootDir);
   if (!fs.existsSync(sp)) return createEmptyState();
-  const parsed = JSON.parse(fs.readFileSync(sp, 'utf8'));
+  const parsed = JSON.parse(fs.readFileSync(sp, 'utf8'), safeReviver);
   if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items)) {
     throw new Error(`Invalid queue_state.json in ${rootDir}`);
   }
@@ -403,6 +556,8 @@ function buildCmsManifestCsv(state) {
     'ReviewedAt',
     'Notes',
     'TargetCmsNote',
+    'RiskScore',
+    'ReviewTier',
   ];
   const rows = [headers.map(csvEscape).join(',')];
   const items = Array.isArray(state && state.items) ? state.items : [];
@@ -413,6 +568,10 @@ function buildCmsManifestCsv(state) {
     const legalStatus = so.legal_approver
       ? (so.legal_approver.status || so.legal_approver.decision || '')
       : (item.qualityGate === 'NEEDS_RE_APPROVAL' ? 'NEEDS_RE_APPROVAL' : 'PENDING');
+    const riskScoreCell = (item.riskScore != null && Number.isFinite(Number(item.riskScore)))
+      ? Number(item.riskScore).toFixed(2)
+      : '';
+    const reviewTierCell = item.reviewTier ? String(item.reviewTier) : '';
     rows.push([
       item.id,
       item.title,
@@ -438,7 +597,11 @@ function buildCmsManifestCsv(state) {
         ? '3-stage human-attested for Finalsite/WordPress/Squarespace manual upload (API connector requires credentials)'
         : (staleKinds.length > 0
           ? `Hold — regenerate stale derived artifact(s): ${staleKinds.join(', ')}`
-          : 'Hold — complete 3-stage human QA / remediation before CMS upload'),
+          : (item.qualityGate === 'OCR_DRAFT_NEEDS_PROOFREAD'
+            ? 'Hold — draft OCR transcription requires human proofreading before sign-off and CMS upload'
+            : 'Hold — complete 3-stage human QA / remediation before CMS upload')),
+      riskScoreCell,
+      reviewTierCell,
     ].map(csvEscape).join(','));
   }
   return rows.join('\r\n') + '\r\n';
@@ -448,10 +611,12 @@ function computeGateCounts(items) {
   const counts = {
     total: items.length,
     NEEDS_HUMAN_QA: 0,
+    READY_FOR_HUMAN_QA: 0,
     NEEDS_LEGAL_APPROVAL: 0,
     NEEDS_RE_APPROVAL: 0,
     REQUIRES_RE_EXTRACTION: 0,
     OCR_PENDING: 0,
+    OCR_DRAFT_NEEDS_PROOFREAD: 0,
     APPROVED_FOR_PUBLISH: 0,
     REJECTED: 0,
     staleDocs: 0,
@@ -477,18 +642,30 @@ function renderReviewQueueHtml(state) {
   const BADGE_CLASSES = Object.freeze({
     APPROVED_FOR_PUBLISH: 'badge-ok',
     NEEDS_HUMAN_QA: 'badge-info',
+    READY_FOR_HUMAN_QA: 'badge-info',
     NEEDS_LEGAL_APPROVAL: 'badge-tier',
     NEEDS_RE_APPROVAL: 'badge-stale',
     REQUIRES_RE_EXTRACTION: 'badge-warn',
     OCR_PENDING: 'badge-ocr',
+    OCR_DRAFT_NEEDS_PROOFREAD: 'badge-ocr-draft',
     REJECTED: 'badge-rej',
   });
   const badgeClass = (gate) => (Object.prototype.hasOwnProperty.call(BADGE_CLASSES, gate) ? BADGE_CLASSES[gate] : 'badge-info');
 
-  const rowsHtml = items.map((item) => {
+  const sortedItems = items.slice().sort((a, b) => {
+    const ra = Number.isFinite(Number(a && a.riskScore)) ? Number(a.riskScore) : -1;
+    const rb = Number.isFinite(Number(b && b.riskScore)) ? Number(b.riskScore) : -1;
+    if (rb !== ra) return rb - ra;
+    return String(a && a.title || '').localeCompare(String(b && b.title || ''));
+  });
+
+  const rowsHtml = sortedItems.map((item) => {
     const so = item.signOff && typeof item.signOff === 'object' ? item.signOff : {};
     const staleKinds = listStaleArtifactKinds(item);
-    const searchBlob = `${item.id} ${item.title} ${item.sourceRelPath} ${item.fileType || ''} ${item.triageTier} ${item.qualityGate} ${item.reviewer || ''} ${item.notes || ''} ${staleKinds.join(' ')}`.toLowerCase();
+    const riskNum = Number.isFinite(Number(item.riskScore)) ? Number(item.riskScore) : null;
+    const riskLabel = riskNum !== null ? riskNum.toFixed(2) : '';
+    const reviewTierLabel = item.reviewTier ? String(item.reviewTier) : '';
+    const searchBlob = `${item.id} ${item.title} ${item.sourceRelPath} ${item.fileType || ''} ${item.triageTier} ${item.qualityGate} ${reviewTierLabel} ${item.reviewer || ''} ${item.notes || ''} ${staleKinds.join(' ')}`.toLowerCase();
     const reasonsText = Array.isArray(item.reasons) ? item.reasons.join(', ') : '';
     const stageSummary = [
       `Drafter: ${so.drafter ? so.drafter.decision : 'pending'}`,
@@ -501,10 +678,13 @@ function renderReviewQueueHtml(state) {
     const staleBadge = staleKinds.length > 0
       ? `<br><span class="badge badge-stale">STALE_REGENERATION_REQUIRED: ${escapeHtml(staleKinds.join(', '))}</span>`
       : '';
+    const riskMetaHtml = riskNum !== null
+      ? `<br><small>Risk: ${escapeHtml(riskLabel)}${reviewTierLabel ? ` (${escapeHtml(reviewTierLabel)})` : ''}</small>`
+      : '';
     return (
-      `<tr data-gate="${escapeHtml(item.qualityGate)}" data-stale="${staleKinds.length > 0 ? '1' : '0'}" data-tier="${escapeHtml(item.triageTier)}" data-q="${escapeHtml(searchBlob)}">` +
+      `<tr data-gate="${escapeHtml(item.qualityGate)}" data-stale="${staleKinds.length > 0 ? '1' : '0'}" data-tier="${escapeHtml(item.triageTier)}" data-risk="${riskNum !== null ? escapeHtml(riskLabel) : '0'}" data-title="${escapeHtml(String(item.title || '').toLowerCase())}" data-q="${escapeHtml(searchBlob)}">` +
       `<th scope="row"><strong>${escapeHtml(item.title)}</strong><br><code>${escapeHtml(item.sourceRelPath)}</code><br><small>ID: <code>${escapeHtml(item.id)}</code> &middot; ${escapeHtml(String(item.fileType || '').toUpperCase())} &middot; ${Number(item.bytes || 0).toLocaleString('en-US')} B</small></th>` +
-      `<td><span class="badge badge-tier">${escapeHtml(item.triageTier)}</span></td>` +
+      `<td><span class="badge badge-tier">${escapeHtml(item.triageTier)}</span>${riskMetaHtml}</td>` +
       `<td><span class="badge ${badgeClass(item.qualityGate)}">${escapeHtml(item.qualityGate)}</span>${staleBadge}` +
       (reasonsText ? `<br><small>${escapeHtml(reasonsText)}</small>` : '') +
       `</td>` +
@@ -516,13 +696,17 @@ function renderReviewQueueHtml(state) {
     );
   }).join('\n');
 
-  const exportDecisionsPayload = items.map((it) => ({
+  const exportDecisionsPayload = sortedItems.map((it) => ({
     id: it.id,
     title: it.title,
     sourceRelPath: it.sourceRelPath,
     sha256: it.sha256,
     triageTier: it.triageTier,
     qualityGate: it.qualityGate,
+    riskScore: Number.isFinite(Number(it.riskScore)) ? Number(Number(it.riskScore).toFixed(2)) : null,
+    reviewTier: it.reviewTier || null,
+    hotspotCount: Number.isFinite(Number(it.hotspotCount)) ? Number(it.hotspotCount) : 0,
+    decisionProvider: it.decisionProvider || null,
     signOff: it.signOff || { drafter: null, reviewer: null, legal_approver: null },
     staleArtifacts: listStaleArtifactKinds(it),
     decision: it.decision || null,
@@ -582,6 +766,7 @@ function renderReviewQueueHtml(state) {
   .badge-warn { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
   .badge-stale { background: #b91c1c; color: #ffffff; border-color: #7f1d1d; }
   .badge-ocr { background: #f3e8ff; color: #581c87; border-color: #d8b4fe; }
+  .badge-ocr-draft { background: #fef3c7; color: #78350f; border-color: #b45309; }
   .badge-rej { background: #e2e8f0; color: #1e293b; border-color: #94a3b8; }
   code { font-size: 0.85em; background: #e2e8f0; color: #0f172a; padding: 1px 4px; border-radius: 3px; word-break: break-word; }
   pre { background: #f1f5f9; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; overflow-x: auto; font-size: 0.84rem; margin: 8px 0; white-space: pre-wrap; }
@@ -606,12 +791,13 @@ function renderReviewQueueHtml(state) {
 
   <div class="kpi-grid" role="region" aria-label="Queue status counts">
     <div class="kpi-card"><span class="kpi-val">${counts.total}</span><span class="kpi-lbl">Total Queued Items</span></div>
-    <div class="kpi-card"><span class="kpi-val">${counts.NEEDS_HUMAN_QA}</span><span class="kpi-lbl">Needs Human QA</span></div>
+    <div class="kpi-card"><span class="kpi-val">${counts.NEEDS_HUMAN_QA + counts.READY_FOR_HUMAN_QA}</span><span class="kpi-lbl">Needs / Ready Human QA</span></div>
     <div class="kpi-card"><span class="kpi-val">${counts.NEEDS_LEGAL_APPROVAL}</span><span class="kpi-lbl">Needs Legal Approval</span></div>
     <div class="kpi-card"><span class="kpi-val">${counts.NEEDS_RE_APPROVAL}</span><span class="kpi-lbl">Needs Re-Approval</span></div>
     <div class="kpi-card"><span class="kpi-val">${counts.staleDocs}</span><span class="kpi-lbl">Stale Artifacts</span></div>
     <div class="kpi-card"><span class="kpi-val">${counts.REQUIRES_RE_EXTRACTION}</span><span class="kpi-lbl">Requires Re-Extraction</span></div>
     <div class="kpi-card"><span class="kpi-val">${counts.OCR_PENDING}</span><span class="kpi-lbl">OCR Pending</span></div>
+    <div class="kpi-card"><span class="kpi-val">${counts.OCR_DRAFT_NEEDS_PROOFREAD}</span><span class="kpi-lbl">OCR Draft (Proofread)</span></div>
     <div class="kpi-card"><span class="kpi-val">${counts.APPROVED_FOR_PUBLISH}</span><span class="kpi-lbl">Approved for Publish</span></div>
   </div>
 
@@ -620,17 +806,25 @@ function renderReviewQueueHtml(state) {
     <div class="filter-row" role="group" aria-label="Filter queue items by gate status">
       <button type="button" class="filter-btn" data-gate="ALL" aria-pressed="true">All (${counts.total})</button>
       <button type="button" class="filter-btn" data-gate="NEEDS_HUMAN_QA" aria-pressed="false">Needs Human QA (${counts.NEEDS_HUMAN_QA})</button>
+      <button type="button" class="filter-btn" data-gate="READY_FOR_HUMAN_QA" aria-pressed="false">Ready for QA (${counts.READY_FOR_HUMAN_QA})</button>
       <button type="button" class="filter-btn" data-gate="NEEDS_LEGAL_APPROVAL" aria-pressed="false">Needs Legal (${counts.NEEDS_LEGAL_APPROVAL})</button>
       <button type="button" class="filter-btn" data-gate="NEEDS_RE_APPROVAL" aria-pressed="false">Needs Re-Approval (${counts.NEEDS_RE_APPROVAL})</button>
       <button type="button" class="filter-btn" data-gate="STALE" aria-pressed="false">Stale Artifacts (${counts.staleDocs})</button>
       <button type="button" class="filter-btn" data-gate="REQUIRES_RE_EXTRACTION" aria-pressed="false">Re-Extract (${counts.REQUIRES_RE_EXTRACTION})</button>
       <button type="button" class="filter-btn" data-gate="OCR_PENDING" aria-pressed="false">OCR Pending (${counts.OCR_PENDING})</button>
+      <button type="button" class="filter-btn" data-gate="OCR_DRAFT_NEEDS_PROOFREAD" aria-pressed="false">OCR Draft (${counts.OCR_DRAFT_NEEDS_PROOFREAD})</button>
       <button type="button" class="filter-btn" data-gate="APPROVED_FOR_PUBLISH" aria-pressed="false">Approved (${counts.APPROVED_FOR_PUBLISH})</button>
       <button type="button" class="filter-btn" data-gate="REJECTED" aria-pressed="false">Rejected (${counts.REJECTED})</button>
     </div>
     <div class="filter-row">
       <label for="queue-search"><strong>Search:</strong></label>
       <input id="queue-search" class="search-input" type="search" placeholder="Title, filename, tier, reviewer, notes...">
+      <label for="queue-sort"><strong>Sort:</strong></label>
+      <select id="queue-sort" class="btn" aria-label="Sort queue rows">
+        <option value="risk">Highest Risk First</option>
+        <option value="gate">Gate</option>
+        <option value="title">Title</option>
+      </select>
       <button type="button" id="reset-btn" class="btn" hidden>Reset</button>
       <button type="button" id="export-csv-btn" class="btn">Export CSV</button>
       <button type="button" id="export-json-btn" class="btn primary">Export Review Decisions JSON</button>
@@ -683,15 +877,37 @@ ${rowsHtml}
 (function () {
   var activeGate = 'ALL';
   var search = document.getElementById('queue-search');
+  var sortSel = document.getElementById('queue-sort');
+  var tbody = document.getElementById('queue-rows');
   var resetBtn = document.getElementById('reset-btn');
   var statusEl = document.getElementById('queue-status');
   var emptyRow = document.getElementById('empty-row');
   var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
   var rows = Array.prototype.slice.call(document.querySelectorAll('#queue-rows tr[data-q]'));
+  function safeReviver(k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }
   var decisionsData = [];
-  try { decisionsData = JSON.parse(document.getElementById('queue-decisions-data').textContent || '[]'); } catch (_) {}
+  try { decisionsData = JSON.parse(document.getElementById('queue-decisions-data').textContent || '[]', safeReviver); } catch (_) {}
+
+  function applySort() {
+    if (!sortSel || !tbody) return;
+    var mode = sortSel.value || 'risk';
+    var sorted = rows.slice().sort(function (a, b) {
+      if (mode === 'risk') {
+        var ra = parseFloat(a.dataset.risk || '0') || 0;
+        var rb = parseFloat(b.dataset.risk || '0') || 0;
+        if (rb !== ra) return rb - ra;
+      } else if (mode === 'gate') {
+        var ga = (a.dataset.gate || '').localeCompare(b.dataset.gate || '');
+        if (ga !== 0) return ga;
+      }
+      return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+    });
+    sorted.forEach(function (r) { tbody.insertBefore(r, emptyRow); });
+    rows = sorted;
+  }
 
   function applyFilters() {
+    applySort();
     var term = (search.value || '').toLowerCase().trim();
     var shown = 0;
     for (var i = 0; i < rows.length; i++) {
@@ -715,6 +931,7 @@ ${rowsHtml}
     });
   });
   search.addEventListener('input', applyFilters);
+  if (sortSel) sortSel.addEventListener('change', applyFilters);
   resetBtn.addEventListener('click', function () {
     activeGate = 'ALL';
     search.value = '';
@@ -940,6 +1157,29 @@ async function scanAndIngest(rootDir, opts = {}) {
     }
 
     const id = `doc-${sha256.slice(0, 12)}`;
+    let riskInfo = {
+      riskScore: 0.0,
+      reviewTier: 'quick_pass_2m',
+      hotspotCount: 0,
+      decisionProvider: 'offline_heuristic',
+      routingReason: 'FALLBACK',
+      ferpaForcedOffline: false,
+      externalEgressAttempted: false,
+    };
+    const isHtmlFile = fileType === 'html';
+    const isTextLike = isHtmlFile || fileType === 'md';
+    const headText = isTextLike ? headBuf.toString('utf8') : `${title} ${f.rel}`;
+    riskInfo = await computeRiskPriority(
+      { id, title, sourceRelPath: f.rel, fileType, qualityGate, triageTier },
+      isHtmlFile ? fs.readFileSync(f.abs, 'utf8') : headText,
+      {
+        enableDecisionModel: Boolean(opts.enableDecisionModel),
+        decisionProvider: opts.decisionProvider,
+        geminiApiKey: opts.geminiApiKey,
+        openaiApiKey: opts.openaiApiKey,
+        fetchImpl: opts.fetchImpl,
+      },
+    );
     const entry = {
       id,
       title,
@@ -949,6 +1189,15 @@ async function scanAndIngest(rootDir, opts = {}) {
       bytes,
       triageTier,
       qualityGate,
+      riskScore: riskInfo.riskScore,
+      reviewTier: riskInfo.reviewTier,
+      hotspotCount: riskInfo.hotspotCount,
+      decisionProvider: riskInfo.decisionProvider,
+      riskMeta: {
+        routingReason: riskInfo.routingReason,
+        ferpaForcedOffline: riskInfo.ferpaForcedOffline,
+        externalEgressAttempted: riskInfo.externalEgressAttempted,
+      },
       reasons,
       needsHumanReview: true,
       complianceClaim: false,
@@ -1166,7 +1415,7 @@ function recordReviewDecision(rootDir, opts = {}) {
     if (!so.reviewer || so.reviewer.decision !== 'approved') {
       throw new Error('Legal approval blocked: reviewer stage must be approved first.');
     }
-    if (prevGate === 'REQUIRES_RE_EXTRACTION' || prevGate === 'OCR_PENDING') {
+    if (prevGate === 'REQUIRES_RE_EXTRACTION' || prevGate === 'OCR_PENDING' || prevGate === 'OCR_DRAFT_NEEDS_PROOFREAD') {
       throw new Error(`Legal approval blocked: qualityGate is ${prevGate}.`);
     }
     if (item.hasStaleArtifacts || staleKinds.length > 0) {
@@ -1181,7 +1430,7 @@ function recordReviewDecision(rootDir, opts = {}) {
   } else if (decision === 'needs_rework') {
     newGate = 'REQUIRES_RE_EXTRACTION';
   } else if (stage === 'drafter') {
-    newGate = (prevGate === 'REQUIRES_RE_EXTRACTION' || prevGate === 'OCR_PENDING') ? prevGate : 'NEEDS_HUMAN_QA';
+    newGate = (prevGate === 'REQUIRES_RE_EXTRACTION' || prevGate === 'OCR_PENDING' || prevGate === 'OCR_DRAFT_NEEDS_PROOFREAD') ? prevGate : 'NEEDS_HUMAN_QA';
   } else if (stage === 'reviewer') {
     newGate = staleKinds.length > 0 ? 'NEEDS_RE_APPROVAL' : 'NEEDS_LEGAL_APPROVAL';
   } else {
@@ -1249,6 +1498,750 @@ function recordReviewDecision(rootDir, opts = {}) {
   return { rootDir: absRoot, item, decisionRecordPath, counts: computeGateCounts(state.items) };
 }
 
+function applyDerivedArtifactEntry(item, { kind, artifactPath, artifactSha256, sourceHtmlSha256, nowIso }) {
+  if (!DERIVED_ARTIFACT_KINDS.includes(kind)) {
+    throw new Error(`Invalid derived artifact kind "${kind}". Allowed: ${DERIVED_ARTIFACT_KINDS.join(', ')}`);
+  }
+  if (!/^[0-9a-f]{64}$/i.test(String(sourceHtmlSha256 || ''))) {
+    throw new Error('sourceHtmlSha256 must be a 64-char hex SHA-256 string.');
+  }
+  if (!item.derivedArtifacts || typeof item.derivedArtifacts !== 'object') item.derivedArtifacts = {};
+  item.derivedArtifacts[kind] = {
+    path: artifactPath ? validateSafeRelativePath(artifactPath) : null,
+    sha256: artifactSha256 ? String(artifactSha256).toLowerCase() : null,
+    sourceHtmlSha256: String(sourceHtmlSha256).toLowerCase(),
+    status: 'CURRENT',
+    generatedAt: nowIso,
+  };
+  const remainingStale = listStaleArtifactKinds(item);
+  item.hasStaleArtifacts = remainingStale.length > 0;
+  return remainingStale;
+}
+
+function buildOfflineDraftHtml(item, bodyText) {
+  const safeTitle = escapeHtml(item.title || item.id);
+  const paras = String(bodyText || '').split(/\r?\n\s*\r?\n/).filter((p) => p.trim()).map((p) => `  <p>${escapeHtml(p.trim())}</p>`).join('\n');
+  return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">\n<title>${safeTitle}</title>\n</head>\n<body>\n<header><a href="#main-content">Skip to main content</a></header>\n<main id="main-content">\n  <div class="allo-unsigned-banner" role="note"><p><strong>Advisory Draft:</strong> ${escapeHtml(ADVISORY_DISCLAIMER)}</p></div>\n  <h1>${safeTitle}</h1>\n${paras || '  <p>Draft placeholder generated offline — inspect source file during human review.</p>'}\n</main>\n</body>\n</html>\n`;
+}
+
+async function defaultOfflineRunner(item, ctx) {
+  const { absRoot, sourceAbsPath, isStaleRebuild } = ctx;
+  if (isStaleRebuild && (!ctx.staleKinds || ctx.staleKinds.length === 0)) {
+    return { qualityGate: item.qualityGate, artifacts: [], reasons: ['no_stale_artifacts_to_rebuild'] };
+  }
+  const draftsDir = path.join(absRoot, 'drafts');
+  const htmlRel = `drafts/${item.id}.html`;
+  const { resolvedTarget: htmlAbs } = resolveSafeChild(absRoot, htmlRel);
+  const existingDraftHtml = fs.existsSync(htmlAbs) ? fs.readFileSync(htmlAbs, 'utf8') : '';
+  let outHtml = existingDraftHtml;
+  let rescueMeta = null;
+
+  if (item.fileType === 'html') {
+    const srcHtml = fs.readFileSync(sourceAbsPath, 'utf8');
+    if (MessyPdfAutoRescue && typeof MessyPdfAutoRescue.runMessyPdfAutoRescue === 'function') {
+      const rescued = MessyPdfAutoRescue.runMessyPdfAutoRescue({
+        html: srcHtml,
+        enableDeKerning: true,
+        enableTableRescue: false,
+      });
+      outHtml = rescued.html;
+      rescueMeta = { gateStatus: rescued.gateStatus, deKernReplacements: rescued.deKerning ? rescued.deKerning.replacements : 0 };
+    } else {
+      outHtml = srcHtml;
+    }
+  } else if (item.fileType === 'pdf') {
+    const baseHtml = existingDraftHtml || buildOfflineDraftHtml(item, `Source PDF queued for human review (${item.bytes} bytes).`);
+    if (MessyPdfAutoRescue && typeof MessyPdfAutoRescue.runMessyPdfAutoRescue === 'function') {
+      const rescued = MessyPdfAutoRescue.runMessyPdfAutoRescue({
+        pdfPath: sourceAbsPath,
+        html: baseHtml,
+        enableDeKerning: true,
+        enableTableRescue: true,
+      });
+      outHtml = rescued.html;
+      rescueMeta = {
+        gateStatus: rescued.gateStatus,
+        deKernReplacements: rescued.deKerning ? rescued.deKerning.replacements : 0,
+        tableRescued: Boolean(rescued.tableRescue && rescued.tableRescue.rescued),
+      };
+    } else {
+      outHtml = baseHtml;
+    }
+  } else {
+    const txt = fs.readFileSync(sourceAbsPath, 'utf8');
+    outHtml = buildOfflineDraftHtml(item, txt);
+  }
+
+  fs.mkdirSync(draftsDir, { recursive: true });
+  writeFileAtomic(htmlAbs, outHtml);
+  const htmlSha = sha256Text(outHtml);
+  const artifacts = [{
+    kind: 'html',
+    artifactPath: htmlRel,
+    artifactSha256: htmlSha,
+    sourceHtmlSha256: htmlSha,
+  }];
+  const nextGate = (item.fileType === 'pdf' && (!rescueMeta || !rescueMeta.tableRescued) && item.qualityGate === 'REQUIRES_RE_EXTRACTION')
+    ? 'REQUIRES_RE_EXTRACTION'
+    : 'READY_FOR_HUMAN_QA';
+  return {
+    html: outHtml,
+    htmlSha256: htmlSha,
+    artifacts,
+    qualityGate: nextGate,
+    reasons: rescueMeta ? [`auto_rescue:${rescueMeta.gateStatus}`] : ['offline_draft_generated'],
+    meta: rescueMeta,
+  };
+}
+
+async function defaultOfflineOcrRunner(item, ctx) {
+  if (!OcrRoutingPolicy || typeof OcrRoutingPolicy.executeOcrRoute !== 'function') {
+    return {
+      ok: false,
+      qualityGate: 'OCR_PENDING',
+      reasons: ['ocr_runner_unavailable'],
+      fabricatedText: false,
+    };
+  }
+  return OcrRoutingPolicy.executeOcrRoute({
+    docId: item.id,
+    pdfPath: ctx.sourceAbsPath,
+    language: item.language || null,
+    containsStudentRecords: Boolean(item.containsStudentRecords),
+    allowExternalVision: false,
+  });
+}
+
+function detectFerpaSignals(item, htmlOrText) {
+  const it = item && typeof item === 'object' ? item : {};
+  if (
+    it.containsStudentRecords === true ||
+    it.containsStudentRecord === true ||
+    it.isFerpa === true ||
+    it.containsIep === true ||
+    it.contains504 === true ||
+    it.ferpaProtected === true ||
+    it.isPublicNonFerpa === false
+  ) {
+    return true;
+  }
+  const combined = `${it.title || ''} ${it.sourceRelPath || ''} ${String(htmlOrText || '').slice(0, 12000)}`;
+  return /\b(?:iep|504[_ -]?plan|student[_ -]?record|student[_ -]?id|individualized[_ -]?education[_ -]?program|ferpa)\b/i.test(combined);
+}
+
+async function computeRiskPriority(item, htmlOrText, opts = {}) {
+  const it = item && typeof item === 'object' ? item : {};
+  const isHtml = it.fileType === 'html' || /^\s*<!doctype|<(?:html|body|main|table|h1|img|form)\b/i.test(String(htmlOrText || ''));
+  const html = isHtml ? String(htmlOrText || '') : '';
+  const text = isHtml ? '' : String(htmlOrText || '');
+  const ferpaBlocked = detectFerpaSignals(it, htmlOrText);
+  const optIn = Boolean(opts.enableDecisionModel) && !ferpaBlocked;
+
+  let hotspotCount = 0;
+  let analyzerTier = null;
+  if (html && ReviewHotspotAnalyzer && typeof ReviewHotspotAnalyzer.analyzeReviewHotspots === 'function') {
+    try {
+      const hs = ReviewHotspotAnalyzer.analyzeReviewHotspots(html);
+      hotspotCount = Number(hs.totalHotspots || 0);
+      analyzerTier = hs.reviewTier || null;
+    } catch (_) {
+      hotspotCount = 0;
+    }
+  }
+
+  let decisionProvider = 'offline_heuristic';
+  let routingReason = ferpaBlocked ? 'FERPA_STUDENT_RECORDS_HARD_BLOCK' : 'OPT_IN_NOT_ENABLED';
+  let externalEgressAttempted = false;
+  let riskProbSum = 0;
+  let scoredQuestions = 0;
+
+  if (DecisionModelAdapter && typeof DecisionModelAdapter.evaluateDecisions === 'function') {
+    const evalRes = await DecisionModelAdapter.evaluateDecisions({
+      enableDecisionModel: optIn,
+      provider: opts.decisionProvider,
+      geminiApiKey: opts.geminiApiKey,
+      openaiApiKey: opts.openaiApiKey,
+      fetchImpl: opts.fetchImpl,
+      containsStudentRecord: ferpaBlocked,
+      rubric: DecisionModelAdapter.QA_RISK_RUBRIC_QUESTIONS,
+      html,
+      text,
+    });
+    decisionProvider = evalRes.providerUsed || 'offline_heuristic';
+    routingReason = evalRes.routingReason || routingReason;
+    externalEgressAttempted = Boolean(evalRes.externalEgressAttempted);
+    if (!hotspotCount && evalRes.offlineBaseline && evalRes.offlineBaseline.hotspotSummary) {
+      hotspotCount = Number(evalRes.offlineBaseline.hotspotSummary.totalHotspots || 0);
+      if (!analyzerTier) analyzerTier = evalRes.offlineBaseline.hotspotSummary.reviewTier || null;
+    }
+    const decisions = evalRes.decisions && typeof evalRes.decisions === 'object' ? evalRes.decisions : {};
+    const baselineDecisions = evalRes.offlineBaseline && evalRes.offlineBaseline.decisions && typeof evalRes.offlineBaseline.decisions === 'object'
+      ? evalRes.offlineBaseline.decisions
+      : {};
+    const keys = new Set([...Object.keys(decisions), ...Object.keys(baselineDecisions)]);
+    for (const key of keys) {
+      const val = decisions[key];
+      const base = baselineDecisions[key];
+      const mp = val && typeof val.calibratedProbability === 'number' && Number.isFinite(val.calibratedProbability)
+        ? val.calibratedProbability
+        : null;
+      const bp = base && typeof base.calibratedProbability === 'number' && Number.isFinite(base.calibratedProbability)
+        ? base.calibratedProbability
+        : null;
+      // Fail-closed: external decision model may elevate risk, never suppress offline-detected risk.
+      const p = (mp !== null && bp !== null) ? Math.max(mp, bp) : (mp !== null ? mp : bp);
+      if (p !== null) {
+        riskProbSum += p;
+        scoredQuestions += 1;
+      }
+    }
+  }
+
+  let riskScore = scoredQuestions > 0 ? Math.min(4, Math.max(0, (riskProbSum / Math.max(1, scoredQuestions)) * 4)) : 0.8;
+  const gate = String(it.qualityGate || '').toUpperCase();
+  if (gate === 'OCR_PENDING' || gate === 'REQUIRES_RE_EXTRACTION') {
+    riskScore = Math.max(riskScore, 3.2);
+  } else if (gate === 'OCR_DRAFT_NEEDS_PROOFREAD' || gate === 'NEEDS_RE_APPROVAL') {
+    riskScore = Math.max(riskScore, 2.8);
+  } else if (it.hasStaleArtifacts) {
+    riskScore = Math.max(riskScore, 2.4);
+  }
+  riskScore = Number(Math.min(4, Math.max(0, riskScore)).toFixed(2));
+
+  let reviewTier = analyzerTier;
+  if (!reviewTier) {
+    reviewTier = riskScore >= 2.6 ? 'full_at_15m' : (riskScore >= 1.4 ? 'hotspot_pass_5m' : 'quick_pass_2m');
+  }
+
+  return {
+    riskScore,
+    reviewTier,
+    hotspotCount,
+    decisionProvider,
+    routingReason,
+    ferpaForcedOffline: ferpaBlocked,
+    externalEgressAttempted,
+  };
+}
+
+function createFullPipelineRunner(opts = {}) {
+  const enableDeKerning = opts.enableDeKerning !== false;
+  const enableTableRescue = opts.enableTableRescue !== false;
+  const pdfuaPart = opts.pdfuaPart != null ? opts.pdfuaPart : 2;
+  const renderPdfFn = typeof opts.renderPdfFn === 'function' ? opts.renderPdfFn : null;
+  const verapdfFn = typeof opts.verapdfFn === 'function' ? opts.verapdfFn : null;
+  const a11yAuditFn = typeof opts.a11yAuditFn === 'function' ? opts.a11yAuditFn : null;
+  const launchBrowserFn = typeof opts.launchBrowserFn === 'function' ? opts.launchBrowserFn : null;
+  const liveChromiumPdf = Boolean(opts.liveChromiumPdf);
+  const enableLiveChecks = opts.enableLiveChecks === true || liveChromiumPdf;
+  const exportCompanions = Boolean(opts.exportCompanions);
+  const preferInboxSource = Boolean(opts.preferInboxSource);
+
+  return async function fullPipelineRunner(item, ctx) {
+    const { absRoot, sourceAbsPath, isStaleRebuild } = ctx;
+    const draftsDir = path.join(absRoot, 'drafts');
+    const htmlRel = `drafts/${item.id}.html`;
+    const { resolvedTarget: htmlAbs } = resolveSafeChild(absRoot, htmlRel);
+    const hasExistingDraft = fs.existsSync(htmlAbs);
+
+    let baseHtml = '';
+    let rescueMeta = null;
+    if (hasExistingDraft && isStaleRebuild && !preferInboxSource) {
+      // Preserve human edits made inside drafts/<id>.html (e.g. inline alt-text edits).
+      baseHtml = fs.readFileSync(htmlAbs, 'utf8');
+    } else if (item.fileType === 'html') {
+      baseHtml = fs.readFileSync(sourceAbsPath, 'utf8');
+    } else if (item.fileType === 'pdf') {
+      baseHtml = hasExistingDraft
+        ? fs.readFileSync(htmlAbs, 'utf8')
+        : buildOfflineDraftHtml(item, `Source PDF queued for human review (${item.bytes} bytes).`);
+    } else {
+      const txt = fs.readFileSync(sourceAbsPath, 'utf8');
+      baseHtml = buildOfflineDraftHtml(item, txt);
+    }
+
+    let outHtml = baseHtml;
+    if (MessyPdfAutoRescue && typeof MessyPdfAutoRescue.runMessyPdfAutoRescue === 'function') {
+      const rescued = MessyPdfAutoRescue.runMessyPdfAutoRescue({
+        ...(item.fileType === 'pdf' && (!isStaleRebuild || preferInboxSource) ? { pdfPath: sourceAbsPath } : {}),
+        html: baseHtml,
+        enableDeKerning,
+        enableTableRescue: item.fileType === 'pdf' ? enableTableRescue : false,
+      });
+      outHtml = rescued.html;
+      rescueMeta = {
+        gateStatus: rescued.gateStatus,
+        deKernReplacements: rescued.deKerning ? rescued.deKerning.replacements : 0,
+        tableRescued: Boolean(rescued.tableRescue && rescued.tableRescue.rescued),
+      };
+    }
+
+    fs.mkdirSync(draftsDir, { recursive: true });
+    writeFileAtomic(htmlAbs, outHtml);
+    const htmlSha = sha256Text(outHtml);
+    const artifacts = [{
+      kind: 'html',
+      artifactPath: htmlRel,
+      artifactSha256: htmlSha,
+      sourceHtmlSha256: htmlSha,
+    }];
+
+    // Stage 2: ReviewHotspotAnalyzer + speech_walkthrough.html
+    let hotspotSummary = null;
+    if (ReviewHotspotAnalyzer && typeof ReviewHotspotAnalyzer.buildSpeechWalkthrough === 'function' && typeof ReviewHotspotAnalyzer.renderSpeechWalkthroughHtml === 'function') {
+      const hs = ReviewHotspotAnalyzer.analyzeReviewHotspots(outHtml);
+      const wt = ReviewHotspotAnalyzer.buildSpeechWalkthrough(outHtml);
+      const wtHtml = ReviewHotspotAnalyzer.renderSpeechWalkthroughHtml(wt);
+      const wtRel = `drafts/${item.id}.speech_walkthrough.html`;
+      const { resolvedTarget: wtAbs } = resolveSafeChild(absRoot, wtRel);
+      writeFileAtomic(wtAbs, wtHtml);
+      const wtSha = sha256Text(wtHtml);
+      artifacts.push({
+        kind: 'walkthrough',
+        artifactPath: wtRel,
+        artifactSha256: wtSha,
+        sourceHtmlSha256: htmlSha,
+      });
+      hotspotSummary = {
+        totalHotspots: Number(hs.totalHotspots || 0),
+        reviewTier: hs.reviewTier || null,
+        estimatedReviewMinutes: hs.estimatedReviewMinutes || null,
+      };
+    }
+
+    // Stage 3: Optional Chromium PDF/UA-2
+    let pdfRel = null;
+    let pdfAbs = null;
+    let pdfStatus = 'skipped';
+    if (renderPdfFn) {
+      const candidateRel = `drafts/${item.id}.tagged.pdf`;
+      const { resolvedTarget: candidateAbs } = resolveSafeChild(absRoot, candidateRel);
+      const pdfRes = await renderPdfFn({
+        item,
+        ctx,
+        html: outHtml,
+        pdfAbsPath: candidateAbs,
+        pdfRelPath: candidateRel,
+        pdfuaPart,
+      });
+      if (Buffer.isBuffer(pdfRes)) {
+        fs.writeFileSync(candidateAbs, pdfRes);
+        pdfAbs = candidateAbs;
+        pdfRel = candidateRel;
+      } else if (pdfRes && Buffer.isBuffer(pdfRes.pdfBytes)) {
+        fs.writeFileSync(candidateAbs, pdfRes.pdfBytes);
+        pdfAbs = candidateAbs;
+        pdfRel = candidateRel;
+      } else if (pdfRes && typeof pdfRes.pdfPath === 'string' && fs.existsSync(pdfRes.pdfPath)) {
+        pdfAbs = pdfRes.pdfPath;
+        pdfRel = candidateRel;
+      } else if (fs.existsSync(candidateAbs)) {
+        pdfAbs = candidateAbs;
+        pdfRel = candidateRel;
+      }
+      if (pdfAbs && fs.existsSync(pdfAbs)) {
+        const pdfSha = sha256File(pdfAbs).sha256;
+        artifacts.push({
+          kind: 'taggedPdf',
+          artifactPath: pdfRel,
+          artifactSha256: pdfSha,
+          sourceHtmlSha256: htmlSha,
+        });
+        pdfStatus = 'generated';
+      }
+    } else if (liveChromiumPdf && RemediationChromiumPdf && typeof RemediationChromiumPdf.renderHtmlToTaggedPdf === 'function') {
+      let browser = null;
+      let shouldClose = false;
+      try {
+        if (launchBrowserFn) {
+          browser = await launchBrowserFn();
+          shouldClose = true;
+        } else {
+          const pw = loadPlaywrightRuntime();
+          if (!pw) throw Object.assign(new Error('Playwright runtime unavailable'), { code: 'PLAYWRIGHT_MISSING' });
+          browser = await pw.chromium.launch({ headless: true });
+          shouldClose = true;
+        }
+        const rendered = await RemediationChromiumPdf.renderHtmlToTaggedPdf(browser, outHtml, {
+          title: item.title,
+          pdfuaId: pdfuaPart,
+        });
+        const buf = rendered && (rendered.pdf || rendered.buffer || rendered.pdfBytes || rendered.bytes);
+        if (Buffer.isBuffer(buf)) {
+          const candidateRel = `drafts/${item.id}.tagged.pdf`;
+          const { resolvedTarget: candidateAbs } = resolveSafeChild(absRoot, candidateRel);
+          fs.writeFileSync(candidateAbs, buf);
+          pdfAbs = candidateAbs;
+          pdfRel = candidateRel;
+          const pdfSha = sha256File(pdfAbs).sha256;
+          artifacts.push({
+            kind: 'taggedPdf',
+            artifactPath: pdfRel,
+            artifactSha256: pdfSha,
+            sourceHtmlSha256: htmlSha,
+          });
+          pdfStatus = 'generated';
+        }
+      } catch (err) {
+        pdfStatus = `skipped_chromium_unavailable:${(err && err.code) || 'error'}`;
+      } finally {
+        if (shouldClose && browser && typeof browser.close === 'function') {
+          try { await browser.close(); } catch (_) {}
+        }
+      }
+    }
+
+    // Stage 4: Optional veraPDF check (real built-in default when live checks enabled; honest skip if Java/JAR missing)
+    let verapdfRes = null;
+    if (pdfAbs && fs.existsSync(pdfAbs)) {
+      if (verapdfFn) {
+        verapdfRes = await verapdfFn({ item, ctx, pdfPath: pdfAbs, pdfRelPath: pdfRel });
+      } else if (enableLiveChecks) {
+        verapdfRes = runDefaultVerapdf({ pdfPath: pdfAbs, pdfuaPart });
+      }
+    }
+
+    // Stage 5: Optional axe-core / IBM Equal Access audit (real built-in default when live checks enabled)
+    let a11yRes = null;
+    if (a11yAuditFn) {
+      a11yRes = await a11yAuditFn({ item, ctx, html: outHtml, htmlPath: htmlAbs, htmlRelPath: htmlRel });
+    } else if (enableLiveChecks) {
+      a11yRes = await runDefaultA11yAudit({ html: outHtml, launchBrowserFn });
+    }
+
+    // Stage 6: Optional offline EPUB 3 / BRF companion exports via remediation_node_exporters.cjs
+    const companionStatus = {};
+    if (exportCompanions && NodeExporters && typeof NodeExporters.exportAltFormatNode === 'function') {
+      for (const fmt of ['epub', 'brf']) {
+        try {
+          const exp = await NodeExporters.exportAltFormatNode({ html: outHtml, format: fmt, title: item.title });
+          if (exp && exp.supported && (Buffer.isBuffer(exp.bytes) || typeof exp.text === 'string')) {
+            const ext = fmt === 'epub' ? 'epub' : 'brf';
+            const kind = fmt === 'epub' ? 'epub' : 'brf';
+            const cRel = `drafts/${item.id}.${ext}`;
+            const { resolvedTarget: cAbs } = resolveSafeChild(absRoot, cRel);
+            const buf = Buffer.isBuffer(exp.bytes) ? exp.bytes : Buffer.from(exp.text, 'utf8');
+            fs.writeFileSync(cAbs, buf);
+            artifacts.push({
+              kind,
+              artifactPath: cRel,
+              artifactSha256: sha256File(cAbs).sha256,
+              sourceHtmlSha256: htmlSha,
+            });
+            companionStatus[fmt] = 'generated';
+          } else {
+            companionStatus[fmt] = `skipped:${(exp && exp.reason) || 'unsupported'}`;
+          }
+        } catch (expErr) {
+          companionStatus[fmt] = `skipped:${String((expErr && expErr.code) || 'error')}`;
+        }
+      }
+    }
+
+    const verapdfFailed = Boolean(verapdfRes && (verapdfRes.ok === false || Number(verapdfRes.failed || 0) > 0 || Number(verapdfRes.violations || 0) > 0));
+    const a11yFailed = Boolean(a11yRes && (a11yRes.ok === false || Number(a11yRes.violations || 0) > 0));
+
+    let nextGate = 'READY_FOR_HUMAN_QA';
+    const reasons = ['full_pipeline_executed'];
+    if (rescueMeta && rescueMeta.gateStatus) reasons.push(`auto_rescue:${rescueMeta.gateStatus}`);
+    if (pdfStatus === 'generated') reasons.push(`tagged_pdf_ua${pdfuaPart}`);
+    if (verapdfFailed) {
+      nextGate = 'REQUIRES_RE_EXTRACTION';
+      reasons.push('verapdf_violations_detected');
+    } else if (a11yFailed) {
+      nextGate = 'REQUIRES_RE_EXTRACTION';
+      reasons.push('a11y_audit_violations_detected');
+    } else if (item.fileType === 'pdf' && (!rescueMeta || !rescueMeta.tableRescued) && item.qualityGate === 'REQUIRES_RE_EXTRACTION') {
+      nextGate = 'REQUIRES_RE_EXTRACTION';
+    }
+
+    return {
+      html: outHtml,
+      htmlSha256: htmlSha,
+      artifacts,
+      qualityGate: nextGate,
+      reasons,
+      meta: {
+        advisoryOnly: true,
+        complianceClaim: false,
+        rescue: rescueMeta,
+        hotspots: hotspotSummary,
+        pipeline: {
+          pdfStatus,
+          verapdf: verapdfRes || { status: 'skipped', reason: 'not_requested' },
+          a11yAudit: a11yRes || { status: 'skipped', reason: 'not_requested' },
+          ...(exportCompanions ? { companions: companionStatus } : {}),
+        },
+      },
+    };
+  };
+}
+
+async function remediateQueuedItems(rootDir, opts = {}) {
+  const absRoot = path.resolve(rootDir);
+  const dryRun = Boolean(opts.dryRun);
+  const rebuildStale = Boolean(opts.rebuildStale);
+  const allowLocalOcr = Boolean(opts.allowLocalOcr);
+  const fullPipeline = Boolean(opts.fullPipeline);
+  const runner = typeof opts.runner === 'function'
+    ? opts.runner
+    : (fullPipeline
+      ? createFullPipelineRunner({
+        renderPdfFn: opts.renderPdfFn,
+        verapdfFn: opts.verapdfFn,
+        a11yAuditFn: opts.a11yAuditFn,
+        launchBrowserFn: opts.launchBrowserFn,
+        liveChromiumPdf: Boolean(opts.liveChromiumPdf),
+        enableLiveChecks: opts.enableLiveChecks === true || Boolean(opts.liveChromiumPdf),
+        exportCompanions: Boolean(opts.exportCompanions),
+        pdfuaPart: opts.pdfuaPart,
+      })
+      : defaultOfflineRunner);
+  const ocrRunner = typeof opts.ocrRunner === 'function' ? opts.ocrRunner : defaultOfflineOcrRunner;
+  const idFilter = Array.isArray(opts.ids) && opts.ids.length > 0 ? new Set(opts.ids.map(String)) : null;
+  const nowIso = opts.nowIso || new Date().toISOString();
+
+  const inboxDir = path.join(absRoot, 'inbox');
+  const realInbox = fs.existsSync(inboxDir) ? fs.realpathSync(inboxDir) : null;
+  const state = loadState(absRoot);
+
+  const planned = [];
+  const processed = [];
+  const skipped = [];
+  const errors = [];
+  let changed = false;
+
+  for (const item of state.items) {
+    if (idFilter && !idFilter.has(item.id)) continue;
+    const staleKinds = listStaleArtifactKinds(item);
+    const derivedHtml = item.derivedArtifacts && item.derivedArtifacts.html;
+    const hasCurrentDerivedHtml = Boolean(derivedHtml && derivedHtml.status === 'CURRENT');
+    const isStaleTarget = rebuildStale && (item.hasStaleArtifacts || staleKinds.length > 0);
+    const isNewTarget = !hasCurrentDerivedHtml && item.qualityGate !== 'REJECTED' && item.qualityGate !== 'APPROVED_FOR_PUBLISH';
+
+    if (!isNewTarget && !isStaleTarget) {
+      skipped.push({ id: item.id, reason: 'up_to_date_or_final' });
+      continue;
+    }
+
+    const isOcrPending = item.qualityGate === 'OCR_PENDING' && !isStaleTarget;
+    if (isOcrPending && !allowLocalOcr) {
+      skipped.push({ id: item.id, reason: 'ocr_pending_allow_local_ocr_false' });
+      continue;
+    }
+
+    planned.push({
+      id: item.id,
+      action: isOcrPending ? 'ocr_route' : (isStaleTarget ? 'rebuild_stale' : 'remediate'),
+      prevGate: item.qualityGate,
+      staleArtifacts: staleKinds,
+    });
+
+    if (dryRun) continue;
+
+    let sourceAbsPath = null;
+    if (realInbox) {
+      try {
+        const { resolvedTarget } = resolveSafeChild(inboxDir, item.sourceRelPath);
+        if (fs.existsSync(resolvedTarget) && !fs.lstatSync(resolvedTarget).isSymbolicLink() && isInsideRealDir(realInbox, resolvedTarget)) {
+          sourceAbsPath = resolvedTarget;
+        }
+      } catch (_) {
+        sourceAbsPath = null;
+      }
+    }
+    if (!sourceAbsPath) {
+      logPrivacySafeFailure(absRoot, {
+        stage: 'remediation',
+        errorCode: 'SOURCE_UNAVAILABLE',
+        sha256Prefix: String(item.sha256 || '').slice(0, 12),
+        byteLength: item.bytes,
+        recoverable: true,
+      });
+      errors.push({ id: item.id, errorCode: 'SOURCE_UNAVAILABLE' });
+      continue;
+    }
+
+    const prevGate = item.qualityGate;
+    const sourceHashInfo = sha256File(sourceAbsPath);
+    const ctx = {
+      rootDir: absRoot,
+      absRoot,
+      sourceAbsPath,
+      sourceSha256: sourceHashInfo.sha256,
+      isStaleRebuild: isStaleTarget,
+      staleKinds,
+      allowLocalOcr,
+      nowIso,
+    };
+
+    try {
+      const res = isOcrPending ? await ocrRunner(item, ctx) : await runner(item, ctx);
+      const r = res && typeof res === 'object' ? res : {};
+      let effectiveHtmlSha = (item.fileType === 'html')
+        ? sourceHashInfo.sha256
+        : ((r.htmlSha256 && /^[0-9a-f]{64}$/i.test(r.htmlSha256)) ? String(r.htmlSha256).toLowerCase() : '');
+
+      if (typeof r.html === 'string' && r.html.length > 0 && !(Array.isArray(r.artifacts) && r.artifacts.some((a) => a && a.kind === 'html'))) {
+        const htmlRel = isOcrPending ? `drafts/${item.id}.ocr.html` : `drafts/${item.id}.html`;
+        const { resolvedTarget: htmlAbs } = resolveSafeChild(absRoot, htmlRel);
+        writeFileAtomic(htmlAbs, r.html);
+        const hSha = sha256Text(r.html);
+        if (!effectiveHtmlSha) effectiveHtmlSha = hSha;
+        applyDerivedArtifactEntry(item, {
+          kind: 'html',
+          artifactPath: htmlRel,
+          artifactSha256: hSha,
+          sourceHtmlSha256: effectiveHtmlSha,
+          nowIso,
+        });
+      }
+
+      const regeneratedKinds = [];
+      if (Array.isArray(r.artifacts)) {
+        for (const art of r.artifacts) {
+          if (!art || !DERIVED_ARTIFACT_KINDS.includes(art.kind)) continue;
+          let artSha = art.artifactSha256 || art.sha256 || null;
+          let artPath = art.artifactPath || art.path || null;
+          if (!artSha && artPath) {
+            try {
+              const { resolvedTarget } = resolveSafeChild(absRoot, artPath);
+              if (fs.existsSync(resolvedTarget)) artSha = sha256File(resolvedTarget).sha256;
+            } catch (_) {}
+          }
+          const srcHtmlSha = (art.sourceHtmlSha256 && /^[0-9a-f]{64}$/i.test(art.sourceHtmlSha256))
+            ? String(art.sourceHtmlSha256).toLowerCase()
+            : (effectiveHtmlSha || sourceHashInfo.sha256);
+          applyDerivedArtifactEntry(item, {
+            kind: art.kind,
+            artifactPath: artPath,
+            artifactSha256: artSha,
+            sourceHtmlSha256: srcHtmlSha,
+            nowIso,
+          });
+          regeneratedKinds.push(art.kind);
+        }
+      }
+
+      const remainingStale = listStaleArtifactKinds(item);
+      item.hasStaleArtifacts = remainingStale.length > 0;
+
+      // Fail-closed gate mapping: NEVER auto-approve to APPROVED_FOR_PUBLISH.
+      let nextGate = prevGate;
+      const requestedGate = String(r.qualityGate || '').trim().toUpperCase();
+      if (isOcrPending) {
+        if (requestedGate === 'OCR_DRAFT_NEEDS_PROOFREAD' || requestedGate === 'OCR_PENDING' || requestedGate === 'REQUIRES_RE_EXTRACTION') {
+          nextGate = requestedGate;
+        } else if (r.ok === true && typeof r.html === 'string' && r.html.trim().length > 0) {
+          nextGate = 'OCR_DRAFT_NEEDS_PROOFREAD';
+        } else {
+          nextGate = 'OCR_PENDING';
+        }
+      } else if (requestedGate === 'APPROVED_FOR_PUBLISH') {
+        nextGate = remainingStale.length > 0 ? 'NEEDS_RE_APPROVAL' : 'NEEDS_HUMAN_QA';
+      } else if (requestedGate === 'READY_FOR_HUMAN_QA' || requestedGate === 'NEEDS_HUMAN_QA' || requestedGate === 'OCR_DRAFT_NEEDS_PROOFREAD' || requestedGate === 'REQUIRES_RE_EXTRACTION' || requestedGate === 'OCR_PENDING') {
+        nextGate = requestedGate;
+      } else if (isStaleTarget && remainingStale.length === 0 && prevGate === 'NEEDS_RE_APPROVAL') {
+        nextGate = 'NEEDS_LEGAL_APPROVAL';
+      }
+
+      item.qualityGate = nextGate;
+      if (Array.isArray(r.reasons) && r.reasons.length > 0) {
+        item.reasons = r.reasons.map(String);
+      }
+      if (r.meta && typeof r.meta === 'object') {
+        item.remediationMeta = r.meta;
+      }
+      let riskHtml = typeof r.html === 'string' ? r.html : '';
+      if (!riskHtml && item.derivedArtifacts && item.derivedArtifacts.html && item.derivedArtifacts.html.path) {
+        try {
+          const { resolvedTarget: curHtmlAbs } = resolveSafeChild(absRoot, item.derivedArtifacts.html.path);
+          if (fs.existsSync(curHtmlAbs)) riskHtml = fs.readFileSync(curHtmlAbs, 'utf8');
+        } catch (_) {}
+      }
+      const riskInfo = await computeRiskPriority(
+        { ...item, qualityGate: nextGate, hasStaleArtifacts: item.hasStaleArtifacts },
+        riskHtml || `${item.title || ''} ${item.sourceRelPath || ''}`,
+        {
+          enableDecisionModel: Boolean(opts.enableDecisionModel),
+          decisionProvider: opts.decisionProvider,
+          geminiApiKey: opts.geminiApiKey,
+          openaiApiKey: opts.openaiApiKey,
+          fetchImpl: opts.fetchImpl,
+        },
+      );
+      item.riskScore = riskInfo.riskScore;
+      item.reviewTier = riskInfo.reviewTier;
+      item.hotspotCount = riskInfo.hotspotCount;
+      item.decisionProvider = riskInfo.decisionProvider;
+      item.riskMeta = {
+        routingReason: riskInfo.routingReason,
+        ferpaForcedOffline: riskInfo.ferpaForcedOffline,
+        externalEgressAttempted: riskInfo.externalEgressAttempted,
+      };
+      item.needsHumanReview = true;
+      item.complianceClaim = false;
+      if (!Array.isArray(item.history)) item.history = [];
+      const eventDecision = isStaleTarget ? 'STALE_REBUILD_EXECUTED' : 'REMEDIATION_EXECUTED';
+      item.history.push({
+        at: nowIso,
+        event: isStaleTarget ? 'stale_rebuild' : 'remediation',
+        decision: eventDecision,
+        prevGate,
+        nextGate,
+        regeneratedArtifacts: regeneratedKinds,
+        remainingStale,
+      });
+
+      appendAuditLog(absRoot, {
+        ts: nowIso,
+        docId: item.id,
+        stage: 'remediation',
+        actor: 'system',
+        role: 'pipeline',
+        decision: eventDecision,
+        prevGate,
+        nextGate,
+        contentSha256: effectiveHtmlSha || sourceHashInfo.sha256,
+      });
+
+      processed.push({
+        id: item.id,
+        action: isOcrPending ? 'ocr_route' : (isStaleTarget ? 'rebuild_stale' : 'remediate'),
+        prevGate,
+        nextGate,
+        regeneratedArtifacts: regeneratedKinds,
+        remainingStale,
+      });
+      changed = true;
+    } catch (err) {
+      logPrivacySafeFailure(absRoot, {
+        stage: 'remediation',
+        errorCode: (err && err.code) ? String(err.code) : 'REMEDIATION_ERROR',
+        sha256Prefix: String(item.sha256 || '').slice(0, 12),
+        byteLength: item.bytes,
+        recoverable: true,
+      });
+      errors.push({ id: item.id, errorCode: (err && err.code) ? String(err.code) : 'REMEDIATION_ERROR' });
+    }
+  }
+
+  if (!dryRun && changed) {
+    state.updatedAt = nowIso;
+    writeQueueArtifacts(absRoot, state);
+  }
+
+  return {
+    rootDir: absRoot,
+    dryRun,
+    planned,
+    processed,
+    skipped,
+    errors,
+    counts: computeGateCounts(state.items),
+  };
+}
+
 module.exports = {
   SCHEMA_VERSION,
   ADVISORY_DISCLAIMER,
@@ -1272,6 +2265,9 @@ module.exports = {
   scanAndIngest,
   registerDerivedArtifact,
   detectAndInvalidateStaleArtifacts,
+  computeRiskPriority,
+  createFullPipelineRunner,
+  remediateQueuedItems,
   recordReviewDecision,
   verifyAuditLogChain,
   logPrivacySafeFailure,

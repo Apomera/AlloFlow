@@ -3180,7 +3180,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         return h('button', {
           type: 'button',
           onClick: onClick,
-          className: 'transition-colors inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 focus:ring-2 focus:ring-violet-400 focus:outline-none' + onHostInk,
+          className: 'transition-colors inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-slate-100 focus:ring-2 focus:ring-violet-400 focus:outline-none ' + (onHostInk ? onHostInk.trim() : 'text-slate-600'),
           'aria-label': resolvedLabel
         }, ArrowLeft ? h(ArrowLeft, { className: 'w-3.5 h-3.5' }) : h('span', null, '\u2190'), h('span', null, resolvedLabel));
       }
@@ -3223,13 +3223,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           className: 'text-left p-3 rounded-xl border-2 transition-all focus:outline-none focus:ring-2 focus:ring-violet-400 '
             + (unlocked
               ? (equipped ? 'border-violet-500 bg-violet-50' : 'border-slate-200 bg-white hover:border-violet-400 hover:bg-violet-50/50')
-              : 'border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed'),
+              : 'border-slate-200 bg-slate-50 cursor-not-allowed'),
           'aria-label': cardAria,
           style: unlocked ? { boxShadow: '0 1px 0 ' + s.color + '20' } : {}
         },
           h('div', { className: 'flex items-center gap-2 mb-1' },
             h('span', { className: 'text-2xl', 'aria-hidden': 'true', style: { filter: unlocked ? '' : 'grayscale(1)' } }, unlocked ? s.icon : '\uD83D\uDD12'),
-            h('span', { className: 'font-bold text-sm', style: { color: unlocked ? s.color: 'var(--allo-stem-text-soft, #94a3b8)' } }, s.name),
+            h('span', { className: 'font-bold text-sm', style: { color: unlocked ? s.color : (isContrast ? '#ffff00' : '#475569') } }, s.name),
             tier && unlocked && h('span', {
               className: 'text-[0.5625rem] font-bold px-1.5 py-0.5 rounded-md',
               style: { background: tier.bg, border: '1px solid ' + tier.border, color: tier.text },
@@ -3572,6 +3572,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               onClick: function(e) { if (e.target === e.currentTarget) closePreview(); }
             },
               h('div', {
+                tabIndex: 0,
                 style: { maxWidth: '560px', width: '100%', maxHeight: '90vh', overflowY: 'auto', background: '#fff', border: '2px solid ' + ps.color, borderRadius: '14px', boxShadow: '0 20px 60px rgba(0,0,0,0.4)' }
               },
                 // Header
@@ -3661,7 +3662,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           h('div', { className: 'flex items-center gap-3 mb-4' },
             !isEmbedded && backBtn(function() { sfxClick(); setStemLabTool(null); }, t('stem.allobotsage.back_to_lab', 'Back to Lab')),
             h('div', { className: 'flex-1' }),
-            h('div', { className: 'text-[0.625rem] text-slate-600 font-semibold uppercase tracking-wider' + onHostInk }, t('stem.allobotsage.spellforge', 'Spellforge'))
+            h('div', { className: 'text-[0.625rem] font-semibold uppercase tracking-wider ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.allobotsage.spellforge', 'Spellforge'))
           ),
 
           // Hero row: Starbound Spellforge Observatory Deck
@@ -4098,7 +4099,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           // Grimoire
           h('section', { 'aria-label': t('stem.allobotsage.grimoire', 'Grimoire'), className: 'mb-4' },
             h('div', { className: 'flex flex-wrap items-center gap-2 mb-2' },
-              h('h2', { className: 'text-sm font-bold text-slate-700 flex items-center gap-2' + onHostInk },
+              h('h2', { className: 'text-sm font-bold flex items-center gap-2 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') },
                 h('span', null, t('stem.allobotsage.grimoire_2', '\uD83D\uDCDC Grimoire')),
                 unlockedSpells.length > 0 && h('span', { className: 'text-[0.625rem] font-normal text-slate-600' },
                   '(' + unlockedSpells.length + ' unlocked)'
@@ -4126,7 +4127,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               unlockedSpells.map(function(s) { return spellCard(s, { unlocked: true, usageCount: castCountsMap[s.id] || 0, onClick: function() { sfxClick(); updKey('previewingSpellId', s.id); } }); })
             ),
             lockedSpells.length > 0 && h('div', null,
-              h('h3', { className: 'text-[0.6875rem] font-semibold text-slate-600 uppercase tracking-wider mb-2' + onHostInk }, 'Yet to discover (' + lockedSpells.length + ')'),
+              h('h3', { className: 'text-[0.6875rem] font-semibold uppercase tracking-wider mb-2 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Yet to discover (' + lockedSpells.length + ')'),
               h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
                 lockedSpells.map(function(s) {
                   return h('div', { key: 'locked-wrap-' + s.id, className: 'flex flex-col gap-1' },
@@ -4282,7 +4283,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('button', { type: 'button', onClick: function() { setIQ({ aiAssist: 50, learnerEffort: 50, novelty: 5, errorCost: 5 }); }, style: { padding: '6px 10px', fontSize: 11, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: '#94a3b8', cursor: 'pointer' } }, t('stem.allobotsage.reset', 'Reset')),
             h('button', { type: 'button', onClick: function() { updKey('phase', 'hub'); }, style: { padding: '6px 10px', fontSize: 11, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: '#94a3b8', cursor: 'pointer' } }, t('stem.allobotsage.hub', '← Hub'))
           ),
-          iq.log.length > 0 && h('div', { style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 10, fontFamily: 'monospace', lineHeight: 1.4 } },
+          iq.log.length > 0 && h('div', { tabIndex: 0, style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 10, fontFamily: 'monospace', lineHeight: 1.4 } },
             iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, e.t + '  ' + e.state + ' · ai' + e.ai + ' le' + e.le + ' nov' + e.nov + ' ec' + e.ec + ' → learn ' + e.lg + ' risk ' + e.rk); })
           ),
           h('label', { style: { display: 'block', fontSize: 11, fontWeight: 700, opacity: 0.85, marginBottom: 4 } }, t('stem.allobotsage.your_hypothesis_when_does_ai_assist_he', 'Your hypothesis (when does AI assist help vs hurt? Where would you draw the line?)')),
@@ -4333,7 +4334,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           h('div', { className: 'flex items-center gap-3 mb-4' },
             backBtn(function() { sfxClick(); updKey('phase', 'hub'); }, t('stem.allobotsage.back_to_spellforge_btn', 'Back to Spellforge')),
             h('div', { className: 'flex-1' }),
-            h('div', { className: 'text-[0.625rem] text-slate-600 font-semibold uppercase tracking-wider' + onHostInk }, t('stem.allobotsage.loadout', 'Loadout'))
+            h('div', { className: 'text-[0.625rem] font-semibold uppercase tracking-wider ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.allobotsage.loadout', 'Loadout'))
           ),
           h('h2', { className: 'text-lg font-bold mb-1' }, t('stem.allobotsage.choose_your_spells', 'Choose your spells')),
           h('p', { className: 'text-sm text-slate-600 mb-4' },
@@ -4751,7 +4752,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   className: 'text-left p-4 rounded-xl border-2 transition focus:outline-none focus:ring-2 focus:ring-violet-400 '
                     + (unlocked
                       ? (selected ? 'border-violet-500 shadow-lg' : 'border-slate-200 hover:border-violet-400')
-                      : 'border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed'),
+                      : 'border-slate-200 bg-slate-50 cursor-not-allowed'),
                   style: unlocked
                     ? { background: selected ? sec.bgGradient : '#fff', color: selected ? '#fff' : '#0f172a', minHeight: '210px' }
                     : { minHeight: '210px' },
@@ -5347,7 +5348,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   announceSR(__alloT('stem.allobotsage.sr_expedition_abandoned_returned_to_the_hub', 'Expedition abandoned. Returned to the hub.'));
                 } else announceSR(__alloT('stem.allobotsage.sr_expedition_continued', 'Expedition continued.'));
               },
-              className: 'transition-colors text-xs font-semibold text-slate-600 hover:text-slate-800 underline' + onHostInk
+              className: 'transition-colors text-xs font-semibold hover:text-slate-800 underline ' + (onHostInk ? onHostInk.trim() : 'text-slate-600')
             }, t('stem.allobotsage.abandon', 'Abandon')),
             h('div', { className: 'flex-1 text-center' },
               h('div', { className: 'text-[0.625rem] font-bold uppercase tracking-widest text-violet-600' },
@@ -5371,10 +5372,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     'aria-hidden': 'true'
                   });
                 }),
-                h('span', { className: 'ml-2 text-[0.625rem] text-slate-600' + onHostInk }, 'Room ' + (roomIndex + 1) + '/' + totalRooms)
+                h('span', { className: 'ml-2 text-[0.625rem] ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Room ' + (roomIndex + 1) + '/' + totalRooms)
               )
             ),
-            h('div', { className: 'text-xs text-slate-600' + onHostInk }, 'Turn: ', h('span', { className: 'font-bold ' + (exp.turn === 'player' ? 'text-violet-600' : 'text-red-600') }, exp.turn === 'player' ? 'You' : enemy.name))
+            h('div', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Turn: ', h('span', { className: 'font-bold ' + (exp.turn === 'player' ? 'text-violet-600' : 'text-red-600') }, exp.turn === 'player' ? 'You' : enemy.name))
           ),
 
           // Battlefield
@@ -6233,7 +6234,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           h('div', { className: 'flex items-center gap-3 mb-4' },
             backBtn(function() { sfxClick(); updKey('phase', 'hub'); }, t('stem.allobotsage.back_to_spellforge_btn', 'Back to Spellforge')),
             h('div', { className: 'flex-1' }),
-            h('div', { className: 'text-[0.625rem] text-slate-600 font-semibold uppercase tracking-wider' + onHostInk }, t('stem.allobotsage.spell_shop_2', 'Spell Shop'))
+            h('div', { className: 'text-[0.625rem] font-semibold uppercase tracking-wider ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.allobotsage.spell_shop_2', 'Spell Shop'))
           ),
           h('div', { className: 'rounded-2xl p-4 mb-4', style: { background: isContrast ? '#000000' : 'linear-gradient(135deg, #78350f 0%, #f59e0b 100%)', border: isContrast ? '2px solid #facc15' : 'none', color: 'white' } },
             h('div', { className: 'flex items-center gap-3' },
@@ -6462,7 +6463,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'flex items-center gap-3 mb-4' },
               backBtn(exitPractice, t('stem.allobotsage.back_to_spellforge_btn', 'Back to Spellforge')),
               h('div', { className: 'flex-1' }),
-              h('div', { className: 'text-[0.625rem] text-slate-600 font-semibold uppercase tracking-wider' + onHostInk }, t('stem.allobotsage.study_hall_2', 'Study Hall'))
+              h('div', { className: 'text-[0.625rem] font-semibold uppercase tracking-wider ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.allobotsage.study_hall_2', 'Study Hall'))
             ),
             h('div', { className: 'rounded-2xl p-4 md:p-5 mb-4', style: { background: isContrast ? '#000000' : 'linear-gradient(135deg, #14532d 0%, #16a34a 100%)', border: isContrast ? '2px solid #facc15' : 'none', color: 'white' } },
               h('div', { className: 'flex items-center gap-3 flex-wrap' },
@@ -6494,7 +6495,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   t('stem.allobotsage.no_spells_unlocked_yet_play_other_stem', 'No spells unlocked yet. Play other STEAM Lab tools to unlock spells, then come back here to practice.')
                 )
               : h('div', null,
-                  h('h2', { className: 'text-[0.6875rem] font-bold text-slate-600 uppercase tracking-wider mb-2' + onHostInk }, t('stem.allobotsage.choose_a_spell_to_practice', '🧪 Choose a spell to practice')),
+                  h('h2', { className: 'text-[0.6875rem] font-bold uppercase tracking-wider mb-2 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.allobotsage.choose_a_spell_to_practice', '🧪 Choose a spell to practice')),
                   h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-2' },
                     unlockedForPractice.map(function(s) {
                       var bank = getMergedBank(s, aiChallengeCache, offlineChallengeCache);
@@ -6603,18 +6604,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('button', {
               type: 'button',
               onClick: function() { sfxClick(); updSage({ practiceSpellId: null, practiceQuestion: null }); },
-              className: 'transition-colors text-xs font-semibold text-slate-600 hover:text-slate-800 underline' + onHostInk
+              className: 'transition-colors text-xs font-semibold hover:text-slate-800 underline ' + (onHostInk ? onHostInk.trim() : 'text-slate-600')
             }, t('stem.allobotsage.change_spell', '← Change spell')),
             h('div', { className: 'flex-1 text-center' },
               h('div', { className: 'text-[0.625rem] font-bold uppercase tracking-widest text-emerald-700' }, t('stem.allobotsage.study_hall_untimed', '📚 Study Hall — Untimed')),
-              h('div', { className: 'text-[0.6875rem] text-slate-600' + onHostInk },
+              h('div', { className: 'text-[0.6875rem] ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
                 practiceStats.correct + '/' + practiceStats.attempted + ' correct this session · ' + bankSize + ' total questions'
               )
             ),
             h('button', {
               type: 'button',
               onClick: exitPractice,
-              className: 'transition-colors text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline' + onHostInk
+              className: 'transition-colors text-xs font-semibold hover:text-emerald-900 underline ' + (onHostInk ? onHostInk.trim() : 'text-emerald-700')
             }, t('stem.allobotsage.end_session', 'End session'))
           ),
           // Spell header + Practice Generator / Reroll
@@ -6622,7 +6623,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('span', { className: 'text-3xl' }, practiceSpell.icon),
             h('div', { className: 'flex-1 min-w-0' },
               h('div', { className: 'font-bold', style: { color: isContrast ? '#facc15' : practiceSpell.color } }, practiceSpell.name),
-              h('div', { className: 'text-[0.625rem] text-slate-600' + onHostInk }, practiceSpell.sourceLabel + ' · ' + practiceSpell.element)
+              h('div', { className: 'text-[0.625rem] ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, practiceSpell.sourceLabel + ' · ' + practiceSpell.element)
             ),
             h('button', {
               type: 'button',
@@ -6784,7 +6785,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { className: 'flex items-center gap-3 mb-4' },
               backBtn(exitReview, t('stem.allobotsage.back_to_spellforge_btn', 'Back to Spellforge')),
               h('div', { className: 'flex-1' }),
-              h('div', { className: 'text-[0.625rem] text-slate-600 font-semibold uppercase tracking-wider' + onHostInk }, t('stem.allobotsage.review', 'Review'))
+              h('div', { className: 'text-[0.625rem] font-semibold uppercase tracking-wider ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.allobotsage.review', 'Review'))
             ),
             h('div', { className: 'rounded-2xl p-8 text-center', style: { background: isContrast ? '#000000' : 'linear-gradient(135deg, #14532d 0%, #16a34a 100%)', border: isContrast ? '2px solid #facc15' : 'none', color: 'white' } },
               h('div', { className: 'text-6xl mb-3' }, '✨'),
@@ -6812,7 +6813,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             backBtn(exitReview, t('stem.allobotsage.back_to_spellforge_btn', 'Back to Spellforge')),
             h('div', { className: 'flex-1 text-center' },
               h('div', { className: 'text-[0.625rem] font-bold uppercase tracking-widest text-red-700' }, t('stem.allobotsage.review_tough_questions', '🎯 Review Tough Questions')),
-              h('div', { className: 'text-[0.6875rem] text-slate-600' + onHostInk }, 'Card ' + (reviewIdx + 1) + ' of ' + toughList.length)
+              h('div', { className: 'text-[0.6875rem] ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Card ' + (reviewIdx + 1) + ' of ' + toughList.length)
             ),
             h('div', { style: { width: '60px' } })
           ),
@@ -6935,7 +6936,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           h('div', { className: 'flex items-center gap-3 mb-4' },
             backBtn(dashBack, t('stem.allobotsage.back_to_spellforge_btn', 'Back to Spellforge')),
             h('div', { className: 'flex-1' }),
-            h('div', { className: 'text-[0.625rem] text-slate-600 font-semibold uppercase tracking-wider' + onHostInk }, t('stem.allobotsage.your_progress_2', 'Your Progress'))
+            h('div', { className: 'text-[0.625rem] font-semibold uppercase tracking-wider ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.allobotsage.your_progress_2', 'Your Progress'))
           ),
           // Headline + AlloBot
           h('div', { className: 'rounded-2xl p-4 md:p-5 mb-4', style: { background: 'linear-gradient(135deg, #0c4a6e 0%, #0ea5e9 100%)', color: 'white' } },

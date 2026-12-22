@@ -6,6 +6,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const MODULE = readFileSync(process.env.ALLO_SIDEBAR_CANDIDATE || 'view_sidebar_panels_module.js', 'utf8');
 const ANTI = readFileSync(process.env.ALLO_ANTI_CANDIDATE || 'AlloFlowANTI.txt', 'utf8');
@@ -18,7 +19,7 @@ const NO_SOURCE_NEEDED = ['math', 'ui-tool-wordsounds', 'source-input', 'analysi
 
 // Slice a compiled declaration by matching its braces (the code carries no braces in strings).
 function sliceBlock(text, start) {
-  const at = text.indexOf(start);
+  const at = indexOfOrThrow(text, start);
   expect(at, 'missing ' + start).toBeGreaterThanOrEqual(0);
   // The body brace follows ") {" or "=> {"; parameter destructuring braces come before it.
   const body = /\)\s*\{|=>\s*\{/g; body.lastIndex = at;
@@ -31,8 +32,8 @@ let SourceNeededNotice;
 beforeAll(() => {
   window.React = React;
   // useAiTextAvailable installs the module's own stylesheet on mount: the real constant and installer, which sit just above it.
-  const cssAt = MODULE.indexOf('const _SIDEBAR_PANELS_A11Y_CSS = `');
-  const cssEnd = MODULE.indexOf('function useAiTextAvailable(', cssAt);
+  const cssAt = indexOfOrThrow(MODULE, 'const _SIDEBAR_PANELS_A11Y_CSS = `');
+  const cssEnd = indexOfOrThrow(MODULE, 'function useAiTextAvailable(', { from: cssAt });
   if (cssAt < 0 || cssEnd < 0) throw new Error('sidebar stylesheet installer not found above useAiTextAvailable');
   SourceNeededNotice = new Function('React', MODULE.slice(cssAt, cssEnd) + sliceBlock(MODULE, 'function useAiTextAvailable(') + '\n'
     + sliceBlock(MODULE, 'function createPathFork(') + '\nconst PathFork = createPathFork();\n'

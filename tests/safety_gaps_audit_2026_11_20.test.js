@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { createRequire } from 'node:module';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = process.cwd();
 const read = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
@@ -25,8 +26,8 @@ describe('AI Literacy Lab: every student-text AI surface is safety-gated', () =>
     const src = read(LLM);
 
     function extractGate() {
-        const start = src.indexOf('function aiSafetyGate(');
-        const end = src.indexOf('var AI_SAFETY_PAUSE_TEXT', start);
+        const start = indexOfOrThrow(src, 'function aiSafetyGate(');
+        const end = indexOfOrThrow(src, 'var AI_SAFETY_PAUSE_TEXT', { from: start });
         expect(start).toBeGreaterThan(0);
         expect(end).toBeGreaterThan(start);
         // eslint-disable-next-line no-new-func
@@ -56,8 +57,8 @@ describe('AI Literacy Lab: every student-text AI surface is safety-gated', () =>
     });
 
     const section = (from, to) => {
-        const a = src.indexOf(from);
-        const b = src.indexOf(to, a);
+        const a = indexOfOrThrow(src, from);
+        const b = indexOfOrThrow(src, to, { from: a });
         expect(a).toBeGreaterThan(0);
         expect(b).toBeGreaterThan(a);
         return src.slice(a, b);
@@ -96,8 +97,8 @@ describe('Coordinate Grid: the AI tutor question is safety-gated', () => {
     const src = read(CG);
 
     function extractGate() {
-        const start = src.indexOf('var tutorSafetyGate = function(text) {');
-        const end = src.indexOf('var askAITutor = function()', start);
+        const start = indexOfOrThrow(src, 'var tutorSafetyGate = function(text) {');
+        const end = indexOfOrThrow(src, 'var askAITutor = function()', { from: start });
         expect(start).toBeGreaterThan(0);
         expect(end).toBeGreaterThan(start);
         // eslint-disable-next-line no-new-func
@@ -118,8 +119,8 @@ describe('Coordinate Grid: the AI tutor question is safety-gated', () => {
     });
 
     it('checks the question before calling the AI and keeps deployed copies identical', () => {
-        const a = src.indexOf('var askAITutor = function()');
-        const b = src.indexOf('ctx.callGemini(prompt', a);
+        const a = indexOfOrThrow(src, 'var askAITutor = function()');
+        const b = indexOfOrThrow(src, 'ctx.callGemini(prompt', { from: a });
         expect(src.slice(a, b)).toContain('tutorSafetyGate(aiQuestion)');
         expect(src.slice(a, b)).toContain("gate === 'block'");
         for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
@@ -392,11 +393,10 @@ describe('World Builder: all 5 student-writing AI surfaces are safety-gated', ()
     const src = read(WB);
 
     function extractGate() {
-        const start = src.indexOf('var wbSafetyGate = function(');
-        const end = src.indexOf('var _wbAiOn', start);
+        const start = indexOfOrThrow(src, 'var wbSafetyGate = function(');
         expect(start).toBeGreaterThan(0);
         // find the closing `};` of wbSafetyGate
-        const close = src.indexOf('return blocked;\n      };', start);
+        const close = indexOfOrThrow(src, 'return blocked;\n      };', { from: start });
         expect(close).toBeGreaterThan(start);
         const fnSrc = src.slice(start, close + 'return blocked;\n      };'.length);
         // eslint-disable-next-line no-new-func

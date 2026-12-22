@@ -37,12 +37,16 @@ describe('test prep reference catalog', () => {
     expect(source).toContain('source.organization');
   });
 
-  it('embeds the offline catalog in both hub builds', () => {
-    // The standard entry point delegates to the release builder now, so the
-    // catalog is embedded once, there. Assert it still reaches the module.
+  it('lazy-loads the mirrored reference catalog instead of embedding it in the hub bundle', () => {
+    // The standard entry point delegates to the release builder. Keep the
+    // validated catalog on disk in test_prep/reference_catalog.json and hydrate
+    // TEST_PREP_REFERENCE_CATALOG on demand instead of inlining ~1.36 MB.
     expect(standardBuilder).toContain('build_test_prep_hub_release.cjs');
     expect(releaseBuilder).toContain("const referenceCatalogPath = path.join(root, 'test_prep', 'reference_catalog.json');");
-    expect(releaseBuilder).toContain("const TEST_PREP_REFERENCE_CATALOG = ");
+    expect(releaseBuilder).toContain("const TEST_PREP_REFERENCE_CATALOG = {};");
+    expect(releaseBuilder).not.toContain('JSON.stringify(referenceCatalog)');
+    expect(source).toContain("const TEST_PREP_REFERENCE_CATALOG_URL = './test_prep/reference_catalog.json';");
+    expect(source).toContain('function testPrepLoadReferenceCatalog(options)');
   });
 
   it('preserves item-bank metadata while retaining asset-authored fallback behavior', () => {

@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const di = require('../packets_math_instruction.js');
@@ -88,7 +89,7 @@ describe('Teacher-led math across eight Packets studios', () => {
     const manual = 'First | *1 | 2 | 3\nSecond | *4 | 5 | 6';
     expect(quiz.parseFormLines(manual).map(it => it.options[0])).toEqual(['1', '4']);
     const follow = reader.mathFamilyFocusOfflineQuizHref({ focusBuckets: [{ sampleMissed: ['7 x 8', '8 x 9', '8 + 4', '20 - 3'] }] });
-    const draft = quiz.parseFormDraftHash(follow.slice(follow.indexOf('#')));
+    const draft = quiz.parseFormDraftHash(follow.slice(indexOfOrThrow(follow, '#')));
     expect(new Set(draft.items.map(it => it.options.indexOf(it.correct))).size).toBe(4);
   }, 25000);
 

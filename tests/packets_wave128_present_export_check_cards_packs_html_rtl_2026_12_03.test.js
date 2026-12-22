@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -155,7 +156,7 @@ describe('Wave 128: Present & Export Check Integrity, Multilingual Study Cards, 
     // 1. oer_civics_branches_g68 (ES + VI + AR) renders all 3 languages in exact pack order with RTL Arabic
     const civHtml = P.buildPackWorksheetHtml('oer_civics_branches_g68');
     expect(civHtml).toContain('data-bilingual-glossary="1"');
-    const glossSlice = civHtml.slice(civHtml.indexOf('data-bilingual-glossary="1"'));
+    const glossSlice = civHtml.slice(indexOfOrThrow(civHtml, 'data-bilingual-glossary="1"'));
     expect(glossSlice).toContain('Legislativo');
     expect(glossSlice).toContain('L\u1eadp ph\u00e1p');
     expect(glossSlice).toContain('dir="rtl"');

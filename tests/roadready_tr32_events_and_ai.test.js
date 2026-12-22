@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
 // Round 32, traffic lane (tr32):
@@ -10,11 +11,7 @@ import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js'
 const TOOL = process.env.ROADREADY_SOURCE || 'stem_lab/stem_tool_roadready.js';
 const src = readFileSync(TOOL, 'utf8');
 let RR;
-const cut = (from, to) => {
-  const a = src.indexOf(from), b = src.indexOf(to, a);
-  if (a < 0 || b < 0) throw new Error('cannot find ' + from);
-  return src.slice(a, b);
-};
+const cut = (from, to) => sliceBetween(src, from, to);
 beforeAll(() => {
   resetStemLab();
   window.__RR_TEST_EXPORTS__ = {};

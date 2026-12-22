@@ -39,7 +39,7 @@ describe('Coaster Lab phone layout keeps the 3-D stage usable', () => {
     expect(start).toContain("setAttribute('data-running', 'true')");
     expect(stop).toContain("removeAttribute('data-running')");
     const css = sliceBetween(SRC, '/* @clab-phone-layout-start */', '/* @clab-phone-layout-end */', { file: FILE });
-    const phone = css.slice(css.indexOf('@media (max-width:760px)'));
+    const phone = sliceBetween(css, '@media (max-width:760px)', null, { file: FILE });
     expect(phone).toContain('#clab-app[data-running] #clab-side{display:none}');
     // view buttons move to one row along the top, out of the HUD's way
     expect(phone).toMatch(/#clab-viewTools\{top:8px;bottom:auto/);

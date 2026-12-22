@@ -3,6 +3,7 @@
 // paper copies, the runtime check, the Submission Inbox grader, NotebookLM and Slides, and the
 // copies of the flow plan those surfaces keep.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -386,12 +387,7 @@ function extractButtonCallbacks(jsxSrc) {
   })(ast);
   return callbacks;
 }
-const between = (src, start, end) => {
-  const a = src.indexOf(start);
-  const b = src.indexOf(end, a);
-  if (a < 0 || b < 0) throw new Error('markers not found: ' + start);
-  return src.slice(a, b);
-};
+const between = (src, start, end) => sliceBetween(src, start, end);
 
 describe('NotebookLM and Slides exports', () => {
   const previewSrc = read('view_export_preview_source.jsx');

@@ -1,0 +1,80 @@
+name: mcpb-release-verify
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [staging]
+    tags:
+      - 'mcpb-v*'
+    paths:
+      - 'desktop/mcp/**'
+      - 'desktop/dist/mcpb/**'
+      - 'services/alloflow-remote-mcp/**'
+      - 'dev-tools/alloflow_doctor.cjs'
+      - 'dev-tools/verify_mcpb_release.cjs'
+      - 'dev-tools/calibrate_decision_model.cjs'
+      - '.github/workflows/mcpb-release-verify.yml'
+  pull_request:
+    branches: [main, staging]
+    paths:
+      - 'desktop/mcp/**'
+      - 'desktop/dist/mcpb/**'
+      - 'services/alloflow-remote-mcp/**'
+      - 'dev-tools/alloflow_doctor.cjs'
+      - 'dev-tools/verify_mcpb_release.cjs'
+      - 'dev-tools/calibrate_decision_model.cjs'
+      - '.github/workflows/mcpb-release-verify.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install root test dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install remote-MCP dependencies
+        run: npm --prefix services/alloflow-remote-mcp ci --no-audit --no-fund
+
+      - name: Run AlloFlow setup doctor
+        run: node dev-tools/alloflow_doctor.cjs --json
+
+      - name: Verify remote-MCP runner and typecheck
+        run: |
+          npm --prefix services/alloflow-remote-mcp run runner:check
+          npm --prefix services/alloflow-remote-mcp run typecheck
+
+      - name: Verify .mcpb release parity and ZIP contents
+        run: node dev-tools/verify_mcpb_release.cjs --skip-remote --skip-vitest
+
+      - name: Run Wave 20-37 Vitest regression sweep
+        shell: bash
+        run: npx vitest run --maxWorkers=1 tests/deep_dive_wave2*.test.js tests/deep_dive_wave3*.test.js tests/remediation_wave20_ui_and_release.test.js

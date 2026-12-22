@@ -3,6 +3,7 @@ import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const root = process.cwd();
@@ -14,8 +15,8 @@ const { transformSync } = require(resolve(modulesDir, '@babel/core'));
 const transformReactJsx = require(resolve(modulesDir, '@babel/plugin-transform-react-jsx'));
 
 function loadDiagramRuntimeApi() {
-  const start = source.indexOf('function testPrepSafeHttpsUrl(');
-  const end = source.indexOf('\nfunction TestPrepHub(props)', start);
+  const start = indexOfOrThrow(source, 'function testPrepSafeHttpsUrl(');
+  const end = indexOfOrThrow(source, '\nfunction TestPrepHub(props)', { from: start });
   expect(start).toBeGreaterThanOrEqual(0);
   expect(end).toBeGreaterThan(start);
   const expose = `
@@ -33,8 +34,8 @@ globalThis.__diagramRuntimeApi = {
   chapterSpeechText: testPrepNativeChapterSpeechText
 };`;
   // Rendered components call the top-of-file i18n helpers (_alloE2T, tr, _alloE2Plural); load the real ones.
-  const helperStart = source.indexOf('var _alloE2PropT = null;');
-  const helperEnd = source.indexOf('\n}\n', source.indexOf('function _alloE2Plural(')) + 3;
+  const helperStart = indexOfOrThrow(source, 'var _alloE2PropT = null;');
+  const helperEnd = indexOfOrThrow(source, '\n}\n', { from: indexOfOrThrow(source, 'function _alloE2Plural(') }) + 3;
   expect(helperStart).toBeGreaterThanOrEqual(0);
   expect(helperEnd).toBeGreaterThan(helperStart);
   const compiled = transformSync(source.slice(helperStart, helperEnd) + source.slice(start, end) + expose, {

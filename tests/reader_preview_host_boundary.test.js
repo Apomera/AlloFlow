@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -9,7 +10,7 @@ const current=readFileSync(resolve(process.env.ALLO_HOST_CANDIDATE || 'AlloFlowA
 const after=current.includes('const readingPreviewTimeRef = useRef') ? current : patchHost(current);
 let cleanups=[];
 afterEach(()=>{cleanups.reverse().forEach(fn=>fn?.());cleanups=[];document.body.replaceChildren();vi.restoreAllMocks();vi.useRealTimers();});
-function effect(source,marker,deps){const point=source.indexOf(marker);expect(point).toBeGreaterThan(0);const start=source.lastIndexOf('  useEffect(() => {',point),end=source.indexOf('\n  },',point);const close=source.indexOf(');',end)+2;new Function('useEffect',...Object.keys(deps),source.slice(start,close))(fn=>cleanups.push(fn()),...Object.values(deps));}
+function effect(source,marker,deps){const point=indexOfOrThrow(source,marker);const start=source.lastIndexOf('  useEffect(() => {',point),end=indexOfOrThrow(source,'\n  },',{from:point});const close=indexOfOrThrow(source,');',{from:end})+2;new Function('useEffect',...Object.keys(deps),source.slice(start,close))(fn=>cleanups.push(fn()),...Object.values(deps));}
 function modal(){const node=document.createElement('div');node.setAttribute('data-student-preview','');node.setAttribute('data-help-ignore','');node.innerHTML='<button>Display</button>';document.body.append(node);return node;}
 function preview(owner,active){window.dispatchEvent(new CustomEvent('alloflow:reading-preview',{detail:{owner,active}}));}
 function mountClock(source){
@@ -25,9 +26,7 @@ describe('preview host boundary (candidate until integrated)',()=>{
    // The "?" branch also waits for the tour (runTour is useState(false)) and, the first time,
    // announces the shortcut through addToast + the host translator. The translator is the
    // host's own, run with no language pack or registered strings (a key resolves to undefined).
-   const tFrom=after.indexOf('  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {'),tTo=after.indexOf('  return { t, isTranslating,',tFrom);
-   if(tFrom<0||tTo<0)throw new Error('host translator not found');
-   const hostT=new Function('languagePack','UI_STRINGS','WORD_SOUNDS_STRINGS','const useCallback = fn => fn; '+after.slice(tFrom,tTo)+'\nreturn t;')(null,{},{});
+   const hostT=new Function('languagePack','UI_STRINGS','WORD_SOUNDS_STRINGS','const useCallback = fn => fn; '+sliceBetween(after,'  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {','  return { t, isTranslating,',{label:'host translator'})+'\nreturn t;')(null,{},{});
    const node=modal(),toggle=vi.fn();const deps={isHelpMode:false,isSpotlightMode:false,setIsSpotlightMode:vi.fn(),handleToggleIsHelpMode:toggle,runTour:false,addToast:vi.fn(),t:hostT,setIsHelpMode:vi.fn()};
    effect(after,'const onHelpKeyDown =',deps);node.firstChild.dispatchEvent(new KeyboardEvent('keydown',{key:'?',bubbles:true,cancelable:true}));expect(toggle).not.toHaveBeenCalled();
    node.remove();document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'?',bubbles:true,cancelable:true}));expect(toggle).toHaveBeenCalledOnce();

@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Math fact practice on the Packets site, 2026-11-11: the two practice activities of the take-home engine
 // (word_sounds_take_home/check_adapters/math_ccc.js and math_rehearsal.js, built into
@@ -585,7 +586,7 @@ describe('the results page reads a practice file as practice', () => {
 describe('Class Analytics files a practice file as a take-home practice session, never as a check', () => {
   const analytics = read('student_analytics_module.js');
   const cut = (source, start, end) => {
-    const a = source.indexOf(start), b = source.indexOf(end, a + start.length);
+    const a = indexOfOrThrow(source, start), b = indexOfOrThrow(source, end, { from: a + start.length });
     if (a < 0 || b < 0) throw Error('not found: ' + start);
     return source.slice(a, b);
   };

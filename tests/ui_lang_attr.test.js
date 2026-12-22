@@ -4,6 +4,7 @@
 // applyUiDocumentLanguage now promotes the module for a non-English UI; its footer hook reapplies.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { resolve } from 'node:path';
 
 const root = process.cwd();
@@ -12,11 +13,7 @@ const moduleSource = readFileSync(resolve(root, 'module_scope_extras_module.js')
 
 const START = "let getSpeechLangCode = (n) => 'en-US';";
 const END = '// SafetyContentChecker body extracted';
-function hostLanguageBlock(source) {
-  const from = source.indexOf(START), to = source.indexOf(END, from);
-  if (from < 0 || to < from) throw new Error('host language block markers missing');
-  return source.slice(from, to);
-}
+const hostLanguageBlock = (source) => sliceBetween(source, START, END, { label: 'host language block' });
 const block = hostLanguageBlock(hostSource);
 
 function installHost(liveRef) {

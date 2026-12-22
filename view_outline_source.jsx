@@ -585,7 +585,7 @@ function OutlineView(props) {
                                         var bIdx = outlineAudioData.firstIndexByGroup['branch:' + bi];
                                         if (bIdx === undefined) return null;
                                         var bActive = typeof outlineAudio.activeGroupKey === 'string' && outlineAudio.activeGroupKey.startsWith('branch:' + bi);
-                                        return <button key={bi} type="button" onClick={function () { outlineAudio.playFrom(bIdx); }} className={`min-h-9 px-2.5 py-1 rounded-full text-xs font-bold border ${bActive ? 'bg-amber-300 border-amber-600 text-slate-950' : 'bg-white border-amber-300 text-slate-700 hover:bg-amber-100'}`}>{b?.title || ('Section ' + (bi + 1))}</button>;
+                                        return <button key={bi} type="button" onClick={function () { outlineAudio.playFrom(bIdx); }} className={`min-h-11 px-2.5 py-1 rounded-full text-xs font-bold border ${bActive ? 'bg-amber-300 border-amber-600 text-slate-950' : 'bg-white border-amber-300 text-slate-700 hover:bg-amber-100'}`}>{b?.title || ('Section ' + (bi + 1))}</button>;
                                     })}
                                 </div>
                             )}

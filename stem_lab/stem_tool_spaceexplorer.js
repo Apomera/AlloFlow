@@ -5801,7 +5801,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             ),
             // Briefing text
             h('div', { className: 'p-4 space-y-3' },
-              h('h4', { className: 'text-lg font-black text-white flex items-center gap-2' }, destination.emoji, ' Mission to ' + destination.name),
+              h('h3', { className: 'text-lg font-black text-white flex items-center gap-2' }, destination.emoji, ' Mission to ' + destination.name),
               h('p', { className: 'text-xs text-slate-300 leading-relaxed' }, destination.desc),
               h('div', { className: 'grid grid-cols-2 gap-2 text-[0.6875rem]' },
                 h('div', { className: 'bg-white/5 rounded-lg p-2' }, h('span', { className: 'text-slate-400' }, 'Gravity: '), h('span', { className: 'text-white font-bold' }, destination.gravity + ' m/s\u00B2')),

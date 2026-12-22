@@ -1038,7 +1038,7 @@ function DirectionsResultView({
     }, bt(goal.label), /*#__PURE__*/React.createElement("span", {
       className: "sr-only"
     }, ', ')), /*#__PURE__*/React.createElement("span", {
-      className: "text-xs text-slate-600 font-semibold ml-auto flex-shrink-0"
+      className: "text-xs text-slate-600 font-semibold ms-auto flex-shrink-0"
     }, text('goalMissing', 'Not in this pack'))) : /*#__PURE__*/React.createElement("li", {
       key: goal.id,
       className: goal.kind === 'manual' ? 'min-h-11 flex items-center gap-2' : 'flex items-center gap-2'
@@ -1063,15 +1063,15 @@ function DirectionsResultView({
     }, bt(goal.label), /*#__PURE__*/React.createElement("span", {
       className: "sr-only"
     }, goal.done ? ', ' + text('goalDone', 'complete') : ', ' + text('goalOpen', 'not yet complete')))), goal.progressText && !goal.done && /*#__PURE__*/React.createElement("span", {
-      className: "text-xs text-amber-700 font-bold ml-auto flex-shrink-0"
+      className: "text-xs text-amber-700 font-bold ms-auto flex-shrink-0"
     }, goal.progressText), linkedStation && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-directions-goal-jump": goal.id,
       onClick: () => travelTo(linkedStation),
       "aria-label": text('openActivity', 'Open activity') + ': ' + (linkedStation.title || linkedStation.typeLabel),
-      className: (goal.progressText ? 'ml-1 ' : 'ml-auto ') + 'min-h-11 flex-shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 hover:border-indigo-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700'
+      className: (goal.progressText ? 'ms-1 ' : 'ms-auto ') + 'min-h-11 flex-shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 hover:border-indigo-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700'
     }, text('directions.goal_go', 'Go'), " \u2192"), goal.done && /*#__PURE__*/React.createElement("span", {
-      className: "text-xs text-emerald-700 font-bold ml-auto flex-shrink-0",
+      className: "text-xs text-emerald-700 font-bold ms-auto flex-shrink-0",
       "aria-hidden": "true"
     }, "\u2713"));
   })), /*#__PURE__*/React.createElement("p", {

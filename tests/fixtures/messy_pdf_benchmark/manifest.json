@@ -399,14 +399,14 @@
       "sourceCollection": "federal_corpus",
       "publicProvenance": "U.S. Internal Revenue Service public historical archive",
       "originalPdf": "review_kits/federal-corpus-2026-12/remediated_documents/11_irs_f1040_1954_scan/00_ORIGINAL_SOURCE.pdf",
-      "rebuiltHtml": null,
-      "rebuiltPdf": null,
+      "rebuiltHtml": "review_kits/federal-corpus-2026-12/remediated_documents/11_irs_f1040_1954_scan/01_ACCESSIBLE_HTML_PREFERRED.html",
+      "rebuiltPdf": "review_kits/federal-corpus-2026-12/remediated_documents/11_irs_f1040_1954_scan/02_ACCESSIBLE_TAGGED_PDF_UA1.pdf",
       "bytes": 502650,
       "sha256": "5f610bb8dc37598d1d296da4ef46914e1aea618db45747b594f603a0e4c187dc",
       "expectsTables": true,
       "expectsImages": false,
       "expectsOcr": true,
-      "notes": "4 pages, 4 page images, 0 extracted characters. English archival OCR + form layout required."
+      "notes": "4 pages, 4 page images, 0 embedded chars. Wave 27 offline English OCR draft built (01_ACCESSIBLE_HTML_PREFERRED.html + 02_ACCESSIBLE_TAGGED_PDF_UA1.pdf, veraPDF ua1 0/19,854); human proofread required."
     }
   ]
 }

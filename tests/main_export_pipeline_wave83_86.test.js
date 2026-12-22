@@ -12,6 +12,7 @@
 //            delivery manifest bytes + sha384 integrity verification
 
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -256,9 +257,9 @@ describe('Wave 84: CSV formula-injection (pipe | & leading whitespace/controls) 
     });
 
     const havenSrc = readFileSync(resolve(ROOT, 'allohaven_module.js'), 'utf8');
-    const fnStart = havenSrc.indexOf('function exportDeckAs(decorationId)');
+    const fnStart = indexOfOrThrow(havenSrc, 'function exportDeckAs(decorationId)', { file: 'allohaven_module.js' });
     const fnEndMarker = "addToast('Export failed. Try a different browser.');";
-    const fnEnd = havenSrc.indexOf('}', havenSrc.indexOf('}', havenSrc.indexOf(fnEndMarker, fnStart)) + 1) + 1;
+    const fnEnd = indexOfOrThrow(havenSrc, '}', { from: indexOfOrThrow(havenSrc, '}', { from: indexOfOrThrow(havenSrc, fnEndMarker, { from: fnStart, file: 'allohaven_module.js' }), file: 'allohaven_module.js' }) + 1, file: 'allohaven_module.js' }) + 1;
     expect(fnStart).toBeGreaterThan(0);
     expect(fnEnd).toBeGreaterThan(fnStart);
 
@@ -341,22 +342,19 @@ describe('Wave 84: CSV formula-injection (pipe | & leading whitespace/controls) 
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
 
     const blSrc = readFileSync(resolve(ROOT, 'behavior_lens_module.js'), 'utf8');
-    const cellStart = blSrc.indexOf('const csvCell = (value) => {');
-    const cellEnd = blSrc.indexOf('const AI_EDIT_FIELDS =', cellStart);
-    // eslint-disable-next-line no-new-func
-    const csvCell = new Function(blSrc.slice(cellStart, cellEnd) + '\nreturn csvCell;')();
+    const csvCell = new Function(sliceBetween(blSrc, 'const csvCell = (value) => {', 'const AI_EDIT_FIELDS =', { file: 'behavior_lens_module.js' }) + '\nreturn csvCell;')();
 
     expect(csvCell('|cmd')).toBe('"\'|cmd"');
     expect(csvCell('  =SUM(A1)')).toBe('"\'  =SUM(A1)"');
     expect(csvCell('\nhello')).toBe('"\'\nhello"');
     expect(csvCell(-4)).toBe('"-4"');
 
-    const dlStart = blSrc.indexOf('const handleDownloadToolCsv = () => {');
-    const dlEnd = blSrc.indexOf('const graphPanels =', dlStart);
+    const dlStart = indexOfOrThrow(blSrc, 'const handleDownloadToolCsv = () => {', { file: 'behavior_lens_module.js' });
+    const dlEnd = indexOfOrThrow(blSrc, 'const graphPanels =', { from: dlStart, file: 'behavior_lens_module.js' });
     // The handler now saves through the module's blSafeDownload (which names the file with
     // blSanitizeFilename): put both real definitions in scope. blCreateDownloadLink stays the ctx fake.
-    const saveStart = blSrc.indexOf('    function blSanitizeFilename(');
-    const saveEnd = blSrc.indexOf('    function blDownloadHtmlFallback(', saveStart);
+    const saveStart = indexOfOrThrow(blSrc, '    function blSanitizeFilename(', { file: 'behavior_lens_module.js' });
+    const saveEnd = indexOfOrThrow(blSrc, '    function blDownloadHtmlFallback(', { from: saveStart, file: 'behavior_lens_module.js' });
     if (saveStart < 0 || saveEnd < 0 || !blSrc.slice(saveStart, saveEnd).includes('    function blSafeDownload(')) {
       throw new Error('behavior_lens_module.js: blSanitizeFilename / blSafeDownload anchors not found');
     }
@@ -406,8 +404,8 @@ describe('Wave 84: CSV formula-injection (pipe | & leading whitespace/controls) 
 
   it('LinguaPractice wordBankCsv and Leadership Hub CSV builders (Dispro, MTSS, SpEd, UDL Walkthrough) neutralize pipe and whitespace-prefixed formulas', () => {
     const linguaSrc = readFileSync(resolve(ROOT, 'lingua_practice_module.js'), 'utf8');
-    const lpStart = linguaSrc.indexOf('var CSV_HEADERS =');
-    const lpEnd = linguaSrc.indexOf('var IMG_DB =', lpStart);
+    const lpStart = indexOfOrThrow(linguaSrc, 'var CSV_HEADERS =', { file: 'lingua_practice_module.js' });
+    const lpEnd = indexOfOrThrow(linguaSrc, 'var IMG_DB =', { from: lpStart, file: 'lingua_practice_module.js' });
     // eslint-disable-next-line no-new-func
     const { csvCell: linguaCsvCell, wordBankCsv } = new Function(
       'normalizeWordTags',

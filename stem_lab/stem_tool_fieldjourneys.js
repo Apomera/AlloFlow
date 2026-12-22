@@ -2280,16 +2280,16 @@
       :host([data-theme="dark"]) .action:disabled .action-hint{color:#94a3b8}
       :host([data-theme="dark"]) .map-location[aria-pressed=true]{background:#0f766e;color:#ffffff;border:2px solid #5eead4}
       :host([data-theme="dark"]) .fj-prediction{background:#1e293b;border-color:#475569}
-      :host([data-theme="contrast"]){--ink:#fff;--muted:#eee;--paper:#000;--line:#ff0;--control-line:#ff0;--accent:#ff0;color-scheme:dark}
-      :host([data-theme="contrast"]) :is(button,input,textarea,select,.scene,.campaign-card,.action,.location-info,.notice,.written-response,.encounter-panel,.encounter-feedback,.encounter-art){background:#000;color:#fff;border-color:#ff0}
+      @media screen{:host([data-theme="contrast"]){--ink:#fff;--muted:#eee;--paper:#000;--line:#ff0;--control-line:#ff0;--accent:#ff0;color-scheme:dark}}
+      @media screen{:host([data-theme="contrast"]) :is(button,input,textarea,select,.scene,.campaign-card,.action,.location-info,.notice,.written-response,.encounter-panel,.encounter-feedback,.encounter-art){background:#000;color:#fff;border-color:#ff0}}
       :host([data-theme="contrast"]) button:hover:not(:disabled),
       :host([data-theme="contrast"]) button.primary,
-      :host([data-theme="contrast"]) button.primary:hover:not(:disabled){background:#ff0;color:#000;border-color:#ff0}
-      :host([data-theme="contrast"]) button.primary .action-hint{color:#000}
-      :host([data-theme="contrast"]) :is(p,.scene-meta .eyebrow,.action-hint,.map-caption,.location-info p){color:#eee}
-      :host([data-theme="contrast"]) :is(button,a,input,textarea,select,summary,.receipts):focus-visible{outline:3px solid #ff0;outline-offset:4px}
-      :host([data-theme="contrast"]) .map-location{background:#000;color:#fff}
-      :host([data-theme="contrast"]) .map-location[aria-pressed=true]{outline:3px solid #ff0}
+      @media screen{:host([data-theme="contrast"]) button.primary:hover:not(:disabled){background:#ff0;color:#000;border-color:#ff0}}
+      @media screen{:host([data-theme="contrast"]) button.primary .action-hint{color:#000}}
+      @media screen{:host([data-theme="contrast"]) :is(p,.scene-meta .eyebrow,.action-hint,.map-caption,.location-info p){color:#eee}}
+      @media screen{:host([data-theme="contrast"]) :is(button,a,input,textarea,select,summary,.receipts):focus-visible{outline:3px solid #ff0;outline-offset:4px}}
+      @media screen{:host([data-theme="contrast"]) .map-location{background:#000;color:#fff}}
+      @media screen{:host([data-theme="contrast"]) .map-location[aria-pressed=true]{outline:3px solid #ff0}}
       @keyframes fjRiverFlow{from{stroke-dashoffset:0}to{stroke-dashoffset:-64}}
       @keyframes fjRouteFlow{from{stroke-dashoffset:0}to{stroke-dashoffset:-36}}
       @keyframes fjBeaconPulse{0%,100%{transform:scale(.84);opacity:.58}50%{transform:scale(1.42);opacity:.12}}
@@ -2308,8 +2308,8 @@
       .fj-canopy-glint{animation:fjCanopyBreath 5.2s ease-in-out infinite}
       .encounter-symbol{display:inline-block;transform-origin:center;animation:fjSymbolBreath 4.6s ease-in-out infinite}
       :host([data-theme="dark"]) .landscape{border-color:#334155}
-      :host([data-theme="contrast"]) .fj-beacon-ring,:host([data-theme="contrast"]) .fj-canopy-glint{display:none!important}
-      :host([data-theme="contrast"]) :is(.fj-river-flow,.fj-route-trail,.fj-compass-needle,.fj-contour,.encounter-symbol){animation:none!important}
+      @media screen{:host([data-theme="contrast"]) .fj-beacon-ring,:host([data-theme="contrast"]) .fj-canopy-glint{display:none!important}}
+      @media screen{:host([data-theme="contrast"]) :is(.fj-river-flow,.fj-route-trail,.fj-compass-needle,.fj-contour,.encounter-symbol){animation:none!important}}
       :where(button,a,summary,input,select,textarea,label){touch-action:manipulation}
       @media(forced-colors:active){.fj-beacon-ring,.fj-canopy-glint{display:none!important}.fj-river-flow,.fj-route-trail,.fj-compass-needle,.fj-contour,.encounter-symbol{animation:none!important}:where(button,a,summary,input,select,textarea):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}
       @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}.fj-river-flow,.fj-route-trail,.fj-beacon-ring,.fj-beacon-ring.fj-beacon-active,.fj-compass-needle,.fj-contour,.fj-canopy-glint,.encounter-symbol{animation:none!important}}
@@ -2318,7 +2318,7 @@
       .fj-prediction label{display:block;font-size:13px;font-weight:650;line-height:1.5}
       .fj-prediction select{display:block;width:100%;max-width:100%;min-height:44px;margin:8px 0 4px;border:1px solid var(--control-line);border-radius:8px;padding:8px;background:#fffef8;color:var(--ink)}
       .fj-prediction-result{margin:14px 0 0;padding:12px 14px;border-left:3px solid var(--accent);font-size:14px;line-height:1.6}
-      :host([data-theme="contrast"]) .fj-prediction{background:#000;border-color:#ff0}
+      @media screen{:host([data-theme="contrast"]) .fj-prediction{background:#000;border-color:#ff0}}
     `;
       const main = document.createElement("main");
       main.id = "main";

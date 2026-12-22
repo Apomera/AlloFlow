@@ -7662,7 +7662,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         }
         function renderModuleResults() {
           return h('section', { 'data-weld-module-results': '', 'aria-labelledby': 'weld-menu8-results', className: 'space-y-3 mb-8', style: isContrast ? { background: '#000000', color: '#ffffff', padding: 12, borderRadius: 12 } : {} },
-            h('h2', { id: 'weld-menu8-results', className: 'text-lg font-black text-slate-800' + onHostInk }, __alloT('stem.weldlab.menu8_results', 'Matching modules')),
+            h('h2', { id: 'weld-menu8-results', className: 'text-lg font-black ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, __alloT('stem.weldlab.menu8_results', 'Matching modules')),
             matchingModules.length
               ? h('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4', style: { minWidth: 0 } }, matchingModules.map(function (c) {
                   return h('div', { key: c.id, 'data-weld-module-result': c.id, style: { minWidth: 0, display: 'grid' } }, renderCard(c, bigCards.indexOf(c) >= 0));
@@ -7785,18 +7785,18 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           if (!c) return null;
           var vis = !!badges[m];
           var grad = cardGradient(c.color);
-          return h('li', { key: m },
+          return h('li', { key: m, className: 'min-w-0' },
             h('button', { type: 'button',
               onClick: function () { goto(m); },
               'aria-label': vis ? __alloFill(__alloT('stem.weldlab.path_module_explored_aria', '{value1} (explored)'), { value1: c.title }) : c.title,
-              className: 'w-full h-full text-left rounded-xl border border-slate-300 bg-white hover:bg-orange-50 overflow-hidden transition-colors focus:outline-none focus:ring-4 ring-orange-500/40',
-              style: { borderLeft: '6px solid ' + grad.deep[0] }
+              className: 'w-full h-full min-w-0 text-left rounded-xl border border-slate-300 bg-white hover:bg-orange-50 overflow-hidden transition-colors focus:outline-none focus:ring-4 ring-orange-500/40',
+              style: { borderLeft: '6px solid ' + grad.deep[0], overflowWrap: 'anywhere' }
             },
               renderModulePreview(m, true),
-              h('span', { className: 'flex items-start gap-2 p-3' },
+              h('span', { className: 'flex items-start gap-2 p-3 min-w-0' },
                 h('span', { className: 'flex-1 min-w-0' },
-                  h('span', { className: 'block text-sm font-bold text-slate-800 leading-tight' }, c.title),
-                  h('span', { className: 'block text-xs text-slate-700 mt-0.5 leading-snug' }, c.subtitle)
+                  h('span', { className: 'block text-sm font-bold text-slate-800 leading-tight break-words', style: { overflowWrap: 'anywhere' } }, c.title),
+                  h('span', { className: 'block text-xs text-slate-700 mt-0.5 leading-snug break-words', style: { overflowWrap: 'anywhere' } }, c.subtitle)
                 ),
                 vis && h('span', { 'aria-hidden': true, className: 'text-xs font-black text-orange-800 rounded-full px-1.5', style: { border: '2px solid currentColor' } }, '✓')
               )
@@ -8037,8 +8037,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           h('div', { className: 'flex flex-wrap items-center gap-3 mb-4 px-1 relative' },
             h('div', { className: 'text-3xl leading-none relative shrink-0', 'aria-hidden': true }, '🔥'),
             h('div', { className: 'min-w-0 flex-1' },
-              h('h1', { className: 'text-xl sm:text-2xl font-black text-slate-800 leading-tight m-0 relative' + onHostInk }, 'WeldLab'),
-              h('p', { className: 'text-xs sm:text-sm text-slate-700 mt-0.5 mb-0 relative' + onHostInk },
+              h('h1', { className: 'text-xl sm:text-2xl font-black leading-tight m-0 relative ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, 'WeldLab'),
+              h('p', { className: 'text-xs sm:text-sm mt-0.5 mb-0 relative ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') },
                 __alloT('stem.weldlab.welding_metal_joining_heat_input_physi', 'Welding & metal joining — heat-input physics, bead geometry, defect ID, AWS symbols, OSHA-aligned safety, and Maine welding careers (Bath Iron Works, EMCC, AWS).'))
             )
           ),
@@ -8224,11 +8224,11 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           menuFiltersActive && renderModuleResults(),
           !menuFiltersActive && menuMode === 'path' && renderPath(),
           !menuFiltersActive && menuMode === 'all' && h('div', null,
-            h('div', { className: 'text-xs font-bold uppercase tracking-widest text-slate-700 mb-2 px-1' + onHostInk }, __alloT('stem.weldlab.core_simulators', 'Core Simulators')),
+            h('div', { className: 'text-xs font-bold uppercase tracking-widest mb-2 px-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, __alloT('stem.weldlab.core_simulators', 'Core Simulators')),
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8' },
               bigCards.map(function(c) { return renderCard(c, true); })
             ),
-            h('div', { className: 'text-xs font-bold uppercase tracking-widest text-slate-700 mb-2 px-1' + onHostInk }, __alloT('stem.weldlab.quick_labs', 'Quick Labs')),
+            h('div', { className: 'text-xs font-bold uppercase tracking-widest mb-2 px-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, __alloT('stem.weldlab.quick_labs', 'Quick Labs')),
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4' },
               miniCards.map(function(c) { return renderCard(c, false); })
             )
@@ -8237,7 +8237,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           // Count comes from BADGE_IDS, not a number typed into a sentence: this
           // line still read "All 10 modules live" with 22 of them on the screen
           // above it, and the progress card three rows up said "0 / 22".
-          h('div', { 'data-weld-menu-footer': '', className: 'mt-8 text-center text-xs text-slate-700 italic' + onHostInk, style: { background: isContrast ? '#000000' : '#f8fafc', color: isContrast ? '#ffffff' : '#334155', padding: 8, borderRadius: 8 } },
+          h('div', { 'data-weld-menu-footer': '', className: 'mt-8 text-center text-xs italic ' + (onHostInk ? onHostInk.trim() : 'text-slate-700'), style: { background: isContrast ? '#000000' : '#f8fafc', color: isContrast ? '#ffffff' : '#334155', padding: 8, borderRadius: 8 } },
             __alloFill(__alloT('stem.weldlab.all_modules_live_r2', 'All {value1} modules live. From heat-input physics to AWS welding symbols to Maine welding careers, plus the underwater specialty and the Live Bead Run: follow the learning path or explore in any order.'), { value1: BADGE_IDS.length }))
         );
       }

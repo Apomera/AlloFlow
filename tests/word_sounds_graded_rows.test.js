@@ -29,6 +29,7 @@ import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
 import { setupWordSounds } from './helpers/word_sounds_harness.js';
 import { studentProps, installCanvasStub } from './helpers/word_sounds_pack_fixture.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const MODULES_DIR = resolve(process.cwd(), 'desktop/web-app/node_modules');
@@ -181,7 +182,7 @@ describe('history rows carry their own provenance', () => {
     // A child missing everything, who then does a tracing block, must still
     // get the scaffold offered — the tracing rows used to mask the miss rate.
     const src = readFileSync(resolve(process.cwd(), 'word_sounds_module.js'), 'utf8');
-    const idx = src.indexOf('const recentAccuracy');
+    const idx = indexOfOrThrow(src, 'const recentAccuracy');
     expect(idx, 'scaffold trigger not found').toBeGreaterThan(0);
     expect(src.slice(Math.max(0, idx - 400), idx))
       .toMatch(/\.filter\(wsIsGradedRow\)/);
@@ -220,8 +221,8 @@ describe('the teacher-facing accuracy uses the same rule', () => {
     };
     // Use the app's download handler up to the point where it creates the file.
     const source = readFileSync('AlloFlowANTI.txt', 'utf8');
-    const start = source.indexOf('onShareWithTeacher={', source.indexOf('<LearnerProgressView'));
-    const end = source.indexOf('const blob = new Blob', start);
+    const start = indexOfOrThrow(source, 'onShareWithTeacher={', { from: indexOfOrThrow(source, '<LearnerProgressView') });
+    const end = indexOfOrThrow(source, 'const blob = new Blob', { from: start });
     expect(start).toBeGreaterThan(0);
     expect(end).toBeGreaterThan(start);
     const handler = source.slice(start + 'onShareWithTeacher={'.length, end);

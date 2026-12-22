@@ -235,13 +235,15 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     st.id = 'allo-cell-touch-css';
     st.textContent =
       '[data-stem-tool-shell="cell"] :is(button,input,select,summary){touch-action:manipulation}' +
-      '.theme-dark [data-stem-tool-shell="cell"] :is([data-cell-navigation] button,[data-cell-tool] button.bg-white,[data-cell-tool] button[style*="background: rgb(255, 255, 255)"],[data-cell-visibility-control],[data-cell-visibility-option],[data-cell-organism-chooser],[data-cell-organism-option],[data-cell-stage-utility],[data-cell-know],[data-cell-know] [data-ck-head],[data-cell-know] [data-ck-stat],[data-cell-know] [data-ck-section],[data-cell-know] [data-ck-card],[data-cell-know] [data-ck-view],[data-cell-know] [data-ck-step],[data-cell-know] [data-ck-explain],[data-cell-know] [data-ck-result],[data-cell-know] [data-ck-gram-card],[data-cell-know] [data-ck-gram-fig],[data-cell-know] [data-ck-wall-head],[data-cell-know] [data-ck-wall-body],[data-cell-know] [data-cell-know-gram],[data-cell-know] [data-ck-btn],[data-cell-know] [data-ck-seg],[data-cell-know] [data-ck-seg] button,[data-cell-know] [data-ck-chip],[data-cell-know] [data-ck-detail],[data-cell-processes-workspace] [data-cell-proc-dive],[data-cell-processes-workspace] [data-cell-proc-caption],[data-cell-processes-workspace] [data-cell-stage-focus],[data-cell-processes-workspace] [data-cell-process-connections],[data-cell-processes-workspace] [data-cell-process-step],[data-cell-processes-workspace] [data-cell-related-process]){background:#1e293b!important;background-color:#1e293b!important;color:#f1f5f9!important;border-color:#475569!important}' +
-      '.theme-dark [data-stem-tool-shell="cell"] :is([data-cell-navigation] button,[data-cell-tool] button.bg-white,[data-cell-tool] button[style*="background: rgb(255, 255, 255)"],[data-cell-visibility-heading],[data-cell-visibility-control],[data-cell-visibility-option],[data-cell-organism-chooser],[data-cell-organism-option],[data-cell-stage-utility],[data-cell-know],[data-cell-proc-dive],[data-cell-proc-caption],[data-cell-stage-focus],[data-cell-process-connections],[data-cell-process-step],[data-cell-related-process]) :not(svg):not(svg *):not(canvas):not([data-ck-swatch]):not(:empty){color:#f1f5f9!important}' +
+      '@media screen{' +
+      '.theme-dark [data-stem-tool-shell="cell"] :is([data-cell-navigation] button,[data-cell-tool] button.bg-white,[data-cell-tool] button[style*="background: rgb(255, 255, 255)"],[data-cell-visibility-panel],[data-cell-visibility-count],[data-cell-visibility-empty],[data-cell-illumination-note],[data-cell-visibility-actions] button,[data-cell-visibility-control],[data-cell-visibility-option],[data-cell-organism-chooser],[data-cell-organism-chooser] span.bg-slate-100,[data-cell-organism-option],[data-cell-stage-utility],[data-cell-know],[data-cell-know] [data-ck-head],[data-cell-know] [data-ck-stat],[data-cell-know] [data-ck-section],[data-cell-know] [data-ck-card],[data-cell-know] [data-ck-view],[data-cell-know] [data-ck-step],[data-cell-know] [data-ck-explain],[data-cell-know] [data-ck-result],[data-cell-know] [data-ck-gram-card],[data-cell-know] [data-ck-gram-fig],[data-cell-know] [data-ck-wall-head],[data-cell-know] [data-ck-wall-body],[data-cell-know] [data-cell-know-gram],[data-cell-know] [data-ck-btn],[data-cell-know] [data-ck-seg],[data-cell-know] [data-ck-seg] button,[data-cell-know] [data-ck-chip],[data-cell-know] [data-ck-detail],[data-cell-processes-workspace] .bg-white,[data-cell-processes-workspace] .bg-slate-100,[data-cell-processes-workspace] [data-cell-proc-dive],[data-cell-processes-workspace] [data-cell-proc-caption],[data-cell-processes-workspace] [data-cell-stage-focus],[data-cell-processes-workspace] [data-cell-process-connections],[data-cell-processes-workspace] [data-cell-process-step],[data-cell-processes-workspace] [data-cell-related-process]){background:#1e293b!important;background-color:#1e293b!important;color:#f1f5f9!important;border-color:#475569!important}' +
+      '.theme-dark [data-stem-tool-shell="cell"] :is([data-cell-navigation] button,[data-cell-tool] button.bg-white,[data-cell-tool] button[style*="background: rgb(255, 255, 255)"],[data-cell-visibility-heading],[data-cell-visibility-empty],[data-cell-illumination-note],[data-cell-visibility-control],[data-cell-visibility-option],[data-cell-organism-chooser],[data-cell-organism-option],[data-cell-stage-utility],[data-cell-know],[data-cell-proc-dive],[data-cell-proc-caption],[data-cell-stage-focus],[data-cell-process-connections],[data-cell-process-step],[data-cell-related-process]) :not(svg):not(svg *):not(canvas):not([data-ck-swatch]):not(:empty){color:#f1f5f9!important}' +
       '.theme-dark [data-stem-tool-shell="cell"] :is(#cell-visibility-title,#cell-processes-heading){color:#f8fafc!important}' +
       '.theme-dark [data-stem-tool-shell="cell"] :is([data-cell-navigation] span[style*="background"],[data-cell-tool] button.bg-white span[style*="background"],[data-cell-tool] button[style*="background: rgb(255, 255, 255)"] span[style*="background"],[data-cell-tool] button span.rounded-full[style*="background: rgba("],[data-cell-processes-workspace] [data-cell-proc-dive] span[style*="background"],[data-cell-processes-workspace] [data-cell-stage-focus] span[style*="background"]){background:#0f172a!important;color:#f1f5f9!important}' +
       '.theme-dark [data-stem-tool-shell="cell"] [data-cell-know] button[aria-pressed="true"],.theme-dark [data-stem-tool-shell="cell"] [data-cell-know] [data-ck-step][aria-current="step"],.theme-dark [data-stem-tool-shell="cell"] [data-cell-proc-step-chip][aria-pressed="true"]{background:#0369a1!important;background-color:#0369a1!important;color:#ffffff!important;border-color:#38bdf8!important}' +
       '.theme-dark [data-stem-tool-shell="cell"] [data-cell-processes-workspace] [role="tab"][aria-selected="false"]{background:#1e293b!important;color:#f1f5f9!important;border-color:#475569!important}' +
-      '.theme-dark [data-stem-tool-shell="cell"] [data-cell-processes-workspace] [role="tab"][aria-selected="false"] *{color:#f1f5f9!important}';
+      '.theme-dark [data-stem-tool-shell="cell"] [data-cell-processes-workspace] [role="tab"][aria-selected="false"] *{color:#f1f5f9!important}' +
+      '}';
     document.head.appendChild(st);
   })();
   // ── Reduced motion CSS (WCAG 2.3.3) - shared across all STEAM Lab tools ──
@@ -250,7 +252,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-cell-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-cell-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"cell\"] :is([role=\"alert\"],[data-cell-navigation] button,[data-cell-navigation] span[style*=\"background\"],[data-cell-know],[data-cell-know] :is([data-ck-head],[data-ck-stat],[data-ck-section],[data-ck-card],[data-ck-view],[data-ck-step],[data-ck-explain],[data-ck-result],[data-ck-gram-card],[data-ck-gram-fig],[data-ck-wall-head],[data-ck-wall-body],[data-cell-know-gram],[data-ck-btn],[data-ck-seg],[data-ck-seg] button,[data-ck-chip],[data-ck-detail]),[data-cell-processes-workspace] :is([data-cell-proc-dive],[data-cell-proc-caption],[data-cell-proc-dive] span[style*=\"background\"],[data-cell-stage-focus],[data-cell-process-connections],[data-cell-process-step],[data-cell-related-process]),[data-cell-explanation-panel],[data-cell-explanation-emblem],[data-cell-explanation-picker] select,[data-cell-explanation-markers] span,[data-cell-label-focus-control],[data-cell-keyboard-help],[data-cell-explanation-actions],[data-cell-explanation-actions] button,[data-cell-explanation-actions] button:hover,[data-cell-explanation-actions] button[data-cell-explanation-close]:hover,[data-cell-observation-actions] button[aria-pressed=true],[data-cell-stage-utility],[data-cell-visibility-count],[data-cell-visibility-option],[data-cell-visibility-option][aria-pressed=true],[data-cell-visibility-mark],[data-cell-visibility-empty],[data-cell-organism-chooser],[data-cell-organism-option],[data-cell-organism-option][aria-pressed=true],[data-cell-observation-state=selected] [data-cell-gallery-status],[data-cell-observation-summary],[data-cell-specimen-portrait],[data-cell-organism-field-notes],[data-cell-specimen-overview],[data-cell-anatomy-heading]>span,[data-cell-anatomy-item],[data-cell-anatomy-item]:hover,[data-cell-anatomy-item][data-cell-mission-focus=true],[data-cell-anatomy-item][aria-current=true],[data-cell-anatomy-icon],[data-cell-interior-workspace],[data-cell-study-nav],[data-cell-pathway-picker] button,[data-cell-guided-pathway] button,[data-cell-pathway-steps] button>span,[data-cell-pathway-steps] button[aria-current=step]>span,[data-cell-pathway-explanation],[data-cell-round-progress] span,[data-cell-round-actions] button,[data-cell-selection-actions] button:first-child,[data-cell-inspector-navigation] button,[data-cell-diagram-toolbar] button,[data-cell-structure-picker] button,[data-cell-selected-structure],[data-cell-inspector-empty],[data-cell-status-feedback]>div,[data-cell-review-heading] span,[data-cell-picker-search] input,[data-cell-picker-search] button,[data-cell-zoom-control],[data-cell-inquiry-cards],.cell-inquiry-guide button,.cell-inquiry-observation,.cell-inquiry-reflection,.cell-inquiry-observation textarea,[data-cell-illumination-control],[data-cell-illumination-option]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] [style]:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(244, 249, 247)\"],[style*=\"background-color: rgb(244, 249, 247)\"],[style*=\"background: rgb(240, 253, 244)\"],[style*=\"background-color: rgb(240, 253, 244)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(236, 254, 255)\"],[style*=\"background-color: rgb(236, 254, 255)\"],[style*=\"background: rgb(238, 242, 255)\"],[style*=\"background-color: rgb(238, 242, 255)\"],[style*=\"background: rgb(255, 241, 242)\"],[style*=\"background-color: rgb(255, 241, 242)\"],[style*=\"background: rgb(245, 243, 255)\"],[style*=\"background-color: rgb(245, 243, 255)\"],[style*=\"background: rgba(14, 116, 144\"],[style*=\"background: rgba(124, 58, 237\"],[style*=\"background: rgba(180, 83, 9\"],[style*=\"background: rgba(2, 132, 199\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] :is([data-cell-explanation-header],[data-cell-guided-pathway],[data-cell-round-summary],[data-cell-related-pathways]>button,[data-cell-review-navigation],[data-cell-tool] .cell-inquiry-card,[data-cell-illumination-icon=brightfield],[data-cell-know] [data-ck-head],[data-cell-know] [data-ck-section],[data-cell-know] [data-ck-explain],[data-cell-know] [data-ck-wall-head],[data-cell-know] [data-ck-wall-body],[data-cell-know] [data-cell-know-gram],[data-cell-processes-workspace] [data-cell-stage-focus]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] [style]:is([style*=\"gradient(\"][style*=\"rgb(240, 253, 244)\"]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] :is([role=\"alert\"],[data-cell-know] *,[data-cell-proc-caption],[data-cell-proc-caption] *,[data-cell-proc-dive] *,[data-cell-tool],[data-cell-explanation-panel],[data-cell-explanation-emblem],[data-cell-explanation-picker],[data-cell-explanation-picker] select,[data-cell-explanation-kicker],[data-cell-explanation-position],[data-cell-explanation-copy] h3,[data-cell-explanation-copy] p,[data-cell-label-focus-control],[data-cell-keyboard-help],[data-cell-keyboard-help] strong,[data-cell-explanation-actions] button,[data-cell-explanation-actions] button[data-cell-explanation-close],[data-cell-observation-actions] button[aria-pressed=true],[data-cell-stage-utility],[data-cell-control-label],[data-cell-control-value],[data-cell-visibility-heading] h4,[data-cell-visibility-heading] p,[data-cell-visibility-count],[data-cell-visibility-identity],[data-cell-visibility-state],[data-cell-visibility-mark],[data-cell-visibility-empty],[data-cell-organism-chooser] h4,[data-cell-gallery-classification],[data-cell-gallery-movement],[data-cell-gallery-footer],[data-cell-gallery-status],[data-cell-observation-state=selected] [data-cell-gallery-status],[data-cell-observation-summary],[data-cell-card-name],[data-cell-selected-organism-header] h4,[data-cell-organism-field-notes] h5,[data-cell-specimen-overview] span,[data-cell-specimen-overview] strong,[data-cell-anatomy-heading] h5,[data-cell-anatomy-heading]>span,[data-cell-anatomy-intro],[data-cell-anatomy-title]>strong,[data-cell-anatomy-mission],[data-cell-anatomy-description],[data-cell-anatomy-action],[data-cell-study-nav] h4,[data-cell-study-nav] p,[data-cell-pathway-picker] summary,[data-cell-pathway-picker] button,[data-cell-guided-pathway],[data-cell-pathway-heading] p,[data-cell-guided-pathway] button,[data-cell-pathway-steps] button>span,[data-cell-pathway-steps] button[aria-current=step]>span,[data-cell-pathway-position],[data-cell-round-summary],[data-cell-round-eyebrow],[data-cell-round-answers] strong,[data-cell-round-answers] strong[data-correct=\"false\"],[data-cell-round-actions] button,[data-cell-selection-actions] button:first-child,[data-cell-inspector-navigation] button,[data-cell-diagram-toolbar] button,[data-cell-structure-picker] button,[data-cell-selected-structure] > div:first-child > span:last-child,[data-cell-related-pathways] h5,[data-cell-related-pathways]>p,[data-cell-related-pathways]>button,[data-cell-related-step],[data-cell-related-action],[data-cell-inspector-details] summary,[data-cell-status-feedback],[data-cell-status-feedback] button,[data-cell-review-heading],[data-cell-review-navigation] p,[data-cell-picker-search] input,[data-cell-picker-search] button,[data-cell-choice-status],[data-cell-inquiry-cards],.cell-inquiry-guide,.cell-inquiry-intro>span,.cell-inquiry-eyebrow,.cell-inquiry-intro p,[data-cell-tool] .cell-inquiry-card,.cell-inquiry-card-top,.cell-inquiry-subtitle,.cell-inquiry-guide button,.cell-inquiry-progress,.cell-inquiry-observation textarea,.cell-inquiry-guide-actions span,.cell-inquiry-guide-footer span,[data-cell-illumination-control],[data-cell-illumination-label],[data-cell-illumination-current],[data-cell-illumination-option],[data-cell-illumination-caption]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cell\"] [style]:is([style^=\"color: rgb(21, 128, 61)\"],[style*=\"; color: rgb(21, 128, 61)\"],[style^=\"color: rgb(22, 101, 52)\"],[style*=\"; color: rgb(22, 101, 52)\"],[style^=\"color: rgb(146, 64, 14)\"],[style*=\"; color: rgb(146, 64, 14)\"],[style^=\"color: rgb(45, 79, 69)\"],[style*=\"; color: rgb(45, 79, 69)\"],[style^=\"color: rgb(31, 74, 64)\"],[style*=\"; color: rgb(31, 74, 64)\"],[style^=\"color: rgb(55, 48, 163)\"],[style*=\"; color: rgb(55, 48, 163)\"],[style^=\"color: rgb(21, 94, 117)\"],[style*=\"; color: rgb(21, 94, 117)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cell\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(21, 128, 61)\"],[style*=\"; color: rgb(21, 128, 61)\"],[style^=\"color: rgb(22, 101, 52)\"],[style*=\"; color: rgb(22, 101, 52)\"],[style^=\"color: rgb(146, 64, 14)\"],[style*=\"; color: rgb(146, 64, 14)\"],[style^=\"color: rgb(45, 79, 69)\"],[style*=\"; color: rgb(45, 79, 69)\"],[style^=\"color: rgb(31, 74, 64)\"],[style*=\"; color: rgb(31, 74, 64)\"],[style^=\"color: rgb(55, 48, 163)\"],[style*=\"; color: rgb(55, 48, 163)\"],[style^=\"color: rgb(21, 94, 117)\"],[style*=\"; color: rgb(21, 94, 117)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(244, 249, 247)\"],[style*=\"background-color: rgb(244, 249, 247)\"],[style*=\"background: rgb(240, 253, 244)\"],[style*=\"background-color: rgb(240, 253, 244)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(236, 254, 255)\"],[style*=\"background-color: rgb(236, 254, 255)\"],[style*=\"background: rgb(238, 242, 255)\"],[style*=\"background-color: rgb(238, 242, 255)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cell\"] .from-indigo-600.to-purple-600{background-image:none!important;background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"cell\"] :is([role=\"alert\"],[data-cell-navigation] button,[data-cell-navigation] span[style*=\"background\"],[data-cell-know],[data-cell-know] :is([data-ck-head],[data-ck-stat],[data-ck-section],[data-ck-card],[data-ck-view],[data-ck-step],[data-ck-explain],[data-ck-result],[data-ck-gram-card],[data-ck-gram-fig],[data-ck-wall-head],[data-ck-wall-body],[data-cell-know-gram],[data-ck-btn],[data-ck-seg],[data-ck-seg] button,[data-ck-chip],[data-ck-detail]),[data-cell-processes-workspace] :is([data-cell-proc-dive],[data-cell-proc-caption],[data-cell-proc-dive] span[style*=\"background\"],[data-cell-stage-focus],[data-cell-process-connections],[data-cell-process-step],[data-cell-related-process]),[data-cell-explanation-panel],[data-cell-explanation-emblem],[data-cell-explanation-picker] select,[data-cell-explanation-markers] span,[data-cell-label-focus-control],[data-cell-keyboard-help],[data-cell-explanation-actions],[data-cell-explanation-actions] button,[data-cell-explanation-actions] button:hover,[data-cell-explanation-actions] button[data-cell-explanation-close]:hover,[data-cell-observation-actions] button[aria-pressed=true],[data-cell-stage-utility],[data-cell-visibility-count],[data-cell-visibility-option],[data-cell-visibility-option][aria-pressed=true],[data-cell-visibility-mark],[data-cell-visibility-empty],[data-cell-organism-chooser],[data-cell-organism-option],[data-cell-organism-option][aria-pressed=true],[data-cell-observation-state=selected] [data-cell-gallery-status],[data-cell-observation-summary],[data-cell-specimen-portrait],[data-cell-organism-field-notes],[data-cell-specimen-overview],[data-cell-anatomy-heading]>span,[data-cell-anatomy-item],[data-cell-anatomy-item]:hover,[data-cell-anatomy-item][data-cell-mission-focus=true],[data-cell-anatomy-item][aria-current=true],[data-cell-anatomy-icon],[data-cell-interior-workspace],[data-cell-study-nav],[data-cell-pathway-picker] button,[data-cell-guided-pathway] button,[data-cell-pathway-steps] button>span,[data-cell-pathway-steps] button[aria-current=step]>span,[data-cell-pathway-explanation],[data-cell-round-progress] span,[data-cell-round-actions] button,[data-cell-selection-actions] button:first-child,[data-cell-inspector-navigation] button,[data-cell-diagram-toolbar] button,[data-cell-structure-picker] button,[data-cell-selected-structure],[data-cell-inspector-empty],[data-cell-status-feedback]>div,[data-cell-review-heading] span,[data-cell-picker-search] input,[data-cell-picker-search] button,[data-cell-zoom-control],[data-cell-inquiry-cards],.cell-inquiry-guide,.cell-inquiry-guide button,.cell-inquiry-observation,.cell-inquiry-reflection,.cell-inquiry-observation textarea,[data-cell-illumination-control],[data-cell-illumination-option]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] [style]:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(244, 249, 247)\"],[style*=\"background-color: rgb(244, 249, 247)\"],[style*=\"background: rgb(240, 253, 244)\"],[style*=\"background-color: rgb(240, 253, 244)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(236, 254, 255)\"],[style*=\"background-color: rgb(236, 254, 255)\"],[style*=\"background: rgb(238, 242, 255)\"],[style*=\"background-color: rgb(238, 242, 255)\"],[style*=\"background: rgb(255, 241, 242)\"],[style*=\"background-color: rgb(255, 241, 242)\"],[style*=\"background: rgb(245, 243, 255)\"],[style*=\"background-color: rgb(245, 243, 255)\"],[style*=\"background: rgba(14, 116, 144\"],[style*=\"background: rgba(124, 58, 237\"],[style*=\"background: rgba(180, 83, 9\"],[style*=\"background: rgba(2, 132, 199\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] :is([data-cell-explanation-header],[data-cell-guided-pathway],[data-cell-round-summary],[data-cell-related-pathways]>button,[data-cell-review-navigation],[data-cell-tool] .cell-inquiry-card,[data-cell-illumination-icon=brightfield],[data-cell-know] [data-ck-head],[data-cell-know] [data-ck-section],[data-cell-know] [data-ck-explain],[data-cell-know] [data-ck-wall-head],[data-cell-know] [data-ck-wall-body],[data-cell-know] [data-cell-know-gram],[data-cell-processes-workspace] [data-cell-stage-focus]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] [style]:is([style*=\"gradient(\"][style*=\"rgb(240, 253, 244)\"]):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] :is([role=\"alert\"],[data-cell-know] *,[data-cell-proc-caption],[data-cell-proc-caption] *,[data-cell-proc-dive] *,[data-cell-tool],[data-cell-explanation-panel],[data-cell-explanation-emblem],[data-cell-explanation-picker],[data-cell-explanation-picker] select,[data-cell-explanation-kicker],[data-cell-explanation-position],[data-cell-explanation-copy] h3,[data-cell-explanation-copy] p,[data-cell-label-focus-control],[data-cell-keyboard-help],[data-cell-keyboard-help] strong,[data-cell-explanation-actions] button,[data-cell-explanation-actions] button[data-cell-explanation-close],[data-cell-observation-actions] button[aria-pressed=true],[data-cell-stage-utility],[data-cell-control-label],[data-cell-control-value],[data-cell-visibility-heading] h4,[data-cell-visibility-heading] p,[data-cell-visibility-count],[data-cell-visibility-identity],[data-cell-visibility-state],[data-cell-visibility-mark],[data-cell-visibility-empty],[data-cell-organism-chooser] h4,[data-cell-gallery-classification],[data-cell-gallery-movement],[data-cell-gallery-footer],[data-cell-gallery-status],[data-cell-observation-state=selected] [data-cell-gallery-status],[data-cell-observation-summary],[data-cell-card-name],[data-cell-selected-organism-header] h4,[data-cell-organism-field-notes] h5,[data-cell-specimen-overview] span,[data-cell-specimen-overview] strong,[data-cell-anatomy-heading] h5,[data-cell-anatomy-heading]>span,[data-cell-anatomy-intro],[data-cell-anatomy-title]>strong,[data-cell-anatomy-mission],[data-cell-anatomy-description],[data-cell-anatomy-action],[data-cell-study-nav] h4,[data-cell-study-nav] p,[data-cell-pathway-picker] summary,[data-cell-pathway-picker] button,[data-cell-guided-pathway],[data-cell-pathway-heading] p,[data-cell-guided-pathway] button,[data-cell-pathway-steps] button>span,[data-cell-pathway-steps] button[aria-current=step]>span,[data-cell-pathway-position],[data-cell-round-summary],[data-cell-round-eyebrow],[data-cell-round-answers] strong,[data-cell-round-answers] strong[data-correct=\"false\"],[data-cell-round-actions] button,[data-cell-selection-actions] button:first-child,[data-cell-inspector-navigation] button,[data-cell-diagram-toolbar] button,[data-cell-structure-picker] button,[data-cell-selected-structure] > div:first-child > span:last-child,[data-cell-related-pathways] h5,[data-cell-related-pathways]>p,[data-cell-related-pathways]>button,[data-cell-related-step],[data-cell-related-action],[data-cell-inspector-details] summary,[data-cell-status-feedback],[data-cell-status-feedback] button,[data-cell-review-heading],[data-cell-review-navigation] p,[data-cell-picker-search] input,[data-cell-picker-search] button,[data-cell-choice-status],[data-cell-inquiry-cards],.cell-inquiry-guide,.cell-inquiry-intro>span,.cell-inquiry-eyebrow,.cell-inquiry-intro p,[data-cell-tool] .cell-inquiry-card,.cell-inquiry-card-top,.cell-inquiry-subtitle,.cell-inquiry-guide button,.cell-inquiry-progress,.cell-inquiry-observation textarea,.cell-inquiry-guide-actions span,.cell-inquiry-guide-footer span,[data-cell-illumination-control],[data-cell-illumination-label],[data-cell-illumination-current],[data-cell-illumination-option],[data-cell-illumination-caption]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cell\"] [style]:is([style^=\"color: rgb(21, 128, 61)\"],[style*=\"; color: rgb(21, 128, 61)\"],[style^=\"color: rgb(22, 101, 52)\"],[style*=\"; color: rgb(22, 101, 52)\"],[style^=\"color: rgb(146, 64, 14)\"],[style*=\"; color: rgb(146, 64, 14)\"],[style^=\"color: rgb(45, 79, 69)\"],[style*=\"; color: rgb(45, 79, 69)\"],[style^=\"color: rgb(31, 74, 64)\"],[style*=\"; color: rgb(31, 74, 64)\"],[style^=\"color: rgb(55, 48, 163)\"],[style*=\"; color: rgb(55, 48, 163)\"],[style^=\"color: rgb(21, 94, 117)\"],[style*=\"; color: rgb(21, 94, 117)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cell\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(21, 128, 61)\"],[style*=\"; color: rgb(21, 128, 61)\"],[style^=\"color: rgb(22, 101, 52)\"],[style*=\"; color: rgb(22, 101, 52)\"],[style^=\"color: rgb(146, 64, 14)\"],[style*=\"; color: rgb(146, 64, 14)\"],[style^=\"color: rgb(45, 79, 69)\"],[style*=\"; color: rgb(45, 79, 69)\"],[style^=\"color: rgb(31, 74, 64)\"],[style*=\"; color: rgb(31, 74, 64)\"],[style^=\"color: rgb(55, 48, 163)\"],[style*=\"; color: rgb(55, 48, 163)\"],[style^=\"color: rgb(21, 94, 117)\"],[style*=\"; color: rgb(21, 94, 117)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(255, 255, 255)\"],[style*=\"background-color: rgb(255, 255, 255)\"],[style*=\"background: rgb(244, 249, 247)\"],[style*=\"background-color: rgb(244, 249, 247)\"],[style*=\"background: rgb(240, 253, 244)\"],[style*=\"background-color: rgb(240, 253, 244)\"],[style*=\"background: rgb(255, 251, 235)\"],[style*=\"background-color: rgb(255, 251, 235)\"],[style*=\"background: rgb(236, 254, 255)\"],[style*=\"background-color: rgb(236, 254, 255)\"],[style*=\"background: rgb(238, 242, 255)\"],[style*=\"background-color: rgb(238, 242, 255)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cell\"] .from-indigo-600.to-purple-600{background-image:none!important;background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] :is([data-cell-comparison-lab],[data-cell-comparison-lab] *):not(:empty):not(svg,svg *,canvas,video,iframe,object){background-color:#000!important;background-image:none!important;color:#ffff00!important;border-color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"cell\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"cell\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -3600,7 +3602,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     '@media (prefers-reduced-motion: reduce){[data-osmo-rm-note]{display:block}}' +
     '[data-cell-osmosis-lab] [data-osmosis-motion]:focus-visible{outline:3px solid #fde047;outline-offset:2px}' +
     '[data-cell-osmosis-lab] input[type=range]:focus-visible{outline:3px solid #0e7490;outline-offset:3px}' +
-    '[data-osmo-fig] svg{display:block;width:100%;height:auto}';
+    '[data-osmo-fig] > svg,[data-osmo-fig] [data-osmo-membrane-view]{display:block;width:100%;height:auto}';
 
   function osmoArrow(h, key, x1, y1, x2, y2, w, color, both, extra) {
     var dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / L, uy = dy / L, hl = 7 + w * 1.25, hw = 5 + w * 1.05;
@@ -3819,7 +3821,42 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
           renderOsmosisCellView(h, vs)),
         h('figure', { 'data-osmo-fig': 'membrane', className: 'm-0 rounded-lg overflow-hidden', style: { border: '1px solid rgba(148,163,184,0.45)', background: '#0b2a4a' } },
           h('figcaption', { className: 'px-3 text-xs font-bold uppercase tracking-wider text-cyan-100', style: { background: 'rgba(2,6,23,0.55)', paddingTop: '6px', paddingBottom: '6px' } }, 'Membrane close-up'),
-          renderOsmosisMembraneView(h, vs))),
+          (function () {
+            var mem2d = renderOsmosisMembraneView(h, vs);
+            var __R = typeof window !== 'undefined' && window.React ? window.React : null;
+            if (!(__R && typeof window !== 'undefined' && window.StemLab && window.StemLab.StudyStage)) return mem2d;
+            var memHc = typeof document !== 'undefined' && document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('theme-contrast');
+            var memModel = {
+              sig: [vs.open ? 1 : 0, vs.memOutside, vs.memInside, m.cellType, Math.round(m.perm), memHc ? 1 : 0].join('|'),
+              hc: memHc,
+              open: !!vs.open,
+              plant: plant,
+              outN: vs.memOutside,
+              inN: vs.memInside,
+              perm: Math.round(m.perm),
+              outside: osmoNum(m.outside),
+              inside: osmoNum(m.inside),
+              flowDir: m.direction
+            };
+            var memCap = '3D phospholipid bilayer with aquaporin water channels (' + (vs.open ? Math.round(m.perm) + '% open' : 'closed') + ') and nonpenetrating solute particles (' + vs.memOutside + ' outside, ' + vs.memInside + ' inside; drag to orbit).';
+            var memLeg = [
+              { color: memHc ? '#ff80ff' : '#fb7185', label: __alloT('stem.cell.study_leg_lipid', 'Phospholipid bilayer') },
+              { color: memHc ? '#00ffff' : '#2dd4bf', label: __alloT('stem.cell.study_leg_aqp', 'Aquaporin channel') },
+              { color: memHc ? '#ffff00' : '#fcd34d', label: __alloT('stem.cell.study_leg_solute', 'Solute (cannot cross)') }
+            ];
+            return h('div', { style: { display: 'block', width: '100%', minWidth: 0 } },
+              h(window.StemLab.StudyStage, {
+                React: __R, t: __alloT, name: 'cell', compareColumns: 420,
+                cfg: CELL_MEM_STUDY_CFG, height: 'clamp(220px,30vw,310px)', contrast: memHc,
+                editorLabel: __alloT('stem.cell.study_2d', '2D membrane'),
+                views: [
+                  { label: __alloT('stem.cell.study_3d', '3D lipid bilayer'), model: memModel, caption: memCap, legend: memLeg },
+                  { label: __alloT('stem.cell.study_compare', 'Compare'), model: memModel, caption: memCap, legend: memLeg, paired: true }
+                ],
+                viewsLabel: __alloT('stem.cell.study_views', 'Membrane view modes')
+              }, mem2d)
+            );
+          })())),
       h('ul', { className: 'mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-200', 'aria-label': __alloT("stem.cell.a11y_diagram_key", "Diagram key"), style: { listStyle: 'none', padding: 0 } },
         legend.filter(Boolean).map(function(item) { return h('li', { key: item[0], className: 'inline-flex items-center gap-2' }, swatch(item[0]), item[1]); })),
       h('p', { className: 'mt-2 text-xs text-slate-200' }, 'Schematic, not to scale. The drawing replays the first moments of change: it shows the direction of change, not a measured or final volume. A larger flow index changes faster; with 0% permeability nothing changes.'),
@@ -11721,7 +11758,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     '[data-cell-stemcell] .sc-check-choice.is-right{border-color:#059669;background:#ecfdf5;color:#064e3b}',
     '[data-cell-stemcell] .sc-check-choice.is-wrong{border-color:#e11d48;background:#fff1f2;color:#881337}',
     '.sc-check-mark{margin-left:auto;font-weight:900}',
-    '@container scl (min-width:860px){.sc-grid{grid-template-columns:minmax(0,1.55fr) minmax(310px,1fr)}.sc-grid-even{grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr)}}',
+    '@container scl (min-width:860px){.sc-grid{grid-template-columns:minmax(0,1.55fr) minmax(min(100%,310px),1fr)}.sc-grid-even{grid-template-columns:minmax(0,1.25fr) minmax(min(100%,300px),1fr)}}',
     '@container scl (max-width:620px){.sc-shell{padding:12px;border-radius:18px}[data-cell-stemcell] .sc-hero h3{font-size:23px}.sc-dark{padding:12px}.sc-canvas{aspect-ratio:4/3.5}.sc-now{grid-template-columns:96px minmax(0,1fr)}[data-cell-stemcell] .sc-now-title{font-size:18px}.sc-fates{grid-template-columns:repeat(2,minmax(0,1fr))}.sc-pick{grid-template-columns:repeat(2,minmax(0,1fr))}.sc-check-choices{grid-template-columns:minmax(0,1fr)}[data-cell-stemcell] .sc-rung-btn{grid-template-columns:72px minmax(0,1fr);gap:10px}.sc-rung-dots{display:none}.sc-rung{margin-left:0}.sc-rung::before{left:-22px;width:16px}.sc-lamp-row{grid-template-columns:18px minmax(0,1fr) 34px}.sc-lamp-role{grid-column:2;grid-row:2;margin-top:-4px}.sc-lamp-state{grid-column:3;grid-row:1}.sc-result{grid-template-columns:80px minmax(0,1fr)}.sc-stat{min-width:0;flex:1 1 30%;padding:6px 10px}[data-cell-stemcell] .sc-tabs button{flex:1 1 45%;white-space:normal}}',
     '.sc-portrait .sc-fadeout,.sc-portrait .sc-fadeout-late{opacity:0}',
     '.sc-portrait .sc-eject{opacity:0;transform:translate(92px,34px)}',
@@ -12940,6 +12977,149 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
   try {
     window.__alloCellPure = _deepFreeze({ cellStructureGuides: cellStructureGuides, cellStudyStatus: cellStudyStatus, changeCellStudyStatus: changeCellStudyStatus, nextCellReviewKey: nextCellReviewKey, cellGuideForType: cellGuideForType, cellGuideVisibleStep: cellGuideVisibleStep, createCellRecallRound: createCellRecallRound, normalizeCellRecallRound: normalizeCellRecallRound, recordCellRecallAnswer: recordCellRecallAnswer, layoutCellAnatomyLabels: layoutCellAnatomyLabels, wrapCellAnatomyLabel: wrapCellAnatomyLabel, interiorBoundaryPoint: interiorBoundaryPoint, interiorStructureFocus: interiorStructureFocus, drawCellStructureDetail: drawCellStructureDetail, CELL_ACTIVITY_META: CELL_ACTIVITY_META, CELL_INQUIRY_ROUTES: CELL_INQUIRY_ROUTES, cellActivitySearch: cellActivitySearch, cellInquiryState: cellInquiryState, cellInquiryReport: cellInquiryReport, cellComparisonModel: cellComparisonModel, cellComparisonReport: cellComparisonReport, renderCellComparison: renderCellComparison, osmosisNotebookPacket: osmosisNotebookPacket, parseOsmosisNotebook: parseOsmosisNotebook, osmosisNotebookReport: osmosisNotebookReport, CELL_RECALL_CLUES: CELL_RECALL_CLUES, cellRecallOptions: cellRecallOptions, osmosisModel: osmosisModel, renderOsmosisLab: renderOsmosisLab, CELL_ORGANELLES: CELL_ORGANELLES, CELL_ULTRASTRUCTURE: CELL_ULTRASTRUCTURE, INTERIOR_GUIDES: INTERIOR_GUIDES, INTERIOR_SPECIALIZATIONS: INTERIOR_SPECIALIZATIONS, INTERIOR_CHECKS: INTERIOR_CHECKS, INTERIOR_GROUPS: INTERIOR_GROUPS, CELL_PROGRESS_SCHEMA_VERSION: CELL_PROGRESS_SCHEMA_VERSION, CELL_PROGRESS_TYPES: CELL_PROGRESS_TYPES, createCellProgressRecord: createCellProgressRecord, normalizeCellProgress: normalizeCellProgress, extractCellProgress: extractCellProgress, applyCellProgressToCell: applyCellProgressToCell, createEmptyCellProgress: createEmptyCellProgress, interiorHas: interiorHas, interiorOrganelles: interiorOrganelles, interiorLayout: interiorLayout, interiorGeometry: interiorGeometry, interiorHitTest: interiorHitTest, drawCellMicrodissection: drawCellMicrodissection, drawCellInterior: drawCellInterior, normalizeCellAnatomyFtuContext: normalizeCellAnatomyFtuContext, CELL_SAV_PRESETS: CELL_SAV_PRESETS, CELL_SAV_FORECASTS: CELL_SAV_FORECASTS, cellSavDiffusionModel: cellSavDiffusionModel, CELL_KNOCKOUT_TARGETS: CELL_KNOCKOUT_TARGETS, CELL_ATP_FORECASTS: CELL_ATP_FORECASTS, cellAtpKnockoutModel: cellAtpKnockoutModel, CELL_COACH_TOPICS: CELL_COACH_TOPICS, cellOfflineCoach: cellOfflineCoach, _cellScreenCrisis: _cellScreenCrisis, _cellScreenCrisisDetail: _cellScreenCrisisDetail, _cellBuildTutorPrompt: _cellBuildTutorPrompt, _cellStripFenceTags: _cellStripFenceTags, _cellIsGlobalMuted: _cellIsGlobalMuted });
   } catch (e) {}
+
+  var CELL_MEM_STUDY_CFG = {
+    attr: 'data-cell-membrane-3d', rot: { x: 18, y: -12 }, fov: 34, fitSlack: 1.08,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.8); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var plant = !!m.plant;
+      var open = !!m.open;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x071525, hc ? 0 : 0x103354);
+      shade(0, -1.0, 0, 7.0, 4.6, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var chXs = [-1.05, 1.05];
+      // Cytoplasm floor reference plate distinguishes INSIDE (bottom) from OUTSIDE (top).
+      var floor = new T.Mesh(
+        new T.BoxGeometry(5.1, 0.06, 1.35),
+        new T.MeshStandardMaterial({ color: hc ? 0x000000 : (plant ? 0x0b2e1a : 0x350b16), roughness: 0.88 })
+      );
+      floor.position.set(0, -0.98, 0); S.model.add(floor);
+      // Phospholipid bilayer core band + heads + fatty-acid tails in two depth rows.
+      var headMat = new T.MeshStandardMaterial({
+        color: hc ? 0xff80ff : 0xfb7185,
+        emissive: hc ? 0xff80ff : 0x9f1239,
+        emissiveIntensity: hc ? 0.34 : 0.14,
+        roughness: 0.44
+      });
+      var tailMat = new T.MeshStandardMaterial({
+        color: hc ? 0xffff00 : 0xfde68a,
+        emissive: hc ? 0xffff00 : 0x92400e,
+        emissiveIntensity: hc ? 0.22 : 0.08,
+        roughness: 0.65
+      });
+      var headGeo = new T.SphereGeometry(0.105, 12, 10);
+      var tailGeo = new T.CylinderGeometry(0.022, 0.022, 0.23, 6);
+      var zRows = [-0.26, 0.26];
+      for (var x = -2.35; x <= 2.36; x += 0.28) {
+        if (chXs.some(function (cx) { return Math.abs(x - cx) < 0.48; })) continue;
+        zRows.forEach(function (zr) {
+          [0.34, -0.34].forEach(function (hy) {
+            var hd = new T.Mesh(headGeo, headMat);
+            hd.position.set(x, hy, zr); S.model.add(hd);
+            var ty = hy > 0 ? 0.14 : -0.14;
+            [-0.036, 0.036].forEach(function (dx) {
+              var tl = new T.Mesh(tailGeo, tailMat);
+              tl.position.set(x + dx, ty, zr); S.model.add(tl);
+            });
+          });
+        });
+      }
+      // Aquaporin transmembrane channel subunits + open water flow or closed barrier bars.
+      var aqpMat = new T.MeshStandardMaterial({
+        color: hc ? 0x00ffff : 0x2dd4bf,
+        emissive: hc ? 0x00ffff : 0x0f766e,
+        emissiveIntensity: hc ? 0.32 : 0.18,
+        roughness: 0.42
+      });
+      var subGeo = new T.CylinderGeometry(0.145, 0.145, 1.0, 14);
+      var waterMat = new T.MeshStandardMaterial({
+        color: hc ? 0x00ffff : 0x7dd3fc,
+        emissive: hc ? 0x00ffff : 0x0284c7,
+        emissiveIntensity: hc ? 0.48 : 0.28,
+        roughness: 0.3
+      });
+      var waterGeo = new T.SphereGeometry(0.058, 10, 8);
+      var gateMat = new T.MeshStandardMaterial({
+        color: hc ? 0xff5555 : 0xfca5a5,
+        emissive: hc ? 0xff0000 : 0x991b1b,
+        emissiveIntensity: 0.45,
+        roughness: 0.4
+      });
+      var chDir = m.flowDir === 'inward' ? -1 : m.flowDir === 'outward' ? 1 : 0;
+      chXs.forEach(function (cx) {
+        [-0.24, 0.24].forEach(function (sx) {
+          var sub = new T.Mesh(subGeo, aqpMat);
+          sub.position.set(cx + sx, 0, 0); S.model.add(sub);
+        });
+        if (open) {
+          var pore = new T.Mesh(
+            new T.CylinderGeometry(0.11, 0.11, 0.96, 12),
+            new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, transparent: true, opacity: hc ? 0.32 : 0.24, roughness: 0.2 })
+          );
+          pore.position.set(cx, 0, 0); S.model.add(pore);
+          [-0.26, 0, 0.26].forEach(function (wy) {
+            var drop = new T.Mesh(waterGeo, waterMat);
+            drop.position.set(cx, wy, 0.02); S.model.add(drop);
+          });
+          if (chDir !== 0) {
+            var cone = new T.Mesh(new T.ConeGeometry(0.11, 0.22, 12), waterMat);
+            cone.position.set(cx, chDir * 0.62, 0.02);
+            if (chDir < 0) cone.rotation.z = Math.PI;
+            S.model.add(cone);
+          } else {
+            [1, -1].forEach(function (sg) {
+              var c2 = new T.Mesh(new T.ConeGeometry(0.08, 0.15, 10), waterMat);
+              c2.position.set(cx, sg * 0.58, 0.02);
+              if (sg < 0) c2.rotation.z = Math.PI;
+              S.model.add(c2);
+            });
+          }
+        } else {
+          [0.36, -0.36].forEach(function (gy) {
+            var bar = new T.Mesh(new T.BoxGeometry(0.46, 0.08, 0.22), gateMat);
+            bar.position.set(cx, gy, 0); S.model.add(bar);
+          });
+          var plug = new T.Mesh(new T.BoxGeometry(0.28, 0.20, 0.20), gateMat);
+          plug.position.set(cx, 0, 0); S.model.add(plug);
+        }
+      });
+      // Nonpenetrating solute spheres outside (top) and inside (bottom).
+      var solMat = new T.MeshStandardMaterial({
+        color: hc ? 0xffff00 : 0xfcd34d,
+        emissive: hc ? 0xffff00 : 0xb45309,
+        emissiveIntensity: hc ? 0.42 : 0.18,
+        roughness: 0.38
+      });
+      var solGeo = new T.SphereGeometry(0.084, 12, 10);
+      function placeSolutes(count, yLo, yHi, seed) {
+        var n = Math.min(28, Math.max(0, Number(count) || 0));
+        for (var i = 0; i < n; i++) {
+          var hx = osmoHash(i + seed, 5), hy = osmoHash(i + seed, 13), hz = osmoHash(i + seed, 19);
+          var col = (i % 10);
+          var sx = -2.25 + col * 0.50 + (hx - 0.5) * 0.20;
+          var sy = yLo + (Math.floor(i / 10) / 2.2) * (yHi - yLo) + (hy - 0.5) * 0.07;
+          var sz = (hz - 0.5) * 0.86;
+          var sp = new T.Mesh(solGeo, solMat);
+          sp.position.set(sx, sy, sz); S.model.add(sp);
+        }
+      }
+      placeSolutes(m.outN, 0.66, 0.98, 17);
+      placeSolutes(m.inN, -0.82, -0.58, 73);
+      if (mkLbl) {
+        S.model.add(mkLbl(T, 'OUTSIDE ' + m.outside + ' mOsm/L', { pos: [-1.38, 1.40, 0], color: '#f8fafc', border: hc ? '#00ffff' : '#38bdf8', height: 0.15, hc: hc }));
+        S.model.add(mkLbl(T, 'Aquaporin · ' + (open ? m.perm + '% open' : 'closed'), { pos: [1.38, 1.40, 0], color: '#f8fafc', border: open ? (hc ? '#00ffff' : '#2dd4bf') : (hc ? '#ff5555' : '#fca5a5'), height: 0.15, hc: hc }));
+        S.model.add(mkLbl(T, 'INSIDE ' + m.inside + ' mOsm/L', { pos: [0, -1.38, 0], color: '#f8fafc', border: plant ? (hc ? '#00ff66' : '#4ade80') : (hc ? '#ff80ff' : '#fb7185'), height: 0.165, hc: hc }));
+      }
+      S.target.set(0, 0.0, 0.06);
+      S.fitPts = [
+        new T.Vector3(-2.60, -1.62, -0.76),
+        new T.Vector3(2.60, -1.62, 1.02),
+        new T.Vector3(-2.60, 1.60, 1.02),
+        new T.Vector3(2.60, 1.60, -0.76)
+      ];
+    }
+  };
 
   window.StemLab.registerTool('cell', {
     _engine: window.__alloCellPure,
@@ -35303,9 +35483,9 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
 @media(prefers-reduced-motion:reduce){[data-cell-visibility-option]{transition:none!important;transform:none!important}}
 [data-cell-organism-chooser]{padding:20px!important;gap:16px!important;border:1px solid #d4e3df!important;border-radius:18px!important;background:#f7fbf9!important}
 [data-cell-organism-chooser] h4{font-size:19px!important;letter-spacing:-.3px;color:#173f3b!important}
-.theme-contrast [data-cell-organism-chooser]{background:#000!important;border-color:#fff!important}
-.theme-contrast [data-cell-organism-chooser] h4,.theme-contrast [data-cell-selected-organism-header] h4{color:#fff!important}
-.theme-contrast [data-cell-organism-chooser] h4+p{color:#e6e6e6!important}
+@media screen{.theme-contrast [data-cell-organism-chooser]{background:#000!important;border-color:#fff!important}}
+@media screen{.theme-contrast [data-cell-organism-chooser] h4,.theme-contrast [data-cell-selected-organism-header] h4{color:#fff!important}}
+@media screen{.theme-contrast [data-cell-organism-chooser] h4+p{color:#e6e6e6!important}}
 [data-cell-organism-chooser] h4+p{font-size:12px!important;line-height:1.6;margin-top:5px}
 [data-cell-organism-grid]{gap:12px!important;align-items:stretch}
 [data-cell-organism-chooser] button{border-radius:12px!important;min-height:44px}
@@ -35395,7 +35575,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
 [data-cell-study-nav] p{font-size:13px!important;line-height:1.55;color:#41606b!important}
 [data-cell-study-nav] button{min-height:44px;border-radius:9px!important;font-size:12px!important}
 [data-cell-study-nav] button[aria-pressed="true"]{background:#0f5962!important;color:white!important}
-[data-cell-study-layout]{display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,.52fr);gap:20px;align-items:start}
+[data-cell-study-layout]{display:grid;grid-template-columns:minmax(0,1fr) minmax(min(100%,285px),.52fr);gap:20px;align-items:start}
 [data-cell-pathway-picker]{margin-top:14px;border-top:1px solid #e0e9e7;padding-top:12px}
 [data-cell-pathway-picker] summary{cursor:pointer;font-size:13px;font-weight:800;color:#31584e;min-height:32px}
 [data-cell-pathway-picker]>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}
@@ -35513,11 +35693,11 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
 .cell-preset-btn:hover{background:rgba(255,255,255,0.22);border-color:#99f6e4;transform:translateY(-1px);}
 .cell-preset-btn:focus-visible{outline:3px solid #fde047;outline-offset:2px;}
 @media(max-width:480px){.cell-hero-banner{padding:6px 8px;}.cell-hero-row{gap:6px;}.cell-hero-emblem{flex:0 0 32px;width:32px;height:32px;}.cell-hero-footer{margin-top:4px;padding-top:4px;gap:4px 8px;}.cell-hero-pills{gap:4px;}.cell-hero-pill{padding:2px 7px;font-size:10px;}.cell-scale-ribbon{display:none;}.cell-preset-bar{gap:4px;}.cell-preset-btn{padding:6px 10px;}}
-.theme-contrast .cell-hero-banner{background:#000000!important;border:2px solid #facc15!important;box-shadow:none!important;color:#ffffff!important;}
-.theme-contrast .cell-hero-subject,.theme-contrast .cell-hero-pill{background:#000000!important;border-color:#facc15!important;color:#facc15!important;}
-.theme-contrast .cell-scale-ribbon{background:#000000!important;border:1px solid #ffffff!important;}
-.theme-contrast .cell-preset-btn{background:#000000!important;border:2px solid #facc15!important;color:#ffffff!important;}
-.theme-contrast .cell-preset-btn:hover{background:#facc15!important;color:#000000!important;}
+@media screen{.theme-contrast .cell-hero-banner{background:#000000!important;border:2px solid #facc15!important;box-shadow:none!important;color:#ffffff!important;}}
+@media screen{.theme-contrast .cell-hero-subject,.theme-contrast .cell-hero-pill{background:#000000!important;border-color:#facc15!important;color:#facc15!important;}}
+@media screen{.theme-contrast .cell-scale-ribbon{background:#000000!important;border:1px solid #ffffff!important;}}
+@media screen{.theme-contrast .cell-preset-btn{background:#000000!important;border:2px solid #facc15!important;color:#ffffff!important;}}
+@media screen{.theme-contrast .cell-preset-btn:hover{background:#facc15!important;color:#000000!important;}}
 `),
             // Focus is optional; the header remains available to return to every mode.
             React.createElement('style', null,

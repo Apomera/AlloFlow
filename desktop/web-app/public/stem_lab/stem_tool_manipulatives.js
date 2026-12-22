@@ -104,7 +104,7 @@ window.StemLab = window.StemLab || {
       '.theme-dark .manip-starter-label{color:#fed7aa}',
       '.theme-dark .manip-starter-chip{background:#1e293b;border-color:rgba(251,146,60,.55);color:#ffedd5}',
       '.theme-dark .manip-starter-chip:hover{background:#334155;border-color:#fb923c;color:#ffffff}',
-      '.theme-dark .manip-starter-chip[aria-pressed="true"]{background:#ea580c;border-color:#fed7aa;color:#ffffff}',
+      '.theme-dark .manip-starter-chip[aria-pressed="true"],.dark .manip-starter-chip[aria-pressed="true"]{background:#c2410c;border-color:#fed7aa;color:#ffffff}',
       // (2026-11-29) No dark .manip-pv-stage: in the dark theme the tool sits on the host's white card,
       // and a dark stage there put the grey "×10" and purple "10→1 ready" labels on navy (about 2:1).
       '[data-manipulatives-command] button:focus-visible,.manip-starter-bar button:focus-visible{outline:3px solid #ea580c;outline-offset:2px}',
@@ -116,6 +116,8 @@ window.StemLab = window.StemLab || {
       '.theme-contrast .manip-starter-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}',
       '.theme-contrast .manip-starter-chip[aria-pressed="true"]{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}',
       '.theme-contrast [data-manipulatives-command] button:focus-visible,.theme-contrast .manip-starter-bar button:focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}',
+      '.theme-contrast [data-stem-tool-shell="base10"] :is([style*="background: rgb(252, 231, 243)"],[style*="background: rgb(251, 207, 232)"]){background:#000000!important;border-color:#ffff00!important;color:#ffff00!important}',
+      '@media (forced-colors:active){[data-stem-tool-shell="base10"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell="base10"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}',
       // Visuals pass 2026-11-29: one-time trade motion; reduced motion shows the settled picture at once.
       '@keyframes mp-b10-fly{0%{opacity:1;transform:translate(0,0)}80%{opacity:1;transform:translate(var(--bx),var(--by))}100%{opacity:0;transform:translate(var(--bx),var(--by))}}',
       '@keyframes mp-b10-land{0%,78%{opacity:0}100%{opacity:1}}',
@@ -611,6 +613,10 @@ window.StemLab = window.StemLab || {
       camera.updateProjectionMatrix();
     }
 
+    function schedule() {
+      if (!rafId && state === 'ready') rafId = requestAnimationFrame(frame);
+    }
+
     function resize() {
       if (!renderer || !canvasEl) return;
       var w = canvasEl.clientWidth || 1, hh = canvasEl.clientHeight || 1;
@@ -619,10 +625,11 @@ window.StemLab = window.StemLab || {
       camera.aspect = w / hh;
       camera.updateProjectionMatrix();
       dirty = true;
+      schedule();
     }
 
     function frame() {
-      rafId = requestAnimationFrame(frame);
+      rafId = 0;
       if (state !== 'ready' || !pending) return;
       var m = pending;
       try {
@@ -641,7 +648,7 @@ window.StemLab = window.StemLab || {
 
     return {
       isReady: function () { return state === 'ready'; },
-      submit: function (m) { pending = m; },
+      submit: function (m) { pending = m; schedule(); },
       debug: function () {
         if (state !== 'ready' || !renderer) return { state: state };
         var gl = renderer.getContext();
@@ -681,7 +688,7 @@ window.StemLab = window.StemLab || {
           } else { window.addEventListener('resize', resize); }
           state = 'ready';
           appliedSig = ''; appliedCamSig = ''; dirty = true;
-          if (!rafId) rafId = requestAnimationFrame(frame);
+          schedule();
           if (pending && typeof pending.onReady === 'function') { try { pending.onReady(); } catch (e2) {} }
         }).catch(function () { if (seq !== mountSeq) return; fail('cdn'); });
       },
@@ -1474,25 +1481,25 @@ window.StemLab = window.StemLab || {
       // ── Place Value Column ──
       var placeCol = function(label, symbol, place, color, lightColor, bw, bh, gridC, gridR) {
         return h('div', { 
-          className: 'bg-white rounded-xl p-3 border-2 text-center shadow-sm',
+          className: 'bg-white rounded-xl p-3 border-2 text-center shadow-sm min-w-0',
           style: Object.assign({ borderColor: lightColor }, regroupFlash === place ? { animation: 'b10regroup 0.7s ease' } : {})
         },
           h('div', { className: 'text-xs font-bold uppercase mb-1', style: { color: color } }, symbol + ' ' + label),
-          h('div', { className: 'flex items-center justify-center gap-1 sm:gap-2' },
+          h('div', { className: 'flex flex-wrap items-center justify-center gap-1 sm:gap-2 min-w-0' },
             h('button', { type: 'button', disabled:b10[place] === 0, 'aria-label': __alloT('stem.manipulatives.remove_block_from', 'Remove one block from ') + label,
               onClick: function() { var n = Object.assign({}, b10); n[place] = Math.max(0, n[place] - 1); upd({ b10: n }); if (soundEnabled) sfxClick(); },
-              className: 'w-11 h-11 shrink-0 rounded-full font-bold text-lg hover:opacity-80 transition-all motion-reduce:transition-none flex items-center justify-center',
-              style: { background: lightColor + '33', color: color }
+              className: 'shrink-0 rounded-full font-bold text-lg hover:opacity-80 transition-all motion-reduce:transition-none flex items-center justify-center',
+              style: { width: 44, height: 44, minWidth: 44, minHeight: 44, background: lightColor + '33', color: color }
             }, '\u2212'),
-            h('span', { className: 'text-2xl font-bold w-8 shrink-0 text-center', style: { color: color } }, b10[place]),
+            h('span', { className: 'text-2xl font-bold min-w-[2rem] shrink-0 text-center', style: { color: color } }, b10[place]),
             h('button', { type: 'button', disabled:b10[place] >= 20, 'aria-describedby':b10[place] >= 20 ? 'b10-add-limit-'+place : undefined, 'aria-label': __alloT('stem.manipulatives.add_block_to', 'Add one block to ') + label,
               onClick: function() {
                 if (b10[place] >= 20) return;
                 var n = Object.assign({}, b10); n[place] = Math.min(20, n[place] + 1); upd({ b10: n }); if (soundEnabled) sfxClick();
                 if (n[place] + n.tens * 10 + n.hundreds * 100 + n.thousands * 1000 + (place === 'ones' ? n[place] : b10.ones) >= 0) checkBadges({ totalValue: n.ones + n.tens * 10 + n.hundreds * 100 + n.thousands * 1000 });
               },
-              className: 'w-11 h-11 shrink-0 rounded-full font-bold text-lg hover:opacity-80 transition-all motion-reduce:transition-none flex items-center justify-center',
-              style: { background: lightColor + '33', color: color }
+              className: 'shrink-0 rounded-full font-bold text-lg hover:opacity-80 transition-all motion-reduce:transition-none flex items-center justify-center',
+              style: { width: 44, height: 44, minWidth: 44, minHeight: 44, background: lightColor + '33', color: color }
             }, '+')
           ),
           b10[place] >= 20 && h('p', { id:'b10-add-limit-'+place, className:'text-xs text-slate-700 mt-2' }, __alloT('stem.manipulatives.add_after_trade', 'Trade or remove blocks from this place before adding more.')),
@@ -1795,7 +1802,7 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'bg-gradient-to-b from-orange-50 to-amber-50 rounded-xl border-2 border-orange-200 p-3 sm:p-6' },
             // Total display with expanded form + number words
             h('div', { className: 'text-center mb-4' },
-              h('span', { className: 'text-4xl font-bold text-orange-800 font-mono' + onHostInk }, totalValue.toLocaleString()),
+              h('span', { className: 'text-4xl font-bold font-mono ' + (onHostInk ? onHostInk.trim() : 'text-orange-800') }, totalValue.toLocaleString()),
               showExpanded && totalValue > 0 && h('div', { className: 'text-xs text-orange-800 font-mono mt-1' }, expandedForm(totalValue)),
               showExpanded && totalValue > 0 && totalValue < 10000 && h('div', { className: 'text-[0.6875rem] text-orange-800 italic mt-0.5' }, '"' + numberWords(totalValue) + '"'),
               h('span', { className: 'text-2xl text-slate-600 mx-3' }, '='),
@@ -1954,14 +1961,14 @@ window.StemLab = window.StemLab || {
 
           // Difficulty selector
           h('div', { className: 'flex gap-1.5 items-center flex-wrap' },
-            h('span', { className: 'text-[0.6875rem] font-bold text-slate-600' + onHostInk }, 'Difficulty:'),
+            h('span', { className: 'text-[0.6875rem] font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Difficulty:'),
             [{ id: 'ones', label: '1\u20139', color: '#c2410c' }, { id: 'tens', label: '10\u201399', color: '#047857' }, { id: 'hundreds', label: '100\u2013999', color: '#1d4ed8' }, { id: 'thousands', label: '1K\u20139K', color: '#be185d' }, { id: 'any', label: 'Any', color: '#475569' }].map(function(dl) {
               return h('button', { type: 'button', 'aria-label': __alloT('stem.manipulatives.challenge_range', 'Challenge range: ') + dl.label, 'aria-pressed':diffLevel === dl.id, key: dl.id, onClick: function() { upd({ diffLevel: dl.id }); },
                 className: 'px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none ' + (diffLevel === dl.id ? 'text-white shadow' : 'bg-white border border-slate-400 text-slate-600 hover:bg-slate-50'),
                 style: diffLevel === dl.id ? { backgroundColor: dl.color } : {}
               }, dl.label);
             }),
-            h('label', { className: 'flex items-center gap-1 text-[0.6875rem] font-bold text-orange-800 cursor-pointer ml-auto' + onHostInk },
+            h('label', { className: 'flex items-center gap-1 text-[0.6875rem] font-bold cursor-pointer ml-auto ' + (onHostInk ? onHostInk.trim() : 'text-orange-800') },
               h('input', { type: 'checkbox', checked: showExpanded, onChange: function() { upd({ showExpanded: !showExpanded }); }, className: 'accent-orange-600' }), __alloT('stem.manipulatives.expanded_form_2', 'Expanded Form'))
           ),
 
@@ -2018,7 +2025,7 @@ window.StemLab = window.StemLab || {
           headerEl,
           // Total + speed timer
           h('div', { className: 'text-center' },
-            h('span', { className: 'text-4xl font-bold font-mono text-amber-800' + onHostInk }, abacusTotal.toLocaleString()),
+            h('span', { className: 'text-4xl font-bold font-mono ' + (onHostInk ? onHostInk.trim() : 'text-amber-800') }, abacusTotal.toLocaleString()),
             speedChallenge && h('div', { className: 'text-xs font-bold text-rose-500 mt-1' }, '\u23F1\uFE0F Target: ' + speedChallenge.target.toLocaleString() + ' \u2014 GO!'),
             speedBest && h('span', { className: 'text-[0.6875rem] text-amber-500 ml-2' }, '\uD83C\uDFC6 Best: ' + speedBest.toFixed(1) + 's')
           ),
@@ -2376,10 +2383,10 @@ window.StemLab = window.StemLab || {
         return h('div', { className: 'space-y-4 max-w-3xl mx-auto animate-in fade-in duration-200' },
           headerEl,
           h('div', { className: 'flex flex-wrap items-center gap-3 justify-center mb-3' },
-            h('p', { className: 'text-3xl font-black text-orange-800' + onHostInk, 'data-tf-count': tfCount }, tfCount),
-            h('span', { className: 'text-xl text-slate-700' + onHostInk }, ' of ' + tfMax),
-            !tfHideRest && h('p', { className: 'text-xl font-bold text-orange-700' + onHostInk }, tfCount === tfMax ? 'full!' : (tfMax - tfCount) + ' more to fill'),
-            h('label', { className: 'ml-auto flex items-center gap-1 text-xs font-bold text-orange-700' + onHostInk, style: { minHeight: 44 } },
+            h('p', { className: 'text-3xl font-black ' + (onHostInk ? onHostInk.trim() : 'text-orange-800'), 'data-tf-count': tfCount }, tfCount),
+            h('span', { className: 'text-xl ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, ' of ' + tfMax),
+            !tfHideRest && h('p', { className: 'text-xl font-bold ' + (onHostInk ? onHostInk.trim() : 'text-orange-700') }, tfCount === tfMax ? 'full!' : (tfMax - tfCount) + ' more to fill'),
+            h('label', { className: 'ml-auto flex items-center gap-1 text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-orange-700'), style: { minHeight: 44 } },
               h('input', { type: 'checkbox', checked: tenFrameDouble,
                 onChange: function(e) { upd({ tenFrameDouble: e.target.checked, tenFrameFilled: Math.min(tfCount, e.target.checked ? 20 : 10) }); },
                 'aria-label': __alloT('stem.manipulatives.toggle_double_ten_frame', 'Toggle double ten frame'),
@@ -4419,7 +4426,7 @@ window.StemLab = window.StemLab || {
                       h('button', { type: 'button', onClick: function() { loadConstr(n); },
                         className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded text-[0.6875rem] font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200' },
                         __alloT('stem.manipulatives.open', 'Open')),
-                      h('button', { type: 'button', onClick: function() { deleteConstr(n); },
+                      h('button', { type: 'button', 'aria-label': 'Delete ' + n, onClick: function() { deleteConstr(n); },
                         className: 'transition-colors motion-reduce:transition-none px-2 py-1 rounded text-[0.6875rem] font-bold bg-rose-100 text-rose-800 hover:bg-rose-200' },
                         '✕')
                     );
@@ -4489,7 +4496,7 @@ window.StemLab = window.StemLab || {
               }, style: { flex: 1, padding: 6, fontSize: 11, fontWeight: 700, borderRadius: 6, border: '1px solid ' + sm.border, background: sm.bg, color: sm.color, cursor: 'pointer' } }, __alloT('stem.manipulatives.log_this_lesson_design', '📋 Log this lesson design')),
               h('button', { type: 'button', onClick: function() { setIQ({ gradeLevel: 4, abstractness: 3, scaffoldDensity: 5, errorTolerance: 5 }); }, style: { padding: '6px 10px', fontSize: 11, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: '#94a3b8', cursor: 'pointer' } }, __alloT('stem.manipulatives.reset_7', 'Reset'))
             ),
-            iq.log.length > 0 && h('div', { style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 10, fontFamily: 'monospace', lineHeight: 1.4 } },
+            iq.log.length > 0 && h('div', { tabIndex: 0, style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 10, fontFamily: 'monospace', lineHeight: 1.4 } },
               iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, e.t + '  ' + e.state + ' · g' + e.g + ' abs' + e.a + ' sc' + e.sc + ' et' + e.et + ' → idx ' + e.idx); })
             ),
             h('label', { style: { display: 'block', fontSize: 11, fontWeight: 700, opacity: 0.85, marginBottom: 4 } }, __alloT('stem.manipulatives.your_hypothesis_which_slider_should_a_', 'Your hypothesis (which slider should a beginning teacher worry about most? Why?)')),

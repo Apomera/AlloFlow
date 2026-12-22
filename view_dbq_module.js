@@ -1920,13 +1920,13 @@ function DbqView(props) {
     onPlayFrom: dbqAudio.playFrom,
     fallbackText: bt(dbqData.historicalContext)
   }) : bt(dbqData.historicalContext))), /*#__PURE__*/React.createElement("div", {
-    className: "text-right shrink-0"
+    className: "text-end shrink-0"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-black text-amber-800"
   }, progress.answered, "/", progress.total), /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-bold text-amber-800 uppercase"
   }, L('dbq.prompts_completed', 'Prompts completed')), /*#__PURE__*/React.createElement("div", {
-    className: "w-24 h-2 bg-amber-100 rounded-full mt-1 ml-auto overflow-hidden",
+    className: "w-24 h-2 bg-amber-100 rounded-full mt-1 ms-auto overflow-hidden",
     role: "progressbar",
     "aria-label": t("ui_common.completed") || "Completed",
     "aria-valuemin": 0,
@@ -2318,7 +2318,7 @@ function DbqView(props) {
   }, activeDoc.title || L('dbq.document_label', 'Document {id}', {
     id: activeDoc.id
   })), docTypeBadge(activeDoc.documentType), activeDoc.perspective && /*#__PURE__*/React.createElement("span", {
-    className: "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold bg-purple-100 text-purple-800 ml-1"
+    className: "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-extrabold bg-purple-100 text-purple-800 ms-1"
   }, "⚔️ ", activeDoc.perspective)), (() => {
     const kindLabel = dbqExcerptLabel(dbqExcerptKind(activeDoc), t);
     return /*#__PURE__*/React.createElement("div", {
@@ -2327,14 +2327,14 @@ function DbqView(props) {
       className: "text-xs text-slate-700"
     }, /*#__PURE__*/React.createElement("span", {
       "data-dbq-excerpt-kind": dbqExcerptKind(activeDoc),
-      className: "inline-block mr-2 px-2 py-0.5 rounded-full border border-cyan-700 bg-cyan-50 text-cyan-900 text-xs font-bold not-italic"
+      className: "inline-block me-2 px-2 py-0.5 rounded-full border border-cyan-700 bg-cyan-50 text-cyan-900 text-xs font-bold not-italic"
     }, kindLabel.badge), kindLabel.note, activeDoc.sameSourceExcerpts && sameSourceNote), activeDoc.source && /*#__PURE__*/React.createElement("p", {
       className: "text-xs text-slate-600 italic"
     }, kindLabel.prefix, " ", activeDoc.source), activeDoc.provenanceByTeacher && /*#__PURE__*/React.createElement("p", {
       "data-dbq-byline": true,
       className: "text-xs text-slate-700"
     }, dbqByline(activeDoc, t), " ", /*#__PURE__*/React.createElement("span", {
-      className: "ml-1 inline-block rounded-full border border-slate-400 px-2 py-0.5 text-xs font-bold text-slate-700"
+      className: "ms-1 inline-block rounded-full border border-slate-400 px-2 py-0.5 text-xs font-bold text-slate-700"
     }, L('dbq.provenance_badge', 'Added by your teacher'))));
   })(), isTeacherMode && typeof onUpdateResource === 'function' && /*#__PURE__*/React.createElement(DbqProvenanceEditor, {
     key: resId + ':' + activeDoc.id,
@@ -3541,7 +3541,7 @@ Score strictly according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGr
     onClick: () => setRefDrawerDocId(null),
     className: "min-h-11 px-2.5 py-1 rounded font-bold text-indigo-800 hover:bg-indigo-100 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, L('dbq.show_all_docs', 'Show all documents'))), /*#__PURE__*/React.createElement("div", {
-    className: "mt-3 space-y-3 max-h-72 overflow-y-auto pr-1"
+    className: "mt-3 space-y-3 max-h-72 overflow-y-auto pe-1"
   }, (refDrawerDocId ? docs.filter(d => d.id === refDrawerDocId) : docs).map(doc => {
     const docAnns = Array.isArray(annotations[doc.id]) ? annotations[doc.id] : [];
     return /*#__PURE__*/React.createElement("div", {

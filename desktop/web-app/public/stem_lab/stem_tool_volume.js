@@ -142,7 +142,7 @@ window.StemLab = window.StemLab || {
       '@keyframes allo-vol-fade { from { opacity: 0; } to { opacity: 1; } }',
       '.allo-vol-fade { animation: allo-vol-fade 0.4s ease-out 1.3s both; }',
       '@media (prefers-reduced-motion: reduce) { .allo-vol-anim, [data-vol-fig] rect { transition: none !important; } .allo-vol-fade { animation: none !important; opacity: 1 !important; } }',
-      '@media (forced-colors: active) { [data-volume-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } [data-volume-root] :is(button,input,select,textarea,summary,[role="progressbar"]) { border-color: ButtonText !important; } }'
+      '@media (forced-colors: active) { [data-volume-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } [data-volume-root] :is(button,input,select,textarea,summary,[role="progressbar"]) { border-color: ButtonText !important; } [data-volume-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; forced-color-adjust: none !important; } [data-volume-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) * { color: HighlightText !important; forced-color-adjust: none !important; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();

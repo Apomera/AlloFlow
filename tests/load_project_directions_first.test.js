@@ -8,17 +8,16 @@
 // Drives the real handleLoadProject from misc_handlers_source.jsx (as project_load_async_ownership
 // does) with a real Crew pack file. MISC_SOURCE_PATH points it at a copy for mutation runs.
 import { describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const source = readFileSync(process.env.MISC_SOURCE_PATH ? resolve(process.env.MISC_SOURCE_PATH) : resolve(process.cwd(), 'misc_handlers_source.jsx'), 'utf8');
-const runtimeStart = source.indexOf('function _createProjectLoadOperationManager');
-const runtimeEnd = source.indexOf('const detectClimaxArchetype', runtimeStart);
-if (runtimeStart < 0 || runtimeEnd < 0) throw new Error('Project-load runtime markers missing');
+const runtimeStart = indexOfOrThrow(source, 'function _createProjectLoadOperationManager', { file: 'misc_handlers_source.jsx' });
+const runtimeEnd = indexOfOrThrow(source, 'const detectClimaxArchetype', { from: runtimeStart, file: 'misc_handlers_source.jsx' });
 // The loader calls the file's top-of-file helpers (_miscStudentStorage, unguarded since fec534c0da): the real lines.
-const helpersStart = source.indexOf('const _miscIsBlockedKey = ');
-const helpersEnd = source.indexOf('const _MISC_MIB = ', helpersStart);
-if (helpersStart < 0 || helpersEnd < 0) throw new Error('Project-load helper markers missing');
+const helpersStart = indexOfOrThrow(source, 'const _miscIsBlockedKey = ', { file: 'misc_handlers_source.jsx' });
+const helpersEnd = indexOfOrThrow(source, 'const _MISC_MIB = ', { from: helpersStart, file: 'misc_handlers_source.jsx' });
 const crewPack = readFileSync(resolve(process.cwd(), 'allopacks/current/crew_norms_grade6_8.allopack.json'), 'utf8');
 
 function makeRuntime() {

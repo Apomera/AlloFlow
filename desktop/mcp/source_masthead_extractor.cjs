@@ -37,7 +37,7 @@ async function extractPage1MastheadFn({ b64, workers, maxWidthPx = 420, maxHeigh
   let pg = null;
   let canvas = null;
   try {
-    pdf = await pdfjsLib.getDocument({ data: bytes.slice(), disableFontFace: false, useSystemFonts: true }).promise;
+    pdf = await pdfjsLib.getDocument({ data: bytes.slice(), disableFontFace: false, useSystemFonts: true, isEvalSupported: false }).promise;
     if (!pdf || pdf.numPages < 1) return { found: false, reason: 'empty-pdf' };
     pg = await pdf.getPage(1);
 

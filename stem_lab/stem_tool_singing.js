@@ -108,8 +108,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       '.theme-contrast [data-stem-tool-shell="singing"] .sing-starter-label, .theme-contrast [data-stem-tool-shell="singing"] .sing-studio-hero h2, .theme-contrast [data-stem-tool-shell="singing"] .sing-studio-hero p { color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="singing"] .sing-starter-chip, .theme-contrast [data-stem-tool-shell="singing"] .sing-back-btn { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="singing"] .sing-starter-chip[data-active="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }',
+      '.theme-contrast [data-stem-tool-shell="singing"] .sing-starter-chip[data-active="true"] * { color: #000000 !important; -webkit-text-fill-color: #000000 !important; }',
       '.theme-contrast [data-stem-tool-shell="singing"] .sing-tab-hero { background: #000000 !important; background-image: none !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
-      '.theme-contrast [data-stem-tool-shell="singing"] .sing-tab-hero h3, .theme-contrast [data-stem-tool-shell="singing"] .sing-tab-hero p { color: #ffff00 !important; }'
+      '.theme-contrast [data-stem-tool-shell="singing"] .sing-tab-hero h3, .theme-contrast [data-stem-tool-shell="singing"] .sing-tab-hero p { color: #ffff00 !important; }',
+      '@media (forced-colors:active){[data-stem-tool-shell="singing"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell="singing"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -13810,6 +13812,64 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           Object.keys(VS.ROOMS).map(function (k) { return h('option', { key: k, value: k }, roomLabels[k] || VS.ROOMS[k].label); }))));
   }
 
+  var SING_CHAIN_STUDY_CFG = {
+    attr: 'data-singing-3d', rot: { x: 24, y: -16 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var activeIdx = Number(m.stage) || 0;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x160718, hc ? 0 : 0x33102d);
+      shade(0, -0.5, 0, 6.2, 4.0, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var deck = new T.Mesh(new T.BoxGeometry(5.2, 0.12, 2.0), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x1b0b1d, roughness: 0.84 }));
+      deck.position.set(0, -0.06, 0); S.model.add(deck);
+      var stages = [
+        { x: -1.80, lbl: '1 Breath', sub: 'Airflow' },
+        { x: -0.60, lbl: '2 Pitch f0', sub: 'Hz · Cents' },
+        { x: 0.60, lbl: '3 Formants', sub: 'Tone · Ring' },
+        { x: 1.80, lbl: '4 Phrasing', sub: 'Vibrato' }
+      ];
+      var railCol = hc ? 0xffff00 : 0xfda4af;
+      var rail = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 3.8, 10), new T.MeshStandardMaterial({ color: railCol, emissive: railCol, emissiveIntensity: 0.25 }));
+      rail.rotation.z = Math.PI / 2; rail.position.set(0, 0.52, 0); S.model.add(rail);
+      stages.forEach(function (st, i) {
+        var on = i === activeIdx;
+        var col = on ? (hc ? 0x00ff66 : 0xf43f5e) : (hc ? 0x00ffff : 0x9f1239);
+        var hex = on ? (hc ? '#00ff66' : '#fecdd3') : (hc ? '#00ffff' : '#fda4af');
+        var ped = new T.Mesh(new T.CylinderGeometry(0.36, 0.42, 0.28, 16), new T.MeshStandardMaterial({ color: hc ? 0x0a0a0a : 0x2d1128, roughness: 0.6 }));
+        ped.position.set(st.x, 0.14, 0); S.model.add(ped);
+        if (i === 0) {
+          var cyl = new T.Mesh(new T.CylinderGeometry(0.18, 0.18, 0.56, 16), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: on ? 0.45 : 0.2, roughness: 0.42 }));
+          cyl.position.set(st.x, 0.56, 0); S.model.add(cyl);
+        } else if (i === 1) {
+          var pts = [];
+          for (var k = 0; k <= 14; k++) { var u = k / 14; pts.push(new T.Vector3(st.x - 0.34 + u * 0.68, 0.56 + Math.sin(u * Math.PI * 2) * 0.24, 0)); }
+          S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, 0.045, 8, false), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: on ? 0.5 : 0.25 })));
+        } else if (i === 2) {
+          [0.24, 0.36].forEach(function (r) {
+            var ring = new T.Mesh(new T.TorusGeometry(r, 0.032, 10, 24), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: on ? 0.45 : 0.22 }));
+            ring.position.set(st.x, 0.56, 0); S.model.add(ring);
+          });
+        } else {
+          var vpts = [];
+          for (var v = 0; v <= 18; v++) { var w = v / 18; vpts.push(new T.Vector3(st.x - 0.34 + w * 0.68, 0.42 + w * 0.26 + Math.sin(w * Math.PI * 5) * 0.07, 0)); }
+          S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(vpts), 28, 0.036, 8, false), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfbbf24, emissive: hc ? 0xffff00 : 0xd97706, emissiveIntensity: on ? 0.52 : 0.28 })));
+        }
+        if (mkLbl) {
+          S.model.add(mkLbl(T, st.lbl, { pos: [st.x, 1.12, 0], color: '#fff1f2', border: hex, height: 0.15, hc: hc }));
+          S.model.add(mkLbl(T, st.sub, { pos: [st.x, 0.18, 0.72], color: '#fecdd3', border: hex, height: 0.12, hc: hc }));
+        }
+      });
+      S.target.set(0, 0.56, 0.05);
+      S.fitPts = [
+        new T.Vector3(-2.55, -0.15, -0.95),
+        new T.Vector3(2.55, -0.15, 1.05),
+        new T.Vector3(-2.55, 1.40, 1.05),
+        new T.Vector3(2.55, 1.40, -0.95)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('singing', {
     icon: '\uD83C\uDFA4',
     label: 'Singing Lab',
@@ -16603,34 +16663,56 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 h('span', { className: 'sing-telemetry-pill' }, __alloFmt('stem.singing.pill_streak', 'Best Streak: {n}', { n: bestStreak }))
               ),
               h('div', { className: 'sing-vocal-schematic' },
-                h('svg', {
-                  viewBox: '0 0 580 54',
-                  style: { width: '100%', height: 'auto', maxHeight: 56, display: 'block' },
-                  role: 'img',
-                  'aria-label': __alloT('stem.singing.schematic_aria', 'Vocal acoustic chain from breath support through vocal fold pitch, vocal tract resonance, and intonation analysis')
-                },
-                  h('line', { x1: 126, y1: 27, x2: 156, y2: 27, stroke: '#fda4af', strokeWidth: 2, strokeDasharray: '4 3' }),
-                  h('line', { x1: 272, y1: 27, x2: 302, y2: 27, stroke: '#fda4af', strokeWidth: 2, strokeDasharray: '4 3' }),
-                  h('line', { x1: 418, y1: 27, x2: 448, y2: 27, stroke: '#fda4af', strokeWidth: 2, strokeDasharray: '4 3' }),
-                  [
-                    { x: 10, w: 116, tag: '1. BREATH', val: __alloT('stem.singing.chain_breath', 'Warm-up Flow'), idx: 0 },
-                    { x: 156, w: 116, tag: '2. PITCH (f0)', val: __alloT('stem.singing.chain_pitch', 'Hz & Cents'), idx: 1 },
-                    { x: 302, w: 116, tag: '3. FORMANTS', val: __alloT('stem.singing.chain_resonance', 'Tone & Ring'), idx: 2 },
-                    { x: 448, w: 122, tag: '4. PHRASING', val: __alloT('stem.singing.chain_phrasing', 'Vibrato & Ear'), idx: 3 }
-                  ].map(function(node) {
-                    var on = activeAcousticStage === node.idx;
-                    return h('g', { key: node.tag },
-                      h('rect', {
-                        x: node.x, y: 6, width: node.w, height: 42, rx: 9,
-                        fill: on ? 'rgba(244,63,94,0.32)' : 'rgba(22,8,24,0.88)',
-                        stroke: on ? '#fecdd3' : 'rgba(253,164,175,0.40)',
-                        strokeWidth: on ? 2 : 1.2
-                      }),
-                      h('text', { x: node.x + node.w / 2, y: 22, textAnchor: 'middle', fill: '#fecdd3', fontSize: 10.5, fontWeight: 800, fontFamily: 'system-ui, sans-serif' }, node.tag),
-                      h('text', { x: node.x + node.w / 2, y: 38, textAnchor: 'middle', fill: '#ffffff', fontSize: 11, fontWeight: 700, fontFamily: 'system-ui, sans-serif' }, node.val)
-                    );
-                  })
-                )
+                (function () {
+                  var sg2d = h('svg', {
+                    viewBox: '0 0 580 54',
+                    style: { width: '100%', height: 'auto', maxHeight: 56, display: 'block' },
+                    role: 'img',
+                    'aria-label': __alloT('stem.singing.schematic_aria', 'Vocal acoustic chain from breath support through vocal fold pitch, vocal tract resonance, and intonation analysis')
+                  },
+                    h('line', { x1: 126, y1: 27, x2: 156, y2: 27, stroke: '#fda4af', strokeWidth: 2, strokeDasharray: '4 3' }),
+                    h('line', { x1: 272, y1: 27, x2: 302, y2: 27, stroke: '#fda4af', strokeWidth: 2, strokeDasharray: '4 3' }),
+                    h('line', { x1: 418, y1: 27, x2: 448, y2: 27, stroke: '#fda4af', strokeWidth: 2, strokeDasharray: '4 3' }),
+                    [
+                      { x: 10, w: 116, tag: '1. BREATH', val: __alloT('stem.singing.chain_breath', 'Warm-up Flow'), idx: 0 },
+                      { x: 156, w: 116, tag: '2. PITCH (f0)', val: __alloT('stem.singing.chain_pitch', 'Hz & Cents'), idx: 1 },
+                      { x: 302, w: 116, tag: '3. FORMANTS', val: __alloT('stem.singing.chain_resonance', 'Tone & Ring'), idx: 2 },
+                      { x: 448, w: 122, tag: '4. PHRASING', val: __alloT('stem.singing.chain_phrasing', 'Vibrato & Ear'), idx: 3 }
+                    ].map(function(node) {
+                      var on = activeAcousticStage === node.idx;
+                      return h('g', { key: node.tag },
+                        h('rect', {
+                          x: node.x, y: 6, width: node.w, height: 42, rx: 9,
+                          fill: on ? 'rgba(244,63,94,0.32)' : 'rgba(22,8,24,0.88)',
+                          stroke: on ? '#fecdd3' : 'rgba(253,164,175,0.40)',
+                          strokeWidth: on ? 2 : 1.2
+                        }),
+                        h('text', { x: node.x + node.w / 2, y: 22, textAnchor: 'middle', fill: '#fecdd3', fontSize: 10.5, fontWeight: 800, fontFamily: 'system-ui, sans-serif' }, node.tag),
+                        h('text', { x: node.x + node.w / 2, y: 38, textAnchor: 'middle', fill: '#ffffff', fontSize: 11, fontWeight: 700, fontFamily: 'system-ui, sans-serif' }, node.val)
+                      );
+                    })
+                  );
+                  if (!(window.StemLab && window.StemLab.StudyStage)) return sg2d;
+                  var sgHc = (ctx.isContrast || ctx.theme === 'contrast' || (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('theme-contrast')));
+                  var sgModel = { sig: [activeAcousticStage, sgHc ? 1 : 0].join('|'), hc: sgHc, stage: activeAcousticStage };
+                  var sgCap = '3D vocal acoustic chain: Breath airflow → Pitch (f0) wave → Formant rings → Vibrato phrasing (drag to orbit).';
+                  var sgLeg = [
+                    { color: sgHc ? '#00ff66' : '#f43f5e', label: __alloT('stem.singing.study_leg_active', 'Active stage') },
+                    { color: sgHc ? '#00ffff' : '#9f1239', label: __alloT('stem.singing.study_leg_chain', 'Acoustic flow') },
+                    { color: sgHc ? '#ffff00' : '#fbbf24', label: __alloT('stem.singing.study_leg_wave', 'Pitch / vibrato') }
+                  ];
+                  return h('div', { style: { display: 'block', width: '100%', minWidth: 0 } },
+                    h(window.StemLab.StudyStage, {
+                      React: React, t: __alloT, name: 'singing', compareColumns: 420,
+                      cfg: SING_CHAIN_STUDY_CFG, height: 'clamp(215px,27vw,300px)', contrast: sgHc,
+                      editorLabel: __alloT('stem.singing.study_2d', '2D schematic'),
+                      title: __alloT('stem.singing.study_views', 'Vocal acoustic chain views'),
+                      views: [
+                        { label: __alloT('stem.singing.study_3d', '3D vocal chain'), description: sgCap, caption: sgCap, legend: sgLeg, model: sgModel },
+                        { label: __alloT('stem.singing.study_compare', 'Compare'), paired: true, description: sgCap, caption: sgCap, legend: sgLeg, model: sgModel }
+                      ]
+                    }, sg2d));
+                })()
               ),
               (!isSingAssessTab && !isSingLocked) && h('div', { className: 'sing-starter-bar', role: 'group', 'aria-label': __alloT('stem.singing.quick_starters_aria', 'Quick vocal studio sessions') },
                 h('span', { className: 'sing-starter-label' }, __alloT('stem.singing.quick_starters_label', 'Quick Sessions:')),

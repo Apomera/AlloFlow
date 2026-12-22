@@ -5,6 +5,7 @@
 // over a gradient, so this composites the worst case; pixel readings are in the lightdark report.
 // BEEHIVE_LD_DIR=<dir> runs against another copy, to show the failure on the old file.
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -58,7 +59,7 @@ describe('Beehive notes on checks that are not available yet', () => {
     ['self-review note', "(item.available ? (dk ? 'text-slate-300' : 'text-slate-600') : (dk ? '"],
     ['fair-test label', "(item.available ? cardTone : (dk ? 'border-slate-800 "],
   ])('%s is slate-400 in dark', (_n, head) => {
-    const i = src.indexOf(head);
+    const i = indexOfOrThrow(src, head);
     expect(i, head).toBeGreaterThan(0);
     expect(src.slice(i + head.length, i + head.length + 11)).toBe('text-slate-');
     expect(src.slice(i + head.length + 11, i + head.length + 14)).toBe('400');

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Round 31, debrief lane (db31), item 5.
 //  - The three start-up lines (seatbelt 1.0 s, scenario intro 1.5 s, "Take your time" 2.5 s) were
@@ -15,7 +16,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const TOOL = process.env.ROADREADY_SOURCE || 'stem_lab/stem_tool_roadready.js';
 const src = readFileSync(TOOL, 'utf8');
 function cut(a, b) {
-  const i = src.indexOf(a), j = i < 0 ? -1 : src.indexOf(b, i);
+  const i = indexOfOrThrow(src, a), j = i < 0 ? -1 : indexOfOrThrow(src, b, { from: i });
   if (i < 0 || j < 0) throw new Error('cannot find ' + a.trim().slice(0, 60));
   return src.slice(i, j);
 }
@@ -87,7 +88,7 @@ describe('Road Ready db31: hydroplaning and wildlife alerts are spoken as safety
   const linesAt = (block) => { const out = []; const rx = /speak\((?:__alloT\('[\w.]+',\s*)?'((?:[^'\\]|\\.)+)'\)?(?:,\s*'(\w+)')?(?:,\s*'(\w+)')?\)/g; let m; while ((m = rx.exec(block))) out.push({ text: m[1], category: m[2], priority: m[3] }); return out; };
 
   it('hydroplaning: a spoken line sits beside the alert, matches the safety word list and cuts in after a tip', () => {
-    const at = src.indexOf("showDriveAlert('Hydroplaning");
+    const at = indexOfOrThrow(src, "showDriveAlert('Hydroplaning");
     const lines = linesAt(src.slice(at, at + 400));
     expect(lines).toHaveLength(1);
     expect(lines[0].text).toMatch(/hydroplan/i);
@@ -105,7 +106,7 @@ describe('Road Ready db31: hydroplaning and wildlife alerts are spoken as safety
   });
 
   it('moose, deer and other animals: a line for each, spoken unless Ride-Along narrates its own', () => {
-    const at = src.indexOf("showDriveAlert('⚠️ ' + spawn.warn +");
+    const at = indexOfOrThrow(src, "showDriveAlert('⚠️ ' + spawn.warn +");
     const block = src.slice(at, at + 1200);
     const lines = linesAt(block);
     expect(lines.map((l) => l.text)).toEqual([

@@ -1463,7 +1463,7 @@ function FaqView(props) {
     className: "w-16 min-h-11 bg-transparent rounded-lg cursor-pointer accent-cyan-600"
   }), /*#__PURE__*/React.createElement("span", {
     "data-faq-speed-value": "true",
-    className: "text-xs font-bold text-slate-700 tabular-nums min-w-[2.5em] text-right"
+    className: "text-xs font-bold text-slate-700 tabular-nums min-w-[2.5em] text-end"
   }, Number(voiceSpeed || 1).toFixed(1), "×")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-label": t('common.stop') || 'Stop',

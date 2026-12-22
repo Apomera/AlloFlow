@@ -4,6 +4,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // 2026-11-17 (owner: "close the gap"): a finished Symbol Runner round in the app goes into the student's record, so a
 // teacher sees the rounds in Class Analytics once the student's file is loaded there.
@@ -149,21 +150,21 @@ describe('1 and 2. the panel records each finished round', () => {
 describe('3. the host hands the recorder to the game', () => {
   it('passes recordGameCompletion to Fluency Maze, and the Symbol Runner tab gets all of Fluency Maze\'s props', () => {
     const anti = read('AlloFlowANTI.txt');
-    const at = anti.indexOf('<FluencyMazeComponent');
+    const at = indexOfOrThrow(anti, '<FluencyMazeComponent');
     expect(at).toBeGreaterThan(0);
-    expect(anti.slice(at, anti.indexOf('/>', at))).toContain('recordGameCompletion={recordGameCompletion}');
+    expect(anti.slice(at, indexOfOrThrow(anti, '/>', { from: at }))).toContain('recordGameCompletion={recordGameCompletion}');
     expect(read('math_fluency_module.js')).toContain('return h(SymbolRunnerPanel, Object.assign({}, props, {');
   });
 });
 
 describe('4. Class Analytics shows the rounds', () => {
   const src = read('student_analytics_module.js');
-  const slice = (start, end) => { const a = src.indexOf(start); const b = src.indexOf(end, a); expect(a, start).toBeGreaterThan(0); return src.slice(a, b); };
+  const slice = (start, end) => { const a = indexOfOrThrow(src, start); const b = indexOfOrThrow(src, end, { from: a }); expect(a, start).toBeGreaterThan(0); return src.slice(a, b); };
 
   // 2026-11-17 (owner: "please fix the bug"): Class Analytics read 'timelineGame' and 'conceptSortGame', names no game
   // ever saved (Timeline and Concept Sort save as 'timeline' and 'conceptSort'), so those plays never showed.
   it('reads every game under the name the game saves it as', () => {
-    const map = src.slice(src.indexOf('        const typeMap = {'), src.indexOf('};', src.indexOf('        const typeMap = {')));
+    const map = src.slice(indexOfOrThrow(src, '        const typeMap = {'), indexOfOrThrow(src, '};', { from: indexOfOrThrow(src, '        const typeMap = {') }));
     const read = [...map.matchAll(/^\s+([A-Za-z]+): '([A-Za-z]+)'/gm)].map((m) => m[1]);
     expect(read).toEqual(expect.arrayContaining(['timeline', 'conceptSort', 'symbolRunner', 'memory', 'definitionDetective']));
     expect(read).not.toContain('timelineGame');

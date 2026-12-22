@@ -5,6 +5,10 @@
 
   var MAX_IMPORT_BYTES = 2 * 1024 * 1024;
   var MAX_BACKUP_BYTES = 512 * 1024;
+  var MAX_LIBRARY_BYTES = 256 * 1024;
+  var MAX_SAVED_TRAILS = 20;
+  var SAVED_TRAILS_KEY = 'alloflow-story-trail-teacher-library/1';
+  var PROTO_KEYS = { __proto__: 1, constructor: 1, prototype: 1 };
   var PRESETS = {
     sameRime: {
       title:'Rhyme pairs · Listen to the ending', subject:'phonics',
@@ -70,6 +74,18 @@
       words: '6 + 4, 7 + 3, 8 + 2, 5 + 5, 9 + 3, 4 + 3, 8 + 4, 6 + 2',
       seed: 'math-1'
     },
+    doubles: {
+      title: 'Doubles & Near-Doubles',
+      subject: 'math',
+      words: '3 + 4, 4 + 4, 4 + 5, 5 + 5, 5 + 6, 6 + 6, 6 + 7, 7 + 7',
+      seed: 'doubles-1'
+    },
+    openLineBridge: {
+      title: 'Bridge to 20 (Open Number Line)',
+      subject: 'math',
+      words: '14 + 8, 16 + 8, 17 + 6, 18 + 7, 21 - 5, 22 - 4, 24 - 7, 25 - 6',
+      seed: 'openline-1'
+    },
     scienceVocab: {
       title: 'Gr 3-5 Science Vocab',
       subject: 'vocab',
@@ -99,6 +115,12 @@
       subject: 'math',
       words: '3 × 4, 4 × 6, 6 × 3, 4 × 4, 6 × 5, 3 × 7, 4 × 8, 6 × 6',
       seed: 'times-1'
+    },
+    times789: {
+      title: 'Times Tables × 7, 8, 9',
+      subject: 'math',
+      words: '7 × 6, 7 × 7, 7 × 8, 8 × 8, 9 × 6, 9 × 7, 9 × 8, 9 × 9',
+      seed: 'times-789-1'
     },
     blends: {
       title: 'Consonant Blends',
@@ -200,6 +222,18 @@
       title: 'Compound words', subject: 'phonics',
       words: 'rainbow, raincoat, raindrop, snowman, snowball, snowflake, sunrise, sunset, sunlight', seed: 'focus-compound-1'
     },
+    compoundMore: {
+      title: 'Everyday compound words', subject: 'phonics',
+      words: 'backpack, bedroom, flowerpot, football, moonlight, notebook, playground, sunflower', seed: 'compound-base-1'
+    },
+    twoSyllableEveryday: {
+      title: 'Two-syllable everyday words', subject: 'phonics',
+      words: 'apple, paper, pencil, rabbit, table, teacher, turtle, window', seed: 'twosyl-base-1'
+    },
+    blendMinimalPairs: {
+      title: 'Short Vowels vs. Blends (Pairs)', subject: 'phonics',
+      words: 'pot, spot, bed, bend, sack, snack, vet, vest', seed: 'blends-pairs-1'
+    },
 
     wordRoots: {
       title: 'Roots and longer words',
@@ -213,6 +247,24 @@
       words: 'analyze, summarize, justify, contrast, evaluate, evidence, cautious, predict',
       seed: 'reason-1'
     },
+    communityVocab: {
+      title: 'Community & Landforms',
+      subject: 'vocab',
+      words: 'community | a place where people live, work, and help each other | Our ___ planted flowers at the park.\ncitizen | a member of a town, city, or country | Every ___ helps keep the streets clean.\ncoast | land right next to the sea or ocean | Waves rolled along the sandy ___.\ncanyon | a deep narrow valley with steep rocky sides | A river wound through the red rock ___.\ncountry | a nation with its own borders and people | Maps show the cities inside each ___.\ncapital | the city where a state or nation government meets | Our class visited the state ___ building.\ncounty | a smaller area inside a state with local services | The ___ fair opens every summer.\ncompass | a tool that shows north, south, east, and west | Hikers checked the ___ at the trail fork.',
+      seed: 'community-1'
+    },
+    mathVocab: {
+      title: 'Math Vocabulary',
+      subject: 'vocab',
+      words: 'product | the answer from equal groups, like 4 times 5 = 20 | The ___ of 4 and 5 is 20.\ndifference | how far apart two numbers are | The ___ between 12 and 7 is 5.\nmeasure | to find the size, length, or amount of something | Use a ruler to ___ the shelf.\nequal | having the same value or amount | Two halves make one ___ whole.\ntotal | the whole amount after putting groups together | The ___ number of seeds in both trays is 14.\nshape | the outline or form of something, like a square or circle | A triangle is a three-sided ___.\ndouble | two of the exact same number together | The ___ of 6 is 12.\ncircle | a round flat shape with no corners | Draw a ___ around the answer.',
+      seed: 'mathvocab-1'
+    },
+    teamworkVocab: {
+      title: 'Teamwork & Character',
+      subject: 'vocab',
+      words: 'honest | telling the truth even when it is hard | It takes courage to be ___ about a mistake.\ngrateful | feeling thankful for someone or something | We felt ___ for the warm cocoa after the walk.\ngenerous | happy to share time, help, or things with others | A ___ classmate lent an extra pencil.\nforgive | to stop being angry after someone says sorry | Friends learn to ___ small accidents.\ninclude | to welcome someone so they feel part of the group | Remember to ___ the new student in the game.\nfocus | to pay close attention to one task | Quiet music helps me ___ while reading.\nhelper | someone who lends a hand to get a job done | Today I am the table ___ for art supplies.\ngoal | something you aim to reach through practice | Our ___ is to read ten pages before Friday.',
+      seed: 'teamwork-1'
+    },
     sub20: {
       title: 'Subtract Within 20',
       subject: 'math',
@@ -224,6 +276,30 @@
       subject: 'math',
       words: '12 ÷ 3, 16 ÷ 4, 18 ÷ 3, 20 ÷ 4, 15 ÷ 5, 24 ÷ 6, 14 ÷ 2, 21 ÷ 7',
       seed: 'div-1'
+    },
+    divisionBig: {
+      title: 'Larger Division (27–40)',
+      subject: 'math',
+      words: '27 ÷ 9, 28 ÷ 7, 40 ÷ 8, 36 ÷ 6, 35 ÷ 5, 32 ÷ 4, 36 ÷ 4, 40 ÷ 4',
+      seed: 'div-big-1'
+    },
+    factFamilies20: {
+      title: 'Fact Families (Add & Subtract within 20)',
+      subject: 'math',
+      words: '6 + 7, 13 - 6, 8 + 6, 14 - 8, 9 + 7, 16 - 7, 8 + 7, 15 - 7',
+      seed: 'families-20-1'
+    },
+    skipCountMult: {
+      title: 'Skip-Count Multiplication (×2, ×5, ×10)',
+      subject: 'math',
+      words: '2 × 3, 2 × 7, 5 × 3, 5 × 5, 5 × 7, 10 × 4, 10 × 6, 10 × 8',
+      seed: 'skip-mult-1'
+    },
+    multDivInverse: {
+      title: 'Multiply & Divide Inverse Pairs',
+      subject: 'math',
+      words: '3 × 4, 12 ÷ 3, 4 × 5, 20 ÷ 4, 6 × 6, 36 ÷ 6, 5 × 8, 40 ÷ 5',
+      seed: 'mult-div-inv-1'
     }
   };
 
@@ -325,7 +401,11 @@
     var studentHtmlBtn = document.getElementById('st-export-student-html');
     var postcardBtn = document.getElementById('st-export-postcard');
     var worksheetBtn = document.getElementById('st-export-worksheet');
+    var familyCardBtn = document.getElementById('st-export-family-card');
+    var weekStripBtn = document.getElementById('st-export-week-strip');
+    var certBtn = document.getElementById('st-export-certificate');
     var prepBtn = document.getElementById('st-export-prep');
+    var quickStartBtn = document.getElementById('st-export-quickstart');
     var paperBtn = document.getElementById('st-export-paper');
     var paperChoice = document.getElementById('st-paper-choice');
     var paperBooks = document.getElementById('st-print-sound-stories');
@@ -718,6 +798,9 @@
         var go = mount.querySelector('[data-st-action="start-trail"]');
         if (go) go.focus();
       },
+      onRunChange: function (activeRun) {
+        renderPreviewStops(activeRun);
+      },
       onRunComplete: function () {
         if (exportBtn) exportBtn.disabled = false;
         if (trail && typeof trail.getCurrentRun === 'function') renderPreviewStops(trail.getCurrentRun());
@@ -801,20 +884,80 @@
         var lt = api.listeningTask(cfg.listening);
         if (lt && lt.title) extras.push('listening: ' + lt.title);
       }
-      setStatus('Applied "' + run.title + '" (' + run.words.length + ' items, seed ' + run.seedRaw + ', weather: ' + run.weather.label + (extras.length ? (' · ' + extras.join(' · ')) : '') + ').');
+      var qrNotice = '';
+      if (qrPanel && !qrPanel.hidden && typeof renderQrPanel === 'function') {
+        var qrRes = renderQrPanel(cfg, true);
+        qrNotice = qrRes.ok ? ' · QR updated' : (' · QR closed (' + qrRes.reason + ')');
+      }
+      setStatus('Applied "' + run.title + '" (' + run.words.length + ' items, seed ' + run.seedRaw + ', weather: ' + run.weather.label + (extras.length ? (' · ' + extras.join(' · ')) : '') + ')' + qrNotice + '.');
     }
+
+    var STARTER_KEYWORDS = {
+      make10: 'add addition plus sum ten frame',
+      doubles: 'add addition plus sum double near doubles ten frame',
+      sub20: 'subtract subtraction minus difference take away ten frame',
+      openLineBridge: 'add addition plus subtract subtraction minus open number line friendly ten',
+      timesTables: 'multiply multiplication times product array',
+      times789: 'multiply multiplication times product array nines',
+      division: 'divide division quotient equal groups share trays',
+      divisionBig: 'divide division quotient equal groups share trays',
+      multisyllabic: 'syllable syllables longer words',
+      past: 'past tense ed ending suffix',
+      addingIng: 'ing ending suffix',
+      verbPairs: 'past tense ed ing endings suffix',
+      plural: 'plurals s es ending suffix',
+      trigraphs: 'trigraph three letters tch dge igh',
+      rControlled: 'bossy r',
+      vowelTeams: 'long vowel long vowels',
+      stageBook: 'long vowel long vowels decodable storybook',
+      pupBook: 'decodable storybook',
+      kiteBook: 'decodable storybook',
+      chickBook: 'decodable storybook',
+      trainBook: 'decodable storybook',
+      bayBook: 'decodable storybook',
+      campBook: 'decodable storybook',
+      paradeBook: 'decodable storybook',
+      wordRoots: 'greek latin root roots affix affixes morphology',
+      silentE: 'long vowel magic vce',
+      communityVocab: 'social studies geography map neighborhood landforms',
+      mathVocab: 'geometry shapes arithmetic math words',
+      teamworkVocab: 'sel kindness friendship character emotions',
+      compoundMore: 'compound longer words two parts syllable',
+      twoSyllableEveryday: 'syllable syllables two beats longer words everyday',
+      blendMinimalPairs: 'minimal pairs cvc blend consonant blends short vowel',
+      factFamilies20: 'add addition plus subtract subtraction minus fact family inverse',
+      skipCountMult: 'multiply multiplication times skip count twos fives tens array',
+      multDivInverse: 'multiply multiplication divide division inverse fact family pairs'
+    };
 
     var starterSearch = document.getElementById('st-find-preset');
     var allStarters = document.getElementById('st-show-all');
     function filterStarters() {
-      function normalize(str) { return str.toLowerCase().replace(/[-–—/(),|.\n]+/g,' ').trim(); }
-      var query = normalize(starterSearch.value).split(/\s+/).filter(Boolean);
+      function markMath(str) {
+        return String(str || '').toLowerCase()
+          .replace(/(\d+)\s*(?:[×*]|x(?=\s*\d))\s*(\d+)/g, '$1__mul__$2')
+          .replace(/(\d+)\s*[÷/]\s*(\d+)/g, '$1__div__$2')
+          .replace(/(\d+)\s*\+\s*(\d+)/g, '$1__add__$2')
+          .replace(/(\d+)\s*[-−–]\s*(\d+)/g, '$1__sub__$2');
+      }
+      function unmarkMath(str) {
+        return str.replace(/__mul__/g, 'x').replace(/__div__/g, '/').replace(/__add__/g, '+').replace(/__sub__/g, '-');
+      }
+      function normalizeText(str) {
+        return String(str || '').toLowerCase().replace(/[-–—/(),|+×÷*.\n]+/g, ' ').trim();
+      }
+      function normalizeQuery(str) {
+        return unmarkMath(markMath(str).replace(/[-–—/(),|+×÷*.\n]+/g, ' ')).trim();
+      }
+      var query = normalizeQuery(starterSearch.value).split(/\s+/).filter(Boolean);
       var shown = 0;
       Array.prototype.forEach.call(document.querySelectorAll('.st-preset-group'), function (group) {
         var count = 0;
         Array.prototype.forEach.call(group.querySelectorAll('[data-st-preset]'), function (button) {
-          var p = PRESETS[button.getAttribute('data-st-preset')];
-          var haystack = normalize([group.getAttribute('aria-label'),button.textContent,p.title,p.subject,p.words].join(' '));
+          var key = button.getAttribute('data-st-preset');
+          var p = PRESETS[key];
+          var rawHay = [group.getAttribute('aria-label'), button.textContent, p.title, p.subject, p.words, STARTER_KEYWORDS[key] || ''].join(' ');
+          var haystack = (normalizeText(rawHay) + ' ' + normalizeQuery(rawHay)).trim();
           button.hidden = !query.every(function (part) {
             return part.length === 1 ? (' ' + haystack + ' ').indexOf(' ' + part + ' ') >= 0 : haystack.indexOf(part) >= 0;
           });
@@ -828,6 +971,13 @@
     }
     if (starterSearch && allStarters) {
       starterSearch.addEventListener('input', filterStarters);
+      starterSearch.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && starterSearch.value) {
+          ev.preventDefault();
+          starterSearch.value = '';
+          filterStarters();
+        }
+      });
       allStarters.addEventListener('click', function () { starterSearch.value = ''; filterStarters(); starterSearch.focus(); });
       filterStarters();
     }
@@ -882,30 +1032,510 @@
       });
     }
 
+    function buildStationLinkUrl(cfg, optRoute) {
+      var base = window.location ? window.location.href.split(/[?#]/)[0] : 'packets-story-trail.html';
+      var parts = [
+        'subject=' + encodeURIComponent(cfg.subject),
+        'title=' + encodeURIComponent(cfg.title),
+        'seed=' + encodeURIComponent(cfg.seed),
+        'words=' + encodeURIComponent(cfg.words)
+      ];
+      if (cfg.homeLang) parts.push('homelang=' + encodeURIComponent(cfg.homeLang));
+      if (cfg.listening) parts.push('listening=' + encodeURIComponent(cfg.listening));
+      if (cfg.story) parts.push('story=' + encodeURIComponent(cfg.story));
+      if (cfg.soundBook) parts.push('soundbook=' + encodeURIComponent(cfg.soundBook));
+      var route = Array.isArray(optRoute) && optRoute.length ? optRoute : null;
+      if (!route) {
+        var rKey = cfg.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, cfg.route) ? cfg.route : '';
+        var routeCfg = rKey ? Object.assign({}, cfg, ROUTE_CHOICES[rKey]) : cfg;
+        route = api.createStoryRun(Object.assign({}, routeCfg, { previousRoute: trail.getCottageState().lastRoute })).route;
+      }
+      parts.push('route=' + route.slice(0, 2).join('-'));
+      // Explicitly omit learner code name for classroom privacy.
+      return base + '#' + parts.join('&');
+    }
+
     if (copyLinkBtn) {
       copyLinkBtn.addEventListener('click', function () {
         var cfg = readConfigFromForm();
         if (!checkItems(cfg)) return;
-        var base = window.location ? window.location.href.split(/[?#]/)[0] : 'packets-story-trail.html';
-        var parts = [
-          'subject=' + encodeURIComponent(cfg.subject),
-          'title=' + encodeURIComponent(cfg.title),
-          'seed=' + encodeURIComponent(cfg.seed),
-          'words=' + encodeURIComponent(cfg.words)
-        ];
-        if (cfg.homeLang) parts.push('homelang=' + encodeURIComponent(cfg.homeLang));
-        if (cfg.listening) parts.push('listening=' + encodeURIComponent(cfg.listening));
-        if (cfg.story) parts.push('story=' + encodeURIComponent(cfg.story));
-        if (cfg.soundBook) parts.push('soundbook=' + encodeURIComponent(cfg.soundBook));
-        var route = api.createStoryRun(Object.assign({}, cfg, { previousRoute: trail.getCottageState().lastRoute })).route;
-        parts.push('route=' + route.slice(0, 2).join('-'));
-        // Explicitly omit learner code name for classroom privacy.
-        var url = base + '#' + parts.join('&');
+        var url = buildStationLinkUrl(cfg);
         copyLinkBtn.setAttribute('data-st-last-link', url);
         var ok = copyTextOffline(url);
         var note = (Object.keys(cfg.pictures).length || Object.keys(cfg.audioClips).length) ?
           ' To include your pictures or recordings, download the one-file student trail.' : '';
         setStatus((ok ? 'Copied station link without the student code name.' : ('Station link ready: ' + url)) + note);
+      });
+    }
+
+    var showQrBtn = document.getElementById('st-show-qr');
+    var qrPanel = document.getElementById('st-qr-panel');
+    function closeQrPanel(restoreFocus) {
+      if (!qrPanel) return;
+      qrPanel.hidden = true;
+      qrPanel.textContent = '';
+      if (showQrBtn) {
+        showQrBtn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus && typeof showQrBtn.focus === 'function') showQrBtn.focus();
+      }
+    }
+    function escPosterHtml(val) {
+      return String(val == null ? '' : val).replace(/[&<>"']/g, function (ch) {
+        return ch === '&' ? '&amp;' : (ch === '<' ? '&lt;' : (ch === '>' ? '&gt;' : (ch === '"' ? '&quot;' : '&#39;')));
+      });
+    }
+    var QR_POSTER_CSS = '@page{size:letter;margin:0.5in;}*{box-sizing:border-box;}body{font-family:Georgia,serif;color:#193f35;background:#f7f4eb;max-width:720px;margin:0 auto;padding:20px;line-height:1.4;}' +
+      '.poster{border:2.5px solid #146153;border-radius:14px;padding:22px 26px;background:#fff;text-align:center;margin-bottom:20px;break-inside:avoid;}' +
+      '.poster + .poster,.roster + .poster{break-before:page;page-break-before:always;}' +
+      '.roster{border:2.5px solid #146153;border-radius:14px;padding:20px 24px;background:#fff;text-align:left;margin-bottom:20px;break-inside:avoid;}' +
+      '.roster-title{margin:0 0 4px;font-size:1.55rem;line-height:1.18;color:#193f35;}' +
+      '.roster-table{width:100%;border-collapse:collapse;margin:12px 0 10px;font-family:system-ui,sans-serif;font-size:0.82rem;}' +
+      '.roster-table th,.roster-table td{border:1px solid #b9c8be;padding:6px 8px;text-align:left;vertical-align:top;}' +
+      '.roster-table th{background:#e7f0ea;color:#193f35;font-weight:700;}' +
+      '.roster-table code{background:#eef4f0;padding:1px 4px;border-radius:3px;color:#193f35;}' +
+      '.pin-tag{display:inline-block;margin-inline-start:6px;padding:1px 6px;border-radius:999px;background:#f7dfb0;border:1px solid #8c5a18;color:#3b281b;font-size:0.7rem;font-weight:700;}' +
+      '.eyebrow{margin:0 0 4px;font-family:system-ui,sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#146153;}' +
+      'h1,h2.poster-title{margin:0 0 6px;font-size:1.75rem;line-height:1.15;color:#193f35;}' +
+      '.meta{margin:0 0 10px;font-family:system-ui,sans-serif;font-size:0.9rem;color:#3c5247;}' +
+      '.bilingual-note{display:block;width:fit-content;margin:4px auto 12px;padding:4px 12px;font-family:system-ui,sans-serif;font-size:0.92rem;font-weight:600;background:#f2f7f3;border-inline-start:3px solid #146153;border-radius:4px;}' +
+      '.qr-frame{display:block;width:fit-content;margin:10px auto 12px;padding:12px;border:2px solid #193f35;border-radius:10px;background:#fff;}' +
+      '.qr-frame svg{display:block;width:min(3.1in,100%);height:auto;margin:0 auto;}' +
+      '.qr-miss{margin:10px auto;max-width:22rem;padding:12px;border:1.5px dashed #8a7c66;border-radius:8px;font-family:system-ui,sans-serif;font-size:0.9rem;color:#505b50;}' +
+      '.scan-note{margin:0 auto 12px;max-width:34rem;font-family:system-ui,sans-serif;font-size:0.95rem;color:#213d34;}' +
+      '.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0 14px;}' +
+      '.chip{font-family:system-ui,sans-serif;font-size:0.84rem;border:1px solid #8ab09d;border-radius:999px;padding:2px 10px;background:#f2f7f3;color:#193f35;}' +
+      '.chip-more{font-style:italic;}' +
+      '.url-box{margin:8px auto 0;padding:6px 10px;border:1px solid #c9d2cc;border-radius:6px;background:#f9faf8;font-family:ui-monospace,Consolas,monospace;font-size:0.7rem;color:#3c5247;word-break:break-all;text-align:left;max-width:100%;}' +
+      '.foot{margin:12px 0 0;font-family:system-ui,sans-serif;font-size:0.76rem;color:#505b50;border-top:1px solid #d2d9d4;padding-top:8px;}' +
+      '@media print{body{background:#fff;padding:0;max-width:none;}.poster,.roster{box-shadow:none;margin-bottom:0;}}' +
+      '@media screen and (max-width:520px){body{padding:10px;}.poster,.roster{padding:14px;}h1,h2.poster-title,.roster-title{font-size:1.35rem;}.roster-table,.roster-table thead,.roster-table tbody,.roster-table tr,.roster-table td{display:block;}.roster-table thead{display:none;}.roster-table tr{border:1px solid #b9c8be;border-radius:6px;margin-bottom:8px;padding:4px 6px;}.roster-table td{border:0;padding:2px 0;}}' +
+      '@media (forced-colors:active){.poster,.roster,.roster-table th,.roster-table td,.pin-tag,.qr-frame,.qr-miss,.chip,.bilingual-note,.url-box{border-color:CanvasText;}}';
+    function buildQrPosterArticleHtml(cfg, svgMarkup, url, eyebrowText, useH2) {
+      var subjLabel = cfg.subject === 'math' ? 'Math facts' : (cfg.subject === 'vocab' ? 'Vocabulary' : 'Phonics & words');
+      var items = api.lessonItems(cfg.subject, cfg.words);
+      var rKey = cfg.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, cfg.route) ? cfg.route : '';
+      var routeCfg = rKey ? Object.assign({}, cfg, ROUTE_CHOICES[rKey]) : cfg;
+      var runPreview = api.createStoryRun(Object.assign({}, routeCfg, { previousRoute: trail.getCottageState().lastRoute }));
+      var routeLabel = (runPreview.scenes || []).map(function (s) { return s.title || s.id; }).join(' \u2192 ');
+      var shown = items.slice(0, 16);
+      var chips = shown.map(function (it) { return '<span class="chip">' + escPosterHtml(it) + '</span>'; }).join('') +
+        (items.length > 16 ? ('<span class="chip chip-more">+' + (items.length - 16) + ' more</span>') : '');
+      var langMap = api.HOME_ENCOURAGEMENT || {};
+      var langPack = (cfg.homeLang && Object.prototype.hasOwnProperty.call(langMap, cfg.homeLang)) ? langMap[cfg.homeLang] : null;
+      var greetHtml = (langPack && langPack.greet)
+        ? ('<p class="bilingual-note" lang="' + escPosterHtml(cfg.homeLang) + '" dir="' + escPosterHtml(langPack.dir || 'ltr') + '" data-st-poster-bilingual="' + escPosterHtml(cfg.homeLang) + '">' + escPosterHtml(langPack.greet) + '</p>')
+        : '';
+      var titleStr = cfg.title || 'Story Trail Station';
+      var headingTag = useH2 ? ('<h2 class="poster-title">' + escPosterHtml(titleStr) + '</h2>') : ('<h1>' + escPosterHtml(titleStr) + '</h1>');
+      var qrBlock = svgMarkup
+        ? ('<div class="qr-frame" data-st-poster-qr="1">' + svgMarkup + '</div>')
+        : '<p class="qr-miss" data-st-poster-qr-miss="1">This trail link is too long for a single QR code. Use the URL below or shorten the list.</p>';
+      return '<article class="poster">' +
+        '<p class="eyebrow">' + escPosterHtml(eyebrowText) + '</p>' +
+        headingTag +
+        '<p class="meta">' + escPosterHtml(subjLabel) + ' &middot; ' + items.length + ' item' + (items.length === 1 ? '' : 's') + ' &middot; Seed <code>' + escPosterHtml(cfg.seed) + '</code>' + (routeLabel ? (' &middot; ' + escPosterHtml(routeLabel)) : '') + '</p>' +
+        greetHtml +
+        qrBlock +
+        '<p class="scan-note">Scan with a tablet or camera to open this exact trail on the same site. No student names, accounts, or audio files are stored in this code.</p>' +
+        '<div class="chips" data-st-poster-items="1">' + chips + '</div>' +
+        '<div class="url-box">' + escPosterHtml(url) + '</div>' +
+        '<p class="foot">Offline printable station poster made with zero AI and zero student identifiers.</p>' +
+        '</article>';
+    }
+    function downloadFiveDayQrStripForConfig(cfg, reportFn) {
+      if (typeof window.qrcode !== 'function') {
+        reportFn('Offline QR generator is unavailable on this page.');
+        return false;
+      }
+      var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'trail';
+      var name = 'Packets-5day-qr-strip-' + slug + '-' + todayIso() + '.html';
+      try {
+        var html = buildFiveDayQrStripHtml(cfg);
+        var ok = downloadText(name, html, 'text/html;charset=utf-8');
+        reportFn(ok ? ('Saved 5-day QR strip ' + name + ' (no student code name).') : 'Download unavailable in this browser.');
+        return ok;
+      } catch (_) {
+        reportFn('5-day QR strip download unavailable in this browser.');
+        return false;
+      }
+    }
+    function buildTeacherQuickStartHtml() {
+      return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; img-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+        '<meta name="referrer" content="no-referrer">' +
+        '<title>Story Trail — Teacher Quick-Start Card</title>' +
+        '<style>@page{size:letter;margin:0.45in;}*{box-sizing:border-box;}body{font-family:system-ui,-apple-system,sans-serif;color:#193f35;background:#f7f4eb;max-width:780px;margin:0 auto;padding:18px;line-height:1.4;}' +
+        '.card{background:#fff;border:2.5px solid #146153;border-radius:12px;padding:18px 22px;}' +
+        'header{border-bottom:2px solid #146153;padding-bottom:8px;margin-bottom:12px;}' +
+        'h1{margin:0 0 3px;font:700 1.45rem/1.15 Georgia,serif;color:#193f35;}' +
+        '.meta{margin:0;font-size:0.86rem;color:#3c5247;}' +
+        '.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}' +
+        '.box{border:1.5px solid #8ab09d;border-radius:8px;padding:10px 12px;background:#fcfdfb;break-inside:avoid;}' +
+        '.box h2{margin:0 0 6px;font-size:0.94rem;color:#146153;}' +
+        '.box ul,.box ol{margin:0;padding-left:18px;font-size:0.82rem;}' +
+        '.box li{margin-bottom:3px;}' +
+        'kbd{display:inline-block;min-width:1.4em;padding:0 4px;border:1px solid #4a6b5e;border-radius:4px;background:#fff;font-family:ui-monospace,Consolas,monospace;font-size:0.78rem;font-weight:700;text-align:center;}' +
+        '.wide{grid-column:1 / -1;}' +
+        'code{font-family:ui-monospace,Consolas,monospace;font-size:0.74rem;background:#eef4f0;padding:1px 4px;border-radius:3px;}' +
+        '.foot{margin:12px 0 0;padding-top:8px;border-top:1px solid #d2d9d4;font-size:0.76rem;color:#505b50;}' +
+        '@media print{body{background:#fff;padding:0;max-width:none;}}' +
+        '@media screen and (max-width:600px){body{padding:10px;}.card{padding:14px;}.grid{grid-template-columns:1fr;}}' +
+        '@media (forced-colors:active){.card,.box,kbd,header{border-color:CanvasText;}}' +
+        '</style></head><body><main><article class="card">' +
+        '<header><h1>Wordwright\'s Cottage &amp; Story Trail — Quick-Start Card</h1>' +
+        '<p class="meta">Offline classroom reference sheet &middot; Zero AI &middot; Zero accounts &middot; Keep beside teacher desk or station tablet</p></header>' +
+        '<div class="grid">' +
+        '<section class="box"><h2>Keyboard shortcuts</h2><ul>' +
+        '<li><kbd>1</kbd>–<kbd>4</kbd> Select an answer choice</li>' +
+        '<li><kbd>H</kbd> Hear a clue, definition, or word audio</li>' +
+        '<li><kbd>B</kbd> Play the sound-by-sound blend wave</li>' +
+        '<li><kbd>S</kbd> Show the math visual strategy model</li>' +
+        '<li><kbd>N</kbd> Advance to the next trial or stop</li>' +
+        '<li><kbd>Esc</kbd> Close open dialogs/QR or clear search</li>' +
+        '</ul></section>' +
+        '<section class="box"><h2>Reading &amp; comfort toggles</h2><ul>' +
+        '<li><strong>Sound:</strong> Gentle progress chimes</li>' +
+        '<li><strong>Kokoro voice:</strong> Spoken directions &amp; feedback</li>' +
+        '<li><strong>0.8&times; pace:</strong> Slower playback speed</li>' +
+        '<li><strong>Calm paper:</strong> Quieter layout, fewer visuals</li>' +
+        '<li><strong>Reduced motion:</strong> Stops animations (honors OS)</li>' +
+        '<li><strong>Large print:</strong> Larger text everywhere</li>' +
+        '<li><strong>Wide spacing:</strong> Extra letter, word, and line space</li>' +
+        '<li><strong>Warm dusk:</strong> Low-glare dark pine theme</li>' +
+        '</ul></section>' +
+        '<section class="box"><h2>5-minute station setup</h2><ol>' +
+        '<li>Choose a starter preset (57 built-in) or enter custom items.</li>' +
+        '<li>Save, pin, filter, or share favorites in <strong>My saved trails</strong> (up to 20; export single trails or print right from any row).</li>' +
+        '<li>Click <strong>Show station QR</strong> for a live code, SVG, wall poster, or 5-day QR strip.</li>' +
+        '<li>Or click <strong>Download offline student trail</strong> for a single self-contained file with Kokoro audio built in.</li>' +
+        '<li>Print <strong>Prep sheet</strong> for the key, <strong>Family card</strong> to send home, or <strong>Certificate</strong> (cumulative mastered words) to celebrate effort.</li>' +
+        '</ol></section>' +
+        '<section class="box"><h2>Privacy &amp; offline guarantees</h2><ul>' +
+        '<li>Zero network calls (<code>connect-src \'none\'</code>); zero AI.</li>' +
+        '<li>No accounts, cookies, or trackers.</li>' +
+        '<li>Student code names are omitted from station links, QR codes, saved trails, and all printables.</li>' +
+        '<li>Printable HTML sheets disable all scripts (<code>script-src \'none\'</code>) and send <code>no-referrer</code>.</li>' +
+        '</ul></section>' +
+        '<section class="box wide"><h2>Browser storage &amp; cross-tab sync</h2><ul>' +
+        '<li><code>alloflow-story-trail-cottage/1</code> — Keepsake pieces, rooms, weather, and tricky words (syncs when idle at cottage home).</li>' +
+        '<li><code>alloflow-story-trail-udl/1</code> — Comfort and playback speed toggles (syncs live across tabs).</li>' +
+        '<li><code>alloflow-story-trail-teacher-library/1</code> — Up to 20 saved teacher trails without student code names (syncs live across tabs).</li>' +
+        '</ul></section>' +
+        '</div>' +
+        '<p class="foot">Made offline with zero AI and zero student identifiers. Back up progress anytime with <strong>Save cottage backup (.json)</strong> or <strong>Export library (.json)</strong>.</p>' +
+        '</article></main></body></html>';
+    }
+    function buildStationQrPosterHtml(cfg, svgMarkup, url) {
+      var titleStr = cfg.title || 'Story Trail Station';
+      return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; img-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+        '<meta name="referrer" content="no-referrer">' +
+        '<title>' + escPosterHtml(titleStr) + ' — Station QR Poster</title>' +
+        '<style>' + QR_POSTER_CSS + '</style></head><body><main>' +
+        buildQrPosterArticleHtml(cfg, svgMarkup, url, "Wordwright's Cottage & Story Trail", false) +
+        '</main></body></html>';
+    }
+    var SHORT_STOP_LABELS = { brook: 'Brook', train: 'Express', crates: 'Dock', garden: 'Orchard', lantern: 'Lantern' };
+    function shortRouteText(scenes) {
+      return (scenes || []).map(function (s) { return SHORT_STOP_LABELS[s.id] || s.title || s.id; }).join(' \u2192 ');
+    }
+    function buildBatchQrPacketHtml(list) {
+      var skipped = 0;
+      var rosterRows = [];
+      var articles = list.map(function (item, idx) {
+        var url = buildStationLinkUrl(item);
+        var built = createQrSvg(url, 260, 'QR code for station ' + (idx + 1) + ': ' + (item.title || 'Story Trail') + ' (no student code name included)');
+        var markup = '';
+        if (built.svg) {
+          markup = serializeSvgMarkup(built.svg);
+        } else {
+          skipped += 1;
+        }
+        if (list.length >= 2) {
+          var rKeyI = item.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, item.route) ? item.route : '';
+          var rCfgI = rKeyI ? Object.assign({}, item, ROUTE_CHOICES[rKeyI]) : item;
+          var rPrevI = api.createStoryRun(Object.assign({}, rCfgI, { previousRoute: trail.getCottageState().lastRoute }));
+          var subjI = item.subject === 'math' ? 'Math facts' : (item.subject === 'vocab' ? 'Vocabulary' : 'Phonics');
+          var cntI = api.lessonItems(item.subject, item.words).length;
+          rosterRows.push('<tr><td>' + (idx + 1) + '</td><td><strong>' + escPosterHtml(item.title || 'Story Trail') + '</strong>' + (item.pinned ? '<span class="pin-tag">Pinned</span>' : '') + '</td><td>' + escPosterHtml(subjI) + '</td><td>' + escPosterHtml(shortRouteText(rPrevI.scenes)) + '</td><td><code>' + escPosterHtml(item.seed || '') + '</code></td><td>' + cntI + (built.svg ? '' : ' (URL only)') + '</td></tr>');
+        }
+        return buildQrPosterArticleHtml(item, markup, url, "Wordwright's Cottage & Story Trail · Station " + (idx + 1) + ' of ' + list.length, true);
+      });
+      var rosterHtml = list.length >= 2
+        ? ('<section class="roster" data-st-batch-roster="1" aria-label="Station roster summary">' +
+          '<p class="eyebrow">Wordwright\'s Cottage &amp; Story Trail &middot; Teacher Clipboard Index</p>' +
+          '<h1 class="roster-title">Saved Station Roster (' + list.length + ' stations)</h1>' +
+          '<p class="meta">Print this cover sheet for your clipboard, then post each QR station page around the room. No student names, accounts, or audio files are included.</p>' +
+          '<table class="roster-table"><thead><tr><th scope="col">#</th><th scope="col">Station</th><th scope="col">Subject</th><th scope="col">Route</th><th scope="col">Seed</th><th scope="col">Items</th></tr></thead><tbody>' +
+          rosterRows.join('') +
+          '</tbody></table>' +
+          '<p class="foot">Offline printable station roster made with zero AI and zero student identifiers.</p>' +
+          '</section>')
+        : ('<h1 class="sr-only">Saved Station QR Posters (' + list.length + ' station)</h1>');
+      var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; img-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+        '<meta name="referrer" content="no-referrer">' +
+        '<title>Saved Station QR Posters (' + list.length + ')</title>' +
+        '<style>' + QR_POSTER_CSS + '.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}</style></head><body><main>' +
+        rosterHtml +
+        articles.join('') + '</main></body></html>';
+      return { html: html, count: list.length, skipped: skipped };
+    }
+    var QR_SVG_NS = 'http://www.w3.org/2000/svg';
+    function createQrSvg(url, sizePx, ariaLabel) {
+      if (typeof window.qrcode !== 'function') return { svg: null, reason: 'offline QR unavailable', len: url.length };
+      var qr;
+      try {
+        qr = window.qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+      } catch (_) {
+        return { svg: null, reason: 'link too long for QR', len: url.length };
+      }
+      var count = qr.getModuleCount();
+      var pad = 4, size = count + pad * 2;
+      var svg = document.createElementNS(QR_SVG_NS, 'svg');
+      svg.setAttribute('xmlns', QR_SVG_NS);
+      svg.setAttribute('viewBox', '0 0 ' + size + ' ' + size);
+      svg.setAttribute('width', String(sizePx));
+      svg.setAttribute('height', String(sizePx));
+      svg.setAttribute('class', 'st-qr-svg');
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', ariaLabel);
+      var bg = document.createElementNS(QR_SVG_NS, 'rect');
+      bg.setAttribute('width', String(size));
+      bg.setAttribute('height', String(size));
+      bg.setAttribute('fill', '#FFFFFF');
+      svg.appendChild(bg);
+      var d = '';
+      for (var r = 0; r < count; r++) {
+        for (var c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) d += 'M' + (c + pad) + ',' + (r + pad) + 'h1v1h-1z';
+        }
+      }
+      var pathEl = document.createElementNS(QR_SVG_NS, 'path');
+      pathEl.setAttribute('d', d);
+      pathEl.setAttribute('fill', '#193f35');
+      svg.appendChild(pathEl);
+      return { svg: svg, reason: '', len: url.length };
+    }
+    function serializeSvgMarkup(svg) {
+      var SerializerCtor = window.XMLSerializer || (typeof XMLSerializer === 'function' ? XMLSerializer : null);
+      if (!SerializerCtor || !svg) return '';
+      var svgText = new SerializerCtor().serializeToString(svg);
+      if (svgText.indexOf('xmlns=') < 0) svgText = svgText.replace('<svg', '<svg xmlns="' + QR_SVG_NS + '"');
+      return svgText;
+    }
+    function downloadQrPosterForConfig(cfg, reportFn) {
+      var url = buildStationLinkUrl(cfg);
+      var built = createQrSvg(url, 260, 'QR code for station link ' + (cfg.title || 'Story Trail') + ' (no student code name included)');
+      if (!built.svg) {
+        reportFn(built.reason === 'offline QR unavailable'
+          ? 'Offline QR generator is unavailable on this page. Use Copy link instead.'
+          : 'This trail link is too long for a single QR code. Shorten the list or use Copy link.');
+        return false;
+      }
+      var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'trail';
+      var name = 'Packets-station-qr-poster-' + slug + '-' + todayIso() + '.html';
+      try {
+        var svgText = serializeSvgMarkup(built.svg);
+        if (!svgText) { reportFn('Poster download unavailable in this browser.'); return false; }
+        var ok = downloadText(name, buildStationQrPosterHtml(cfg, svgText, url), 'text/html;charset=utf-8');
+        reportFn(ok ? ('Saved printable QR poster ' + name + ' (no student code name).') : 'Download unavailable in this browser.');
+        return ok;
+      } catch (_) {
+        reportFn('Poster download unavailable in this browser.');
+        return false;
+      }
+    }
+    function buildFiveDayQrStripHtml(cfg) {
+      var subjLabel = cfg.subject === 'math' ? 'Math facts' : (cfg.subject === 'vocab' ? 'Vocabulary' : 'Phonics & words');
+      var baseSeed = String(cfg.seed || 'week-trail').trim().replace(/-\d+$/, '').slice(0, 32) || 'week-trail';
+      var titleStr = cfg.title || 'Story Trail Week';
+      var langMap = api.HOME_ENCOURAGEMENT || {};
+      var langPack = (cfg.homeLang && Object.prototype.hasOwnProperty.call(langMap, cfg.homeLang)) ? langMap[cfg.homeLang] : null;
+      var greetHtml = (langPack && langPack.greet)
+        ? ('<p class="bilingual-note" lang="' + escPosterHtml(cfg.homeLang) + '" dir="' + escPosterHtml(langPack.dir || 'ltr') + '" data-st-qr-week-bilingual="' + escPosterHtml(cfg.homeLang) + '">' + escPosterHtml(langPack.greet) + '</p>')
+        : '';
+      var prevRoute = trail.getCottageState().lastRoute;
+      var rKey = cfg.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, cfg.route) ? cfg.route : '';
+      var denseFound = false;
+      var dayCards = [];
+      for (var d = 1; d <= 5; d++) {
+        var dSeed = baseSeed + '-' + d;
+        var dCfg = {
+          subject: cfg.subject,
+          words: cfg.words,
+          seed: dSeed,
+          title: titleStr,
+          homeLang: cfg.homeLang || '',
+          listening: cfg.listening || '',
+          story: cfg.story || '',
+          soundBook: cfg.soundBook || '',
+          route: rKey
+        };
+        var runCfg = rKey ? Object.assign({}, dCfg, ROUTE_CHOICES[rKey]) : dCfg;
+        var dRun = api.createStoryRun(Object.assign({}, runCfg, { previousRoute: prevRoute }));
+        prevRoute = dRun.route;
+        var dayUrl = buildStationLinkUrl(dCfg, dRun.route);
+        if (dayUrl.length > 700) denseFound = true;
+        var built = createQrSvg(dayUrl, 160, 'Day ' + d + ' QR code for ' + titleStr + ', seed ' + dSeed + ' (no student code name)');
+        var qrBody = '';
+        if (built.svg) {
+          var markup = serializeSvgMarkup(built.svg);
+          qrBody = markup ? ('<div class="qr-box">' + markup + '</div>') : '<p class="qr-miss">QR unavailable in this browser.</p>';
+        } else {
+          qrBody = '<p class="qr-miss">' + escPosterHtml(built.reason === 'offline QR unavailable' ? 'Offline QR unavailable.' : 'Link too long for QR.') + '</p>';
+        }
+        var allWords = Array.isArray(dRun.words) ? dRun.words : [];
+        var focus = allWords.length <= 4 ? allWords.slice() : [];
+        if (!focus.length) {
+          var offset = ((d - 1) * 4) % allWords.length;
+          for (var fi = 0; fi < 4; fi++) focus.push(allWords[(offset + fi) % allWords.length]);
+        }
+        var chips = focus.map(function (w) { return '<span class="chip">' + escPosterHtml(w) + '</span>'; }).join('');
+        var rText = shortRouteText(dRun.scenes);
+        var keepsake = (dRun.reward && dRun.reward.name) ? dRun.reward.name : 'Cottage Piece';
+        dayCards.push(
+          '<section class="day" data-st-qr-day="' + d + '">' +
+          '<h2>&#9744; Day ' + d + '</h2>' +
+          '<p class="d-seed">Seed: <code>' + escPosterHtml(dSeed) + '</code></p>' +
+          qrBody +
+          '<p class="d-meta">' + escPosterHtml(rText) + '</p>' +
+          '<div class="chips">' + chips + '</div>' +
+          '<p class="d-note"><strong>Keepsake:</strong> ' + escPosterHtml(keepsake) + '</p>' +
+          '</section>'
+        );
+      }
+      var denseNote = denseFound
+        ? '<p class="dense-note" data-st-qr-dense="1">Tip: These vocabulary definitions create dense QR codes. Zoom in when printing, or print one Station QR Poster per day if a tablet camera needs a larger square.</p>'
+        : '';
+      return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'; img-src \'none\'; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">' +
+        '<meta name="referrer" content="no-referrer">' +
+        '<title>' + escPosterHtml(titleStr) + ' — 5-Day QR Station Strip</title>' +
+        '<style>@page{size:letter landscape;margin:0.36in;}*{box-sizing:border-box;}body{font-family:Georgia,serif;color:#193f35;background:#fff;max-width:1020px;margin:0 auto;padding:14px;line-height:1.3;}' +
+        'header{margin-bottom:8px;}h1{margin:0 0 3px;font-size:1.35rem;color:#193f35;}' +
+        '.meta{margin:0;font-family:system-ui,sans-serif;font-size:0.84rem;color:#3c5247;}' +
+        '.bilingual-note{display:inline-block;margin:6px 0 6px;padding:3px 10px;font-family:system-ui,sans-serif;font-size:0.86rem;font-weight:600;background:#f2f7f3;border-inline-start:3px solid #146153;border-radius:4px;}' +
+        '.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px;}' +
+        '.day{display:flex;flex-direction:column;border:1.8px solid #146153;border-radius:8px;padding:8px 7px;background:#fcfdfb;text-align:center;break-inside:avoid;}' +
+        '.day h2{margin:0 0 3px;font-size:1rem;color:#146153;}' +
+        '.d-seed{margin:0 0 5px;font-family:system-ui,sans-serif;font-size:0.72rem;color:#3c5247;}' +
+        '.d-seed code{background:#eef4f0;padding:1px 4px;border-radius:3px;color:#193f35;}' +
+        '.qr-box{display:flex;justify-content:center;padding:4px;border:1px solid #8ab09d;border-radius:6px;background:#fff;margin:0 auto 5px;}' +
+        '.qr-box svg{display:block;width:100%;max-width:160px;height:auto;}' +
+        '.qr-miss{margin:10px 0;padding:8px 4px;border:1px dashed #8a7c66;border-radius:6px;font-family:system-ui,sans-serif;font-size:0.74rem;color:#505b50;}' +
+        '.d-meta{margin:0 0 4px;font-family:system-ui,sans-serif;font-size:0.68rem;color:#3c5247;}' +
+        '.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:4px 0;}' +
+        '.chip{border:1px solid #8ab09d;border-radius:999px;padding:1px 6px;font-family:system-ui,sans-serif;font-size:0.7rem;background:#f2f7f3;}' +
+        '.d-note{margin:auto 0 0;padding-top:5px;font-family:system-ui,sans-serif;font-size:0.68rem;color:#213d34;}' +
+        '.dense-note{margin:8px 0 0;padding:5px 10px;border:1px dashed #8c5a18;border-radius:6px;background:#fcf5e4;font-family:system-ui,sans-serif;font-size:0.76rem;color:#3b281b;}' +
+        '.foot{margin-top:9px;font-family:system-ui,sans-serif;font-size:0.72rem;color:#505b50;border-top:1px solid #d2d9d4;padding-top:5px;}' +
+        '@media screen and (max-width:760px){.strip{grid-template-columns:1fr;}.qr-box svg{max-width:200px;}}' +
+        '@media (forced-colors:active){.day,.qr-box,.qr-miss,.chip,.bilingual-note,.dense-note{border-color:CanvasText;}}' +
+        '</style></head><body><main><header>' +
+        '<h1>5-Day QR Station Strip: ' + escPosterHtml(titleStr) + '</h1>' +
+        '<p class="meta">' + escPosterHtml(subjLabel) + ' &middot; Scan each day\'s code and check it off after finishing your trail</p>' +
+        '</header>' + greetHtml + '<div class="strip" data-st-qr-week-strip="1">' + dayCards.join('') + '</div>' + denseNote +
+        '<p class="foot">Offline weekly QR strip made with zero AI, zero accounts, and zero student identifiers. Audio clips are omitted.</p>' +
+        '</main></body></html>';
+    }
+    function renderQrPanel(cfg, isAutoRefresh) {
+      if (!qrPanel || !showQrBtn) return { ok: false, reason: 'unavailable' };
+      var url = buildStationLinkUrl(cfg);
+      var built = createQrSvg(url, 200, 'QR code for station link ' + cfg.title + ' (no student code name included)');
+      if (!built.svg) {
+        if (isAutoRefresh) closeQrPanel(false);
+        setStatus(built.reason === 'offline QR unavailable'
+          ? 'Offline QR generator is unavailable on this page. Use Copy station link instead.'
+          : 'This trail link is too long for a single QR code. Shorten the list or use Copy station link.');
+        return { ok: false, reason: built.reason };
+      }
+      var svg = built.svg;
+      qrPanel.textContent = '';
+      var info = document.createElement('div');
+      info.className = 'st-qr-info';
+      var heading = document.createElement('strong');
+      heading.textContent = 'Station link QR (no student code name)';
+      info.appendChild(heading);
+      var hint = document.createElement('p');
+      hint.className = 'hint';
+      hint.textContent = 'Scan with a tablet or camera to open this exact trail on the same site. Audio clips and student code names are omitted.';
+      info.appendChild(hint);
+      var urlOut = document.createElement('code');
+      urlOut.className = 'st-qr-url';
+      urlOut.setAttribute('data-st-qr-url', '1');
+      urlOut.setAttribute('tabindex', '0');
+      urlOut.setAttribute('role', 'region');
+      urlOut.setAttribute('aria-label', 'Station link URL');
+      urlOut.textContent = url;
+      info.appendChild(urlOut);
+      var btnRow = document.createElement('div');
+      btnRow.className = 'btn-row st-saved-actions';
+      var saveSvgBtn = document.createElement('button');
+      saveSvgBtn.type = 'button';
+      saveSvgBtn.className = 'btn btn-small';
+      saveSvgBtn.setAttribute('data-st-save-qr', '1');
+      saveSvgBtn.textContent = 'Save QR (.svg)';
+      saveSvgBtn.addEventListener('click', function () {
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'trail';
+        var name = 'Packets-station-qr-' + slug + '-' + todayIso() + '.svg';
+        try {
+          var svgText = serializeSvgMarkup(svg);
+          if (!svgText) { setStatus('SVG download unavailable in this browser.'); return; }
+          var ok = downloadText(name, svgText, 'image/svg+xml;charset=utf-8');
+          setStatus(ok ? ('Saved station QR ' + name + ' (no student code name).') : 'Download unavailable in this browser.');
+        } catch (_) {
+          setStatus('SVG download unavailable in this browser.');
+        }
+      });
+      var savePosterBtn = document.createElement('button');
+      savePosterBtn.type = 'button';
+      savePosterBtn.className = 'btn btn-small';
+      savePosterBtn.setAttribute('data-st-qr-poster', '1');
+      savePosterBtn.textContent = 'Print QR poster (.html)';
+      savePosterBtn.addEventListener('click', function () { downloadQrPosterForConfig(cfg, setStatus); });
+      var saveWeekQrBtn = document.createElement('button');
+      saveWeekQrBtn.type = 'button';
+      saveWeekQrBtn.className = 'btn btn-small';
+      saveWeekQrBtn.setAttribute('data-st-qr-week-strip', '1');
+      saveWeekQrBtn.textContent = 'Print 5-day QR strip (.html)';
+      saveWeekQrBtn.addEventListener('click', function () { downloadFiveDayQrStripForConfig(cfg, setStatus); });
+      var cpBtn = document.createElement('button');
+      cpBtn.type = 'button';
+      cpBtn.className = 'btn btn-small';
+      cpBtn.textContent = 'Copy link';
+      cpBtn.addEventListener('click', function () {
+        setStatus(copyTextOffline(url) ? 'Copied station link without the student code name.' : ('Station link ready: ' + url));
+      });
+      var closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'btn btn-small';
+      closeBtn.textContent = 'Close QR';
+      closeBtn.addEventListener('click', function () { closeQrPanel(true); });
+      btnRow.appendChild(savePosterBtn);
+      btnRow.appendChild(saveWeekQrBtn);
+      btnRow.appendChild(saveSvgBtn);
+      btnRow.appendChild(cpBtn);
+      btnRow.appendChild(closeBtn);
+      info.appendChild(btnRow);
+      qrPanel.appendChild(svg);
+      qrPanel.appendChild(info);
+      qrPanel.hidden = false;
+      showQrBtn.setAttribute('aria-expanded', 'true');
+      if (!isAutoRefresh) setStatus('Station QR ready without the student code name.');
+      return { ok: true, reason: '' };
+    }
+    if (showQrBtn && qrPanel) {
+      showQrBtn.addEventListener('click', function () {
+        if (!qrPanel.hidden) { closeQrPanel(false); return; }
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        renderQrPanel(cfg, false);
+      });
+      qrPanel.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') { ev.preventDefault(); closeQrPanel(true); }
       });
     }
 
@@ -985,6 +1615,42 @@
       });
     }
 
+    if (familyCardBtn) {
+      familyCardBtn.addEventListener('click', function () {
+        if (typeof api.buildFamilyCardHtml !== 'function') return;
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'trail';
+        var name = 'Packets-family-card-' + slug + '-' + todayIso() + '.html';
+        var state = trail.getCottageState();
+        var current = api.createStoryRun(Object.assign({}, cfg, { unlockedIds: state.unlockedIds, previousRoute: state.lastRoute }));
+        var ok = downloadText(name, api.buildFamilyCardHtml(current, state), 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable family at-home card ' + name + '.') : 'Download unavailable in this browser.');
+      });
+    }
+
+    if (weekStripBtn) {
+      weekStripBtn.addEventListener('click', function () {
+        if (typeof api.buildWeekStripHtml !== 'function') return;
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'trail';
+        var name = 'Packets-week-strip-' + slug + '-' + todayIso() + '.html';
+        var state = trail.getCottageState();
+        var ok = downloadText(name, api.buildWeekStripHtml(cfg, state), 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable 5-day week strip ' + name + '.') : 'Download unavailable in this browser.');
+      });
+    }
+
+    if (certBtn) {
+      certBtn.addEventListener('click', function () {
+        if (typeof trail.getCertificateHtml !== 'function') return;
+        var name = 'Packets-trail-certificate-' + todayIso() + '.html';
+        var ok = downloadText(name, trail.getCertificateHtml(), 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable trail certificate ' + name + ' (no student name included).') : 'Download unavailable in this browser.');
+      });
+    }
+
     if (prepBtn) {
       prepBtn.addEventListener('click', function () {
         if (typeof api.buildTeacherPrepHtml !== 'function') return;
@@ -998,6 +1664,14 @@
         var html = api.buildTeacherPrepHtml(current, { soundBook: soundBookEl && soundBookEl.value, diagText: diagNode ? diagNode.textContent : '' });
         var ok = downloadText(name, html, 'text/html;charset=utf-8');
         setStatus(ok ? ('Saved printable prep sheet ' + name + '.') : 'Download unavailable in this browser.');
+      });
+    }
+
+    if (quickStartBtn) {
+      quickStartBtn.addEventListener('click', function () {
+        var name = 'Packets-story-trail-quickstart-' + todayIso() + '.html';
+        var ok = downloadText(name, buildTeacherQuickStartHtml(), 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable quick-start card ' + name + '.') : 'Download unavailable in this browser.');
       });
     }
 
@@ -1082,11 +1756,629 @@
       });
     }
 
+    // M93: Teacher "My Saved Trails" library (omits learner code name for privacy).
+    var savedCountEl = document.getElementById('st-saved-count');
+    var savedListEl = document.getElementById('st-saved-list');
+    var savedStatusEl = document.getElementById('st-saved-status');
+    var saveTrailBtn = document.getElementById('st-save-trail');
+    var exportLibBtn = document.getElementById('st-export-library');
+    var exportQrPacketBtn = document.getElementById('st-export-qr-packet');
+    var importLibInput = document.getElementById('st-import-library');
+
+    function setSavedStatus(msg) {
+      if (savedStatusEl) savedStatusEl.textContent = String(msg || '');
+    }
+    function safeLibraryParse(raw) {
+      if (typeof raw !== 'string' || !raw) return null;
+      try { return JSON.parse(raw, function (k, v) { return PROTO_KEYS[k] ? undefined : v; }); } catch (_) { return null; }
+    }
+    function sanitizeSavedTrail(entry) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
+      var subj = entry.subject === 'math' ? 'math' : (entry.subject === 'vocab' ? 'vocab' : (entry.subject === 'phonics' ? 'phonics' : ''));
+      var rawWords = typeof entry.words === 'string' ? entry.words : '';
+      if (!subj || !rawWords || api.lessonItems(subj, rawWords).length === 0) return null;
+      var title = String(entry.title || 'Saved Trail').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 64) || 'Saved Trail';
+      var seed = String(entry.seed || 'trail-1').replace(/[\u0000-\u001f\u007f]+/g, '').trim().slice(0, 40) || 'trail-1';
+      var lang = (typeof entry.homeLang === 'string' && Object.prototype.hasOwnProperty.call(homePackMap, entry.homeLang)) ? entry.homeLang : '';
+      var listen = (typeof entry.listening === 'string' && api.listeningTask(entry.listening)) ? entry.listening : '';
+      var story = (typeof entry.story === 'string') ? api.storyChoice(entry.story) : '';
+      var book = (typeof entry.soundBook === 'string') ? api.soundBookChoice(entry.soundBook) : '';
+      var route = (typeof entry.route === 'string' && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, entry.route)) ? entry.route : '';
+      var id = String(entry.id || ('t-' + api.hashSeed(title + '|' + subj + '|' + rawWords.slice(0, 80)))).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || ('t-' + Date.now());
+      var savedAt = String(entry.savedAt || todayIso()).slice(0, 10);
+      return { id: id, title: title, subject: subj, words: rawWords.slice(0, 8000), seed: seed, homeLang: lang, listening: listen, story: story, soundBook: book, route: route, pinned: !!entry.pinned, savedAt: savedAt };
+    }
+    function sortSavedTrails(list) {
+      var pinned = [], rest = [];
+      (list || []).forEach(function (it) { (it && it.pinned ? pinned : rest).push(it); });
+      return pinned.concat(rest);
+    }
+    function loadSavedTrails() {
+      try {
+        if (!window.localStorage || typeof window.localStorage.getItem !== 'function') return [];
+        var parsed = safeLibraryParse(window.localStorage.getItem(SAVED_TRAILS_KEY));
+        var list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.trails) ? parsed.trails : []);
+        var seen = Object.create(null), out = [];
+        list.forEach(function (item) {
+          var clean = sanitizeSavedTrail(item);
+          if (clean && !seen[clean.id] && out.length < MAX_SAVED_TRAILS) { seen[clean.id] = true; out.push(clean); }
+        });
+        return sortSavedTrails(out);
+      } catch (_) { return []; }
+    }
+    function writeSavedTrails(list) {
+      try {
+        if (!window.localStorage || typeof window.localStorage.setItem !== 'function') return false;
+        window.localStorage.setItem(SAVED_TRAILS_KEY, JSON.stringify({ schema: SAVED_TRAILS_KEY, trails: sortSavedTrails(list).slice(0, MAX_SAVED_TRAILS) }));
+        return true;
+      } catch (_) { return false; }
+    }
+    var savedSearchEl = document.getElementById('st-saved-search');
+    var savedFiltersEl = document.getElementById('st-saved-filters');
+    var savedQuery = '';
+    var savedSubjFilter = 'all';
+    var renamingId = '';
+    function renderSavedTrails() {
+      if (!savedListEl) return;
+      var list = loadSavedTrails();
+      if (exportLibBtn) exportLibBtn.disabled = !list.length;
+      if (exportQrPacketBtn) exportQrPacketBtn.disabled = !list.length;
+      if (savedSearchEl) savedSearchEl.hidden = list.length < 2;
+      if (savedFiltersEl) savedFiltersEl.hidden = list.length < 2;
+      if (list.length < 2) {
+        savedQuery = '';
+        savedSubjFilter = 'all';
+        if (savedSearchEl && savedSearchEl.value) savedSearchEl.value = '';
+      }
+      if (savedFiltersEl) {
+        Array.prototype.forEach.call(savedFiltersEl.querySelectorAll('[data-st-saved-subj]'), function (btn) {
+          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-st-saved-subj') === savedSubjFilter));
+        });
+      }
+      var q = savedQuery.trim().toLowerCase();
+      var isFiltered = !!q || savedSubjFilter !== 'all';
+      var shown = isFiltered ? list.filter(function (it) {
+        if (savedSubjFilter !== 'all' && it.subject !== savedSubjFilter) return false;
+        if (!q) return true;
+        return (it.title + ' ' + it.subject + ' ' + it.seed + ' ' + it.words).toLowerCase().indexOf(q) >= 0;
+      }) : list;
+      if (savedCountEl) {
+        savedCountEl.textContent = !list.length
+          ? ''
+          : (isFiltered ? ('(' + shown.length + ' of ' + list.length + ' shown)') : ('(' + list.length + ' saved)'));
+      }
+      savedListEl.textContent = '';
+      if (!list.length) {
+        var empty = document.createElement('li');
+        empty.className = 'hint';
+        empty.textContent = 'No saved trails yet. Save your current setup to reuse it anytime.';
+        savedListEl.appendChild(empty);
+        return;
+      }
+      if (!shown.length) {
+        var noMatch = document.createElement('li');
+        noMatch.className = 'hint';
+        noMatch.textContent = (savedSubjFilter !== 'all' && q)
+          ? ('No saved ' + savedSubjFilter + ' trails match "' + savedQuery.trim() + '".')
+          : (savedSubjFilter !== 'all'
+            ? ('No saved ' + savedSubjFilter + ' trails yet.')
+            : ('No saved trails match "' + savedQuery.trim() + '".'));
+        savedListEl.appendChild(noMatch);
+        return;
+      }
+      shown.forEach(function (item) {
+        var li = document.createElement('li');
+        li.className = 'st-saved-item' + (item.pinned ? ' st-saved-pinned' : '');
+        if (item.pinned) li.setAttribute('data-st-saved-pinned', '1');
+        var meta = document.createElement('div');
+        meta.className = 'st-saved-meta';
+        if (renamingId === item.id) {
+          var renRow = document.createElement('div');
+          renRow.className = 'st-rename-row';
+          var renInp = document.createElement('input');
+          renInp.type = 'text';
+          renInp.maxLength = 64;
+          renInp.value = item.title;
+          renInp.className = 'st-saved-search';
+          renInp.setAttribute('aria-label', 'New title for ' + item.title);
+          renInp.setAttribute('data-st-rename-input', item.id);
+          var saveRen = document.createElement('button');
+          saveRen.type = 'button';
+          saveRen.className = 'btn btn-small btn-primary';
+          saveRen.textContent = 'Save name';
+          saveRen.setAttribute('data-st-rename-save', item.id);
+          var cancelRen = document.createElement('button');
+          cancelRen.type = 'button';
+          cancelRen.className = 'btn btn-small';
+          cancelRen.textContent = 'Cancel';
+          var focusAfterSaved = function (targetBtn) {
+            var fallback = (savedSearchEl && !savedSearchEl.hidden) ? savedSearchEl : saveTrailBtn;
+            var dest = targetBtn || fallback;
+            if (dest && typeof dest.focus === 'function') dest.focus();
+          };
+          var commitRename = function () {
+            var nextTitle = renInp.value.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 64);
+            if (!nextTitle) { renInp.focus(); return; }
+            var nextList = loadSavedTrails().map(function (x) { return x.id === item.id ? Object.assign({}, x, { title: nextTitle }) : x; });
+            writeSavedTrails(nextList);
+            renamingId = '';
+            renderSavedTrails();
+            setSavedStatus('Renamed saved trail to “' + nextTitle + '”.');
+            focusAfterSaved(savedListEl.querySelector('[data-st-rename-trail="' + item.id + '"]'));
+          };
+          var cancelRename = function () {
+            renamingId = '';
+            renderSavedTrails();
+            focusAfterSaved(savedListEl.querySelector('[data-st-rename-trail="' + item.id + '"]'));
+          };
+          saveRen.addEventListener('click', commitRename);
+          cancelRen.addEventListener('click', cancelRename);
+          renInp.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') { ev.preventDefault(); commitRename(); }
+            if (ev.key === 'Escape') { ev.preventDefault(); cancelRename(); }
+          });
+          renRow.appendChild(renInp);
+          renRow.appendChild(saveRen);
+          renRow.appendChild(cancelRen);
+          meta.appendChild(renRow);
+          li.appendChild(meta);
+          savedListEl.appendChild(li);
+          return;
+        }
+        var titleRow = document.createElement('div');
+        titleRow.className = 'st-saved-title-row';
+        var strong = document.createElement('strong');
+        strong.textContent = item.title;
+        titleRow.appendChild(strong);
+        var subjBadge = document.createElement('span');
+        subjBadge.className = 'st-saved-subj-badge st-saved-subj-' + item.subject;
+        subjBadge.textContent = item.subject === 'math' ? 'Math' : (item.subject === 'vocab' ? 'Vocab' : 'Phonics');
+        titleRow.appendChild(subjBadge);
+        if (item.pinned) {
+          var pinTag = document.createElement('span');
+          pinTag.className = 'st-saved-pin-badge';
+          pinTag.textContent = 'Pinned';
+          titleRow.appendChild(pinTag);
+        }
+        meta.appendChild(titleRow);
+        var cnt = api.lessonItems(item.subject, item.words).length;
+        var sub = document.createElement('span');
+        sub.className = 'hint';
+        sub.textContent = item.subject + ' · ' + cnt + ' items · seed ' + item.seed + (item.homeLang ? (' · ' + item.homeLang) : '');
+        meta.appendChild(sub);
+        li.appendChild(meta);
+        var acts = document.createElement('div');
+        acts.className = 'st-saved-actions';
+        var loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'btn btn-small';
+        loadBtn.textContent = 'Load';
+        loadBtn.setAttribute('data-st-load-trail', item.id);
+        loadBtn.setAttribute('aria-label', 'Load saved trail ' + item.title);
+        loadBtn.addEventListener('click', function () {
+          if (renamingId) { renamingId = ''; renderSavedTrails(); }
+          cancelClipRequest();
+          imported = { subject: '', pictures: {}, audioClips: {} };
+          if (subjectEl) subjectEl.value = item.subject;
+          if (wordsEl) wordsEl.value = item.words;
+          if (titleEl) titleEl.value = item.title;
+          if (seedEl) seedEl.value = item.seed;
+          if (homeLangEl) homeLangEl.value = item.homeLang;
+          if (listeningEl) listeningEl.value = item.listening;
+          if (storyEl) storyEl.value = item.story;
+          if (soundBookEl) soundBookEl.value = item.soundBook;
+          if (routeEl) routeEl.value = item.route;
+          markStarter();
+          applyForm();
+          setSavedStatus('Loaded “' + item.title + '”.');
+        });
+        var pinBtn = document.createElement('button');
+        pinBtn.type = 'button';
+        pinBtn.className = 'btn btn-small';
+        pinBtn.textContent = item.pinned ? 'Unpin' : 'Pin';
+        pinBtn.setAttribute('data-st-pin-trail', item.id);
+        pinBtn.setAttribute('aria-pressed', item.pinned ? 'true' : 'false');
+        pinBtn.setAttribute('aria-label', (item.pinned ? 'Unpin saved trail ' : 'Pin saved trail ') + item.title);
+        pinBtn.addEventListener('click', function () {
+          var nextPinned = !item.pinned;
+          var nextList = loadSavedTrails().map(function (x) {
+            return x.id === item.id ? Object.assign({}, x, { pinned: nextPinned }) : x;
+          });
+          writeSavedTrails(nextList);
+          renamingId = '';
+          renderSavedTrails();
+          setSavedStatus((nextPinned ? 'Pinned “' : 'Unpinned “') + item.title + (nextPinned ? '” to the top.' : '”.'));
+          var focusTarget = savedListEl.querySelector('[data-st-pin-trail="' + item.id + '"]') || saveTrailBtn;
+          if (focusTarget && typeof focusTarget.focus === 'function') focusTarget.focus();
+        });
+        var cpSavedBtn = document.createElement('button');
+        cpSavedBtn.type = 'button';
+        cpSavedBtn.className = 'btn btn-small';
+        cpSavedBtn.textContent = 'Copy link';
+        cpSavedBtn.setAttribute('data-st-copy-saved', item.id);
+        cpSavedBtn.setAttribute('aria-label', 'Copy station link for ' + item.title);
+        cpSavedBtn.addEventListener('click', function () {
+          var url = buildStationLinkUrl(item);
+          cpSavedBtn.setAttribute('data-st-last-link', url);
+          setSavedStatus(copyTextOffline(url) ? ('Copied link for “' + item.title + '” (without student code name).') : ('Link ready for “' + item.title + '”: ' + url));
+        });
+        var posterSavedBtn = document.createElement('button');
+        posterSavedBtn.type = 'button';
+        posterSavedBtn.className = 'btn btn-small';
+        posterSavedBtn.textContent = 'QR poster';
+        posterSavedBtn.setAttribute('data-st-poster-saved', item.id);
+        posterSavedBtn.setAttribute('aria-label', 'Download printable QR poster for ' + item.title);
+        posterSavedBtn.addEventListener('click', function () {
+          downloadQrPosterForConfig(item, setSavedStatus);
+        });
+        var weekQrSavedBtn = document.createElement('button');
+        weekQrSavedBtn.type = 'button';
+        weekQrSavedBtn.className = 'btn btn-small';
+        weekQrSavedBtn.textContent = '5-day QR';
+        weekQrSavedBtn.setAttribute('data-st-week-qr-saved', item.id);
+        weekQrSavedBtn.setAttribute('aria-label', 'Download 5-day QR strip for ' + item.title);
+        weekQrSavedBtn.addEventListener('click', function () {
+          downloadFiveDayQrStripForConfig(item, setSavedStatus);
+        });
+        var buildSavedRun = function () {
+          var st = trail.getCottageState();
+          var rSpec = item.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, item.route) ? ROUTE_CHOICES[item.route] : null;
+          return api.createStoryRun(Object.assign({}, item, {
+            learner: 'Explorer',
+            stop1: rSpec ? rSpec.stop1 : '',
+            stop2: rSpec ? rSpec.stop2 : '',
+            unlockedIds: st.unlockedIds,
+            previousRoute: st.lastRoute
+          }));
+        };
+        var itemSlug = String(item.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'trail';
+        var moreDetails = document.createElement('details');
+        moreDetails.className = 'st-saved-more';
+        var moreSummary = document.createElement('summary');
+        moreSummary.className = 'btn btn-small';
+        moreSummary.textContent = 'More exports';
+        moreSummary.setAttribute('data-st-more-saved', item.id);
+        moreSummary.setAttribute('aria-label', 'More print and share options for ' + item.title);
+        var morePanel = document.createElement('div');
+        morePanel.className = 'st-saved-more-panel';
+        var prepSavedBtn = document.createElement('button');
+        prepSavedBtn.type = 'button';
+        prepSavedBtn.className = 'btn btn-small';
+        prepSavedBtn.textContent = 'Prep sheet (.html)';
+        prepSavedBtn.setAttribute('data-st-prep-saved', item.id);
+        prepSavedBtn.setAttribute('aria-label', 'Download teacher prep sheet for ' + item.title);
+        prepSavedBtn.addEventListener('click', function () {
+          if (typeof api.buildTeacherPrepHtml !== 'function') return;
+          var savedRun = buildSavedRun();
+          var name = 'Packets-teacher-prep-' + itemSlug + '-' + todayIso() + '.html';
+          var ok = downloadText(name, api.buildTeacherPrepHtml(savedRun, { soundBook: item.soundBook }), 'text/html;charset=utf-8');
+          setSavedStatus(ok ? ('Saved printable prep sheet ' + name + ' (no student code name).') : 'Download unavailable in this browser.');
+        });
+        var familySavedBtn = document.createElement('button');
+        familySavedBtn.type = 'button';
+        familySavedBtn.className = 'btn btn-small';
+        familySavedBtn.textContent = 'Family card (.html)';
+        familySavedBtn.setAttribute('data-st-family-saved', item.id);
+        familySavedBtn.setAttribute('aria-label', 'Download family at-home card for ' + item.title);
+        familySavedBtn.addEventListener('click', function () {
+          if (typeof api.buildFamilyCardHtml !== 'function') return;
+          var savedRun = buildSavedRun();
+          var name = 'Packets-family-card-' + itemSlug + '-' + todayIso() + '.html';
+          var ok = downloadText(name, api.buildFamilyCardHtml(savedRun, trail.getCottageState()), 'text/html;charset=utf-8');
+          setSavedStatus(ok ? ('Saved printable family card ' + name + ' (no student code name).') : 'Download unavailable in this browser.');
+        });
+        var worksheetSavedBtn = document.createElement('button');
+        worksheetSavedBtn.type = 'button';
+        worksheetSavedBtn.className = 'btn btn-small';
+        worksheetSavedBtn.textContent = 'Worksheet (.html)';
+        worksheetSavedBtn.setAttribute('data-st-worksheet-saved', item.id);
+        worksheetSavedBtn.setAttribute('aria-label', 'Download printable worksheet for ' + item.title);
+        worksheetSavedBtn.addEventListener('click', function () {
+          if (typeof api.buildTrailWorksheetHtml !== 'function') return;
+          var savedRun = buildSavedRun();
+          var name = 'Packets-worksheet-' + itemSlug + '-' + todayIso() + '.html';
+          var ok = downloadText(name, api.buildTrailWorksheetHtml(savedRun, trail.getCottageState(), document), 'text/html;charset=utf-8');
+          setSavedStatus(ok ? ('Saved printable worksheet ' + name + ' (no student code name).') : 'Download unavailable in this browser.');
+        });
+        var weekStripSavedBtn = document.createElement('button');
+        weekStripSavedBtn.type = 'button';
+        weekStripSavedBtn.className = 'btn btn-small';
+        weekStripSavedBtn.textContent = '5-day week strip (.html)';
+        weekStripSavedBtn.setAttribute('data-st-week-strip-saved', item.id);
+        weekStripSavedBtn.setAttribute('aria-label', 'Download 5-day week strip for ' + item.title);
+        weekStripSavedBtn.addEventListener('click', function () {
+          if (typeof api.buildWeekStripHtml !== 'function') return;
+          var rSpecW = item.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, item.route) ? ROUTE_CHOICES[item.route] : null;
+          var wkCfg = Object.assign({}, item, { learner: 'Explorer', stop1: rSpecW ? rSpecW.stop1 : '', stop2: rSpecW ? rSpecW.stop2 : '' });
+          var name = 'Packets-week-strip-' + itemSlug + '-' + todayIso() + '.html';
+          var ok = downloadText(name, api.buildWeekStripHtml(wkCfg, trail.getCottageState()), 'text/html;charset=utf-8');
+          setSavedStatus(ok ? ('Saved printable 5-day week strip ' + name + ' (no student code name).') : 'Download unavailable in this browser.');
+        });
+        var studentSavedBtn = document.createElement('button');
+        studentSavedBtn.type = 'button';
+        studentSavedBtn.className = 'btn btn-small';
+        studentSavedBtn.textContent = 'Offline student file (.html)';
+        studentSavedBtn.setAttribute('data-st-student-saved', item.id);
+        studentSavedBtn.setAttribute('aria-label', 'Download offline student trail for ' + item.title);
+        studentSavedBtn.addEventListener('click', function () {
+          if (typeof api.buildStandaloneStoryTrailHtml !== 'function') return;
+          var stNow = trail.getCottageState();
+          var rSpecS = item.route && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, item.route) ? ROUTE_CHOICES[item.route] : null;
+          var saCfg = Object.assign({}, item, {
+            learner: 'Explorer',
+            stop1: rSpecS ? rSpecS.stop1 : '',
+            stop2: rSpecS ? rSpecS.stop2 : '',
+            previousRoute: stNow.lastRoute
+          });
+          var name = 'Packets-story-trail-' + itemSlug + '-' + todayIso() + '.html';
+          var exportSavedStudent = function () {
+            var html = api.buildStandaloneStoryTrailHtml(saCfg);
+            var hasVoices = html.indexOf('window.AlloPacketStoryTrailVoices=') >= 0;
+            var ok = downloadText(name, html, 'text/html;charset=utf-8');
+            setSavedStatus(ok
+              ? ('Saved offline student file ' + name + (hasVoices ? ' (with embedded Kokoro voices; no student code name).' : ' (no student code name).'))
+              : 'Download unavailable in this browser.');
+          };
+          var need = typeof api.lessonRecordings === 'function' ? api.lessonRecordings(saCfg) : null;
+          if (need && typeof api.voiceClipsReady === 'function' && !api.voiceClipsReady(window, need.words, need.sections) && typeof api.ensureKokoroVoices === 'function') {
+            studentSavedBtn.disabled = true;
+            setSavedStatus('Gathering the recordings for “' + item.title + '”…');
+            var finishSaved = function (bank) {
+              studentSavedBtn.disabled = false;
+              if (bank && api.voiceClipsReady(window, need.words, need.sections)) exportSavedStudent();
+              else setSavedStatus('A local recording file could not load. Retry when all Story Trail files are available.');
+            };
+            api.ensureKokoroVoices(document, window, need.words, need.sections).then(finishSaved, function () { finishSaved(null); });
+            return;
+          }
+          exportSavedStudent();
+        });
+        var shareSavedBtn = document.createElement('button');
+        shareSavedBtn.type = 'button';
+        shareSavedBtn.className = 'btn btn-small';
+        shareSavedBtn.textContent = 'Export trail (.json)';
+        shareSavedBtn.setAttribute('data-st-share-saved', item.id);
+        shareSavedBtn.setAttribute('aria-label', 'Export single saved trail ' + item.title + ' as JSON');
+        shareSavedBtn.addEventListener('click', function () {
+          var name = 'Packets-saved-trail-' + itemSlug + '-' + todayIso() + '.json';
+          var ok = downloadText(name, JSON.stringify({ schema: SAVED_TRAILS_KEY, trails: [item] }, null, 2), 'application/json;charset=utf-8');
+          setSavedStatus(ok ? ('Exported “' + item.title + '” as ' + name + ' (no student code name). Ready for Import library (.json).') : 'Download unavailable in this browser.');
+        });
+        moreDetails.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape' && moreDetails.open) {
+            ev.preventDefault();
+            moreDetails.open = false;
+            moreSummary.focus();
+          }
+        });
+        morePanel.appendChild(prepSavedBtn);
+        morePanel.appendChild(familySavedBtn);
+        morePanel.appendChild(worksheetSavedBtn);
+        morePanel.appendChild(weekStripSavedBtn);
+        morePanel.appendChild(studentSavedBtn);
+        morePanel.appendChild(shareSavedBtn);
+        moreDetails.appendChild(moreSummary);
+        moreDetails.appendChild(morePanel);
+        var dupBtn = document.createElement('button');
+        dupBtn.type = 'button';
+        dupBtn.className = 'btn btn-small';
+        dupBtn.textContent = 'Duplicate';
+        dupBtn.setAttribute('data-st-dup-trail', item.id);
+        dupBtn.setAttribute('aria-label', 'Duplicate saved trail ' + item.title);
+        dupBtn.addEventListener('click', function () {
+          var copyTitle = (item.title.slice(0, 57) + ' (copy)').slice(0, 64);
+          var copyEntry = sanitizeSavedTrail(Object.assign({}, item, {
+            id: 't-' + api.hashSeed(copyTitle + '|' + Date.now() + '|' + item.words.slice(0, 40)),
+            title: copyTitle,
+            pinned: false,
+            savedAt: todayIso()
+          }));
+          if (!copyEntry) return;
+          var cur = loadSavedTrails();
+          var next = [copyEntry].concat(cur).slice(0, MAX_SAVED_TRAILS);
+          writeSavedTrails(next);
+          renamingId = '';
+          renderSavedTrails();
+          setSavedStatus('Duplicated as “' + copyEntry.title + '”' + (cur.length >= MAX_SAVED_TRAILS ? (' (oldest entry removed at ' + MAX_SAVED_TRAILS + '-trail limit).') : '.'));
+          var newRenBtn = savedListEl.querySelector('[data-st-rename-trail="' + copyEntry.id + '"]') || saveTrailBtn;
+          if (newRenBtn && typeof newRenBtn.focus === 'function') newRenBtn.focus();
+        });
+        var renBtn = document.createElement('button');
+        renBtn.type = 'button';
+        renBtn.className = 'btn btn-small';
+        renBtn.textContent = 'Rename';
+        renBtn.setAttribute('data-st-rename-trail', item.id);
+        renBtn.setAttribute('aria-label', 'Rename saved trail ' + item.title);
+        renBtn.addEventListener('click', function () {
+          renamingId = item.id;
+          renderSavedTrails();
+          var inp = savedListEl.querySelector('[data-st-rename-input="' + item.id + '"]');
+          if (inp && typeof inp.focus === 'function') inp.focus();
+        });
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-small';
+        delBtn.textContent = 'Delete';
+        delBtn.setAttribute('data-st-delete-trail', item.id);
+        delBtn.setAttribute('aria-label', 'Delete saved trail ' + item.title);
+        delBtn.addEventListener('click', function () {
+          var next = loadSavedTrails().filter(function (x) { return x.id !== item.id; });
+          writeSavedTrails(next);
+          renamingId = '';
+          renderSavedTrails();
+          setSavedStatus('Removed “' + item.title + '”.');
+          var focusTarget = (savedSearchEl && !savedSearchEl.hidden) ? savedSearchEl : saveTrailBtn;
+          if (focusTarget && typeof focusTarget.focus === 'function') focusTarget.focus();
+        });
+        acts.appendChild(loadBtn);
+        acts.appendChild(pinBtn);
+        acts.appendChild(cpSavedBtn);
+        acts.appendChild(posterSavedBtn);
+        acts.appendChild(weekQrSavedBtn);
+        acts.appendChild(moreDetails);
+        acts.appendChild(dupBtn);
+        acts.appendChild(renBtn);
+        acts.appendChild(delBtn);
+        li.appendChild(acts);
+        savedListEl.appendChild(li);
+      });
+    }
+    if (savedFiltersEl) {
+      Array.prototype.forEach.call(savedFiltersEl.querySelectorAll('[data-st-saved-subj]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var subj = btn.getAttribute('data-st-saved-subj') || 'all';
+          savedSubjFilter = (subj === 'phonics' || subj === 'vocab' || subj === 'math') ? subj : 'all';
+          renamingId = '';
+          renderSavedTrails();
+          var totalNow = loadSavedTrails().length;
+          var visNow = savedListEl.querySelectorAll('.st-saved-item').length;
+          setSavedStatus(savedSubjFilter === 'all'
+            ? ('Showing all ' + totalNow + ' saved trails.')
+            : ('Filtered saved trails to ' + savedSubjFilter + ' (' + visNow + ' of ' + totalNow + ').'));
+        });
+      });
+    }
+    if (savedSearchEl) {
+      savedSearchEl.addEventListener('input', function () {
+        savedQuery = savedSearchEl.value;
+        renderSavedTrails();
+      });
+      savedSearchEl.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && savedSearchEl.value) {
+          ev.preventDefault();
+          savedSearchEl.value = '';
+          savedQuery = '';
+          renderSavedTrails();
+        }
+      });
+    }
+    if (saveTrailBtn) {
+      saveTrailBtn.addEventListener('click', function () {
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        var rawRoute = routeEl && Object.prototype.hasOwnProperty.call(ROUTE_CHOICES, routeEl.value) ? routeEl.value : '';
+        var existingList = loadSavedTrails();
+        var existingMatch = existingList.filter(function (x) { return x.id === 't-' + api.hashSeed(cfg.title + '|' + cfg.subject + '|' + cfg.seed + '|' + cfg.words.slice(0, 80)); })[0];
+        var entry = sanitizeSavedTrail({
+          id: 't-' + api.hashSeed(cfg.title + '|' + cfg.subject + '|' + cfg.seed + '|' + cfg.words.slice(0, 80)),
+          title: cfg.title,
+          subject: cfg.subject,
+          words: cfg.words,
+          seed: cfg.seed,
+          homeLang: cfg.homeLang,
+          listening: cfg.listening,
+          story: cfg.story,
+          soundBook: cfg.soundBook,
+          route: rawRoute,
+          pinned: !!(existingMatch && existingMatch.pinned),
+          savedAt: todayIso()
+        });
+        if (!entry) { setSavedStatus('Could not save this trail.'); return; }
+        var next = [entry].concat(existingList.filter(function (x) { return x.id !== entry.id; })).slice(0, MAX_SAVED_TRAILS);
+        var ok = writeSavedTrails(next);
+        if (savedSubjFilter !== 'all' && savedSubjFilter !== entry.subject) {
+          savedSubjFilter = 'all';
+          savedQuery = '';
+          if (savedSearchEl) savedSearchEl.value = '';
+        }
+        renamingId = '';
+        renderSavedTrails();
+        setSavedStatus(ok ? ('Saved “' + entry.title + '” to this browser (without student code name).') : 'Browser storage is unavailable.');
+      });
+    }
+    if (exportLibBtn) {
+      exportLibBtn.addEventListener('click', function () {
+        var list = loadSavedTrails();
+        if (!list.length) { setSavedStatus('Save a trail first to export your library.'); return; }
+        var name = 'Packets-saved-trails-' + todayIso() + '.json';
+        var ok = downloadText(name, JSON.stringify({ schema: SAVED_TRAILS_KEY, trails: list }, null, 2), 'application/json;charset=utf-8');
+        setSavedStatus(ok ? ('Exported ' + list.length + ' saved trail' + (list.length === 1 ? '' : 's') + ' (without student code names).') : 'Download unavailable in this browser.');
+      });
+    }
+    if (exportQrPacketBtn) {
+      exportQrPacketBtn.addEventListener('click', function () {
+        var list = loadSavedTrails();
+        if (!list.length) { setSavedStatus('Save a trail first to print station QR posters.'); return; }
+        if (typeof window.qrcode !== 'function') { setSavedStatus('Offline QR generator is unavailable on this page.'); return; }
+        var name = 'Packets-saved-qr-posters-' + todayIso() + '.html';
+        try {
+          var pkt = buildBatchQrPacketHtml(list);
+          var ok = downloadText(name, pkt.html, 'text/html;charset=utf-8');
+          setSavedStatus(ok
+            ? ('Saved printable QR packet with ' + pkt.count + ' station poster' + (pkt.count === 1 ? '' : 's') + (pkt.skipped ? (' (' + pkt.skipped + ' too long for QR; URL printed)') : '') + ' — no student code names.')
+            : 'Download unavailable in this browser.');
+        } catch (_) {
+          setSavedStatus('QR packet download unavailable in this browser.');
+        }
+      });
+    }
+    if (importLibInput) {
+      importLibInput.addEventListener('change', function () {
+        var file = importLibInput.files && importLibInput.files[0];
+        if (!file) return;
+        if (file.size > MAX_LIBRARY_BYTES) {
+          setSavedStatus('File is over 256 KB. Choose a saved trails (.json) file.');
+          importLibInput.value = '';
+          return;
+        }
+        var handleLib = function (txt) {
+          var parsed = safeLibraryParse(txt);
+          var rawArr = parsed && parsed.schema === SAVED_TRAILS_KEY && Array.isArray(parsed.trails) ? parsed.trails : null;
+          if (!rawArr) {
+            setSavedStatus('Could not import that file. Choose a valid AlloFlow saved trails (.json) file.');
+            importLibInput.value = '';
+            return;
+          }
+          var merged = [], seen = Object.create(null), added = 0, dropped = 0;
+          rawArr.forEach(function (item) {
+            var clean = sanitizeSavedTrail(item);
+            if (!clean || seen[clean.id]) return;
+            if (merged.length < MAX_SAVED_TRAILS) { seen[clean.id] = true; merged.push(clean); added += 1; }
+            else dropped += 1;
+          });
+          if (!added) {
+            setSavedStatus('No valid trails found in that file.');
+            importLibInput.value = '';
+            return;
+          }
+          loadSavedTrails().forEach(function (item) {
+            if (seen[item.id]) return;
+            if (merged.length < MAX_SAVED_TRAILS) { seen[item.id] = true; merged.push(item); }
+            else dropped += 1;
+          });
+          writeSavedTrails(merged);
+          renamingId = '';
+          renderSavedTrails();
+          setSavedStatus('Imported ' + added + ' trail' + (added === 1 ? '' : 's') + ' (' + merged.length + ' saved total' + (dropped ? ('; ' + dropped + ' over the ' + MAX_SAVED_TRAILS + '-trail limit skipped') : '') + ').');
+          importLibInput.value = '';
+        };
+        if (typeof file.text === 'function') {
+          file.text().then(handleLib, function () { setSavedStatus('Could not read file.'); importLibInput.value = ''; });
+        } else if (typeof FileReader === 'function') {
+          var frl = new FileReader();
+          frl.onload = function () { handleLib(String(frl.result || '')); };
+          frl.onerror = function () { setSavedStatus('Could not read file.'); importLibInput.value = ''; };
+          frl.readAsText(file);
+        }
+      });
+    }
+    renderSavedTrails();
+    if (typeof window.addEventListener === 'function') window.addEventListener('storage', function (ev) {
+      if (ev && (ev.key === SAVED_TRAILS_KEY || ev.key === null)) {
+        renamingId = '';
+        renderSavedTrails();
+      }
+    });
+
     if (typeof window.addEventListener === 'function') window.addEventListener('hashchange', function () {
       var hNow = (window.location && window.location.hash) || '';
       if (!hNow || hNow === '#import-draft') return;
       var parsed = parseHashParams(hNow);
       if (!parsed) return;
+      if (parsed.subject || parsed.words) {
+        cancelClipRequest();
+        imported = { subject: '', pictures: {}, audioClips: {} };
+      }
       if (parsed.subject === 'math' || parsed.subject === 'vocab' || parsed.subject === 'phonics') {
         if (subjectEl) subjectEl.value = parsed.subject;
       }

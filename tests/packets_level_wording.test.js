@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const make = readFileSync('packets-make.js', 'utf8');
@@ -11,8 +12,8 @@ const stages = JSON.parse(readFileSync('data/word_sounds_stages_en.json', 'utf8'
 const GRADE_WORDS = /kindergarten|\bgrades?\b|\byears?\b|reception|\bages?\b/i;
 
 const practice = (() => {
-  const at = make.indexOf('var STAGE_PRACTICE = {');
-  const body = make.slice(at, make.indexOf('};', at) + 2);
+  const at = indexOfOrThrow(make, 'var STAGE_PRACTICE = {');
+  const body = make.slice(at, indexOfOrThrow(make, '};', { from: at }) + 2);
   return new Function(body + '\nreturn STAGE_PRACTICE;')();
 })();
 

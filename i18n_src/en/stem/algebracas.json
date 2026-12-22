@@ -1,13 +1,5 @@
 {
   "algebraCAS": {
-    "study_2d": "2D scale",
-    "study_3d": "3D balance",
-    "study_compare": "Compare",
-    "study_views": "Balance scale views",
-    "study_leg_x": "x-blocks",
-    "study_leg_unit": "Unit weights",
-    "study_leg_neg": "Negative weights",
-    "study_leg_beam": "Balanced beam",
     "rounded_write_exact": "Close! That looks like a rounded decimal. Write the exact value, for example as a fraction.",
     "tab_equation_builder": "Equation builder",
     "tab_balance_equations": "Balance equations",
@@ -258,6 +250,14 @@
     "worked_line_ok": "Correct: that is what this step gives.",
     "worked_line_wrong": "That line changes the solution. Check this step: {rule}.",
     "worked_title": "Worked example",
-    "working": "Working…"
+    "working": "Working…",
+    "study_2d": "2D scale",
+    "study_3d": "3D balance",
+    "study_compare": "Compare",
+    "study_views": "Balance scale views",
+    "study_leg_x": "x-blocks",
+    "study_leg_unit": "Unit weights",
+    "study_leg_neg": "Negative weights",
+    "study_leg_beam": "Balanced beam"
   }
 }

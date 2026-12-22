@@ -131,6 +131,7 @@ function _ensureSidebarPanelsA11yCss() {
   s.textContent = _SIDEBAR_PANELS_A11Y_CSS;
   document.head.appendChild(s);
 }
+try { _ensureSidebarPanelsA11yCss(); } catch (_) {}
 function useAiTextAvailable() {
   const read = () => {
     try {
@@ -568,10 +569,10 @@ Return only JSON: {"terms": ["term"]}`;
   return <section data-source-start-chooser data-source-start-compact={compact ? 'true' : undefined} aria-labelledby={id + '-title'} className={'rounded-xl border border-sky-200 bg-sky-50 text-slate-900 ' + (compact ? 'px-2 py-3' : 'p-3')}>
     <div className={hasSource && !mode ? 'flex items-center justify-between gap-2' : undefined}>
       <h3 id={id + '-title'} className="m-0 text-xs font-bold leading-snug">{hasSource ? say(t('source_start.separate_title'), 'Make something separate from this passage') : say(t('source_start.title'), 'Start without a passage')}</h3>
-      {hasSource && !mode && <button type="button" data-source-start-toggle aria-expanded={showWithSource} aria-controls={id + '-choices'} onClick={() => setShowWithSource(open => !open)} className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-lg border border-sky-300 bg-white px-2.5 py-1 text-xs font-semibold text-sky-900 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50">{showWithSource ? say(t('source_start.hide_options'), 'Hide these options') : say(t('source_start.show_options'), 'Show these options')}</button>}
+      {hasSource && !mode && <button type="button" data-source-start-toggle aria-expanded={showWithSource} aria-controls={id + '-choices'} onClick={() => setShowWithSource(open => !open)} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-sky-300 bg-white px-2.5 py-1 text-xs font-semibold text-sky-900 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50">{showWithSource ? say(t('source_start.hide_options'), 'Hide these options') : say(t('source_start.show_options'), 'Show these options')}</button>}
     </div>
     {/* With no passage yet, the three buttons say it all; the note only matters beside a passage. */}
-    {hasSource ? <p className={showWithSource || mode ? 'mb-2.5 mt-1 text-xs leading-snug text-slate-700' : 'm-0 mt-1 text-[11px] leading-snug text-slate-600'}>{say(t('source_start.separate_note'), 'Create a resource from a topic, a word list, or a blank draft. Your passage is not used for these, and it stays as it is.')}</p> : <div className="mt-2" />}
+    {hasSource ? <p className={showWithSource || mode ? 'mb-2.5 mt-1 text-xs leading-snug text-slate-700' : 'm-0 mt-1 text-xs leading-snug text-slate-600'}>{say(t('source_start.separate_note'), 'Create a resource from a topic, a word list, or a blank draft. Your passage is not used for these, and it stays as it is.')}</p> : <div className="mt-2" />}
     {(!hasSource || showWithSource || mode) && <div id={id + '-choices'} className={hasSource ? 'mt-2' : undefined}>
     <div role="group" aria-label={say(t('source_start.choose_start'), 'Choose a starting point')} className={compact ? 'flex flex-wrap gap-1.5' : 'flex flex-wrap gap-2'}>
       {[
@@ -1598,7 +1599,7 @@ function UniversalSettingsPanel(props) {
                                 </span>
                                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                                     <span>{targetStandards.length > 0 ? `${targetStandards.length} ${t('universal.summary_selected') || 'selected'}` : (t('common.none') || 'None')}</span>
-                                    <ChevronDown size={13} className="text-slate-400 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
+                                    <ChevronDown size={13} className="text-slate-600 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
                                 </span>
                             </summary>
                             <div className="pt-2 space-y-2.5">
@@ -1606,13 +1607,13 @@ function UniversalSettingsPanel(props) {
                                 <div role="group" aria-labelledby="simplified-standard-mode-label" className="flex bg-white rounded-md border border-slate-400 p-0.5 shadow-sm">
                                     <button type="button"
                                         aria-pressed={standardMode === 'ai'} onClick={handleSetStandardModeToAi}
-                                        className={`min-h-8 px-2.5 text-xs font-bold rounded transition-colors motion-reduce:transition-none ${standardMode === 'ai' ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-700'}`}
+                                        className={`min-h-11 px-2.5 text-xs font-bold rounded transition-colors motion-reduce:transition-none ${standardMode === 'ai' ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-700'}`}
                                     >
                                         {t('standards.mode_ai_match') || 'AI Match'}
                                     </button>
                                     <button type="button"
                                         aria-pressed={standardMode === 'manual'} onClick={handleSetStandardModeToManual}
-                                        className={`min-h-8 px-2.5 text-xs font-bold rounded transition-colors motion-reduce:transition-none ${standardMode === 'manual' ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-700'}`}
+                                        className={`min-h-11 px-2.5 text-xs font-bold rounded transition-colors motion-reduce:transition-none ${standardMode === 'manual' ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-700'}`}
                                     >
                                         {t('standards.mode_manual') || 'Manual'}
                                     </button>
@@ -1809,7 +1810,7 @@ function UniversalSettingsPanel(props) {
                                 </span>
                                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                                     <span>{[studentInterests.length > 0 ? `${studentInterests.length} ${t('universal.summary_interests') || 'interests'}` : null, useEmojis ? (t('universal.emojis_on_short') || 'Emojis on') : (t('universal.emojis_off_short') || 'No emojis')].filter(Boolean).join(' · ')}</span>
-                                    <ChevronDown size={13} className="text-slate-400 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
+                                    <ChevronDown size={13} className="text-slate-600 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
                                 </span>
                             </summary>
                         <div className="pt-2 space-y-2.5">
@@ -1867,7 +1868,7 @@ function UniversalSettingsPanel(props) {
                                 </span>
                                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                                     <span>{differentiationRange === 'None' ? (t('common.none') || 'None') : differentiationRange === 'Custom' ? `${(differentiationCustomGrades || []).length + 1} ${t('universal.grades_short') || 'grades'}` : differentiationRange === 'Both' ? '±1–2' : `±${differentiationRange}`}</span>
-                                    <ChevronDown size={13} className="text-slate-400 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
+                                    <ChevronDown size={13} className="text-slate-600 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
                                 </span>
                             </summary>
                         <div className="pt-2">
@@ -1899,7 +1900,7 @@ function UniversalSettingsPanel(props) {
                                           on ? (differentiationCustomGrades || []).filter((x) => x !== g)
                                              : [...(differentiationCustomGrades || []), g]
                                         )}
-                                        className={`min-h-8 px-2.5 rounded-lg text-xs font-bold border transition-colors motion-reduce:transition-none ${on ? 'bg-indigo-100 text-indigo-800 border-indigo-300' : 'bg-white text-slate-600 border-slate-300 hover:border-indigo-300'} ${locked ? 'cursor-default opacity-80' : ''}`}
+                                        className={`min-h-11 px-2.5 rounded-lg text-xs font-bold border transition-colors motion-reduce:transition-none ${on ? 'bg-indigo-100 text-indigo-800 border-indigo-300' : 'bg-white text-slate-600 border-slate-300 hover:border-indigo-300'} ${locked ? 'cursor-default opacity-80' : ''}`}
                                       >{g.replace(' Grade', '').replace('Kindergarten', 'K')}</button>
                                     );
                                   })}
@@ -1920,7 +1921,7 @@ function UniversalSettingsPanel(props) {
                                           on ? (differentiationTypes || []).filter((x) => x !== id)
                                              : [...(differentiationTypes || []), id]
                                         )}
-                                        className={`min-h-8 px-2.5 rounded-lg text-xs font-bold border transition-colors motion-reduce:transition-none ${on ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-white text-slate-600 border-slate-300 hover:border-emerald-300'}`}
+                                        className={`min-h-11 px-2.5 rounded-lg text-xs font-bold border transition-colors motion-reduce:transition-none ${on ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-white text-slate-600 border-slate-300 hover:border-emerald-300'}`}
                                       >{universalToolLabel(id, t)}</button>
                                     );
                                   })}
@@ -1940,7 +1941,7 @@ function UniversalSettingsPanel(props) {
                                 </span>
                                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500 max-w-[9rem]">
                                     <span className="truncate">{String(universalImageStyle || '').trim() || (t('common.default') || 'Default')}</span>
-                                    <ChevronDown size={13} className="text-slate-400 shrink-0 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
+                                    <ChevronDown size={13} className="text-slate-600 shrink-0 transition-transform motion-reduce:transition-none group-open/uset:rotate-180" aria-hidden="true" />
                                 </span>
                             </summary>
                         <div className="pt-2 space-y-2">
@@ -2191,7 +2192,7 @@ function SimplifiedPanel(props) {
                                       data-lesson-map-simplified-length-preset={preset}
                                       aria-pressed={customWordsVal === preset}
                                       onClick={() => setLeveledTextLength(`${preset} words`)}
-                                      className={`min-h-7 rounded-md border px-2 py-0.5 text-xs font-bold transition-colors motion-reduce:transition-none ${customWordsVal === preset ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
+                                      className={`min-h-11 rounded-md border px-2 py-0.5 text-xs font-bold transition-colors motion-reduce:transition-none ${customWordsVal === preset ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
                                     >
                                       {preset}
                                     </button>
@@ -2252,7 +2253,7 @@ function SimplifiedPanel(props) {
                         <ArrowRight size={16} aria-hidden="true" className="shrink-0" />
                     </button>}
                     {!isEmbedded && <details data-reading-options-guidance data-help-key="simplified_reading_options_about" className="text-xs text-slate-600">
-                        <summary className="min-h-11 cursor-pointer rounded-lg px-1 py-3 leading-5 marker:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{readingOptionText('sidebar.reading_options_about', 'About these reading options')}</summary>
+                        <summary className="min-h-11 cursor-pointer rounded-lg px-1 py-3 leading-5 marker:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{readingOptionText('sidebar.reading_options_about', 'About these reading options')}</summary>
                         <p className="px-1 pb-2 leading-relaxed">{readingOptionText('sidebar.read_original_guidance', 'Keep the original as the main reading. An adapted companion can build background knowledge and help students understand it.')}</p>
                     </details>}
                 </div>
@@ -3167,15 +3168,15 @@ function SourceView(props) {
           </div>
           {((status === 'draft' && (aiReady || (inUse && !(replacement && replacement.status === 'replaced' && replacement.previous === inUse.text)))) || (typeof sendToReadAlong === 'function' && !!text.trim())) && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-700">
-              {status === 'draft' && aiReady && <label data-help-key="source_view_skip_check" className="inline-flex min-h-9 cursor-pointer items-center gap-2 font-medium text-slate-700"><input type="checkbox" data-source-skip-check checked={skipCheck} onChange={(event) => setSkipCheck(event.target.checked)} className="h-4 w-4 accent-indigo-600" />{say('source_view.skip_check', 'Skip the source check')}</label>}
-              {status === 'draft' && inUse && !(replacement && replacement.status === 'replaced' && replacement.previous === inUse.text) && <button type="button" data-source-discard disabled={checkBusy} onClick={discardChanges} className="min-h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60">{fill(say('source_view.discard', 'Discard changes (back to version {version})'), { version: inUse.version })}</button>}
+              {status === 'draft' && aiReady && <label data-help-key="source_view_skip_check" className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-medium text-slate-700"><input type="checkbox" data-source-skip-check checked={skipCheck} onChange={(event) => setSkipCheck(event.target.checked)} className="h-4 w-4 accent-indigo-600" />{say('source_view.skip_check', 'Skip the source check')}</label>}
+              {status === 'draft' && inUse && !(replacement && replacement.status === 'replaced' && replacement.previous === inUse.text) && <button type="button" data-source-discard disabled={checkBusy} onClick={discardChanges} className="min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60">{fill(say('source_view.discard', 'Discard changes (back to version {version})'), { version: inUse.version })}</button>}
               {typeof sendToReadAlong === 'function' && !!text.trim() && (
                 <button
                   type="button"
                   data-source-send-read-along
                   data-help-key="source_view_send_read_along"
                   onClick={() => sendToReadAlong({ text, segments: uploadedSegsWithBlob })}
-                  className="min-h-9 rounded-lg border border-indigo-200 bg-indigo-50/70 px-2.5 text-xs font-semibold text-indigo-900 hover:bg-indigo-100"
+                  className="min-h-11 rounded-lg border border-indigo-200 bg-indigo-50/70 px-2.5 text-xs font-semibold text-indigo-900 hover:bg-indigo-100"
                 >
                   {say('source_view.send_read_along', 'Send to Read-Along Packet')}
                 </button>
@@ -3625,7 +3626,7 @@ function SourceInputPanel(props) {
                     <p className="m-0 mt-1 truncate text-slate-700" data-source-summary-first>{sourceTitle}</p>
                     <p id="tour-source-check" data-source-check-line className="m-0 mt-0.5 text-xs text-slate-600">{sourceCheck ? (SourceRecord.summary(sourceCheck, panelText) || panelText('source_view.check_done', 'Checked.')) : panelText('source_view.check_none', 'Not checked yet.')}</p>
                     {sourceRecord && typeof sourceRecord.pending === 'string' && <p data-source-lock-pending role="status" className="m-0 mt-1 text-emerald-900">{panelText('sidebar.source_pending_short', 'Will be used when you finish editing.')}</p>}
-                    <button type="button" data-source-open onClick={() => openSource(sourceStatus === 'draft')} aria-label={fillText(sourceStatus === 'in-use' ? panelText('sidebar.source_open_named', 'Open source: {title}') : panelText('sidebar.source_continue_named', 'Continue editing: {title}'), { title: sourceTitle })} className="mt-2 w-full min-h-10 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800">{sourceStatus === 'in-use' ? panelText('sidebar.source_open', 'Open source') : panelText('sidebar.source_continue', 'Continue editing')}</button>
+                    <button type="button" data-source-open onClick={() => openSource(sourceStatus === 'draft')} aria-label={fillText(sourceStatus === 'in-use' ? panelText('sidebar.source_open_named', 'Open source: {title}') : panelText('sidebar.source_continue_named', 'Continue editing: {title}'), { title: sourceTitle })} className="mt-2 w-full min-h-11 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800">{sourceStatus === 'in-use' ? panelText('sidebar.source_open', 'Open source') : panelText('sidebar.source_continue', 'Continue editing')}</button>
                   </div>
                 )}
             </div>
@@ -4308,7 +4309,7 @@ function QuizPanel(props) {
                     reflectionTotal === 1 ? ' + {count} unscored reflection' : ' + {count} unscored reflections', { count: reflectionTotal })
                   : '')}
             </span>
-            {isCustomized && <button type="button" data-help-key="quiz_reset_mix" onClick={handleResetMix} className="ml-auto text-xs text-indigo-600 hover:text-indigo-800 font-semibold">{t('common.reset') || 'Reset'}</button>}
+            {isCustomized && <button type="button" data-help-key="quiz_reset_mix" onClick={handleResetMix} className="ms-auto text-xs text-indigo-600 hover:text-indigo-800 font-semibold">{t('common.reset') || 'Reset'}</button>}
           </div>
           {visibleTypes.some(item => clampCount(effectiveMix[item.key] || 0, item.key === 'mcq' ? 20 : 5) > 0) && (
             <div data-quiz-active-mix-chips className="mt-2 flex items-center gap-1.5 flex-wrap">
@@ -4461,7 +4462,7 @@ function QuizPanel(props) {
                     disabled={isProcessing}
                     aria-pressed={active}
                     onClick={() => handleReflectionCountChange(n)}
-                    className={`min-h-8 min-w-0 break-words rounded-md px-1 text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-40 ${active ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}
+                    className={`min-h-11 min-w-0 break-words rounded-md px-1 text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-40 ${active ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}
                   >{label}</button>
                 );
               })}
@@ -4889,7 +4890,7 @@ function BrainstormPanel(props) {
                                 <button key={id} type="button"
                                     aria-pressed={activityMode === id}
                                     onClick={() => setActivityMode(id)}
-                                    className={`min-h-9 px-2 py-1.5 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none ${activityMode === id ? 'bg-violet-600 border-violet-600 text-white shadow-sm' : 'bg-white border-slate-300 text-slate-700 hover:bg-violet-50'}`}
+                                    className={`min-h-11 px-2 py-1.5 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none ${activityMode === id ? 'bg-violet-600 border-violet-600 text-white shadow-sm' : 'bg-white border-slate-300 text-slate-700 hover:bg-violet-50'}`}
                                 >
                                     {modeLabel(id)}
                                 </button>
@@ -5164,7 +5165,7 @@ function PersonaPanel(props) {
                                      type="button"
                                      aria-pressed={!isPersonaFreeResponse}
                                      onClick={() => setIsPersonaFreeResponse(false)}
-                                     className={`min-h-8 inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${!isPersonaFreeResponse ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}
+                                     className={`min-h-11 inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${!isPersonaFreeResponse ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}
                                  >
                                      <ListChecksIcon size={13} aria-hidden="true" />
                                      <span>{t('persona.sidebar_mode_mc') || 'Multiple Choice'}</span>
@@ -5173,7 +5174,7 @@ function PersonaPanel(props) {
                                      type="button"
                                      aria-pressed={!!isPersonaFreeResponse}
                                      onClick={() => setIsPersonaFreeResponse(true)}
-                                     className={`min-h-8 inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${isPersonaFreeResponse ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}
+                                     className={`min-h-11 inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${isPersonaFreeResponse ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}
                                  >
                                      <MessageSquare size={13} aria-hidden="true" />
                                      <span>{t('persona.sidebar_mode_free') || 'Free Response'}</span>
@@ -5191,7 +5192,7 @@ function PersonaPanel(props) {
                               ].map(([val, label]) => (
                                 <button key={val} type="button" aria-pressed={personaRigorLevel === val}
                                   onClick={() => setPersonaRigorLevel(val)}
-                                  className={`min-h-8 rounded-md px-1.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${personaRigorLevel === val ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}>
+                                  className={`min-h-11 rounded-md px-1.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${personaRigorLevel === val ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}>
                                   {label}
                                 </button>
                               ))}
@@ -5205,7 +5206,7 @@ function PersonaPanel(props) {
                             </label>
                             <select id={pfx + 'persona-conventions-policy'} value={personaConventionsPolicy}
                               onChange={(e) => setPersonaConventionsPolicy(e.target.value)}
-                              className="w-full min-h-9 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                              className="w-full min-h-11 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
                               <option value="content_only">Content Only (0% — UDL default)</option>
                               <option value="light">Light Conventions (10%)</option>
                               <option value="standard">Standard Conventions (20%)</option>
@@ -5220,7 +5221,7 @@ function PersonaPanel(props) {
                             </label>
                             <select id={pfx + 'persona-choice-coaching'} value={personaChoiceCoachingMode}
                               onChange={(e) => setPersonaChoiceCoachingMode(e.target.value)}
-                              className="w-full min-h-9 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                              className="w-full min-h-11 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
                               <option value="summary_only">End-of-Session Summary Only (default)</option>
                               <option value="post_turn_tip">Post-Turn Inquiry Tip (after reply)</option>
                             </select>
@@ -6025,7 +6026,7 @@ function GeneratorActionsView(props) {
                       ? (t('sidebar.tool_finder_hidden_filtered') || 'A tool filter is on: showing {shown} of {total} tools.').replace('{shown}', String(_catalogShown)).replace('{total}', String(TOOL_CATALOG_GROUPS.all.length))
                       : (t('sidebar.tool_finder_hidden') || 'Showing all tools.')}
                   </span>
-                  <button type="button" onClick={() => { setIsToolCatalogHidden(false); setIsToolCatalogExpanded(true); }} className="min-h-10 shrink-0 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                  <button type="button" onClick={() => { setIsToolCatalogHidden(false); setIsToolCatalogExpanded(true); }} className="min-h-11 shrink-0 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
                     {t('sidebar.tool_finder_title') || 'Find a tool'}
                   </button>
                 </div>
@@ -7280,13 +7281,13 @@ function GenerationProgressView({
              )}
         </div>
         {processingProgress.total > 0 && (
-             <div className="flex justify-between w-full text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+             <div className="flex justify-between w-full text-xs font-bold text-slate-600 uppercase tracking-wider">
                  <span>{t('output.step_x_of_y', { current: processingProgress.current, total: processingProgress.total }) || `Step ${processingProgress.current} of ${processingProgress.total}`}</span>
                  <span>{Math.round((processingProgress.current / processingProgress.total) * 100)}%</span>
              </div>
         )}
         {localStreamActivity && (
-             <div className="flex flex-wrap items-center justify-center gap-2 w-full text-[11px] font-bold text-indigo-600 mt-1 leading-snug">
+             <div className="flex flex-wrap items-center justify-center gap-2 w-full text-xs font-bold text-indigo-600 mt-1 leading-snug">
                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
                  <span className="break-words">{localStreamActivity.phase === 'thinking' && !localStreamActivity.chars
                      ? (t('status_steps.local_thinking', { backend: localStreamActivity.model || localStreamActivity.backend, chars: (localStreamActivity.thinkingChars || 0).toLocaleString(), context: localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : '' }) || `Thinking on ${localStreamActivity.model || localStreamActivity.backend}... ${(localStreamActivity.thinkingChars || 0).toLocaleString()} reasoning chars${localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : ''}`)
@@ -7318,7 +7319,7 @@ function GenerationProgressView({
                 </div>
                 <div>
                     <h4 className={`
-                        text-[11px] font-bold uppercase tracking-widest mb-1
+                        text-xs font-bold uppercase tracking-widest mb-1
                         ${theme === 'dark'
                             ? 'text-indigo-300'
                             : theme === 'contrast'

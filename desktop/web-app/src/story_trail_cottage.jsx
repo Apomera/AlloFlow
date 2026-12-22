@@ -54,6 +54,7 @@ export function ensureStoryTrailAssets(doc) {
   if (targetDoc.head && !targetDoc.querySelector('script[data-story-trail-di="1"]')) {
     const diScript = targetDoc.createElement('script');
     diScript.src = './packets_di_example_builder.js';
+    diScript.async = false;
     diScript.defer = true;
     diScript.setAttribute('data-story-trail-di', '1');
     targetDoc.head.appendChild(diScript);
@@ -63,11 +64,15 @@ export function ensureStoryTrailAssets(doc) {
     const existing = targetDoc.querySelector('script[data-story-trail-engine="1"]');
     if (existing) {
       if (typeof window !== 'undefined' && window.AlloPacketStoryTrail) resolve(true);
-      else existing.addEventListener('load', () => resolve(Boolean(window.AlloPacketStoryTrail)), { once: true });
+      else {
+        existing.addEventListener('load', () => resolve(Boolean(typeof window !== 'undefined' && window.AlloPacketStoryTrail)), { once: true });
+        existing.addEventListener('error', () => resolve(false), { once: true });
+      }
       return;
     }
     const script = targetDoc.createElement('script');
     script.src = './packets_story_trail.js';
+    script.async = false;
     script.defer = true;
     script.setAttribute('data-story-trail-engine', '1');
     script.addEventListener('load', () => resolve(Boolean(typeof window !== 'undefined' && window.AlloPacketStoryTrail)), { once: true });
@@ -160,6 +165,15 @@ export function WordwrightCottagePanel({
 }) {
   const hostRef = useRef(null);
   const ctrlRef = useRef(null);
+  const onRunCompleteRef = useRef(onRunComplete);
+  const onExportResultRef = useRef(onExportResult);
+  onRunCompleteRef.current = onRunComplete;
+  onExportResultRef.current = onExportResult;
+  const initialConfigRef = useRef(initialConfig);
+  initialConfigRef.current = initialConfig;
+  const mountedConfigKeyRef = useRef('');
+  let configKey = '';
+  try { configKey = initialConfig ? JSON.stringify(initialConfig) : ''; } catch (_) { configKey = ''; }
   const [ready, setReady] = useState(
     () => Boolean(typeof window !== 'undefined' && window.AlloPacketStoryTrail)
   );
@@ -176,23 +190,76 @@ export function WordwrightCottagePanel({
     return () => { active = false; };
   }, []);
 
+  const triggerDownload = (filename, content, mime, okMsg, failMsg) => {
+    if (typeof document === 'undefined') return;
+    try {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
+      setNotice(okMsg);
+    } catch (_) {
+      setNotice(failMsg);
+    }
+  };
+
   useEffect(() => {
     if (!ready || !hostRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail) return undefined;
+    mountedConfigKeyRef.current = configKey;
     const ctrl = window.AlloPacketStoryTrail.mountStoryTrail(hostRef.current, {
-      initialConfig: initialConfig || undefined,
-      onRunComplete,
-      onExportResult,
+      initialConfig: initialConfigRef.current || undefined,
+      onRunComplete: (...args) => { if (typeof onRunCompleteRef.current === 'function') onRunCompleteRef.current(...args); },
+      onExportResult: (res, completedRun) => {
+        if (typeof onExportResultRef.current === 'function') {
+          onExportResultRef.current(res, completedRun);
+        } else if (res && typeof document !== 'undefined') {
+          triggerDownload(
+            'AlloFlow-story-trail-results.json',
+            JSON.stringify(res, null, 2),
+            'application/json;charset=utf-8',
+            'Downloaded Story Trail results JSON.',
+            'Results download unavailable in this browser.'
+          );
+        }
+      },
+      onListeningChange: (id) => {
+        const api = window.AlloPacketStoryTrail;
+        const task = api && typeof api.listeningTask === 'function' ? api.listeningTask(id) : null;
+        setNotice(task ? `Added \u201c${task.title}\u201d to the next student file.` : 'Removed the extra listening activity.');
+      },
+      onSoundList: (words) => {
+        if (!ctrlRef.current || !Array.isArray(words) || !words.length) return;
+        const title = `Sound bank \u00b7 ${words.slice(0, 3).join(', ')}`;
+        ctrlRef.current.updateConfig({ subject: 'phonics', words: words.join(', '), title });
+        setNotice(`Applied "${title}" (${words.length} phonics words).`);
+        const go = hostRef.current && hostRef.current.querySelector('[data-st-action="start-trail"]');
+        if (go && typeof go.focus === 'function') go.focus({ preventScroll: true });
+      },
     });
     ctrlRef.current = ctrl;
     return () => {
       try {
-        if (typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.stopKokoroVoice === 'function') {
+        if (ctrl && typeof ctrl.destroy === 'function') ctrl.destroy();
+        else if (typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.stopKokoroVoice === 'function') {
           window.AlloPacketStoryTrail.stopKokoroVoice(window);
         }
       } catch (_) {}
       ctrlRef.current = null;
     };
-  }, [ready, initialConfig, onRunComplete, onExportResult]);
+  }, [ready]);
+
+  useEffect(() => {
+    if (!ready || !ctrlRef.current || configKey === mountedConfigKeyRef.current) return;
+    mountedConfigKeyRef.current = configKey;
+    if (typeof ctrlRef.current.updateConfig === 'function') {
+      ctrlRef.current.updateConfig(initialConfigRef.current || {});
+    }
+  }, [ready, configKey]);
 
   useEffect(() => {
     if (!ready || !ctrlRef.current || !Array.isArray(havenRewards) || !havenRewards.length) return;
@@ -203,15 +270,17 @@ export function WordwrightCottagePanel({
     for (const rawReward of havenRewards) {
       const converted = convertHavenRewardToSouvenir(rawReward, cottageState, engine, seen);
       if (converted.ok) {
-        saveSeenRewardIds(window, converted.nextSeenIds);
-        setNotice(`Teacher note souvenir ready: ${converted.item.name} (${converted.title})`);
-        ctrlRef.current.importResultJson({
+        const imported = ctrlRef.current.importResultJson({
           kind: 'alloflow-take-home-result',
           sessionId: converted.rewardId,
           lessonTitle: converted.title,
           items: [{ word: converted.title }],
         });
-        break;
+        if (imported && imported.ok && imported.item) {
+          saveSeenRewardIds(window, converted.nextSeenIds);
+          setNotice(`Teacher note souvenir ready: ${imported.item.name} (${converted.title})`);
+          break;
+        }
       }
     }
   }, [ready, havenRewards]);
@@ -273,24 +342,46 @@ export function WordwrightCottagePanel({
     }
   };
 
+  const handleFamilyCard = () => {
+    if (!ctrlRef.current || typeof ctrlRef.current.getFamilyCardHtml !== 'function' || typeof document === 'undefined') return;
+    try {
+      const html = ctrlRef.current.getFamilyCardHtml();
+      triggerDownload('AlloFlow-family-card.html', html, 'text/html;charset=utf-8', 'Downloaded printable Family At-Home Card.', 'Family card download unavailable in this browser.');
+    } catch (_) {
+      setNotice('Family card download unavailable in this browser.');
+    }
+  };
+
+  const handleWeekStrip = () => {
+    if (!ctrlRef.current || typeof ctrlRef.current.getWeekStripHtml !== 'function' || typeof document === 'undefined') return;
+    try {
+      const html = ctrlRef.current.getWeekStripHtml();
+      triggerDownload('AlloFlow-week-strip.html', html, 'text/html;charset=utf-8', 'Downloaded printable 5-Day Week Strip.', 'Week strip download unavailable in this browser.');
+    } catch (_) {
+      setNotice('Week strip download unavailable in this browser.');
+    }
+  };
+
+  const handleCertificate = () => {
+    if (!ctrlRef.current || typeof ctrlRef.current.getCertificateHtml !== 'function' || typeof document === 'undefined') return;
+    try {
+      const html = ctrlRef.current.getCertificateHtml();
+      triggerDownload('AlloFlow-trail-certificate.html', html, 'text/html;charset=utf-8', 'Downloaded printable Trail Milestone Certificate.', 'Certificate download unavailable in this browser.');
+    } catch (_) {
+      setNotice('Certificate download unavailable in this browser.');
+    }
+  };
+
   const handleTeacherPrep = () => {
     if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
     const api = window.AlloPacketStoryTrail;
     if (typeof api.buildTeacherPrepHtml !== 'function' || typeof ctrlRef.current.getCurrentRun !== 'function') return;
     try {
       const curRun = ctrlRef.current.getCurrentRun();
+      const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
       const diagText = buildRunDiagSummary(api, curRun, window);
-      const html = api.buildTeacherPrepHtml(curRun, { soundBook: (initialConfig && initialConfig.soundBook) || '', diagText });
-      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'AlloFlow-teacher-prep.html';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1200);
-      setNotice('Downloaded printable Teacher Prep & Answer Key.');
+      const html = api.buildTeacherPrepHtml(curRun, { soundBook: (liveCfg && liveCfg.soundBook) || (initialConfig && initialConfig.soundBook) || '', diagText });
+      triggerDownload('AlloFlow-teacher-prep.html', html, 'text/html;charset=utf-8', 'Downloaded printable Teacher Prep & Answer Key.', 'Teacher prep download unavailable in this browser.');
     } catch (_) {
       setNotice('Teacher prep download unavailable in this browser.');
     }
@@ -301,6 +392,8 @@ export function WordwrightCottagePanel({
     const api = window.AlloPacketStoryTrail;
     if (typeof api.buildStandaloneStoryTrailHtml !== 'function') return;
     const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+    const cottageState = typeof ctrlRef.current.getCottageState === 'function' ? ctrlRef.current.getCottageState() : null;
     const vocabWords = serializeRunVocabLines(curRun);
     const cfg = {
       ...(initialConfig || {}),
@@ -311,12 +404,16 @@ export function WordwrightCottagePanel({
       learner: (curRun && curRun.learner) || (initialConfig && initialConfig.learner) || 'Explorer',
       homeLang: (curRun && curRun.homeLang) || (initialConfig && initialConfig.homeLang) || '',
       story: (curRun && curRun.visitor && curRun.visitor.id) || (initialConfig && initialConfig.story) || '',
-      listening: (initialConfig && initialConfig.listening) || '',
-      soundBook: (initialConfig && initialConfig.soundBook) || '',
+      listening: (liveCfg && liveCfg.listening) || (initialConfig && initialConfig.listening) || '',
+      soundBook: (liveCfg && liveCfg.soundBook) || (initialConfig && initialConfig.soundBook) || '',
+      pictures: (liveCfg && liveCfg.pictures) || (initialConfig && initialConfig.pictures),
+      audioClips: (liveCfg && liveCfg.audioClips) || (initialConfig && initialConfig.audioClips),
+      previousRoute: (cottageState && cottageState.lastRoute) || undefined,
       stop1: (curRun && curRun.route && (curRun.route[0] === 'brook' || curRun.route[0] === 'train')) ? curRun.route[0] : '',
       stop2: (curRun && curRun.route && (curRun.route[1] === 'crates' || curRun.route[1] === 'garden')) ? curRun.route[1] : '',
     };
     const exportNow = () => {
+      if (!ctrlRef.current) return;
       try {
         const html = api.buildStandaloneStoryTrailHtml(cfg);
         const hasVoices = html.indexOf('window.AlloPacketStoryTrailVoices=') >= 0;
@@ -353,6 +450,7 @@ export function WordwrightCottagePanel({
       return;
     }
     const applyText = (txt) => {
+      if (!ctrlRef.current || typeof ctrlRef.current.importBackupJson !== 'function') return;
       const res = ctrlRef.current.importBackupJson(txt);
       if (res && res.ok) {
         const placedCount = Object.keys((res.cottage && res.cottage.placed) || {}).length;
@@ -377,40 +475,54 @@ export function WordwrightCottagePanel({
   };
 
   return (
-    <section aria-label="Wordwright's Cottage Story Trail">
-      {notice ? <p role="status" aria-live="polite">{notice}</p> : null}
+    <section className="st-react-wrap" aria-label="Wordwright's Cottage Story Trail">
+      {notice ? <p className="st-react-notice" role="status" aria-live="polite">{notice}</p> : null}
       {loadFailed ? (
         <p role="alert">Could not load the offline Story Trail module (packets_story_trail.js).</p>
       ) : null}
       <div ref={hostRef} />
       {ready ? (
-        <div className="st-btn-row">
-          <button type="button" className="st-btn" onClick={handlePostcard}>
-            Download Cottage Postcard (.html)
-          </button>
-          <button type="button" className="st-btn" onClick={handleWorksheet}>
-            Print Trail Map &amp; Cards (.html)
-          </button>
-          <button type="button" className="st-btn" onClick={handleTeacherPrep}>
-            Print Teacher Prep (.html)
-          </button>
-          <button type="button" className="st-btn" onClick={handleStandaloneHtml}>
-            Download 1-file Student Story Trail (.html)
-          </button>
-          <button type="button" className="st-btn" onClick={handleBackup}>
-            Save Cottage Backup (.json)
-          </button>
-          <label className="st-btn">
-            Restore Cottage Backup (.json)
-            <input
-              type="file"
-              accept=".json,application/json"
-              data-st-react-restore="1"
-              hidden
-              onChange={handleRestoreBackup}
-            />
-          </label>
-        </div>
+        <>
+          <div className="st-btn-row" role="group" aria-label="Story Trail printables and backups">
+            <button type="button" className="st-btn" onClick={handlePostcard}>
+              Download Cottage Postcard (.html)
+            </button>
+            <button type="button" className="st-btn" onClick={handleWorksheet}>
+              Print Trail Map &amp; Cards (.html)
+            </button>
+            <button type="button" className="st-btn" onClick={handleFamilyCard}>
+              Print Family Card (.html)
+            </button>
+            <button type="button" className="st-btn" onClick={handleWeekStrip}>
+              Print 5-Day Week Strip (.html)
+            </button>
+            <button type="button" className="st-btn" onClick={handleCertificate}>
+              Print Certificate (.html)
+            </button>
+            <button type="button" className="st-btn" onClick={handleTeacherPrep}>
+              Print Teacher Prep (.html)
+            </button>
+            <button type="button" className="st-btn" onClick={handleStandaloneHtml}>
+              Download 1-file Student Story Trail (.html)
+            </button>
+            <button type="button" className="st-btn" onClick={handleBackup}>
+              Save Cottage Backup (.json)
+            </button>
+            <label className="st-btn">
+              Restore Cottage Backup (.json)
+              <input
+                type="file"
+                accept=".json,application/json"
+                data-st-react-restore="1"
+                className="st-sr-only"
+                onChange={handleRestoreBackup}
+              />
+            </label>
+          </div>
+          <p className="st-copy" data-st-react-keys="1">
+            <strong>Keyboard shortcuts:</strong> 1–4 choose &middot; H hear a clue &middot; B blend &middot; S math model &middot; N next &middot; Esc close a panel &middot; Comfort bar: 0.8&times; pace, Wide spacing &amp; Warm dusk
+          </p>
+        </>
       ) : null}
     </section>
   );

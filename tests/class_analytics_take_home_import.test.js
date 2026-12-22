@@ -6,6 +6,7 @@
 // The fixtures are built here from the format's written rules, not from the
 // code that saves the files.
 import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
+import {sliceBetween} from './helpers/anchored_slice.js';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import {readFileSync, readdirSync} from 'node:fs';
@@ -16,11 +17,7 @@ const require = createRequire(import.meta.url);
 const {createRoot} = require(resolve('desktop/web-app/node_modules/react-dom/client'));
 const {act} = require(resolve('desktop/web-app/node_modules/react-dom/test-utils'));
 const analytics = readFileSync(resolve('student_analytics_module.js'), 'utf8');
-const cut = (source, start, end) => {
-  const a = source.indexOf(start), b = source.indexOf(end, a + start.length);
-  if (a < 0 || b < 0) throw Error('not found: ' + start);
-  return source.slice(a, b);
-};
+const cut = (source, start, end) => sliceBetween(source, start, end);
 // The module's own functions, evaluated as they are written.
 const AC = new Function(
   cut(analytics, '  function _acTrimStudentData(data) {', '  function _acRestoreImportedStudents(raw) {') +

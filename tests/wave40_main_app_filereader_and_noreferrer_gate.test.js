@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve('.');
@@ -42,8 +43,8 @@ describe('Wave 40: Main-App FileReader.onerror & Persona Referrer Privacy Gate',
         count++;
         if (line.includes('new FileReader')) {
           // Single-line minified handler (e.g., view_timeline_source.jsx)
-          const frPos = line.indexOf('new FileReader');
-          const readPos = line.indexOf('reader.readAs', frPos);
+          const frPos = indexOfOrThrow(line, 'new FileReader');
+          const readPos = indexOfOrThrow(line, 'reader.readAs', { from: frPos });
           expect(line.slice(frPos, readPos), `${rel}:${idx + 1} missing reader.onerror`).toMatch(/\.onerror\s*=/);
         } else {
           let start = idx;

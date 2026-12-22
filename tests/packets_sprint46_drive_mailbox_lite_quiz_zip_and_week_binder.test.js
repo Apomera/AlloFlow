@@ -4,6 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
@@ -154,7 +155,7 @@ describe('Sprint 46 — Drive Hub Mailbox Lite Wizard & Quiz Kit ZIP + Weekly Su
 
     // 2. Weekly Exit Ticket Quiz href (focus words + fallback math-only)
     const hrefWords = Week.buildWeeklyExitTicketHref(plan);
-    const parsedWords = QuizExport.parseFormDraftHash(hrefWords.slice(hrefWords.indexOf('#')));
+    const parsedWords = QuizExport.parseFormDraftHash(hrefWords.slice(indexOfOrThrow(hrefWords, '#')));
     expect(parsedWords.title).toContain('Week of Dec 14 — Weekly Exit Ticket');
     expect(parsedWords.items.length).toBe(3); // marsh + ripple + self-check MC
     expect(parsedWords.items[0].prompt).toContain('marsh');
@@ -162,7 +163,7 @@ describe('Sprint 46 — Drive Hub Mailbox Lite Wizard & Quiz Kit ZIP + Weekly Su
 
     const mathOnlyPlan = Week.buildWeekPlanObject('Math Rotation', [plan.groups[1]]);
     const hrefMath = Week.buildWeeklyExitTicketHref(mathOnlyPlan);
-    const parsedMath = QuizExport.parseFormDraftHash(hrefMath.slice(hrefMath.indexOf('#')));
+    const parsedMath = QuizExport.parseFormDraftHash(hrefMath.slice(indexOfOrThrow(hrefMath, '#')));
     expect(parsedMath.items.length).toBe(2); // 1 group strategy prompt + 1 MC
     expect(parsedMath.items[0].prompt).toContain('Group B');
 

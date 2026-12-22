@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { webcrypto } from 'node:crypto';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Fixes on the results side of AlloFlow Packets, 2026-11-13 (owner-approved, from C:\tmp\packets_build_1111\results_review\FINDINGS.txt
 // "LEFT FOR THE OWNER" 1 to 10, robust\REQUESTS.txt 1 and journey\REQUESTS.txt R4):
@@ -24,7 +25,7 @@ lender.window = lender;
 new Function('window', read('word_sounds_take_home_loader.js')).call(lender, lender);
 const loader = lender.AlloWordSoundsTakeHome;
 const analytics = read('student_analytics_module.js');
-const cut = (start, end) => { const a = analytics.indexOf(start), b = analytics.indexOf(end, a + start.length); if (a < 0 || b < 0) throw new Error('not found: ' + start); return analytics.slice(a, b); };
+const cut = (start, end) => { const a = indexOfOrThrow(analytics, start), b = indexOfOrThrow(analytics, end, { from: a + start.length }); if (a < 0 || b < 0) throw new Error('not found: ' + start); return analytics.slice(a, b); };
 const AC = new Function(cut('  function _acTrimStudentData(data) {', '  function _acRestoreImportedStudents(raw) {') + cut('  function _acWsSoundMastered(entry) {', '  async function _acCanonicalStudentName(')
   + '\nreturn {readFile: _acThReadFile, preview: _acThPreview, ready: _acThReady, panel: _acThPreviewPanel, persistable: _acPersistableStudent, kept: _acKeptScreening,'
   + ' localDate: _acLocalDate, sheetStamp: _acThSheetStamp, scoreText: _acCkScoreText, notes: _acCkNotes, record: _acCkRecord, overTime: _acCkOverTime, activeText: _acThActiveText, reasonText: _acThReasonText};')();
@@ -208,7 +209,7 @@ describe('1. the group in two tables', () => {
     expect(measure.className).toContain('data-cards');
     // The wrong-answers table stays a table.
     const css = read('packets-results.css');
-    const phone = css.slice(css.indexOf('@media screen and (max-width: 39.99rem) {'));
+    const phone = css.slice(indexOfOrThrow(css, '@media screen and (max-width: 39.99rem) {'));
     expect(phone).toMatch(/^@media screen and \(max-width: 39\.99rem\) \{\n {2}\.data-cards\.data-wide \{ min-width: 0; \}\n {2}\.data-cards, \.data-cards tbody, \.data-cards tr, \.data-cards th, \.data-cards td \{ display: block; \}/);
     expect(phone).toContain('.data-cards td[data-label]::before { content: attr(data-label) ": "; content: attr(data-label) ": " / "";');
     // The column names are hidden from sight only, never from a screen reader (which reads the roles, not the generated label).
@@ -523,7 +524,7 @@ describe('7. smaller fixes', () => {
     expect(baseCss).toContain('--scroll-shadow:');
     expect(baseCss).toContain('@media print');
     const resultsCss = read('packets-results.css');
-    const resultsScreen = resultsCss.slice(0, resultsCss.indexOf('@media print'));
+    const resultsScreen = resultsCss.slice(0, indexOfOrThrow(resultsCss, '@media print'));
     expect(resultsScreen).not.toMatch(/rgba\(/);
     expect(resultsCss).toContain('#group-table .data thead th:first-child, #group-table .data tbody th { position: static; }');
 

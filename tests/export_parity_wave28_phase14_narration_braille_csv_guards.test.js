@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -18,8 +19,8 @@ function sha256(rel) {
 
 function loadBrailleViewHelpers() {
   const src = readRepo('remediation_modules/view/03_epub_daisy_braille_narration.js');
-  const start = src.indexOf('function _altFmtHtmlToPlainText(');
-  const end = src.indexOf('\n// _buildDocxBlobFromSpec:', start);
+  const start = indexOfOrThrow(src, 'function _altFmtHtmlToPlainText(');
+  const end = indexOfOrThrow(src, '\n// _buildDocxBlobFromSpec:', { from: start });
   if (start < 0 || end < 0) {
     throw new Error('Could not locate Braille helpers in 03_epub_daisy_braille_narration.js');
   }

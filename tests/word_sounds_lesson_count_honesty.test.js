@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { setupWordSounds, baseProps, React } from './helpers/word_sounds_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
@@ -19,7 +20,7 @@ const setupSource = readFileSync('word_sounds_setup_source.jsx', 'utf8');
 const hostSource = readFileSync('AlloFlowANTI.txt', 'utf8');
 
 const between = (source, start, end) => {
-  const from = source.indexOf(start), to = source.indexOf(end, from);
+  const from = indexOfOrThrow(source, start), to = indexOfOrThrow(source, end, { from: from });
   if (from < 0 || to < 0) throw new Error(`Missing source boundary: ${start} / ${end}`);
   return source.slice(from, to);
 };
@@ -106,8 +107,8 @@ describe('the host route through Review Words', () => {
   const hostSlice = (start, end) => between(hostSource, start, end);
   const reducerSource = hostSlice('const getWordSoundsMasteryScopeKey =', '// Live AAC bridge extracted');
   const callbackSource = (() => {
-    const from = hostSource.indexOf('onShowReview={(reviewedWords)');
-    const to = hostSource.indexOf('\n              }}', from);
+    const from = indexOfOrThrow(hostSource, 'onShowReview={(reviewedWords)');
+    const to = indexOfOrThrow(hostSource, '\n              }}', { from: from });
     if (from < 0 || to < 0) throw new Error('Missing onShowReview');
     return hostSource.slice(from + 'onShowReview={'.length, to) + '\n}';
   })();

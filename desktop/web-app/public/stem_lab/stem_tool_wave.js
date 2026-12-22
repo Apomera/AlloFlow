@@ -33,6 +33,7 @@ window.StemLab = window.StemLab || {
       var stDark = document.createElement('style');
       stDark.id = 'allo-wave-dark-remap-css';
       stDark.textContent =
+        "@media screen{" +
         ".theme-dark [data-stem-tool-shell=\"wave\"] :is(.text-amber-900,.text-amber-950){color:#fef3c7!important}" +
         ".theme-dark [data-stem-tool-shell=\"wave\"] .bg-amber-50{background-color:#291d0e!important;border-color:#92400e!important}" +
         ".theme-dark [data-stem-tool-shell=\"wave\"] .bg-amber-50 :is(.text-slate-700,.text-slate-800,.text-amber-800),.theme-dark [data-stem-tool-shell=\"wave\"] .bg-amber-50.text-amber-800{color:#fef3c7!important}" +
@@ -56,6 +57,8 @@ window.StemLab = window.StemLab || {
         ".theme-dark [data-stem-tool-shell=\"wave\"] :is(.text-fuchsia-900,.text-fuchsia-950){color:#fae8ff!important}" +
         ".theme-dark [data-stem-tool-shell=\"wave\"] :is(.text-emerald-900,.text-emerald-950,.text-teal-900,.text-teal-950){color:#d1fae5!important}" +
         ".theme-dark [data-stem-tool-shell=\"wave\"] :is(.text-rose-900,.text-rose-950,.text-pink-900,.text-red-900){color:#ffe4e6!important}" +
+        ":is(.dark,.theme-dark) [data-stem-tool-shell=\"wave\"] :is([data-wave-interval-btn],[data-wave-beat-envelope-toggle])[aria-pressed=\"false\"]{background-color:#32141a!important;border-color:#f472b6!important;color:#ffe4e6!important}" +
+        ":is(.dark,.theme-dark) [data-stem-tool-shell=\"wave\"] :is([data-wave-interval-btn],[data-wave-beat-envelope-toggle])[aria-pressed=\"false\"]:hover{background-color:#4c1d28!important}" +
         ".theme-dark [data-wave-tool]{background:#0b1220;border-radius:16px;padding:12px}" +
         ".theme-dark [data-wave-workspace-bar]{background:#0f172a!important;border-color:#334155!important;color:#e2e8f0!important}" +
         ".theme-dark [data-wave-workspace-bar] [role=\"tab\"][aria-selected=\"false\"]{background:#1e293b!important;border-color:#334155!important;color:#e2e8f0!important}" +
@@ -69,7 +72,7 @@ window.StemLab = window.StemLab || {
         ".theme-dark [data-wave-mode-picker] button[aria-pressed=\"true\"]{background:#0c4a6e!important;border-color:#38bdf8!important;color:#ffffff!important}" +
         ".theme-dark [data-wave-mode-picker] ~ button:not(.bg-cyan-700):not(.bg-emerald-700){background:#1e293b!important;border-color:#334155!important;color:#e2e8f0!important}" +
         ".theme-dark [data-wave-tour]{background:rgba(14,116,144,0.24)!important;border-color:rgba(56,189,248,0.5)!important;color:#e0f2fe!important}" +
-        ".theme-dark [data-wave-tour] :is(p,span,button.text-cyan-700){color:#cffafe!important}";
+        ".theme-dark [data-wave-tour] :is(p,span,button.text-cyan-700){color:#cffafe!important}" + ":is(.dark,.theme-dark) [data-wave-missions-badge]{background:#451a03!important;border-color:#f59e0b!important;color:#fef3c7!important}" + '}' + '@media (forced-colors: active) { [data-stem-tool-shell="wave"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="wave"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }';
       document.head.appendChild(stDark);
     }
     if (!document.getElementById('allo-wave-polish-css')) {
@@ -7397,17 +7400,31 @@ window.StemLab = window.StemLab || {
                     { id: 'notebook', label: '\uD83D\uDCDD ' + __alloT('stem.wave.wtab_notebook', 'CER & Bridges') },
                     { id: 'library', label: '\uD83D\uDCDA ' + __alloT('stem.wave.wtab_library', 'Library') },
                     { id: 'all', label: '\u2728 ' + __alloT('stem.wave.wtab_all', 'All') }
-                  ].map(function(tabItem) {
+                  ].map(function(tabItem, tabIdx, tabArr) {
                     var isSel = wsTab === tabItem.id;
                     return React.createElement("button", {
                       key: tabItem.id,
                       type: 'button',
                       role: 'tab',
                       'aria-selected': isSel,
+                      tabIndex: isSel ? 0 : -1,
                       'data-wave-tab': tabItem.id,
                       'aria-label': __alloT('stem.wave.aria_workspace_tab', 'Open workspace section: ') + tabItem.label,
                       style: { minHeight: 44 },
                       onClick: function() { upd('workspaceTab', tabItem.id); },
+                      onKeyDown: function(e) {
+                        var nextIdx = tabIdx;
+                        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIdx = (tabIdx + 1) % tabArr.length;
+                        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIdx = (tabIdx - 1 + tabArr.length) % tabArr.length;
+                        else if (e.key === 'Home') nextIdx = 0;
+                        else if (e.key === 'End') nextIdx = tabArr.length - 1;
+                        else return;
+                        e.preventDefault();
+                        upd('workspaceTab', tabArr[nextIdx].id);
+                        var list = e.currentTarget && e.currentTarget.parentElement;
+                        var btns = list ? list.querySelectorAll('[role="tab"]') : null;
+                        if (btns && btns[nextIdx] && btns[nextIdx].focus) btns[nextIdx].focus();
+                      },
                       className: "px-3 py-2 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none " + (isSel ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-300 hover:bg-cyan-50')
                     }, tabItem.label);
                   })
@@ -10657,7 +10674,7 @@ window.StemLab = window.StemLab || {
                     React.createElement("h4", { className: "m-0 text-base font-black text-slate-900" }, '\uD83C\uDFAF ' + __alloT('stem.wave.missions_heading', 'Wave Engineering Missions')),
                     React.createElement("p", { className: "m-0 text-xs text-slate-700" }, __alloT('stem.wave.missions_sub', 'Configure the simulator above to solve each physics challenge, then click Verify Mission.'))
                   ),
-                  React.createElement("span", { className: "px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300" }, completedMissionsCount + ' / ' + WAVE_MISSIONS.length + ' ' + __alloT('stem.wave.missions_done_badge', 'completed'))
+                  React.createElement("span", { "data-wave-missions-badge": "true", className: "px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300" }, completedMissionsCount + ' / ' + WAVE_MISSIONS.length + ' ' + __alloT('stem.wave.missions_done_badge', 'completed'))
                 ),
                 React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2" },
                   WAVE_MISSIONS.map(function(m, idx) {

@@ -10,6 +10,7 @@ import { webcrypto } from 'node:crypto';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
@@ -250,7 +251,7 @@ describe('Wave 125: Complete Check-Mode Parity Across Vocabulary, Unit Playlists
 
   it('guards Word Sounds packetOptions bilingualGlossary in Check mode and verifies accurate offline MB copy across maker pages', () => {
     const makeSrc = read('packets-make.js');
-    const optIdx = makeSrc.indexOf('function packetOptions(');
+    const optIdx = indexOfOrThrow(makeSrc, 'function packetOptions(');
     expect(optIdx).toBeGreaterThan(0);
     const optSlice = makeSrc.slice(optIdx, optIdx + 700);
     expect(optSlice).toContain("isCheckHelp");

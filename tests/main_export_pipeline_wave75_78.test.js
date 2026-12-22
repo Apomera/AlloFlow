@@ -10,6 +10,7 @@
 //            4-mirror SHA-256 parity across 14 modules, and host browser delivery manifest sync
 
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -200,9 +201,7 @@ describe('Wave 75: Teacher, CICO, Roster Evidence & Assignment Center CSV harden
 
   it('SharedActivity.buildAssignmentCenterCsv and host fallback match and escape formula/control prefixes', () => {
     const anti = readFileSync(resolve(ROOT, 'AlloFlowANTI.txt'), 'utf8');
-    const start = anti.indexOf('function _alloBuildAssignmentCenterCsvFallback');
-    const end = anti.indexOf('function _alloNextSharedActivitySummaryOrderFallback', start);
-    const hostFallback = new Function(anti.slice(start, end) + '\nreturn _alloBuildAssignmentCenterCsvFallback;')();
+    const hostFallback = new Function(sliceBetween(anti, 'function _alloBuildAssignmentCenterCsvFallback', 'function _alloNextSharedActivitySummaryOrderFallback', { file: 'AlloFlowANTI.txt' }) + '\nreturn _alloBuildAssignmentCenterCsvFallback;')();
 
     const rows = [
       {

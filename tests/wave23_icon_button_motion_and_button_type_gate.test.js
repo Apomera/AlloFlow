@@ -99,7 +99,7 @@ describe('Wave 23: Icon-only button naming, 100% explicit button type, reduced-m
         if (openTag.endsWith('/>') || openTag.length > 1500) continue;
         if (/aria-label(?:ledby)?\s*=|\{\.\.\./.test(openTag)) continue;
 
-        const closeIdx = src.indexOf('</button>', pos + 1);
+        const closeIdx = src.indexOf('</button>', pos + 1); // allow-raw-slice: guarded by closeIdx < 0
         if (closeIdx < 0 || closeIdx - pos > 500) continue;
         const inner = src.slice(pos + 1, closeIdx).trim();
 

@@ -10,6 +10,7 @@
 // - Listen in this mode read the missing words aloud.
 // - With no glossary the activity showed a passage with no blanks.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -37,11 +38,7 @@ afterEach(() => { if (root) act(() => root.unmount()); host?.remove(); root = nu
 const GLOSSARY = [{ term: 'photosynthesis', definition: 'how plants make food', isSelected: true }];
 it('keeps solved blanks with the selected reading, the current passage and the current learner', () => {
   const source = readFileSync('AlloFlowANTI.txt', 'utf8');
-  const part = (start, end) => {
-    const i = source.indexOf(start), j = source.indexOf(end, i);
-    if (i < 0 || j <= i) throw Error('Missing host block ' + start);
-    return source.slice(i, j);
-  };
+  const part = (start, end) => sliceBetween(source, start, end, { file: 'AlloFlowANTI.txt' });
   const useBlanks = new Function('React', 'generatedContent', 'studentWorkHydrationGenerationRef', 'studentNickname', `
     const useState = React.useState, studentWorkActorRef = { current: 'student' };
     const getArtifactInstanceId = row => row._artifactInstanceId, activeResponseId = generatedContent.id;

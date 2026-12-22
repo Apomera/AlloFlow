@@ -7,6 +7,7 @@
 // The Assessment Center and the Math Fluency setup can also SAVE a check as a file for home.
 // Every results file here is a real one: a file built by the app's own code, played in jsdom, saved.
 import {afterEach, beforeAll, describe, expect, it, vi} from 'vitest';
+import {sliceBetween} from './helpers/anchored_slice.js';
 import {createRequire} from 'node:module';
 import {webcrypto} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -25,11 +26,7 @@ const loaderSource = readFileSync(resolve('word_sounds_take_home_loader.js'), 'u
 const builderSource = readFileSync(resolve('packet_check_builder.js'), 'utf8');
 const BANK = JSON.parse(readFileSync(resolve('psychometric_math_probes.json'), 'utf8'));
 const FIXTURES = resolve('tests/fixtures/take_home_checks');
-const cut = (source, start, end) => {
-  const a = source.indexOf(start), b = source.indexOf(end, a + start.length);
-  if (a < 0 || b < 0) throw Error('not found: ' + start);
-  return source.slice(a, b);
-};
+const cut = (source, start, end) => sliceBetween(source, start, end);
 // The module's own functions, evaluated as they are written.
 const AC = new Function(
   cut(analytics, '  function _acTrimStudentData(data) {', '  function _acRestoreImportedStudents(raw) {') +

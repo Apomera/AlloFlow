@@ -3279,7 +3279,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                             <button type="button" onClick={() => setReadingPreferencesStudent(name)} className="w-9 h-9 inline-flex items-center justify-center rounded-full hover:bg-indigo-100 hover:text-indigo-900 transition-colors motion-reduce:transition-none" aria-label={(_alloW2DT("teacher.ui.edit_reading_preferences_for", "Edit reading preferences for") + " ") + name} title={_alloW2DT("teacher.ui.reading_preferences", "Reading preferences")}>
                               <span aria-hidden="true">★</span>
                             </button>
-                            <button type="button" onClick={() => handleRemoveStudent(name)} className="min-h-9 rounded-lg border border-red-200 bg-white px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none" aria-label={(_alloW2DT("teacher.ui.delete", "Delete") + " ") + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster"))}>{_alloW2DT("teacher.ui.delete", "Delete")}</button>
+                            <button type="button" onClick={() => handleRemoveStudent(name)} className="min-h-11 rounded-lg border border-red-200 bg-white px-2 text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none" aria-label={(_alloW2DT("teacher.ui.delete", "Delete") + " ") + name + (" " + _alloW2DT("teacher.ui.from_roster", "from roster"))}>{_alloW2DT("teacher.ui.delete", "Delete")}</button>
                           </span>
                         ))}
                         {shownStudents.length === 0 && <span className="text-xs text-slate-600 italic">{normalizedStudentQuery ? 'No matching codenames' : (t('roster.no_students') || 'No students assigned')}</span>}

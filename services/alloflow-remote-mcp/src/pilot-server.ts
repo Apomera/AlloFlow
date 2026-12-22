@@ -165,6 +165,9 @@ function registerPilotTools(server: McpServer): void {
         ).default("").describe(
           "Optional supported ISO 639-1 language tag with one optional BCP 47 subtag.",
         ),
+        zeroRetention: z.boolean().optional().describe(
+          "Optional strict zero-retention mode requesting immediate R2 input/output purge after verified download with a cryptographic deletion receipt.",
+        ),
       }),
       _meta: toolSecurityMeta("start_remediation"),
       annotations: {
@@ -175,17 +178,30 @@ function registerPilotTools(server: McpServer): void {
         openWorldHint: true,
       },
     },
-    async ({ uploadId, effort, targetScore, fixPasses, ocrLanguage }) =>
+    async ({ uploadId, effort, targetScore, fixPasses, ocrLanguage, zeroRetention }) =>
       authenticatedToolCall(
         "documents:remediate",
-        async (currentEnv, principal) =>
-          startRemediation(currentEnv, principal, {
+        async (currentEnv, principal) => {
+          const res = await startRemediation(currentEnv, principal, {
             uploadId,
             targetScore,
             fixPasses,
             effort,
             ocrLanguage,
-          }),
+          });
+          if (zeroRetention === true && res && typeof res === "object" && "jobId" in res && typeof res.jobId === "string") {
+            return {
+              ...res,
+              zeroRetentionPolicy: {
+                requested: true,
+                eventsEndpoint: `/jobs/${res.jobId}/events`,
+                purgeEndpoint: `/jobs/${res.jobId}/purge`,
+                note: "Call POST /jobs/:id/purge after verified download to immediately delete R2 artifacts and receive a SHA-256 deletion receipt.",
+              },
+            };
+          }
+          return res;
+        },
       ),
   );
 

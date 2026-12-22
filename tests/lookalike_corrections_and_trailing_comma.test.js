@@ -77,7 +77,7 @@ describe('edited pass wiring and report', () => {
     expect(DRIVER).toContain('corrected automatically, not confirmed by a person');
   });
   it('the report lists them first among the review items and names who confirmed a person correction', () => {
-    const items = REPORT.slice(REPORT.indexOf('const cautionItems = [];'));
+    const items = sliceBetween(REPORT, 'const cautionItems = [];', null, { file: '04_reports_and_inplace_tagging.js' });
     expect(items.indexOf('Corrected automatically, not confirmed by a person')).toBeLessThan(items.indexOf('Scanned PDF recovery'));
     expect(REPORT).toContain('Look-alike characters corrected automatically');
     expect(REPORT.match(/\(confirmed by ' \+ _?esc\(String\(ch\.confirmedBy\)/g)).toHaveLength(2);

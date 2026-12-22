@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { presentCopies } from './helpers/build_mirrors.js';
@@ -14,7 +15,7 @@ const COPIES = (name) => presentCopies([name, `desktop/web-app/public/${name}`, 
 describe('source buttons share one style', () => {
   const source = read('view_sidebar_panels_source.jsx');
   const start = source.indexOf('const sourcePillClass');
-  const region = source.slice(source.indexOf('id="tour-upload-source"'), source.indexOf('{changeOpen && <button type="button" data-source-change-cancel'));
+  const region = sliceBetween(source, 'id="tour-upload-source"', '{changeOpen && <button type="button" data-source-change-cancel');
 
   // 2026-11-29: six primary source pills share one style (Upload, Find online,
   // Write with AI, Reading catalog, Dictate and Open PDF project); the secondary
@@ -46,8 +47,8 @@ describe('source buttons share one style', () => {
 
 describe('Teach Live no longer looks like the selected tab', () => {
   const header = read('view_header_source.jsx');
-  const at = header.indexOf('data-help-key="header_session_start"', header.indexOf('</style>'));
-  const block = header.slice(header.lastIndexOf('<button', at), header.indexOf('</button>', at));
+  const at = indexOfOrThrow(header, 'data-help-key="header_session_start"', { from: indexOfOrThrow(header, '</style>') });
+  const block = header.slice(header.lastIndexOf('<button', at), indexOfOrThrow(header, '</button>', { from: at }));
 
   it('is outlined when idle and solid green when live, with a lamp that matches', () => {
     // Hover darkens to emerald-800 (white on emerald-600 is under 4.5:1).
@@ -73,7 +74,7 @@ describe('tool finder note names its filter', () => {
   it('registers both sentences in all four string files', () => {
     for (const file of COPIES('ui_strings.js')) {
       const raw = read(file);
-      const strings = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+      const strings = JSON.parse(raw.slice(indexOfOrThrow(raw, '{', { file }), raw.lastIndexOf('}') + 1));
       expect(strings.sidebar.tool_finder_filtered_group, file).toBe('{filter}: showing {shown} of {total} tools.');
       expect(strings.sidebar.tool_finder_filtered_search, file).toContain('{shown} of {total}');
     }

@@ -27,7 +27,7 @@ window.StemLab = window.StemLab || {
     if (!document.getElementById('allo-dataplot-a11y-css')) {
       var a11ySt = document.createElement('style');
       a11ySt.id = 'allo-dataplot-a11y-css';
-      a11ySt.textContent = "@media (forced-colors:active){[data-stem-tool-shell=\"dataPlot\"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}";
+      a11ySt.textContent = "@media (forced-colors:active){[data-stem-tool-shell=\"dataPlot\"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-stem-tool-shell=\"dataPlot\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell=\"dataPlot\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]) *{color:HighlightText!important;forced-color-adjust:none!important}}";
       document.head.appendChild(a11ySt);
     }
   })();
@@ -3059,7 +3059,7 @@ window.StemLab = window.StemLab || {
             importedFrom.title ? ' ' + importedFrom.title : ''),
           // Toolbar row 1: the data (an example set, undo, clear, the axes)
           h('div', { role: 'group', 'aria-label': t('stem.dataplot.datasets_group', 'Example datasets'), className: 'flex gap-1.5 flex-wrap items-center', 'data-dataplot-toolbar': 'data' },
-            h('label', { htmlFor: 'dp-dataset-pick', className: 'text-xs font-bold text-slate-700' + onHostInk }, t('stem.dataplot.datasets_label', 'Datasets:')),
+            h('label', { htmlFor: 'dp-dataset-pick', className: 'text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, t('stem.dataplot.datasets_label', 'Datasets:')),
             h('select', { id: 'dp-dataset-pick', value: dsPick.id, 'data-dataplot-dataset': true, onChange: function (e) { upd('dsPick', e.target.value); }, className: 'text-xs px-2 py-1 rounded-lg border border-teal-600 bg-white text-slate-800', style: Object.assign({ maxWidth: '100%' }, chipStyle) },
               datasetLibrary.map(function (ds) { return h('option', { key: ds.id, value: ds.id }, ds.label.split(' ')[0] + ' ' + datasetName(ds)); })),
             h('button', { type: 'button', style: chipStyle, 'data-dataplot-dataset-load': true, 'aria-label': fillT(t('stem.dataplot.load_dataset_named', 'Load the {name} dataset'), { name: datasetName(dsPick) }), onClick: function () { loadDataset(dsPick); }, className: tbBtn + 'bg-teal-700 text-white hover:bg-teal-800' }, t('stem.dataplot.load', 'Load')),
@@ -3098,7 +3098,7 @@ window.StemLab = window.StemLab || {
                     h('rect', { x: 23, y: 14, width: 7, height: 24, fill: INK.accent }),
                     h('rect', { x: 34, y: 20, width: 7, height: 18, fill: INK.grid })
                   ),
-                  h('p', { className: 'text-sm font-semibold text-slate-700' + onHostInk }, t('stem.dataplot.add_data_first_chart', 'Add data to draw this chart.')))
+                  h('p', { className: 'text-sm font-semibold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, t('stem.dataplot.add_data_first_chart', 'Add data to draw this chart.')))
               : chartType === 'pie' ? renderPie()
               : chartType === 'histogram' ? renderHistogram()
               : chartType === 'boxplot' ? renderBoxPlot()
@@ -3157,7 +3157,7 @@ window.StemLab = window.StemLab || {
             )
           ),
           // Text alternative: always rendered, read by aria-describedby.
-          h('p', { id: 'dp-chart-desc', 'data-dataplot-description': true, className: 'text-xs text-slate-700 leading-relaxed' + onHostInk }, describeChart()),
+          h('p', { id: 'dp-chart-desc', 'data-dataplot-description': true, className: 'text-xs leading-relaxed ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, describeChart()),
           // The model sits right under the chart (6-8: the student's line comes first).
           renderMyLineResult(),
           renderRegressionBox(),
@@ -3172,22 +3172,22 @@ window.StemLab = window.StemLab || {
           ),
           // Controls row
           h('div', { className: 'flex gap-2 flex-wrap items-center' },
-            !isK5 && !modelHidden && h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold text-violet-800 cursor-pointer' + onHostInk },
+            !isK5 && !modelHidden && h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold cursor-pointer ' + (onHostInk ? onHostInk.trim() : 'text-violet-800') },
               h('input', { type: 'checkbox', checked: showResiduals, onChange: function() { upd('showResiduals', !showResiduals); }, className: 'accent-violet-600' }), t('stem.dataplot.residuals', 'Residuals')),
-            h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold text-teal-800 cursor-pointer' + onHostInk },
+            h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold cursor-pointer ' + (onHostInk ? onHostInk.trim() : 'text-teal-800') },
               h('input', { type: 'checkbox', checked: showLabels, onChange: function() { upd('showLabels', !showLabels); }, className: 'accent-teal-600' }), t('stem.dataplot.labels', 'Labels')),
-            h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold text-sky-800 cursor-pointer' + onHostInk },
+            h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold cursor-pointer ' + (onHostInk ? onHostInk.trim() : 'text-sky-800') },
               h('input', { type: 'checkbox', checked: showGrid, onChange: function() { upd('showGrid', !showGrid); }, className: 'accent-sky-600' }), t('stem.dataplot.grid', 'Grid')),
-            !isK5 && h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold text-red-800 cursor-pointer' + onHostInk },
+            !isK5 && h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold cursor-pointer ' + (onHostInk ? onHostInk.trim() : 'text-red-800') },
               h('input', { type: 'checkbox', checked: showOutliers, onChange: function() { upd('showOutliers', !showOutliers); if (!showOutliers && outliers.length > 0) checkBadges({ outliersShown: true }); }, className: 'accent-red-500' }),
               fillT(t('stem.dataplot.outliers_count', 'Outliers ({k})'), { k: outliers.length })),
-            isHS && h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold text-rose-800 cursor-pointer' + onHostInk },
+            isHS && h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold cursor-pointer ' + (onHostInk ? onHostInk.trim() : 'text-rose-800') },
               h('input', { type: 'checkbox', checked: showCI, onChange: function() { upd('showCI', !showCI); }, className: 'accent-rose-500' }), t('stem.dataplot.95_ci', '95% CI')),
-            !isK5 && !modelHidden && h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold text-violet-800 cursor-pointer' + onHostInk },
+            !isK5 && !modelHidden && h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold cursor-pointer ' + (onHostInk ? onHostInk.trim() : 'text-violet-800') },
               h('input', { type: 'checkbox', checked: showResidualPlot, onChange: function() { upd('showResidualPlot', !showResidualPlot); }, className: 'accent-violet-500' }), t('stem.dataplot.resid_plot_v2', 'Residual plot')),
-            chartType === 'histogram' && !isK5 && h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold text-purple-800 cursor-pointer' + onHostInk },
+            chartType === 'histogram' && !isK5 && h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold cursor-pointer ' + (onHostInk ? onHostInk.trim() : 'text-purple-800') },
               h('input', { type: 'checkbox', checked: showNormalOverlay, onChange: function() { upd('showNormalOverlay', !showNormalOverlay); }, className: 'accent-purple-500' }), t('stem.dataplot.normal_curve', 'Normal Curve')),
-            h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold text-slate-800 cursor-pointer' + onHostInk },
+            h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold cursor-pointer ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') },
               h('input', { type: 'checkbox', checked: tableMode, onChange: function() { upd('tableMode', !tableMode); }, className: 'accent-teal-600' }), t('stem.dataplot.table_edit', 'Edit data table')),
             h('div', { className: 'ml-auto flex gap-1.5 flex-wrap' },
               h('button', { type: 'button', style: chipStyle, onClick: exportCSV, disabled: !n, className: 'px-2 py-1 text-xs font-bold bg-teal-50 text-teal-800 border border-teal-600 rounded-lg disabled:opacity-40' }, t('stem.dataplot.csv', '📥 CSV')),
@@ -3225,7 +3225,7 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'grid grid-cols-1 gap-2 sm:grid-cols-3 items-center', 'data-dataplot-settings': true },
             h('input', { type: 'text', value: xLabel, onChange: function(e) { upd('xLabel', e.target.value.slice(0, 60)); }, placeholder: t('stem.dataplot.x_axis_label', 'X-axis label'), 'aria-label': t('stem.dataplot.x_axis_label_2', 'X-axis label'), className: 'min-w-0 w-full px-2 py-1 text-sm border border-teal-600 rounded-lg', style: chipStyle }),
             h('input', { type: 'text', value: yLabel, onChange: function(e) { upd('yLabel', e.target.value.slice(0, 60)); }, placeholder: t('stem.dataplot.y_axis_label', 'Y-axis label'), 'aria-label': t('stem.dataplot.y_axis_label_2', 'Y-axis label'), className: 'min-w-0 w-full px-2 py-1 text-sm border border-teal-600 rounded-lg', style: chipStyle }),
-            h('label', { className: 'text-xs font-bold text-slate-700 flex items-center gap-1' + onHostInk }, t('stem.dataplot.colours', 'Colours'),
+            h('label', { className: 'text-xs font-bold flex items-center gap-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, t('stem.dataplot.colours', 'Colours'),
               h('select', { value: paletteId, onChange: function(e) { upd('paletteId', e.target.value); }, className: 'text-xs px-2 py-1 rounded-lg border border-slate-500 bg-white text-slate-800', style: chipStyle },
                 palettes.map(function(p) { return h('option', { key: p.id, value: p.id }, paletteName(p.id)); })))),
           // Residual plot
@@ -3235,7 +3235,7 @@ window.StemLab = window.StemLab || {
             var rAx = niceAxis(-maxR, maxR);
             var rToSY = function(r) { return (rH - 14) - (r - rAx.min) / (rAx.max - rAx.min || 1) * (rH - 28); };
             return h('div', { className: 'space-y-1' },
-              h('div', { className: 'text-xs font-bold text-violet-800 uppercase' + onHostInk }, t('stem.dataplot.residual_plot', '📉 Residual Plot')),
+              h('div', { className: 'text-xs font-bold uppercase ' + (onHostInk ? onHostInk.trim() : 'text-violet-800') }, t('stem.dataplot.residual_plot', '📉 Residual Plot')),
               h('svg', { role: 'img', 'aria-label': fillT(t('stem.dataplot.residual_img_label_v2', 'Residual plot: {above} points above the model, {below} below. A random scatter around zero means the model fits; a curve or fan shape means it does not.'), { above: residuals.filter(function (r) { return r.r > 0; }).length, below: residuals.filter(function (r) { return r.r < 0; }).length }), viewBox: '0 0 ' + W + ' ' + rH, className: 'w-full rounded-lg border border-violet-200', style: { maxHeight: '150px', background: INK.bg } },
                 dpDefs('res1'),
                 dpWell('res1', PL, 8, W - PL - PR, rH - 18, 6),
@@ -3245,7 +3245,7 @@ window.StemLab = window.StemLab || {
                 residuals.map(function(r, i) { return h('circle', { key: 'rp'+i, cx: toSX(r.x), cy: rToSY(r.r), r: 4.2, fill: dpRich ? (r.r > 0 ? 'url(#dp-pos-res1)' : 'url(#dp-bad-res1)') : (r.r > 0 ? (isContrast ? '#80ff80' : dc('#047857')) : INK.bad), stroke: INK.bg, strokeWidth: 1.1, filter: dpRich ? 'url(#dp-sh-res1)' : undefined }); })),
               regressionType === 'linear' && n >= 6 && (function () {
                 var pat = residualPattern(visiblePoints);
-                return h('p', { className: 'text-xs text-slate-800' + onHostInk, 'data-dataplot-resid-reading': pat.kind },
+                return h('p', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-800'), 'data-dataplot-resid-reading': pat.kind },
                   pat.kind === 'curve' ? t('stem.dataplot.rmine_curve', 'Your residuals seem to follow a curve: a straight line may not be the right model. Try a quadratic or exponential model on the Chart tab.')
                   : pat.kind === 'fan' ? t('stem.dataplot.rmine_fan', 'Your residuals seem to fan out: the line is less reliable for large x.')
                   : pat.kind === 'random' ? t('stem.dataplot.rmine_random', 'Your residuals look like a patternless band: a straight line seems appropriate.')
@@ -3267,7 +3267,7 @@ window.StemLab = window.StemLab || {
                     h('button', { type: 'button', style: chipStyle, 'aria-label': fillT(t('stem.dataplot.gallery_delete_n', 'Delete saved chart {k}'), { k: gi + 1 }), onClick: function() { deleteChart(item.id); }, className: 'px-2 py-0.5 text-xs font-bold text-red-800 border border-red-300 rounded' }, '✕'));
                 }))
           ),
-          h('button', { type: 'button', style: chipStyle, 'aria-expanded': showGallery, onClick: function() { upd('showGallery', !showGallery); }, className: 'text-xs font-bold text-slate-800 hover:text-teal-800 underline' + onHostInk },
+          h('button', { type: 'button', style: chipStyle, 'aria-expanded': showGallery, onClick: function() { upd('showGallery', !showGallery); }, className: 'text-xs font-bold hover:text-teal-800 underline ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') },
             showGallery ? t('stem.dataplot.hide_gallery', '▲ Hide saved charts') : fillT(t('stem.dataplot.show_gallery', '▼ Show saved charts ({n})'), { n: galleryItems.length }))
         );
       };
@@ -3317,7 +3317,7 @@ window.StemLab = window.StemLab || {
               h('div', null, h('label', { htmlFor: 'dp-x-input', className: 'text-xs font-bold text-slate-800 block' }, fillT(t('stem.dataplot.new_x', 'New {x}'), { x: xName })), h('input', { type: 'text', inputMode: 'decimal', id: 'dp-x-input', className: 'w-24 px-2 py-1 text-sm border border-slate-500 rounded text-center font-mono', style: chipStyle, onKeyDown: function (e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter') addRow(); } })),
               h('div', null, h('label', { htmlFor: 'dp-y-input', className: 'text-xs font-bold text-slate-800 block' }, fillT(t('stem.dataplot.new_y', 'New {y}'), { y: yName })), h('input', { type: 'text', inputMode: 'decimal', id: 'dp-y-input', className: 'w-24 px-2 py-1 text-sm border border-slate-500 rounded text-center font-mono', style: chipStyle, onKeyDown: function (e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter') addRow(); } })),
               h('button', { type: 'button', style: bigStyle, onClick: addRow, className: 'px-3 py-1 bg-teal-700 text-white font-bold rounded text-sm hover:bg-teal-800' }, t('stem.dataplot.add_row', '+ Add row'))),
-            points.length > 0 && h('div', { className: 'overflow-x-auto', style: { maxHeight: 320, overflowY: 'auto', position: 'relative' } },
+            points.length > 0 && h('div', { className: 'overflow-x-auto', tabIndex: 0, style: { maxHeight: 320, overflowY: 'auto', position: 'relative' } },
               h('table', { className: 'w-full text-sm border-collapse' },
                 h('caption', { className: 'text-left text-xs text-slate-700 pb-1' }, t('stem.dataplot.table_caption', 'Every point on the chart. Change a value and press Enter; Undo reverses a change.')),
                 h('thead', null, h('tr', null,
@@ -3363,7 +3363,7 @@ window.StemLab = window.StemLab || {
             + ' ' + fitQualityText(myEval.quality) + (close ? '' : ' ' + fitMisText(myEval)), { role: undefined }),
           myLineSliders(),
           regressionType === 'linear' && h('div', { role: 'group', 'aria-label': t('stem.dataplot.fit_squares_group', 'Squares to draw'), className: 'flex gap-1.5 flex-wrap items-center text-xs' },
-            h('span', { className: 'font-bold text-slate-800' + onHostInk }, t('stem.dataplot.fit_squares_label', 'Draw the squared residuals for:')),
+            h('span', { className: 'font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, t('stem.dataplot.fit_squares_label', 'Draw the squared residuals for:')),
             [['mine', t('stem.dataplot.fit_sq_mine', 'My line')], ['ls', t('stem.dataplot.fit_sq_ls', 'Least-squares line')], ['both', t('stem.dataplot.fit_sq_both', 'Both')], ['none', t('stem.dataplot.fit_sq_none', 'Neither')]].map(function (o) {
               return h('button', { key: o[0], type: 'button', 'aria-pressed': mySquares === o[0], style: chipStyle, 'data-dataplot-my-squares': o[0], onClick: function () { upd('myLine', Object.assign({}, myLine, { squares: o[0] })); }, className: btnCls(mySquares === o[0]) }, o[1]);
             })));
@@ -3601,7 +3601,7 @@ window.StemLab = window.StemLab || {
           note ? h('div', { className: 'text-[0.6875rem] text-slate-700' }, note) : null);
       };
       var renderStatsTab = function () {
-        if (n === 0) return h('div', dataPlotPanelProps('stats', { className: 'space-y-3' }), h('div', { className: 'text-center text-sm text-slate-700 py-8' + onHostInk }, t('stem.dataplot.add_data_points_to_see_statistics', 'Add data points to see statistics')), renderWorked(), !isK5 && renderShiftDemo());
+        if (n === 0) return h('div', dataPlotPanelProps('stats', { className: 'space-y-3' }), h('div', { className: 'text-center text-sm py-8 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, t('stem.dataplot.add_data_points_to_see_statistics', 'Add data points to see statistics')), renderWorked(), !isK5 && renderShiftDemo());
         var cells = [statCell(t('stem.dataplot.count', 'Count'), n, 'count'), statCell(t('stem.dataplot.min_y_v2', 'Smallest y'), fmtNum(yMin_, 3), 'min'), statCell(t('stem.dataplot.max_y_v2', 'Largest y'), fmtNum(yMax_, 3), 'max'),
           statCell(t('stem.dataplot.range', 'Range'), fmtNum(yRange, 3), 'range'), statCell(t('stem.dataplot.median_y_v2', 'Median y'), fmtNum(yMedian, 3), 'median'), statCell(t('stem.dataplot.mode_y_v2', 'Mode y'), modeText(), 'mode')];
         if (!isK5) cells = cells.concat([statCell(t('stem.dataplot.mean_y_v2', 'Mean y'), fmtNum(meanY, 3), 'mean'), statCell('Q1', fmtNum(q1, 3), 'q1'), statCell('Q3', fmtNum(q3, 3), 'q3'),
@@ -3737,21 +3737,21 @@ window.StemLab = window.StemLab || {
         return h('div', dataPlotPanelProps('compare', { className: 'space-y-3' }),
           h('div', { role: 'group', 'aria-label': t('stem.dataplot.cmp_pick', 'Choose a comparison') },
             h('details', { 'data-dataplot-compare-presets': 'true' },
-              h('summary', { className: 'cursor-pointer text-xs font-bold text-slate-800' + onHostInk }, t('stem.dataplot.cmp_pick', 'Choose a comparison') + ' (' + (COMPARE_PRESETS.length + 1) + ')'),
+              h('summary', { className: 'cursor-pointer text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, t('stem.dataplot.cmp_pick', 'Choose a comparison') + ' (' + (COMPARE_PRESETS.length + 1) + ')'),
               h('div', { className: 'flex gap-1.5 flex-wrap mt-1.5' },
                 COMPARE_PRESETS.map(function (p) { return h('button', { key: p.id, type: 'button', 'aria-pressed': cmpPresetId === p.id, style: chipStyle, onClick: function () { setCmp({ preset: p.id, predCentre: '', predSpread: '' }); }, className: btnCls(cmpPresetId === p.id) }, comparePresetText(t, p.id).title + (done[p.id] ? ' ✓' : '')); }),
                 h('button', { type: 'button', 'aria-pressed': cmpPresetId === 'mine', style: chipStyle, onClick: function () { setCmp({ preset: 'mine', predCentre: '', predSpread: '' }); }, className: btnCls(cmpPresetId === 'mine') }, t('stem.dataplot.cmp_mine', 'My own two groups'))))),
           !cmpPreset && h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2' },
             [['A', 'customA', 'labelA'], ['B', 'customB', 'labelB']].map(function (g) {
               return h('div', { key: g[0], className: 'space-y-1' },
-                h('label', { className: 'text-xs font-bold text-slate-800 block' + onHostInk }, fillT(t('stem.dataplot.cmp_group_name', 'Name of group {g}'), { g: g[0] }),
+                h('label', { className: 'text-xs font-bold block ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, fillT(t('stem.dataplot.cmp_group_name', 'Name of group {g}'), { g: g[0] }),
                   h('input', { type: 'text', value: typeof cmp[g[2]] === 'string' ? cmp[g[2]] : '', onChange: function (e) { var p = {}; p[g[2]] = e.target.value.slice(0, 40); setCmp(p); }, className: 'block w-full px-2 py-1 text-sm border border-slate-500 rounded bg-white text-slate-900', style: chipStyle })),
-                h('label', { className: 'text-xs font-bold text-slate-800 block' + onHostInk }, fillT(t('stem.dataplot.cmp_group_values', 'Values for group {g} (commas, spaces or new lines)'), { g: g[0] }),
+                h('label', { className: 'text-xs font-bold block ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, fillT(t('stem.dataplot.cmp_group_values', 'Values for group {g} (commas, spaces or new lines)'), { g: g[0] }),
                   h('textarea', { rows: 3, value: typeof cmp[g[1]] === 'string' ? cmp[g[1]] : '', onChange: function (e) { var p = {}; p[g[1]] = e.target.value.slice(0, 4000); setCmp(p); }, className: 'block w-full px-2 py-1 text-sm font-mono border border-slate-500 rounded bg-white text-slate-900' })));
             })),
-          !ok ? h('p', { className: 'text-sm text-slate-800' + onHostInk }, t('stem.dataplot.cmp_need3', 'Each group needs at least 3 numbers.'))
+          !ok ? h('p', { className: 'text-sm ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, t('stem.dataplot.cmp_need3', 'Each group needs at least 3 numbers.'))
           : h('div', { className: 'space-y-3' },
-            h('h4', { className: 'text-sm font-bold text-slate-900' + onHostInk }, cmpText.title),
+            h('h4', { className: 'text-sm font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, cmpText.title),
             h('svg', { role: 'img', 'aria-label': fillT(t('stem.dataplot.cmp_svg_label', 'Parallel dot plots and box plots of {a} (top) and {b} (bottom) on one shared scale.'), { a: labelA, b: labelB }), viewBox: '0 0 ' + CW + ' ' + CH, className: 'w-full rounded-xl border border-teal-200', style: { background: INK.bg }, 'data-dataplot-compare-svg': true },
               dpDefs('cmp'),
               dpWell('cmp', L, 12, CW - L - R, 200, 6),
@@ -3773,7 +3773,7 @@ window.StemLab = window.StemLab || {
               !cmpChecked && h('button', { type: 'button', style: bigStyle, onClick: check, 'data-dataplot-cmp-check': true, className: 'px-4 py-2 rounded-lg text-sm font-bold bg-amber-700 text-white hover:bg-amber-800' }, t('stem.dataplot.cmp_check', 'Check with the numbers'))),
             cmpChecked && h('div', { className: 'space-y-2', 'data-dataplot-cmp-numbers': true },
               h('table', { className: 'w-full text-sm border-collapse bg-white text-slate-900' },
-                h('caption', { className: 'text-left text-xs text-slate-800 pb-1' + onHostInk }, t('stem.dataplot.cmp_table_caption', 'Summary of each group')),
+                h('caption', { className: 'text-left text-xs pb-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, t('stem.dataplot.cmp_table_caption', 'Summary of each group')),
                 h('thead', null, h('tr', null, ['', 'n', t('stem.dataplot.median', 'Median'), t('stem.dataplot.mean_word', 'Mean'), 'IQR', 'MAD', t('stem.dataplot.shape_word', 'Shape')].map(function (c, i) { return h('th', { key: i, scope: 'col', className: 'px-2 py-1 border border-slate-300 text-left text-xs' }, c); }))),
                 h('tbody', null, [[labelA, sA], [labelB, sB]].map(function (row) {
                   var s = row[1];
@@ -3922,12 +3922,12 @@ window.StemLab = window.StemLab || {
               return h('button', { key: id, type: 'button', 'data-dataplot-quiz-type': id, 'aria-pressed': quizType === id, style: chipStyle, onClick: function() { upd('quizType', id); }, className: btnCls(quizType === id) },
                 quizTypeName(id), quizTypesUsed[id] ? h('span', { 'aria-label': t('stem.dataplot.tried', '(tried)') }, ' ✓') : null);
             }),
-            h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold text-slate-800 ml-1' + onHostInk }, h('input', { type: 'checkbox', checked: !!d.quizAllTypes, onChange: function () { upd('quizAllTypes', !d.quizAllTypes); } }), t('stem.dataplot.quiz_all_types', 'Show every question type')),
-            h('span', { className: 'text-xs font-bold text-emerald-800 ml-auto' + onHostInk }, fillT(t('stem.dataplot.quiz_score', 'Score {s} · streak {k}'), { s: dpScore, k: dpStreak }))),
+            h('label', { style: chipStyle, className: 'flex items-center gap-1 text-xs font-bold ml-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, h('input', { type: 'checkbox', checked: !!d.quizAllTypes, onChange: function () { upd('quizAllTypes', !d.quizAllTypes); } }), t('stem.dataplot.quiz_all_types', 'Show every question type')),
+            h('span', { className: 'text-xs font-bold ml-auto ' + (onHostInk ? onHostInk.trim() : 'text-emerald-800') }, fillT(t('stem.dataplot.quiz_score', 'Score {s} · streak {k}'), { s: dpScore, k: dpStreak }))),
           h('button', { type: 'button', style: bigStyle, onClick: makeQuiz, 'data-dataplot-quiz-new': true, className: 'px-4 py-2 rounded-lg text-sm font-bold ' + (q ? 'bg-white text-teal-800 border border-teal-700' : 'bg-teal-700 text-white') },
             q ? t('stem.dataplot.new_question', '🔄 New question') : t('stem.dataplot.start_quiz', '🎯 Start quiz')),
-          quizXpTotal >= QUIZ_XP_CAP && h('p', { className: 'text-xs text-slate-800' + onHostInk }, t('stem.dataplot.quiz_xp_capped', 'You have earned all the quiz XP on offer here. Keep practising: the questions keep coming.')),
-          !q && h('p', { className: 'text-center text-sm text-slate-800 py-4' + onHostInk }, t('stem.dataplot.select_a_quiz_type_and_click_start_qui_v2', 'Choose a question type and press Start quiz.')),
+          quizXpTotal >= QUIZ_XP_CAP && h('p', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, t('stem.dataplot.quiz_xp_capped', 'You have earned all the quiz XP on offer here. Keep practising: the questions keep coming.')),
+          !q && h('p', { className: 'text-center text-sm py-4 ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, t('stem.dataplot.select_a_quiz_type_and_click_start_qui_v2', 'Choose a question type and press Start quiz.')),
           q && h('div', { className: 'bg-teal-50 rounded-xl p-4 border border-teal-300 text-slate-900 space-y-3', 'data-dataplot-quiz': q.type },
             h('p', { className: 'text-sm font-bold text-teal-900', id: 'dp-quiz-q' }, q.text),
             renderQuizChart(q),
@@ -3981,7 +3981,7 @@ window.StemLab = window.StemLab || {
         var card = CAUSE_CARDS[causeIdx], st = obj(causeAnswers[card.id]), tx = causeCardText(t, card.id);
         var doneCount = CAUSE_CARDS.filter(function (c) { return obj(causeAnswers[c.id]).done; }).length;
         return h('div', dataPlotPanelProps('cause', { className: 'space-y-3' }),
-          h('p', { className: 'text-sm text-slate-900' + onHostInk }, t('stem.dataplot.cause_intro', 'Two things that rise and fall together are correlated. That alone does not prove one causes the other. For each card, decide what the data can really support.')),
+          h('p', { className: 'text-sm ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, t('stem.dataplot.cause_intro', 'Two things that rise and fall together are correlated. That alone does not prove one causes the other. For each card, decide what the data can really support.')),
           h('div', { role: 'group', 'aria-label': t('stem.dataplot.cause_cards', 'Cards'), className: 'flex gap-1.5 flex-wrap' },
             CAUSE_CARDS.map(function (c, i) {
               var s2 = obj(causeAnswers[c.id]);
@@ -3989,7 +3989,7 @@ window.StemLab = window.StemLab || {
                 'aria-label': fillT(t('stem.dataplot.cause_card_n', 'Card {n}{state}'), { n: i + 1, state: s2.done ? (s2.correct ? t('stem.dataplot.cause_state_right', ', answered correctly') : t('stem.dataplot.cause_state_done', ', answered')) : '' }),
                 className: 'px-2 rounded-lg text-xs font-bold border ' + (i === causeIdx ? 'bg-teal-700 text-white border-teal-700' : s2.done ? (s2.correct ? 'bg-emerald-50 text-emerald-900 border-emerald-600' : 'bg-red-50 text-red-900 border-red-400') : 'bg-white text-slate-900 border-slate-400') }, String(i + 1));
             }),
-            h('span', { className: 'text-xs font-bold text-slate-800 ml-auto self-center' + onHostInk }, fillT(t('stem.dataplot.cause_progress', '{k} of {n} done'), { k: doneCount, n: CAUSE_CARDS.length }))),
+            h('span', { className: 'text-xs font-bold ml-auto self-center ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, fillT(t('stem.dataplot.cause_progress', '{k} of {n} done'), { k: doneCount, n: CAUSE_CARDS.length }))),
           h('article', { className: 'bg-white rounded-xl p-4 border border-slate-300 text-slate-900 space-y-2', 'data-dataplot-cause': card.id, 'aria-labelledby': 'dp-cause-claim' },
             h('p', { className: 'text-sm' }, tx.story),
             h('p', { id: 'dp-cause-claim', className: 'text-sm font-bold' }, tx.claim),
@@ -4191,7 +4191,7 @@ window.StemLab = window.StemLab || {
           t('stem.dataplot.fit_hint2', 'Look at each end of your line. Are the points there mostly above it, mostly below it, or balanced?'),
           t('stem.dataplot.fit_hint3', 'A big miss counts much more than a small one, because the misses are squared. Make the biggest squares smaller.')];
         return h('div', { className: 'space-y-2', 'data-dataplot-fit-eye': true },
-          h('p', { className: 'text-xs text-slate-800' + onHostInk }, fitUseMine ? t('stem.dataplot.fit_intro_mine', 'Your own points from the Chart tab. Drag the two orange ends (or use the sliders) to place the line you think fits best, then check it against the least-squares line.')
+          h('p', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, fitUseMine ? t('stem.dataplot.fit_intro_mine', 'Your own points from the Chart tab. Drag the two orange ends (or use the sliders) to place the line you think fits best, then check it against the least-squares line.')
             : t('stem.dataplot.fit_intro', 'Drag the two orange ends of the line (or use the sliders) until it fits the points as well as you can. Then check it: the computer compares your line with the least-squares line.')),
           h('svg', { ref: fitSvgRef, role: 'img', 'aria-label': fillT(t('stem.dataplot.fit_svg_label', 'Scatter plot of {y} against {x}, {n} points, with your line {eq}.'), { y: fitAx[1], x: fitAx[0], n: fitSet.pts.length, eq: lineSentence(userLine) }), 'aria-describedby': 'dp-fit-desc',
             viewBox: '0 0 ' + W + ' ' + FH, className: 'w-full rounded-xl border border-teal-200', style: { maxHeight: '360px', background: INK.bg, touchAction: 'none' }, 'data-dataplot-fit-svg': true,
@@ -4216,7 +4216,7 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2' },
             slider('yA', hxA, yA, t('stem.dataplot.fit_left_end', 'Left end of my line (at x = {x}): {y}')),
             slider('yB', hxB, yB, t('stem.dataplot.fit_right_end', 'Right end of my line (at x = {x}): {y}'))),
-          h('p', { id: 'dp-fit-desc', className: 'text-xs text-slate-800' + onHostInk, 'data-dataplot-fit-desc': true },
+          h('p', { id: 'dp-fit-desc', className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-800'), 'data-dataplot-fit-desc': true },
             fillT(t('stem.dataplot.fit_desc', 'Your line is {eq}. {a} points are above it and {b} below it.'), { eq: lineSentence(userLine), a: fitEval.above, b: fitEval.below })
             + (fitChecked ? ' ' + fillT(t('stem.dataplot.fit_desc_ssr', 'Sum of squared residuals for your line: {u}.'), { u: fmtNum(fitEval.ssrUser, 1) }) : '')
             + (fitRevealed ? ' ' + fillT(t('stem.dataplot.fit_desc_ls', 'Least-squares line: {eq}, sum of squared residuals {l}.'), { eq: lineSentence(ls), l: fmtNum(fitEval.ssrLs, 1) }) : '')),
@@ -4230,7 +4230,7 @@ window.StemLab = window.StemLab || {
                 + (fitRevealed ? ' ' + fillT(t('stem.dataplot.fit_result_ls', 'The least-squares line’s is {l}: yours is {k} times as large.'), { l: fmtNum(fitEval.ssrLs, 1), k: fmtFixed(fs.last.ratio, 2) }) : '')),
             fitRevealed && h('p', { className: 'text-xs text-slate-900 bg-sky-50 border border-sky-300 rounded p-2' }, fillT(t('stem.dataplot.fit_ls_explain', 'The least-squares line {eq} is the one line whose squares add up to the smallest total. Every other line, yours included, has a bigger total.'), { eq: lineSentence(ls) })),
             fitChecked && h('div', { role: 'group', 'aria-label': t('stem.dataplot.fit_squares_group', 'Squares to draw'), className: 'flex gap-1.5 flex-wrap items-center text-xs' },
-              h('span', { className: 'font-bold text-slate-800' + onHostInk }, t('stem.dataplot.fit_squares_label', 'Draw the squared residuals for:')),
+              h('span', { className: 'font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, t('stem.dataplot.fit_squares_label', 'Draw the squared residuals for:')),
               [['mine', t('stem.dataplot.fit_sq_mine', 'My line')], ['ls', t('stem.dataplot.fit_sq_ls', 'Least-squares line')], ['both', t('stem.dataplot.fit_sq_both', 'Both')], ['none', t('stem.dataplot.fit_sq_none', 'Neither')]]
                 .filter(function (o) { return fitRevealed || o[0] === 'mine' || o[0] === 'none'; })
                 .map(function (o) { return h('button', { key: o[0], type: 'button', 'aria-pressed': fitSquares === o[0], style: chipStyle, onClick: function () { setFs({ squares: o[0] }); }, className: btnCls(fitSquares === o[0]) }, o[1]); }))),
@@ -4313,14 +4313,14 @@ window.StemLab = window.StemLab || {
         };
         var mine = n >= 6 && fitOk.linear.ok ? residualPattern(visiblePoints) : null;
         return h('div', { className: 'space-y-2', 'data-dataplot-resid-check': true },
-          h('p', { className: 'text-xs text-slate-800' + onHostInk }, t('stem.dataplot.resid_intro', 'A least-squares line has been fitted. First judge from the scatter plot alone, then read the residual plot and decide whether a straight line is an appropriate model.')),
+          h('p', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, t('stem.dataplot.resid_intro', 'A least-squares line has been fitted. First judge from the scatter plot alone, then read the residual plot and decide whether a straight line is an appropriate model.')),
           miniScatter(set.pts, { line: { m: lf.m, b: lf.b }, label: fillT(t('stem.dataplot.resid_scatter_label', 'Scatter plot of {n} points with the least-squares line {eq}. R² = {r2}.'), { n: set.pts.length, eq: lineSentence(lf), r2: fmtFixed(lf.r2, 3) }) }),
-          h('p', { className: 'text-xs text-slate-800' + onHostInk }, fillT(t('stem.dataplot.resid_line_info', 'Least-squares line: {eq}. R² = {r2}.'), { eq: lineSentence(lf), r2: fmtFixed(lf.r2, 3) })),
+          h('p', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, fillT(t('stem.dataplot.resid_line_info', 'Least-squares line: {eq}. R² = {r2}.'), { eq: lineSentence(lf), r2: fmtFixed(lf.r2, 3) })),
           section({ 'data-dataplot-resid-predict': true },
             choiceRow(t('stem.dataplot.resid_pred_q', 'Predict from the scatter plot alone: is a straight line a good model here?'), [['yes', t('stem.dataplot.rp_yes', 'Yes')], ['no', t('stem.dataplot.rp_no', 'No')], ['unsure', t('stem.dataplot.rp_unsure', 'I cannot tell yet')]], rl.pred || '', function (id) { setRl({ pred: id }); say(t('stem.dataplot.sr_resid_pred', 'Prediction saved. Now the residual plot appears.')); }, !!rl.pred)),
           rl.pred && h('div', { className: 'space-y-2' },
             residPlotSvg(set.pts, lf, fillT(t('stem.dataplot.resid_svg_label', 'Residual plot of {n} points. {desc}'), { n: set.pts.length, desc: residDescribe(set.pts, lf) })),
-            h('p', { className: 'text-xs text-slate-800' + onHostInk }, residDescribe(set.pts, lf)),
+            h('p', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, residDescribe(set.pts, lf)),
             section({ 'data-dataplot-resid-question': true },
               choiceRow(t('stem.dataplot.resid_q', 'Is a linear model appropriate for these data?'), opts, rl.chosen || '', pick, answered),
               rl.feedback && feedbackBox(false, rl.feedback),
@@ -4475,10 +4475,10 @@ window.StemLab = window.StemLab || {
             h('button', { type: 'button', 'aria-pressed': !twMine, style: chipStyle, onClick: function () { upd('twoWay', Object.assign({}, twBase, { mode: 'gen' })); }, className: btnCls(!twMine) }, t('stem.dataplot.tw_mode_gen', 'Survey records')),
             h('button', { type: 'button', 'aria-pressed': twMine, style: chipStyle, 'data-dataplot-tw-mine': true, onClick: function () { upd('twoWay', Object.assign({}, twBase, { mode: 'mine' })); }, className: btnCls(twMine) }, t('stem.dataplot.tw_mode_mine', 'My own category data')),
             !twMine && h('button', { type: 'button', style: chipStyle, 'data-dataplot-tw-new': true, onClick: function () { upd('twoWay', Object.assign({}, twBase, { mode: 'gen', seed: twSeed + 1 })); say(t('stem.dataplot.sr_tw_new', 'New survey. Build the table from the records.')); }, className: 'px-2.5 py-1 rounded-lg text-xs font-bold border border-teal-700 text-teal-800 bg-white' }, t('stem.dataplot.tw_new', 'New survey'))),
-          h('h4', { className: 'text-sm font-bold text-slate-900' + onHostInk }, twLabels.title),
-          twMine && h('label', { className: 'block text-xs font-bold text-slate-900' + onHostInk }, t('stem.dataplot.tw_mine_label', 'One record per line: two answers separated by a comma (for example "Grade 7, yes"). Up to 4 different answers for each.'),
+          h('h4', { className: 'text-sm font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, twLabels.title),
+          twMine && h('label', { className: 'block text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, t('stem.dataplot.tw_mine_label', 'One record per line: two answers separated by a comma (for example "Grade 7, yes"). Up to 4 different answers for each.'),
             h('textarea', { rows: 6, value: twCustomText, onChange: function (e) { upd('twoWay', Object.assign({}, twBase, { mode: 'mine', customText: e.target.value.slice(0, 6000) })); }, className: 'block w-full mt-1 px-2 py-1 text-sm font-mono border border-slate-500 rounded bg-white text-slate-900 font-normal' })),
-          twMine && !twCustom.ok && h('p', { className: 'text-xs text-slate-900' + onHostInk, role: 'status' }, twCustom.why === 'tooMany' ? t('stem.dataplot.tw_too_many', 'A two-way table here can have at most 4 different answers for each question. Group some answers together.') : t('stem.dataplot.tw_too_few', 'Type at least 4 records, with at least 2 different answers for each question.')),
+          twMine && !twCustom.ok && h('p', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-900'), role: 'status' }, twCustom.why === 'tooMany' ? t('stem.dataplot.tw_too_many', 'A two-way table here can have at most 4 different answers for each question. Group some answers together.') : t('stem.dataplot.tw_too_few', 'Type at least 4 records, with at least 2 different answers for each question.')),
           !twMine && h('details', { className: 'rounded-xl border border-slate-300 bg-white text-slate-800', open: !twBuilt || undefined, 'data-dataplot-tw-records': true },
             h('summary', { className: 'px-3 py-2 text-sm font-bold cursor-pointer', style: bigStyle }, fillT(t('stem.dataplot.tw_records_summary', 'Survey records ({n} people)'), { n: twRecords.length })),
             h('div', { className: 'p-3 pt-0 overflow-y-auto', style: { maxHeight: 260 }, tabIndex: 0, role: 'region', 'aria-label': t('stem.dataplot.tw_records_region', 'Survey records, scrollable') },
@@ -4602,7 +4602,7 @@ window.StemLab = window.StemLab || {
         return spSummary.map(function (s) {
           var vals = (spMeans[s.n] || []).map(function (v) { return Math.round(v / spBin * 2) / 2 * spBin; });
           return h('div', { key: s.n, className: 'space-y-1', 'data-dataplot-sp-dist': s.n },
-            h('p', { className: 'text-xs font-bold text-slate-900' + onHostInk }, fillT(t('stem.dataplot.sp_dist_title', 'Sample means for n = {n} ({k} samples)'), { n: s.n, k: s.count })),
+            h('p', { className: 'text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, fillT(t('stem.dataplot.sp_dist_title', 'Sample means for n = {n} ({k} samples)'), { n: s.n, k: s.count })),
             dotPlotSvg(vals, { min: spAx.min, max: spAx.max, height: 130, label: fillT(t('stem.dataplot.sp_dist_label', 'Dot plot of {k} sample means for samples of size {n}: centre {c}, SD {sd}, middle 90% from {lo} to {hi}.'), { k: s.count, n: s.n, c: fmtNum(s.mean, 2), sd: fmtNum(s.sd, 2), lo: fmtNum(s.lo, 2), hi: fmtNum(s.hi, 2) }),
               children: function (dx, base) { return h('line', { x1: dx(spMu), y1: 6, x2: dx(spMu), y2: base, stroke: INK.line, strokeWidth: 1.5, strokeDasharray: '5 3' }); } }));
         });
@@ -4613,34 +4613,34 @@ window.StemLab = window.StemLab || {
         return h('div', dataPlotPanelProps('samples', { className: 'space-y-3' }),
           h('div', { role: 'group', 'aria-label': t('stem.dataplot.sp_pop_group', 'Population'), className: 'flex gap-1.5 flex-wrap' },
             SAMPLING_POPS.map(function (id) { return h('button', { key: id, type: 'button', 'aria-pressed': spPop === id, style: chipStyle, onClick: function () { upd('sampling', { pop: id, seed: spSeed, n: spN }); }, className: btnCls(spPop === id) }, spPopText(id).title); })),
-          h('p', { className: 'text-xs text-slate-800' + onHostInk }, fillT(t('stem.dataplot.sp_intro', 'This population is all {n} students in a school. You cannot usually ask everyone, so you take random samples and use each sample’s mean to estimate the population mean.'), { n: spPopVals.length })),
+          h('p', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, fillT(t('stem.dataplot.sp_intro', 'This population is all {n} students in a school. You cannot usually ask everyone, so you take random samples and use each sample’s mean to estimate the population mean.'), { n: spPopVals.length })),
           popHistSvg(),
-          h('p', { className: 'text-xs text-slate-800' + onHostInk }, fillT(t('stem.dataplot.sp_pop_desc', '{what}: mean μ = {mu} {unit}, SD σ = {sd}, shape: {shape}.'), { what: spText.title, mu: fmtNum(spMu, 2), unit: spText.unit, sd: fmtNum(spSigma, 2), shape: shapeName(shapeOf(spPopVals).shape) })),
+          h('p', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, fillT(t('stem.dataplot.sp_pop_desc', '{what}: mean μ = {mu} {unit}, SD σ = {sd}, shape: {shape}.'), { what: spText.title, mu: fmtNum(spMu, 2), unit: spText.unit, sd: fmtNum(spSigma, 2), shape: shapeName(shapeOf(spPopVals).shape) })),
           section({ 'data-dataplot-sp-predict': true },
             choiceRow(fillT(t('stem.dataplot.sp_pred_q', 'Predict before you sample: you will take many samples of {a} students and many samples of {b}. How will the means of the bigger samples compare?'), { a: spSizes[0], b: spSizes[spSizes.length - 2] }),
               SAMPLING_PREDS.map(function (id) { return [id, spPredText(id)]; }), spRaw.pred || spRaw.draftPred || '', function (id) { setSp({ draftPred: id }); }, spPredOk),
             !spPredOk && h('button', { type: 'button', style: bigStyle, disabled: !spRaw.draftPred, 'data-dataplot-sp-lock': true, onClick: function () { setSp({ pred: spRaw.draftPred }); say(t('stem.dataplot.sr_sp_locked', 'Prediction locked. Now draw samples.')); }, className: 'px-4 py-2 rounded-lg text-sm font-bold bg-amber-700 text-white hover:bg-amber-800 disabled:opacity-50' }, t('stem.dataplot.pred_lock', 'Lock in my prediction'))),
           h('div', { role: 'group', 'aria-label': t('stem.dataplot.sp_size_group', 'Sample size'), className: 'flex gap-1.5 flex-wrap items-center' },
-            h('span', { className: 'text-xs font-bold text-slate-800' + onHostInk }, t('stem.dataplot.sp_size_label', 'Sample size n:')),
+            h('span', { className: 'text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, t('stem.dataplot.sp_size_label', 'Sample size n:')),
             spSizes.map(function (sz) { return h('button', { key: sz, type: 'button', 'aria-pressed': spN === sz, 'data-dataplot-sp-size': sz, style: chipStyle, onClick: function () { setSp({ n: sz }); }, className: btnCls(spN === sz) }, String(sz)); })),
           h('div', { className: 'flex gap-2 flex-wrap' },
             [[1, t('stem.dataplot.sp_draw1', 'Draw 1 sample')], [10, t('stem.dataplot.sp_draw10', 'Draw 10 samples')], [100, t('stem.dataplot.sp_draw100', 'Draw 100 samples')]].map(function (b) {
               return h('button', { key: b[0], type: 'button', style: bigStyle, disabled: !spCanDraw, 'data-dataplot-sp-draw': b[0], onClick: function () { spDraw(b[0]); }, className: 'px-3 py-2 rounded-lg text-sm font-bold bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50' }, b[1]);
             }),
             h('button', { type: 'button', style: bigStyle, onClick: function () { upd('sampling', { pop: spPop, seed: spSeed + 1, n: spN, pred: spRaw.pred, draftPred: spRaw.draftPred, checked: spRaw.checked }); say(t('stem.dataplot.sr_sp_cleared', 'Sample means cleared. New random draws from now on.')); }, className: 'px-3 py-2 rounded-lg text-sm font-bold border border-slate-500 text-slate-800 bg-white' }, t('stem.dataplot.sp_clear', 'Clear samples'))),
-          lastSample && h('p', { className: 'text-xs text-slate-800' + onHostInk, 'data-dataplot-sp-last': true }, spN <= 25 ? fillT(t('stem.dataplot.sp_last_list', 'Last sample of {n}: {list}. Its mean is {m}.'), { n: spN, list: lastSample.map(function (v) { return fmtNum(v, 1); }).join(', '), m: fmtNum(meanOf(lastSample), 2) })
+          lastSample && h('p', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-800'), 'data-dataplot-sp-last': true }, spN <= 25 ? fillT(t('stem.dataplot.sp_last_list', 'Last sample of {n}: {list}. Its mean is {m}.'), { n: spN, list: lastSample.map(function (v) { return fmtNum(v, 1); }).join(', '), m: fmtNum(meanOf(lastSample), 2) })
             : fillT(t('stem.dataplot.sp_last_mean', 'Last sample of {n}: its mean is {m}.'), { n: spN, m: fmtNum(meanOf(lastSample), 2) })),
           spDistEls,
           spSummary.length > 0 && h('div', { className: 'overflow-x-auto', tabIndex: 0, role: 'region', 'aria-label': t('stem.dataplot.sp_table_region', 'Sampling results table, scrollable'), style: { position: 'relative' } }, h('table', { className: 'w-full text-sm border-collapse bg-white text-slate-900', 'data-dataplot-sp-table': true },
-            h('caption', { className: 'text-left text-xs text-slate-800 pb-1' + onHostInk }, fillT(t('stem.dataplot.sp_table_caption', 'Your sampling distributions. The population mean is μ = {mu}.'), { mu: fmtNum(spMu, 2) })),
+            h('caption', { className: 'text-left text-xs pb-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, fillT(t('stem.dataplot.sp_table_caption', 'Your sampling distributions. The population mean is μ = {mu}.'), { mu: fmtNum(spMu, 2) })),
             h('thead', null, h('tr', null, ['n', t('stem.dataplot.sp_col_samples', 'Samples'), t('stem.dataplot.sp_col_centre', 'Mean of the sample means'), t('stem.dataplot.sp_col_sd', 'SD of the sample means'), t('stem.dataplot.sp_col_mid90', 'Middle 90%')].concat(isHS ? [t('stem.dataplot.sp_col_theory', 'Theory σ/√n')] : []).map(function (c, i) { return h('th', { key: i, scope: 'col', className: 'px-2 py-1 border border-slate-300 text-left text-xs' }, c); }))),
             h('tbody', null, spSummary.map(function (s) {
               return h('tr', { key: s.n }, h('th', { scope: 'row', className: 'px-2 py-1 border border-slate-300 text-left' }, String(s.n)),
                 [String(s.count), fmtNum(s.mean, 2), fmtNum(s.sd, 2), fmtNum(s.lo, 2) + ' – ' + fmtNum(s.hi, 2)].concat(isHS ? [fmtNum(s.theory, 2)] : []).map(function (v, i) { return h('td', { key: i, className: 'px-2 py-1 border border-slate-300 font-mono' }, v); }));
             })))),
-          isHS && spSummary.length > 0 && h('p', { className: 'text-xs text-slate-800' + onHostInk }, t('stem.dataplot.sp_theory_note', 'Theory: the SD of sample means is about σ/√n. Sampling without replacement from only 400 students makes it slightly smaller for the biggest samples.')),
+          isHS && spSummary.length > 0 && h('p', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, t('stem.dataplot.sp_theory_note', 'Theory: the SD of sample means is about σ/√n. Sampling without replacement from only 400 students makes it slightly smaller for the biggest samples.')),
           gauge && h('p', { className: 'text-xs text-slate-900 bg-sky-50 border border-sky-300 rounded p-2', 'data-dataplot-sp-gauge': true }, fillT(t('stem.dataplot.sp_gauge', 'With samples of {n}, 90% of your sample means were between {lo} and {hi}. So one sample of {n} usually estimates the population mean to within about {e} {unit}.'), { n: gauge.n, lo: fmtNum(gauge.lo, 2), hi: fmtNum(gauge.hi, 2), e: fmtNum(Math.max(Math.abs(gauge.lo - spMu), Math.abs(gauge.hi - spMu)), 1), unit: spText.unit })),
-          spPredOk && !spRaw.checked && h('p', { className: 'text-xs text-slate-800' + onHostInk }, fillT(t('stem.dataplot.sp_need', 'To check your prediction, draw at least 20 samples for a small size and for a size at least 4 times bigger (for example {a} and {b}).'), { a: spSizes[0], b: spSizes[2] })),
+          spPredOk && !spRaw.checked && h('p', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, fillT(t('stem.dataplot.sp_need', 'To check your prediction, draw at least 20 samples for a small size and for a size at least 4 times bigger (for example {a} and {b}).'), { a: spSizes[0], b: spSizes[2] })),
           spPredOk && spPair && !spRaw.checked && h('button', { type: 'button', style: bigStyle, 'data-dataplot-sp-check': true, onClick: spCheck, className: 'px-4 py-2 rounded-lg text-sm font-bold bg-amber-700 text-white hover:bg-amber-800' }, t('stem.dataplot.sp_check', 'Check my prediction')),
           spRaw.checked && spPair && feedbackBox(spRaw.pred === 'narrower', spResultText(), { 'data-dataplot-sp-result': spRaw.pred }),
           spSummary.length > 0 && h('div', { className: 'flex gap-2 flex-wrap' }, codapButton(function () {
@@ -4744,14 +4744,14 @@ window.StemLab = window.StemLab || {
                 setPj({ sqChecked: true });
                 say(fillT(t('stem.dataplot.sr_sq_checked', '{k} of {n} right.'), { k: right, n: STAT_Q_ITEMS.length }) + (right < STAT_Q_ITEMS.length ? ' ' + t('stem.dataplot.sr_sq_retry', 'Read the notes, change your answers and check again.') : ''));
               }, className: 'px-4 py-2 rounded-lg text-sm font-bold bg-amber-700 text-white hover:bg-amber-800' }, t('stem.dataplot.sq_check', 'Check'))),
-            h('label', { className: 'block text-xs font-bold text-slate-900' + onHostInk }, t('stem.dataplot.pj_question_label', 'My statistical question'),
+            h('label', { className: 'block text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, t('stem.dataplot.pj_question_label', 'My statistical question'),
               h('textarea', { rows: 2, value: typeof pj.question === 'string' ? pj.question : '', 'data-dataplot-pj-question': true, placeholder: isK5 ? t('stem.dataplot.pj_question_ph_k5', 'What is the favourite fruit in our class?') : t('stem.dataplot.pj_question_ph', 'How many minutes do students in my grade read each night?'), onChange: function (e) { setPj({ question: e.target.value.slice(0, 300) }); }, className: 'block w-full mt-1 px-2 py-1 text-sm border border-slate-500 rounded bg-white text-slate-900 font-normal' })),
-            h('label', { style: chipStyle, className: 'flex items-center gap-2 text-xs font-bold text-slate-900' + onHostInk },
+            h('label', { style: chipStyle, className: 'flex items-center gap-2 text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') },
               h('input', { type: 'checkbox', checked: !!pj.varies, onChange: function () { setPj({ varies: !pj.varies }); } }), t('stem.dataplot.pj_varies', 'I expect the answers to vary from person to person (or thing to thing).')));
         }
         if (pjStep === 1) {
           var fair = obj(pjPlan.fair);
-          var txt = function (key, label, ph, max) { return h('label', { key: key, className: 'block text-xs font-bold text-slate-900' + onHostInk }, label, h('input', { type: 'text', value: typeof pjPlan[key] === 'string' ? pjPlan[key] : '', placeholder: ph || '', onChange: function (e) { var p = {}; p[key] = e.target.value.slice(0, max || 80); setPlan(p); }, className: 'block w-full mt-1 px-2 py-1 text-sm border border-slate-500 rounded bg-white text-slate-900 font-normal', style: chipStyle })); };
+          var txt = function (key, label, ph, max) { return h('label', { key: key, className: 'block text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, label, h('input', { type: 'text', value: typeof pjPlan[key] === 'string' ? pjPlan[key] : '', placeholder: ph || '', onChange: function (e) { var p = {}; p[key] = e.target.value.slice(0, max || 80); setPlan(p); }, className: 'block w-full mt-1 px-2 py-1 text-sm border border-slate-500 rounded bg-white text-slate-900 font-normal', style: chipStyle })); };
           return h('div', { className: 'space-y-2', 'data-dataplot-pj-plan': true },
             txt('variable', t('stem.dataplot.pj_plan_variable', 'What I measured or counted'), t('stem.dataplot.pj_plan_variable_ph', 'minutes of reading'), 40),
             choiceRow(t('stem.dataplot.pj_plan_kind', 'What kind of answers will you get?'), [['numeric', t('stem.dataplot.pj_kind_numeric', 'A number for each person or thing')], ['category', t('stem.dataplot.pj_kind_category', 'A category or word (like a favourite colour)')]].concat(isK5 ? [] : [['pairs', t('stem.dataplot.pj_kind_pairs', 'Two numbers for each (to look for a relationship)')]]), pjKind, function (id) {
@@ -4762,37 +4762,37 @@ window.StemLab = window.StemLab || {
             pjKind === 'pairs' && txt('variable2', t('stem.dataplot.pj_plan_variable2', 'The second thing I measured'), t('stem.dataplot.pj_plan_variable2_ph', 'test score'), 40),
             pjKind !== 'category' && txt('unit', t('stem.dataplot.pj_plan_unit', 'Unit (optional)'), t('stem.dataplot.pj_plan_unit_ph', 'minutes'), 20),
             txt('who', t('stem.dataplot.pj_plan_who', 'Who or what I collected data from'), t('stem.dataplot.pj_plan_who_ph', 'students in my class'), 80),
-            h('label', { className: 'block text-xs font-bold text-slate-900' + onHostInk }, t('stem.dataplot.pj_plan_size', 'How many I plan to ask or measure'),
+            h('label', { className: 'block text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, t('stem.dataplot.pj_plan_size', 'How many I plan to ask or measure'),
               h('input', { type: 'number', min: 1, max: 500, value: dpFin(pjPlan.size) ? pjPlan.size : '', onChange: function (e) { var v = parseInt(e.target.value, 10); setPlan({ size: dpFin(v) ? clamp(v, 1, 500) : null }); }, className: 'block w-32 mt-1 px-2 py-1 text-sm border border-slate-500 rounded bg-white text-slate-900 font-normal', style: chipStyle })),
             dpFin(pjPlan.size) && pjPlan.size < pjMinN && h('p', { className: 'text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded p-2' }, fillT(t('stem.dataplot.pj_plan_small', 'With fewer than {k} answers, a pattern can easily be chance. Plan for more if you can.'), { k: pjMinN })),
-            h('fieldset', { className: 'space-y-1' }, h('legend', { className: 'text-xs font-bold text-slate-900' + onHostInk }, t('stem.dataplot.pj_fair_legend', 'How I will keep it fair')),
+            h('fieldset', { className: 'space-y-1' }, h('legend', { className: 'text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, t('stem.dataplot.pj_fair_legend', 'How I will keep it fair')),
               [['same', t('stem.dataplot.pj_fair_same', 'Everyone gets the same question, asked the same way')], ['who', t('stem.dataplot.pj_fair_who', 'I collect from a group that represents everyone my question is about (or a random sample)')], ['tool', t('stem.dataplot.pj_fair_tool', 'I measure with the same tool and unit every time')]].map(function (f) {
-                return h('label', { key: f[0], style: chipStyle, className: 'flex items-center gap-2 text-xs text-slate-900' + onHostInk }, h('input', { type: 'checkbox', checked: !!fair[f[0]], onChange: function () { var f2 = Object.assign({}, fair); f2[f[0]] = !fair[f[0]]; setPlan({ fair: f2 }); } }), f[1]);
+                return h('label', { key: f[0], style: chipStyle, className: 'flex items-center gap-2 text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, h('input', { type: 'checkbox', checked: !!fair[f[0]], onChange: function () { var f2 = Object.assign({}, fair); f2[f[0]] = !fair[f[0]]; setPlan({ fair: f2 }); } }), f[1]);
               })));
         }
         if (pjStep === 2) {
           var keyAdd = function (e) { if (e.key === 'Enter') { e.preventDefault(); pjAdd(); } };
           return h('div', { className: 'space-y-2', 'data-dataplot-pj-collect': true },
             h('div', { className: 'flex gap-2 items-end flex-wrap' },
-              h('div', null, h('label', { htmlFor: 'dp-pj-in', className: 'text-xs font-bold text-slate-900 block' + onHostInk }, fillT(t('stem.dataplot.pj_new_value', 'New {v}'), { v: pjVarName })), h('input', { id: 'dp-pj-in', type: 'text', inputMode: pjKind === 'category' ? 'text' : 'decimal', onKeyDown: keyAdd, className: 'w-40 px-2 py-1 text-sm border border-slate-500 rounded bg-white text-slate-900', style: chipStyle })),
-              pjKind === 'pairs' && h('div', null, h('label', { htmlFor: 'dp-pj-in2', className: 'text-xs font-bold text-slate-900 block' + onHostInk }, fillT(t('stem.dataplot.pj_new_value', 'New {v}'), { v: pjVar2Name })), h('input', { id: 'dp-pj-in2', type: 'text', inputMode: 'decimal', onKeyDown: keyAdd, className: 'w-40 px-2 py-1 text-sm border border-slate-500 rounded bg-white text-slate-900', style: chipStyle })),
+              h('div', null, h('label', { htmlFor: 'dp-pj-in', className: 'text-xs font-bold block ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, fillT(t('stem.dataplot.pj_new_value', 'New {v}'), { v: pjVarName })), h('input', { id: 'dp-pj-in', type: 'text', inputMode: pjKind === 'category' ? 'text' : 'decimal', onKeyDown: keyAdd, className: 'w-40 px-2 py-1 text-sm border border-slate-500 rounded bg-white text-slate-900', style: chipStyle })),
+              pjKind === 'pairs' && h('div', null, h('label', { htmlFor: 'dp-pj-in2', className: 'text-xs font-bold block ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, fillT(t('stem.dataplot.pj_new_value', 'New {v}'), { v: pjVar2Name })), h('input', { id: 'dp-pj-in2', type: 'text', inputMode: 'decimal', onKeyDown: keyAdd, className: 'w-40 px-2 py-1 text-sm border border-slate-500 rounded bg-white text-slate-900', style: chipStyle })),
               h('button', { type: 'button', style: bigStyle, 'data-dataplot-pj-add': true, onClick: pjAdd, className: 'px-3 py-1 bg-teal-700 text-white font-bold rounded text-sm hover:bg-teal-800' }, t('stem.dataplot.add_row', '+ Add row'))),
-            h('p', { className: 'text-xs text-slate-800' + onHostInk, 'data-dataplot-pj-count': true }, fillT(dpFin(pjPlan.size) ? t('stem.dataplot.pj_count_plan', '{n} of {k} planned values collected.') : t('stem.dataplot.pj_count', '{n} values collected.'), { n: pjValues.length, k: pjPlan.size })),
-            pjValues.length > 0 && h('p', { className: 'text-xs font-mono text-slate-900 bg-slate-50 border border-slate-300 rounded p-2', style: { maxHeight: 120, overflowY: 'auto' } }, pjValues.map(function (v) { return Array.isArray(v) ? '(' + fmtNum(v[0]) + ', ' + fmtNum(v[1]) + ')' : String(v); }).join(', ')),
+            h('p', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-800'), 'data-dataplot-pj-count': true }, fillT(dpFin(pjPlan.size) ? t('stem.dataplot.pj_count_plan', '{n} of {k} planned values collected.') : t('stem.dataplot.pj_count', '{n} values collected.'), { n: pjValues.length, k: pjPlan.size })),
+            pjValues.length > 0 && h('p', { tabIndex: 0, className: 'text-xs font-mono text-slate-900 bg-slate-50 border border-slate-300 rounded p-2', style: { maxHeight: 120, overflowY: 'auto' } }, pjValues.map(function (v) { return Array.isArray(v) ? '(' + fmtNum(v[0]) + ', ' + fmtNum(v[1]) + ')' : String(v); }).join(', ')),
             pjValues.length > 0 && h('div', { className: 'flex gap-2 flex-wrap' },
               h('button', { type: 'button', style: bigStyle, onClick: function () { setPj({ values: pjValues.slice(0, -1) }); say(t('stem.dataplot.sr_pj_removed', 'Last value removed.')); }, className: 'px-3 py-1 rounded-lg text-sm font-bold border border-slate-500 text-slate-800 bg-white' }, t('stem.dataplot.pj_remove_last', 'Remove the last value')),
               !pj.confirmClear ? h('button', { type: 'button', style: bigStyle, onClick: function () { setPj({ confirmClear: true }); }, className: 'px-3 py-1 rounded-lg text-sm font-bold border border-red-300 text-red-800 bg-white' }, t('stem.dataplot.pj_clear', 'Clear all values'))
-                : h('span', { className: 'flex gap-2 items-center text-xs font-bold text-red-900' + onHostInk, role: 'group', 'aria-label': t('stem.dataplot.pj_clear_confirm', 'Clear every value?') }, t('stem.dataplot.pj_clear_confirm', 'Clear every value?'),
+                : h('span', { className: 'flex gap-2 items-center text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-red-900'), role: 'group', 'aria-label': t('stem.dataplot.pj_clear_confirm', 'Clear every value?') }, t('stem.dataplot.pj_clear_confirm', 'Clear every value?'),
                   h('button', { type: 'button', style: bigStyle, 'data-dataplot-pj-clear-yes': true, onClick: function () { setPj({ values: [], confirmClear: false }); say(t('stem.dataplot.sr_pj_cleared', 'All values cleared.')); }, className: 'px-3 py-1 rounded-lg bg-red-700 text-white' }, t('stem.dataplot.yes_clear', 'Yes, clear')),
                   h('button', { type: 'button', style: bigStyle, onClick: function () { setPj({ confirmClear: false }); }, className: 'px-3 py-1 rounded-lg border border-slate-500 bg-white text-slate-800' }, t('stem.dataplot.cancel', 'Cancel')))));
         }
         if (pjStep === 3) {
-          if (!pjValues.length) return h('p', { className: 'text-sm text-slate-800' + onHostInk }, t('stem.dataplot.pj_no_data', 'Collect some data first.'));
+          if (!pjValues.length) return h('p', { className: 'text-sm ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, t('stem.dataplot.pj_no_data', 'Collect some data first.'));
           return h('div', { className: 'space-y-2', 'data-dataplot-pj-display': true },
             pjKind === 'category' ? catBarSvg(pjCats.slice(0, 12).map(function (c) { return { label: c.label.slice(0, 10), value: c.value }; }), fillT(t('stem.dataplot.pj_bar_label', 'Bar chart of {v}: {list}.'), { v: pjVarName, list: pjCats.map(function (c) { return c.label + ' ' + c.value; }).join(', ') }), pjVarName)
               : pjKind === 'pairs' ? (pjPairs.length >= 2 ? miniScatter(pjPairs, { label: fillT(t('stem.dataplot.pj_scatter_label', 'Scatter plot of {y} against {x}, {n} points.'), { y: pjVar2Name, x: pjVarName, n: pjPairs.length }) }) : null)
               : dotPlotSvg(pjNums, { label: fillT(t('stem.dataplot.pj_dot_label', 'Dot plot of {n} values of {v}.'), { n: pjNums.length, v: pjVarName }), axisLabel: pjVarName }),
-            h('ul', { className: 'text-xs text-slate-900 list-disc pl-5' + onHostInk, 'data-dataplot-pj-summary': true }, pjSummaryLines().map(function (l, i) { return h('li', { key: i }, l); })),
+            h('ul', { className: 'text-xs list-disc pl-5 ' + (onHostInk ? onHostInk.trim() : 'text-slate-900'), 'data-dataplot-pj-summary': true }, pjSummaryLines().map(function (l, i) { return h('li', { key: i }, l); })),
             h('div', { className: 'flex gap-2 flex-wrap' },
               h('button', { type: 'button', style: bigStyle, 'data-dataplot-pj-to-chart': true, onClick: pjToChart, className: 'px-3 py-1.5 rounded-lg text-xs font-bold border border-teal-700 text-teal-800 bg-white hover:bg-teal-50' }, t('stem.dataplot.pj_to_chart', 'Open my data in the Chart tab')),
               codapButton(pjDataset)));
@@ -4801,28 +4801,28 @@ window.StemLab = window.StemLab || {
         var setCer = function (k, v) { var c2 = Object.assign({}, cer); c2[k] = v.slice(0, 1000); setPj({ cer: c2 }); };
         return h('div', { className: 'space-y-2', 'data-dataplot-pj-conclude': true },
           pjValues.length > 0 && h('div', { className: 'text-xs text-slate-900 bg-slate-50 border border-slate-300 rounded p-2' }, h('p', { className: 'font-bold' }, t('stem.dataplot.pj_your_numbers', 'Your numbers')), h('ul', { className: 'list-disc pl-5' }, pjSummaryLines().map(function (l, i) { return h('li', { key: i }, l); }))),
-          pj.question && h('p', { className: 'text-xs font-bold text-slate-900' + onHostInk }, fillT(t('stem.dataplot.pj_question_echo', 'Your question: {q}'), { q: pj.question })),
+          pj.question && h('p', { className: 'text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, fillT(t('stem.dataplot.pj_question_echo', 'Your question: {q}'), { q: pj.question })),
           [['claim', t('stem.dataplot.cer_claim_label', 'Claim: your answer to the question'), isK5 ? t('stem.dataplot.cer_claim_ph_k5', 'I found that ...') : t('stem.dataplot.cer_claim_ph', 'Most students in my grade read ...')],
            ['evidence', t('stem.dataplot.cer_evidence_label', 'Evidence: numbers from your data that support the claim'), t('stem.dataplot.cer_evidence_ph', 'The median was ..., and ... out of ... said ...')],
            ['reasoning', t('stem.dataplot.cer_reasoning_label', 'Reasoning: why the evidence supports the claim'), t('stem.dataplot.cer_reasoning_ph', 'This shows ... because ...')],
            ['limits', t('stem.dataplot.cer_limits_label', 'Optional: what could make this conclusion wrong? (who you asked, how many, how you measured)'), t('stem.dataplot.cer_limits_ph', 'I only asked ..., so ...')]].map(function (f) {
-            return h('label', { key: f[0], className: 'block text-xs font-bold text-slate-900' + onHostInk }, f[1],
+            return h('label', { key: f[0], className: 'block text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, f[1],
               h('textarea', { rows: 2, value: typeof cer[f[0]] === 'string' ? cer[f[0]] : '', placeholder: f[2], 'data-dataplot-cer': f[0], 'aria-invalid': miss.indexOf(f[0]) >= 0 ? 'true' : undefined, onChange: function (e) { setCer(f[0], e.target.value); }, className: 'block w-full mt-1 px-2 py-1 text-sm border rounded bg-white text-slate-900 font-normal ' + (miss.indexOf(f[0]) >= 0 ? 'border-red-700' : 'border-slate-500') }));
           }),
           miss.length > 0 && h('div', { role: 'status', 'data-dataplot-cer-miss': true }, h('ul', { className: 'text-xs text-red-900 bg-red-50 border border-red-300 rounded p-2 list-disc pl-5' }, miss.map(function (k) { return h('li', { key: k }, k === 'data' ? fillT(t('stem.dataplot.sr_pj_need_data', 'Collect at least {k} values before you conclude.'), { k: pjMinN }) : cerMissText(k)); }))),
           h('div', { className: 'flex gap-2 flex-wrap items-center' },
             h('button', { type: 'button', style: bigStyle, 'data-dataplot-pj-finish': true, onClick: pjFinish, className: 'px-4 py-2 rounded-lg text-sm font-bold bg-teal-700 text-white hover:bg-teal-800' }, t('stem.dataplot.pj_finish', 'Check and finish my project')),
-            pj.done && h('span', { className: 'text-xs font-bold text-emerald-800' + onHostInk }, t('stem.dataplot.pj_done', '✓ Project finished')),
+            pj.done && h('span', { className: 'text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-emerald-800') }, t('stem.dataplot.pj_done', '✓ Project finished')),
             h('button', { type: 'button', style: bigStyle, onClick: pjPrint, className: 'px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-500 text-slate-800 bg-white' }, t('stem.dataplot.teacher_print', 'Print'))));
       };
       var renderProjectTab = function () {
         var steps = [t('stem.dataplot.pj_step_question', 'Question'), t('stem.dataplot.pj_step_plan', 'Plan'), t('stem.dataplot.pj_step_collect', 'Collect'), t('stem.dataplot.pj_step_display', 'Display'), t('stem.dataplot.pj_step_conclude', 'Conclude')];
         return h('div', dataPlotPanelProps('project', { className: 'space-y-3' }),
-          h('p', { className: 'text-xs text-slate-800' + onHostInk }, t('stem.dataplot.pj_intro', 'Run your own investigation: ask a question, plan how to collect data, collect it, display it, and write a conclusion. What you type stays in this session only.')),
+          h('p', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, t('stem.dataplot.pj_intro', 'Run your own investigation: ask a question, plan how to collect data, collect it, display it, and write a conclusion. What you type stays in this session only.')),
           h('ol', { className: 'flex gap-1.5 flex-wrap', 'aria-label': t('stem.dataplot.pj_steps', 'Project steps') }, steps.map(function (s, i) {
             return h('li', { key: i }, h('button', { type: 'button', 'aria-current': pjStep === i ? 'step' : undefined, 'data-dataplot-pj-step': i, style: chipStyle, onClick: function () { setPj({ step: i }); }, className: btnCls(pjStep === i) }, fillT(t('stem.dataplot.pj_step_n', '{k}. {name}'), { k: i + 1, name: s })));
           })),
-          h('h4', { className: 'text-sm font-bold text-slate-900' + onHostInk }, fillT(t('stem.dataplot.pj_step_heading', 'Step {k} of 5: {name}'), { k: pjStep + 1, name: steps[pjStep] })),
+          h('h4', { className: 'text-sm font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, fillT(t('stem.dataplot.pj_step_heading', 'Step {k} of 5: {name}'), { k: pjStep + 1, name: steps[pjStep] })),
           renderProjectStep(),
           h('div', { className: 'flex gap-2' },
             pjStep > 0 && h('button', { type: 'button', style: bigStyle, onClick: function () { setPj({ step: pjStep - 1 }); }, className: 'px-3 py-1.5 rounded-lg text-sm font-bold border border-slate-500 text-slate-800 bg-white' }, t('stem.dataplot.pj_back', '← Back')),

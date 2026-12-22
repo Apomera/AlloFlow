@@ -1,13 +1,5 @@
 {
   "epidemic": {
-    "study_leg_s": "Susceptible (S)",
-    "study_leg_i": "Infected (I)",
-    "study_leg_r": "Recovered (R)",
-    "study_leg_peak": "Peak marker",
-    "study_2d": "2D curves",
-    "study_views": "SIR epidemic curve views",
-    "study_3d": "3D SIR landscape",
-    "study_compare": "Compare",
     "sr_advanced_the_epidemic_chart_by_one_day_automatic": "Advanced the epidemic chart by one day. Automatic playback is off while reduced motion is enabled.",
     "sr_last_quarantine_zone_removed": "Last quarantine zone removed.",
     "sr_response_strategy_committed_modeled_consequence_r": "Response strategy committed. Modeled consequence revealed. This practice scenario is ungraded.",
@@ -466,6 +458,14 @@
     "hospital_capacity_a11y": "Hospital capacity used",
     "inquiry_key_s": "Susceptible (S)",
     "inquiry_key_i": "Infected (I)",
-    "inquiry_key_r": "Recovered (R)"
+    "inquiry_key_r": "Recovered (R)",
+    "study_leg_s": "Susceptible (S)",
+    "study_leg_i": "Infected (I)",
+    "study_leg_r": "Recovered (R)",
+    "study_leg_peak": "Peak marker",
+    "study_2d": "2D curves",
+    "study_views": "SIR epidemic curve views",
+    "study_3d": "3D SIR landscape",
+    "study_compare": "Compare"
   }
 }

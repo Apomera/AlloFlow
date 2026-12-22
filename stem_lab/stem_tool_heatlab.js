@@ -7799,7 +7799,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         // Detail level, in a popover.
         h('div', { id: 'ht-settings', hidden: htMenu === 'settings' ? undefined : true, 'data-ht-settings': 'true' }, levelBar()),
         // The topic menu: search, groups, one button per topic.
-        h('div', { id: 'ht-topic-menu', hidden: htMenu === 'topics' ? undefined : true, 'data-ht-topic-menu': 'true',
+        h('div', { id: 'ht-topic-menu', tabIndex: 0, hidden: htMenu === 'topics' ? undefined : true, 'data-ht-topic-menu': 'true',
           className: 'mt-1.5', style: { maxHeight: '60vh', overflowY: 'auto' } },
           h('div', { className: 'flex flex-wrap items-center gap-2' },
             h('label', { htmlFor: 'ht-topic-search', className: 'sr-only' }, t('stem.heatlab.search_topics', 'Search topics')),

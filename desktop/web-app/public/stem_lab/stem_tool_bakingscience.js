@@ -5222,7 +5222,7 @@
               h('summary', { className: 'cursor-pointer text-xs font-bold', style: { color: isContrast ? '#ffff00' : (isDark ? '#fda4af' : '#9f1239') } },
                 '\uD83D\uDCCA ' + t('stem.bakingscience.kinetics_table_toggle', 'Thermal kinetics data table (accessible values)')
               ),
-              h('div', { className: 'mt-2 overflow-x-auto' },
+              h('div', { className: 'mt-2 overflow-x-auto', tabIndex: 0 },
                 h('table', { className: 'w-full text-xs border-collapse' },
                   h('caption', { className: 'sr-only' }, t('stem.bakingscience.kinetics_table_caption', 'Reaction rates in percent across key oven temperatures at current surface pH and moisture')),
                   h('thead', null,

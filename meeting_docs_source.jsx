@@ -54,6 +54,7 @@ function _ensureMeetingDocsA11yCss() {
     '@media (prefers-reduced-motion: reduce){[data-meeting-docs="true"],[data-meeting-docs="true"] *,[data-meeting-docs="true"] *::before,[data-meeting-docs="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
   document.head.appendChild(st);
 }
+try { _ensureMeetingDocsA11yCss(); } catch (_) {}
 
 const MEETDOCS_BUILTIN_TEMPLATES = [
   { id: 'sst', builtin: true, get name() { return _alloF2T("meetdocs.ui.student_support_team_sst", "Student Support Team (SST)"); }, sections: [
@@ -1231,13 +1232,13 @@ function MeetingDocsPanel(props) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" data-help-key="meetdocs_template_picker">
                 {allTemplates.map((tpl) => (
                   <button key={tpl.id} type="button" onClick={() => startDraft(tpl.id)}
-                    className="min-h-11 p-3 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-left">
+                    className="min-h-11 p-3 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-start">
                     <span className="block font-bold text-sm text-indigo-800">{tpl.name}</span>
                     <span className="block text-xs text-slate-600">{tpl.sections.length} {tt('meetdocs.sections_short', 'sections')}{tpl.builtin ? '' : (' · ' + tt('meetdocs.custom_badge', 'custom'))}</span>
                   </button>
                 ))}
                 <button type="button" onClick={() => setTplDraft({ name: '', sectionsText: '' })}
-                  className="min-h-11 p-3 rounded-xl border border-dashed border-slate-400 bg-white hover:bg-slate-100 text-left">
+                  className="min-h-11 p-3 rounded-xl border border-dashed border-slate-400 bg-white hover:bg-slate-100 text-start">
                   <span className="block font-bold text-sm text-slate-700">+ {tt('meetdocs.new_template', 'New custom format')}</span>
                   <span className="block text-xs text-slate-600">{tt('meetdocs.new_template_hint', 'Model your district’s own form once, reuse it forever')}</span>
                 </button>
@@ -1537,7 +1538,7 @@ function MeetingDocsPanel(props) {
                 {filteredMeetings.map((m) => (
                   <li key={m.id}>
                     <button type="button" onClick={() => { setViewId(m.id); setArmDelete(null); }}
-                      className="w-full min-h-11 flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-300 bg-white hover:bg-indigo-50 text-left">
+                      className="w-full min-h-11 flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-300 bg-white hover:bg-indigo-50 text-start">
                       <span className="min-w-0">
                         <span className="block font-bold text-sm text-slate-800">{m.title}</span>
                         <span className="block text-xs text-slate-600">{m.templateName} · {m.date} · {(m.actionItems || []).filter((a) => !a.done).length} {tt('meetdocs.open_short', 'open action item(s)')}</span>

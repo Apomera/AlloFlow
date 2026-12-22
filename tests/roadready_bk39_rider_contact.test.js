@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Round 39, lane_bike (bk39), problem B: the tool's own rider-contact scoring (checkCyclistPassing, cut from
 // the source and run with the tool's exports) did not fire when the learner's car moved sideways onto a
@@ -18,8 +19,8 @@ beforeAll(() => {
   loadTool(TOOL, 'roadReady');
   RR = window.__RR_TEST_EXPORTS__.roadReady;
   const source = fs.readFileSync(TOOL, 'utf8');
-  const start = source.indexOf('        var checkCyclistPassing = function() {');
-  checkSource = source.slice(start, source.indexOf('        var updateAudio = function() {', start));
+  const start = indexOfOrThrow(source, '        var checkCyclistPassing = function() {');
+  checkSource = source.slice(start, indexOfOrThrow(source, '        var updateAudio = function() {', { from: start }));
   if (start < 0 || checkSource.length < 200) throw new Error('checkCyclistPassing not found');
 });
 

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Round 30, lane robust: the running drive.
 // - Free Explore "World" buttons (Night / Rain / Snow / Fog) run in a LATER render than the one whose
@@ -337,8 +338,8 @@ describe('Badges earned inside the drive loop (rb30)', () => {
 
   it('all seven in-loop award sites go through the merged helpers', () => {
     const src = readFileSync(TOOL, 'utf8');
-    const from = src.indexOf('var stepFrame = function(now) {');
-    const to = src.indexOf('function initThreeScene() {');
+    const from = indexOfOrThrow(src, 'var stepFrame = function(now) {');
+    const to = indexOfOrThrow(src, 'function initThreeScene() {');
     expect(from).toBeGreaterThan(0);
     expect(to).toBeGreaterThan(from);
     const loopSrc = src.slice(from, to);

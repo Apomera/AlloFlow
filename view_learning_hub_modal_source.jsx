@@ -631,7 +631,7 @@ function LearningHubModal(props) { if (props && typeof props.t === 'function') _
               <details data-hub-more-options="true" open={hubManageFavorites || undefined} className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5">
                 <summary className="cursor-pointer select-none min-h-11 flex items-center justify-between gap-2 text-xs font-bold text-slate-700">
                   <span>{tr('common.more_options', 'More options')}</span>
-                  <span className="text-[11px] font-medium text-slate-600">{hubRoleLabel}</span>
+                  <span className="text-xs font-medium text-slate-600">{hubRoleLabel}</span>
                 </summary>
                 <div className="mt-2 pb-1.5 flex flex-wrap items-center gap-2">
                   <label htmlFor="learning-hub-role" className="text-xs font-bold text-slate-600">{tr('hub.role_label', 'Recommendations for')}</label>

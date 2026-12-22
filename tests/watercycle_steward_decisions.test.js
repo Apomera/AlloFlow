@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { extractWatershed, root } = require('../dev-tools/campaign-adventure-pilot/build.cjs');
@@ -11,8 +12,8 @@ const moduleSource = extractWatershed().module.replace(/export /g, '').replace(
 // The bridge's wcWatershedCopy / wcStewardCopy read `t` through the tool's _wcTBox helper, which the
 // bridge does not select: lift the real definition from the same source the bridge is cut from.
 const toolSource = require('node:fs').readFileSync(require('node:path').join(root, 'stem_lab/stem_tool_watercycle.js'), 'utf8').replace(/\r\n/g, '\n');
-const boxStart = toolSource.indexOf('function _wcTBox(tFn) {');
-const boxEnd = toolSource.indexOf('\n  }', boxStart);
+const boxStart = indexOfOrThrow(toolSource, 'function _wcTBox(tFn) {');
+const boxEnd = indexOfOrThrow(toolSource, '\n  }', { from: boxStart });
 if (boxStart < 0 || boxEnd < 0) throw new Error('stem_tool_watercycle.js: _wcTBox helper not found');
 const tBoxSource = moduleSource.includes('function _wcTBox(') ? '' : toolSource.slice(boxStart, boxEnd + 4) + '\n';
 function runtime() {

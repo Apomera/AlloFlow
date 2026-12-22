@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import vm from 'node:vm';
 import { loadAlloModule } from './setup.js';
-import { sliceBetween } from './helpers/anchored_slice.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -34,8 +34,8 @@ function makeRealShardFetch() {
 
 function createHostBridgeSandbox(fetchImpl) {
   const hostSource = readFileSync(path.join(ROOT, 'AlloFlowANTI.txt'), 'utf8');
-  const start = hostSource.indexOf('const _CACHE_WORD_SHARD_CLIPS = Object.create(null);');
-  const end = hostSource.indexOf('window.ensurePlayableAudioUrl = ensurePlayableAudioUrl;', start);
+  const start = indexOfOrThrow(hostSource, 'const _CACHE_WORD_SHARD_CLIPS = Object.create(null);');
+  const end = indexOfOrThrow(hostSource, 'window.ensurePlayableAudioUrl = ensurePlayableAudioUrl;', { from: start });
   if (start < 0 || end < 0) throw new Error('Shard bridge anchor missing in AlloFlowANTI.txt');
   const bridgeSource = hostSource.slice(start, end + 'window.ensurePlayableAudioUrl = ensurePlayableAudioUrl;'.length);
   const loader = sliceBetween(hostSource, '    var __alloLazyEnsurePromises =', '    // Shared word presentation loads', { includeStart: true });
@@ -552,11 +552,11 @@ describe('word_sounds_module /y/ phoneme and shard handleAudio integration', () 
   const core = new Function(readFileSync(path.join(ROOT, 'word_sounds_core.js'), 'utf8') + '\nreturn createWordSoundsCore;')()();
 
   function buildHandleAudioHarness({ language = 'en-US', voice = 'af_heart', shardClip = WAV_URI, cachedShards = null } = {}) {
-    const start = wsSource.indexOf('      const latestAudioRequestRef = React.useRef(null);');
-    const end = wsSource.indexOf('      // Manual isolation playback replaces an old stimulus', start);
+    const start = indexOfOrThrow(wsSource, '      const latestAudioRequestRef = React.useRef(null);');
+    const end = indexOfOrThrow(wsSource, '      // Manual isolation playback replaces an old stimulus', { from: start });
     if (start < 0 || end < 0) throw new Error('handleAudio boundary missing');
     const callbackSource = wsSource.slice(start, end);
-    const helpersSource = wsSource.slice(wsSource.indexOf('    const syllableCountWordKey ='), wsSource.indexOf('    // SyllableCountingView'));
+    const helpersSource = wsSource.slice(indexOfOrThrow(wsSource, '    const syllableCountWordKey ='), indexOfOrThrow(wsSource, '    // SyllableCountingView'));
 
     const modules = path.resolve(ROOT, 'desktop/web-app/node_modules');
     const React = require(path.resolve(modules, 'react'));
@@ -706,8 +706,8 @@ describe('AlloFlowANTI handleAudio and warmUpGlossaryAudio shard integration', (
   const hostSource = readFileSync(path.join(ROOT, 'AlloFlowANTI.txt'), 'utf8').replace(/\r\n/g, '\n');
 
   function extractHostHandleAudio({ voice = 'Kore', shardMap = { photosynthesis: SHARD_CLIP_URI, water: WAV_URI } } = {}) {
-    const start = hostSource.indexOf('  const handleAudio = useCallback(async (text, language) => {');
-    const end = hostSource.indexOf('  const stopAacPlayback =', start);
+    const start = indexOfOrThrow(hostSource, '  const handleAudio = useCallback(async (text, language) => {');
+    const end = indexOfOrThrow(hostSource, '  const stopAacPlayback =', { from: start });
     if (start < 0 || end < 0) throw new Error('Host handleAudio boundary missing');
     const block = hostSource.slice(start, end);
     const callTTS = vi.fn(async () => 'blob:host-tts');
@@ -732,8 +732,8 @@ describe('AlloFlowANTI handleAudio and warmUpGlossaryAudio shard integration', (
     prefetchedShards = { water: WAV_URI, photosynthesis: SHARD_CLIP_URI },
     phonemeBank = { a: WAV_URI },
   } = {}) {
-    const fnStart = hostSource.indexOf('        const warmUpGlossaryAudio = async () => {');
-    const fnEnd = hostSource.indexOf('        const timeoutId = setTimeout(warmUpGlossaryAudio, 2000);', fnStart);
+    const fnStart = indexOfOrThrow(hostSource, '        const warmUpGlossaryAudio = async () => {');
+    const fnEnd = indexOfOrThrow(hostSource, '        const timeoutId = setTimeout(warmUpGlossaryAudio, 2000);', { from: fnStart });
     if (fnStart < 0 || fnEnd < 0) throw new Error('warmUpGlossaryAudio boundary missing');
     const block = hostSource.slice(fnStart, fnEnd);
     const glossaryAudioCache = { current: new Map() };

@@ -914,12 +914,17 @@
       return rows.map(function (r) { return r.map(function (v) { var s = String(v == null ? '' : v); if (typeof v !== 'number' && /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) && !Number.isFinite(Number(s))) s = "'" + s; return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(','); }).join('\n');
     }
     function downloadText(name, text, mime) {
+      var url = '', a = null;
       try {
-        var url = URL.createObjectURL(new Blob([text], { type: (mime || 'text/plain') + ';charset=utf-8' })), a = document.createElement('a');
-        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        url = URL.createObjectURL(new Blob([text], { type: (mime || 'text/plain') + ';charset=utf-8' }));
+        a = document.createElement('a');
+        a.href = url; a.download = name; document.body.appendChild(a); a.click();
         return true;
       } catch (e) { return false; }
+      finally {
+        if (a && a.parentNode) a.parentNode.removeChild(a);
+        if (url) setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
+      }
     }
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function sanitizeHtml(rawDocHtml) {

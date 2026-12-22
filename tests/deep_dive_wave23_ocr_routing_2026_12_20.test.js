@@ -10,7 +10,8 @@ import path from 'node:path';
 const require = createRequire(import.meta.url);
 const R = require('../desktop/mcp/ocr_routing_policy.cjs');
 
-const CONTAINER_LANGS = ['eng', 'spa', 'ara', 'heb', 'urd', 'fra', 'por'];
+const CONTAINER_LANGS = ['eng', 'spa', 'ara', 'heb', 'fas', 'urd', 'fra', 'por', 'khm', 'vie'];
+const LEGACY_7_LANGS = ['eng', 'spa', 'ara', 'heb', 'urd', 'fra', 'por'];
 
 describe('Wave 23: ocr_routing_policy.cjs', () => {
   it('routes 03_ohchr_udhr_hebrew broken /ToUnicode CMap CID stream honestly offline and in the 7-lang container', () => {
@@ -76,16 +77,26 @@ describe('Wave 23: ocr_routing_policy.cjs', () => {
     expect(faPage.classification).toBe('PURE_IMAGE_SCAN');
     expect(faPage.expectedScriptChars).toBe(0);
 
-    // fas is NOT in the 7-lang container either -> stays fail-closed
+    // Local/legacy 7-pack environment without fas -> stays fail-closed
+    const faMissing = R.planOcrEscalation(
+      { docId: '04_ohchr_udhr_persian', language: 'fa', pages: [faPage] },
+      { availableLocalTesseractLangs: LEGACY_7_LANGS, allowExternalVision: false }
+    );
+    expect(faMissing.status).toBe('OCR_PENDING_MISSING_LANG_PACK');
+    expect(faMissing.tesseractLang).toBe('fas');
+    expect(faMissing.externalEgressAllowed).toBe(false);
+    expect(faMissing.failClosed).toBe(true);
+
+    // Wave 26 10-pack runner container includes fas -> routes offline locally
     const faContainer = R.planOcrEscalation(
       { docId: '04_ohchr_udhr_persian', language: 'fa', pages: [faPage] },
       { availableLocalTesseractLangs: CONTAINER_LANGS, allowExternalVision: false }
     );
-    expect(faContainer.status).toBe('OCR_PENDING_MISSING_LANG_PACK');
+    expect(faContainer.status).toBe('READY_LOCAL_OCR');
+    expect(faContainer.route).toBe('LOCAL_TESSERACT_OCR');
     expect(faContainer.tesseractLang).toBe('fas');
-    expect(faContainer.containerPackInstalled).toBe(false);
+    expect(faContainer.containerPackInstalled).toBe(true);
     expect(faContainer.externalEgressAllowed).toBe(false);
-    expect(faContainer.failClosed).toBe(true);
 
     // 05 Urdu: pure scan (0 chars, 7 images)
     const urPage = R.classifyPdfPageSignals({ text: '', charCount: 0, imageCount: 7, tableCount: 0 });

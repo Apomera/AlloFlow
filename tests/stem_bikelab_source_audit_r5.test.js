@@ -4,12 +4,13 @@
 // BIKELAB_SRC points the suite at another copy for the fail-first check.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const src = readFileSync(process.env.BIKELAB_SRC || 'stem_lab/stem_tool_bikelab.js', 'utf8').replace(/\r\n/g, '\n');
 // What students can see: the source without its line comments (the comments name the removed claims and their sources).
 const code = src.replace(/(^|\s)\/\/[^\n]*/g, '$1');
 const model = () => {
-  const a = src.indexOf('  var BIKES = ['), e = src.indexOf('  // SECTION 3');
+  const a = indexOfOrThrow(src, '  var BIKES = ['), e = indexOfOrThrow(src, '  // SECTION 3');
   if (a < 0 || e < 0) throw new Error('model anchors missing');
   return new Function(src.slice(a, src.lastIndexOf('\n', e)) + '\nreturn { BIKES, TERRAINS, rideForces, brakingStop };')();
 };
@@ -73,7 +74,7 @@ describe('sentences that now read the model', () => {
 describe('menu fleet chart', () => {
   it('no bike label overlaps another bike\'s label or dot', () => {
     const M = model();
-    const a = src.indexOf('var labelPlacement = {'), b = src.indexOf('};', a);
+    const a = indexOfOrThrow(src, 'var labelPlacement = {'), b = indexOfOrThrow(src, '};', { from: a });
     const placement = new Function('return ' + src.slice(a + 'var labelPlacement = '.length, b + 1))();
     const W = 640, padL = 96, padR = 26, padT = 20, padB = 34, H = 176, plotW = W - padL - padR, plotH = H - padT - padB;
     const xOf = (c) => padL + (c / 0.85) * plotW, yOf = (r) => padT + plotH - (r / 0.015) * plotH;

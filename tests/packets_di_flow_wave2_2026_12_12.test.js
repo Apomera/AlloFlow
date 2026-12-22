@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const tool = require('../dev-tools/make_word_sounds_packet.cjs');
@@ -386,7 +387,7 @@ describe('6. Wave 2 static hygiene checks (no banned words, no URL-like regexes)
     expect(mazeSlice).not.toMatch(/\/\/[a-z0-9.-]+\.[a-z]{2,}/i);
 
     const raSrc = read('word_sounds_take_home/check_adapters/read_along.js');
-    const preIdx = raSrc.indexOf('data-ra-preteach');
+    const preIdx = indexOfOrThrow(raSrc, 'data-ra-preteach');
     const preSlice = raSrc.slice(Math.max(0, preIdx - 1800), preIdx + 1200);
     expect(preSlice).not.toMatch(BRITISH);
     expect(preSlice).not.toMatch(/\bAI\b/);

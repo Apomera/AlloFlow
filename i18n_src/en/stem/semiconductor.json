@@ -1,8 +1,5 @@
 {
   "semiconductor": {
-    "leg_cb": "Conduction band",
-    "leg_vb": "Valence band",
-    "leg_ef": "Fermi level",
     "sr_wafer_fabrication_walkthrough_complete": "Wafer fabrication walkthrough complete",
     "sr_opened_band_gap_simulator_from_learn": "Opened Band Gap simulator from Learn",
     "sr_returned_to_steam_lab_tools": "Returned to STEAM Lab tools",
@@ -497,6 +494,9 @@
     "study_mos_tip": "Green channel forms beneath gate oxide above threshold and pinches toward the drain in saturation.",
     "study_bjt_tip": "Qualitative N-P-N emitter/base/collector layer stack showing conduction onset near 0.6 V.",
     "study_device_views": "Transistor views",
-    "study_device_3d": "3D device"
+    "study_device_3d": "3D device",
+    "leg_cb": "Conduction band",
+    "leg_vb": "Valence band",
+    "leg_ef": "Fermi level"
   }
 }

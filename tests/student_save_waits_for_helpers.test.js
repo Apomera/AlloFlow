@@ -8,6 +8,7 @@
 // the real student-boundary modules.
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 // Host files are read through the helper so handlers moved to host_handlers_source.jsx
 // (wave 6, 2026-11-16) are found where they used to be.
 import { readFileSync } from './helpers/host_source.js';
@@ -35,11 +36,7 @@ const FAILED_LOAD = 'Could not finish loading';
 
 let anti, hostSource, hostT, downloads, blobs, toasts, click, ensured, failing;
 
-const slice = (from, to) => {
-  const a = anti.indexOf(from), b = anti.indexOf(to, a);
-  if (a < 0 || b < 0) throw new Error('host anchor missing: ' + from);
-  return anti.slice(a, b);
-};
+const slice = (from, to) => sliceBetween(anti, from, to, { file: 'AlloFlowANTI.txt' });
 const loadFile = (file) => new Function(readFileSync(resolve(process.cwd(), file), 'utf8'))();
 const loadModule = (name) => {
   if (REAL[name]) return loadFile(REAL[name]);

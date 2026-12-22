@@ -161,11 +161,11 @@ function assertRuntimeManifest(extraction, expected = JSON.parse(fs.readFileSync
   return { passed: true };
 }
 
-function assertSourceBytes(extraction, sourceFiles, { requirePlaywright = false } = {}) {
+function assertSourceBytes(extraction, sourceFiles, { requirePlaywright = false, corePdf = false } = {}) {
   // Lean diagnostic bundles deliberately omit the runtime. Distribution checks
   // require it even if an incomplete archive also omitted its root package.json.
   const includeRuntime = requirePlaywright || fs.existsSync(path.join(extraction, 'package.json'));
-  if (sourceFiles === undefined) sourceFiles = require('./build_mcpb.cjs').getBundleSourceFiles({ includeRuntime });
+  if (sourceFiles === undefined) sourceFiles = require('./build_mcpb.cjs').getBundleSourceFiles({ includeRuntime, corePdf });
   if (!sourceFiles || typeof sourceFiles !== 'object' || Array.isArray(sourceFiles)
       || Object.keys(sourceFiles).length === 0) throw new Error('Bundle source-file map is missing or invalid');
   const root = fs.realpathSync(extraction);
@@ -196,6 +196,25 @@ function assertSourceBytes(extraction, sourceFiles, { requirePlaywright = false 
     }
     const hash = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
     if (hash(artifactPath) !== hash(sourcePath)) throw new Error('Artifact source bytes differ from current source: ' + relativePath);
+    checkedFiles++;
+  }
+  if (corePdf) {
+    if (fs.existsSync(path.join(root, 'server', 'vendor', 'epubcheck'))) {
+      throw new Error('Core PDF artifact unexpectedly includes server/vendor/epubcheck');
+    }
+    if (fs.existsSync(path.join(root, 'assets', 'verapdf'))) {
+      throw new Error('Core PDF artifact unexpectedly includes assets/verapdf');
+    }
+    const safeParse = (filePath) => JSON.parse(fs.readFileSync(filePath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    const artifactManifestPath = path.join(root, 'server', 'vendor', 'manifest.json');
+    const sourceManifestPath = path.join(__dirname, 'vendor', 'manifest.json');
+    if (fs.lstatSync(artifactManifestPath).isSymbolicLink()) throw new Error('Artifact vendor manifest is a symbolic link');
+    const expectedManifest = safeParse(sourceManifestPath);
+    expectedManifest.profile = 'core-pdf';
+    expectedManifest.files = expectedManifest.files.filter((entry) => entry && typeof entry.path === 'string' && !entry.path.startsWith('epubcheck/'));
+    if (JSON.stringify(canonicalJson(safeParse(artifactManifestPath))) !== JSON.stringify(canonicalJson(expectedManifest))) {
+      throw new Error('Core PDF artifact vendor manifest does not match filtered source manifest');
+    }
     checkedFiles++;
   }
   if (includeRuntime) assertRuntimeManifest(extraction);
@@ -419,9 +438,10 @@ async function verifyArtifact(bundlePath = DEFAULT_BUNDLE, options = {}) {
 async function main() {
   const args = process.argv.slice(2);
   const requirePlaywright = args.includes('--require-playwright');
+  const corePdf = args.includes('--core-pdf');
   const allowSourceDrift = args.includes('--allow-source-drift');
-  const bundle = args.find((arg) => arg !== '--require-playwright' && arg !== '--allow-source-drift') || DEFAULT_BUNDLE;
-  const result = await verifyArtifact(bundle, { requirePlaywright, assertSourceParity: !allowSourceDrift });
+  const bundle = args.find((arg) => arg !== '--require-playwright' && arg !== '--core-pdf' && arg !== '--allow-source-drift') || DEFAULT_BUNDLE;
+  const result = await verifyArtifact(bundle, { requirePlaywright, corePdf, assertSourceParity: !allowSourceDrift });
   process.stdout.write('MCPB ARTIFACT: PASS (v' + result.version + ', ' + result.tools + ' tools, ' + result.skills + ' skill, ' + result.prompts + ' prompt, ' + result.vendorFiles + ' hashed vendor files, ' + (result.httpTransport ? 'HTTP transport probed, ' : '') + result.bytes + ' bytes)\n');
 }
 

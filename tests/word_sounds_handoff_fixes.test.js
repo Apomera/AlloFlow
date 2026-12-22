@@ -6,10 +6,11 @@
 // - the printables' Edit text hint says only outlined text changes and the answer key does not follow.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const MODULE = readFileSync('word_sounds_module.js', 'utf8');
 const UI = JSON.parse(readFileSync('ui_strings.js', 'utf8')).word_sounds;
-const sliceLine = (start) => { const a = MODULE.indexOf(start); expect(a, start).toBeGreaterThan(0); return MODULE.slice(a, MODULE.indexOf('\n', a)); };
+const sliceLine = (start) => { const a = indexOfOrThrow(MODULE, start); expect(a, start).toBeGreaterThan(0); return MODULE.slice(a, indexOfOrThrow(MODULE, '\n', { from: a })); };
 
 describe('take-home results: help used', () => {
   const helped = new Function(sliceLine('const WS_TAKE_HOME_ANSWER_HELP = ') + '\n' + sliceLine('const wsTakeHomeHelped = ') + '\nreturn wsTakeHomeHelped;')();

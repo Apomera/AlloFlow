@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   React, ReactDOMClient, loadTool, makeCtx, resetStemLab,
@@ -90,8 +91,8 @@ let MATS = null;
 function materials() {
   if (!MATS) {
     const src = fs.readFileSync(FILE, 'utf8');
-    const a = src.indexOf('var MATERIALS = [');
-    const b = src.indexOf('\n  ];', a);
+    const a = indexOfOrThrow(src, 'var MATERIALS = [', { file: FILE });
+    const b = indexOfOrThrow(src, '\n  ];', { from: a, file: FILE });
     MATS = new Function('return ' + src.slice(a + 'var MATERIALS = ['.length - 1, b) + '\n  ]')();
   }
   return MATS;

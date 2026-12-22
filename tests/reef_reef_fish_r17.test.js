@@ -43,7 +43,7 @@ const median = a => a.slice().sort((p, q) => p - q)[Math.floor(a.length / 2)];
 describe('round 17 reef fish specimens', () => {
   it('registers four lofted fish together after the dusky farmerfish, with sourced sizes and depths', () => {
     for (const id of IDS) expect(S.ids.filter(x => x === id), id).toHaveLength(1);
-    const at = S.ids.indexOf(IDS[0]);
+    const at = S.ids.indexOf(IDS[0]); // allow-raw-slice: array indexOf
     expect(S.ids.slice(at, at + 4)).toEqual(IDS);
     expect(at).toBe(S.ids.indexOf('dusky_farmerfish') + 1);
     expect(S.info('foxface_rabbitfish')).toMatchObject({ group: 'fish', habit: 'pair', lengthM: 0.2, depthM: [1, 30], schoolSize: null, origin: 'centre', healthStates: ['healthy'] });

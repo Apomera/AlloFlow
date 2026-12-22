@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (rel) => readFileSync(resolve(process.cwd(), rel), 'utf8');
@@ -240,9 +241,9 @@ describe('4. packets-about.html Direct Instruction guide & Wave 8 static hygiene
     }
     // Check our new Wave 8 slices for Safari < 16.4 lookbehind safety
     const packsSrc = read('packets-packs.js');
-    const packsSpecSlice = packsSrc.slice(packsSrc.indexOf('function buildPackDiScriptSpec'), packsSrc.indexOf('function openPackDiScript'));
+    const packsSpecSlice = packsSrc.slice(indexOfOrThrow(packsSrc, 'function buildPackDiScriptSpec'), indexOfOrThrow(packsSrc, 'function openPackDiScript'));
     const hoSrc = read('packets_handoff.js');
-    const hoSpecSlice = hoSrc.slice(hoSrc.indexOf('function buildPackDiScriptHtml'), hoSrc.indexOf('function getDiGuides'));
+    const hoSpecSlice = hoSrc.slice(indexOfOrThrow(hoSrc, 'function buildPackDiScriptHtml'), indexOfOrThrow(hoSrc, 'function getDiGuides'));
     expect(packsSpecSlice).not.toContain('(?<=');
     expect(hoSpecSlice).not.toContain('(?<=');
   });

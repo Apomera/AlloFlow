@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { webcrypto } from 'node:crypto';
 import { createServer } from 'node:http';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const QuizExport = require('../packets_quiz_export.js');
@@ -27,7 +28,7 @@ function parseHeadersFile(headersText) {
     if (!line.trim() || line.trim().startsWith('#')) continue;
     if (!/^\s/.test(line)) { current = { pattern: line.trim(), headers: {} }; rules.push(current); }
     else if (current) {
-      const idx = line.indexOf(':');
+      const idx = indexOfOrThrow(line, ':');
       if (idx > 0) current.headers[line.slice(0, idx).trim().toLowerCase()] = line.slice(idx + 1).trim();
     }
   }

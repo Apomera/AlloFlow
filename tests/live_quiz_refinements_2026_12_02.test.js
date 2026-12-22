@@ -1,4 +1,5 @@
 import { withLiveRouting } from './helpers/live_session_routing.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 // Live Quiz Modes, Transport Parity, Student Overlay, Teacher Controls & P2P Bridge Refinements (2026-12-02)
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
@@ -147,8 +148,7 @@ describe('2. Firestore rules & host launch reset parity', () => {
 
   it('uses activeSessionAppId fallback and clears stale game/release state on handleStartLiveSession', () => {
     const handlers = readFileSync(resolve(ROOT, 'host_handlers_source.jsx'), 'utf8');
-    const startIdx = handlers.indexOf('const handleStartLiveSession');
-    const startBlock = handlers.slice(startIdx, handlers.indexOf('\nconst ', startIdx + 1));
+    const startBlock = sliceBetween(handlers, 'const handleStartLiveSession', '\nconst ', { file: 'host_handlers_source.jsx' });
     expect(startBlock).toContain('__d.activeSessionAppId || __d.appId');
     expect(startBlock).toContain('"quizState.bossStats": null');
     expect(startBlock).toContain('"quizState.teamScores": {}');

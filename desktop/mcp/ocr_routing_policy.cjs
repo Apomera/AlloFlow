@@ -19,6 +19,7 @@
  */
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const {
@@ -35,17 +36,21 @@ const TESS_CODE_RE = /^[a-z]{3}(?:_[a-z]+)?$/;
 const TRAINEDDATA_FILE_RE = /^([a-z]{3}(?:_[a-z]+)?)\.traineddata(?:\.gz)?$/i;
 
 /**
- * Exact 7 Tesseract language packs installed in
+ * Exact 10 Tesseract language packs installed in
  * `services/alloflow-remote-mcp/runner/Dockerfile` (node:24-bookworm-slim).
+ * (Wave 26 added `fas` Persian, `khm` Khmer, and `vie` Vietnamese.)
  */
 const CONTAINER_TESSERACT_LANGS = Object.freeze([
   'eng',
   'spa',
   'ara',
   'heb',
+  'fas',
   'urd',
   'fra',
   'por',
+  'khm',
+  'vie',
 ]);
 
 const CONTAINER_LANG_SET = new Set(CONTAINER_TESSERACT_LANGS);
@@ -60,12 +65,12 @@ const LANG_TO_TESSERACT = Object.freeze({
   es: Object.freeze({ tag: 'es', tesseract: 'spa', status: 'SUPPORTED', script: 'Latn', dir: 'ltr', label: 'Spanish', containerPackInstalled: true }),
   ar: Object.freeze({ tag: 'ar', tesseract: 'ara', status: 'SUPPORTED', script: 'Arab', dir: 'rtl', label: 'Arabic', containerPackInstalled: true }),
   he: Object.freeze({ tag: 'he', tesseract: 'heb', status: 'SUPPORTED', script: 'Hebr', dir: 'rtl', label: 'Hebrew', containerPackInstalled: true }),
-  fa: Object.freeze({ tag: 'fa', tesseract: 'fas', status: 'SUPPORTED', script: 'Arab', dir: 'rtl', label: 'Persian (Farsi)', containerPackInstalled: false }),
+  fa: Object.freeze({ tag: 'fa', tesseract: 'fas', status: 'SUPPORTED', script: 'Arab', dir: 'rtl', label: 'Persian (Farsi)', containerPackInstalled: true }),
   ur: Object.freeze({ tag: 'ur', tesseract: 'urd', status: 'SUPPORTED', script: 'Arab', dir: 'rtl', label: 'Urdu', containerPackInstalled: true }),
   fr: Object.freeze({ tag: 'fr', tesseract: 'fra', status: 'SUPPORTED', script: 'Latn', dir: 'ltr', label: 'French', containerPackInstalled: true }),
   pt: Object.freeze({ tag: 'pt', tesseract: 'por', status: 'SUPPORTED', script: 'Latn', dir: 'ltr', label: 'Portuguese', containerPackInstalled: true }),
-  km: Object.freeze({ tag: 'km', tesseract: 'khm', status: 'SUPPORTED', script: 'Khmr', dir: 'ltr', label: 'Khmer', containerPackInstalled: false }),
-  vi: Object.freeze({ tag: 'vi', tesseract: 'vie', status: 'SUPPORTED', script: 'Latn', dir: 'ltr', label: 'Vietnamese', containerPackInstalled: false }),
+  km: Object.freeze({ tag: 'km', tesseract: 'khm', status: 'SUPPORTED', script: 'Khmr', dir: 'ltr', label: 'Khmer', containerPackInstalled: true }),
+  vi: Object.freeze({ tag: 'vi', tesseract: 'vie', status: 'SUPPORTED', script: 'Latn', dir: 'ltr', label: 'Vietnamese', containerPackInstalled: true }),
   so: Object.freeze({ tag: 'so', tesseract: null, status: 'NO_UPSTREAM_TESSERACT_PACK', script: 'Latn', dir: 'ltr', label: 'Somali', containerPackInstalled: false }),
   ach: Object.freeze({ tag: 'ach', tesseract: null, status: 'NO_UPSTREAM_TESSERACT_PACK', script: 'Latn', dir: 'ltr', label: 'Acholi', containerPackInstalled: false }),
   ln: Object.freeze({ tag: 'ln', tesseract: null, status: 'NO_UPSTREAM_TESSERACT_PACK', script: 'Latn', dir: 'ltr', label: 'Lingala', containerPackInstalled: false }),
@@ -245,6 +250,188 @@ function countTextMetrics(text, scriptHint) {
 }
 
 /**
+ * Detects structural Unicode glyph-order corruption commonly emitted by PDF
+ * text extractors (`pdfplumber` / `pypdf`) on:
+ *   - Reversed RTL Arabic streams (e.g., PPS #532: `ةكراشملا`, `ءيش يأ`, `تاودأ`,
+ *     leading tanween/alef maqsura, `:لا`)
+ *   - Corrupted legacy Khmer streams (e.g., PPS #535: `បង្ាាំង`, `វាដាំណ ើរការ`,
+ *     whitespace before dependent vowel signs, orphan/vowel-followed coeng U+17D2)
+ *
+ * Pure structural Unicode rules — zero wordlist hacks, zero fabricated text.
+ */
+function detectNonLatinGlyphCorruption(text, scriptHint = null) {
+  const src = String(text || '');
+  if (!src.trim()) {
+    return { issue: null, rescueRoute: null, evidence: {} };
+  }
+
+  const normalizedHint = normalizeScriptHint(scriptHint);
+  const arabMatches = src.match(SCRIPT_UNICODE_RANGES.Arab) || [];
+  const khmrMatches = src.match(SCRIPT_UNICODE_RANGES.Khmr) || [];
+
+  // 1. Arabic reversed visual-order check (structural impossibilities in logical Arabic)
+  if (arabMatches.length >= 4 || normalizedHint === 'Arab') {
+    const taMarbutaStart = (src.match(/(?:^|[\s:.,!?؟()\[\]«»"'\-])ة[\u0621-\u064A]/g) || []).length;
+    const alefMaqsuraStart = (src.match(/(?:^|[\s:.,!?؟()\[\]«»"'\-])ى[\u0621-\u064A]/g) || []).length;
+    const leadingDiacritic = (src.match(/(?:^|[\s:.,!?؟()\[\]«»"'\-])[\u064B-\u0652][\u0621-\u064A]/g) || []).length;
+    const isolatedHamzaStart = (src.match(/(?:^|[\s:.,!?؟()\[\]«»"'\-])ء[\u0621-\u064A]/g) || []).length;
+    const colonLamAlef = (src.match(/:لا(?:\s|$)/g) || []).length;
+    const totalArabSignals =
+      taMarbutaStart + alefMaqsuraStart + leadingDiacritic + isolatedHamzaStart + colonLamAlef;
+
+    if (
+      taMarbutaStart >= 1 ||
+      alefMaqsuraStart >= 1 ||
+      leadingDiacritic >= 1 ||
+      isolatedHamzaStart >= 2 ||
+      (isolatedHamzaStart >= 1 && colonLamAlef >= 1) ||
+      totalArabSignals >= 2
+    ) {
+      return {
+        issue: 'REVERSED_RTL_GLYPH_ORDER',
+        rescueRoute: 'raster_ocr_or_zero_retention_vision_rtl',
+        evidence: {
+          arabicChars: arabMatches.length,
+          taMarbutaStart,
+          alefMaqsuraStart,
+          leadingDiacritic,
+          isolatedHamzaStart,
+          colonLamAlef,
+        },
+      };
+    }
+  }
+
+  // 2. Khmer legacy glyph-order / broken shaping check (structural Khmer grammar violations)
+  if (khmrMatches.length >= 4 || normalizedHint === 'Khmr') {
+    const spaceBeforeDependent = (src.match(/[ \t][\u17B6-\u17D3]/g) || []).length;
+    const coengBeforeVowel = (src.match(/\u17D2[\u17B6-\u17C5]/g) || []).length;
+    const orphanCoeng = (src.match(/\u17D2(?:[ \t\r\n]|$|[^\u1780-\u17A2\u17B6-\u17C5])/g) || []).length;
+    const doubledVowel = (src.match(/([\u17B6-\u17C5])\1/g) || []).length;
+    const totalKhmrSignals =
+      spaceBeforeDependent + coengBeforeVowel + orphanCoeng + doubledVowel;
+
+    if (
+      coengBeforeVowel >= 1 ||
+      spaceBeforeDependent >= 1 ||
+      orphanCoeng >= 1 ||
+      doubledVowel >= 1 ||
+      totalKhmrSignals >= 2
+    ) {
+      return {
+        issue: 'CORRUPTED_KHMER_GLYPHS',
+        rescueRoute: 'raster_ocr_or_zero_retention_vision_khm',
+        evidence: {
+          khmerChars: khmrMatches.length,
+          spaceBeforeDependent,
+          coengBeforeVowel,
+          orphanCoeng,
+          doubledVowel,
+        },
+      };
+    }
+  }
+
+  return { issue: null, rescueRoute: null, evidence: {} };
+}
+
+const LEGACY_NON_UNICODE_FONT_RE = /(?:^|[\s+/\\])(?:Limon|Khmer[A-Za-z0-9_-]*S\d|ABC(?![A-Z]{3}\+))/i;
+const EMBEDDED_WORD_SUBSET_RE = /___WRD_EMBED_SUB_/i;
+
+/**
+ * Deterministic detector for:
+ *   1) Corrupted non-Latin Unicode shaping (e.g. Microsoft Word/LeelawadeeUI PDFs
+ *      such as PPS #535 emitting U+25CC dotted circles, stray spaces before Khmer/Indic
+ *      dependent vowels or coeng U+17D2, orphan ZWJ/ZWNJ clusters, or ___WRD_EMBED_SUB_*
+ *      subsets missing /ToUnicode alongside non-Latin text).
+ *   2) Legacy non-Unicode font encodings (e.g. Limon / ABC / KhmerS1-S9 ASCII-mapped
+ *      fonts, explicitly excluding Word's random 6-letter `ABCDEE+` subset prefix).
+ *
+ * Routes strictly to offline `local_tesseract_ocr` (or `legacy_font_transcode_or_local_ocr`)
+ * with `mandatoryHumanProofread: true` and `externalEgressAllowed: false`.
+ */
+function detectCorruptedNonLatinShaping(text, fontDiagnostics = null) {
+  const src = String(text || '');
+  const khmrCount = (src.match(/[\u1780-\u17FF]/g) || []).length;
+  const indicCount = (src.match(/[\u0900-\u0DFF]/g) || []).length;
+  const arabCount = (src.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/g) || []).length;
+  const nonLatinCount = khmrCount + indicCount + arabCount;
+
+  const dottedCircleCount = (src.match(/\u25CC/g) || []).length;
+  const spaceBeforeDependent = (src.match(/[ \t](?:[\u17B4-\u17D3]|[\u0900-\u0903\u093A-\u094F])/g) || []).length;
+  const orphanJoinerCount = (src.match(/[\u200C\u200D]{2,}|(?:^|[\s])[\u200C\u200D]|[\u200C\u200D](?:[\s]|$)/g) || []).length;
+  const coengBeforeVowel = (src.match(/\u17D2[\u17B6-\u17C5]/g) || []).length;
+  const orphanCoeng = (src.match(/\u17D2(?:[ \t\r\n]|$|[^\u1780-\u17A2\u17B6-\u17C5])/g) || []).length;
+  const doubledVowel = (src.match(/([\u17B6-\u17C5])\1/g) || []).length;
+
+  const fonts = Array.isArray(fontDiagnostics) ? fontDiagnostics : [];
+  const legacyNonUnicodeFonts = [];
+  const embeddedSubsetNoToUnicode = [];
+  for (const item of fonts) {
+    const rawName = typeof item === 'string'
+      ? item
+      : String((item && (item.baseFont || item.name)) || '');
+    const hasToUnicode = typeof item === 'object' && item !== null ? item.hasToUnicode : undefined;
+    if (!rawName) continue;
+    // Strip leading PDF slash and check Word random 6-letter prefix (`ABCDEE+`) carefully
+    const cleanName = rawName.replace(/^\/+/, '');
+    const withoutSubsetPrefix = cleanName.replace(/^[A-Z]{6}\+/, '');
+    if (LEGACY_NON_UNICODE_FONT_RE.test(withoutSubsetPrefix)) {
+      legacyNonUnicodeFonts.push(cleanName);
+    }
+    if (EMBEDDED_WORD_SUBSET_RE.test(cleanName) && hasToUnicode === false) {
+      embeddedSubsetNoToUnicode.push(cleanName);
+    }
+  }
+
+  const shapingSignalScore =
+    (dottedCircleCount >= 2 || (dottedCircleCount >= 1 && nonLatinCount >= 4) ? 1 : 0)
+    + (spaceBeforeDependent >= 1 ? 1 : 0)
+    + (orphanJoinerCount >= 1 && (nonLatinCount >= 4 || orphanJoinerCount >= 2) ? 1 : 0)
+    + (coengBeforeVowel >= 1 ? 1 : 0)
+    + (orphanCoeng >= 1 ? 1 : 0)
+    + (doubledVowel >= 1 ? 1 : 0)
+    + (embeddedSubsetNoToUnicode.length > 0 && nonLatinCount >= 4 ? 1 : 0);
+
+  const isLegacyFont = legacyNonUnicodeFonts.length > 0;
+  const isShapingCorrupt = shapingSignalScore > 0;
+  const corrupted = isShapingCorrupt || isLegacyFont;
+
+  let issue = null;
+  let rescueRoute = null;
+  if (isShapingCorrupt) {
+    issue = 'CORRUPTED_NON_LATIN_SHAPING';
+    rescueRoute = 'local_tesseract_ocr';
+  } else if (isLegacyFont) {
+    issue = 'LEGACY_NON_UNICODE_FONT';
+    rescueRoute = 'legacy_font_transcode_or_local_ocr';
+  }
+
+  return {
+    corrupted,
+    issue,
+    legacyNonUnicodeFont: isLegacyFont,
+    rescueRoute,
+    mandatoryHumanProofread: corrupted,
+    externalEgressAllowed: false,
+    evidence: {
+      nonLatinCount,
+      khmerChars: khmrCount,
+      indicChars: indicCount,
+      arabicChars: arabCount,
+      dottedCircleCount,
+      spaceBeforeDependent,
+      orphanJoinerCount,
+      coengBeforeVowel,
+      orphanCoeng,
+      doubledVowel,
+      legacyNonUnicodeFonts,
+      embeddedSubsetNoToUnicode,
+    },
+  };
+}
+
+/**
  * Deterministically classifies a single PDF page's extraction signals into:
  *   - BROKEN_CMAP_CID
  *   - PURE_IMAGE_SCAN
@@ -257,6 +444,15 @@ function classifyPdfPageSignals(signals = {}) {
   const hasTextSample = typeof input.text === 'string' && input.text.length > 0;
   const scriptHint = normalizeScriptHint(input.scriptHint);
   const textStats = countTextMetrics(input.text, scriptHint);
+  const glyphCheck = hasTextSample
+    ? detectNonLatinGlyphCorruption(input.text, scriptHint)
+    : { issue: null, rescueRoute: null, evidence: {} };
+  const fontDiagnostics = Array.isArray(input.fontDiagnostics)
+    ? input.fontDiagnostics
+    : (Array.isArray(input.fonts) ? input.fonts : null);
+  const shapingCheck = (hasTextSample || (fontDiagnostics && fontDiagnostics.length > 0))
+    ? detectCorruptedNonLatinShaping(input.text, fontDiagnostics)
+    : { corrupted: false, issue: null, legacyNonUnicodeFont: false, rescueRoute: null, mandatoryHumanProofread: false, externalEgressAllowed: false, evidence: {} };
 
   const charCount = Math.max(textStats.textLength, toNonNegInt(input.charCount));
   const controlCharCount = Math.max(textStats.controlCount, toNonNegInt(input.controlCharCount));
@@ -296,6 +492,11 @@ function classifyPdfPageSignals(signals = {}) {
     fauxBoldRatio,
     scriptHint,
     expectedScriptChars: textStats.expectedScriptChars,
+    glyphOrderIssue: glyphCheck.issue || shapingCheck.issue,
+    glyphOrderRescueRoute: glyphCheck.rescueRoute || shapingCheck.rescueRoute,
+    glyphOrderEvidence: glyphCheck.issue ? glyphCheck.evidence : (shapingCheck.corrupted ? shapingCheck.evidence : null),
+    shapingCheck: shapingCheck.corrupted ? shapingCheck : null,
+    mandatoryHumanProofread: Boolean(shapingCheck.mandatoryHumanProofread),
     emptyCellGuard: null,
     blankPage: false,
     advisory: true,
@@ -303,13 +504,15 @@ function classifyPdfPageSignals(signals = {}) {
     fabricatedText: false,
   };
 
-  // 1. Broken /ToUnicode CMap or CID control/replacement garbage
+  // 1. Broken /ToUnicode CMap, CID control/replacement garbage, or reversed/corrupted non-Latin glyph stream
   const missingExpectedScriptWithCorruption =
     textStats.expectedScriptChars === 0 &&
     effectiveNonWsChars >= 10 &&
     (controlCharCount + replacementCharCount) >= 2;
 
   if (
+    glyphCheck.issue ||
+    shapingCheck.corrupted ||
     (charCount > 0 && controlCharCount >= 1 && controlRatio > 0.05) ||
     (charCount > 0 && replacementCharCount >= 1 && replacementRatio > 0.05) ||
     replacementCharCount >= 5 ||
@@ -317,6 +520,15 @@ function classifyPdfPageSignals(signals = {}) {
     (textStats.nullBytes >= 3 && charCount > 0 && controlCharCount + replacementCharCount > 2) ||
     missingExpectedScriptWithCorruption
   ) {
+    const reason = glyphCheck.issue === 'REVERSED_RTL_GLYPH_ORDER'
+      ? 'Reversed Arabic/RTL PDF glyph order detected (e.g., word-initial ta marbuta / alef maqsura / leading diacritic); discard text layer and route to raster OCR or approved zero-retention vision transcription with RTL review.'
+      : glyphCheck.issue === 'CORRUPTED_KHMER_GLYPHS'
+        ? 'Corrupted legacy Khmer PDF glyph ordering detected (e.g., whitespace before dependent vowel or invalid coeng sequence); discard text layer and route to raster OCR or approved zero-retention vision transcription with native Khmer review.'
+        : shapingCheck.issue === 'LEGACY_NON_UNICODE_FONT'
+          ? 'Legacy non-Unicode font encoding detected (e.g., Limon/ABC/KhmerS*); route to legacy font transcoding or local offline OCR with mandatory human proofreading.'
+          : shapingCheck.issue === 'CORRUPTED_NON_LATIN_SHAPING'
+            ? 'Corrupted non-Latin Unicode shaping detected (e.g., U+25CC dotted circles, stray spaces before combining marks, orphan ZWJ/ZWNJ, or embedded Word subset lacking /ToUnicode); route to local offline OCR with mandatory human proofreading.'
+            : 'Broken /ToUnicode CMap, CID tokens, control/null bytes (>5%), or replacement characters detected; embedded text must not be trusted.';
     return {
       ...base,
       classification: 'BROKEN_CMAP_CID',
@@ -324,7 +536,7 @@ function classifyPdfPageSignals(signals = {}) {
       needsDeKerning: false,
       needsTablePreservation: tableCount > 0,
       recommendedExtractor: 'ocr_escalation',
-      reason: 'Broken /ToUnicode CMap, CID tokens, control/null bytes (>5%), or replacement characters detected; embedded text must not be trusted.',
+      reason,
     };
   }
 
@@ -435,10 +647,12 @@ function planOcrEscalation(docSignals = {}, options = {}) {
     : ['eng'];
   const availableSet = normalizeAvailableLangs(availableLocalTesseractLangs);
   const allowExternalVision = opts.allowExternalVision === true;
+  const optInZeroRetentionVision = opts.optInZeroRetentionVision === true;
   const containsStudentRecords =
     opts.containsStudentRecords === true || doc.containsStudentRecords === true;
   const studentRecordHardBlock = containsStudentRecords;
   const externalVisionPermitted = allowExternalVision && !containsStudentRecords;
+  const zeroRetentionVisionPermitted = optInZeroRetentionVision && !containsStudentRecords;
 
   const langInput = doc.language != null
     ? doc.language
@@ -458,11 +672,13 @@ function planOcrEscalation(docSignals = {}, options = {}) {
   };
   let anyTables = false;
   let anyBrokenCmap = false;
+  let glyphOrderIssue = null;
 
   for (const p of pageResults) {
     counts[p.classification] = (counts[p.classification] || 0) + 1;
     if (p.needsTablePreservation || p.tableCount > 0) anyTables = true;
     if (p.classification === 'BROKEN_CMAP_CID') anyBrokenCmap = true;
+    if (!glyphOrderIssue && p.glyphOrderIssue) glyphOrderIssue = p.glyphOrderIssue;
   }
 
   const ocrRequired =
@@ -479,7 +695,14 @@ function planOcrEscalation(docSignals = {}, options = {}) {
 
   const postOcrRequirements = [];
   if (anyBrokenCmap) postOcrRequirements.push('render_pages_to_raster_before_ocr');
-  if (langInfo.dir === 'rtl') postOcrRequirements.push('rtl_bidi_verification');
+  if (glyphOrderIssue) postOcrRequirements.push('discard_corrupted_pdf_text_layer');
+  if (langInfo.dir === 'rtl' || glyphOrderIssue === 'REVERSED_RTL_GLYPH_ORDER') {
+    postOcrRequirements.push('rtl_bidi_verification');
+  }
+  if (glyphOrderIssue === 'CORRUPTED_KHMER_GLYPHS' || glyphOrderIssue === 'CORRUPTED_NON_LATIN_SHAPING' || glyphOrderIssue === 'LEGACY_NON_UNICODE_FONT' || langInfo.primarySubtag === 'km') {
+    postOcrRequirements.push('native_khmer_verification');
+  }
+  const mandatoryHumanProofread = pageResults.some((p) => p.mandatoryHumanProofread === true);
   if (anyTables) {
     postOcrRequirements.push('table_layout_verification');
     postOcrRequirements.push('empty_cell_guard_nbsp');
@@ -496,16 +719,20 @@ function planOcrEscalation(docSignals = {}, options = {}) {
     containerPackInstalled: Boolean(langInfo.containerPackInstalled),
     availableLocalTesseractLangs: [...availableSet].sort(),
     dominantClassification,
+    glyphOrderIssue,
     pageCounts: counts,
     pageCount: pageResults.length,
     pages: pageResults,
     ocrRequired,
     containsStudentRecords,
     allowExternalVision,
+    optInZeroRetentionVision,
+    zeroRetentionRequired: false,
     studentRecordHardBlock,
     externalEgressAllowed: false,
     failClosed: false,
     needsHumanReview: true,
+    mandatoryHumanProofread,
     complianceClaim: false,
     fabricatedText: false,
     postOcrRequirements,
@@ -612,6 +839,26 @@ function planOcrEscalation(docSignals = {}, options = {}) {
     };
   }
 
+  // Opt-in zero-retention vision-OCR route strictly for public non-FERPA docs
+  if (zeroRetentionVisionPermitted) {
+    return {
+      ...baseDecision,
+      status: 'ZERO_RETENTION_VISION_ELIGIBLE',
+      route: 'ZERO_RETENTION_VISION_OCR',
+      escalationCode: null,
+      qualityGate: 'NEEDS_HUMAN_QA',
+      failClosed: false,
+      localPackInstalled: false,
+      externalEgressAllowed: true,
+      zeroRetentionRequired: true,
+      visionBlockedReason: null,
+      requiresNativeLanguageReview: true,
+      nextAction: missingUpstream
+        ? `No upstream Tesseract pack exists for "${langInfo.primarySubtag}" (${langInfo.label}). Opted-in zero-retention vision OCR may transcribe this public non-FERPA document, followed by mandatory native-language human verification.`
+        : `Local Tesseract pack "${langInfo.tesseract}" is absent. Opted-in zero-retention vision OCR may transcribe this public non-FERPA document, followed by mandatory native-language human verification.`,
+    };
+  }
+
   // External vision explicitly enabled on non-student-record document
   if (externalVisionPermitted) {
     return {
@@ -649,8 +896,8 @@ function planOcrEscalation(docSignals = {}, options = {}) {
   }
 
   const containerHint = langInfo.containerPackInstalled
-    ? ` Available in the 7-language runner container (${CONTAINER_TESSERACT_LANGS.join(',')}).`
-    : ' Not included in the 7-language runner container either.';
+    ? ` Available in the 10-language runner container (${CONTAINER_TESSERACT_LANGS.join(',')}).`
+    : ' Not included in the 10-language runner container either.';
 
   return {
     ...baseDecision,
@@ -764,12 +1011,675 @@ function detectInstalledTesseractLangs(opts = {}) {
   };
 }
 
+function escapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function isSafeExecBin(bin) {
+  if (typeof bin !== 'string') return false;
+  const trimmed = bin.trim();
+  if (!trimmed || trimmed.length > 512) return false;
+  return !/[\x00-\x1f\x7f]/.test(trimmed);
+}
+
+function parseListLangsOutput(output) {
+  const langs = new Set();
+  const auxModels = new Set();
+  for (const rawLine of String(output || '').split(/\r?\n/)) {
+    const line = rawLine.trim().toLowerCase();
+    if (!line || line.startsWith('list of available languages')) continue;
+    if (!TESS_CODE_RE.test(line)) continue;
+    if (line === 'osd') auxModels.add(line);
+    else langs.add(line);
+  }
+  return { langs: [...langs].sort(), auxModels: [...auxModels].sort() };
+}
+
+/**
+ * Safely probes a local Tesseract CLI binary (`--version` and `--list-langs`)
+ * via `execFileSync` with `shell: false`. Never throws.
+ */
+function detectTesseractRuntime(opts = {}) {
+  const options = opts && typeof opts === 'object' ? opts : {};
+  const bin = options.tesseractBin == null ? 'tesseract' : String(options.tesseractBin).trim();
+  const timeoutMs = Math.max(500, Math.min(30000, Number(options.timeoutMs) || 5000));
+
+  if (!isSafeExecBin(bin)) {
+    return {
+      available: false,
+      version: null,
+      langs: [],
+      auxModels: [],
+      error: 'INVALID_TESSERACT_BIN',
+    };
+  }
+
+  let version = null;
+  try {
+    const verOut = execFileSync(bin, ['--version'], {
+      encoding: 'utf8',
+      timeout: timeoutMs,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+      shell: false,
+    });
+    const firstLine = String(verOut || '').split(/\r?\n/).map((l) => l.trim()).find(Boolean);
+    version = firstLine || null;
+  } catch (err) {
+    return {
+      available: false,
+      version: null,
+      langs: [],
+      auxModels: [],
+      error: err && typeof err.code === 'string' ? err.code : 'TESSERACT_UNAVAILABLE',
+    };
+  }
+
+  try {
+    const langOut = execFileSync(bin, ['--list-langs'], {
+      encoding: 'utf8',
+      timeout: timeoutMs,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+      shell: false,
+    });
+    const parsed = parseListLangsOutput(langOut);
+    return {
+      available: true,
+      version,
+      langs: parsed.langs,
+      auxModels: parsed.auxModels,
+      error: null,
+    };
+  } catch (err) {
+    return {
+      available: true,
+      version,
+      langs: [],
+      auxModels: [],
+      error: err && typeof err.code === 'string' ? err.code : 'LIST_LANGS_FAILED',
+    };
+  }
+}
+
+function hasRestrictedStudentFlags(obj) {
+  if (!obj || typeof obj !== 'object') return false;
+  return (
+    obj.containsStudentRecords === true ||
+    obj.containsStudentRecord === true ||
+    obj.isFerpa === true ||
+    obj.containsIep === true ||
+    obj.contains504 === true ||
+    obj.ferpaProtected === true
+  );
+}
+
+/**
+ * Convenience wrapper over `planOcrEscalation` accepting either
+ * `(docSignals, options)` or a single combined `opts` object, while
+ * normalizing common alias fields (`detectedLang`, `containsStudentRecord`,
+ * `isFerpa`, `containsIep`, `contains504`).
+ */
+function planDocumentOcrRoute(docSignalsOrOpts = {}, maybeOpts = null) {
+  const isSingleArg = maybeOpts == null && docSignalsOrOpts && typeof docSignalsOrOpts === 'object' && docSignalsOrOpts.docSignals;
+  const rawDoc = isSingleArg ? docSignalsOrOpts.docSignals : (docSignalsOrOpts && typeof docSignalsOrOpts === 'object' ? docSignalsOrOpts : {});
+  const rawOpts = isSingleArg ? docSignalsOrOpts : (maybeOpts && typeof maybeOpts === 'object' ? maybeOpts : (docSignalsOrOpts && typeof docSignalsOrOpts === 'object' ? docSignalsOrOpts : {}));
+
+  const normalizedDoc = {
+    ...rawDoc,
+    language: rawDoc.language != null
+      ? rawDoc.language
+      : (rawDoc.lang != null
+        ? rawDoc.lang
+        : (rawDoc.bcp47 != null ? rawDoc.bcp47 : rawDoc.detectedLang)),
+    containsStudentRecords: hasRestrictedStudentFlags(rawDoc) || hasRestrictedStudentFlags(rawOpts),
+  };
+
+  if (!Array.isArray(normalizedDoc.pages) && Array.isArray(rawOpts.pages) && rawOpts.pages.length > 0 && rawOpts.pages.every((p) => p && typeof p === 'object' && p.classification)) {
+    normalizedDoc.pages = rawOpts.pages;
+  }
+
+  return planOcrEscalation(normalizedDoc, {
+    availableLocalTesseractLangs: rawOpts.availableLocalTesseractLangs,
+    allowExternalVision: rawOpts.allowExternalVision === true,
+    optInZeroRetentionVision: rawOpts.optInZeroRetentionVision === true,
+    containsStudentRecords: normalizedDoc.containsStudentRecords,
+  });
+}
+
+function parseTesseractTsv(tsvText) {
+  const lines = String(tsvText || '').split(/\r?\n/);
+  const words = [];
+  let confSum = 0;
+  let confCount = 0;
+  const byLine = new Map();
+
+  for (let i = 1; i < lines.length; i++) {
+    const cols = lines[i].split('\t');
+    if (cols.length < 12) continue;
+    const level = cols[0];
+    const conf = Number(cols[10]);
+    const text = cols.slice(11).join('\t').trim();
+    if (level !== '5' || !text) continue;
+    words.push(text);
+    if (Number.isFinite(conf) && conf >= 0) {
+      confSum += conf;
+      confCount++;
+    }
+    const lineKey = `${cols[1]}:${cols[2]}:${cols[3]}:${cols[4]}`;
+    if (!byLine.has(lineKey)) byLine.set(lineKey, []);
+    byLine.get(lineKey).push(text);
+  }
+
+  const text = [...byLine.values()].map((tokens) => tokens.join(' ')).join('\n').trim();
+  const meanConf = confCount > 0 ? +(confSum / confCount).toFixed(1) : 0;
+  return { text, conf: meanConf, wordCount: words.length };
+}
+
+function rotateImageWithPython(srcPath, destPath, angle, pythonBin, timeoutMs) {
+  const pyCode = [
+    'import sys',
+    'from PIL import Image',
+    'im = Image.open(sys.argv[1])',
+    'im.rotate(-int(sys.argv[3]), expand=True).save(sys.argv[2], format="PNG")',
+  ].join('; ');
+  execFileSync(pythonBin, ['-c', pyCode, srcPath, destPath, String(angle)], {
+    timeout: timeoutMs,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    windowsHide: true,
+    shell: false,
+  });
+}
+
+function rasterizePdfWithPython(pdfPath, outDir, dpi, pythonBin, timeoutMs) {
+  const pyCode = [
+    'import json, os, sys, pypdfium2 as pdfium',
+    'pdf_path, out_dir, dpi = sys.argv[1], sys.argv[2], float(sys.argv[3])',
+    'scale = dpi / 72.0',
+    'doc = pdfium.PdfDocument(pdf_path)',
+    'pages = []',
+    'for i in range(len(doc)):',
+    '    pg = doc[i]',
+    '    bm = pg.render(scale=scale, grayscale=True)',
+    '    out_p = os.path.join(out_dir, f"page_{i+1:03d}.png")',
+    '    bm.to_pil().save(out_p, format="PNG")',
+    '    pages.append({"page": i+1, "imagePath": out_p})',
+    '    bm.close(); pg.close()',
+    'doc.close()',
+    'print(json.dumps(pages))',
+  ].join('\n');
+  const out = execFileSync(pythonBin, ['-c', pyCode, pdfPath, outDir, String(dpi)], {
+    encoding: 'utf8',
+    timeout: timeoutMs,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    windowsHide: true,
+    shell: false,
+  });
+  return JSON.parse(String(out || '[]').trim(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+}
+
+function runLocalTesseractTsv({ imagePath, lang, tesseractBin, timeoutMs, angle = 0, pythonBin = 'python', dpi = 240 }) {
+  if (!isSafeExecBin(tesseractBin)) {
+    throw new Error('INVALID_TESSERACT_BIN');
+  }
+  let targetPath = imagePath;
+  let tempFile = null;
+  try {
+    if (angle !== 0) {
+      if (!isSafeExecBin(pythonBin)) throw new Error('INVALID_PYTHON_BIN');
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-ocr-rot-'));
+      tempFile = path.join(tmpDir, `rot_${angle}.png`);
+      rotateImageWithPython(imagePath, tempFile, angle, pythonBin, timeoutMs);
+      targetPath = tempFile;
+    }
+    const tsv = execFileSync(
+      tesseractBin,
+      [targetPath, 'stdout', '-l', lang, '--dpi', String(dpi), 'tsv'],
+      {
+        encoding: 'utf8',
+        timeout: timeoutMs,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        windowsHide: true,
+        shell: false,
+      }
+    );
+    return parseTesseractTsv(tsv);
+  } finally {
+    if (tempFile) {
+      try { fs.rmSync(path.dirname(tempFile), { recursive: true, force: true }); } catch (_e) {}
+    }
+  }
+}
+
+function buildDraftOcrHtml({
+  title,
+  orgLabel,
+  lang,
+  dir,
+  engineLabel,
+  meanConf,
+  qualityGate,
+  pages,
+  orientationAudit,
+  extraNotice,
+}) {
+  const safeLang = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(lang || '')) ? String(lang).toLowerCase() : 'en';
+  const dirAttr = dir === 'rtl' ? ' dir="rtl"' : '';
+  const bannerLabel = qualityGate === 'OCR_DRAFT_NEEDS_PROOFREAD'
+    ? `Draft OCR Transcription (${engineLabel}, mean confidence ${meanConf.toFixed(1)}%)`
+    : `OCR_PENDING — Low-Confidence Draft (${engineLabel}, mean confidence ${meanConf.toFixed(1)}%)`;
+
+  const auditRows = orientationAudit.map((row) => (
+    `<tr>` +
+    `<th scope="row">${escapeHtml(row.page)}</th>` +
+    `<td>${escapeHtml(row.originalAngle)}&deg;</td>` +
+    `<td>${escapeHtml(row.chosenAngle)}&deg;</td>` +
+    `<td>${escapeHtml(Number(row.beforeConf).toFixed(1))}%</td>` +
+    `<td>${escapeHtml(Number(row.afterConf).toFixed(1))}%</td>` +
+    `<td>${row.retried ? 'Retried (orientation rescue)' : 'Accepted initial orientation'}</td>` +
+    `</tr>`
+  )).join('');
+
+  const sectionsHtml = pages.map((pg) => {
+    const rawParas = String(pg.text || '')
+      .replace(/\r\n?/g, '\n')
+      .split(/\n\s*\n+/)
+      .map((b) => b.replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
+    const body = rawParas.length > 0
+      ? rawParas.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n')
+      : '<p><em>(No readable text extracted on this page.)</em></p>';
+    return (
+      `<section class="ocr-page" id="ocr-page-${escapeHtml(pg.page)}" aria-labelledby="ocr-h-${escapeHtml(pg.page)}">\n` +
+      `<h2 id="ocr-h-${escapeHtml(pg.page)}">Section ${escapeHtml(pg.page)} (OCR confidence ${escapeHtml(Number(pg.conf).toFixed(1))}%, angle ${escapeHtml(pg.angle)}&deg;)</h2>\n` +
+      `${body}\n</section>`
+    );
+  }).join('\n');
+
+  const extraText = extraNotice ? ` ${escapeHtml(extraNotice)}` : '';
+
+  return (
+    `<!DOCTYPE html>\n<html lang="${escapeHtml(safeLang)}"${dirAttr}>\n<head>\n` +
+    `<meta charset="utf-8">\n` +
+    `<meta name="viewport" content="width=device-width,initial-scale=1">\n` +
+    `<meta name="robots" content="noindex, nofollow">\n` +
+    `<title>${escapeHtml(title)}</title>\n` +
+    `<style>` +
+    `*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;color:#0f172a;background:#f8fafc;margin:0;padding:0}` +
+    `.skip-link{position:absolute;left:-9999px;top:0;background:#0b2545;color:#fff;padding:10px 14px;font-weight:700;text-decoration:none}` +
+    `.skip-link:focus{left:8px;top:8px;z-index:100;outline:3px solid #0b57d0;outline-offset:2px}` +
+    `header.doc-header,main,footer.doc-footer{max-width:920px;margin:0 auto;padding:16px 22px;background:#fff}` +
+    `header.doc-header{border-bottom:3px solid #0b2545}` +
+    `h1{font-size:1.5rem;color:#0b2545;margin:6px 0}` +
+    `h2{font-size:1.14rem;color:#0b2545;margin:18px 0 8px;break-after:avoid}` +
+    `.allo-unsigned-banner{background:#fffbeb;border:1px solid #d97706;border-inline-start:5px solid #b45309;color:#451a03;padding:10px 14px;border-radius:6px;margin:0 0 16px}` +
+    `.allo-unsigned-banner p{margin:0}` +
+    `table{width:100%;border-collapse:collapse;font-size:0.86rem;margin:10px 0 18px}` +
+    `caption{text-align:left;font-weight:700;color:#0b2545;margin-bottom:4px}` +
+    `th,td{border:1px solid #94a3b8;padding:5px 8px;text-align:left}` +
+    `thead th{background:#0b2545;color:#fff}` +
+    `footer.doc-footer{border-top:1px solid #cbd5e1;font-size:0.84rem;color:#475569}` +
+    `@media print{.skip-link{display:none!important}header.doc-header,footer.doc-footer{border:none!important}}` +
+    `</style>\n</head>\n<body>\n` +
+    `<header class="doc-header"><a class="skip-link" href="#main">Skip to main content</a>` +
+    `<p>${escapeHtml(orgLabel)}</p><h1>${escapeHtml(title)}</h1></header>\n` +
+    `<main id="main">\n` +
+    `<div class="allo-unsigned-banner" role="note"><p><strong>${escapeHtml(bannerLabel)}:</strong> ` +
+    `Human proofreading and assistive-technology review required before publication.${extraText} ` +
+    `Automated OCR never certifies WCAG 2.2 AA or PDF/UA conformance.</p></div>\n` +
+    `<table><caption>Per-Page OCR Confidence and Orientation Audit</caption>` +
+    `<thead><tr><th scope="col">Page</th><th scope="col">Initial Angle</th><th scope="col">Chosen Angle</th><th scope="col">Initial Conf.</th><th scope="col">Final Conf.</th><th scope="col">Status</th></tr></thead>` +
+    `<tbody>${auditRows}</tbody></table>\n` +
+    `${sectionsHtml}\n` +
+    `</main>\n` +
+    `<footer class="doc-footer"><p>Unsigned OCR draft only &mdash; automated checks never certify conformance and no missing text has been fabricated.</p></footer>\n` +
+    `</body>\n</html>\n`
+  );
+}
+
+function normalizePageConf(result) {
+  if (!result || typeof result !== 'object') return { text: '', conf: 0 };
+  const text = typeof result.text === 'string' ? result.text : '';
+  const rawConf = result.conf != null ? result.conf : (result.meanConf != null ? result.meanConf : result.confidence);
+  const conf = Number.isFinite(Number(rawConf)) ? Math.max(0, Math.min(100, Number(rawConf))) : 0;
+  return { text, conf };
+}
+
+/**
+ * Executable OCR runner with orientation auto-rescue (0° -> 90°/180°/270°) and
+ * strict fail-closed privacy & missing-pack enforcement.
+ *
+ * Always invokes `planDocumentOcrRoute()` first. NEVER returns
+ * `APPROVED_FOR_PUBLISH`, NEVER fabricates text, and NEVER permits external
+ * vision on student/FERPA/IEP/504 documents.
+ */
+async function executeOcrRoute(opts = {}) {
+  const options = opts && typeof opts === 'object' ? opts : {};
+  const isRestrictedStudentDoc =
+    hasRestrictedStudentFlags(options) || hasRestrictedStudentFlags(options.docSignals);
+
+  const rawInputPages = Array.isArray(options.pages) ? options.pages : [];
+  const docSignals = options.docSignals && typeof options.docSignals === 'object'
+    ? { ...options.docSignals }
+    : {
+      docId: options.docId,
+      language: options.language != null
+        ? options.language
+        : (options.lang != null ? options.lang : (options.bcp47 != null ? options.bcp47 : options.detectedLang)),
+      scriptHint: options.scriptHint,
+      imageCount: Math.max(1, rawInputPages.length || (options.pdfPath ? 1 : 0)),
+      charCount: options.charCount != null ? options.charCount : 0,
+      needsOcr: true,
+    };
+
+  if (isRestrictedStudentDoc) {
+    docSignals.containsStudentRecords = true;
+  }
+
+  const plan = planDocumentOcrRoute(docSignals, {
+    availableLocalTesseractLangs: options.availableLocalTesseractLangs,
+    allowExternalVision: options.allowExternalVision === true,
+    optInZeroRetentionVision: options.optInZeroRetentionVision === true,
+    containsStudentRecords: isRestrictedStudentDoc,
+  });
+
+  const minRetryConf = Number.isFinite(Number(options.minConfidenceForOrientationRetry))
+    ? Number(options.minConfidenceForOrientationRetry)
+    : 55;
+  const minDraftConf = Number.isFinite(Number(options.minDraftConfidence))
+    ? Number(options.minDraftConfidence)
+    : 75;
+  const tesseractBin = options.tesseractBin == null ? 'tesseract' : String(options.tesseractBin).trim();
+  const pythonBin = options.pythonBin == null ? 'python' : String(options.pythonBin).trim();
+  const timeoutMs = Math.max(1000, Math.min(180000, Number(options.timeoutMs) || 30000));
+  const dpi = Number.isFinite(Number(options.dpi)) && Number(options.dpi) > 0 ? Number(options.dpi) : 240;
+  const title = typeof options.title === 'string' && options.title.trim() ? options.title.trim() : 'Draft OCR Transcription';
+  const orgLabel = typeof options.orgLabel === 'string' && options.orgLabel.trim() ? options.orgLabel.trim() : 'AlloFlow Accessibility Review';
+
+  const makeBlocked = (route, reason, extra = {}) => ({
+    ok: false,
+    qualityGate: 'OCR_PENDING',
+    route,
+    status: plan.status,
+    reason,
+    plan,
+    meanConf: 0,
+    weightedConf: 0,
+    pages: [],
+    orientationAudit: [],
+    html: null,
+    fabricatedText: false,
+    externalEgressPerformed: false,
+    complianceClaim: false,
+    needsHumanReview: true,
+    studentRecordHardBlock: isRestrictedStudentDoc,
+    ...extra,
+  });
+
+  // 1. Hard FERPA / student / IEP / 504 block for any non-local route
+  if (isRestrictedStudentDoc && plan.route !== 'LOCAL_TESSERACT_OCR' && plan.route !== 'CONTAINER_TESSERACT') {
+    return makeBlocked('HUMAN_TRANSCRIPTION', 'STUDENT_RECORDS_HARD_BLOCK');
+  }
+
+  // 2. Opt-in zero-retention vision route (strictly gated; never bypasses unknown language confirmation)
+  const languageConfirmed =
+    plan.packStatus !== 'LANGUAGE_UNDETERMINED' && plan.packStatus !== 'UNKNOWN_LANGUAGE';
+  const wantsZeroRetention =
+    languageConfirmed && (
+      plan.route === 'ZERO_RETENTION_VISION_OCR' ||
+      options.route === 'OPT_IN_ZERO_RETENTION_VISION' ||
+      (options.optInZeroRetentionVision === true && plan.route !== 'LOCAL_TESSERACT_OCR')
+    );
+
+  if (wantsZeroRetention) {
+    if (isRestrictedStudentDoc) {
+      return makeBlocked('HUMAN_TRANSCRIPTION', 'STUDENT_RECORDS_HARD_BLOCK');
+    }
+    if (options.optInZeroRetentionVision !== true) {
+      return makeBlocked('OPT_IN_ZERO_RETENTION_VISION', 'ZERO_RETENTION_OPT_IN_REQUIRED');
+    }
+    if (options.isPublicNonFerpa !== true) {
+      return makeBlocked('OPT_IN_ZERO_RETENTION_VISION', 'PUBLIC_NON_FERPA_CONFIRMATION_REQUIRED');
+    }
+    if (typeof options.visionAdapter !== 'function') {
+      return makeBlocked('OPT_IN_ZERO_RETENTION_VISION', 'VISION_ADAPTER_REQUIRED');
+    }
+
+    const visionResp = await options.visionAdapter({
+      pages: rawInputPages,
+      pdfPath: options.pdfPath || null,
+      language: plan.language,
+      tesseractLang: plan.tesseractLang,
+      zeroRetentionRequired: true,
+      plan,
+    });
+    const rawVisionPages = Array.isArray(visionResp && visionResp.pages) ? visionResp.pages : [];
+    const normalizedPages = rawVisionPages.map((pg, idx) => {
+      const n = normalizePageConf(pg);
+      return {
+        page: pg && pg.page != null ? Number(pg.page) : idx + 1,
+        angle: 0,
+        conf: n.conf,
+        charCount: n.text.replace(/\s+/g, '').length,
+        text: n.text,
+      };
+    });
+    const orientationAudit = normalizedPages.map((pg) => ({
+      page: pg.page,
+      originalAngle: 0,
+      chosenAngle: 0,
+      beforeConf: pg.conf,
+      afterConf: pg.conf,
+      retried: false,
+    }));
+    const totalChars = normalizedPages.reduce((s, p) => s + p.charCount, 0);
+    const meanConf = normalizedPages.length > 0
+      ? +(normalizedPages.reduce((s, p) => s + p.conf, 0) / normalizedPages.length).toFixed(1)
+      : 0;
+    const weightedConf = totalChars > 0
+      ? +(normalizedPages.reduce((s, p) => s + p.conf * p.charCount, 0) / totalChars).toFixed(1)
+      : 0;
+    const qualityGate = meanConf >= minDraftConf && totalChars > 0
+      ? 'OCR_DRAFT_NEEDS_PROOFREAD'
+      : 'OCR_PENDING';
+    const html = buildDraftOcrHtml({
+      title,
+      orgLabel,
+      lang: plan.language || 'en',
+      dir: plan.dir,
+      engineLabel: 'Opt-in zero-retention vision OCR',
+      meanConf,
+      qualityGate,
+      pages: normalizedPages,
+      orientationAudit,
+      extraNotice: 'Zero-retention public non-FERPA route; mandatory native-language human verification required.',
+    });
+
+    return {
+      ok: qualityGate === 'OCR_DRAFT_NEEDS_PROOFREAD',
+      qualityGate,
+      route: 'OPT_IN_ZERO_RETENTION_VISION',
+      status: qualityGate === 'OCR_DRAFT_NEEDS_PROOFREAD' ? 'ZERO_RETENTION_VISION_DRAFT_READY' : 'OCR_PENDING_LOW_CONFIDENCE',
+      plan,
+      meanConf,
+      weightedConf,
+      pages: normalizedPages,
+      orientationAudit,
+      html,
+      zeroRetentionRequired: true,
+      externalEgressPerformed: true,
+      fabricatedText: false,
+      complianceClaim: false,
+      needsHumanReview: true,
+      studentRecordHardBlock: false,
+    };
+  }
+
+  // 3. No upstream Tesseract pack (so, ach, ln, rw) -> strict human transcription fallback
+  if (plan.packStatus === 'NO_UPSTREAM_TESSERACT_PACK') {
+    return makeBlocked('HUMAN_TRANSCRIPTION', 'NO_UPSTREAM_TESSERACT_PACK');
+  }
+
+  // 4. Other fail-closed plan gates (missing local pack, unknown language, unapproved external vision)
+  if (plan.route !== 'LOCAL_TESSERACT_OCR' && plan.route !== 'CONTAINER_TESSERACT') {
+    return makeBlocked(
+      plan.route,
+      plan.escalationCode || plan.visionBlockedReason || 'OCR_ROUTE_BLOCKED'
+    );
+  }
+
+  // 5. Local / Container Tesseract execution with orientation auto-rescue
+  let pagesToProcess = [];
+  let tempRasterDir = null;
+  try {
+    if (rawInputPages.length > 0) {
+      pagesToProcess = rawInputPages.map((entry, idx) => (
+        typeof entry === 'string'
+          ? { page: idx + 1, imagePath: entry }
+          : {
+            ...entry,
+            page: entry && entry.page != null ? Number(entry.page) : idx + 1,
+            imagePath: entry && (entry.imagePath || entry.path) ? (entry.imagePath || entry.path) : null,
+          }
+      ));
+    } else if (typeof options.pdfPath === 'string' && options.pdfPath.trim()) {
+      if (typeof options.rasterizePdfFn === 'function') {
+        pagesToProcess = await options.rasterizePdfFn(options.pdfPath);
+      } else {
+        tempRasterDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-ocr-pdf-'));
+        pagesToProcess = rasterizePdfWithPython(options.pdfPath, tempRasterDir, dpi, pythonBin, timeoutMs);
+      }
+    }
+
+    if (!Array.isArray(pagesToProcess) || pagesToProcess.length === 0) {
+      return makeBlocked('LOCAL_TESSERACT_OCR', 'NO_PAGES_PROVIDED');
+    }
+
+    const useCustomOcr = typeof options.ocrPageFn === 'function';
+    const invokeOcr = async (pg, angle) => {
+      if (useCustomOcr) {
+        return normalizePageConf(await options.ocrPageFn({
+          page: pg.page,
+          imagePath: pg.imagePath,
+          angle,
+          lang: plan.tesseractLang,
+        }));
+      }
+      return normalizePageConf(runLocalTesseractTsv({
+        imagePath: pg.imagePath,
+        lang: plan.tesseractLang,
+        tesseractBin,
+        timeoutMs,
+        angle,
+        pythonBin,
+        dpi,
+      }));
+    };
+
+    const pageResults = [];
+    const orientationAudit = [];
+    for (const pg of pagesToProcess) {
+      const initial = await invokeOcr(pg, 0);
+      let bestAngle = 0;
+      let best = initial;
+      let retried = false;
+
+      if (initial.conf < minRetryConf) {
+        retried = true;
+        for (const angle of [90, 180, 270]) {
+          const candidate = await invokeOcr(pg, angle);
+          if (candidate.conf > best.conf) {
+            bestAngle = angle;
+            best = candidate;
+          }
+        }
+      }
+
+      const charCount = best.text.replace(/\s+/g, '').length;
+      pageResults.push({
+        page: pg.page,
+        angle: bestAngle,
+        conf: best.conf,
+        charCount,
+        text: best.text,
+      });
+      orientationAudit.push({
+        page: pg.page,
+        originalAngle: 0,
+        chosenAngle: bestAngle,
+        beforeConf: initial.conf,
+        afterConf: best.conf,
+        retried,
+      });
+    }
+
+    const totalChars = pageResults.reduce((s, p) => s + p.charCount, 0);
+    const meanConf = +(pageResults.reduce((s, p) => s + p.conf, 0) / pageResults.length).toFixed(1);
+    const weightedConf = totalChars > 0
+      ? +(pageResults.reduce((s, p) => s + p.conf * p.charCount, 0) / totalChars).toFixed(1)
+      : 0;
+    const qualityGate = meanConf >= minDraftConf && totalChars > 0
+      ? 'OCR_DRAFT_NEEDS_PROOFREAD'
+      : 'OCR_PENDING';
+    const html = buildDraftOcrHtml({
+      title,
+      orgLabel,
+      lang: plan.language || 'en',
+      dir: plan.dir,
+      engineLabel: `Offline local Tesseract ${plan.tesseractLang}`,
+      meanConf,
+      qualityGate,
+      pages: pageResults,
+      orientationAudit,
+    });
+
+    return {
+      ok: qualityGate === 'OCR_DRAFT_NEEDS_PROOFREAD',
+      qualityGate,
+      route: plan.route,
+      status: qualityGate === 'OCR_DRAFT_NEEDS_PROOFREAD' ? 'OCR_DRAFT_READY' : 'OCR_PENDING_LOW_CONFIDENCE',
+      plan,
+      meanConf,
+      weightedConf,
+      pages: pageResults,
+      orientationAudit,
+      html,
+      externalEgressPerformed: false,
+      fabricatedText: false,
+      complianceClaim: false,
+      needsHumanReview: true,
+      studentRecordHardBlock: isRestrictedStudentDoc,
+    };
+  } catch (err) {
+    return makeBlocked(
+      plan.route,
+      err && typeof err.code === 'string' ? err.code : 'TESSERACT_EXECUTION_FAILED',
+      { errorMessage: err && err.message ? String(err.message).slice(0, 160) : 'OCR execution failed' }
+    );
+  } finally {
+    if (tempRasterDir) {
+      try { fs.rmSync(tempRasterDir, { recursive: true, force: true }); } catch (_e) {}
+    }
+  }
+}
+
 module.exports = {
   CONTAINER_TESSERACT_LANGS,
   LANG_TO_TESSERACT,
   PAGE_CLASSIFICATIONS,
+  LEGACY_NON_UNICODE_FONT_RE,
   resolveTesseractLang,
+  detectNonLatinGlyphCorruption,
+  detectCorruptedNonLatinShaping,
   classifyPdfPageSignals,
   planOcrEscalation,
+  planDocumentOcrRoute,
   detectInstalledTesseractLangs,
+  detectTesseractRuntime,
+  executeOcrRoute,
 };

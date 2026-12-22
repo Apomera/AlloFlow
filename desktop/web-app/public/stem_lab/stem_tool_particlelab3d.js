@@ -6,6 +6,13 @@
 
   if (typeof window === 'undefined' || !window.StemLab || typeof window.StemLab.registerTool !== 'function') return;
   if (window.StemLab.isRegistered && window.StemLab.isRegistered('particleLab3d')) return;
+  (function () {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-particlelab3d-fc-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-particlelab3d-fc-css';
+    st.textContent = '@media (forced-colors: active) { [data-stem-tool-shell="particleLab3d"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="particleLab3d"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }';
+    document.head.appendChild(st);
+  })();
 
   var _plActiveAudio = null;
   function _plStopAudioSafe(audio) {
@@ -9455,7 +9462,7 @@
           /* High-contrast theme paints every card black but leaves text-cyan-700 (#0e7490) alone: 3.91:1 on black. Cyan-300 reads 12:1 there. */
           .theme-contrast #particle-lab-root .text-cyan-700 { color: #67e8f9; }
           /* The theme fills bg-yellow-* #ffff00 with black ink, but its button[class*="text-slate-"] rule outranks that and paints #00ff00 ink (1.27:1) on pressed Trace / System probe. */
-          .theme-contrast #particle-lab-root button:is(.bg-yellow-200, .bg-yellow-300, .bg-yellow-400) { color: #000000 !important; }
+          .theme-contrast #particle-lab-root button:is(.bg-yellow-200, .bg-yellow-300, .bg-yellow-400) { background-color: #ffff00 !important; color: #000000 !important; -webkit-text-fill-color: #000000 !important; }
           /* High contrast blackens every [class*="bg-"] element. The chamber's decorative overlays carry bg-[radial-gradient...]
              and bg-gradient-to-r classes, so that rule painted an opaque black sheet OVER the canvas: the 3D scene vanished. */
           .theme-contrast #particle-viewport > [class*="bg-"] { background-color: transparent !important; }
@@ -9586,7 +9593,7 @@
           #particle-lab-root > * + :not([hidden]) { margin-top: 9px; }
           #particle-lab-root .particle-hero-banner {
             display: grid; align-items: center; gap: 6px 14px; padding: 10px 14px; margin-top: 0;
-            grid-template-columns: minmax(188px, 1fr) minmax(260px, auto) minmax(178px, 244px) auto;
+            grid-template-columns: minmax(188px, 1fr) minmax(min(100%,260px), auto) minmax(178px, 244px) auto;
             grid-template-areas: "title stats scale chamber" "title temps scale help";
           }
           .particle-heading { grid-area: title; display: flex; gap: 10px; align-items: center; }
@@ -9966,10 +9973,10 @@
                 h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: permeability, disabled: !membrane, onChange: function (e) { var value = Number(e.target.value); setPermeability(value); persistLater({ permeability: value }); }, className: 'mt-1 w-full accent-violet-600 disabled:opacity-40', 'aria-label': __alloT('stem.particlelab3d.membrane_permeability','Membrane permeability'), 'aria-valuetext': Math.round(permeability * 100) + ' percent' }),
                 h('label', { className: 'mt-3 block text-xs font-bold text-slate-700' }, 'Species preference'),
                 h('select', { value: membraneSelectivity, disabled: !membrane, onChange: function (e) { var value = e.target.value; setMembraneSelectivity(value); persist({ membraneSelectivity: value }); }, className: 'mt-1 w-full rounded-lg border border-violet-500 bg-white px-3 py-2 text-xs text-slate-800 disabled:opacity-40', 'aria-label': __alloT('stem.particlelab3d.membrane_species_preference','Membrane species preference') }, h('option', { value: 'both' }, 'A and B equally'), h('option', { value: 'a' }, 'Prefer particle A'), h('option', { value: 'b' }, 'Prefer particle B')),
-                h('p', { className: 'mt-1 text-xs leading-relaxed text-slate-500' }, dividerMode ? 'At 0% the barrier is a solid divider: nothing crosses until you remove it or raise the permeability.' : 'Controls the probability that a particle crossing the center plane passes through instead of reflecting.'),
+                h('p', { className: 'mt-1 text-xs leading-relaxed text-slate-700' }, dividerMode ? 'At 0% the barrier is a solid divider: nothing crosses until you remove it or raise the permeability.' : 'Controls the probability that a particle crossing the center plane passes through instead of reflecting.'),
                 h('label', { className: 'mt-3 block text-xs font-bold text-slate-700' }, 'Relative mass of B: ', h('output', { className: 'text-fuchsia-700' }, massRatioBDraft.toFixed(1) + '\u00d7 A')),
                 h('input', { type: 'range', min: 0.5, max: 3, step: 0.1, value: massRatioBDraft, onChange: function (e) { var value = Number(e.target.value); setMassRatioBDraft(value); scheduleRebuild(function () { setMassRatioB(value); setRunning(false); setHistory([]); setResetKey(function (k) { return k + 1; }); persist({ massRatioB: value }); }); }, className: 'mt-1 w-full accent-fuchsia-600', 'aria-label': __alloT('stem.particlelab3d.particle_b_mass_relative_to_particle_a','Particle B mass relative to particle A'), 'aria-valuetext': massRatioBDraft.toFixed(1) + ' times particle A mass' }),
-                 h('p', { className: 'mt-1 text-xs leading-relaxed text-slate-500' }, massRatioB > 1.05 ? 'B is heavier: at the same temperature it begins slower, while collisions still conserve momentum and energy.' : (massRatioB < 0.95 ? 'B is lighter: at the same temperature it begins faster, while collisions still conserve momentum and energy.' : 'A and B have equal mass and the same starting speed distribution.'))
+                 h('p', { className: 'mt-1 text-xs leading-relaxed text-slate-700' }, massRatioB > 1.05 ? 'B is heavier: at the same temperature it begins slower, while collisions still conserve momentum and energy.' : (massRatioB < 0.95 ? 'B is lighter: at the same temperature it begins faster, while collisions still conserve momentum and energy.' : 'A and B have equal mass and the same starting speed distribution.'))
                 )
                 )
               ),

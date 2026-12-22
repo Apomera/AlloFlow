@@ -2,6 +2,7 @@
 // grading, submission inbox, assignment center CSV, and 4-mirror SHA-256 parity.
 
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -218,14 +219,11 @@ function loadPurePreviewHelpers() {
 
 function loadAuditHelpers() {
   const src = readFileSync(resolve(ROOT, 'view_pdf_audit_source.jsx'), 'utf8');
-  const structuredStart = src.indexOf('function _htmlToStructuredText(html, markdown) {');
-  const docxStart = src.indexOf('function _htmlToDocxSpec(html) {');
-  const brfEnd = src.indexOf('\n// _buildDocxBlobFromSpec:', docxStart);
-  const speechStart = src.indexOf('const _ALLO_TEACHER_ONLY_SEL =');
-  const speechEnd = src.indexOf('function _audioReadyText(', speechStart);
-  if ([structuredStart, docxStart, brfEnd, speechStart, speechEnd].some((i) => i < 0)) {
-    throw new Error('Extraction markers missing in view_pdf_audit_source.jsx');
-  }
+  const structuredStart = indexOfOrThrow(src, 'function _htmlToStructuredText(html, markdown) {', { file: 'view_pdf_audit_source.jsx' });
+  const docxStart = indexOfOrThrow(src, 'function _htmlToDocxSpec(html) {', { file: 'view_pdf_audit_source.jsx' });
+  const brfEnd = indexOfOrThrow(src, '\n// _buildDocxBlobFromSpec:', { from: docxStart, file: 'view_pdf_audit_source.jsx' });
+  const speechStart = indexOfOrThrow(src, 'const _ALLO_TEACHER_ONLY_SEL =', { file: 'view_pdf_audit_source.jsx' });
+  const speechEnd = indexOfOrThrow(src, 'function _audioReadyText(', { from: speechStart, file: 'view_pdf_audit_source.jsx' });
   return new Function(
     src.slice(speechStart, speechEnd) + '\n' +
     src.slice(structuredStart, brfEnd) +

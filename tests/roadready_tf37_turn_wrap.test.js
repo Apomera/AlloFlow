@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Round 37, traffic lane (tf37): the round 36 night s3 crash. An AI driver that began a left turn "vanished" for
 // 3.5 s and came back inside the junction 22 m ahead of the learner at 36 mph.
@@ -14,7 +15,7 @@ import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js'
 const TOOL = process.env.ROADREADY_SOURCE || 'stem_lab/stem_tool_roadready.js';
 const src = readFileSync(TOOL, 'utf8');
 let RR;
-const cut = (from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a + 1); if (a < 0 || b < 0) throw new Error('cannot find ' + from); return src.slice(a, b); };
+const cut = (from, to) => { const a = indexOfOrThrow(src, from), b = indexOfOrThrow(src, to, { from: a + 1 }); if (a < 0 || b < 0) throw new Error('cannot find ' + from); return src.slice(a, b); };
 const seeded = (seed) => { let a = (seed * 2654435761) >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 const makeUpdate = (scope) => new Function('scope', 'with(scope) {' + cut('        var updateTraffic = function(dt) {', '        var updateWildlife = function(dt)') + '\nreturn updateTraffic;}')(scope);
 const pose = (world, station, lateral, dir) => { const p = RR.mainRoadWorldPoint(world, station, lateral); return { x: p.x, y: p.y, heading: (dir > 0 ? Math.PI / 2 : -Math.PI / 2) - p.heading }; };
@@ -82,7 +83,7 @@ describe('Road Ready tf37: a driver that begins a turn on the streamed road stay
 
   it('the fixed map\'s wrap is still there for the fixed map, and only there', () => {
     // 7a763f7390 renamed the loop item t to _rrItem.
-    const wrap = src.indexOf('if (_rrItem.y < -2) _rrItem.y = MAP_SIZE + 2;');
+    const wrap = indexOfOrThrow(src, 'if (_rrItem.y < -2) _rrItem.y = MAP_SIZE + 2;');
     expect(wrap).toBeGreaterThan(0);
     const before = src.slice(src.lastIndexOf('} else', wrap), wrap);
     expect(before).toContain('} else if (!infiniteWorldRef.current) {');

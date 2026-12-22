@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
@@ -152,7 +153,7 @@ describe('Sprint 23 — Area Model Studio, 1-Click Drive Form Builder Handoff & 
 
     // Mount packets-drive.html with the generated hash and confirm auto-population + hash scrub + connect nudge
     const driveHtml = fs.readFileSync(path.join(ROOT, 'packets-drive.html'), 'utf8');
-    const hashPart = amHref.slice(amHref.indexOf('#'));
+    const hashPart = amHref.slice(indexOfOrThrow(amHref, '#'));
     const dom = new JSDOM(driveHtml, { url: 'https://packets.test/packets-drive.html' + hashPart });
     drive.mount(dom.window.document, dom.window);
 

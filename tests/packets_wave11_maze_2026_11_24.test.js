@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = path.resolve(__dirname, '..');
 require(path.join(ROOT, 'word_sounds_take_home_loader.js'));
@@ -185,8 +186,8 @@ describe('Wave 11 CBM-Maze static invariants, CSP, a11y, US spelling, and site b
         // 2026-11-28: student nonfiction prose in STARTER_PASSAGES legitimately uses everyday American English words
         // like "safe" (crossing guards/lifeguards), "marked" (fields/boxes), "tick" (clocks), "trusted", "guarantee".
         // Check all builder code & UI strings against full british+promise rules, and all passage prose for true British spellings.
-        const pStart = src.indexOf('  // Maze passages, all original text');
-        const pEnd = src.indexOf('  // Standard 2-item warm-up sentence');
+        const pStart = indexOfOrThrow(src, '  // Maze passages, all original text');
+        const pEnd = indexOfOrThrow(src, '  // Standard 2-item warm-up sentence');
         const codeOnly = pStart >= 0 && pEnd > pStart ? (src.slice(0, pStart) + src.slice(pEnd)) : src;
         expect(codeOnly, `${name} code british`).not.toMatch(british);
         expect(codeOnly, `${name} code promise`).not.toMatch(promise);

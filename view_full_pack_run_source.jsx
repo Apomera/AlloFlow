@@ -345,7 +345,7 @@ function FullPackRunView(props) {
                                         {planSummaries.length ? `${planSelected} ${t('fullpack.resources_in_pack') || 'resources in your pack'}` : (t('fullpack.preparing_plan') || 'Preparing generation plan…')}
                                     </div>
                                     {fullPackRun.status === 'ready' && planSummaries.length > 0 && (
-                                        <div data-testid="full-pack-plan-pills" className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px] font-bold">
+                                        <div data-testid="full-pack-plan-pills" className="mt-1.5 flex flex-wrap items-center gap-1 text-xs font-bold">
                                             <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-slate-700 tabular-nums">~{Math.max(1, planMinutes)} {t('fullpack.minutes') || 'minutes'}</span>
                                             {planReused > 0 && <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-800 tabular-nums">{planReused} {t('fullpack.reused_short') || 'reused'}</span>}
                                             {planImageCalls > 0 && <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-indigo-800 tabular-nums">{planImageCalls} {t('fullpack.image_calls') || 'image calls'}</span>}
@@ -412,7 +412,7 @@ function FullPackRunView(props) {
                                     <div className="h-2 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label={t('fullpack.progress_aria') || 'Full Pack generation progress'} aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress}>
                                         <div className="h-full rounded-full bg-indigo-600 transition-[width] motion-reduce:transition-none" style={{ width: `${progress}%` }} />
                                     </div>
-                                    <div data-testid="full-pack-status-breakdown" className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-bold tabular-nums">
+                                    <div data-testid="full-pack-status-breakdown" className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-bold tabular-nums">
                                         {completedRows > 0 && <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-800">✓ {completedRows} {t('fullpack.status_complete') || 'Complete'}</span>}
                                         {inProgressRows > 0 && <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-blue-800">{inProgressRows} {t('fullpack.in_progress_short') || 'in progress'}</span>}
                                         {attentionRows > 0 && <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-rose-800">{attentionRows} {t('fullpack.status_failed') || 'Needs attention'}</span>}

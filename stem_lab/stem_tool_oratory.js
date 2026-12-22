@@ -68,7 +68,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
       '.theme-contrast .oratory-tab-band{background:#000000 !important;border:2px solid #ffff00 !important;color:#ffffff !important;}',
       '.theme-contrast .oratory-tab-band h3{color:#ffff00 !important;}',
       '.theme-contrast .oratory-tab-band p{color:#ffffff !important;}',
-      '.theme-contrast .oratory-prosody-stage{background:#000000 !important;border:2px solid #ffff00 !important;color:#ffffff !important;}'
+      '.theme-contrast .oratory-prosody-stage{background:#000000 !important;border:2px solid #ffff00 !important;color:#ffffff !important;}',
+      '@media (forced-colors: active) { [data-stem-tool-shell="oratory"] [role="tab"], [id^="oratory-tab-"] { border: 1px solid ButtonText !important; background: ButtonFace !important; color: ButtonText !important; } [data-stem-tool-shell="oratory"] :is([role="tab"][aria-selected="true"], button[aria-pressed="true"]), [id^="oratory-tab-"][aria-selected="true"] { background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();

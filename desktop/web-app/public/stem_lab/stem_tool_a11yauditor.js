@@ -39,6 +39,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
       '@keyframes alloA11ySheenDrift { 0% { transform: translateX(-100px); opacity: 0; } 18% { opacity: 0.42; } 82% { opacity: 0.42; } 100% { transform: translateX(350px); opacity: 0; } }',
       '@keyframes alloA11yArcBreathe { 0%, 100% { opacity: 0.20; } 50% { opacity: 0.44; } }',
       '#allo-a11y-lab .al-panel { box-shadow: 0 8px 20px -14px rgba(15,118,110,0.22); }',
+      '@media (forced-colors:active){[data-stem-tool-shell="a11yAuditor"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell="a11yAuditor"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}',
       '#allo-a11y-lab .al-card { transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease; }',
       '#allo-a11y-lab .al-card:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -12px rgba(15,118,110,0.28); }',
       '#allo-a11y-lab .al-reticle-orbit { transform-box: fill-box; transform-origin: center; animation: alloA11yReticleSpin 28s linear infinite; will-change: transform; }',
@@ -48,11 +49,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
       '#allo-a11y-lab .al-halo-breathe { transform-box: fill-box; transform-origin: center; animation: alloA11yHaloBreathe 3.8s ease-in-out infinite; will-change: transform, opacity; }',
       '#allo-a11y-lab .al-sheen-sweep { animation: alloA11ySheenDrift 5.4s cubic-bezier(0.4, 0, 0.2, 1) infinite; will-change: transform, opacity; }',
       '#allo-a11y-lab .al-arc-breathe { animation: alloA11yArcBreathe 3.6s ease-in-out infinite; will-change: opacity; }',
+      '@media screen {',
       '.theme-contrast #allo-a11y-lab .al-hero, .theme-contrast #allo-a11y-lab .al-panel, #allo-a11y-lab.al-contrast .al-hero, #allo-a11y-lab.al-contrast .al-panel, #allo-a11y-lab.al-contrast .bg-white, #allo-a11y-lab.al-contrast .bg-slate-50, #allo-a11y-lab.al-contrast .bg-slate-100, #allo-a11y-lab.al-contrast .bg-slate-200, #allo-a11y-lab.al-contrast .bg-teal-50, #allo-a11y-lab.al-contrast .bg-teal-100, #allo-a11y-lab.al-contrast .bg-indigo-50, #allo-a11y-lab.al-contrast .bg-indigo-100, #allo-a11y-lab.al-contrast .bg-amber-50, #allo-a11y-lab.al-contrast .bg-amber-100, #allo-a11y-lab.al-contrast .bg-red-50, #allo-a11y-lab.al-contrast .bg-red-100, #allo-a11y-lab.al-contrast .bg-emerald-50, #allo-a11y-lab.al-contrast .bg-emerald-100, #allo-a11y-lab.al-contrast .bg-green-50, #allo-a11y-lab.al-contrast .bg-green-100, #allo-a11y-lab.al-contrast .bg-blue-50, #allo-a11y-lab.al-contrast .bg-blue-100, #allo-a11y-lab.al-contrast .bg-pink-50, #allo-a11y-lab.al-contrast .bg-pink-100 { background: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #fbbf24 !important; box-shadow: none !important; }',
-      '#allo-a11y-lab.al-contrast p, #allo-a11y-lab.al-contrast span, #allo-a11y-lab.al-contrast div:not([data-a11y-swatch="true"]):not([data-a11y-swatch-text="true"]), #allo-a11y-lab.al-contrast li, #allo-a11y-lab.al-contrast label, #allo-a11y-lab.al-contrast h2, #allo-a11y-lab.al-contrast h3, #allo-a11y-lab.al-contrast h4, #allo-a11y-lab.al-contrast h5, #allo-a11y-lab.al-contrast pre, #allo-a11y-lab.al-contrast table, #allo-a11y-lab.al-contrast caption, #allo-a11y-lab.al-contrast th, #allo-a11y-lab.al-contrast td, #allo-a11y-lab.al-contrast strong, #allo-a11y-lab.al-contrast code { color: #ffffff !important; }',
+      '#allo-a11y-lab.al-contrast p:not([data-study-stage] p), #allo-a11y-lab.al-contrast span:not([data-study-stage] span), #allo-a11y-lab.al-contrast div:not([data-a11y-swatch="true"]):not([data-a11y-swatch-text="true"]):not([data-study-stage]):not([data-study-stage] div), #allo-a11y-lab.al-contrast li:not([data-study-stage] li), #allo-a11y-lab.al-contrast label, #allo-a11y-lab.al-contrast h2, #allo-a11y-lab.al-contrast h3, #allo-a11y-lab.al-contrast h4, #allo-a11y-lab.al-contrast h5, #allo-a11y-lab.al-contrast pre, #allo-a11y-lab.al-contrast table, #allo-a11y-lab.al-contrast caption, #allo-a11y-lab.al-contrast th, #allo-a11y-lab.al-contrast td, #allo-a11y-lab.al-contrast strong, #allo-a11y-lab.al-contrast code { color: #ffffff !important; }',
       '#allo-a11y-lab.al-contrast input, #allo-a11y-lab.al-contrast textarea, #allo-a11y-lab.al-contrast select { background: #000000 !important; color: #ffffff !important; border-color: #fde047 !important; }',
-      '#allo-a11y-lab.al-contrast button { background: #000000 !important; color: #fde047 !important; border: 1.5px solid #fde047 !important; }',
-      '#allo-a11y-lab.al-contrast button[aria-selected="true"], #allo-a11y-lab.al-contrast button[aria-pressed="true"] { background: #fde047 !important; color: #000000 !important; }',
+      '#allo-a11y-lab.al-contrast button:not([data-study-stage] button) { background: #000000 !important; color: #fde047 !important; border: 1.5px solid #fde047 !important; }',
+      '#allo-a11y-lab.al-contrast button[aria-selected="true"]:not([data-study-stage] button), #allo-a11y-lab.al-contrast button[aria-pressed="true"]:not([data-study-stage] button) { background: #fde047 !important; color: #000000 !important; }',
+      '#allo-a11y-lab#allo-a11y-lab.al-contrast button[aria-selected="true"]:not([data-study-stage] button) *, #allo-a11y-lab#allo-a11y-lab.al-contrast button[aria-pressed="true"]:not([data-study-stage] button) * { color: #000000 !important; }',
+      '}',
+      '@media screen {',
       '#allo-a11y-lab.al-dark { background: #0b1120 !important; color: #f1f5f9 !important; padding: 14px; border-radius: 16px; }',
       '#allo-a11y-lab.al-dark .al-hero, #allo-a11y-lab.al-dark .al-panel, #allo-a11y-lab.al-dark .bg-white { background: #0f172a !important; background-image: none !important; color: #f1f5f9 !important; border-color: #334155 !important; }',
       '#allo-a11y-lab.al-dark .bg-slate-50, #allo-a11y-lab.al-dark .bg-slate-100, #allo-a11y-lab.al-dark .bg-teal-50, #allo-a11y-lab.al-dark .bg-indigo-50, #allo-a11y-lab.al-dark .bg-blue-50, #allo-a11y-lab.al-dark .bg-emerald-50, #allo-a11y-lab.al-dark .bg-green-50, #allo-a11y-lab.al-dark .bg-amber-50, #allo-a11y-lab.al-dark .bg-red-50, #allo-a11y-lab.al-dark .bg-pink-50, #allo-a11y-lab.al-dark .bg-gradient-to-r.from-teal-50, #allo-a11y-lab.al-dark .bg-gradient-to-r.from-amber-50 { background: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
@@ -65,6 +70,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
       '#allo-a11y-lab.al-dark .text-purple-800, #allo-a11y-lab.al-dark .text-pink-800, #allo-a11y-lab.al-dark .text-pink-700 { color: #f0abfc !important; }',
       '#allo-a11y-lab.al-dark .bg-teal-100, #allo-a11y-lab.al-dark .bg-indigo-100, #allo-a11y-lab.al-dark .bg-emerald-100, #allo-a11y-lab.al-dark .bg-green-100, #allo-a11y-lab.al-dark .bg-amber-100, #allo-a11y-lab.al-dark .bg-red-100, #allo-a11y-lab.al-dark .bg-slate-200 { background: #334155 !important; color: #f8fafc !important; }',
       '#allo-a11y-lab.al-dark input, #allo-a11y-lab.al-dark textarea, #allo-a11y-lab.al-dark select { background: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      '}',
       '.theme-contrast #allo-a11y-lab .al-sheen-sweep, .theme-contrast #allo-a11y-lab .al-reticle-bloom, .theme-contrast #allo-a11y-lab .al-halo-breathe, .theme-contrast #allo-a11y-lab .al-arc-breathe, #allo-a11y-lab.al-contrast .al-sheen-sweep, #allo-a11y-lab.al-contrast .al-reticle-bloom, #allo-a11y-lab.al-contrast .al-halo-breathe, #allo-a11y-lab.al-contrast .al-arc-breathe { display: none !important; animation: none !important; }',
       '.theme-contrast #allo-a11y-lab .al-reticle-orbit, .theme-contrast #allo-a11y-lab .al-rail-flow, .theme-contrast #allo-a11y-lab .al-beacon-pulse, #allo-a11y-lab.al-contrast .al-reticle-orbit, #allo-a11y-lab.al-contrast .al-rail-flow, #allo-a11y-lab.al-contrast .al-beacon-pulse { animation: none !important; }',
       '#allo-a11y-lab.al-reduced-motion *, #allo-a11y-lab.al-reduced-motion .al-card, #allo-a11y-lab.al-reduced-motion .al-reticle-orbit, #allo-a11y-lab.al-reduced-motion .al-reticle-bloom, #allo-a11y-lab.al-reduced-motion .al-rail-flow, #allo-a11y-lab.al-reduced-motion .al-beacon-pulse, #allo-a11y-lab.al-reduced-motion .al-halo-breathe, #allo-a11y-lab.al-reduced-motion .al-arc-breathe { animation: none !important; transition: none !important; transform: none !important; }',
@@ -1996,6 +2002,48 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
   })();
   try { window.__alloA11yPure = __alloA11yPure; } catch (_e) {}
 
+  var A11Y_POUR_STUDY_CFG = {
+    attr: 'data-a11yauditor-3d', rot: { x: 22, y: -16 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x091322, hc ? 0 : 0x162447);
+      shade(0, -0.5, 0, 6.2, 4.0, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var base = new T.Mesh(new T.BoxGeometry(5.0, 0.16, 1.8), new T.MeshStandardMaterial({ color: hc ? 0x0a0a0a : 0x1e293b, roughness: 0.7 }));
+      base.position.set(0, 0.08, 0); S.model.add(base);
+      var lintel = new T.Mesh(new T.BoxGeometry(4.8, 0.20, 1.05), new T.MeshStandardMaterial({ color: hc ? 0x0a0a0a : 0x1e293b, roughness: 0.55 }));
+      lintel.position.set(0, 1.38, 0); S.model.add(lintel);
+      var lintelTrim = new T.Mesh(new T.BoxGeometry(4.86, 0.05, 1.11), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x818cf8, emissive: hc ? 0xffff00 : 0x6366f1, emissiveIntensity: hc ? 0.45 : 0.24 }));
+      lintelTrim.position.set(0, 1.50, 0); S.model.add(lintelTrim);
+      var cols = [
+        { x: -1.74, col: hc ? 0x00ffff : 0x14b8a6, hex: hc ? '#00ffff' : '#2dd4bf', ltr: 'P', name: 'Perceivable', sub: 'Alt · Contrast' },
+        { x: -0.58, col: hc ? 0x00ff66 : 0x3b82f6, hex: hc ? '#00ff66' : '#60a5fa', ltr: 'O', name: 'Operable', sub: 'Keys · Focus' },
+        { x: 0.58, col: hc ? 0xff80ff : 0x8b5cf6, hex: hc ? '#ff80ff' : '#c084fc', ltr: 'U', name: 'Understandable', sub: 'Labels · Lang' },
+        { x: 1.74, col: hc ? 0xffff00 : 0xf59e0b, hex: hc ? '#ffff00' : '#fbbf24', ltr: 'R', name: 'Robust', sub: 'Name · Role' }
+      ];
+      cols.forEach(function (c) {
+        var shaft = new T.Mesh(new T.CylinderGeometry(0.24, 0.28, 1.06, 20), new T.MeshStandardMaterial({ color: c.col, emissive: c.col, emissiveIntensity: hc ? 0.34 : 0.18, roughness: 0.52 }));
+        shaft.position.set(c.x, 0.72, 0); S.model.add(shaft);
+        var cap = new T.Mesh(new T.BoxGeometry(0.68, 0.10, 0.68), new T.MeshStandardMaterial({ color: hc ? 0x111111 : 0x334155, roughness: 0.5 }));
+        cap.position.set(c.x, 1.24, 0); S.model.add(cap);
+        var med = new T.Mesh(new T.CylinderGeometry(0.18, 0.18, 0.08, 18), new T.MeshStandardMaterial({ color: c.col, emissive: c.col, emissiveIntensity: 0.48 }));
+        med.rotation.x = Math.PI / 2; med.position.set(c.x, 0.72, 0.32); S.model.add(med);
+        if (mkLbl) {
+          S.model.add(mkLbl(T, c.ltr + ' · ' + c.name, { pos: [c.x, 1.76, 0], color: '#f8fafc', border: c.hex, height: 0.14, hc: hc }));
+          S.model.add(mkLbl(T, c.sub, { pos: [c.x, 0.18, 0.72], color: '#e2e8f0', border: c.hex, height: 0.11, hc: hc }));
+        }
+      });
+      S.target.set(0, 0.84, 0.05);
+      S.fitPts = [
+        new T.Vector3(-2.65, -0.05, -0.85),
+        new T.Vector3(2.65, -0.05, 1.05),
+        new T.Vector3(-2.65, 2.02, 1.05),
+        new T.Vector3(2.65, 2.02, -0.85)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('a11yAuditor', {
     _engine: __alloA11yPure,
     icon: '\uD83E\uDDAE',
@@ -2999,10 +3047,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
             ),
             h('div', { className: 'flex-1 min-w-[200px]' },
               h('div', { className: 'flex flex-wrap items-center gap-2' },
-                h('h2', { className: 'text-lg md:text-xl font-black text-slate-900 m-0' + onHostInk }, t('stem.a11yauditor.digital_accessibility_lab', '\u267F Digital Accessibility Lab')),
+                h('h2', { className: 'text-lg md:text-xl font-black m-0 ' + (onHostInk ? onHostInk.trim() : 'text-slate-900') }, t('stem.a11yauditor.digital_accessibility_lab', '\u267F Digital Accessibility Lab')),
                 h('span', { className: 'text-[0.6875rem] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300' }, t('stem.a11yauditor.wcag_badge', 'WCAG 2.2 AA · Tech'))
               ),
-              h('p', { className: 'text-xs text-slate-700 mt-0.5 mb-0' + onHostInk }, t('stem.a11yauditor.be_an_accessibility_change_agent_audit', 'Be an Accessibility Change Agent \u2014 Audit, Learn, Advocate'))
+              h('p', { className: 'text-xs mt-0.5 mb-0 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, t('stem.a11yauditor.be_an_accessibility_change_agent_audit', 'Be an Accessibility Change Agent \u2014 Audit, Learn, Advocate'))
             ),
             // Live lab telemetry pills
             h('div', { className: 'flex flex-wrap items-center gap-1.5' },
@@ -3506,7 +3554,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
 
         // ═══ LEARN WCAG TAB ═══
         tab === 'learn' && h('div', { className: 'space-y-4' },
-          h('p', { className: 'text-sm text-slate-600 text-center mb-1' + onHostInk }, t('stem.a11yauditor.learn_intro_v2', 'WCAG 2.2 (the current W3C standard, October 2023) has 55 success criteria at Levels A and AA. Below are 10 of the most common, plus the six that are new in 2.2. Select any criterion to learn more.')),
+          h('p', { className: 'text-sm text-center mb-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.a11yauditor.learn_intro_v2', 'WCAG 2.2 (the current W3C standard, October 2023) has 55 success criteria at Levels A and AA. Below are 10 of the most common, plus the six that are new in 2.2. Select any criterion to learn more.')),
 
           // Sub-mode switcher (role="group" with aria-pressed — never role="tab", preserving exact 6 top-level tabs)
           h('div', {
@@ -3943,9 +3991,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
           // ── SUB-PANEL C: POUR Diagram, Contrast Checker, Focus Demo & WCAG Reference ──
           (learnSubMode === 'all' || learnSubMode === 'guide') && h('div', { className: 'space-y-3' },
           // ── POUR 4-Pillar Visual Diagram SVG ──
-          h('div', { className: 'al-panel rounded-2xl border-2 border-indigo-200 bg-white p-4' },
-            h('div', { className: 'text-xs font-black text-indigo-900 uppercase tracking-wider mb-2 text-center' }, t('stem.a11yauditor.pour_diagram_title', 'The 4 WCAG POUR Principles')),
-            h('svg', { viewBox: '0 0 440 86', className: 'w-full h-auto block max-w-2xl mx-auto', role: 'img', 'aria-label': t('stem.a11yauditor.pour_diagram_aria', 'The four WCAG principles: Perceivable, Operable, Understandable, Robust') },
+          (function () {
+            var pour2d = h('svg', { viewBox: '0 0 440 86', className: 'w-full h-auto block max-w-2xl mx-auto', role: 'img', 'aria-label': t('stem.a11yauditor.pour_diagram_aria', 'The four WCAG principles: Perceivable, Operable, Understandable, Robust') },
               h('defs', null,
                 h('linearGradient', { id: 'a11y-pour-rail', x1: '0', y1: '0', x2: '1', y2: '0' },
                   h('stop', { offset: '0%', stopColor: isContrast ? '#fde047' : '#0f766e' }),
@@ -3980,8 +4027,34 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
                   h('text', { x: pl.x + 49, y: 68, textAnchor: 'middle', fill: isContrast ? '#fde047' : (isDark ? '#cbd5e1' : '#334155'), fontSize: 8.5, fontWeight: 600 }, pl.sub)
                 );
               })
-            )
-          ),
+            );
+            var pourBody = pour2d;
+            if (window.StemLab && window.StemLab.StudyStage) {
+              var prModel = { sig: isContrast ? 'hc' : 'std', hc: isContrast };
+              var prCap = '3D WCAG POUR colonnade: Perceivable, Operable, Understandable, and Robust columns supporting accessible design together (drag to orbit).';
+              var prLeg = [
+                { color: isContrast ? '#00ffff' : '#14b8a6', label: t('stem.a11yauditor.study_leg_p', 'Perceivable') },
+                { color: isContrast ? '#00ff66' : '#3b82f6', label: t('stem.a11yauditor.study_leg_o', 'Operable') },
+                { color: isContrast ? '#ff80ff' : '#8b5cf6', label: t('stem.a11yauditor.study_leg_u', 'Understandable') },
+                { color: isContrast ? '#ffff00' : '#f59e0b', label: t('stem.a11yauditor.study_leg_r', 'Robust') }
+              ];
+              pourBody = h('div', { style: { display: 'block', width: '100%', minWidth: 0 } },
+                h(window.StemLab.StudyStage, {
+                  React: React, t: t, name: 'a11yauditor', compareColumns: 420,
+                  cfg: A11Y_POUR_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+                  editorLabel: t('stem.a11yauditor.study_2d', '2D principles'),
+                  title: t('stem.a11yauditor.study_views', 'POUR principle views'),
+                  views: [
+                    { label: t('stem.a11yauditor.study_3d', '3D POUR colonnade'), description: prCap, caption: prCap, legend: prLeg, model: prModel },
+                    { label: t('stem.a11yauditor.study_compare', 'Compare'), paired: true, description: prCap, caption: prCap, legend: prLeg, model: prModel }
+                  ]
+                }, pour2d));
+            }
+            return h('div', { className: 'al-panel rounded-2xl border-2 border-indigo-200 bg-white p-4' },
+              h('div', { className: 'text-xs font-black text-indigo-900 uppercase tracking-wider mb-2 text-center' }, t('stem.a11yauditor.pour_diagram_title', 'The 4 WCAG POUR Principles')),
+              pourBody
+            );
+          })(),
 
           // ── Interactive Contrast & CVD (Color-Vision Deficiency) Lab (real WCAG 2.2 + Brettel/Vienot math) ──
           (function() {
@@ -4538,7 +4611,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
           ),
           // Programs
           h('div', { className: 'space-y-3' },
-            h('h4', { className: 'text-sm font-black text-indigo-800 uppercase tracking-widest' + onHostInk }, t('stem.a11yauditor.key_programs', 'Key Programs')),
+            h('h4', { className: 'text-sm font-black uppercase tracking-widest ' + (onHostInk ? onHostInk.trim() : 'text-indigo-800') }, t('stem.a11yauditor.key_programs', 'Key Programs')),
             // AccessU
             // These cards are "mark as explored" buttons. They used to end in fake link text
             // ("knowbility.org/programs/...") that was not a link; the one real link is below.
@@ -4561,7 +4634,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
                 )
               )
             ),
-            h('a', { href: 'https://knowbility.org/', target: '_blank', rel: 'noopener noreferrer', className: 'inline-block text-xs font-bold text-indigo-800 underline hover:text-indigo-900' + onHostInk },
+            h('a', { href: 'https://knowbility.org/', target: '_blank', rel: 'noopener noreferrer', className: 'inline-block text-xs font-bold underline ' + (onHostInk ? onHostInk.trim() : 'text-indigo-800 hover:text-indigo-900') },
               t('stem.a11yauditor.knowbility_site_link', 'Read about AccessU and AIR at knowbility.org'), h('span', { className: 'sr-only' }, t('stem.a11yauditor.opens_new_tab', ' (opens in a new tab)')))
           ),
           // Get Involved
@@ -4773,8 +4846,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
 
         // ═══ HISTORY TAB ═══
         tab === 'history' && h('div', { className: 'space-y-3' },
-          h('h3', { className: 'text-sm font-bold text-slate-700 text-center' + onHostInk }, t('stem.a11yauditor.audit_history', 'Audit History')),
-          auditHistory.length === 0 && h('p', { className: 'text-sm text-slate-600 text-center py-8' + onHostInk }, t('stem.a11yauditor.no_audits_yet_run_your_first_audit_to_', 'No audits yet. Run your first audit to see results here.')),
+          h('h3', { className: 'text-sm font-bold text-center ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, t('stem.a11yauditor.audit_history', 'Audit History')),
+          auditHistory.length === 0 && h('p', { className: 'text-sm text-center py-8 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.a11yauditor.no_audits_yet_run_your_first_audit_to_', 'No audits yet. Run your first audit to see results here.')),
           auditHistory.slice().reverse().map(function(entry, i) {
             // Saved history is input too: coerce every field before rendering it.
             var input = _str(entry.input, 200), when = new Date(entry.date), dateText = isNaN(when.getTime()) ? '' : when.toLocaleDateString();

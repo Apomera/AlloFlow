@@ -39,6 +39,13 @@
     "lang_pashto": "Pashto",
     "lang_khmer": "Khmer",
     "lang_tagalog": "Tagalog",
-    "lang_english": "English"
+    "lang_english": "English",
+    "study_2d": "2D viewfinder",
+    "study_3d": "3D optical bench",
+    "study_compare": "Compare",
+    "study_views": "Optical workflow views",
+    "study_leg_optic": "Camera & optics",
+    "study_leg_active": "Active step",
+    "study_leg_done": "Step complete"
   }
 }

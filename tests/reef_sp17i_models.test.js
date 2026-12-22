@@ -24,7 +24,7 @@ function build(id, quality, options, fn) { const h = make(id, quality, options);
 
 describe('sp17i registry', () => {
   it('registers the four after birdsnest coral with sourced sizes, depths, health states and portrait cameras', () => {
-    const at = S.ids.indexOf('birdsnest_coral');
+    const at = S.ids.indexOf('birdsnest_coral'); // allow-raw-slice: array indexOf
     expect(S.ids.slice(at + 1, at + 5)).toEqual(IDS);
     for (const id of IDS) {
       const [group, habit, lengthM, depthM] = INFO[id];

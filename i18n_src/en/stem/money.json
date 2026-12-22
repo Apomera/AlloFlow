@@ -1,13 +1,11 @@
 {
   "money": {
-    "study_2d": "2D chart",
-    "study_3d": "3D growth towers",
-    "study_compare": "Compare",
-    "study_views": "Compound growth views",
-    "study_leg_prin": "Principal",
-    "study_leg_simple": "Interest on principal",
-    "study_leg_extra": "Extra from compounding",
-    "study_leg_sel": "Selected year",
+    "studio_overview_aria": "Money studio overview for {code} showing cash, receipt, and savings progress",
+    "w42_comp_y_valuetext": "Horizon {years} years",
+    "remove_piece_aria": "Remove {name}",
+    "total_guess_aria": "Your guess of the total in {code}",
+    "denomination_group_aria": "{count} times {name} equals {total}",
+    "wave_queue_aria": "{done} of 3 customers completed in this wave",
     "increase_item_weight": "Increase item weight",
     "answer_shown_try_next": "Answer shown. Try the next one.",
     "retire_late_start_no_years": "A start 10 years later leaves no years to save before retirement, so all of this money comes from starting earlier.",
@@ -1086,6 +1084,14 @@
     "viz_see_picture": "The picture above now shows these amounts.",
     "viz_exch_aria": "Two number lines for the same value.",
     "viz_exch_same_spot": "Marks at the same spot on both lines show the same value.",
-    "viz_exch_rounded": "≈ means the amount was rounded to the currency’s precision."
+    "viz_exch_rounded": "≈ means the amount was rounded to the currency’s precision.",
+    "study_2d": "2D chart",
+    "study_3d": "3D growth towers",
+    "study_compare": "Compare",
+    "study_views": "Compound growth views",
+    "study_leg_prin": "Principal",
+    "study_leg_simple": "Interest on principal",
+    "study_leg_extra": "Extra from compounding",
+    "study_leg_sel": "Selected year"
   }
 }

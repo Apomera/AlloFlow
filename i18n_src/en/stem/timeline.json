@@ -1,12 +1,5 @@
 {
   "timeline": {
-    "study_2d": "2D timeline",
-    "study_3d": "3D history ribbon",
-    "study_compare": "Compare",
-    "study_views": "Timeline views",
-    "study_leg_rail": "Time axis",
-    "study_leg_evt": "Events",
-    "study_leg_span": "Selected span",
     "popup_blocked": "The Timeline window was blocked. Allow pop-ups for this page, then try again.",
     "opened_sr": "Opened Timeline Studio in a new window.",
     "thinking": "✨ Reading the text and finding dated events…",
@@ -118,6 +111,13 @@
     "years_ago": "years ago",
     "years_unit": "years",
     "zero_offset_minus_one": "-1 year (no Year 0)",
-    "zero_offset_same_era": "0 (same era)"
+    "zero_offset_same_era": "0 (same era)",
+    "study_2d": "2D timeline",
+    "study_3d": "3D history ribbon",
+    "study_compare": "Compare",
+    "study_views": "Timeline views",
+    "study_leg_rail": "Time axis",
+    "study_leg_evt": "Events",
+    "study_leg_span": "Selected span"
   }
 }

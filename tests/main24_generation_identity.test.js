@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
@@ -31,10 +32,7 @@ beforeAll(() => {
   });
   if (!activityBranch) throw new Error('Activity generation branch missing');
   // The branch reads handleGenerate's own `_seed` local: run the real statement that derives it.
-  const seedFrom = source.indexOf('let _seed;');
-  const seedTo = source.indexOf("const _blankStart = _seed?.kind === 'blank';", seedFrom);
-  if (seedFrom < 0 || seedTo < 0) throw new Error('generate_dispatcher_source.jsx: the _seed derivation statement was not found');
-  seedPrelude = source.slice(seedFrom, seedTo);
+  seedPrelude = sliceBetween(source, 'let _seed;', "const _blankStart = _seed?.kind === 'blank';", { file: 'generate_dispatcher_source.jsx', label: '_seed derivation' });
 });
 afterEach(() => vi.useRealTimers());
 function artifactFor(row, settings = BASE) {

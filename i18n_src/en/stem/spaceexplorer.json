@@ -1,13 +1,8 @@
 {
   "spaceexplorer": {
-    "study_2d": "2D orbit",
-    "study_3d": "3D orbital plane",
-    "study_compare": "Compare",
-    "study_views": "Orbital mechanics views",
-    "study_leg_star": "Central body & drag shell",
-    "study_leg_orbit": "Keplerian orbit path",
-    "study_leg_peri": "Periapsis (closest)",
-    "study_leg_apo": "Apoapsis (farthest)",
+    "open_tech_shop_aria": "Open tech shop. {pts} science points available. {rem} upgrades remaining.",
+    "dest_card_locked_aria": "{name}. {diff} difficulty, {level} of 5. {turns} turns. Locked. Complete {unlock} missions to unlock.",
+    "dest_card_open_aria": "{name}. {diff} difficulty, {level} of 5. {turns} turns. {desc} Start mission.",
     "a11y_cabin_readiness_requirements": "Cabin readiness requirements",
     "a11y_cabin_visual_view": "Cabin visual view",
     "a11y_interior_destination": "Interior destination",
@@ -192,6 +187,14 @@
     "preset_decay": "Grazing Decay",
     "preset_escape": "Comet Escape",
     "preset_crash": "Deep Plunge",
-    "explain_how_sma_eccentricity_and_drag_aria": "Explain how SMA, eccentricity, and drag jointly determine orbital fate"
+    "explain_how_sma_eccentricity_and_drag_aria": "Explain how SMA, eccentricity, and drag jointly determine orbital fate",
+    "study_2d": "2D orbit",
+    "study_3d": "3D orbital plane",
+    "study_compare": "Compare",
+    "study_views": "Orbital mechanics views",
+    "study_leg_star": "Central body & drag shell",
+    "study_leg_orbit": "Keplerian orbit path",
+    "study_leg_peri": "Periapsis (closest)",
+    "study_leg_apo": "Apoapsis (farthest)"
   }
 }

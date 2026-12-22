@@ -4,6 +4,7 @@
 // Same real-browser setup as reader_comparison_flow_browser.test.js; the bilingual splitter is the host's own.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
@@ -15,8 +16,7 @@ const { buildAppStylesModule } = require('../_build_app_styles_module.js');
 const { INPUTS, renderReaderModule } = require('../dev-tools/lib/reader_compiler.cjs');
 
 const host = readFileSync('AlloFlowANTI.txt', 'utf8');
-const splitterStart = host.indexOf('const getSideBySideContent = (text) => {');
-const splitter = host.slice(splitterStart, host.indexOf('const pcmToWav = ', splitterStart));
+const splitter = sliceBetween(host, 'const getSideBySideContent = (text) => {', 'const pcmToWav = ', { file: 'AlloFlowANTI.txt' });
 const sections = "Array.from({length:18},(_,i)=>'## '+HEAD+' '+(i+1)+'\\n\\n'+BODY).join('\\n\\n')";
 const passage = (head, body) => sections.replace('HEAD', JSON.stringify(head)).replace('BODY', JSON.stringify(body));
 const routeFixture = readFileSync('dev-tools/reader_route_browser.cjs', 'utf8').match(/const fixture = String.raw`([\s\S]*?)`;/)[1];
@@ -36,7 +36,7 @@ const arabicFixture = bilingualFixture('Arabic', 'القسم', 'تستخدم ا�
 let browser, runtime, css, reader, appStyles, axeSource;
 
 beforeAll(async () => {
-  expect(splitterStart, 'host bilingual splitter not found').toBeGreaterThan(-1);
+  expect(splitter.length, 'host bilingual splitter not found').toBeGreaterThan(0);
   for (const made of [fixture, arabicFixture]) {
     expect(made).toContain('--- ENGLISH TRANSLATION ---');
     expect(made).not.toContain('getSideBySideContent:()=>null');

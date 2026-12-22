@@ -2,6 +2,7 @@
 // evaluator and solver, and must not show an answer before the student commits.
 // Fail-first: INEQ_FILE=<path to the pre-pass copy> runs the same file against it.
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -14,9 +15,7 @@ afterEach(async () => { vi.useRealTimers(); delete window.matchMedia; if (root) 
 
 // The tool's own engine, sliced out of the source (parser, solver, exact rationals, intervals).
 const E = (() => {
-  const a = src.indexOf('var parseIneq = function'), b = src.indexOf('var zoomRange', a);
-  // eslint-disable-next-line no-new-func
-  return new Function(src.slice(a, b) + '\nreturn { parseIneq, solveInequality, iqIntervals, iqContains, iqSplitCompare, iqLinear, iqLinEval, iqLetters, iqHolds, qCmp, qMake, qParse, qVal };')();
+  return new Function(sliceBetween(src, 'var parseIneq = function', 'var zoomRange', { label: 'inequality engine' }) + '\nreturn { parseIneq, solveInequality, iqIntervals, iqContains, iqSplitCompare, iqLinear, iqLinEval, iqLetters, iqHolds, qCmp, qMake, qParse, qVal };')();
 })();
 
 async function mount(inequality, overrides) {

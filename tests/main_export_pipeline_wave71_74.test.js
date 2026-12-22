@@ -11,6 +11,7 @@
 //            and 4-mirror SHA-256 parity across all 12 affected modules
 
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -37,14 +38,6 @@ const activeRoots = [];
 
 function sha256(filePath) {
   return createHash('sha256').update(readFileSync(filePath)).digest('hex');
-}
-
-function sliceBetween(source, startMarker, endMarker) {
-  const start = source.indexOf(startMarker);
-  if (start < 0) throw new Error('Missing start marker: ' + startMarker);
-  const end = source.indexOf(endMarker, start + startMarker.length);
-  if (end < 0) throw new Error('Missing end marker: ' + endMarker);
-  return source.slice(start, end);
 }
 
 function makeCsvCaptureEnv() {
@@ -184,8 +177,7 @@ describe('Wave 71: Quiz, History Panel, Oral Fluency & PDF Audit CSV security ha
     // Indentation-insensitive: the handler moved deeper when the row was re-wrapped.
     const rtiStart = hSrc.search(/onClick: \(e\) => \{\s*e\.stopPropagation\(\);\s*const rtiCsvCell/);
     if (rtiStart < 0) throw new Error('Missing RTI CSV handler');
-    const rtiEnd = hSrc.indexOf('className: `min-h-11 rounded-lg px-2', rtiStart);
-    if (rtiEnd < 0) throw new Error('Missing RTI CSV handler end');
+    const rtiEnd = indexOfOrThrow(hSrc, 'className: `min-h-11 rounded-lg px-2', { from: rtiStart, file: 'view_history_panel_module.js' });
     const rtiHandlerSrc = hSrc.slice(rtiStart, rtiEnd);
     const body = rtiHandlerSrc.slice('onClick: '.length).replace(/,\s*$/, '');
     const { captured, MemBlob, urlApi, docStub } = makeCsvCaptureEnv();
@@ -239,7 +231,7 @@ describe('Wave 71: Quiz, History Panel, Oral Fluency & PDF Audit CSV security ha
   it('view_pdf_audit remediation history CSV button neutralizes formula prefixes and prepends UTF-8 BOM', () => {
     const paSrc = readFileSync(resolve(ROOT, 'view_pdf_audit_module.js'), 'utf8');
     // Start at the run-history panel: earlier buttons share the same opening.
-    const btnFn = sliceBetween(paSrc.slice(paSrc.indexOf('"data-help-key": "pdf_audit_run_history_panel"')), '/* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {', '\n      }, className: "ml-auto px-2 py-0.5');
+    const btnFn = sliceBetween(sliceBetween(paSrc, '"data-help-key": "pdf_audit_run_history_panel"', null, { file: 'view_pdf_audit_module.js' }), '/* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {', '\n      }, className: "ml-auto px-2 py-0.5');
     const clickBody = btnFn.replace(/^[\s\S]*?onClick:\s*/, '');
     let savedBlob = null;
     let savedName = null;

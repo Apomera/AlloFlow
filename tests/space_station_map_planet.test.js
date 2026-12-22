@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { sliceBetween } from './helpers/anchored_slice.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // The 3-D map's planet and truss hardware, checked on the real painter, the
 // real r128 Phong shader source and the real geometry builders. The GL suite
@@ -572,7 +572,7 @@ describe('space station 3-D map inertial sky', () => {
 });
 
 describe('space station interior Cupola window views', () => {
-  const builders = source.slice(source.indexOf('var cupolaWindowCenters ='),source.indexOf('function mountCupolaPart('));
+  const builders = source.slice(indexOfOrThrow(source, 'var cupolaWindowCenters ='),indexOfOrThrow(source, 'function mountCupolaPart('));
   const {centers, surface} = runInNewContext(builders+'\n({centers:cupolaWindowCenters,surface:cupolaSurface})',{THREE});
   const windows = centers.map(([cx,cz],i)=>{
     const pos=surface(i,0).attributes.position;

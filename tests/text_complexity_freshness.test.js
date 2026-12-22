@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 let Context;
 
@@ -9,12 +10,12 @@ let Context;
 // declarations from the same file: `helpers` lists [startMarker, endMarker] pairs.
 const extractFunction = (path, startMarker, endMarker, name, helpers = []) => {
   const source = readFileSync(path, 'utf8');
-  const start = source.indexOf(startMarker);
-  const end = source.indexOf(endMarker, start);
+  const start = indexOfOrThrow(source, startMarker);
+  const end = indexOfOrThrow(source, endMarker, { from: start });
   if (start < 0 || end <= start) throw new Error(`Unable to extract ${name} from ${path}`);
   const prelude = helpers.map(([from, to]) => {
-    const a = source.indexOf(from);
-    const b = source.indexOf(to, a + 1);
+    const a = indexOfOrThrow(source, from);
+    const b = indexOfOrThrow(source, to, { from: a + 1 });
     if (a < 0 || b <= a) throw new Error(`Unable to extract helpers ${from} from ${path}`);
     return source.slice(a, b);
   }).join('\n');

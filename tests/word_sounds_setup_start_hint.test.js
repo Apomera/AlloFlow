@@ -3,6 +3,7 @@
 // the dialog holds Start and the reason, and the in-pane Start shows only on wide screens.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const SRC = readFileSync('word_sounds_setup_source.jsx', 'utf8');
 const STRINGS = JSON.parse(readFileSync('ui_strings.js', 'utf8')).word_sounds;
@@ -14,7 +15,7 @@ describe('why Start is unavailable', () => {
   // editor open from each syllable activity's own line (tests/word_sounds_syllable_topup.test.js).
   it('syllable counts and recordings are not reasons; their editors open from the plan line', () => {
     expect(SRC).toContain('const startBlocked = !isProcessing && (selectedIndices.size === 0 || lessonPlanEmpty || assessmentSkipped);');
-    const reason = SRC.slice(SRC.indexOf('const startBlockedReason = (className) =>'), SRC.indexOf('const previewPreparedActivities'));
+    const reason = SRC.slice(indexOfOrThrow(SRC, 'const startBlockedReason = (className) =>'), indexOfOrThrow(SRC, 'const previewPreparedActivities'));
     expect(reason).toContain("tf('word_sounds.start_blocked_words', 'Select at least one word.')");
     expect(reason).toContain('onClick={jumpToLessonActivities}');
     expect(reason).not.toMatch(/unreviewedSyllableCountWords|unsupportedSyllableWords|start_blocked_counts|start_blocked_recordings/);
@@ -30,7 +31,7 @@ describe('why Start is unavailable', () => {
     expect(SRC).toMatch(/\{startBlocked && <p id="ws-start-blocked"[^\n]*data-ws-start-blocked="true">\n\s*\{startBlockedReason\(/);
   });
   it('narrow screens: one pinned bar with Start and the reason', () => {
-    const at = SRC.indexOf('data-ws-start-bar="true"');
+    const at = indexOfOrThrow(SRC, 'data-ws-start-bar="true"');
     expect(at).toBeGreaterThan(0);
     const bar = SRC.slice(at - 200, at + 1800);
     expect(bar).toContain('lg:hidden');

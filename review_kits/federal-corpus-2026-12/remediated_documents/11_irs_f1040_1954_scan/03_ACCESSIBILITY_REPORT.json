@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0",
+  "createdAt": "2026-12-21T05:15:43.146Z",
+  "complianceClaim": false,
+  "verdict": "draft_ocr_pdf_generated_validation_passed_review_required",
+  "source": {
+    "basename": "00_ORIGINAL_SOURCE.pdf",
+    "bytes": 502650,
+    "kind": "pdf",
+    "sha256": "5f610bb8dc37598d1d296da4ef46914e1aea618db45747b594f603a0e4c187dc"
+  },
+  "artifacts": {
+    "accessibleHtml": "01_ACCESSIBLE_HTML_PREFERRED.html",
+    "taggedPdf": "02_ACCESSIBLE_TAGGED_PDF_UA1.pdf"
+  },
+  "checks": {
+    "pdfUaValidation": {
+      "compliant": true,
+      "failedRuleCount": 0,
+      "failedChecks": 0,
+      "passedRules": 106,
+      "passedChecks": 19854,
+      "failedRules": [],
+      "processExitCode": 0,
+      "standard": "PDF/UA-1",
+      "status": "completed",
+      "validator": "veraPDF"
+    },
+    "axeWcag22AA": {
+      "violations": 0,
+      "passes": 18,
+      "violationIds": [],
+      "status": "completed"
+    },
+    "matterhorn": {
+      "ok": true,
+      "passed": 11,
+      "total": 11
+    },
+    "taggedPdfGeneration": {
+      "bytes": 118988,
+      "sha256": "ac11626a4c3e6c5727e84d73530d4c07272587ab76bdd97d2f8c6135c1bba2cd",
+      "status": "completed"
+    },
+    "ocrExtraction": {
+      "engine": "offline Tesseract WASM eng.traineddata.gz (240 DPI)",
+      "meanConfidencePct": 85,
+      "pages": 4
+    },
+    "humanSourceComparison": {
+      "status": "required"
+    }
+  },
+  "manualReview": [
+    "Historical 1954 scanned IRS Form 1040 transcribed via offline Tesseract eng OCR (mean confidence 85.0% across 4 pages); compare every tax line label, dollar figure, checkbox, and instruction verbatim against 00_ORIGINAL_SOURCE.pdf before use."
+  ]
+}

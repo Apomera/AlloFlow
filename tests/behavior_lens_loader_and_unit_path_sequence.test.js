@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -19,10 +20,7 @@ const bdm = require(resolve(ROOT, 'dev-tools/build_browser_delivery_manifest.cjs
 const sha384 = (rel) => 'sha384-' + createHash('sha384').update(readFileSync(resolve(ROOT, rel))).digest('base64');
 
 function extractLazyBehaviorLensFactory(hostText) {
-  const start = hostText.indexOf('window.__alloLazyBehaviorLens = (function()');
-  const end = hostText.indexOf('if (window.__alloBehaviorLensRequested)', start);
-  if (start < 0 || end < 0) throw new Error('__alloLazyBehaviorLens block not found');
-  return hostText.slice(start, end);
+  return sliceBetween(hostText, 'window.__alloLazyBehaviorLens = (function()', 'if (window.__alloBehaviorLensRequested)', { label: '__alloLazyBehaviorLens' });
 }
 
 describe('BehaviorLens loader retry & SRI parity', () => {

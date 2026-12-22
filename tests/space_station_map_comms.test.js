@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { parseExpressionAt } from 'acorn';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const sourcePath = process.env.ISS_COMMS_SOURCE || 'stem_lab/stem_tool_spacestation.js';
 const source = readFileSync(sourcePath, 'utf8'), vendor = {};
@@ -144,7 +145,7 @@ describe('Z1 support and Ku-band reflector geometry', () => {
 
 const modules = runInNewContext(expression(source.indexOf('[', source.indexOf('  var MODULES ='))), { ISS_TRUSS_Y: .9 });
 const assemblyStart = source.lastIndexOf('          var station =', source.indexOf('MODULES.forEach(function (m)'));
-const assemblyEnd = source.indexOf('          // Shared cell and insulation atlases', assemblyStart);
+const assemblyEnd = indexOfOrThrow(source, '          // Shared cell and insulation atlases', { from: assemblyStart });
 if (assemblyStart < 0 || assemblyEnd < assemblyStart) throw new Error('Station module assembly missing');
 function fixture() {
   const context = { THREE, MODULES: modules, ISS_TRUSS_Y: .9, scene: new THREE.Scene(), issCommsGeometry: factory,
@@ -169,7 +170,7 @@ function protectedRecord(context) {
 function updateDetails(context, daylight = 1) {
   Object.assign(context, { earthLightsMat: null, earthExposureMat: null, milkyWay: { userData: { starMaterial: {} } }, daylight01: daylight });
   if (!context.setLabToolData) context.setLabToolData = vi.fn();
-  const start = source.indexOf('            var lampOn =', assemblyEnd), end = source.indexOf('            if (curSel)', start);
+  const start = indexOfOrThrow(source, '            var lampOn =', { from: assemblyEnd }), end = indexOfOrThrow(source, '            if (curSel)', { from: start });
   if (start < 0 || end < start) throw new Error('Station detail update missing');
   runInNewContext(source.slice(start, end), context);
 }
@@ -247,7 +248,7 @@ function cameraFixture(aspect = 1.6) {
   context.camera.position.set(8, 4, 10);
   runInNewContext(['applyCameraPose', 'settleCameraFit', 'cancelCameraTween', 'moveCamera', 'onKey'].map(named).join('\n'), context);
   for (const key of ['_issCameraOrbit', '_issCameraZoom', '_issCameraPan', '_issSetView', '_issFitCamera', '_issFocusModule']) {
-    const start = source.indexOf('cv.' + key + ' = function');
+    const start = indexOfOrThrow(source, 'cv.' + key + ' = function');
     runInNewContext('cv.' + key + ' = ' + expression(source.indexOf('function', start)) + ';', context);
   }
   return context;

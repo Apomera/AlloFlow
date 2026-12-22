@@ -474,7 +474,7 @@ function LmsAuditBannerView(props) { if (props && typeof props.t === 'function')
                 }} className="min-h-11 bg-black/25 hover:bg-black/35 disabled:opacity-60 disabled:cursor-wait px-3 py-2 rounded-lg text-xs font-medium transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-1 focus-visible:ring-offset-emerald-800 flex items-center gap-1.5">
                   <span className="bg-black/25 px-1 py-0.5 rounded text-xs font-bold">{name.split('.').pop()?.toUpperCase() || 'FILE'}</span>
                   <span className="max-w-[200px] truncate">{name}</span>
-                  {hostLabel && <span className="text-white text-[11px] font-normal max-w-[140px] truncate">({hostLabel})</span>}
+                  {hostLabel && <span className="text-white text-xs font-normal max-w-[140px] truncate">({hostLabel})</span>}
                 </button>
               );
             })}
@@ -668,7 +668,7 @@ function ReadThisPagePanelView(props) { if (props && typeof props.t === 'functio
                               onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleItemClick(idx); } }}
                           >
                               <span><span className="me-1" aria-hidden="true">{itemIcon}</span>{itemText}</span>
-                              {isActive && <span data-rtp-active-badge="true" className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider border" style={{ borderColor: theme === 'contrast' ? '#fbbf24' : '#c084fc', color: theme === 'contrast' ? '#fbbf24' : '#f3e8ff' }}>{t('read_this_page.reading_now') || 'Reading'}</span>}
+                              {isActive && <span data-rtp-active-badge="true" className="shrink-0 rounded px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider border" style={{ borderColor: theme === 'contrast' ? '#fbbf24' : '#c084fc', color: theme === 'contrast' ? '#fbbf24' : '#f3e8ff' }}>{t('read_this_page.reading_now') || 'Reading'}</span>}
                           </div>
                           );
                       })}

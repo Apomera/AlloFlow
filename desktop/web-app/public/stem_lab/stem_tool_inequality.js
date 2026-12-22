@@ -39,7 +39,8 @@
     '[data-inequality-root] .iq-sweep-reveal{animation:iqFadeIn 0.45s ease-out both}',
     '[data-inequality-root] .iq-flip-drop{animation:iqFlipDrop 0.8s ease-in-out both}',
     '[data-inequality-root] .iq-flip-arrow{animation:iqDrawOn 0.7s ease-out both}',
-    '@media (prefers-reduced-motion:reduce){[data-inequality-root] .iq-sweep-pop,[data-inequality-root] .iq-sweep-reveal,[data-inequality-root] .iq-flip-drop,[data-inequality-root] .iq-flip-arrow{animation:none!important}[data-inequality-root] .iq-sweep-probe{display:none!important}}'
+    '@media (prefers-reduced-motion:reduce){[data-inequality-root] .iq-sweep-pop,[data-inequality-root] .iq-sweep-reveal,[data-inequality-root] .iq-flip-drop,[data-inequality-root] .iq-flip-arrow{animation:none!important}[data-inequality-root] .iq-sweep-probe{display:none!important}}',
+    '@media (forced-colors:active){[data-inequality-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-inequality-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}'
   ].join('\n');
   document.head.appendChild(style);
 })();
@@ -5372,13 +5373,13 @@ window.StemLab = window.StemLab || {
         graphMode==='1d'&&exploring&&(!ineq||ineq.empty||reasonText)&&h('p',{'data-inequality-notice':true,role:'status',className:'text-sm rounded-lg p-3 mb-3',style: isContrast ? {background:'#000000',color:'#ffffff',border:'1px solid #fbbf24'} : (isDark ? {background:'#0f172a',color:'#f8fafc',border:'1px solid #64748b'} : {background:'var(--allo-stem-panel,#fff)',color:'var(--allo-stem-text,#0f172a)',border:'1px solid var(--allo-stem-text-soft,#475569)'})},reasonText||(ineq?__alloT('stem.inequality.empty_solution','No real number meets both conditions. The solution set is empty (∅).'):__alloT('stem.inequality.supported_expression_v2','Enter a complete supported form such as x > 3, 3 < x, -2 < x ≤ 5, |2x - 1| < 5, x < -2 or x > 4, or x ≠ 3. Use the step-by-step solver below for forms such as 2x + 1 > 5.'))),
         exploring && h('details', {
           'data-inequality-presets': 'true',
-          className: isContrast ? 'mb-3 rounded-lg border border-yellow-300 bg-black px-3 py-2' : (isDark ? 'mb-3 rounded-lg border border-fuchsia-700 bg-slate-900/70 px-3 py-2' : 'mb-3 rounded-lg border border-fuchsia-200 bg-fuchsia-50/60 px-3 py-2')
+          className: isContrast ? 'mb-3 rounded-lg border border-yellow-300 bg-black px-3 py-2' : (isDark ? 'mb-3 rounded-lg border border-fuchsia-700 bg-slate-900 px-3 py-2' : 'mb-3 rounded-lg border border-fuchsia-200 bg-fuchsia-50/60 px-3 py-2')
         },
           h('summary', {
             className: 'cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-bold list-none ' + (isContrast ? 'text-yellow-300' : (isDark ? 'text-fuchsia-200' : 'text-fuchsia-800'))
           },
             h('span', null, '⚡ ' + __alloT('stem.inequality.presets_summary', 'Quick Examples') + ' (' + PRESETS.length + ')'),
-            h('span', { className: 'text-[0.6875rem] opacity-85' }, __alloT('stem.inequality.presets_expand', 'Browse presets ▾'))
+            h('span', { className: 'text-[0.6875rem]' }, __alloT('stem.inequality.presets_expand', 'Browse presets ▾'))
           ),
           h('div', { className: 'flex flex-wrap gap-1.5 mt-2 pt-2 border-t ' + (isContrast ? 'border-yellow-300/40' : (isDark ? 'border-fuchsia-800' : 'border-fuchsia-200')) },
             PRESETS.map(function(ex) {

@@ -12892,7 +12892,7 @@ return { destroy: __clabDestroy };
                 h('span', { className: 'clab-subject-badge' }, __alloT('stem.coasterlab.subject_badge', 'Kinematics · Energy Conservation · G-Force Lab')),
                 h('p', { className: 'clab-hero-sub' }, __alloT('stem.coasterlab.hero_sub', 'Shape 3D track curves, inspect speed and g-force heatmaps, predict energy conversions, and certify your coaster safely.'))
               ),
-              h('div', { className: 'clab-energy-schematic' },
+              h('div', { className: 'clab-energy-schematic', tabIndex: 0 },
                 h('svg', {
                   viewBox: '0 0 580 56',
                   style: { width: '100%', height: 'auto', maxHeight: 50, display: 'block' },

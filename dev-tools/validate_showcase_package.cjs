@@ -1,0 +1,461 @@
+#!/usr/bin/env node
+/**
+ * District-agnostic pre-deploy showcase package validator.
+ *
+ * Fail-closed checks for static Cloudflare Pages accessibility showcase packages:
+ *   (a) index.html and 00_START_HERE.html exist and match byte-for-byte
+ *   (b) _headers contains X-Robots-Tag: noindex, nofollow and X-Content-Type-Options: nosniff
+ *   (c) robots.txt contains Disallow: /
+ *   (d) 0 files exceed 25 MiB (Cloudflare Pages limit)
+ *   (e) 0 broken relative links across root *.html hubs
+ *   (f) 0 local host path leaks (Windows/macOS user-home or file-URI paths)
+ *   (g) 0 premature legal certification claims (negative disclosures allowed)
+ *   (h) 0 unsafe CSV formula cells in root *.csv manifests
+ *
+ * Usage:
+ *   node dev-tools/validate_showcase_package.cjs --dir <showcase-dir> [--json] [--max-file-bytes <n>]
+ */
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const MAX_CLOUDFLARE_FILE_BYTES = 25 * 1024 * 1024;
+const CLOUDFLARE_FILE_COUNT_WARN = 20000;
+const MAX_TEXT_SCAN_BYTES = 10 * 1024 * 1024;
+
+const TEXT_EXTS = new Set([
+  '.html', '.htm', '.css', '.js', '.cjs', '.mjs', '.json', '.csv', '.txt', '.md', '.xml', '.svg',
+]);
+
+const HOST_PATH_LEAK_RE = /(?:[A-Za-z]:[\\/]+Users[\\/]+[A-Za-z0-9._-]+|file:\/\/\/[A-Za-z]:[\\/]|(?:^|[\s"'(=:])\/Users\/[A-Za-z0-9._-]+\/)/i;
+
+const CERT_CLAIM_RE = /\b(?:ADA\s+Title\s+II\s+compliant|WCAG\s+2\.[012]\s+AA\s+certified|PDF\/UA(?:-[12])?\s+certified|Section\s+508\s+certified|legally\s+certified)\b/gi;
+const NEGATION_PREFIX_RE = /\b(?:not|never|no|non-|cannot|can't|does\s+not|do\s+not|don't|without|neither|nor|zero|unlike|pre-?screen[^.]{0,20}not|isn't|aren't|won't|avoid(?:ing)?|claims?\s+of|premature)\b[^.!?;]{0,40}$/i;
+const NEGATION_SUFFIX_RE = /^\s*(?:claim|claims|certification|status)?\s*(?:is\s+not|are\s+not|not\s+claimed)\b/i;
+
+const REL_ATTR_RE = /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>"']+))/gi;
+
+// RFC 4180 CSV parser supporting quoted newlines and doubled-quote escapes.
+function parseCsv(text) {
+  const src = String(text || '').replace(/^\uFEFF/, '');
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let inQuotes = false;
+  for (let i = 0; i < src.length; i += 1) {
+    const ch = src[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') {
+          cell += '"';
+          i += 1;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (ch === '\r') {
+      if (src[i + 1] === '\n') i += 1;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else if (ch === '\n') {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+}
+
+function isUnsafeFormulaCell(value) {
+  const raw = String(value == null ? '' : value);
+  if (!raw) return false;
+  const trimmed = raw.replace(/^[ \t]+/, '');
+  if (!trimmed) return false;
+  if (trimmed[0] === "'") return false;
+  // Allow literal '-' placeholder or plain signed numeric values like -42.5.
+  if (trimmed === '-' || /^-\d+(?:\.\d+)?$/.test(trimmed)) return false;
+  return /^[=+\-@\t\r]/.test(raw) || /^[=+\-@\t\r]/.test(trimmed);
+}
+
+function walkFiles(rootDir) {
+  const out = [];
+  const stack = [rootDir];
+  while (stack.length > 0) {
+    const cur = stack.pop();
+    const entries = fs.readdirSync(cur, { withFileTypes: true });
+    for (const ent of entries) {
+      const full = path.join(cur, ent.name);
+      if (ent.isSymbolicLink()) continue;
+      if (ent.isDirectory()) {
+        if (ent.name === '.git' || ent.name === 'node_modules') continue;
+        stack.push(full);
+      } else if (ent.isFile()) {
+        out.push(full);
+      }
+    }
+  }
+  out.sort();
+  return out;
+}
+
+function stripNonLinkMarkup(html) {
+  return String(html || '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<!--[\s\S]*?-->/g, '');
+}
+
+function stripVisibleTextForClaims(html) {
+  return String(html || '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function findPrematureCertClaims(text) {
+  const hits = [];
+  CERT_CLAIM_RE.lastIndex = 0;
+  let m;
+  while ((m = CERT_CLAIM_RE.exec(text)) !== null) {
+    const before = text.slice(Math.max(0, m.index - 65), m.index);
+    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 40);
+    if (NEGATION_PREFIX_RE.test(before) || NEGATION_SUFFIX_RE.test(after)) continue;
+    hits.push(m[0]);
+    if (hits.length >= 5) break;
+  }
+  return hits;
+}
+
+/**
+ * Run all 8 fail-closed pre-deploy validation checks on a showcase directory.
+ * @param {object} opts
+ * @param {string} opts.dir Showcase directory path
+ * @param {number} [opts.maxFileBytes] Max single file size (default 25 MiB)
+ * @returns {object} Validation report with ok, checks, blockers, warnings, summary
+ */
+function validateShowcasePackage(opts = {}) {
+  const dir = path.resolve(String(opts.dir || ''));
+  if (!opts.dir || !fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) {
+    throw new Error(`Showcase directory not found: ${opts.dir || '(empty)'}`);
+  }
+  const maxFileBytes = Number.isFinite(opts.maxFileBytes) && opts.maxFileBytes > 0
+    ? opts.maxFileBytes
+    : MAX_CLOUDFLARE_FILE_BYTES;
+
+  const blockers = [];
+  const warnings = [];
+  const checks = {};
+
+  // (a) index.html & 00_START_HERE.html exist and match byte-for-byte
+  const indexPath = path.join(dir, 'index.html');
+  const startPath = path.join(dir, '00_START_HERE.html');
+  const indexExists = fs.existsSync(indexPath);
+  const startExists = fs.existsSync(startPath);
+  const entryParity = indexExists && startExists
+    && fs.readFileSync(indexPath).equals(fs.readFileSync(startPath));
+  checks.entryHtmlParity = { pass: entryParity, indexExists, startExists, byteEqual: entryParity };
+  if (!indexExists) blockers.push('Missing index.html');
+  if (!startExists) blockers.push('Missing 00_START_HERE.html');
+  if (indexExists && startExists && !entryParity) {
+    blockers.push('index.html and 00_START_HERE.html are not byte-identical');
+  }
+
+  // (b) _headers contains X-Robots-Tag: noindex, nofollow & X-Content-Type-Options: nosniff
+  const headersPath = path.join(dir, '_headers');
+  let hasNoindexHeader = false;
+  let hasNosniffHeader = false;
+  if (fs.existsSync(headersPath)) {
+    const hTxt = fs.readFileSync(headersPath, 'utf8');
+    hasNoindexHeader = /X-Robots-Tag\s*:\s*[^\r\n]*\bnoindex\b[^\r\n]*\bnofollow\b/i.test(hTxt);
+    hasNosniffHeader = /X-Content-Type-Options\s*:\s*nosniff\b/i.test(hTxt);
+  }
+  checks.headers = {
+    pass: fs.existsSync(headersPath) && hasNoindexHeader && hasNosniffHeader,
+    exists: fs.existsSync(headersPath),
+    hasNoindexNofollow: hasNoindexHeader,
+    hasNosniff: hasNosniffHeader,
+  };
+  if (!checks.headers.exists) blockers.push('Missing _headers');
+  else {
+    if (!hasNoindexHeader) blockers.push('_headers missing X-Robots-Tag: noindex, nofollow');
+    if (!hasNosniffHeader) blockers.push('_headers missing X-Content-Type-Options: nosniff');
+  }
+
+  // (c) robots.txt contains Disallow: /
+  const robotsPath = path.join(dir, 'robots.txt');
+  let hasDisallowAll = false;
+  if (fs.existsSync(robotsPath)) {
+    const rTxt = fs.readFileSync(robotsPath, 'utf8');
+    hasDisallowAll = /^\s*Disallow\s*:\s*\/\s*$/im.test(rTxt);
+  }
+  checks.robotsTxt = {
+    pass: fs.existsSync(robotsPath) && hasDisallowAll,
+    exists: fs.existsSync(robotsPath),
+    hasDisallowAll,
+  };
+  if (!checks.robotsTxt.exists) blockers.push('Missing robots.txt');
+  else if (!hasDisallowAll) blockers.push('robots.txt missing "Disallow: /"');
+
+  // Walk all package files for (d), (f), (g)
+  const files = walkFiles(dir);
+  let totalBytes = 0;
+  let maxFile = { rel: '', bytes: 0 };
+  const oversizedFiles = [];
+  const pathLeaks = [];
+  const certClaims = [];
+  let textFilesScanned = 0;
+
+  for (const full of files) {
+    const rel = path.relative(dir, full).replace(/\\/g, '/');
+    const st = fs.statSync(full);
+    totalBytes += st.size;
+    if (st.size > maxFile.bytes) maxFile = { rel, bytes: st.size };
+    if (st.size > maxFileBytes) oversizedFiles.push({ file: rel, bytes: st.size });
+
+    const ext = path.extname(full).toLowerCase();
+    if (!TEXT_EXTS.has(ext) || st.size > MAX_TEXT_SCAN_BYTES) continue;
+    textFilesScanned += 1;
+    const raw = fs.readFileSync(full, 'utf8');
+
+    const leakMatch = raw.match(HOST_PATH_LEAK_RE);
+    if (leakMatch) {
+      pathLeaks.push({ file: rel, sample: leakMatch[0].trim().slice(0, 80) });
+    }
+
+    if (ext === '.html' || ext === '.htm') {
+      const visible = stripVisibleTextForClaims(raw);
+      const claimHits = findPrematureCertClaims(visible);
+      if (claimHits.length > 0) {
+        certClaims.push({ file: rel, claims: claimHits });
+      }
+    }
+  }
+
+  checks.fileSizeLimit = {
+    pass: oversizedFiles.length === 0,
+    maxFileBytes,
+    totalFiles: files.length,
+    totalBytes,
+    maxFile,
+    oversizedCount: oversizedFiles.length,
+    oversizedFiles: oversizedFiles.slice(0, 20),
+  };
+  if (oversizedFiles.length > 0) {
+    blockers.push(`${oversizedFiles.length} file(s) exceed ${(maxFileBytes / 1048576).toFixed(1)} MiB limit (e.g., ${oversizedFiles[0].file})`);
+  }
+  if (files.length > CLOUDFLARE_FILE_COUNT_WARN) {
+    warnings.push(`Package has ${files.length} files (exceeds Cloudflare Pages ${CLOUDFLARE_FILE_COUNT_WARN} file limit)`);
+  }
+
+  // (e) 0 broken relative links across root *.html hubs
+  const rootHtmls = fs.readdirSync(dir, { withFileTypes: true })
+    .filter((d) => d.isFile() && /\.html?$/i.test(d.name))
+    .map((d) => d.name)
+    .sort();
+  let linksChecked = 0;
+  const brokenLinks = [];
+  for (const name of rootHtmls) {
+    const filePath = path.join(dir, name);
+    const cleaned = stripNonLinkMarkup(fs.readFileSync(filePath, 'utf8'));
+    REL_ATTR_RE.lastIndex = 0;
+    let m;
+    while ((m = REL_ATTR_RE.exec(cleaned)) !== null) {
+      const val = (m[1] ?? m[2] ?? m[3] ?? '').trim();
+      if (!val || val.startsWith('#') || /^(?:https?:|mailto:|tel:|data:|javascript:|blob:)/i.test(val) || val.includes('${')) {
+        continue;
+      }
+      const refOnly = val.split('#')[0].split('?')[0];
+      if (!refOnly) continue;
+      let decoded = refOnly;
+      try { decoded = decodeURIComponent(refOnly); } catch {}
+      const target = path.resolve(dir, decoded);
+      linksChecked += 1;
+      const relToRoot = path.relative(dir, target);
+      if (relToRoot.startsWith('..') || path.isAbsolute(relToRoot) || !fs.existsSync(target)) {
+        brokenLinks.push({ from: name, ref: val });
+      }
+    }
+  }
+  checks.rootHubLinks = {
+    pass: brokenLinks.length === 0,
+    rootHubsChecked: rootHtmls.length,
+    linksChecked,
+    brokenCount: brokenLinks.length,
+    brokenLinks: brokenLinks.slice(0, 30),
+  };
+  if (brokenLinks.length > 0) {
+    blockers.push(`${brokenLinks.length} broken relative link(s) across root HTML hubs (e.g., ${brokenLinks[0].from} -> ${brokenLinks[0].ref})`);
+  }
+
+  // (f) Local host path leaks
+  checks.hostPathLeaks = {
+    pass: pathLeaks.length === 0,
+    textFilesScanned,
+    leakCount: pathLeaks.length,
+    leaks: pathLeaks.slice(0, 20),
+  };
+  if (pathLeaks.length > 0) {
+    blockers.push(`${pathLeaks.length} local host path leak(s) detected (e.g., ${pathLeaks[0].file})`);
+  }
+
+  // (g) Premature legal certification claims
+  checks.certificationClaims = {
+    pass: certClaims.length === 0,
+    hitFileCount: certClaims.length,
+    hits: certClaims.slice(0, 20),
+  };
+  if (certClaims.length > 0) {
+    blockers.push(`${certClaims.length} HTML file(s) contain premature legal certification claims (e.g., ${certClaims[0].file}: ${certClaims[0].claims[0]})`);
+  }
+
+  // (h) Unsafe CSV formula cells in root *.csv manifests
+  const rootCsvs = fs.readdirSync(dir, { withFileTypes: true })
+    .filter((d) => d.isFile() && /\.csv$/i.test(d.name))
+    .map((d) => d.name)
+    .sort();
+  const unsafeCells = [];
+  let csvRowsChecked = 0;
+  for (const name of rootCsvs) {
+    const rows = parseCsv(fs.readFileSync(path.join(dir, name), 'utf8'));
+    for (let r = 0; r < rows.length; r += 1) {
+      csvRowsChecked += 1;
+      const row = rows[r];
+      for (let c = 0; c < row.length; c += 1) {
+        if (isUnsafeFormulaCell(row[c])) {
+          unsafeCells.push({ file: name, row: r + 1, col: c + 1, sample: String(row[c]).slice(0, 40) });
+        }
+      }
+    }
+  }
+  checks.csvFormulaSafety = {
+    pass: unsafeCells.length === 0,
+    csvFilesChecked: rootCsvs.length,
+    csvRowsChecked,
+    unsafeCellCount: unsafeCells.length,
+    unsafeCells: unsafeCells.slice(0, 20),
+  };
+  if (unsafeCells.length > 0) {
+    blockers.push(`${unsafeCells.length} unsafe CSV formula cell(s) in root CSV manifests (e.g., ${unsafeCells[0].file} r${unsafeCells[0].row}c${unsafeCells[0].col})`);
+  }
+
+  return {
+    schema: 'alloflow.showcase_package_validation.v1',
+    generatedAt: new Date().toISOString(),
+    dirName: path.basename(dir),
+    ok: blockers.length === 0,
+    summary: {
+      totalFiles: files.length,
+      totalMiB: Number((totalBytes / 1048576).toFixed(2)),
+      rootHtmls: rootHtmls.length,
+      linksChecked,
+      rootCsvs: rootCsvs.length,
+      blockerCount: blockers.length,
+      warningCount: warnings.length,
+    },
+    checks,
+    blockers,
+    warnings,
+  };
+}
+
+function parseArgs(argv) {
+  const opts = {
+    dir: '',
+    json: false,
+    maxFileBytes: MAX_CLOUDFLARE_FILE_BYTES,
+    help: false,
+  };
+  for (let i = 0; i < argv.length; i += 1) {
+    const a = argv[i];
+    if (a === '--help' || a === '-h') opts.help = true;
+    else if (a === '--json') opts.json = true;
+    else if (a === '--dir') opts.dir = argv[++i] || '';
+    else if (a.startsWith('--dir=')) opts.dir = a.slice(6);
+    else if (a === '--max-file-bytes') opts.maxFileBytes = Number(argv[++i]);
+    else if (a.startsWith('--max-file-bytes=')) opts.maxFileBytes = Number(a.slice(17));
+    else if (a.startsWith('--')) throw new Error(`Unknown option: ${a}`);
+  }
+  return opts;
+}
+
+function printHelp() {
+  console.log([
+    'Usage: node dev-tools/validate_showcase_package.cjs --dir <showcase-dir> [options]',
+    '',
+    'Options:',
+    '  --dir <path>             Showcase root directory to validate (required)',
+    '  --max-file-bytes <n>     Single-file size limit (default: 26214400 / 25 MiB)',
+    '  --json                   Print structured JSON report to stdout',
+    '  --help, -h               Show this help text',
+  ].join('\n'));
+}
+
+function runCli(argv) {
+  let opts;
+  try {
+    opts = parseArgs(argv);
+  } catch (err) {
+    console.error(`Error: ${err.message}`);
+    process.exit(2);
+  }
+  if (opts.help) {
+    printHelp();
+    return 0;
+  }
+  if (!opts.dir) {
+    console.error('Error: --dir <showcase-dir> is required (use --help for usage).');
+    process.exit(2);
+  }
+  let report;
+  try {
+    report = validateShowcasePackage(opts);
+  } catch (err) {
+    console.error(`Error: ${err.message}`);
+    process.exit(2);
+  }
+
+  if (opts.json) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    console.log(`Showcase Package Validation — ${report.dirName}`);
+    console.log(`Result: ${report.ok ? 'PASS' : 'FAIL'} (${report.summary.blockerCount} blocker(s), ${report.summary.warningCount} warning(s))`);
+    console.log(`  Files: ${report.summary.totalFiles} (${report.summary.totalMiB} MiB) | Root hubs: ${report.summary.rootHtmls} (${report.summary.linksChecked} links) | Root CSVs: ${report.summary.rootCsvs}`);
+    for (const b of report.blockers) console.log(`  [BLOCKER] ${b}`);
+    for (const w of report.warnings) console.log(`  [WARN]    ${w}`);
+  }
+  return report.ok ? 0 : 1;
+}
+
+if (require.main === module) {
+  process.exit(runCli(process.argv.slice(2)));
+}
+
+module.exports = {
+  validateShowcasePackage,
+  parseCsv,
+  isUnsafeFormulaCell,
+  findPrematureCertClaims,
+  parseArgs,
+  MAX_CLOUDFLARE_FILE_BYTES,
+};

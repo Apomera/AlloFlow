@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { parse } = require('@babel/parser');
@@ -382,8 +383,8 @@ function extractButtonCallbacks(jsxSrc) {
   return callbacks;
 }
 const between = (src, start, end) => {
-  const a = src.indexOf(start);
-  const b = src.indexOf(end, a);
+  const a = indexOfOrThrow(src, start);
+  const b = indexOfOrThrow(src, end, { from: a });
   if (a < 0 || b < 0) throw new Error('markers not found: ' + start);
   return src.slice(a, b);
 };
@@ -411,8 +412,8 @@ describe('NotebookLM and Slides exports', () => {
     await fn();
     return downloaded[0];
   };
-  const sectionOf = (md, title, next) => md.slice(md.indexOf('## ' + title), next ? md.indexOf('## ' + next) : undefined);
-  const bankOf = (section) => section.slice(section.indexOf('### Items to Sort')).split('\n').slice(1).filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
+  const sectionOf = (md, title, next) => md.slice(indexOfOrThrow(md, '## ' + title), next ? indexOfOrThrow(md, '## ' + next) : undefined);
+  const bankOf = (section) => section.slice(indexOfOrThrow(section, '### Items to Sort')).split('\n').slice(1).filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
 
   it('gives NotebookLM the sort, not the answers, for a student or assessment copy', async () => {
     const md = await runNlm([tchart, causeEffect], { includeAnswerKey: false, organizerExportMode: 'activity' });

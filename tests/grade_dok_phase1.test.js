@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -52,8 +53,8 @@ function fixture(result, overrides = {}) {
 
 function recheckHandler() {
   const shell = readFileSync('AlloFlowANTI.txt', 'utf8');
-  const start = shell.indexOf('const recheckSourceAnalysis = ') + 'const recheckSourceAnalysis = '.length;
-  const end = shell.indexOf(';\n  const handleRestoreView', start);
+  const start = indexOfOrThrow(shell, 'const recheckSourceAnalysis = ', { file: 'AlloFlowANTI.txt' }) + 'const recheckSourceAnalysis = '.length;
+  const end = indexOfOrThrow(shell, ';\n  const handleRestoreView', { from: start, file: 'AlloFlowANTI.txt' });
   expect(end).toBeGreaterThan(start);
   return new Function('isTeacherMode', 'isProcessing', 'gradeLevel', 'dokLevel', 'handleGenerate', '_resourceMutationStateRef', 'onUpdateResource', 'return ' + shell.slice(start, end));
 }
@@ -305,7 +306,7 @@ describe('Analyze Source: Depth of Knowledge estimate and targets', () => {
 describe('Lesson Images: grade guidance', () => {
   const src = readFileSync(resolve(process.cwd(), 'generate_dispatcher_source.jsx'), 'utf8');
   it('limits labels by grade band in both prompts', () => {
-    const fn = src.slice(src.indexOf('const _imageGradeGuidance'), src.indexOf('const createAnalysisSourceContent'));
+    const fn = sliceBetween(src, 'const _imageGradeGuidance', 'const createAnalysisSourceContent');
     const guide = new Function(fn + '\nreturn _imageGradeGuidance;')();
     expect([guide('Kindergarten'), guide('2nd Grade'), guide('4th Grade'), guide('7th Grade'), guide('11th Grade'), guide('College')].map(g => g.maxLabels)).toEqual([4, 4, 6, 8, 10, 10]);
     expect(guide('')).toBeNull();

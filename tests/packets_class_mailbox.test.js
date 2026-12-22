@@ -2,11 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Same real Code.gs + in-memory Google services as the main inbox tests.
 const gs = readFileSync('apps_script/session_mailbox/Code.gs', 'utf8');
 const fixture = readFileSync('tests/class_mailbox_submission_pickup.test.js', 'utf8');
-const from = fixture.indexOf('function makeSandbox('), to = fixture.indexOf('const PACK = ', from);
+const from = indexOfOrThrow(fixture, 'function makeSandbox('), to = indexOfOrThrow(fixture, 'const PACK = ', { from: from });
 if (from < 0 || to < from) throw new Error('Mailbox test fixture moved');
 const makeSandbox = new Function('gsSource', 'expect', fixture.slice(from, to) + '; return makeSandbox;')(gs, expect);
 const clientCode = readFileSync('packets_class_mailbox.js', 'utf8');

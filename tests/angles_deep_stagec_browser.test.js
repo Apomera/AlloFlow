@@ -9,6 +9,7 @@
 //    nudge, classify second try) in all three themes, plus 320px reflow.
 // Same machinery as tests/angles_deep_stageb_browser.test.js.
 import fs from 'node:fs';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium } from 'playwright';
@@ -25,14 +26,11 @@ const appCss = fs.readFileSync(path.join(cssDirectory, cssFile), 'utf8');
 const mod = fs.readFileSync(path.join(root, 'stem_lab/stem_lab_module.js'), 'utf8');
 function hostContrastCss() {
   const at = mod.indexOf('} else if (isContrast) {');
-  const a = mod.indexOf('[', mod.indexOf('s.textContent = [', at));
-  const end = mod.indexOf("].join('\\n');", a);
+  const a = indexOfOrThrow(mod, '[', { from: indexOfOrThrow(mod, 's.textContent = [', { from: at }) });
+  const end = indexOfOrThrow(mod, "].join('\\n');", { from: a });
   // eslint-disable-next-line no-new-func
   const rules = new Function('return ' + mod.slice(a, end + 1))();
-  const s0 = mod.indexOf('var DARK_TEXT_CLASSES');
-  const s1 = mod.indexOf("s.textContent = inheritRule + '\\n' + lightBgRule;", s0);
-  // eslint-disable-next-line no-new-func
-  const shell = new Function('var s = {};\n' + mod.slice(s0, s1) + "s.textContent = inheritRule + '\\n' + lightBgRule; return s.textContent;")();
+  const shell = new Function('var s = {};\n' + sliceBetween(mod, 'var DARK_TEXT_CLASSES', "s.textContent = inheritRule + '\\n' + lightBgRule;") + "s.textContent = inheritRule + '\\n' + lightBgRule; return s.textContent;")();
   expect(rules.length, 'contrast remap rules read from the host').toBeGreaterThan(10);
   expect(shell).toMatch(/color: inherit/);
   return rules.join('\n') + '\n' + shell;

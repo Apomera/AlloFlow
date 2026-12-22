@@ -5,6 +5,7 @@
 //   NUCLEAR_VIS_CANDIDATE=C:/tmp/steam_visuals_1129/nuclearlab/start.js
 // to see the fail-first state.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -12,12 +13,7 @@ import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helper
 const FILE = process.env.NUCLEAR_VIS_CANDIDATE || 'stem_lab/stem_tool_nuclearlab.js';
 const SRC = readFileSync(resolve(process.cwd(), FILE), 'utf8');
 
-function block(startMark, endMark) {
-  const a = SRC.indexOf(startMark);
-  const b = a >= 0 ? SRC.indexOf(endMark, a) : -1;
-  if (a < 0 || b < 0) throw new Error('block not found: ' + startMark);
-  return SRC.slice(a, b + endMark.length);
-}
+const block = (startMark, endMark) => sliceBetween(SRC, startMark, endMark, { includeEnd: true });
 function loadPure() {
   const data = [
     block('  var REACTIONS = [', '\n  ];'),

@@ -737,7 +737,7 @@ function AlignmentMapScopeDetails({
       onClick: function () {
         onOpenArtifact(artifact);
       },
-      className: "min-h-8 inline-flex items-center font-bold text-indigo-800 underline hover:text-indigo-950 rounded px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700"
+      className: "min-h-11 inline-flex items-center font-bold text-indigo-800 underline hover:text-indigo-950 rounded px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700"
     }, artLabel) : /*#__PURE__*/React.createElement("strong", null, artLabel), artifact.type ? /*#__PURE__*/React.createElement("span", null, ' · ' + artifact.type) : null, artifact.id ? /*#__PURE__*/React.createElement("span", null, ' · ID ' + artifact.id) : null, artifact.timestamp ? /*#__PURE__*/React.createElement("span", null, ' · ' + artifact.timestamp) : null);
   })));
 }
@@ -2501,7 +2501,7 @@ function ExecutiveSummary(p) {
       onClick: function (ev) {
         openAuditCheck(ev, r.dimensionKey);
       },
-      className: "allo-audit-link min-h-8 inline-flex items-center text-sm text-indigo-700 underline rounded print:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700"
+      className: "allo-audit-link min-h-11 inline-flex items-center text-sm text-indigo-700 underline rounded print:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700"
     }, area) : /*#__PURE__*/React.createElement("span", {
       className: "block mt-1 text-sm text-slate-600"
     }, area)));

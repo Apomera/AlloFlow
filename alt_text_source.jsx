@@ -1018,7 +1018,7 @@ function ClassroomImagePicker(props) {
           {tr('images_search', 'Search')}
         </button>
       </form>
-      {tab === 'photos' && <p className="mt-1 text-[11px] leading-snug text-slate-600">{tr('images_photos_help', 'Only freely licensed photos are searched. Each one is checked by AI for classroom safety before it appears, and that check writes its description. Review before sharing with students.')}</p>}
+      {tab === 'photos' && <p className="mt-1 text-xs leading-snug text-slate-600">{tr('images_photos_help', 'Only freely licensed photos are searched. Each one is checked by AI for classroom safety before it appears, and that check writes its description. Review before sharing with students.')}</p>}
       <p role="status" aria-live="polite" className="mt-2 text-xs font-bold text-slate-700">{state.chooseError ? state.chooseError + ' ' : ''}{status}{held ? ' ' + held : ''}</p>
       {tab === 'photos' && !photosAiUsable && SetupNotice && <SetupNotice t={t} kind="text" className="mt-2" />}
       {state.items.length > 0 && (
@@ -1026,7 +1026,7 @@ function ClassroomImagePicker(props) {
           {state.items.map(item => (
             <li key={item.id} className="flex flex-col rounded-xl border border-slate-200 p-2">
               <img src={item.source === 'mulberry' ? item.svgUrl : item.dataUrl} alt={item.alt || ''} className="h-28 w-full rounded-lg bg-slate-50 object-contain" />
-              <p className="mt-1 text-[11px] leading-snug text-slate-700">{item.creditLine}</p>
+              <p className="mt-1 text-xs leading-snug text-slate-700">{item.creditLine}</p>
               <button type="button" onClick={() => choose(item)} disabled={!!choosing} aria-busy={choosing === item.id}
                 aria-label={(item.source === 'mulberry' ? tr('images_use_symbol', 'Use symbol') : tr('images_use_photo', 'Use photo')) + ': ' + (item.alt || item.title || item.label || '')}
                 className="mt-auto min-h-11 rounded-xl border border-sky-600 bg-sky-50 px-2 py-1 text-xs font-black text-sky-950 hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600">
@@ -1120,7 +1120,7 @@ function ImageAltField(props) {
         {decorative
           ? <span className="text-xs font-black text-slate-800">{label || tr('field_label', 'Image description')}</span>
           : <label htmlFor={fieldId} className="text-xs font-black text-slate-800">{label || tr('field_label', 'Image description')}</label>}
-        {sourceMeta && <span className={'rounded-full px-2 py-0.5 text-[11px] font-bold ' + (toneClass[sourceMeta.tone] || toneClass.sky)}>{tr('provenance_' + sourceKey, sourceMeta.label)}</span>}
+        {sourceMeta && <span className={'rounded-full px-2 py-0.5 text-xs font-bold ' + (toneClass[sourceMeta.tone] || toneClass.sky)}>{tr('provenance_' + sourceKey, sourceMeta.label)}</span>}
       </div>
       <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2 text-xs font-bold text-slate-700">
         <input type="checkbox" checked={decorative === true} disabled={disabled} onChange={(event) => { if (typeof onDecorativeChange === 'function') onDecorativeChange(event.target.checked); }} className="h-4 w-4 accent-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600" />
@@ -1131,8 +1131,8 @@ function ImageAltField(props) {
           onChange={(event) => { if (typeof onChange === 'function') onChange(event.target.value); }}
           className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600" />
       )}
-      <p id={helpId} className="mt-1 text-[11px] leading-snug text-slate-600">{tr('help', 'Describe what the picture shows so a student who cannot see it gets the same information. Keep it under 250 characters; details can go in a caption.')}</p>
-      <p id={qualityId} role="status" aria-live="polite" className={'mt-1 text-[11px] font-bold leading-snug ' + (quality.flagged ? (quality.severity === 'high' ? 'text-red-800' : 'text-amber-800') : 'text-emerald-800')}>
+      <p id={helpId} className="mt-1 text-xs leading-snug text-slate-600">{tr('help', 'Describe what the picture shows so a student who cannot see it gets the same information. Keep it under 250 characters; details can go in a caption.')}</p>
+      <p id={qualityId} role="status" aria-live="polite" className={'mt-1 text-xs font-bold leading-snug ' + (quality.flagged ? (quality.severity === 'high' ? 'text-red-800' : 'text-amber-800') : 'text-emerald-800')}>
         {decorative ? '' : (!text.trim()
           ? tr('empty_warning', 'No description yet. Screen-reader users will hear nothing for this picture.')
           : quality.flagged

@@ -15,6 +15,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
@@ -660,7 +661,7 @@ describe('Sound Skills Check content: the answer does not stand out', () => {
   FORMS.forEach((f) => [5, 6].forEach((lvl) => SC.formItems(f, lvl).forEach((it) => { wanted.add(it.word); wanted.add(it.answer); })));
   const SOUNDS = {};
   for (const line of read('data/vendor/cmudict/cmudict.dict').split('\n')) {
-    const at = line.indexOf(' ');
+    const at = line.indexOf(' '); // allow-raw-slice: guarded by at > 0 on next line
     const word = at > 0 ? line.slice(0, at) : '';
     if (wanted.has(word)) SOUNDS[word] = line.slice(at + 1).replace(/#.*$/, '').trim().split(/\s+/).map((p) => p.replace(/\d/g, ''));
   }

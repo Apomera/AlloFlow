@@ -1738,7 +1738,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     }
 
     return (
-      <section data-shared-activity="true" aria-busy={busy} className="min-w-0 break-words rounded-2xl border border-sky-200 bg-gradient-to-b from-sky-50 to-white p-4 text-left" aria-label={tr("shared_activity.ui.shared", "Shared {v1}", { v1: localizedActivityTitle.toLowerCase() })}>
+      <section data-shared-activity="true" aria-busy={busy} className="min-w-0 break-words rounded-2xl border border-sky-200 bg-gradient-to-b from-sky-50 to-white p-4 text-start" aria-label={tr("shared_activity.ui.shared", "Shared {v1}", { v1: localizedActivityTitle.toLowerCase() })}>
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-700 text-xs font-black text-white" aria-hidden="true">{activityMeta.shortLabel}</div>
           <div className="min-w-0 flex-1">
@@ -1943,7 +1943,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
             )}
             {!!(summary?.rows || []).length && (
               <div className="mt-3 overflow-x-auto rounded-md" tabIndex={0} role="region" aria-label={tr("shared_activity.ui.who_chose_what", "Who chose what")}>
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-start text-xs">
                   <caption className="sr-only">{tr("shared_activity.ui.who_chose_what", "Who chose what")}</caption>
                   <thead>
                     <tr>
@@ -2065,7 +2065,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                   <div key={formItem.id} data-survey-item={formItem.id} className={`rounded-lg border px-2 py-2 ${surveyInvalidId === formItem.id ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200'}`}>
                     <p className="text-xs font-bold text-slate-800">
                       {formItem.text}
-                      {formItem.required && <><span className="ml-1 text-rose-600" title={tr("shared_activity.ui.required", "Required")} aria-hidden="true">*</span><span className="sr-only"> {tr("shared_activity.ui.required_2", "(required)")}</span></>}
+                      {formItem.required && <><span className="ms-1 text-rose-600" title={tr("shared_activity.ui.required", "Required")} aria-hidden="true">*</span><span className="sr-only"> {tr("shared_activity.ui.required_2", "(required)")}</span></>}
                     </p>
                     {formItem.type === 'likert' && (
                       <div className="mt-2">
@@ -2099,7 +2099,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                             type="button"
                             aria-pressed={ownVal(surveyAnswers, formItem.id) === option.id}
                             onClick={() => setSurveyAnswers((previous) => { const next = Object.assign(Object.create(null), previous); if (safeKey(formItem.id)) next[formItem.id] = option.id; return next; })}
-                            className={`min-h-11 rounded-md px-2 py-1.5 text-left text-xs font-bold ${ownVal(surveyAnswers, formItem.id) === option.id ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700'}`}
+                            className={`min-h-11 rounded-md px-2 py-1.5 text-start text-xs font-bold ${ownVal(surveyAnswers, formItem.id) === option.id ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700'}`}
                           >
                             {option.label}
                           </button>
@@ -2225,7 +2225,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                     </p>
                   )}
                   {resultItem.type === 'freetext' && Array.isArray(resultItem.texts) && (
-                    <ul className="mt-1 list-disc pl-4 text-xs text-slate-700">
+                    <ul className="mt-1 list-disc ps-4 text-xs text-slate-700">
                       {resultItem.texts.map((answerText, at) => <li key={at}>{answerText}</li>)}
                     </ul>
                   )}
@@ -2237,7 +2237,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
             </div>
             {!!(summary?.rows || []).length && (
               <div className="mt-3 overflow-x-auto rounded-md" tabIndex={0} role="region" aria-label={tr("shared_activity.ui.individual_responses", "Individual responses")}>
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-start text-xs">
                   <caption className="sr-only">{tr("shared_activity.ui.individual_responses", "Individual responses")}</caption>
                   <thead>
                     <tr>
@@ -2306,7 +2306,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
                     <div key={slot.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-2 py-1.5">
                       <span className={`text-xs font-bold ${gone ? 'text-slate-600 line-through' : 'text-slate-800'}`}>
                         {slot.label}
-                        <span className="ml-2 text-xs font-black uppercase tracking-wide">
+                        <span className="ms-2 text-xs font-black uppercase tracking-wide">
                           {gone ? tr("shared_activity.ui.full", "Full") : tr("shared_activity.ui.slots_left_of", "{v1} of {v2} left", { v1: slot.remaining, v2: slot.capacity })}
                         </span>
                       </span>
@@ -2389,7 +2389,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
               {!summary?.closed && (
                 <details className="mt-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700">
                   <summary className="cursor-pointer font-bold text-sky-900">{tr("shared_activity.ui.word_cloud_starters_heading", "Need a starter idea?")}</summary>
-                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-slate-700">
+                  <ul className="mt-1 list-disc space-y-0.5 ps-4 text-xs text-slate-700">
                     <li>{tr("shared_activity.ui.word_cloud_starter_key", "Name one key concept or vocabulary term that stood out.")}</li>
                     <li>{tr("shared_activity.ui.word_cloud_starter_connection", "Share a cause-and-effect pair or a connection to something you know.")}</li>
                     <li>{tr("shared_activity.ui.word_cloud_starter_wonder", "Capture one lingering question or curiosity in 2–4 words.")}</li>

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -336,7 +337,7 @@ describe('Phase 25 — Track 2: CI Workflows & Security DevTools Hardening', () 
     expect(mcpb).toContain('$PSNativeCommandUseErrorActionPreference = $true');
     expect(mcpb).toContain('timeout-minutes:');
     expect(mcpb).toContain('retention-days: 14');
-    const releaseJob = mcpb.slice(mcpb.indexOf('\n  release:'));
+    const releaseJob = mcpb.slice(indexOfOrThrow(mcpb, '\n  release:'));
     expect(releaseJob).not.toContain('actions/checkout@');
   });
 });

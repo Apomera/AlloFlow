@@ -200,6 +200,7 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>${escHtml(title)} — ${escHtml(orgName)}</title>
 <style>
   :root{--brand:${accentColor};--ink:#0f172a;--muted:#334155;--border:#cbd5e1;--input-border:#64748b;--bg:#f8fafc;--err:#991b1b;--err-bg:#fef2f2;--ok:#166534;--ok-bg:#f0fdf4;}
@@ -354,7 +355,7 @@ ${sectionsHtml}
       }
     });
     if (errors.length) {
-      errList.innerHTML = '';
+      errList.textContent = '';
       errors.forEach(e => {
         const li = document.createElement('li');
         const a = document.createElement('a');
@@ -424,7 +425,7 @@ ${sectionsHtml}
 
   form.addEventListener('reset', function(){
     form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
-    errList.innerHTML = '';
+    errList.textContent = '';
     errBox.hidden = true;
     statusBanner.hidden = true;
   });

@@ -8,6 +8,7 @@
 // vm's timeout makes the old loop a failure here, not a hung test run.
 
 import fs from 'node:fs';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
@@ -16,9 +17,9 @@ const SRC_PATH = process.env.LLM_TOKENIZER_SRC || path.join(process.cwd(), 'stem
 const SRC = fs.readFileSync(SRC_PATH, 'utf8');
 
 function run(text) {
-  const pre = SRC.slice(SRC.indexOf('var COMMON_WORDS'), SRC.indexOf('function pseudoTokenize'));
-  const a = SRC.indexOf('function pseudoTokenize(');
-  const b = SRC.indexOf('\n  }', a);
+  const pre = sliceBetween(SRC, 'var COMMON_WORDS', 'function pseudoTokenize');
+  const a = indexOfOrThrow(SRC, 'function pseudoTokenize(');
+  const b = indexOfOrThrow(SRC, '\n  }', { from: a });
   const script = pre + SRC.slice(a, b + 4) + '\nJSON.stringify(pseudoTokenize(INPUT));';
   return JSON.parse(vm.runInNewContext(script, { INPUT: text }, { timeout: 1500 }));
 }

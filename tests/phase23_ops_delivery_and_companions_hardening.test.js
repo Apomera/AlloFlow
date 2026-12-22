@@ -5,6 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(process.cwd());
@@ -180,8 +181,8 @@ describe('Phase 23 — Track 3: Companions, EdgeTTS Server & Packets Hardening',
     const html = fs.readFileSync(path.join(ROOT, 'timeline_studio/timeline_studio.html'), 'utf8');
     expect(html).toContain("frame-src 'none'");
     expect(html).toContain("u.protocol === 'http:' || u.protocol === 'https:'");
-    const fnStart = html.indexOf('function scrubTimelineObject(tl)');
-    const fnEnd = html.indexOf('window.__alloTimelineTrust =', fnStart);
+    const fnStart = indexOfOrThrow(html, 'function scrubTimelineObject(tl)');
+    const fnEnd = indexOfOrThrow(html, 'window.__alloTimelineTrust =', { from: fnStart });
     const scrub = new Function(
       'escapeTimelineText',
       'sanitizeTimelineHtmlField',

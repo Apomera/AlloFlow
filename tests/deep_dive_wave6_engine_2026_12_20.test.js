@@ -125,7 +125,8 @@ describe('Wave 6 engine wiring & integrity coverage', () => {
     const driverSrc = fs.readFileSync(path.join(ROOT, 'desktop', 'mcp', 'remediation_headless_driver.cjs'), 'utf8');
     expect(driverSrc).toContain("require('./source_masthead_extractor.cjs')");
     expect(driverSrc).toContain("process.env.ALLOFLOW_DISABLE_SOURCE_MASTHEAD !== '1'");
-    expect(driverSrc).toContain('extractMastheadFn: SourceMasthead.extractPage1MastheadFn.toString()');
-    expect(driverSrc).toContain('applyMastheadFn: SourceMasthead.applySourceMastheadToHtml.toString()');
+    expect(driverSrc).toContain('SourceMasthead.extractPage1MastheadFn');
+    expect(driverSrc).toContain('__mcpApplySourceMasthead');
+    expect(driverSrc).toContain('SourceMasthead.applySourceMastheadToHtml');
   });
 });

@@ -1,5 +1,8 @@
 {
   "raptorhunt": {
+    "flight_shortcuts_aria": "Flight shortcuts",
+    "all_flight_missions_aria": "All {n} flight missions",
+    "questions_answered_aria": "Questions answered",
     "a11y_progress": "{label} progress",
     "a11y_show_solution": "Show solution",
     "a11y_opens_in_new_tab": "{name} — opens in new tab",

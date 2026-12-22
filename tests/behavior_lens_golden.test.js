@@ -32,6 +32,7 @@ let H;
 // use MODULE_SRC.
 const __dir = dirname(fileURLToPath(import.meta.url));
 const MODULE_SRC = readFileSync(resolve(__dir, '..', 'behavior_lens_module.js'), 'utf8');
+const LEARNING_MODULE_SRC = readFileSync(resolve(__dir, '..', 'behavior_lens_learning_module.js'), 'utf8');
 
 const _origRandom = Math.random;
 const _origNow = Date.now;
@@ -422,8 +423,8 @@ describe('layer 8 — pass-3 audit regressions (2026-06-03)', () => {
   });
 
   it('Counseling-sim custom persona is sanitized before splicing into Gemini prompt', () => {
-    expect(MODULE_SRC).toMatch(/const\s+_sanitizePromptText\s*=\s*\(s,\s*maxLen\s*=\s*1500\)/);
+    expect(LEARNING_MODULE_SRC).toMatch(/const\s+_sanitizePromptText\s*=\s*\(s,\s*maxLen\s*=\s*1500\)/);
     // Must redact known injection markers and cap length.
-    expect(MODULE_SRC).toMatch(/ignore\s+\(all\s+\|previous\s+\|prior\s+\)\?instructions\?/);
+    expect(LEARNING_MODULE_SRC).toMatch(/ignore\s+\(all\s+\|previous\s+\|prior\s+\)\?instructions\?/);
   });
 });

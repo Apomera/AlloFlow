@@ -118,7 +118,7 @@ window.StemLab = window.StemLab || {
       '.theme-contrast [data-stem-tool-shell="moneyMath"] button:hover .allo-money-art{box-shadow:none!important}',
       '.theme-contrast [data-money-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}',
       '@media (prefers-reduced-motion: reduce){[data-stem-tool-shell="moneyMath"] .allo-money-placed-piece,[data-stem-tool-shell="moneyMath"] .allo-money-beacon-halo{animation:none!important}}',
-      '@media (forced-colors: active){[data-money-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-money-root] :is(button,input,select,textarea,summary,[role="progressbar"]){border-color:ButtonText!important}}'
+      '@media (forced-colors: active){[data-money-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-money-root] :is(button,input,select,textarea,summary,[role="progressbar"]){border-color:ButtonText!important}[data-money-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-money-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}'
     ].join('');
     document.head.appendChild(st);
   })();

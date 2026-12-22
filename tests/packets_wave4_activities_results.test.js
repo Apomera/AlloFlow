@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { webcrypto } from 'node:crypto';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (file) => readFileSync(file, 'utf8');
@@ -298,8 +299,8 @@ describe('Wave 4 Results Dashboard', () => {
     expect(menuLinks).toContainEqual(['packets-results.html', 'Add up results']);
     expect(menuLinks).toContainEqual(['packets-rti.html', 'RTI studies and local norms']);
     const css = read('packets-results.css');
-    expect(css.slice(css.indexOf('@media print'))).toMatch(/\.check-missed-fold > summary/);
-    expect(css.slice(0, css.indexOf('@media print'))).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(css.slice(indexOfOrThrow(css, '@media print'))).toMatch(/\.check-missed-fold > summary/);
+    expect(css.slice(0, indexOfOrThrow(css, '@media print'))).not.toMatch(/#[0-9a-f]{3,8}\b/i);
 
     const page = openResultsPage();
     await page.drop([
@@ -796,7 +797,7 @@ describe('Wave 4 Verify Page CSS', () => {
     expect(css).not.toContain('.part-it .actions');
     expect(css).toContain('.verdict .actions { margin-top: 1rem; padding-top: 0; border-top: 0; }');
     expect(css).toContain('.verdict .actions .btn { flex: 1 1 100%; }');
-    const printBlock = css.slice(css.indexOf('@media print'));
+    const printBlock = css.slice(indexOfOrThrow(css, '@media print'));
     expect(printBlock).toContain('.report + .report { break-before: page; }');
   });
 });

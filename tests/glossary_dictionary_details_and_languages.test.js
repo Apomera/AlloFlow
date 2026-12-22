@@ -6,6 +6,7 @@
 //  - "Add a language": a hand-typed translation column that flows into every language consumer.
 // Runs the built modules with the real Word Sounds syllable/stress data and a fake dictionary bank.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
@@ -564,10 +565,7 @@ describe('offline pictures for glossaries made without AI', () => {
     expect(pictures.creditBand).toBe(48);
     // The dispatcher's own picture step, sliced from its source (not edited here).
     const dispatcher = readFileSync(REPO + '/generate_dispatcher_source.jsx', 'utf8');
-    const start = dispatcher.indexOf('async function attachOfflineGlossaryPictures(');
-    const end = dispatcher.indexOf('\nfunction normalizeGenerationSeed(', start);
-    expect(start > 0 && end > start, 'the dispatcher picture step is where expected').toBe(true);
-    const attach = new Function(dispatcher.slice(start, end) + '\nreturn attachOfflineGlossaryPictures;')();
+    const attach = new Function(sliceBetween(dispatcher, 'async function attachOfflineGlossaryPictures(', '\nfunction normalizeGenerationSeed(', { file: 'generate_dispatcher_source.jsx' }) + '\nreturn attachOfflineGlossaryPictures;')();
     // No picture scripts to fetch in jsdom: the shared modules are already "loaded".
     const matcher = { matchWord: ({ word }) => (word === 'leaf' ? { svg: '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>', matchTier: 'exact', set: 'mulberry', word } : { svg: '<svg/>', matchTier: 'search', word }) };
     Object.assign(window.AlloModules, { WordSoundsSymbols: { ready: () => true }, ReadingSymbolsExt: { load: () => Promise.resolve() }, WordPictureSemantic: {}, WordPictureMatcher: matcher });
@@ -601,9 +599,7 @@ describe('host: syllable table pinned by content, dictionary cache listed as a c
     expect(anti.indexOf('var pluginContentPins = {')).toBeGreaterThan(anti.indexOf("var pluginCdnBase = usesLocalModuleAssets ? './' : 'https://alloflow-cdn.pages.dev/';"));
   });
   it('the storage review counts allo_dict_ word data in its own "Word data for glossaries" row, never in another category', () => {
-    const start = anti.indexOf('const ALLO_STORAGE_INVENTORY = (() => {');
-    const end = anti.indexOf('\nconst _alloCreateDefaultStudentProjectSettings', start);
-    const inventory = new Function(anti.slice(start, end) + '\nreturn ALLO_STORAGE_INVENTORY;')();
+    const inventory = new Function(sliceBetween(anti, 'const ALLO_STORAGE_INVENTORY = (() => {', '\nconst _alloCreateDefaultStudentProjectSettings', { file: 'AlloFlowANTI.txt' }) + '\nreturn ALLO_STORAGE_INVENTORY;')();
     ['allo_dict_classify', 'allo_dict_progress', 'allo_dict_draft', 'allo_dict_habitat'].forEach((key) => expect(inventory.categoryForKey(key), key).toBe('reclaimable'));
     const keys = ['allo_dict_habitat', 'allo_dict_classify'];
     const storage = { length: keys.length, key: (i) => keys[i], getItem: () => '{"word":"x","meanings":[]}' };

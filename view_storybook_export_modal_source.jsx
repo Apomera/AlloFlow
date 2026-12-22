@@ -419,7 +419,7 @@ function StorybookExportModal({
               <span className="flex flex-wrap items-center gap-2 font-bold">
                 <span>{tx('adventure.storybook_include_narration', 'Include narrated TTS audio')}</span>
                 {includeNarration && (
-                  <span data-storybook-narration-badge="true" className="inline-flex items-center rounded-full border border-indigo-300 bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-800">
+                  <span data-storybook-narration-badge="true" className="inline-flex items-center rounded-full border border-indigo-300 bg-white px-2 py-0.5 text-xs font-bold text-indigo-800">
                     {tx('adventure.storybook_narration_on', 'Narration ON')}
                   </span>
                 )}
@@ -429,7 +429,7 @@ function StorybookExportModal({
               </span>
             </label>
           </div>
-          <div data-storybook-export-summary="true" className="mt-3 pt-2.5 border-t border-indigo-200/80 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-slate-700">
+          <div data-storybook-export-summary="true" className="mt-3 pt-2.5 border-t border-indigo-200/80 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-700">
             <span className="text-slate-600 font-bold">{tx('adventure.storybook_included_label', 'Included:')}</span>
             {includeNarration ? (
               <>

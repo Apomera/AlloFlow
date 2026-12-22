@@ -3773,7 +3773,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
                                               probeBtn.textContent = _alloS2T("misc_modals.ui.run_local_model_check", "Run local model check");
                                           }
                                       }}
-                                      className="min-h-9 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-60"
+                                      className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-60"
                                   >{_alloS2T("misc_modals.ui.run_local_model_check", "Run local model check")}</button>
                               </div>
                               <p id="ai-backend-local-probe-result" role="status" aria-live="polite" className="text-xs text-indigo-900 leading-relaxed">
@@ -3832,7 +3832,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
                     <div className="mt-2 bg-emerald-50 p-2 rounded-lg border border-emerald-100">
                         <p className="text-xs text-emerald-800 font-medium leading-relaxed">
                             <strong>{_alloS2T("misc_modals.ui.auto", "Auto:")}</strong> {_alloS2T("misc_modals.ui.gemini_voices_for_cloud_backends_edge", "Gemini voices for cloud backends, Edge TTS voices for local backends. Narrator voice selection is in the header bar (🎧 button).")}</p>
-                        <p className="text-[11px] text-emerald-800 mt-1">
+                        <p className="text-xs text-emerald-800 mt-1">
                             <strong>{t('ai_backend.local_cascade_label') || 'Local cascade:'}</strong> {_alloS2T("misc_modals.ui.kokoro_8880_8_langs_edge_tts", "Kokoro (:8880, 8 langs) → Edge TTS (:5500, 40+ langs) → Browser fallback")}</p>
                     </div>
                 </div>
@@ -3862,7 +3862,7 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
                         <option value="off">{_alloS2T("misc_modals.ui.off_disable_image_generation", "🚫 Off (disable image generation)")}</option>
                     </select>
                     <div className="mt-2">
-                        <label htmlFor="ai-backend-image-apikey" className="block text-[11px] font-bold text-slate-600 mb-1">
+                        <label htmlFor="ai-backend-image-apikey" className="block text-xs font-bold text-slate-600 mb-1">
                             {_alloS2T("misc_modals.ui.separate_image_api_key_optional", "Separate Image API Key (optional — e.g. Claude text + Gemini or OpenAI images)")}
                         </label>
                         <input
@@ -3875,13 +3875,13 @@ function AIBackendModalBody(props) { if (props && typeof props.t === 'function')
                                 const current = readAIBackendConfig();
                                 writeAIBackendConfig({ ...current, imageApiKey: e.target.value.trim() }, { preserveValidation: true });
                             }}
-                            className="w-full min-h-10 px-2.5 py-1.5 border-2 border-slate-200 rounded-xl focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 outline-none text-xs font-mono text-slate-700 bg-white"
+                            className="w-full min-h-11 px-2.5 py-1.5 border-2 border-slate-200 rounded-xl focus:border-amber-500 focus:ring-4 focus:ring-amber-500/20 outline-none text-xs font-mono text-slate-700 bg-white"
                         />
                     </div>
                     <div className="mt-2 bg-amber-50 p-2 rounded-lg border border-amber-100">
                         <p className="text-xs text-amber-900 font-medium leading-relaxed">
                             <strong>{_alloS2T("misc_modals.ui.imagen", "Imagen:")}</strong> {_alloS2T("misc_modals.ui.google_cloud_requires_blaze_plan_high", "Google Cloud (requires Blaze plan). High quality, fast.")}</p>
-                        <p className="text-[11px] text-amber-800 mt-1">
+                        <p className="text-xs text-amber-800 mt-1">
                             <strong>{_alloS2T("misc_modals.ui.sana_sprint_flux", "SANA-Sprint / FLUX:")}</strong> {_alloS2T("misc_modals.ui.self_hosted_local_gpu_image_servers", "Self-hosted local GPU image servers (managed in Desktop Command Center or at localhost:7860). No cloud dependency.")}</p>
                     </div>
                 </div>

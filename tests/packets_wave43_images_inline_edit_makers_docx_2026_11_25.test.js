@@ -15,6 +15,7 @@ import { webcrypto } from 'node:crypto';
 import { resolve } from 'node:path';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (rel) => readFileSync(resolve(process.cwd(), rel), 'utf8');
@@ -454,7 +455,7 @@ describe('Wave 43A: Inline item prompt editing, Up/Down item reordering & Editab
     expect(vocabPreviewText).toContain('The hawk is a fast');
     expect(vocabPreviewText).toContain('in the sky.');
     expect(vocabPreviewText.indexOf('The hawk is a fast')).toBeLessThan(vocabPreviewText.indexOf('A pond is a frog'));
-    const part1Text = vocabPreviewText.slice(vocabPreviewText.indexOf('Part 1'));
+    const part1Text = vocabPreviewText.slice(indexOfOrThrow(vocabPreviewText, 'Part 1'));
     expect(part1Text.indexOf('predator')).toBeLessThan(part1Text.indexOf('habitat'));
 
     // HTML <template> round-trip

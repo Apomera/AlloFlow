@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const read = (p) => readFileSync(p, 'utf8');
 
@@ -55,9 +56,9 @@ describe('Phase 11 Wave 1 — UI/UX simplification without losing functionality'
 
   it('fixes Project Settings presetMatches(), folds Work Story/BYOK into disclosure, and stays hook-free', () => {
     const src = read('view_project_settings_source.jsx');
-    const viewBody = src.slice(src.indexOf('function ProjectSettingsView'));
+    const viewBody = src.slice(indexOfOrThrow(src, 'function ProjectSettingsView'));
     expect(viewBody).not.toMatch(/\buse(?:State|Effect|Ref|Memo|Callback)\s*\(/);
-    const presetBlock = src.slice(src.indexOf('var presetMatches ='), src.indexOf('var applyPreset ='));
+    const presetBlock = src.slice(indexOfOrThrow(src, 'var presetMatches ='), indexOfOrThrow(src, 'var applyPreset ='));
     expect(presetBlock).not.toContain('workStoryEnabled');
     expect(src).toMatch(/Work Story &(?:amp;)? adult BYOK AI options/);
     expect(src).toContain('School connections stay on this device.');
@@ -250,8 +251,8 @@ describe('Phase 11 Wave 3 — Hub bugfixes, AI gating, IME/contrast & CI hygiene
   it('maintains 4-way deployment mirror parity and host manifest SRI alignment for all 26 modified deliverables', () => {
     const anti = read('AlloFlowANTI.txt');
     const marker = 'const _alloBrowserDeliveryManifest = (() => {\n  const manifest = ';
-    const start = anti.indexOf(marker) + marker.length;
-    const manifest = JSON.parse(anti.slice(start, anti.indexOf(';\n', start)));
+    const start = indexOfOrThrow(anti, marker) + marker.length;
+    const manifest = JSON.parse(anti.slice(start, indexOfOrThrow(anti, ';\n', { from: start })));
 
     for (const rel of PHASE11_MODULES) {
       const rootBuf = readFileSync(rel);

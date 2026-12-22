@@ -3,6 +3,7 @@
 // (a fake plugin window, or tutor_plugin.html over a fake iframe-phone).
 // DL_HUNT_DIR points at start copies for the fail-first run.
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
@@ -378,7 +379,7 @@ describe('the chooser and the prediction keep the student\'s place', () => {
 
 describe('phones', () => {
   it('primary controls are 44 px at <= 480 px', () => {
-    const css = page.slice(page.indexOf('<style>'), page.indexOf('</style>'));
+    const css = sliceBetween(page, '<style>', '</style>');
     const rule = /@media \(max-width: 480px\) \{ button, \.inv-body \.opt, [^}]*\{ min-height: 44px; \} \}/;
     expect(rule.test(css)).toBe(true);
   });
@@ -463,10 +464,8 @@ describe('column alignment on the way to CODAP', () => {
   it('object rows and the plugin side still line up', async () => {
     const res = api.normalizeDataset({ title: 'x', attributes: [{ name: 'A' }, { name: 'B' }], rows: [{ A: 1, B: 2 }] });
     expect(res.dataset.rows).toEqual([[1, 2]]);
-    const start = plugin.indexOf('// == dataset prep start');
-    const end = plugin.indexOf('// == dataset prep end ==');
     const sandbox = {};
-    vm.runInNewContext(plugin.slice(start, end) + '\nthis.prepareDataset = prepareDataset;', sandbox);
+    vm.runInNewContext(sliceBetween(plugin, '// == dataset prep start', '// == dataset prep end ==') + '\nthis.prepareDataset = prepareDataset;', sandbox);
     const prepared = sandbox.prepareDataset({ title: 'x', attributes: [{ name: 'A' }, { name: '' }, { name: 'C' }], rows: [[1, 2, 3]] }, []);
     expect(JSON.parse(JSON.stringify(prepared.items))).toEqual([{ A: 1, C: 3 }]);
   });

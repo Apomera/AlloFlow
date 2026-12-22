@@ -102,8 +102,8 @@ describe('Wave 20: Browser Remediation Studio PDF/UA-2 UI & diagnostics', () => 
   });
 });
 
-describe('Wave 20/37: Local MCP v0.15.0 version & release parity', () => {
-  it('aligns connector_version, launcher, runtime, runtime lockfile, MCPB manifest, and MCPB_RELEASE.md on 0.15.0', () => {
+describe('Wave 20/37/40: Local MCP v0.16.0 version & release parity', () => {
+  it('aligns connector_version, launcher, runtime, runtime lockfile, MCPB manifest, and MCPB_RELEASE.md on 0.16.0', () => {
     const connectorVersion = require('../desktop/mcp/connector_version.cjs');
     const launcherPkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'desktop/mcp/launcher/package.json'), 'utf8'));
     const runtimePkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'desktop/mcp/runtime/package.json'), 'utf8'));
@@ -111,13 +111,14 @@ describe('Wave 20/37: Local MCP v0.15.0 version & release parity', () => {
     const { buildManifest } = require('../desktop/mcp/build_mcpb.cjs');
     const releaseNotes = fs.readFileSync(path.join(REPO_ROOT, 'desktop/mcp/MCPB_RELEASE.md'), 'utf8');
 
-    expect(connectorVersion).toBe('0.15.0');
-    expect(launcherPkg.version).toBe('0.15.0');
-    expect(runtimePkg.version).toBe('0.15.0');
-    expect(runtimeLock.version).toBe('0.15.0');
-    expect(runtimeLock.packages[''].version).toBe('0.15.0');
-    expect(buildManifest().version).toBe('0.15.0');
+    expect(connectorVersion).toBe('0.16.0');
+    expect(launcherPkg.version).toBe('0.16.0');
+    expect(runtimePkg.version).toBe('0.16.0');
+    expect(runtimeLock.version).toBe('0.16.0');
+    expect(runtimeLock.packages[''].version).toBe('0.16.0');
+    expect(buildManifest().version).toBe('0.16.0');
 
+    expect(releaseNotes).toContain("## What's new in 0.16.0");
     expect(releaseNotes).toContain("## What's new in 0.15.0");
     expect(releaseNotes).toContain("## What's new in 0.14.0");
     expect(releaseNotes).toContain("## What's new in 0.13.8");
@@ -130,7 +131,7 @@ describe('Wave 20/37: Local MCP v0.15.0 version & release parity', () => {
     expect(releaseNotes).toContain('sampling/createMessage');
   });
 
-  it('announces 0.15.0 from the live stdio MCP server initialize handshake', async () => {
+  it('announces 0.16.0 from the live stdio MCP server initialize handshake', async () => {
     const serverEntry = path.join(REPO_ROOT, 'desktop/mcp/alloflow-remediation-mcp-stdio.cjs');
     const child = spawn(process.execPath, [serverEntry], {
       stdio: ['pipe', 'pipe', 'pipe'],
@@ -161,7 +162,7 @@ describe('Wave 20/37: Local MCP v0.15.0 version & release parity', () => {
       });
 
       expect(reply.result.serverInfo.name).toBe('alloflow-remediation');
-      expect(reply.result.serverInfo.version).toBe('0.15.0');
+      expect(reply.result.serverInfo.version).toBe('0.16.0');
     } finally {
       try { child.kill(); } catch (_) {}
     }

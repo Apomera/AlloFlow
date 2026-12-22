@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -9,8 +10,7 @@ const React = require('../desktop/web-app/node_modules/react');
 const readSrc = (rel) => readFileSync(resolve(process.cwd(), rel), 'utf8');
 
 function extractBlock(src, startMarker) {
-  const start = src.indexOf(startMarker);
-  if (start < 0) throw new Error('Start marker not found: ' + startMarker);
+  const start = indexOfOrThrow(src, startMarker);
   // Skip parameter list `(...)` if marker opens a function header so destructured params don't confuse `{`
   let searchFrom = start + startMarker.length;
   if (startMarker.endsWith('(')) {
@@ -58,8 +58,7 @@ function extractBlock(src, startMarker) {
 }
 
 function extractSlice(src, startMarker, endMarker) {
-  const start = src.indexOf(startMarker);
-  if (start < 0) throw new Error('Start marker not found: ' + startMarker);
+  const start = indexOfOrThrow(src, startMarker);
   const end = endMarker ? src.indexOf(endMarker, start + startMarker.length) : src.length;
   if (end < 0) throw new Error('End marker not found: ' + endMarker);
   return src.slice(start, end);
@@ -91,7 +90,7 @@ describe('Bug Sweep Wave 7 (2026-11-20) — 55 Fixes Regression Suite', () => {
       expect(demoFn).toContain('Array.isArray(parsed.scores)');
 
       // #9 [Student] substitution in discrepanciesBySection
-      const discIdx = src.indexOf('const discrepanciesBySection = useMemo(');
+      const discIdx = indexOfOrThrow(src, 'const discrepanciesBySection = useMemo(');
       const discSlice = src.slice(discIdx, discIdx + 1200);
       expect(discSlice).toContain('effectiveStudentName');
       expect(discSlice).toMatch(/replace\(\/\\\[Student\\\]\/g/);

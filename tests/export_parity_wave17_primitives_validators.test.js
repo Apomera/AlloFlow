@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -172,9 +173,7 @@ describe('Wave 17 — Canonical AlloExportPrimitives, CI Hygiene Gate & Structur
 
   it('validates real RFC 5545 ICS calendar and formula-safe CSV exports from sped_timelines', () => {
     const src = fs.readFileSync(path.join(ROOT, 'sped_timelines_source.jsx'), 'utf8');
-    const start = src.indexOf('const SPED_TYPES =');
-    const end = src.indexOf('function SpedTimelinesPanel');
-    const { spedIcs, spedCsv } = new Function(src.slice(start, end) + '\nreturn { spedIcs, spedCsv };')();
+    const { spedIcs, spedCsv } = new Function(sliceBetween(src, 'const SPED_TYPES =', 'function SpedTimelinesPanel', { file: 'sped_timelines_source.jsx' }) + '\nreturn { spedIcs, spedCsv };')();
     expect(typeof spedIcs).toBe('function');
     const ics = spedIcs([
       {
@@ -201,9 +200,7 @@ describe('Wave 17 — Canonical AlloExportPrimitives, CI Hygiene Gate & Structur
 
   it('validates real WebVTT caption format from whiteboard/whiteboard.html', () => {
     const src = fs.readFileSync(path.join(ROOT, 'whiteboard/whiteboard.html'), 'utf8');
-    const start = src.indexOf('  var REC_W = 1280, REC_H = 720;');
-    const end = src.indexOf('  var recordBusy = false;');
-    const { buildVtt } = new Function('E', src.slice(start, end) + '\nreturn { buildVtt };')({ convertToExcalidrawElements: (s) => s });
+    const { buildVtt } = new Function('E', sliceBetween(src, '  var REC_W = 1280, REC_H = 720;', '  var recordBusy = false;', { file: 'whiteboard/whiteboard.html' }) + '\nreturn { buildVtt };')({ convertToExcalidrawElements: (s) => s });
     const vtt = buildVtt([
       { start: 0, end: 2.5, text: 'Step 1: Draw the base rectangle.' },
       { start: 2.5, end: 5.25, text: 'Step 2: Label width and height.' },

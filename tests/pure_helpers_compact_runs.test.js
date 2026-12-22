@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const PH = () => window.AlloModules.PureHelpers;
 
@@ -78,8 +79,8 @@ describe('PureHelpers compact run records', () => {
 describe('host persistence with deferred PureHelpers', () => {
   const host = readFileSync('AlloFlowANTI.txt', 'utf8');
   const slice = (start, end) => {
-    const i = host.indexOf(start);
-    const j = host.indexOf(end, i);
+    const i = indexOfOrThrow(host, start);
+    const j = indexOfOrThrow(host, end, { from: i });
     if (i < 0 || j < 0) throw Error(start);
     return host.slice(i, j);
   };

@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -12,10 +13,7 @@ import { resolve } from 'node:path';
 const anti = readFileSync('AlloFlowANTI.txt', 'utf8').replace(/\r\n/g, '\n');
 const createHostHandlers = new Function(readFileSync(process.env.ANALYSIS_UNDO_HOST || 'host_handlers_source.jsx', 'utf8') + '\nreturn createHostHandlers;')();
 function actual(name, end, scope) {
-  const start = anti.indexOf('  const ' + name + ' =');
-  const finish = anti.indexOf(end, start);
-  if (start < 0 || finish < 0) throw new Error('Missing host callback boundary: ' + name);
-  return new Function(...Object.keys(scope), anti.slice(start, finish) + '\nreturn ' + name + ';')(...Object.values(scope));
+  return new Function(...Object.keys(scope), sliceBetween(anti, '  const ' + name + ' =', end, { file: 'AlloFlowANTI.txt', label: name }) + '\nreturn ' + name + ';')(...Object.values(scope));
 }
 afterEach(() => { if (window.AlloModules) delete window.AlloModules.InstructionalContext; });
 

@@ -1,4 +1,5 @@
 import { loadAlloModule } from './setup.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -20,9 +21,8 @@ beforeAll(() => {
 });
 
 function historyProps(source, history, isTeacherMode, appendItem) {
-  const helpers = source.slice(source.indexOf('  const linguaRecords ='), source.indexOf('  const [pendingLinguaSource,'));
-  const start = source.indexOf('...LinguaPractice.createHistoryProps(');
-  const call = source.slice(start + 3, source.indexOf('}),', start) + 2);
+  const helpers = sliceBetween(source, '  const linguaRecords =', '  const [pendingLinguaSource,');
+  const call = sliceBetween(source, '...LinguaPractice.createHistoryProps(', '}),', { includeEnd: true }).slice(3, -1);
   const api = window.AlloModules.LinguaPractice;
   const invoke = new Function('history', 'isTeacherMode', 'studentNickname', 'setHistory', 'LinguaPractice', helpers + 'return ' + call);
   return invoke(history, isTeacherMode, 'Sky', update => appendItem(update([])[0]), api);

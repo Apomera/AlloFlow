@@ -28,7 +28,7 @@ function hubRules(startRe, endMarker) {
 }
 const HC_RULES = hubRules(/\} else if \(isContrast\) \{\s*s\.textContent = \[/, '].join(');
 const DARK_RULES = hubRules(/if \(isDark\) \{\s*s\.textContent = \[/, '].map(function (rule) {').map((rule) => {
-  const brace = rule.indexOf('{');
+  const brace = rule.indexOf('{'); // allow-raw-slice: CSS rule delimiter split
   return rule.slice(0, brace).split(',').map((sel) => sel.trim() + ':not([data-stem-tool-surface]:not([data-stem-dark-remap]) *)').join(', ') + ' ' + rule.slice(brace);
 });
 const THEME_VARS = ':root{--allo-stem-canvas:#f8fafc;--allo-stem-text:#0f172a}.theme-dark{--allo-stem-canvas:#0f172a;--allo-stem-text:#e2e8f0}.theme-contrast{--allo-stem-canvas:#000000;--allo-stem-text:#ffff00}';

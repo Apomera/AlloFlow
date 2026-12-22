@@ -19,6 +19,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
@@ -29,13 +30,13 @@ const E = require('../stem_lab/stem_lumen_evidence.js');
 
 function loaderFactorySource() {
   const shell = fs.readFileSync(process.env.RAG_TEST_ANTI || 'AlloFlowANTI.txt', 'utf8').replace(/\r\n?/g, '\n');
-  const start = shell.indexOf('function makeEnsureLoader(');
-  const end = shell.indexOf('\n      }\n\n      window.__alloEnsureStemPluginsLoaded', start);
+  const start = indexOfOrThrow(shell, 'function makeEnsureLoader(');
+  const end = indexOfOrThrow(shell, '\n      }\n\n      window.__alloEnsureStemPluginsLoaded', { from: start });
   if (start < 0 || end < 0) throw new Error('Could not extract the production plugin loader');
   // The loader versions each plugin URL from the host's content-pin table (large data files
   // keep one content-hash URL); take the host's own declaration with it.
-  const pinsStart = shell.indexOf('    var pluginContentPins = {');
-  const pinsEnd = shell.indexOf('};\n', pinsStart);
+  const pinsStart = indexOfOrThrow(shell, '    var pluginContentPins = {');
+  const pinsEnd = indexOfOrThrow(shell, '};\n', { from: pinsStart });
   if (pinsStart < 0 || pinsEnd < 0 || pinsStart > start) throw new Error('Could not extract the production plugin content pins');
   return shell.slice(pinsStart, pinsEnd + 2) + '\n' + shell.slice(start, end + '\n      }'.length);
 }

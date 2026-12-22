@@ -4,6 +4,7 @@
 // hands it to the file; every other take-home activity already requires its spoken instruction.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const core = new Function(readFileSync('word_sounds_core.js', 'utf8') + ';return createWordSoundsCore();')();
 delete window.AlloWordSoundsTakeHome;
@@ -43,7 +44,7 @@ describe('take-home Read & Match instruction', () => {
     expect(allSame.exceptions[0].missing).toContain('the pictures to choose from are one picture');
   });
   it('the download makes the clip only when Read & Match is chosen and the lesson lacks it, and never blocks the file', () => {
-    const at = MODULE.indexOf('const decodingPrompt = "Read the word, then tap its picture!";');
+    const at = indexOfOrThrow(MODULE, 'const decodingPrompt = "Read the word, then tap its picture!";');
     expect(at).toBeGreaterThan(0);
     const block = MODULE.slice(at, at + 1400);
     expect(block).toContain('takeHomeChosen(lib.activities()).includes("decoding")');

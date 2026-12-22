@@ -3918,7 +3918,7 @@ function ConceptQuestSolo({
     key: role.id,
     "aria-pressed": setupRole === role.id,
     onClick: () => setSetupRole(role.id),
-    className: buttonClass + ' border-2 p-4 text-left ' + (setupRole === role.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-400 bg-white')
+    className: buttonClass + ' border-2 p-4 text-start ' + (setupRole === role.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-400 bg-white')
   }, /*#__PURE__*/React.createElement("span", {
     className: "block text-lg"
   }, /*#__PURE__*/React.createElement("span", {
@@ -4146,7 +4146,7 @@ function ConceptQuestSolo({
       "data-solo-travel": id,
       disabled: locked,
       onClick: () => travel(id),
-      className: buttonClass + ' border-2 border-indigo-400 bg-white text-left hover:bg-indigo-50'
+      className: buttonClass + ' border-2 border-indigo-400 bg-white text-start hover:bg-indigo-50'
     }, /*#__PURE__*/React.createElement("span", {
       className: "flex items-center justify-between gap-2"
     }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("span", {
@@ -4223,7 +4223,7 @@ function ConceptQuestSolo({
         abilityId: ability.id
       }),
       "aria-pressed": active.abilityId === ability.id,
-      className: buttonClass + ' border-2 p-3 text-left ' + (active.abilityId === ability.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-400 bg-white')
+      className: buttonClass + ' border-2 p-3 text-start ' + (active.abilityId === ability.id ? 'border-indigo-600 bg-indigo-50' : 'border-slate-400 bg-white')
     }, /*#__PURE__*/React.createElement("span", {
       className: "flex flex-wrap items-center justify-between gap-1"
     }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("span", {

@@ -10,6 +10,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (f) => fs.readFileSync(f, 'utf8');
@@ -564,7 +565,7 @@ describe('F4 & F5: FluencyMaze Explorer win revisit, double-submit, blank input,
   it('F5: MathFluencySession clears autoAdvanceTimerRef synchronously and SymbolRunnerPanel preserves raw.credit', () => {
     const src = read('math_fluency_module.js');
     // Verify synchronous clearTimeout inside MathFluencySession.submitAnswer
-    const submitIdx = src.indexOf('var submitAnswer = useCallback(function (skip) {');
+    const submitIdx = indexOfOrThrow(src, 'var submitAnswer = useCallback(function (skip) {');
     expect(submitIdx).toBeGreaterThan(0);
     const submitSnippet = src.slice(submitIdx, submitIdx + 360);
     expect(submitSnippet).toContain('if (autoAdvanceTimerRef.current) { clearTimeout(autoAdvanceTimerRef.current); autoAdvanceTimerRef.current = null; }');
@@ -794,8 +795,8 @@ describe('F7 & F8: packets_verify_core SVG fail-closed, video: false positive, s
     });
     // Inject a diagram metadata entry in manifest.pictures (matching word_sounds_packet_builder.js pictureFacts.diagram)
     const open = '<script type="application/json" id="packet-manifest">';
-    const at = built.html.indexOf(open) + open.length;
-    const end = built.html.indexOf('</script>', at);
+    const at = indexOfOrThrow(built.html, open) + open.length;
+    const end = indexOfOrThrow(built.html, '</script>', { from: at });
     const man = JSON.parse(built.html.slice(at, end));
     man.pictures = Object.assign({}, man.pictures, {
       diagram: { set: 'AlloFlow Curriculum Diagrams', license: 'AGPL-3.0', words: 2 },

@@ -18,6 +18,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { transformSync } from '@babel/core';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const React = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react'));
@@ -28,12 +29,12 @@ const anti = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
 const analytics = readFileSync(resolve(process.cwd(), 'student_analytics_module.js'), 'utf8');
 
 const between = (source, start, end) => {
-  const from = source.indexOf(start), to = source.indexOf(end, from + start.length);
+  const from = indexOfOrThrow(source, start), to = indexOfOrThrow(source, end, { from: from + start.length });
   if (from < 0 || to < 0) throw new Error('Missing source boundary: ' + start + ' / ' + end);
   return source.slice(from, to);
 };
 const braceBlock = (source, marker) => {
-  const at = source.indexOf(marker);
+  const at = indexOfOrThrow(source, marker);
   if (at < 0) throw new Error('Missing: ' + marker);
   const open = source.indexOf('{', at);
   let depth = 0;

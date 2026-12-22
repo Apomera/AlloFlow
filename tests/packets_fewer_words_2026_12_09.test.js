@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const tool = require('../dev-tools/make_word_sounds_packet.cjs');
@@ -374,7 +375,7 @@ describe('in every file: one direction, one answer, no adult words', () => {
 
 describe('the maker: "Fewer words on screen"', () => {
   const MAKER = read('packets-make.js'), PAGE = read('packets-make.html');
-  const fn = (name) => { const start = MAKER.indexOf('\n  function ' + name + '('); return MAKER.slice(start, MAKER.indexOf('\n  }\n', start) + 4); };
+  const fn = (name) => { const start = indexOfOrThrow(MAKER, '\n  function ' + name + '('); return MAKER.slice(start, indexOfOrThrow(MAKER, '\n  }\n', { from: start }) + 4); };
 
   it('a checkbox in step 3, on by default', () => {
     const doc = new JSDOM(PAGE).window.document, box = doc.getElementById('f-fewer-words');

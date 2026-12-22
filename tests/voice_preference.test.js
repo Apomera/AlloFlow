@@ -7,16 +7,17 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const COPIES = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt'];
 const read = (f) => readFileSync(f, 'utf-8');
 const header = read('view_header_source.jsx');
-const voiceHelpers = header.slice(header.indexOf('const _hdrVoiceSamples'), header.indexOf('function _hdrHardAiPolicyBlocked'));
-const previewCode = header.slice(header.indexOf('  const requestVoicePreviewAudio'), header.indexOf('  const piperIsSaved ='));
+const voiceHelpers = header.slice(indexOfOrThrow(header, 'const _hdrVoiceSamples'), indexOfOrThrow(header, 'function _hdrHardAiPolicyBlocked'));
+const previewCode = header.slice(indexOfOrThrow(header, '  const requestVoicePreviewAudio'), indexOfOrThrow(header, '  const piperIsSaved ='));
 // 2026-12-14: 47369aed58 sends the preview toasts through the header's own tr(key, fallback, params),
 // so the harness runs the real tr with a t() that has no translation (it echoes the key).
 const trStart = header.indexOf('  const tr = (key, fallback, params) => {');
-const trEnd = header.indexOf('  const chooseVoiceInputEngine', trStart);
+const trEnd = indexOfOrThrow(header, '  const chooseVoiceInputEngine', { from: trStart });
 if (trStart === -1 || trEnd < trStart) throw new Error('missing header tr helper');
 const trCode = header.slice(trStart, trEnd);
 
@@ -57,7 +58,7 @@ describe('saved narration voice survives a refresh', () => {
   it('a Kokoro voice is valid in Canvas without consulting a catalog', () => {
     for (const f of COPIES) {
       const app = read(f);
-      const canvas = app.slice(app.indexOf('if (_isCanvasEnv) {'), app.indexOf("return 'Kore'; // Gemini TTS default"));
+      const canvas = app.slice(indexOfOrThrow(app, 'if (_isCanvasEnv) {'), indexOfOrThrow(app, "return 'Kore'; // Gemini TTS default"));
       // Shape test, not catalog test: the engine is local and needs no backend.
       expect(canvas, f).toContain('if (/^(af_|am_|bf_|bm_)/.test(saved)) return saved;');
       // And it must be checked BEFORE the catalog lookups that were the bug.
@@ -68,7 +69,7 @@ describe('saved narration voice survives a refresh', () => {
   it('a partially-loaded catalog never discards a stored preference', () => {
     for (const f of COPIES) {
       const app = read(f);
-      const canvas = app.slice(app.indexOf('if (_isCanvasEnv) {'), app.indexOf("return 'Kore'; // Gemini TTS default"));
+      const canvas = app.slice(indexOfOrThrow(app, 'if (_isCanvasEnv) {'), indexOfOrThrow(app, "return 'Kore'; // Gemini TTS default"));
       expect(canvas, f).toContain('if (AVAILABLE_VOICES.length === 0 || KOKORO_VOICES.length === 0) return saved;');
     }
   });
@@ -98,8 +99,8 @@ describe('saved narration voice survives a refresh', () => {
   it('accepts a saved browser/device voice on refresh in both Canvas and non-Canvas modes', () => {
     for (const f of [...COPIES, 'desktop/web-app/src/App.jsx']) {
       const app = read(f);
-      const canvas = app.slice(app.indexOf('if (_isCanvasEnv) {'), app.indexOf("return 'Kore'; // Gemini TTS default"));
-      const nonCanvas = app.slice(app.indexOf("const isLocalBackend = !!(cfg?.backend && cfg.backend !== 'gemini');"), app.indexOf("if (_isDesktopBundledApp) return 'af_heart';"));
+      const canvas = app.slice(indexOfOrThrow(app, 'if (_isCanvasEnv) {'), indexOfOrThrow(app, "return 'Kore'; // Gemini TTS default"));
+      const nonCanvas = app.slice(indexOfOrThrow(app, "const isLocalBackend = !!(cfg?.backend && cfg.backend !== 'gemini');"), indexOfOrThrow(app, "if (_isDesktopBundledApp) return 'af_heart';"));
       expect(canvas, f).toContain("if (saved === 'browser') return saved;");
       expect(nonCanvas, f).toContain("if (saved === 'browser') return saved;");
     }
@@ -119,7 +120,7 @@ describe('saved narration voice survives a refresh', () => {
     for (const f of COPIES) {
       const app = read(f);
       expect(app, f).toContain('const _isIOSCanvasEnv = (() => {');
-      const loader = app.slice(app.indexOf('window.__loadKokoroTTS = async'), app.indexOf('window.__loadPiperTTS = async'));
+      const loader = app.slice(indexOfOrThrow(app, 'window.__loadKokoroTTS = async'), indexOfOrThrow(app, 'window.__loadPiperTTS = async'));
       expect(loader, f).toContain("window.__kokoroTTSUnavailableReason = 'ios-canvas'");
       expect(loader.indexOf('if (_isIOSCanvasEnv)')).toBeLessThan(loader.indexOf('window._kokoroTTS?.ready'));
     }
@@ -165,7 +166,7 @@ describe('voice output diagnostics', () => {
 
   it('lists concrete language selections once per Piper model', () => {
     const extras = read('module_scope_extras_source.jsx');
-    const extrasCode = extras.slice(extras.indexOf('const getSpeechLangCode'), extras.indexOf('const isRtlLang'));
+    const extrasCode = extras.slice(indexOfOrThrow(extras, 'const getSpeechLangCode'), indexOfOrThrow(extras, 'const isRtlLang'));
     const list = new Function(voiceHelpers + extrasCode + '\nreturn (values) => _hdrVoiceLanguages(values, languageToTTSCode, getSpeechLangCode);')();
     expect(list(['All Selected Languages', 'French (Canadian)', 'French', 'English', 'Catalan', 'Icelandic', 'Kazakh', 'Klingon'])).toEqual([
       { code: 'fr', locale: 'fr-CA', label: 'French (Canadian)' },

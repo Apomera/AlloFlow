@@ -552,7 +552,7 @@
       '#cyber-defense-region .cyberd-glow-breathe { animation: cyberd-glow-breathe 3.2s ease-in-out infinite; }',
       '#cyber-defense-region .cyberd-ring-orbit { animation: cyberd-ring-orbit 4.6s linear infinite; }',
       '#cyber-defense-region .cyberd-needle-pulse { animation: cyberd-needle-pulse 2.4s ease-in-out infinite; }',
-      '.theme-contrast #cyber-defense-region .cyberd-pkt-flow,.theme-contrast #cyber-defense-region .cyberd-pkt-flow-fast,.theme-contrast #cyber-defense-region .cyberd-shield-ripple,.theme-contrast #cyber-defense-region .cyberd-shield-ripple-b,.theme-contrast #cyber-defense-region .cyberd-radar-sweep,.theme-contrast #cyber-defense-region .cyberd-node-beacon,.theme-contrast #cyber-defense-region .cyberd-glow-breathe,.theme-contrast #cyber-defense-region .cyberd-ring-orbit,.theme-contrast #cyber-defense-region .cyberd-needle-pulse { animation: none !important; }',
+      '@media screen{.theme-contrast #cyber-defense-region .cyberd-pkt-flow,.theme-contrast #cyber-defense-region .cyberd-pkt-flow-fast,.theme-contrast #cyber-defense-region .cyberd-shield-ripple,.theme-contrast #cyber-defense-region .cyberd-shield-ripple-b,.theme-contrast #cyber-defense-region .cyberd-radar-sweep,.theme-contrast #cyber-defense-region .cyberd-node-beacon,.theme-contrast #cyber-defense-region .cyberd-glow-breathe,.theme-contrast #cyber-defense-region .cyberd-ring-orbit,.theme-contrast #cyber-defense-region .cyberd-needle-pulse { animation: none !important; }}',
       '#cyber-defense-region .cdv-wheel-turn { transition: transform 0.45s ease; }',
       '#cyber-defense-region .cdv-bar { transition: width 0.3s ease; }',
       '@keyframes cdv-flow { to { stroke-dashoffset: -32; } }',
@@ -631,10 +631,11 @@
       '}',
       '.cyberd-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; animation: cyberdBeacon 2.2s ease-in-out infinite; }',
       '.cyberd-tabs {',
+      '  flex-wrap: wrap; overflow-x: auto; max-width: 100%; box-sizing: border-box;',
       '  scrollbar-width: thin; scrollbar-color: var(--cyberd-accent) #0f172a; gap: 4px;',
       '  background: rgba(2,6,23,0.38); box-shadow: 0 1px 0 rgba(255,255,255,0.025) inset;',
       '}',
-      '.cyberd-tab { position: relative; border-radius: 10px 10px 0 0; }',
+      '.cyberd-tab { position: relative; flex: 0 0 auto; border-radius: 10px 10px 0 0; }',
       '.cyberd-tab[aria-selected="true"] {',
       '  color: #f8fafc !important; background: linear-gradient(180deg, rgba(var(--cyberd-accent-rgb),0.18), rgba(var(--cyberd-accent-rgb),0.06)) !important;',
       '  border-bottom-color: var(--cyberd-accent) !important; text-shadow: 0 0 18px rgba(var(--cyberd-accent-rgb),0.45);',
@@ -728,7 +729,7 @@
       '  .cyberd-shell-header { flex-wrap: wrap; padding: 14px 12px 12px !important; }',
       '  .cyberd-header-controls { width: 100%; margin-left: 0 !important; flex-wrap: wrap; }',
       '  .cyberd-header-controls--compact { width: auto; margin-left: auto !important; }',
-      '  .cyberd-tabs { overflow-x: auto; padding: 5px 8px 0 !important; scroll-snap-type: x proximity; }',
+      '  .cyberd-tabs { overflow-x: auto; flex-wrap: nowrap; padding: 5px 8px 0 !important; scroll-snap-type: x proximity; }',
       '  .cyberd-readiness { padding: 6px 12px; gap: 8px; }',
       '  .cyberd-readiness__label { display: none; }',
       '  .cyberd-tab { flex: 0 0 auto; padding: 11px 13px !important; scroll-snap-align: start; }',
@@ -4805,11 +4806,11 @@
             // rule keeps high-contrast yellow from being flattened by the first.
             el('style', null,
               '#cyber-defense-region{--allo-stem-text:#e2e8f0;--allo-stem-text-soft:#94a3b8;--allo-stem-canvas:#0f172a;}' +
-              '.theme-contrast #cyber-defense-region{--allo-stem-text:#ffff00;--allo-stem-text-soft:#ffff00;--allo-stem-canvas:#000000;background:#000000!important;border:2px solid #ffffff!important;}' +
-              '.theme-contrast #cyber-defense-region .cyberd-shell-header{background:#000000!important;border-bottom:2px solid #ffffff!important;}' +
-              '.theme-contrast #cyber-defense-region .cyberd-title{background:none!important;-webkit-text-fill-color:#ffff00!important;color:#ffff00!important;filter:none!important;}' +
-              '.theme-contrast #cyber-defense-region .cyberd-learning-brief,.theme-contrast #cyber-defense-region .cyberd-reflection-card{background:#000000!important;border:2px solid #ffffff!important;}' +
-              '.theme-contrast #cyber-defense-region .cyberd-xp{background:#000!important;border:1px solid #ffff00;color:#ffff00!important;box-shadow:none!important;}'),
+              '@media screen{.theme-contrast #cyber-defense-region{--allo-stem-text:#ffff00;--allo-stem-text-soft:#ffff00;--allo-stem-canvas:#000000;background:#000000!important;border:2px solid #ffffff!important;}}' +
+              '@media screen{.theme-contrast #cyber-defense-region .cyberd-shell-header{background:#000000!important;border-bottom:2px solid #ffffff!important;}}' +
+              '@media screen{.theme-contrast #cyber-defense-region .cyberd-title{background:none!important;-webkit-text-fill-color:#ffff00!important;color:#ffff00!important;filter:none!important;}}' +
+              '@media screen{.theme-contrast #cyber-defense-region .cyberd-learning-brief,.theme-contrast #cyber-defense-region .cyberd-reflection-card{background:#000000!important;border:2px solid #ffffff!important;}}' +
+              '@media screen{.theme-contrast #cyber-defense-region .cyberd-xp{background:#000!important;border:1px solid #ffff00;color:#ffff00!important;box-shadow:none!important;}}'),
             // Header
             el('div', { className: 'cyberd-shell-header', style: { padding: '20px 24px 16px', borderBottom: '1px solid rgba(99,102,241,0.2)', display: 'flex', alignItems: 'center', gap: 12 } },
               el('button', { type: 'button', onClick: function() { if (cyberTab === 'password') { _cyberPasswordSample = ''; upd({ pwInput: '', pwShowPassword: false, pwBruteAnim: null, pwBreachResult: null }); } ctx.setStemLabTool(null); }, 'aria-label': tr('stem.cyberdefense.back_to_stem_tools', 'Back to STEM tools'), title: tr('stem.cyberdefense.back', 'Back'), style: { background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: 8, padding: '8px 12px', minWidth: 44, minHeight: 44, cursor: 'pointer', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: 16 } }, '\u2190'),
@@ -6550,7 +6551,7 @@
                     warRoomHelpOpen ? '\u2715' : '? Help')
                 ),
                 // Playbook panel
-                warRoomPlaybookOpen && el('div', { id: 'warroom-playbook-panel', role: 'region', 'aria-label': tr('stem.cyberdefense.strategy_playbook', 'Strategy playbook'),
+                warRoomPlaybookOpen && el('div', { id: 'warroom-playbook-panel', role: 'region', tabIndex: 0, 'aria-label': tr('stem.cyberdefense.strategy_playbook', 'Strategy playbook'),
                   style: { padding: 14, borderRadius: 10, background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(236,72,153,0.3)', marginBottom: 14, maxHeight: 520, overflowY: 'auto' } },
                   el('div', { style: { color: '#f9a8d4', fontSize: 12, fontWeight: 800, marginBottom: 6, letterSpacing: 0.5 } }, '\uD83D\uDCD2 STRATEGY PLAYBOOK'),
                   el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: 12, lineHeight: 1.5 } }, 'Which defenses work best at each kill-chain stage. These rankings are computed from every red team card in the catalog \u2014 the more cards a defense fully mitigates, the higher it ranks.'),
@@ -7067,7 +7068,7 @@
                     );
                   })(),
                   // History table
-                  el('div', { style: { maxHeight: 280, overflowY: 'auto' } },
+                  el('div', { tabIndex: 0, style: { maxHeight: 280, overflowY: 'auto' } },
                     el('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)' } },
                       el('thead', null,
                         el('tr', { style: { borderBottom: '1px solid rgba(148,163,184,0.2)' } },
@@ -7210,7 +7211,7 @@
                     )
                   )
                 ),
-                warRoomGlossaryOpen && el('div', { id: 'warroom-glossary-panel', role: 'region', 'aria-label': tr('stem.cyberdefense.cybersecurity_glossary', 'Cybersecurity glossary'),
+                warRoomGlossaryOpen && el('div', { id: 'warroom-glossary-panel', role: 'region', tabIndex: 0, 'aria-label': tr('stem.cyberdefense.cybersecurity_glossary', 'Cybersecurity glossary'),
                   style: { padding: 14, borderRadius: 10, background: 'rgba(15,23,42,0.7)', border: '1px solid rgba(99,102,241,0.25)', marginBottom: 14, maxHeight: 340, overflowY: 'auto' } },
                   el('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 } },
                     el('div', { style: { color: '#a5b4fc', fontSize: 12, fontWeight: 800, letterSpacing: 0.5 } }, '\uD83D\uDCD6 GLOSSARY'),
@@ -8112,7 +8113,7 @@
                   ),
 
                   // Host-side suggestions feed (visible when hosting and there are messages)
-                  warLiveIsHosting && warRoomChatMessages.length > 0 && el('div', { role: 'region', 'aria-label': tr('stem.cyberdefense.suggestions_from_observers', 'Suggestions from observers'),
+                  warLiveIsHosting && warRoomChatMessages.length > 0 && el('div', { role: 'region', tabIndex: 0, 'aria-label': tr('stem.cyberdefense.suggestions_from_observers', 'Suggestions from observers'),
                     style: { padding: 10, borderRadius: 8, background: 'rgba(168,85,247,0.08)', border: '1px solid rgba(168,85,247,0.3)', marginBottom: 10, maxHeight: 160, overflowY: 'auto' } },
                     el('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: '#d8b4fe', fontSize: 10, fontWeight: 800, letterSpacing: 0.5, marginBottom: 6 } },
                       el('span', null, '\uD83D\uDCAC OBSERVER SUGGESTIONS (' + warRoomChatMessages.length + ')'),
@@ -8438,7 +8439,7 @@
                         })
                       ),
                       // Campaign log
-                      el('div', { style: { padding: 10, borderRadius: 8, background: 'rgba(15,23,42,0.4)', border: '1px solid rgba(148,163,184,0.15)', maxHeight: 140, overflowY: 'auto', marginBottom: 8 } },
+                      el('div', { tabIndex: 0, style: { padding: 10, borderRadius: 8, background: 'rgba(15,23,42,0.4)', border: '1px solid rgba(148,163,184,0.15)', maxHeight: 140, overflowY: 'auto', marginBottom: 8 } },
                         el('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: 10, fontWeight: 800, textTransform: 'uppercase', marginBottom: 4, letterSpacing: 0.5 } }, 'Campaign Log'),
                         warRoomLog.map(function(line, i) {
                           return el('div', { key: i, style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', padding: '2px 0', lineHeight: 1.5 } }, '\u203A ' + line);

@@ -314,6 +314,7 @@ function _ensureFamannA11yCss() {
   ].join('\n');
   document.head.appendChild(style);
 }
+try { _ensureFamannA11yCss(); } catch (_) {}
 
 function FamilyAnnouncementsPanel(props) {
   const { onClose, t, addToast = (() => {}), callGemini = null } = props;

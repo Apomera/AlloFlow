@@ -399,12 +399,12 @@ function WorkspaceHistory({
           have to exit Guided Mode to look at their work. */}
       {guidedMode && guidedModeConfigReady && activeSidebarTab === 'history' && (
         <div role="status" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-300 bg-indigo-50 px-3 py-2">
-          <span className="min-w-0 text-[11px] font-semibold leading-snug text-indigo-900">
+          <span className="min-w-0 text-xs font-semibold leading-snug text-indigo-900">
             {(t('guided.history_still_running') || 'Guided Mode is still running. You are on step {current} of {total}.')
               .replace('{current}', String(Math.min(guidedStep + 1, guidedActiveSteps.length)))
               .replace('{total}', String(guidedActiveSteps.length))}
           </span>
-          <button type="button" onClick={() => { setActiveSidebarTab('create'); setWorkspacePane('create'); requestAnimationFrame(() => focusGuidedTarget()); }} className="min-h-10 shrink-0 rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+          <button type="button" onClick={() => { setActiveSidebarTab('create'); setWorkspacePane('create'); requestAnimationFrame(() => focusGuidedTarget()); }} className="min-h-11 shrink-0 rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
             {t('guided.history_back_to_step') || 'Back to my step'}
           </button>
         </div>

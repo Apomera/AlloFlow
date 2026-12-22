@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data: blob:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Wordwright's Cottage &amp; Story Trail</title>
@@ -15,6 +15,7 @@
 <script src="packets_di_example_builder.js" defer></script>
 <script src="packets_handoff.js" defer></script>
 <script src="packets_story_trail.js" defer></script>
+<script src="qrcode.js" defer></script>
 <script src="packets-story-trail.js" defer></script>
 </head>
 <body class="st-page">
@@ -105,8 +106,9 @@
     <ul>
       <li>This page is a Practice-mode prototype. It is not a timed check or screening tool.</li>
       <li>Nothing is sent anywhere. The browser enforces <code>connect-src 'none'</code> below.</li>
-      <li>Your cottage progress (placed pieces, words crafted with them, and day number) is kept only in this browser's local storage under <code>alloflow-story-trail-cottage/1</code>.</li>
-      <li>This page initially loads nine files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-story-trail.css</code>), five scripts (<code>packets-page.js</code>, <code>packets_di_example_builder.js</code>, <code>packets_handoff.js</code>, <code>packets_story_trail.js</code>, <code>packets-story-trail.js</code>) and the icon in the browser tab. When you listen or export a student file, the page opens the local recording bank (<code>packets_story_trail_kokoro_bank.js</code>). Additional local files provide sound guides, teaching examples, storybooks and readback clips (<code>packets_story_trail_sounds.js</code>, <code>packets_story_trail_examples.js</code>, <code>packets_story_trail_listening.js</code>, <code>packets_story_trail_books.js</code> and <code>packets_story_trail_readback.js</code>) and word recordings (<code>packets_story_trail_words_1.js</code> through <code>packets_story_trail_words_10.js</code>). The student file has its lesson audio built in. There are no external fonts or trackers.</li>
+      <li>Your cottage progress (placed pieces, words crafted with them, and day number) is kept only in this browser's local storage under <code>alloflow-story-trail-cottage/1</code>, reading/comfort toggles are kept under <code>alloflow-story-trail-udl/1</code>, and optional saved teacher trails (without student code names) are kept under <code>alloflow-story-trail-teacher-library/1</code>. All three sync safely across open tabs in this browser (cottage sync waits until any active trail returns home).</li>
+      <li>Printable HTML exports (station QR posters, 5-day QR strips, batch QR packets, teacher prep sheets, family cards, postcards, worksheets, trail milestone certificates, and the quick-start card) include zero scripts, zero trackers, <code>connect-src 'none'</code>, <code>no-referrer</code>, high-contrast borders, and zero student code names.</li>
+      <li>This page initially loads ten files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-story-trail.css</code>), six scripts (<code>packets-page.js</code>, <code>packets_di_example_builder.js</code>, <code>packets_handoff.js</code>, <code>packets_story_trail.js</code>, <code>qrcode.js</code>, <code>packets-story-trail.js</code>) and the icon in the browser tab. When you listen or export a student file, the page opens the local recording bank (<code>packets_story_trail_kokoro_bank.js</code>). Additional local files provide sound guides, teaching examples, storybooks and readback clips (<code>packets_story_trail_sounds.js</code>, <code>packets_story_trail_examples.js</code>, <code>packets_story_trail_listening.js</code>, <code>packets_story_trail_books.js</code> and <code>packets_story_trail_readback.js</code>) and word recordings (<code>packets_story_trail_words_1.js</code> through <code>packets_story_trail_words_10.js</code>). The student file has its lesson audio built in. There are no external fonts or trackers.</li>
       <li>There are no cookies and nothing to sign in to.</li>
     </ul>
     <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
@@ -144,6 +146,7 @@
           <div class="st-preset-options">
             <button type="button" class="btn btn-small" data-st-preset="cvc">Short Vowels CVC</button>
             <button type="button" class="btn btn-small" data-st-preset="blends">Consonant Blends</button>
+            <button type="button" class="btn btn-small" data-st-preset="blendMinimalPairs">Short Vowels vs. Blends (Pairs)</button>
             <button type="button" class="btn btn-small" data-st-preset="digraphs">Digraphs sh / ch</button>
             <button type="button" class="btn btn-small" data-st-preset="sameRime">Rhymes with matching endings</button>
             <button type="button" class="btn btn-small" data-st-preset="mixedRime">Rhymes with different spellings</button>
@@ -185,6 +188,8 @@
           <div class="st-preset-options">
             <button type="button" class="btn btn-small" data-st-preset="multisyllabic">Gr 3–5 Multisyllabic</button>
             <button type="button" class="btn btn-small" data-st-preset="compound">Compound words</button>
+            <button type="button" class="btn btn-small" data-st-preset="compoundMore">Everyday compound words</button>
+            <button type="button" class="btn btn-small" data-st-preset="twoSyllableEveryday">Two-syllable everyday words</button>
             <button type="button" class="btn btn-small" data-st-preset="past">Three sounds of -ed</button>
             <button type="button" class="btn btn-small" data-st-preset="addingIng">Spelling changes with -ing</button>
             <button type="button" class="btn btn-small" data-st-preset="verbPairs">Verb pairs with -ed and -ing</button>
@@ -207,15 +212,25 @@
             <button type="button" class="btn btn-small" data-st-preset="academicThinking">Thinking with evidence</button>
             <button type="button" class="btn btn-small" data-st-preset="morphology">Word Parts (Prefixes/Suffixes)</button>
             <button type="button" class="btn btn-small" data-st-preset="wordRoots">Roots and longer words</button>
+            <button type="button" class="btn btn-small" data-st-preset="communityVocab">Community &amp; Landforms</button>
+            <button type="button" class="btn btn-small" data-st-preset="mathVocab">Math Vocabulary</button>
+            <button type="button" class="btn btn-small" data-st-preset="teamworkVocab">Teamwork &amp; Character</button>
           </div>
         </div>
         <div class="st-preset-group" role="group" aria-label="Math facts">
           <strong>Math facts</strong>
           <div class="st-preset-options">
             <button type="button" class="btn btn-small" data-st-preset="make10">Make-10 Math Facts</button>
+            <button type="button" class="btn btn-small" data-st-preset="doubles">Doubles &amp; Near-Doubles</button>
             <button type="button" class="btn btn-small" data-st-preset="sub20">Subtract Within 20</button>
+            <button type="button" class="btn btn-small" data-st-preset="factFamilies20">Fact Families (Add &amp; Subtract within 20)</button>
+            <button type="button" class="btn btn-small" data-st-preset="openLineBridge">Bridge to 20 (Open Number Line)</button>
+            <button type="button" class="btn btn-small" data-st-preset="skipCountMult">Skip-Count Multiplication (×2, ×5, ×10)</button>
             <button type="button" class="btn btn-small" data-st-preset="timesTables">Times Tables × 3, 4, 6</button>
+            <button type="button" class="btn btn-small" data-st-preset="times789">Times Tables × 7, 8, 9</button>
             <button type="button" class="btn btn-small" data-st-preset="division">Division Facts</button>
+            <button type="button" class="btn btn-small" data-st-preset="divisionBig">Larger Division (27–40)</button>
+            <button type="button" class="btn btn-small" data-st-preset="multDivInverse">Multiply &amp; Divide Inverse Pairs</button>
           </div>
         </div>
       </div>
@@ -280,6 +295,25 @@
       <label for="st-words"><strong>Words or math facts</strong> (up to 24, separated by commas or lines) <span id="st-words-count" aria-live="polite" class="hint"></span></label>
       <p class="hint" id="st-vocab-help" hidden>For a new word, add a meaning and a sentence with a blank. Put each entry on its own line, like <code>coast | land next to the sea | Waves break along the ___.</code> A word without a known meaning gets a spelling clue.</p>
       <textarea id="st-words" class="st-words-input" rows="3" aria-describedby="st-vocab-help">ship, chip, chin, shin, shop, chop, chat, shut</textarea>
+      <details class="st-preview-fold" id="st-saved-trails">
+        <summary>My saved trails <span id="st-saved-count" class="hint"></span></summary>
+        <p class="hint">Saved only in this browser on this device (up to 20 trails). Student code names are never saved or exported.</p>
+        <div class="btn-row st-saved-toolbar">
+          <button type="button" class="btn btn-small btn-primary" id="st-save-trail">Save current trail</button>
+          <button type="button" class="btn btn-small" id="st-export-library">Export library (.json)</button>
+          <button type="button" class="btn btn-small" id="st-export-qr-packet">Print all QR posters (.html)</button>
+          <label class="btn btn-small st-file-label">Import library (.json)<input type="file" id="st-import-library" class="st-sr-only" accept=".json,application/json"></label>
+        </div>
+        <div class="st-saved-filters" id="st-saved-filters" role="group" aria-label="Filter saved trails by subject" hidden>
+          <button type="button" class="btn btn-small" data-st-saved-subj="all" aria-pressed="true">All</button>
+          <button type="button" class="btn btn-small" data-st-saved-subj="phonics" aria-pressed="false">Phonics</button>
+          <button type="button" class="btn btn-small" data-st-saved-subj="vocab" aria-pressed="false">Vocab</button>
+          <button type="button" class="btn btn-small" data-st-saved-subj="math" aria-pressed="false">Math</button>
+        </div>
+        <input type="search" id="st-saved-search" class="st-saved-search" placeholder="Filter saved trails…" aria-label="Filter saved trails" hidden>
+        <ul id="st-saved-list" class="st-saved-list" aria-label="Saved teacher trails"></ul>
+        <p class="hint" id="st-saved-status" role="status" aria-live="polite"></p>
+      </details>
       <details class="st-preview-fold" id="st-voice-options">
         <summary>Use your own word recordings</summary>
         <p class="hint">Choose a word and attach its pronunciation. Your clips stay in this tab and travel with the downloaded student file. Station links omit audio. Choosing another starter list clears your clips.</p>
@@ -304,8 +338,10 @@
         <button type="button" id="st-apply-config" class="btn btn-primary">Apply &amp; preview trail</button>
         <button type="button" id="st-new-seed" class="btn">New seed</button>
         <button type="button" id="st-copy-link" class="btn">Copy station link</button>
+        <button type="button" id="st-show-qr" class="btn" aria-expanded="false" aria-controls="st-qr-panel">Show station QR</button>
         <button type="button" id="st-export-student-html" class="btn btn-primary">Download offline student trail</button>
       </div>
+      <div id="st-qr-panel" class="st-qr-panel" hidden role="region" aria-label="Station link QR code"></div>
       <div class="st-paper-options" role="group" aria-label="Printable activities">
         <strong>On paper</strong>
         <p class="hint">Save a printable HTML file. Open the file and print on Letter or A4 paper.</p>
@@ -321,7 +357,11 @@
           </select>
           <button type="button" id="st-export-paper" class="btn">Save selection</button>
           <button type="button" id="st-export-worksheet" class="btn">Trail map &amp; cards</button>
+          <button type="button" id="st-export-family-card" class="btn">Family at-home card</button>
+          <button type="button" id="st-export-week-strip" class="btn">5-day week strip</button>
           <button type="button" id="st-export-postcard" class="btn">Cottage postcard</button>
+          <button type="button" id="st-export-certificate" class="btn">Certificate</button>
+          <button type="button" id="st-export-quickstart" class="btn">Quick-start card</button>
         </div>
         <p class="hint">Need an answer key? Open <strong>Teaching plan and answer key for all 3 stops</strong> above to save the 1-page printable prep sheet.</p>
       </div>
@@ -343,5 +383,11 @@
     </details>
   </div>
 </main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-story-trail">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
 </body>
 </html>

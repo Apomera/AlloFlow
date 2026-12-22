@@ -109,7 +109,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       '.playlab-choice-label{display:block;color:#f8fafc;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;margin-bottom:7px}',
       '.playlab-choice-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
       '.playlab-native-control{min-height:44px;border:1px solid #94a3b8!important;background:#0f172a!important;color:#f8fafc!important;border-radius:6px}',
-      '.playlab-field-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,320px);gap:16px;align-items:start}',
+      '.playlab-field-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(min(100%,290px),320px);gap:16px;align-items:start}',
       '.playlab-field-column,.playlab-info-column{min-width:0}',
       '.playlab-field-shell{position:relative;overflow:hidden;border:1px solid #64748b;border-radius:18px;background:linear-gradient(180deg,#020617,#0f172a);padding:8px 10px 10px;box-shadow:0 18px 42px rgba(2,6,23,.34)}',
       '.playlab-field-shell:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(56,189,248,.12),transparent 38%),linear-gradient(300deg,rgba(251,191,36,.10),transparent 34%);pointer-events:none}',
@@ -198,7 +198,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       '@media (max-width:560px){.playlab-field-canvas.is-soccer{aspect-ratio:1/1}}',
       '.playlab-toggle-rack{margin-top:9px;display:flex;gap:8px;font-size:12px;color:#f8fafc;flex-wrap:wrap;align-items:center;padding:9px 10px;border:1px solid #64748b;border-radius:12px;background:rgba(15,23,42,.78)}',
       '.playlab-toggle-rack label{cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px}',
-      '.playlab-toggle-rack input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:#22c55e}',
+      '.playlab-toggle-rack input[type=checkbox]{width:24px;height:24px;min-height:24px;flex-shrink:0;accent-color:#22c55e}',
       '@media (max-width:920px){.playlab-field-layout{grid-template-columns:1fr}.playlab-metric-grid,.playlab-setup-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.playlab-info-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.playlab-info-column>section,.playlab-info-column>div{margin-bottom:0!important}}',
       '@media (max-width:560px){.playlab-root{padding:8px}.playlab-gameplan-card,.playlab-setup-panel{border-radius:14px;padding:11px}.playlab-field-shell{border-radius:12px;padding:5px}.playlab-field-canvas{aspect-ratio:4/3;border-radius:8px}.playlab-metric-grid,.playlab-info-column,.playlab-setup-grid{grid-template-columns:1fr}.playlab-gameplan-title{font-size:16px}.playlab-run-button{flex:1 1 140px}.playlab-hero-deck{padding:8px 10px;margin-bottom:8px}.playlab-hero-badge,.playlab-hero-tagline,.playlab-hero-pills{display:none!important}.playlab-hero-deck h2{font-size:17px!important}.playlab-sport-tabs{float:none;margin-right:0}.playlab-target-row{flex:1 1 100%}.playlab-target-label{flex:1 1 100%}.playlab-target-chip{flex:1 1 0;min-width:0;padding:4px 2px}.playlab-goal{padding:6px 10px}.playlab-goal-text{font-size:14px}}'
     ].join('');
@@ -5877,6 +5877,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                    padding: 16 }
         },
           h('div', {
+            tabIndex: 0,
             style: { background: 'var(--allo-stem-canvas, #0f172a)', border: '2px solid var(--allo-stem-border, #334155)', borderRadius: 14,
                      maxWidth: 560, width: '100%', maxHeight: '85vh', overflow: 'auto',
                      padding: 20, boxShadow: '0 20px 60px rgba(0,0,0,0.6)' }

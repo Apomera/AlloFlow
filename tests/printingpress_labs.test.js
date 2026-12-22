@@ -7,6 +7,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const MODULES_DIR = ['desktop/web-app/node_modules', 'node_modules']
@@ -1058,8 +1059,8 @@ describe('Hands-on lab index in the module menu', () => {
   it('counts the hero stats from the real module, lab and quiz lists', () => {
     const host = mount({});
     const src = readFileSync(resolve(process.cwd(), SOURCE), 'utf8');
-    const start = src.indexOf('var MENU_TILES = [');
-    const n = (src.slice(start, src.indexOf('\n      ];', start)).match(/section: '(start|modules)'/g) || []).length;
+    const start = indexOfOrThrow(src, 'var MENU_TILES = [');
+    const n = (src.slice(start, indexOfOrThrow(src, '\n      ];', { from: start })).match(/section: '(start|modules)'/g) || []).length;
     expect(n).toBeGreaterThan(60);
     expect(host.textContent).toContain(n + ' modules');
     expect(host.textContent).toContain('0 / ' + n + ' modules');

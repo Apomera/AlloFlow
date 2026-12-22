@@ -581,6 +581,72 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return { bg: '#0b1120', heroBg: 'linear-gradient(135deg, #172554 0%, #0f172a 58%, #082f49 100%)', panel: '#162033', panel2: '#1e293b', line: '#475569', softLine: '#334155', text: '#f1f5f9', dim: '#cbd5e1', accent: '#38bdf8', accentBtn: '#0369a1', accentFg: '#ffffff', ok: '#4ade80', warn: '#fbbf24', selBg: '#0c4a6e', selFg: '#e0f2fe', pin: '#f59e0b', stage: '#000000', chip: '#0f172a', chipFg: '#f1f5f9', chipLine: '#94a3b8', chipLink: '#bae6fd' };
   }
 
+  var ZG_SCALE_STUDY_CFG = {
+    attr: 'data-zoomgallery-3d', rot: { x: 24, y: -20 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var flt = String(m.filter || 'all');
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x060c1b, hc ? 0 : 0x102342);
+      shade(0, -0.5, 0, 6.4, 4.2, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var tiers = [
+        { key: 'micro', x: -1.65, h: 0.42, cnt: Number(m.micro) || 3, col: hc ? 0x00ff66 : 0x10b981, hex: hc ? '#00ff66' : '#34d399', lbl: 'Micro (10⁻³ m)', sub: 'snow · coral' },
+        { key: 'museum', x: 0.0, h: 0.88, cnt: Number(m.museum) || 3, col: hc ? 0xffff00 : 0xd97706, hex: hc ? '#ffff00' : '#fbbf24', lbl: 'Museum (10¹–10⁴ m)', sub: 'flyer · map' },
+        { key: 'space', x: 1.65, h: 1.38, cnt: Number(m.space) || 9, col: hc ? 0x00ffff : 0x0ea5e9, hex: hc ? '#00ffff' : '#38bdf8', lbl: 'Space (10⁷–10¹⁶ m)', sub: 'Earth · nebula' }
+      ];
+      // Shared calibrated deck slab
+      var base = new T.Mesh(new T.BoxGeometry(5.0, 0.12, 2.0), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+      base.position.set(0, -0.06, 0); S.model.add(base);
+      // Ascending log-scale trajectory beam linking the three powers-of-ten tiers
+      var curve = new T.CatmullRomCurve3([
+        new T.Vector3(-1.65, 0.48, 0),
+        new T.Vector3(0.0, 0.94, 0),
+        new T.Vector3(1.65, 1.44, 0)
+      ]);
+      S.model.add(new T.Mesh(new T.TubeGeometry(curve, 24, 0.036, 8, false), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x94a3b8, emissive: hc ? 0xffff00 : 0x38bdf8, emissiveIntensity: hc ? 0.35 : 0.16, roughness: 0.4 })));
+      tiers.forEach(function (tr) {
+        var active = (flt === 'all' || flt === 'scale' || flt === tr.key);
+        var ped = new T.Mesh(new T.BoxGeometry(1.12, tr.h, 1.24), new T.MeshStandardMaterial({
+          color: active ? (hc ? 0x0c0c0c : 0x16243b) : (hc ? 0x050505 : 0x0f172a),
+          roughness: 0.65, transparent: !active && !hc, opacity: active || hc ? 1 : 0.45
+        }));
+        ped.position.set(tr.x, tr.h / 2, 0); S.model.add(ped);
+        var cap = new T.Mesh(new T.BoxGeometry(1.18, 0.06, 1.30), new T.MeshStandardMaterial({
+          color: tr.col, emissive: tr.col, emissiveIntensity: active ? (hc ? 0.42 : 0.24) : 0.06,
+          roughness: 0.55, transparent: !active && !hc, opacity: active || hc ? 1 : 0.45
+        }));
+        cap.position.set(tr.x, tr.h + 0.03, 0); S.model.add(cap);
+        // Artifact count crystal pips stacked neatly on top of each scale deck
+        var shown = Math.min(9, tr.cnt);
+        var cols = shown <= 3 ? shown : 3;
+        for (var i = 0; i < shown; i++) {
+          var c = i % cols, r = Math.floor(i / cols);
+          var rows = Math.ceil(shown / cols);
+          var px = tr.x + (c - (cols - 1) / 2) * 0.28;
+          var pz = (r - (rows - 1) / 2) * 0.28;
+          var pip = new T.Mesh(new T.CylinderGeometry(0.085, 0.085, 0.16, 10), new T.MeshStandardMaterial({
+            color: tr.col, emissive: tr.col, emissiveIntensity: active ? 0.36 : 0.08, roughness: 0.4
+          }));
+          pip.position.set(px, tr.h + 0.14, pz); S.model.add(pip);
+        }
+        if (mkLbl) {
+          var lb = mkLbl(T, tr.lbl + ' (' + tr.cnt + ')', { pos: [tr.x, tr.h + 0.52, 0], color: '#f8fafc', border: tr.hex, height: 0.16, hc: hc });
+          if (lb) S.model.add(lb);
+          var sb = mkLbl(T, tr.sub, { pos: [tr.x, 0.18, 0.88], color: '#cbd5e1', border: hc ? '#ffff00' : '#475569', height: 0.12, hc: hc });
+          if (sb) S.model.add(sb);
+        }
+      });
+      S.target.set(0, 0.72, 0.05);
+      S.fitPts = [
+        new T.Vector3(-2.6, -0.15, -1.1),
+        new T.Vector3(2.6, -0.15, 1.25),
+        new T.Vector3(-2.6, 2.05, 1.25),
+        new T.Vector3(2.6, 2.05, -1.1)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('zoomGallery', {
     icon: '🖼️',
     label: 'Zoom Gallery',
@@ -1482,6 +1548,57 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               }, f.label);
             })
           ),
+          (function () {
+            var hc = theme === 'contrast';
+            var microN = IMAGES.filter(function (s) { return ZG_COLLECTIONS[s.id] === 'micro'; }).length;
+            var museumN = IMAGES.filter(function (s) { return ZG_COLLECTIONS[s.id] === 'museum'; }).length;
+            var spaceN = IMAGES.filter(function (s) { return ZG_COLLECTIONS[s.id] === 'space'; }).length;
+            var tiers2d = [
+              { id: 'micro', x: 18, w: 176, col: hc ? '#00ff66' : '#10b981', lbl: 'Micro & Nature', sub: microN + ' · ~10⁻³ m' },
+              { id: 'museum', x: 232, w: 176, col: hc ? '#ffff00' : '#f59e0b', lbl: 'Museum & Maps', sub: museumN + ' · 10¹–10⁴ m' },
+              { id: 'space', x: 446, w: 176, col: hc ? '#00ffff' : '#38bdf8', lbl: 'Space & Cosmos', sub: spaceN + ' · 10⁷–10¹⁶ m' }
+            ];
+            var zg2d = h('svg', {
+              viewBox: '0 0 640 82', width: '100%', role: 'img',
+              'aria-label': t('stem.zoomGallery.scale_deck_aria', 'Orders of magnitude spanned by Zoom Gallery artifacts: Micro, Museum and Maps, and Space and Cosmos'),
+              style: { display: 'block', width: '100%', height: 'auto', maxHeight: 96 }
+            },
+              h('rect', { x: 2, y: 2, width: 636, height: 78, rx: 10, fill: P.panel, stroke: P.line, strokeWidth: 1.4 }),
+              h('line', { x1: 194, y1: 41, x2: 232, y2: 41, stroke: P.accent, strokeWidth: 2, strokeDasharray: '4 3' }),
+              h('line', { x1: 408, y1: 41, x2: 446, y2: 41, stroke: P.accent, strokeWidth: 2, strokeDasharray: '4 3' }),
+              tiers2d.map(function (tr) {
+                var act = collectionFilter === 'all' || collectionFilter === 'scale' || collectionFilter === tr.id;
+                return h('g', { key: tr.id, opacity: act ? 1 : 0.48 },
+                  h('rect', { x: tr.x, y: 14, width: tr.w, height: 54, rx: 9, fill: P.bg, stroke: tr.col, strokeWidth: act ? 2 : 1.2 }),
+                  h('rect', { x: tr.x, y: 14, width: 7, height: 54, rx: 3, fill: tr.col }),
+                  h('text', { x: tr.x + 18, y: 36, fill: P.text, fontSize: 12, fontWeight: 800 }, tr.lbl),
+                  h('text', { x: tr.x + 18, y: 55, fill: P.dim, fontSize: 11, fontWeight: 600 }, tr.sub)
+                );
+              })
+            );
+            if (!(window.StemLab && window.StemLab.StudyStage)) return zg2d;
+            var zgModel = {
+              sig: [collectionFilter, microN, museumN, spaceN, hc ? 1 : 0].join('|'),
+              hc: hc, filter: collectionFilter, micro: microN, museum: museumN, space: spaceN
+            };
+            var zgCap = '3D orders-of-magnitude scale deck across Micro, Museum & Maps, and Space & Cosmos collections (~20 powers of ten; drag to orbit).';
+            var zgLeg = [
+              { color: hc ? '#00ff66' : '#10b981', label: t('stem.zoomGallery.study_leg_micro', 'Micro & nature') },
+              { color: hc ? '#ffff00' : '#d97706', label: t('stem.zoomGallery.study_leg_museum', 'Museum & maps') },
+              { color: hc ? '#00ffff' : '#0ea5e9', label: t('stem.zoomGallery.study_leg_space', 'Space & cosmos') }
+            ];
+            return h('div', { style: { display: 'block', width: '100%', minWidth: 0 } },
+              h(window.StemLab.StudyStage, {
+                React: React, t: t, name: 'zoomgallery', compareColumns: 420,
+                cfg: ZG_SCALE_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: hc,
+                editorLabel: t('stem.zoomGallery.study_2d', '2D collection'),
+                title: t('stem.zoomGallery.study_views', 'Gallery scale views'),
+                views: [
+                  { label: t('stem.zoomGallery.study_3d', '3D scale deck'), description: zgCap, caption: zgCap, legend: zgLeg, model: zgModel },
+                  { label: t('stem.zoomGallery.study_compare', 'Compare'), paired: true, description: zgCap, caption: zgCap, legend: zgLeg, model: zgModel }
+                ]
+              }, zg2d));
+          })(),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(216px, 1fr))', gap: 12 } },
             list.map(function (s) {
               var thumbUrl = s.thumb || (s.type === 'iiif' ? s.src + '/full/320,/0/default.jpg' : null);

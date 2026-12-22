@@ -1,6 +1,7 @@
 // On-demand modules (2026-11-17): rarely used teacher tools are parked at boot instead
 // of being prefetched, and load when their panel's CDNModuleGate opens.
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { transformSync } from '@babel/core';
@@ -9,11 +10,7 @@ import { React, ReactDOMClient } from './helpers/stem_widgets_smoke_harness.js';
 const require = createRequire(import.meta.url);
 const { act } = require(resolve('desktop/web-app/node_modules/react-dom/test-utils'));
 const source = readFileSync(process.env.ON_DEMAND_HOST || 'AlloFlowANTI.txt', 'utf8');
-function section(from, to) {
-  const start = source.indexOf(from), end = source.indexOf(to, start);
-  if (start < 0 || end < 0) throw Error('Missing ' + from);
-  return source.slice(start, end);
-}
+const section = (from, to) => sliceBetween(source, from, to);
 
 // The host's loader pieces, run against a stub that records real loads.
 function makeHost({ search = '', stored = null, studentEntry = false } = {}) {

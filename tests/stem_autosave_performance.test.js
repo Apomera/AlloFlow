@@ -1,18 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const source = readFileSync('stem_lab/stem_lab_module.js', 'utf8');
 function block(name) {
-  const start = source.indexOf('// ' + name + '_START');
-  const end = source.indexOf('// ' + name + '_END', start);
+  const start = indexOfOrThrow(source, '// ' + name + '_START');
+  const end = indexOfOrThrow(source, '// ' + name + '_END', { from: start });
   if (start < 0 || end < 0) throw new Error('Missing helper: ' + name);
   return source.slice(start, end);
 }
 // 07ab565373: the saver reaches storage through the hub's _stemStudentStorage() (defined above the
 // autosave block; sessionStorage on shared/student devices, else window.localStorage).
 function studentStorage() {
-  const start = source.indexOf('function _stemStudentStorage() {');
-  const end = source.indexOf('function _stemIsCanvasHost()', start);
+  const start = indexOfOrThrow(source, 'function _stemStudentStorage() {');
+  const end = indexOfOrThrow(source, 'function _stemIsCanvasHost()', { from: start });
   if (start < 0 || end < 0) throw new Error('Missing helper: _stemStudentStorage');
   return source.slice(start, end);
 }

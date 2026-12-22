@@ -4886,7 +4886,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   undated.map(function (n) { return n.nation + (n.chartNote ? ' (' + n.chartNote + ')' : ''); }).join('; ') + '.'));
             })(),
 
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,280px), 1fr))', gap: 12 } },
               INDIGENOUS_FIRE_NATIONS.map(function(nation) {
                 var viewed = nationsViewed[nation.id];
                 return h('button', { type: 'button', key: nation.id,
@@ -5029,7 +5029,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             intervalSpectrum,
 
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,280px), 1fr))', gap: 12 } },
               FIRE_ECOSYSTEMS.map(function(eco) {
                 var viewed = ecosystemsViewed[eco.id];
                 return h('button', { type: 'button', key: eco.id,
@@ -6388,7 +6388,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }
 
           return h('div', null,
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 12 } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: 12 } },
               FIRE_SCIENCE.map(function(concept) {
                 return h('button', { type: 'button', key: concept.id,
                   onClick: function() { upd('selectedScience', concept.id); },
@@ -6802,7 +6802,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // Smoke chemicals
             h('div', { style: { marginBottom: 16 } },
               h('div', { style: { fontWeight: 700, color: tint('#fbbf24'), marginBottom: 10, fontSize: 15 } }, t('stem.fireecology.smoke_chemicals_that_trigger_life', '\uD83E\uDDEA Smoke Chemicals That Trigger Life')),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: 10 } },
                 SMOKE_ECOLOGY.chemicals.map(function(chem, ci) {
                   return h('div', { key: ci, style: { background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 10, padding: 14, border: '1px solid ' + chem.color + '44' } },
                     h('div', { style: { fontWeight: 700, color: tint(chem.color), fontSize: 14, marginBottom: 2 } }, chem.name),
@@ -6864,7 +6864,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 );
               })(),
               h('div', { style: { fontWeight: 700, color: tint('#4ade80'), marginBottom: 10, fontSize: 15 } }, t('stem.fireecology.fire_survival_strategies', '\uD83C\uDF31 Fire Survival Strategies')),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: 10 } },
                 SMOKE_ECOLOGY.strategies.map(function(strat, si) {
                   return h('div', { key: si, style: { background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 10, padding: 14, border: '1px solid var(--allo-stem-border, #334155)44' } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 } },
@@ -7389,7 +7389,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   '. A handful of cases cannot show a trend by itself, and each one had its own mix of causes: wind, heat, drought, fuel, and where people live. Studies of many fires do find a trend: in western US forests, nearly twice as much forest burned from 1984 to 2015 as would have burned without climate change (Abatzoglou and Williams, PNAS 2016). Open each case to see which causes mattered there.'));
             })(),
 
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,280px), 1fr))', gap: 12 } },
               CASE_STUDIES.map(function(cs) {
                 var viewed = casesViewed[cs.id];
                 return h('button', { type: 'button', key: cs.id,

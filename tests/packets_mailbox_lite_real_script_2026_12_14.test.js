@@ -9,6 +9,7 @@ import { createHmac, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const bundle = require('../packets_mailbox_lite_source.js');
@@ -47,8 +48,8 @@ function deployed(codeGs) {
 // The class page's panel, with the real bundle, and one press of "Generate Mailbox Lite script".
 function generateOnPage() {
   const html = readFileSync('packets-class.html', 'utf8');
-  const start = html.indexOf('<details id="lite-turnin-panel">');
-  const panel = html.slice(start, html.indexOf('<p class="small">Want to copy saved files', start));
+  const start = indexOfOrThrow(html, '<details id="lite-turnin-panel">');
+  const panel = html.slice(start, indexOfOrThrow(html, '<p class="small">Want to copy saved files', { from: start }));
   const dom = new JSDOM('<!doctype html><body>' + panel + '</body>', { url: 'https://example.org/packets-class.html', runScripts: 'outside-only' });
   const w = dom.window;
   Object.defineProperty(w, 'crypto', { configurable: true, value: globalThis.crypto });
@@ -146,15 +147,15 @@ describe('Test connection says which part is wrong, before class', () => {
 
   it('the panel offers the steps in order, the test, and a connection file, and keeps every control the script wires', () => {
     const html = readFileSync('packets-class.html', 'utf8');
-    const start = html.indexOf('<details id="lite-turnin-panel">');
-    const panel = html.slice(start, html.indexOf('<p class="small">Want to copy saved files', start));
+    const start = indexOfOrThrow(html, '<details id="lite-turnin-panel">');
+    const panel = html.slice(start, indexOfOrThrow(html, '<p class="small">Want to copy saved files', { from: start }));
     const order = ['Set up your Mailbox Lite, or update it', 'id="lite-gen-script"', 'id="lite-copy-code"', 'https://script.new', 'Deploy it.', 'id="lite-copy-manifest"', 'id="lite-endpoint"', 'id="lite-owner"', 'id="lite-folder-pick"', 'id="lite-test"', 'id="lite-start"', 'id="lite-status"', 'id="lite-active-box"'];
     const at = order.map((part) => panel.indexOf(part));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect(at.slice().sort((a, b) => a - b)).toEqual(at);
     for (const id of ['lite-save-conn', 'lite-load-conn', 'lite-conn-file', 'lite-use-saved', 'lite-folder-reconnect', 'lite-stop', 'lite-check-now', 'lite-copy-link', 'lite-received-list']) expect(panel).toContain('id="' + id + '"');
     // Said in plain words: the permission detail sits only in the part for school IT.
-    expect(panel.slice(0, panel.indexOf('Optional for school IT'))).not.toMatch(/oauthScopes|AES-256|zero-scope|relay/);
+    expect(panel.slice(0, indexOfOrThrow(panel, 'Optional for school IT'))).not.toMatch(/oauthScopes|AES-256|zero-scope|relay/);
   });
 });
 
@@ -162,8 +163,8 @@ describe('Test connection says which part is wrong, before class', () => {
 const LITE_KEY = 'alloflow-packets-mailbox-lite/1';
 function litePanel(seed, otherSeed) {
   const html = readFileSync('packets-class.html', 'utf8');
-  const start = html.indexOf('<details id="lite-turnin-panel">');
-  const panel = html.slice(start, html.indexOf('<p class="small">Want to copy saved files', start));
+  const start = indexOfOrThrow(html, '<details id="lite-turnin-panel">');
+  const panel = html.slice(start, indexOfOrThrow(html, '<p class="small">Want to copy saved files', { from: start }));
   const dom = new JSDOM('<!doctype html><body>' + panel + '</body>', { url: 'https://example.org/packets-class.html', runScripts: 'outside-only' });
   const w = dom.window;
   Object.defineProperty(w, 'crypto', { configurable: true, value: globalThis.crypto });

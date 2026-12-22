@@ -17,7 +17,7 @@ function texel(h, u, v) { const im = part(h, 'fins') ? meshes(h.root).find(m => 
 
 describe('reef predator specimens', () => {
   it('registers three lofted fish after the bannerfish with sourced sizes, depths and portrait views', () => {
-    const at = S.ids.indexOf('longfin_bannerfish');
+    const at = S.ids.indexOf('longfin_bannerfish'); // allow-raw-slice: array indexOf
     expect(S.ids.slice(at + 1, at + 4)).toEqual(IDS);
     expect(S.info('blackfin_barracuda')).toMatchObject({ group: 'fish', habit: 'school', lengthM: 0.8, depthM: [1, 100], schoolSize: [8, 24], origin: 'centre', healthStates: ['healthy'] });
     expect(S.info('titan_triggerfish')).toMatchObject({ group: 'fish', habit: 'solitary', lengthM: 0.6, depthM: [1, 50], schoolSize: null });

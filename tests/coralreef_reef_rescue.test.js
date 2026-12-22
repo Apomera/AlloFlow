@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab, React, ReactDOMClient } from './helpers/stem_widgets_smoke_harness.js';
 import { runIsolatedAxe } from './helpers/isolated_axe_harness.js';
@@ -645,18 +646,17 @@ describe('keyboard and accessibility', () => {
 
   it('the source stays ES5 here, with no dashes in the words', () => {
     const src = readFileSync(TOOL, 'utf8');
-    const a = src.indexOf('// ── Plan a reef rescue (lane rescue)'), b = src.indexOf('if (window.__RR_TEST_EXPORTS__) window.__RR_TEST_EXPORTS__.coralReefModel');
-    const c = src.indexOf('// ── Plan a reef rescue: the student view'), e = src.indexOf('// ── Science text, model rules and sources');
-    expect(a).toBeGreaterThan(0); expect(c).toBeGreaterThan(0);
-    for (const block of [src.slice(a, b), src.slice(c, e)]) {
+    const rescueA = sliceBetween(src, '// ── Plan a reef rescue (lane rescue)', 'if (window.__RR_TEST_EXPORTS__) window.__RR_TEST_EXPORTS__.coralReefModel');
+    const rescueB = sliceBetween(src, '// ── Plan a reef rescue: the student view', '// ── Science text, model rules and sources');
+    for (const block of [rescueA, rescueB]) {
       const code = block.replace(/'(?:[^'\\\n]|\\.)*'/g, "''").replace(/\/\/.*$/gm, '');
       expect(/=>|`|\blet\b|\bconst\b|\bclass\s+[A-Z]/.test(code), 'ES6 syntax in the block').toBe(false);
       const strings = [...block.matchAll(/__alloT\('stem\.coralreef\.[a-z0-9_]+', '((?:[^'\\]|\\.)*)'\)/gi)].map((m) => m[1]);
       for (const s of strings) expect(s, s).not.toMatch(/[–—‑]/);
     }
-    expect(src.slice(c, e).match(/__alloT\('stem\.coralreef\.rc_/g).length).toBeGreaterThan(80);
+    expect(rescueB.match(/__alloT\('stem\.coralreef\.rc_/g).length).toBeGreaterThan(80);
     // Every new key uses the rc_ prefix, other than words shared with the tool.
-    const newKeys = [...src.slice(c, e).matchAll(/__alloT\('stem\.coralreef\.([a-z0-9_]+)'/gi)].map((m) => m[1]).filter((k) => !/^rc_/.test(k));
+    const newKeys = [...rescueB.matchAll(/__alloT\('stem\.coralreef\.([a-z0-9_]+)'/gi)].map((m) => m[1]).filter((k) => !/^rc_/.test(k));
     expect([...new Set(newKeys)].sort()).toEqual(['mdl_li_background', 'mdl_li_overgrowth', 'mdl_li_planted', 'mdl_li_regrowth', 'mo_col_year', 'mo_limit_4']);
   });
 });

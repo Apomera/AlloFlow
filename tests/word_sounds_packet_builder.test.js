@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 
@@ -23,11 +24,7 @@ const B = builder._internals;
 const coreSource = readFileSync('word_sounds_core.js', 'utf8');
 const source = readFileSync('word_sounds_setup_source.jsx', 'utf8');
 const builderSource = readFileSync('word_sounds_packet_builder.js', 'utf8');
-const between = (start, end) => {
-  const a = source.indexOf(start), b = source.indexOf(end, a + start.length);
-  if (a < 0 || b < a) throw Error('Missing production boundary: ' + start);
-  return source.slice(a, b);
-};
+const between = (start, end) => sliceBetween(source, start, end);
 const lists = phonemeTool.appWordLists(core);
 const alloData = { SOUND_MATCH_POOL: lists.soundMatchPool, RIME_FAMILIES: { all: lists.rimeFamilies },
   SIGHT_WORD_PRESETS: { all: lists.sightWords }, WORD_FAMILY_PRESETS: { all: lists.wordFamilies } };

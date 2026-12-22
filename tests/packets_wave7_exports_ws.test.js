@@ -24,6 +24,7 @@ import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { React, baseProps, setupWordSounds } from './helpers/word_sounds_harness.js';
 import { installCanvasStub, makePackItem } from './helpers/word_sounds_pack_fixture.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { createRoot } = require(path.resolve('desktop/web-app/node_modules/react-dom/client'));
@@ -641,9 +642,9 @@ describe('B6-B8: Word Sounds timers, SR/keyboard/390px polish, LetterTraceView, 
     expect(wsSource).toContain('sentenceMatchResetTimerRef');
     expect(wsSource).toContain('const smLocked = !!sentenceMatchMarks || submissionLockRef.current;');
     // Sound Sort and Word Families replay loops route through beginIsolationPlayback().
-    const ssBlock = wsSource.slice(wsSource.indexOf('const isoMode = mode;'), wsSource.indexOf('const isoMode = mode;') + 1200);
+    const ssBlock = wsSource.slice(indexOfOrThrow(wsSource, 'const isoMode = mode;'), indexOfOrThrow(wsSource, 'const isoMode = mode;') + 1200);
     expect(ssBlock).toContain('if (stale()) return;');
-    const wfIdx = wsSource.indexOf('WF replay instruction failed:');
+    const wfIdx = indexOfOrThrow(wsSource, 'WF replay instruction failed:');
     expect(wsSource.slice(wfIdx - 1400, wfIdx)).toContain('beginIsolationPlayback()');
     expect(wsSource.slice(wfIdx - 1400, wfIdx)).toContain('if (stale()) return;');
   });

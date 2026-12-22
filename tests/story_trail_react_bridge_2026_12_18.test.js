@@ -358,8 +358,13 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
       });
       expect(closed).toBe(1);
 
-      // Verify M133 modal parity: Family Card, 5-Day Week Strip, Certificate, and keyboard legend
-      expect(modal.querySelector('[data-st-react-keys="1"]')).toBeTruthy();
+      // Verify M133/M148 modal parity: Family Card, 5-Day Week Strip, Certificate, group landmark, and keyboard + comfort legend
+      const modalGroup = modal.querySelector('[role="group"][aria-label="Story Trail printables and backups"]');
+      expect(modalGroup).toBeTruthy();
+      const modalKeys = modal.querySelector('[data-st-react-keys="1"]');
+      expect(modalKeys).toBeTruthy();
+      expect(modalKeys.textContent).toContain('Warm dusk');
+      expect(modalKeys.textContent).toContain('Wide spacing');
       for (const [label, fname, snippet] of [
         ['Print Family Card (.html)', 'AlloFlow-family-card.html', 'Family At-Home Card'],
         ['Print 5-Day Week Strip (.html)', 'AlloFlow-week-strip.html', '5-Day Week Strip:'],
@@ -489,5 +494,23 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
       dom.window.URL.revokeObjectURL = origRevokeObjectURL;
       restoreGlobals();
     }
+  });
+
+  it('M171: exposes Warm Dusk chrome hooks on WordwrightCottagePanel and AlloWordwrightCottageModal and keeps App.jsx byte-identical to AlloFlowANTI.txt', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'packets-story-trail.css'), 'utf8');
+    const panelSrc = fs.readFileSync(path.join(ROOT, 'desktop', 'web-app', 'src', 'story_trail_cottage.jsx'), 'utf8');
+    const appBuf = fs.readFileSync(path.join(ROOT, 'desktop', 'web-app', 'src', 'App.jsx'));
+    const antiBuf = fs.readFileSync(path.join(ROOT, 'desktop', 'web-app', 'src', 'AlloFlowANTI.txt'));
+
+    expect(appBuf.equals(antiBuf)).toBe(true);
+    expect(panelSrc).toContain('className="st-react-wrap"');
+    expect(panelSrc).toContain('className="st-react-notice"');
+    const appSrc = appBuf.toString('utf8');
+    expect(appSrc).toContain('st-cottage-modal-card bg-amber-50');
+    expect(appSrc).toContain('st-cottage-modal-head flex flex-wrap');
+
+    expect(css).toContain('.st-react-wrap:has(.st-shell[data-st-dusk="1"])');
+    expect(css).toContain('.st-cottage-modal-card:has(.st-shell[data-st-dusk="1"])');
+    expect(css).toContain('.st-cottage-modal-card:has(.st-shell[data-st-dusk="1"]) .st-cottage-modal-head');
   });
 });

@@ -3,13 +3,10 @@
 // are still read the old way, because they sit beside mastery keys of that era.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const analytics = readFileSync('student_analytics_module.js', 'utf8');
-const between = (source, start, end) => {
-  const from = source.indexOf(start), to = source.indexOf(end, from);
-  if (from < 0 || to < 0) throw new Error(`Missing source boundary: ${start} / ${end}`);
-  return source.slice(from, to);
-};
+const between = (source, start, end) => sliceBetween(source, start, end);
 const { _acWordSoundsResults } = new Function(
   'const _acWsSoundMastered = () => false;\n' +
   between(analytics, 'function _acLocalDate(', '// One row per student x sound') +

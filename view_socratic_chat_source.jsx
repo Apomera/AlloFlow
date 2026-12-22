@@ -594,7 +594,7 @@ function SocraticChat({
               </ol>
               {indexedSource.paragraphs.length > 0 && (
                 <details className="rounded-lg border border-teal-100 bg-teal-50/60 p-2">
-                  <summary className="cursor-pointer font-bold text-teal-900 min-h-8 py-0.5">Lesson Passage (¶1–¶{indexedSource.paragraphs.length})</summary>
+                  <summary className="cursor-pointer font-bold text-teal-900 min-h-11 flex items-center py-0.5">Lesson Passage (¶1–¶{indexedSource.paragraphs.length})</summary>
                   <div className="mt-1.5 max-h-32 overflow-y-auto space-y-1.5 custom-scrollbar">
                     {indexedSource.paragraphs.slice(0, 6).map(para => (
                       <p key={para.index} className="leading-relaxed text-slate-700">

@@ -906,7 +906,7 @@ function QuizPanel(props) {
     reflectionTotal === 1 ? "summary_reflection_one" : "summary_reflection_other",
     reflectionTotal === 1 ? " + {count} unscored reflection" : " + {count} unscored reflections",
     { count: reflectionTotal }
-  ) : "")), isCustomized && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "quiz_reset_mix", onClick: handleResetMix, className: "ml-auto text-xs text-indigo-600 hover:text-indigo-800 font-semibold" }, t("common.reset") || "Reset")), visibleTypes.some((item) => clampCount(effectiveMix[item.key] || 0, item.key === "mcq" ? 20 : 5) > 0) && /* @__PURE__ */ React.createElement("div", { "data-quiz-active-mix-chips": true, className: "mt-2 flex items-center gap-1.5 flex-wrap" }, visibleTypes.map((item) => {
+  ) : "")), isCustomized && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "quiz_reset_mix", onClick: handleResetMix, className: "ms-auto text-xs text-indigo-600 hover:text-indigo-800 font-semibold" }, t("common.reset") || "Reset")), visibleTypes.some((item) => clampCount(effectiveMix[item.key] || 0, item.key === "mcq" ? 20 : 5) > 0) && /* @__PURE__ */ React.createElement("div", { "data-quiz-active-mix-chips": true, className: "mt-2 flex items-center gap-1.5 flex-wrap" }, visibleTypes.map((item) => {
     const count = clampCount(effectiveMix[item.key] || 0, item.key === "mcq" ? 20 : 5);
     if (count <= 0) return null;
     return /* @__PURE__ */ React.createElement("span", { key: item.key, className: "inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50/80 px-2 py-0.5 text-xs font-semibold text-teal-900" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, item.emoji), /* @__PURE__ */ React.createElement("span", null, count, " ", item.label));
@@ -976,7 +976,7 @@ function QuizPanel(props) {
         disabled: isProcessing,
         "aria-pressed": active,
         onClick: () => handleReflectionCountChange(n),
-        className: `min-h-8 min-w-0 break-words rounded-md px-1 text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-40 ${active ? "bg-indigo-600 text-white shadow-sm" : "text-indigo-900 hover:bg-indigo-50"}`
+        className: `min-h-11 min-w-0 break-words rounded-md px-1 text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-40 ${active ? "bg-indigo-600 text-white shadow-sm" : "text-indigo-900 hover:bg-indigo-50"}`
       },
       label
     );

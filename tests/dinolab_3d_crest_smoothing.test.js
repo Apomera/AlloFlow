@@ -2,14 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const T = createRequire(import.meta.url)(resolve('vendor/three-r128/three.min.js'));
 const current = readFileSync(resolve('stem_lab/stem_tool_dinolab.js'), 'utf8');
 function factory(source, visible = true) {
-  const start = source.indexOf('function addAccentCone('), end = source.indexOf('function addKeratinCone(', start);
-  if (start < 0 || end < 0) throw Error('Accent cone construction missing');
+  const body = sliceBetween(source, 'function addAccentCone(', 'function addKeratinCone(', { file: 'stem_tool_dinolab.js', label: 'addAccentCone' });
   const material = new T.MeshStandardMaterial(), model = new T.Group();
-  return { material, model, cone: new Function('THREE', 'props', 'anatomyAccentMat', 'model', source.slice(start, end) + '\nreturn addAccentCone;')(T, { showBody: visible }, material, model) };
+  return { material, model, cone: new Function('THREE', 'props', 'anatomyAccentMat', 'model', body + '\nreturn addAccentCone;')(T, { showBody: visible }, material, model) };
 }
 function legacyGeometry(base, tip, radius) { return new T.ConeGeometry(radius, base.distanceTo(tip), 10); }
 function tuple(g, i) { return ['position', 'normal', 'uv'].flatMap(name => Array.from(g.attributes[name].array.slice(i * g.attributes[name].itemSize, (i + 1) * g.attributes[name].itemSize))).join('|'); }

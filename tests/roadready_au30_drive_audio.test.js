@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Round 30, lane audio (au30). The drive's sound graph, run OUTSIDE the app: jsdom does not run
 // Road Ready's frame loop (no WebGL), so these tests slice the production functions out of the
@@ -10,7 +11,7 @@ import { readFileSync } from 'node:fs';
 const TOOL = process.env.ROADREADY_SOURCE || 'stem_lab/stem_tool_roadready.js';
 const src = readFileSync(TOOL, 'utf8');
 function cut(a, b, optional) {
-  const i = src.indexOf(a);
+  const i = indexOfOrThrow(src, a);
   const j = i < 0 ? -1 : src.indexOf(b, i);
   if (i < 0 || j < 0) { if (optional) return ''; throw new Error('cannot find ' + a.trim().slice(0, 60)); }
   return src.slice(i, j);
@@ -254,7 +255,7 @@ describe('Road Ready: one turn-signal click per flash (au30)', () => {
     expect(src).not.toContain('_signalPhasePrev');
     expect(UPDATE).not.toContain('(timeRef.current * 1.5) % 1');
     expect(UPDATE.split('blinkerRef.current !== 0').length - 1).toBe(1);
-    const afterTimer = src.slice(src.indexOf('blinkerTimerRef.current += dt;'), src.indexOf('blinkerTimerRef.current += dt;') + 900);
+    const afterTimer = src.slice(indexOfOrThrow(src, 'blinkerTimerRef.current += dt;'), indexOfOrThrow(src, 'blinkerTimerRef.current += dt;') + 900);
     expect(afterTimer).not.toContain('createOscillator');
   });
 });

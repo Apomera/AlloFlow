@@ -1,12 +1,5 @@
 {
   "gamestudio": {
-    "study_2d": "2D curve",
-    "study_3d": "3D difficulty stage",
-    "study_compare": "Compare",
-    "study_views": "Difficulty curve views",
-    "study_leg_curve": "Difficulty curve",
-    "study_leg_bands": "Tier bands",
-    "study_leg_end": "End challenge",
     "a11y_value_hp": "{value} HP",
     "a11y_value_percent_coin_abundance": "{value}% coin abundance",
     "a11y_value_percent_hazards": "{value}% hazards",
@@ -413,6 +406,13 @@
     "col_coins": "coins",
     "col_chased": "chased squares",
     "formula_summary": "Thought experiment: a made-up difficulty formula (it does not look at your map)",
-    "formula_only_note": "This tier comes from the made-up formula below. It does not play your level, so it cannot tell you deaths or time."
+    "formula_only_note": "This tier comes from the made-up formula below. It does not play your level, so it cannot tell you deaths or time.",
+    "study_2d": "2D curve",
+    "study_3d": "3D difficulty stage",
+    "study_compare": "Compare",
+    "study_views": "Difficulty curve views",
+    "study_leg_curve": "Difficulty curve",
+    "study_leg_bands": "Tier bands",
+    "study_leg_end": "End challenge"
   }
 }

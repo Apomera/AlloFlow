@@ -138,7 +138,7 @@ describe('2. a calmer first screen', () => {
   it('about 8 Tab stops come before the grid (16 before); the level bar moved below it', async () => {
     await mount({ cgTab: 'explore', cgLevel: 'g6' });
     const stops = tabStops();
-    const gi = stops.indexOf(grid());
+    const gi = stops.indexOf(grid()); // allow-raw-slice: array indexOf of DOM nodes
     expect(gi).toBeGreaterThan(0);
     expect(gi, stops.slice(0, gi).map((e) => e.getAttribute('aria-label') || e.textContent.trim()).join(' | ')).toBeLessThanOrEqual(8);
     const level = byText(/^Grade 6: four quadrants$/);

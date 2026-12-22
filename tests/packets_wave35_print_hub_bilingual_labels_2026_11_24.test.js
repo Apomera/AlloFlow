@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -39,7 +40,7 @@ describe('Wave 35: Print Backup Polish, Hub Accuracy, Footer Spacing & Bilingual
     expect(AAC.EXTRA_CSS).toMatch(/@media print\{[^}]*\.aac-strip-wrap,\.aac-tabs/);
 
     // Anchor Chart uses responsive multi-column print grid and framed essential question
-    const ancPrintCss = COMP.EXTRA_CSS.slice(COMP.EXTRA_CSS.indexOf('@media print'));
+    const ancPrintCss = COMP.EXTRA_CSS.slice(indexOfOrThrow(COMP.EXTRA_CSS, '@media print'));
     expect(ancPrintCss).toContain('.anc-grid{grid-template-columns:repeat(auto-fit,minmax(175pt,1fr))');
     expect(ancPrintCss).toContain('.anc-eq{border:1pt solid #333;border-left:4pt solid #1d4ed8');
     expect(ancPrintCss).toContain('.card{border:0;box-shadow:none;padding:0;margin:0}');

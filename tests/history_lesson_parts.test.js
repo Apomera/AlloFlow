@@ -1,6 +1,7 @@
 // Lesson parts in the resource history: a muted stripe plus a labelled chip per resource,
 // a per-browser on/off switch, and a teacher choice that also steers the lesson plan.
 import { sidebarView } from './helpers/workspace_sidebar.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -72,8 +73,7 @@ describe('which lesson part a resource belongs to', () => {
 
   it('keeps the lesson plan fallback table identical to the shared one', () => {
     const view = readFileSync('view_lesson_plan_source.jsx', 'utf8');
-    const start = view.indexOf('const _LESSON_PLAN_PHASE_TYPES = '), end = view.indexOf('};', start) + 2;
-    const local = new Function(view.slice(start, end) + ' return _LESSON_PLAN_PHASE_TYPES;')();
+    const local = new Function(sliceBetween(view, 'const _LESSON_PLAN_PHASE_TYPES = ', '};', { file: 'view_lesson_plan_source.jsx', includeEnd: true }) + ' return _LESSON_PLAN_PHASE_TYPES;')();
     expect(local).toEqual(window.AlloModules.UtilsPure.LESSON_PHASE_TYPES);
     expect(Object.keys(local)).toEqual(window.AlloModules.UtilsPure.LESSON_PHASES);
   });
@@ -179,7 +179,7 @@ describe('choosing a resource’s lesson part', () => {
 
 describe('themes and host wiring', () => {
   it('defines every part for light, dark, high contrast and forced colours', () => {
-    const css = historySource.slice(historySource.indexOf('Lesson parts: a thin stripe'));
+    const css = sliceBetween(historySource, 'Lesson parts: a thin stripe', null);
     for (const phase of ['hook', 'directInstruction', 'guidedPractice', 'independentPractice', 'closure']) {
       expect(css.match(new RegExp('--rp-phase-' + phase + '-ink:', 'g')).length).toBe(3);
       expect(css).toContain(`[data-lesson-phase="${phase}"] { --rp-phase: var(--rp-phase-${phase});`);
@@ -189,7 +189,7 @@ describe('themes and host wiring', () => {
 
   it('saves the choice on the resource, removes it for automatic, and keeps it in the browser save', () => {
     const shell = readFileSync('AlloFlowANTI.txt', 'utf8');
-    const start = shell.indexOf('  const handleSetLessonPhase = '), end = shell.indexOf('  const handleNoteUpdate', start);
+    const start = indexOfOrThrow(shell, '  const handleSetLessonPhase = ', { file: 'AlloFlowANTI.txt' }), end = indexOfOrThrow(shell, '  const handleNoteUpdate', { from: start, file: 'AlloFlowANTI.txt' });
     expect(start).toBeGreaterThan(0);
     const calls = [];
     const make = new Function('onUpdateResource', 'getArtifactInstanceId', shell.slice(start, end) + ' return handleSetLessonPhase;');

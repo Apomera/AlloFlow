@@ -9,6 +9,7 @@ import { createMcpHandler } from "agents/mcp/server";
 import {
   handleAuthorizationRequest,
   isTransferAccessConfigured,
+  requireTransferPrincipal,
   revalidateAccessGrant,
   validateClientRegistration,
 } from "./access-auth";
@@ -29,11 +30,29 @@ import {
 } from "./pilot-env";
 import { emitPilotMetric, workerRelease } from "./pilot-telemetry";
 import {
+  createJobEventsSseResponse,
+  executeZeroRetentionPurge,
+  mapJobStatusToStage,
+} from "./job-events-and-retention";
+import {
+  PUBLIC_DEMO_LIMITS,
+  buildPublicDemoSandboxHeaders,
+  consumePublicDemoDailyQuota,
+  isPublicDemoEnabled,
+  normalizeDemoIpPrefix,
+  readBoundedStreamBytes,
+  validatePublicDemoRequest,
+  verifyTurnstileToken,
+} from "./public-demo-sandbox";
+import { getInternalJob } from "./job-store";
+import {
+  cancelRemediation,
   cleanupInstitutionPilot,
 } from "./pilot-operations";
 import { createServer } from "./pilot-server";
 import {
   RemediationContainer,
+  boundedPassThroughStream,
   resolvedFallbackModel,
 } from "./remediation-container";
 export { RemediationContainer };
@@ -314,6 +333,157 @@ function defaultHandler() {
         const transfer = await handleDocumentTransfer(request, env);
         if (transfer) {
           return transfer;
+        }
+        const url = new URL(request.url);
+        const jobEventsMatch = /^\/jobs\/(job_[0-9a-f]{32})\/events$/u.exec(url.pathname);
+        if (request.method === "GET" && jobEventsMatch) {
+          const jobId = jobEventsMatch[1];
+          if (!pilotReadiness(env).configured || !env.PILOT_DB) {
+            return Response.json({ ok: false, error: "pilot_not_configured" }, { status: 503, headers: noStoreHeaders() });
+          }
+          const principal = await requireTransferPrincipal(request, env);
+          let existing;
+          try {
+            existing = await getInternalJob(env, jobId);
+          } catch {
+            return Response.json({ ok: false, error: "job_not_found" }, { status: 404, headers: noStoreHeaders() });
+          }
+          if (existing.institution_id !== principal.institutionId || existing.owner_id !== principal.ownerId) {
+            return Response.json({ ok: false, error: "job_not_found" }, { status: 404, headers: noStoreHeaders() });
+          }
+          return createJobEventsSseResponse({
+            jobId,
+            signal: request.signal,
+            getSnapshot: async () => {
+              let row;
+              try {
+                row = await getInternalJob(env, jobId);
+              } catch {
+                return null;
+              }
+              if (row.institution_id !== principal.institutionId || row.owner_id !== principal.ownerId) {
+                return null;
+              }
+              return {
+                jobId,
+                stage: mapJobStatusToStage(row.status, row.run_stage),
+                status: row.status,
+                updatedAt: new Date().toISOString(),
+              };
+            },
+          });
+        }
+        const jobPurgeMatch = /^\/jobs\/(job_[0-9a-f]{32})\/purge$/u.exec(url.pathname);
+        if (request.method === "POST" && jobPurgeMatch) {
+          const jobId = jobPurgeMatch[1];
+          if (!pilotReadiness(env).configured || !env.PILOT_DB || !env.DOCUMENTS) {
+            return Response.json({ ok: false, error: "pilot_not_configured" }, { status: 503, headers: noStoreHeaders() });
+          }
+          const principal = await requireTransferPrincipal(request, env);
+          let row;
+          try {
+            row = await getInternalJob(env, jobId);
+          } catch {
+            return Response.json({ ok: false, error: "job_not_found" }, { status: 404, headers: noStoreHeaders() });
+          }
+          if (row.institution_id !== principal.institutionId || row.owner_id !== principal.ownerId) {
+            return Response.json({ ok: false, error: "job_not_found" }, { status: 404, headers: noStoreHeaders() });
+          }
+          const keys = [row.input_key, row.result_key, row.html_key, row.report_key, row.checkpoint_key].filter(
+            (k): k is string => typeof k === "string" && k.length > 0,
+          );
+          const receipt = await executeZeroRetentionPurge({
+            jobId,
+            bucket: env.DOCUMENTS,
+            keys,
+            reason: "explicit_zero_retention_purge",
+          });
+          return Response.json({ ok: true, receipt }, { headers: noStoreHeaders() });
+        }
+        if (request.method === "POST" && url.pathname === "/demo/remediate") {
+          if (!isPublicDemoEnabled(env)) {
+            return Response.json(
+              { ok: false, error: "not_found" },
+              { status: 404, headers: noStoreHeaders() },
+            );
+          }
+          const sandboxHeaders = buildPublicDemoSandboxHeaders();
+          const token = request.headers.get("X-Turnstile-Token") || "";
+          const attested = request.headers.get("X-No-Student-Data-Attested") === "true";
+          const contentLength = Number(request.headers.get("Content-Length") || "0");
+          const filename = request.headers.get("X-Demo-Filename") || "document.pdf";
+          const remoteIp = request.headers.get("CF-Connecting-IP")?.split(",", 1)[0]?.trim() || null;
+
+          if (!attested) {
+            return Response.json({ ok: false, error: "student_data_attestation_required" }, { status: 400, headers: sandboxHeaders });
+          }
+          if (!token.trim()) {
+            return Response.json({ ok: false, error: "turnstile_token_required" }, { status: 403, headers: sandboxHeaders });
+          }
+          if (!Number.isFinite(contentLength) || contentLength <= 0) {
+            return Response.json({ ok: false, error: "empty_pdf_payload" }, { status: 400, headers: sandboxHeaders });
+          }
+          if (contentLength > PUBLIC_DEMO_LIMITS.maxBytes) {
+            return Response.json({ ok: false, error: "demo_file_too_large" }, { status: 413, headers: sandboxHeaders });
+          }
+          if (!env.PILOT_DB || !env.DCR_RATE_LIMITER) {
+            return Response.json({ ok: false, error: "demo_temporarily_unavailable" }, { status: 503, headers: sandboxHeaders });
+          }
+          const ipKey = `demo:${normalizeDemoIpPrefix(remoteIp)}`;
+          try {
+            const burst = await env.DCR_RATE_LIMITER.limit({ key: ipKey });
+            if (!burst.success) {
+              return Response.json({ ok: false, error: "demo_rate_limited" }, { status: 429, headers: sandboxHeaders });
+            }
+          } catch {
+            return Response.json({ ok: false, error: "demo_rate_limit_unavailable" }, { status: 503, headers: sandboxHeaders });
+          }
+          const verified = await verifyTurnstileToken(token, remoteIp, env.TURNSTILE_SECRET_KEY);
+          if (!verified.ok) {
+            return Response.json(
+              { ok: false, error: verified.reason || "turnstile_rejected" },
+              { status: 403, headers: sandboxHeaders },
+            );
+          }
+          let quota: { allowed: boolean; count: number | null };
+          try {
+            quota = await consumePublicDemoDailyQuota(env.PILOT_DB);
+          } catch {
+            return Response.json({ ok: false, error: "demo_quota_unavailable" }, { status: 503, headers: sandboxHeaders });
+          }
+          if (!quota.allowed) {
+            return Response.json({ ok: false, error: "daily_demo_quota_exceeded" }, { status: 429, headers: sandboxHeaders });
+          }
+          let buf: Uint8Array;
+          try {
+            buf = request.body
+              ? await readBoundedStreamBytes(request.body, PUBLIC_DEMO_LIMITS.maxBytes, boundedPassThroughStream)
+              : new Uint8Array(0);
+          } catch {
+            return Response.json({ ok: false, error: "demo_file_too_large" }, { status: 413, headers: sandboxHeaders });
+          }
+          const precheck = validatePublicDemoRequest({
+            contentLength: buf.byteLength,
+            filename,
+            magicBytes: buf.subarray(0, Math.min(8, buf.length)),
+            noStudentDataAttested: attested,
+            turnstileToken: token,
+            dailyCount: Math.max(0, (quota.count ?? 1) - 1),
+          });
+          if (!precheck.ok) {
+            return Response.json({ ok: false, error: precheck.error }, { status: precheck.status, headers: sandboxHeaders });
+          }
+          return Response.json(
+            {
+              ok: true,
+              mode: "deterministic_fast_lane_ready",
+              limits: PUBLIC_DEMO_LIMITS,
+              zeroRetention: true,
+              allowAiCalls: false,
+              complianceClaim: false,
+            },
+            { status: 202, headers: sandboxHeaders },
+          );
         }
         const publicResult = await publicResponse(request, env);
         if (publicResult) {

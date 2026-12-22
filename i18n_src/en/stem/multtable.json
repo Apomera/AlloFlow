@@ -1,14 +1,5 @@
 {
   "multtable": {
-    "study_2d": "2D table",
-    "study_3d": "3D cityscape",
-    "study_compare": "Compare",
-    "study_views": "Multiplication table views",
-    "study_leg_sel": "Selected fact",
-    "study_leg_twin": "Commutative twin",
-    "study_leg_cross": "Row & column",
-    "study_leg_sq": "Perfect squares",
-    "study_leg_hi": "Correct answer",
     "easy": "Easy",
     "medium": "Medium",
     "hard": "Hard",
@@ -1004,6 +995,15 @@
     "fx_rainbow_said": "Factor rainbow: each arc joins two factors that multiply to {n}.",
     "read_word_problem_aloud": "Read word problem aloud",
     "subject_badge": "Math · Number Sense",
-    "hero_mastery_label": "Mastery lattice: {m} mastered · {n} tracked"
+    "hero_mastery_label": "Mastery lattice: {m} mastered · {n} tracked",
+    "study_2d": "2D table",
+    "study_3d": "3D cityscape",
+    "study_compare": "Compare",
+    "study_views": "Multiplication table views",
+    "study_leg_sel": "Selected fact",
+    "study_leg_twin": "Commutative twin",
+    "study_leg_cross": "Row & column",
+    "study_leg_sq": "Perfect squares",
+    "study_leg_hi": "Correct answer"
   }
 }

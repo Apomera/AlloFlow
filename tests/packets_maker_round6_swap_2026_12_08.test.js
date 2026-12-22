@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
@@ -18,15 +19,15 @@ const reopen = require('../packets_reopen.js');
 
 // A whole function of the page, by name (two-space indent, ends at the first line that is only its closing brace).
 const fn = (name) => {
-  const start = MAKER.indexOf('\n  function ' + name + '(');
+  const start = indexOfOrThrow(MAKER, '\n  function ' + name + '(');
   expect([name, start > 0]).toEqual([name, true]);
-  return MAKER.slice(start, MAKER.indexOf('\n  }\n', start) + 4);
+  return MAKER.slice(start, indexOfOrThrow(MAKER, '\n  }\n', { from: start }) + 4);
 };
 // A one-line statement of the page that starts with these words.
 const line = (starts) => {
-  const start = MAKER.indexOf('\n  ' + starts);
+  const start = indexOfOrThrow(MAKER, '\n  ' + starts);
   expect([starts, start > 0]).toEqual([starts, true]);
-  return MAKER.slice(start, MAKER.indexOf('\n', start + 1) + 1);
+  return MAKER.slice(start, indexOfOrThrow(MAKER, '\n', { from: start + 1 }) + 1);
 };
 const count = (n, one, many) => n + ' ' + (n === 1 ? one : (many || one + 's'));
 const listed = (names) => (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names.join(''));
@@ -36,7 +37,7 @@ const show = (id, on) => { const node = $(id); if (node) node.hidden = !on; };
 const setText = (id, text) => { const node = $(id); if (node) node.textContent = text; };
 const seen = (id) => !!$(id) && !$(id).hidden && !$(id).closest('[hidden]');
 const openPage = () => {
-  document.body.innerHTML = PAGE.slice(PAGE.indexOf('<body'), PAGE.lastIndexOf('</body>')).replace(/^<body[^>]*>/, '');
+  document.body.innerHTML = PAGE.slice(indexOfOrThrow(PAGE, '<body'), PAGE.lastIndexOf('</body>')).replace(/^<body[^>]*>/, '');
   for (const id of ['step-1', 'step-2', 'step-3']) $(id).hidden = false;
 };
 

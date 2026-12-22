@@ -20,6 +20,10 @@ function _ensurePhaseKInlineA11yCss() {
   ].join("\n");
   document.head.appendChild(style);
 }
+try {
+  _ensurePhaseKInlineA11yCss();
+} catch (_) {
+}
 const _alloStudentFileId = (nickname, adopt) => {
   const valid = (v) => typeof v === "string" && /^[A-Za-z0-9-]{8,64}$/.test(v);
   const blocked = (key) => key === "__proto__" || key === "constructor" || key === "prototype";

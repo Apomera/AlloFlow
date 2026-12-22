@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -23,8 +24,7 @@ beforeAll(()=>{
 afterEach(()=>{if(helpHandler)document.removeEventListener('click',helpHandler,true);helpHandler=null;if(root)act(()=>root.unmount());host?.remove();root=host=null;localStorage.clear();});
 function mount(View,props){host=document.createElement('div');document.body.appendChild(host);root=createRoot(host);act(()=>root.render(React.createElement(View,props)));}
 function helpMode(){
- const start=shell.indexOf('    const describe = target => {'),end=shell.indexOf("    document.addEventListener('click', handleHelpClick, true);",start);
- const show=vi.fn();helpHandler=new Function('t','_helpLookup','showSpotlight','schedule',`const _tourRuntime=window.AlloModules.TourRuntime,isTeacherMode=true,DOM_TO_TOOL_ID_MAP={},currentUiLanguage='English',tourSteps=[];const warnLog=()=>{},setExpandedTools=()=>{};${shell.slice(start,end)}return handleHelpClick;`)(t,key=>help[key],show,fn=>{fn();return 1;});
+ const show=vi.fn();helpHandler=new Function('t','_helpLookup','showSpotlight','schedule',`const _tourRuntime=window.AlloModules.TourRuntime,isTeacherMode=true,DOM_TO_TOOL_ID_MAP={},currentUiLanguage='English',tourSteps=[];const warnLog=()=>{},setExpandedTools=()=>{};${sliceBetween(shell,'    const describe = target => {',"    document.addEventListener('click', handleHelpClick, true);")}return handleHelpClick;`)(t,key=>help[key],show,fn=>{fn();return 1;});
  document.addEventListener('click',helpHandler,true);return show;
 }
 function guided(extra={}){
@@ -81,8 +81,8 @@ describe('Help Mode on real classroom controls',()=>{
 
 // Exercise the actual host effects with a deferred first request.
 describe('Help Mode before Spotlight is ready', () => {
-  const start = shell.indexOf('  const _tourRuntime =');
-  const end = shell.indexOf('  // Announce help mode', start);
+  const start = indexOfOrThrow(shell, '  const _tourRuntime =');
+  const end = indexOfOrThrow(shell, '  // Announce help mode', { from: start });
   const styles = shell.match(/useEffect\(\(\) => \{\n    if \(isHelpMode && _tourRuntime\)[^\n]*\n  \}, .*;/)[0];
   function fixture() {
     const show = vi.fn(), action = vi.fn(), toast = vi.fn();

@@ -173,7 +173,7 @@ function TeacherHistoryTab({
         <div className="text-sm font-bold text-indigo-800 flex items-center gap-2">
           <ClipboardList size={16} aria-hidden="true" /> {t('roster.strip_title') || 'Class Groups'}
           {hasGroups && (
-            <span data-roster-group-count="true" className="rounded-full bg-white border border-indigo-200 px-2 py-0.5 text-[11px] font-black text-indigo-800">
+            <span data-roster-group-count="true" className="rounded-full bg-white border border-indigo-200 px-2 py-0.5 text-xs font-black text-indigo-800">
               {groupEntries.length}
             </span>
           )}

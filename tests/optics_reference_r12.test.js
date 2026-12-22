@@ -20,17 +20,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const SRC = fs.readFileSync(path.join(process.cwd(), 'stem_lab/stem_tool_optics.js'), 'utf8');
 function between(a, b) {
   const i = SRC.indexOf(a);
-  const j = SRC.indexOf(b, i + a.length);
+  const j = indexOfOrThrow(SRC, b, { from: i + a.length });
   if (i < 0 || j < 0) throw new Error('marker not found: ' + (i < 0 ? a : b));
   return SRC.slice(i, j);
 }
 function table(name) {
   const open = `  var ${name} = [`;
-  const start = SRC.indexOf(open);
+  const start = indexOfOrThrow(SRC, open);
   let depth = 0, i = start + open.length - 1;
   for (; i < SRC.length; i += 1) {
     if (SRC[i] === '[') depth += 1;
@@ -112,7 +113,7 @@ describe('AI grader — fails closed, pays once, never sticks', () => {
     const a = "    var _STEM_CRISIS_MSG = '";
     const b = '    function _stemStudentStorage() {';
     const i = HUB.indexOf(a);
-    const j = HUB.indexOf(b, i + a.length);
+    const j = indexOfOrThrow(HUB, b, { from: i + a.length });
     if (i < 0 || j < 0) throw new Error('hub marker not found: ' + (i < 0 ? a : b));
     return vm.runInNewContext(`(function () {
       ${HUB.slice(i, j)}

@@ -3,6 +3,7 @@
 // what the Word and ePub exports make of a student sort or flow chart activity: the printed
 // version, the chosen answers, and never the answer key.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -152,12 +153,7 @@ function extractButtonCallbacks(jsxSrc) {
   })(ast);
   return callbacks;
 }
-const between = (src, start, end) => {
-  const a = src.indexOf(start);
-  const b = src.indexOf(end, a);
-  if (a < 0 || b < 0) throw new Error('markers not found: ' + start);
-  return src.slice(a, b);
-};
+const between = (src, start, end) => sliceBetween(src, start, end);
 
 beforeAll(() => {
   const React = require(resolve(mdDir, 'react'));
@@ -408,7 +404,7 @@ describe('NotebookLM and Slides exports of the new sorts', () => {
   it('gives NotebookLM one heading per group and the cards mixed, for a student copy only', async () => {
     const md = await runNlm([fishbone], { includeAnswerKey: false, organizerExportMode: 'activity' });
     ['People', 'Methods', 'Materials', 'Environment'].forEach((z) => expect(md).toContain(`### ${z}\n- _Sort items into this zone._`));
-    const bank = md.slice(md.indexOf('### Items to Sort')).split('\n').slice(1).filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
+    const bank = sliceBetween(md, '### Items to Sort', null).split('\n').slice(1).filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
     expect(bank.slice().sort()).toEqual(['Forgot the task', 'Lost worksheet', 'No planner', 'No quiet space', 'Noisy room', 'Started late', 'Too many activities']);
     const group = { 'Too many activities': 1, 'Forgot the task': 1, 'No planner': 2, 'Started late': 2, 'Lost worksheet': 3, 'Noisy room': 4, 'No quiet space': 4 };
     expect(answerRuns(bank.map((t) => group[t]))).toBeGreaterThan(4);
@@ -515,7 +511,7 @@ describe('the copies of the sort plan for the new organizers', () => {
     const list = src.match(/const hasSortableOrganizer = [^\n]*/)[0];
     expect(list).toContain('.concat(Object.keys(_BUILDER_CATEGORY_SORT_DEFAULTS))');
     expect(list).toContain("h.data.structureType || 'Structured Outline'");
-    const defaults = src.slice(src.indexOf('const _BUILDER_CATEGORY_SORT_DEFAULTS'), src.indexOf('};', src.indexOf('const _BUILDER_CATEGORY_SORT_DEFAULTS')));
+    const defaults = sliceBetween(src, 'const _BUILDER_CATEGORY_SORT_DEFAULTS', '};');
     ['Fishbone', 'Frayer Model', 'Story Map', 'Problem Solution', 'Key Concept Map', 'Mind Map', 'See-Think-Wonder', 'Claim-Evidence-Reasoning', 'Structured Outline'].forEach((type) => expect(defaults).toContain(`'${type}'`));
     const strings = JSON.parse(read('ui_strings.js'));
     expect(strings.export_preview.ui.organizer_mode_hint).toContain('a sorting or sequencing activity in the app');

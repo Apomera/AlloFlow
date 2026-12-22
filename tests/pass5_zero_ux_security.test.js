@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
 import { loadAlloModule } from './setup.js';
-import { sliceBetween } from './helpers/anchored_slice.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -313,7 +313,7 @@ describe('Pass-5 F-71, F-72 companion tools, token isolation, HTML hardening, an
       token: 'legacy-secret-token',
       owner: 'principal@district.edu',
     }));
-    const slice = standalone.slice(standalone.indexOf('var STORE_KEY ='), standalone.indexOf('function saveConnection('));
+    const slice = standalone.slice(indexOfOrThrow(standalone, 'var STORE_KEY ='), indexOfOrThrow(standalone, 'function saveConnection('));
     vm.runInContext(
       `var state = { delivery: { execUrl: '', token: '', owner: '' } };\n` + slice + '\nloadConnection(); this.result = state.delivery;',
       ctx
@@ -577,7 +577,7 @@ describe('Pass-5 F-74 & F-75 SSRF guards, AI gating, local-first delivery, avata
 
     const pc = read('view_persona_chat_source.jsx');
     const helpersEnd = pc.indexOf('// Role Swap:');
-    const helperCode = pc.slice(pc.indexOf('function _aiUsable('), helpersEnd);
+    const helperCode = pc.slice(indexOfOrThrow(pc, 'function _aiUsable('), helpersEnd);
     const ctx = vm.createContext({ window: {}, URL });
     vm.runInContext(
       helperCode + '\nthis._aiUsable = _aiUsable; this._safeAvatar = _safePersonaChatAvatarUrl;',

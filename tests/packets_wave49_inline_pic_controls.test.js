@@ -3,6 +3,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const read = (file) => readFileSync(file, 'utf8');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -310,7 +311,7 @@ describe('Wave 49 inline picture controls in worksheets & word cards', () => {
       expect(['#000000', '#ffffff', '#808080']).toContain(hex);
     }
     expect(css).not.toMatch(/https?:\/\/|\/\/[a-z0-9.-]+\.[a-z]{2,}/i);
-    const printBlock = css.slice(css.indexOf('@media print'));
+    const printBlock = css.slice(indexOfOrThrow(css, '@media print'));
     expect(printBlock).toContain('.pc-pic-actions');
     expect(printBlock).toContain('.pc-pic-suppressed');
     expect(printBlock).toContain('[data-pic-controls]');

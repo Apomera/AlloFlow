@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
@@ -46,10 +47,10 @@ describe('Dynamic check can be found from the pages a teacher starts on', () => 
 
   it('the deep link is one the maker reads: help=dynamic sets the help mode', () => {
     const maker = read('packets-make.js');
-    const at = maker.indexOf('function applySoundHelpHash(');
+    const at = indexOfOrThrow(maker, 'function applySoundHelpHash(');
     expect(at).toBeGreaterThan(0);
     // The whole function, up to the next one at the same indent (it grew on 2026-12-07: a fixed length cut it short).
-    const end = maker.indexOf('\n  function ', at + 10);
+    const end = indexOfOrThrow(maker, '\n  function ', { from: at + 10 });
     expect(end).toBeGreaterThan(at);
     const body = maker.slice(at, end);
     expect(body).toContain('segs.help');
@@ -232,9 +233,9 @@ describe('one starter pack opens Word Sounds with Dynamic check', { timeout: 120
     expect(Object.keys(clean.bilingualGlossary)).toHaveLength(6);
     // The maker reads the draft's help mode (read as text: the maker page is another session's file).
     const maker = read('packets-make.js');
-    const at = maker.indexOf('function applyWordSoundsDraft(');
+    const at = indexOfOrThrow(maker, 'function applyWordSoundsDraft(');
     expect(at).toBeGreaterThan(0);
-    expect(maker.slice(at, maker.indexOf('\n  function ', at + 10))).toContain('applyDraftHelp(fresh, draft)');
+    expect(maker.slice(at, indexOfOrThrow(maker, '\n  function ', { from: at + 10 }))).toContain('applyDraftHelp(fresh, draft)');
     expect(maker).toMatch(/function applyDraftHelp\(fresh, draft\) \{[\s\S]{0,700}fresh\.helpMode = wanted;/);
   });
 

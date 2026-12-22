@@ -100,7 +100,7 @@ describe('1. the protractor near the top', () => {
   it('a new grade 4-5 student reaches the protractor handle in about six tab stops', async () => {
     const c = await mount({ protractor: {} }, { gradeBand: 'g35' });
     const list = stops(c);
-    const at = list.indexOf(c.querySelector('[data-angles-protractor]'));
+    const at = list.indexOf(c.querySelector('[data-angles-protractor]')); // allow-raw-slice: array indexOf of DOM nodes
     expect(at, 'handle is focusable').toBeGreaterThan(0);
     expect(at, 'stops before the handle: ' + list.slice(0, at).map((n) => n.getAttribute('aria-label') || n.textContent.trim().slice(0, 30)).join(' | ')).toBeLessThanOrEqual(7);
     // The score, badges, sound and export controls come after the activity.

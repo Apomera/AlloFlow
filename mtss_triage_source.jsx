@@ -1053,7 +1053,7 @@ function MtssTriagePanel(props) {
                                   </label>
                                 )}
                                 <span className="font-bold">{r.code}</span>
-                                <span className="ml-auto tabular-nums">{r.score}</span>
+                                <span className="ms-auto tabular-nums">{r.score}</span>
                               </li>
                             ))}
                             {visibleRows.length === 0 && <li className="text-xs text-slate-700 italic">{normalizedBoardQuery ? tt('mtss.no_code_match', 'no match') : tt('mtss.tier_empty', 'none')}</li>}
@@ -1194,7 +1194,7 @@ function MtssTriagePanel(props) {
                       <caption className="sr-only">{tt('mtss.progress_caption', 'Per-student progress between the two windows')}</caption>
                       <thead>
                         <tr>
-                          <th scope="col" className="text-left p-1.5 text-slate-600">{tt('mtss.col_student', 'Student')}</th>
+                          <th scope="col" className="text-start p-1.5 text-slate-600">{tt('mtss.col_student', 'Student')}</th>
                           <th scope="col" className="p-1.5 text-slate-600">A</th>
                           <th scope="col" className="p-1.5 text-slate-600">B</th>
                           <th scope="col" className="p-1.5 text-slate-600"><span aria-hidden="true">Δ</span><span className="sr-only">{tt('mtss.col_change', 'Change')}</span></th>
@@ -1204,7 +1204,7 @@ function MtssTriagePanel(props) {
                       <tbody>
                         {filteredProgressJoined.map((j) => (
                           <tr key={j.code} className="border-t border-slate-200">
-                            <th scope="row" className="text-left p-1.5 font-bold text-slate-800">{j.code}</th>
+                            <th scope="row" className="text-start p-1.5 font-bold text-slate-800">{j.code}</th>
                             <td className="p-1.5 text-center text-slate-700 tabular-nums">{j.from}</td>
                             <td className="p-1.5 text-center text-slate-700 tabular-nums">{j.to}</td>
                             <td className={'p-1.5 text-center font-bold tabular-nums ' + (j.improvedScore ? 'text-green-800' : j.delta === 0 ? 'text-slate-600' : 'text-rose-800')}>{j.delta > 0 ? '+' + j.delta : j.delta}</td>

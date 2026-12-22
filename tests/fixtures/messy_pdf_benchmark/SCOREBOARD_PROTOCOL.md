@@ -47,3 +47,39 @@ When a licensed run is completed, store results beside (never overwriting) basel
 - Tool name, exact version/build, host OS, and license mode (trial vs. enterprise)
 - `manifest.json` SHA-256 checksum verified prior to ingestion
 - Per-document scores (anonymous reviewer A/B IDs), active minutes-to-publish, rescue flag + reason, and assistive technology versions (e.g., NVDA + Firefox/Chrome, VoiceOver + Safari, Acrobat Reader)
+
+## 6. Human Time-Trial Telemetry CLI (`time_trial_template.json`)
+
+Start from `tests/fixtures/messy_pdf_benchmark/time_trial_template.json` (zero fabricated entries). Record each observed human trial atomically and aggregate per tool / archetype:
+
+```bash
+# Record one verified human trial (non-AlloFlow tools REQUIRE licenseEvidence)
+node dev-tools/benchmark_messy_pdfs.cjs \
+  --record-trial ./my_trial_record.json \
+  --trials ./time_trials.json
+
+# Aggregate summary (unrun competitors remain NOT_RUN_REQUIRES_LICENSE)
+node dev-tools/benchmark_messy_pdfs.cjs \
+  --timetrial-summary \
+  --trials ./time_trials.json \
+  --markdown
+```
+
+Validation rules enforced by `--record-trial`:
+- `docId` must exist in `manifest.json` (`N = 25`).
+- `tool` must be one of `alloflow`, `equidox`, `commonlook`, `adobe_acrobat_pro`.
+- `activeMinutes` must be finite and `>= 0`; `developerRescueRequired` must be boolean.
+- `rubric.{readingOrder,tableHeaders,altText,acroFormLabels,kerningTextIntegrity}` must each be integer `0..3` or `null`.
+- Commercial competitors (`equidox`, `commonlook`, `adobe_acrobat_pro`) fail closed without a non-empty `licenseEvidence` string (version + seat/trial identifier).
+
+## 7. Automated Baseline Progression (Frozen `N = 25` Denominator)
+
+| Snapshot | Automated Rescue Heuristic | Cleared Since Prior | External Competitors |
+|---|---:|---|---|
+| **Baseline (`#170`)** | `9/25` (`36%`) | — | `NOT_RUN_REQUIRES_LICENSE` |
+| **Wave 24 (`#208`)** | `7/25` (`28%`) | `krn-03` (`686`), `krn-04` (`870`) de-kerned & tables/visuals recovered | `NOT_RUN_REQUIRES_LICENSE` |
+| **Wave 27/28** | `7/25` (`28%`) *(rebuilt: `22/25` HTML & PDF)* | `scn-04` (`11_irs_f1040_1954_scan`) moved from `pending_ocr_or_vision_transcription` to offline English OCR draft (`ua1: 0/19,854`, `85%` conf, `axe: 0`), still honestly flagged `expected_tables_missing_in_html` (`0` `<table>` tags vs `expectsTables: true` for tax form layout) | `NOT_RUN_REQUIRES_LICENSE` |
+
+> Automated heuristic drops reflect structural artifact coverage only — never WCAG 2.2 AA or PDF/UA conformance. Commercial competitors remain `NOT_RUN_REQUIRES_LICENSE`. Note: keeping `scn-04` flagged (`7/25` vs `6/25`) preserves strict honesty because its raw OCR draft has not yet recovered Form 1040's semantic tax tables.
+
+

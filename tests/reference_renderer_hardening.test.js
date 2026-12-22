@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { parse } from '@babel/parser';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const HOST_PATHS = [
   'AlloFlowANTI.txt',
@@ -11,15 +12,15 @@ const HOST_PATHS = [
 
 const readReferenceBlock = (path, includePanel = false) => {
   const source = readFileSync(path, 'utf8');
-  const start = source.indexOf('  const REFERENCES_HEADER_RE = ');
+  const start = indexOfOrThrow(source, '  const REFERENCES_HEADER_RE = ');
   const endMarker = includePanel
     ? '  const getSideBySideContent = (text) => {'
     : '  const SourceReferencesPanel = React.memo';
-  const end = source.indexOf(endMarker, start);
+  const end = indexOfOrThrow(source, endMarker, { from: start });
   expect(start, `${path}: reference helper start`).toBeGreaterThanOrEqual(0);
   expect(end, `${path}: reference helper end`).toBeGreaterThan(start);
   const shared = readFileSync('shared_source_references.jsx', 'utf8');
-  const render = shared.indexOf('window.AlloModules.renderSourceReferences =');
+  const render = indexOfOrThrow(shared, 'window.AlloModules.renderSourceReferences =');
   expect(render).toBeGreaterThan(0);
   if (includePanel) {
     expect(source.slice(start, end)).toContain('window.AlloModules.renderSourceReferences(');
@@ -118,7 +119,7 @@ describe('reference renderer hardening', () => {
 
     const staleHelpers = loadPureHelpers({
       AlloModules: { TextPipelineHelpers: {
-        splitReferencesFromBody: () => ({ body: 'Texto adaptado.', references: text.slice(text.indexOf('### Sources')) }),
+        splitReferencesFromBody: () => ({ body: 'Texto adaptado.', references: text.slice(indexOfOrThrow(text, '### Sources')) }),
       } },
     });
     expect(staleHelpers.splitReferencesFromBody(text)).toEqual(split);

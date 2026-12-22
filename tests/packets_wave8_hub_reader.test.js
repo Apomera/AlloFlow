@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (file) => readFileSync(file, 'utf8');
@@ -713,8 +714,8 @@ describe('Wave 8 Track B: Hub, Results Reader, Handoff, Preview & My Words (F1â€
     expect(css).toMatch(/\.try-present \.try-tab \{ display: flex; position: absolute; top: calc\(100% \+ 2px\);[^}]*min-height:\s*2\.75rem;/);
 
     // Narrow-screen (<30rem / 390px) .top-menu > nav left alignment & .foot a 44px touch height
-    const narrowBlock = css.slice(css.indexOf('@media (max-width: 29.99rem)'));
-    const narrowEnd = narrowBlock.indexOf('\n}\n');
+    const narrowBlock = css.slice(indexOfOrThrow(css, '@media (max-width: 29.99rem)'));
+    const narrowEnd = indexOfOrThrow(narrowBlock, '\n}\n');
     const narrow = narrowBlock.slice(0, narrowEnd);
     // 2026-11-23: at 360 px the menu ran off the screen (the page became 463 px wide). It is now as wide as the header row.
     expect(narrow).toContain('.top-menu { position: static; }');
@@ -734,7 +735,7 @@ describe('Wave 8 Track B: Hub, Results Reader, Handoff, Preview & My Words (F1â€
     expect(media(1, 'print')).toContain('body.print-rti > :not(#printout) { display: none !important; }');
 
     // Print hides skip/proof/try-top and turns .card-main into white ground with black border & ink
-    const print = css.slice(css.indexOf('@media print'));
+    const print = css.slice(indexOfOrThrow(css, '@media print'));
     // 2026-12-14: 47369aed58 added the presenter overlays (.try-reading-guide, .try-dock and others) to the same
     // rule, so the list is longer than these four. Find the print rule that hides .top-menu and check all four are in it.
     const printHideRules = [...styles.document.styleSheets[0].cssRules]

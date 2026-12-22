@@ -4,6 +4,7 @@
 // (PhaseKHelpers.executeSaveFile) -> student Load (MiscHandlers.handleLoadProject) ->
 // student Save File, and checks the teacher content arrives byte-for-byte each time.
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -49,7 +50,7 @@ async function saveFile(h, values) {
 
 async function loadFile(h, project) {
   const source = read('misc_handlers_source.jsx');
-  const a = source.indexOf('const handleLoadProject ='), b = Math.max(source.indexOf('const handleRestoreView ='), source.indexOf('function handleRestoreView('));
+  const a = indexOfOrThrow(source, 'const handleLoadProject =', { file: 'misc_handlers_source.jsx' }), b = Math.max(source.indexOf('const handleRestoreView ='), source.indexOf('function handleRestoreView('));
   expect(a >= 0 && b > a, 'handleLoadProject anchors').toBe(true);
   const setters = Object.fromEntries([...new Set(source.slice(a, b).match(/\bset[A-Z][A-Za-z]+\b/g))].map((name) => [name, () => {}]));
   const deps = { ...setters, t: (k) => k, addToast() {}, warnLog() {}, hydrateHistory: (items) => clone(items), projectFileInputRef: { current: { value: 'selected' } } };

@@ -1,16 +1,14 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 let calculate;
 beforeAll(() => {
   // Execute the shipped pure calculation, independent of unrelated dashboard UI hooks.
   const source = readFileSync(resolve(process.cwd(), 'student_analytics_module.js'), 'utf8');
-  const start = source.indexOf('const calculateStudentStats = data => {');
-  const end = source.indexOf('const computeAnomalyFlags =', start);
-  expect(start).toBeGreaterThan(0);
-  expect(end).toBeGreaterThan(start);
-  const quizHelpers = source.slice(source.indexOf('  function saHasQuizData('), source.indexOf('  function saEscapeReportText('));
-  calculate = new Function(quizHelpers + source.slice(start, end) + '\nreturn calculateStudentStats;')();
+  const quizHelpers = sliceBetween(source, '  function saHasQuizData(', '  function saEscapeReportText(', { file: 'student_analytics_module.js' });
+  const calcSrc = sliceBetween(source, 'const calculateStudentStats = data => {', 'const computeAnomalyFlags =', { file: 'student_analytics_module.js' });
+  calculate = new Function(quizHelpers + calcSrc + '\nreturn calculateStudentStats;')();
 });
 describe('Definition Detective completion integration', () => {
   it('reports comparable accuracy across glossary sizes while preserving raw points', () => {

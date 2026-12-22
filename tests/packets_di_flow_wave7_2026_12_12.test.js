@@ -12,6 +12,7 @@ import { resolve } from 'node:path';
 import { webcrypto } from 'node:crypto';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (rel) => readFileSync(resolve(process.cwd(), rel), 'utf8');
@@ -137,8 +138,8 @@ describe('2. Sound Skills Check & Word Reading Check DI routines & missed-word d
     expect(catSrc).toContain('packets-present-export.html#words=');
 
     const banned = /\b(test|tests|testing|assessment|assessments|probe|probes|norms?|normed|benchmarks?|at grade level|percentile|diagnos\w*|learners?)\b/i;
-    const scBlock = scSrc.slice(scSrc.indexOf('var SC_DI_CUES'), scSrc.indexOf('var scCue ='));
-    const catBlock = catSrc.slice(catSrc.indexOf('var CAT_DI_CUES'), catSrc.indexOf('var catCue ='));
+    const scBlock = scSrc.slice(indexOfOrThrow(scSrc, 'var SC_DI_CUES'), indexOfOrThrow(scSrc, 'var scCue ='));
+    const catBlock = catSrc.slice(indexOfOrThrow(catSrc, 'var CAT_DI_CUES'), indexOfOrThrow(catSrc, 'var catCue ='));
     expect(scBlock).not.toMatch(banned);
     expect(catBlock).not.toMatch(banned);
   });
@@ -336,8 +337,8 @@ describe('5. Wave 7 static hygiene', () => {
   it('keeps packets-open.html CSP & file count intact and all 13 Wave 7 edited JS files free of //word.word', () => {
     const openHtml = read('packets-open.html');
     expect(openHtml).toContain("default-src 'none'");
-    // 2026-12-14: nine since packets_mailbox_lite_turnin.js (47369aed58); the count on the page was corrected.
-    expect(openHtml).toContain('This page loads nine files');
+    // 2026-12-21: ten since packets_studio_helpers.js joined packets-open.html (e27744eab7).
+    expect(openHtml).toContain('This page loads ten files');
     const files = [
       'packets-try.js',
       'packets-sound-check.js',

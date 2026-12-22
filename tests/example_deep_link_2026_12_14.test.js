@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import fs from 'node:fs';
@@ -9,12 +10,7 @@ import { loadAlloModule } from './setup.js';
 // never over work that is already open. Host code is sliced from the real source and run against a fake host.
 
 const anti = fs.readFileSync('AlloFlowANTI.txt', 'utf8').replace(/\r\n/g, '\n');
-function slice(source, start, end) {
-  const from = source.indexOf(start);
-  const to = source.indexOf(end, from + start.length);
-  if (from < 0 || to <= from) throw new Error(`Missing anchors: ${start} -> ${end}`);
-  return source.slice(from, to);
-}
+const slice = (source, start, end) => sliceBetween(source, start, end);
 
 describe('host: reading the link', () => {
   const reader = slice(anti, 'const _alloReadExampleDeepLink = () => {', 'const _alloReadCatalogDeepLinkTab');

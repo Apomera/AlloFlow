@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, w
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // dev-tools/build_word_sounds_word_audio.cjs voices the practice words that have no recording into
 // word_audio_shards/. These tests cover everything but the voice itself: the work list, the store on
@@ -356,7 +357,7 @@ describe('(b) the store on disk', () => {
 describe('(c) the automatic checks, on made-up sound', () => {
   it('trims exactly as the syllable top-up did (its own trimWav, run beside this one)', () => {
     const source = readFileSync('dev-tools/build_word_sounds_syllable_audio.cjs', 'utf8');
-    const from = source.indexOf('function trimWav(raw) {'), to = source.indexOf('\nasync function run()', from);
+    const from = indexOfOrThrow(source, 'function trimWav(raw) {'), to = indexOfOrThrow(source, '\nasync function run()', { from: from });
     expect(from).toBeGreaterThan(0);
     expect(to).toBeGreaterThan(from);
     const assert = (condition, message) => { if (!condition) throw new Error(message); };

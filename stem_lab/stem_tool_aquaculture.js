@@ -13258,7 +13258,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         return h('div', { key: label, className: 'aq-eco-metric', title: explanation, style: { padding: 10, borderRadius: 10, background: '#061a18', border: '1px solid #527a75' } },
           h('dt', { style: { color: '#cbd5e1', fontSize: 12, fontWeight: 850 } }, label),
           h('dd', { style: { margin: '3px 0 0', color: tone, fontSize: 19, fontWeight: 950 } }, value),
-          h('div', { style: { marginTop: 3, color: '#bfdbfe', fontSize: 12, lineHeight: 1.35 } }, explanation));
+          h('dd', { style: { margin: '3px 0 0', color: '#bfdbfe', fontSize: 12, lineHeight: 1.35 } }, explanation));
       }
       function waterSlider(key, label, min, max, step, unit) {
         var value = ecosystemWorkspace.water[key];
@@ -13294,7 +13294,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
           h('div', { className: 'aq-eco-environments', role: 'radiogroup', 'aria-label': __alloT('stem.aquaculture.a11y_farm_environment', 'Farm environment'), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(185px,1fr))', gap: 8 } },
             Object.keys(ECOSYSTEM_ENVIRONMENTS).map(function(environmentId) { var environment = ECOSYSTEM_ENVIRONMENTS[environmentId], selected = ecosystemWorkspace.environmentId === environmentId; return h('button', { key: environmentId, type: 'button', role: 'radio', 'aria-checked': selected, tabIndex: selected ? 0 : -1, onKeyDown: ecosystemRadioKey, className: 'aq-btn aq-eco-environment', onClick: function() { selectEcosystemEnvironment(environmentId); }, style: { minHeight: 112, padding: 11, textAlign: 'left', cursor: 'pointer', borderRadius: 10, background: selected ? '#ccfbf1' : '#071f1d', color: selected ? '#052e2b' : '#f8fafc', border: '2px solid ' + (selected ? '#5eead4' : '#527a75') } }, h('div', { style: { fontSize: 21 } }, environment.icon), h('div', { style: { marginTop: 4, fontSize: 13, fontWeight: 950 } }, environment.name), h('div', { style: { marginTop: 4, color: selected ? '#164e49' : '#cbd5e1', fontSize: 12, lineHeight: 1.4 } }, environment.detail)); }))),
 
-        h('div', { className: 'aq-eco-workbench', style: { display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(290px,.8fr)', gap: 12, alignItems: 'start' } },
+        h('div', { className: 'aq-eco-workbench', style: { display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(min(100%,290px),.8fr)', gap: 12, alignItems: 'start' } },
           h('details', { className: 'aq-content-card aq-ecosystem-card', style: cardStyle },
             h('summary', { className: 'aq-disclosure-label' }, 'Customize community: ' + model.selected.length + ' organism types'),
             h('div', { className: 'aq-section-kicker aq-eco-kicker', style: headerStyle }, '2 · Compose the community'),
@@ -13387,7 +13387,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       var template = TEACHER_LAB_TEMPLATES.find(function(item) { return item.id === teacherPlan.templateId; }) || TEACHER_LAB_TEMPLATES[0];
       return h('div', { className: 'aq-teacher-studio' },
         h('section', { className: 'aq-content-card aq-teacher-card', style: Object.assign({}, cardStyle, { background: 'linear-gradient(135deg,rgba(30,27,75,.9),rgba(4,47,46,.95))' }) }, h('div', { className: 'aq-section-kicker aq-teacher-kicker', style: headerStyle }, 'Teacher Studio'), h('h2', { style: { margin: '0 0 7px', color: '#f8fafc', fontSize: 23 } }, 'Turn the lab into a focused assignment.'), h('p', { style: { margin: 0, color: '#dbeafe', fontSize: 13, lineHeight: 1.6 } }, 'Choose a ready investigation, adjust the audience and time, then download a printable brief. No student accounts or cloud storage are required.')),
-        h('div', { className: 'aq-teacher-grid', style: { display: 'grid', gridTemplateColumns: 'minmax(280px,.75fr) minmax(0,1.25fr)', gap: 12, alignItems: 'start' } },
+        h('div', { className: 'aq-teacher-grid', style: { display: 'grid', gridTemplateColumns: 'minmax(min(100%,280px),.75fr) minmax(0,1.25fr)', gap: 12, alignItems: 'start' } },
           h('section', { className: 'aq-content-card aq-teacher-card', style: cardStyle, 'aria-labelledby': 'aq-teacher-settings-heading' }, h('div', { className: 'aq-section-kicker aq-teacher-kicker', style: headerStyle }, 'Assignment settings'), h('h2', { id: 'aq-teacher-settings-heading', style: { margin: '0 0 9px', color: '#f8fafc', fontSize: 18 } }, 'Shape the activity'),
             h('label', { style: { display: 'block', marginBottom: 9, color: '#dbeafe', fontSize: 12, fontWeight: 850 } }, 'Investigation', h('select', { id: 'aq-teacher-template', value: teacherPlan.templateId, onChange: function(event) { persistTeacherPlan({ templateId: event.target.value }); }, style: { display: 'block', width: '100%', minHeight: 44, marginTop: 5, padding: 8, borderRadius: 8, background: '#031714', color: '#f8fafc', border: '1px solid #789b97' } }, TEACHER_LAB_TEMPLATES.map(function(item) { return h('option', { key: item.id, value: item.id }, item.title); }))),
             h('label', { style: { display: 'block', marginBottom: 9, color: '#dbeafe', fontSize: 12, fontWeight: 850 } }, 'Audience', h('select', { value: teacherPlan.audience, onChange: function(event) { persistTeacherPlan({ audience: event.target.value }); }, style: { display: 'block', width: '100%', minHeight: 44, marginTop: 5, padding: 8, borderRadius: 8, background: '#031714', color: '#f8fafc', border: '1px solid #789b97' } }, h('option', { value: 'middle' }, 'Middle grades'), h('option', { value: 'high' }, 'High school'), h('option', { value: 'adult' }, 'Adult / workforce'))),
@@ -13504,7 +13504,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             h('span', { 'aria-hidden': true, style: { position: 'absolute', top: 8, left: 8, width: 20, height: 20, display: 'grid', placeItems: 'center', borderRadius: 999, background: '#155e75', color: '#cffafe', fontSize: 12, fontWeight: 950 } }, index + 1),
             h('b', { style: { display: 'block', color: '#f8fafc', fontSize: 12 } }, stage.title),
             h('span', { style: { display: 'block', marginTop: 3, color: '#cbd5e1', fontSize: 12, lineHeight: 1.35 } }, stage.note)); }))),
-        h('div', { className: 'aq-field-condition-layout', style: { display: 'grid', gridTemplateColumns: 'minmax(260px,.9fr) minmax(0,1.1fr)', gap: 12, alignItems: 'center', marginTop: 11 } },
+        h('div', { className: 'aq-field-condition-layout', style: { display: 'grid', gridTemplateColumns: 'minmax(min(100%,260px),.9fr) minmax(0,1.1fr)', gap: 12, alignItems: 'center', marginTop: 11 } },
           fieldScenarioDiagram(scenario),
           h('section', { 'aria-labelledby': 'aq-selected-field-heading', style: { padding: 11, borderRadius: 10, background: '#031714', border: '1px solid #527a75' } },
             h('h3', { id: 'aq-selected-field-heading', style: { margin: '0 0 7px', color: '#bae6fd', fontSize: 15 } }, scenario.name),
@@ -13695,6 +13695,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
               'aria-label': __alloAriaFill(__alloT('stem.aquaculture.a11y_3d_bagaduce_river_farm_scene_wasd_or_arrow_keys', '{name} 3D Bagaduce River farm scene. {narrative} WASD or arrow keys to pilot, F to drop a seeded line, P for a surface sample, and C for a crop-depth sample at the lease.'), { name: active3DScenario.name, narrative: active3DCurrent.narrative }) }),
             hud.decisionPending ? h('div', {
               className: 'aq-3d-decision-wrap',
+              tabIndex: 0,
               style: { position: 'absolute', zIndex: 8, top: 24, left: '50%', transform: 'translateX(-50%)', width: 'min(620px,calc(100% - 40px))', maxHeight: 'calc(100% - 48px)', overflowY: 'auto' }
             }, missionDecisionPanel({
               idPrefix: 'aq-3d-decision',
@@ -13776,7 +13777,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                 n > 1 && h('div', { style: { fontSize: 8, opacity: 0.7, marginTop: 2 } }, 'Dissolved O₂ across your ' + n + ' probes — warmer water holds less.'));
             })(),
 
-            h('div', { className: 'aq-3d-status-log', 'aria-label': __alloT('stem.aquaculture.a11y_recent_mission_events', 'Recent mission events'), style: { position: 'absolute', bottom: 10, left: 10, right: 88, maxHeight: 100, overflowY: 'auto', background: 'rgba(4,18,18,0.9)', padding: 8, borderRadius: 8 } },
+            h('div', { className: 'aq-3d-status-log', tabIndex: 0, 'aria-label': __alloT('stem.aquaculture.a11y_recent_mission_events', 'Recent mission events'), style: { position: 'absolute', bottom: 10, left: 10, right: 88, maxHeight: 100, overflowY: 'auto', background: 'rgba(4,18,18,0.9)', padding: 8, borderRadius: 8 } },
               (status || []).slice(-4).map(function(ev, ei) {
                 var color = ev.type === 'probe' ? '#5eead4' : (ev.type === 'comparison' ? '#c4b5fd' : (ev.type === 'dropper' ? '#fbbf24' : (ev.type === 'warning' ? '#fde68a' : (ev.type === 'violation' ? '#fb923c' : (ev.type === 'complete' ? '#86efac' : '#a7f3d0')))));
                 return h('div', { key: ei, style: { fontSize: 12, color: color, marginBottom: 2 } }, '• ' + ev.text);
@@ -16700,7 +16701,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         h('div', { className: 'aq-section-kicker', style: headerStyle }, '📖 Aquaculture Deep Glossary (52 Terms)'),
         h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', marginBottom: 12 } },
           'Fifty-two technical terms used in Maine + global aquaculture. Cross-reference when reading farm reports, permit applications, scientific literature.'),
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 } },
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: 10 } },
           DEEP_GLOSSARY.map(function(g, i) {
             return h('div', { key: i, style: { padding: 10, background: 'rgba(15,23,42,0.55)', borderRadius: 6, borderLeft: '3px solid #5eead4' } },
               h('div', { style: { fontSize: 12, fontWeight: 900, color: '#5eead4', marginBottom: 3 } }, g.term),
@@ -17179,7 +17180,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         h('div', { className: 'aq-section-kicker', style: headerStyle }, '📒 Technical Glossary (42 More Terms, P-Z)'),
         h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', marginBottom: 12 } },
           'Forty-two more technical terms (P through Z). Combined with the Deep Glossary (A-O), provides ~95 terms total — comprehensive reference for permit applications, scientific literature, and industry communication.'),
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 } },
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: 10 } },
           TECHNICAL_GLOSSARY.map(function(g, i) {
             return h('div', { key: i, style: { padding: 10, background: 'rgba(15,23,42,0.55)', borderRadius: 6, borderLeft: '3px solid #fbbf24' } },
               h('div', { style: { fontSize: 12, fontWeight: 900, color: '#fde68a', marginBottom: 3 } }, g.term),
@@ -17695,7 +17696,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         h('div', { className: 'aq-section-kicker', style: headerStyle }, '📚 Complete Aquaculture Terminology (118 Terms)'),
         h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', marginBottom: 12 } },
           'One hundred eighteen specialized aquaculture terms. Reproduction, genetics, immunology, larviculture, hatchery, and farming operations vocabulary. Combined with the prior glossaries (52 + 42), this gives 200+ terms total.'),
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 8 } },
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: 8 } },
           COMPLETE_TERMINOLOGY.map(function(t, i) {
             return h('div', { key: i, style: { padding: 8, background: 'rgba(15,23,42,0.55)', borderRadius: 6, borderLeft: '3px solid #34d399' } },
               h('div', { style: { fontSize: 12, fontWeight: 900, color: '#6ee7b7', marginBottom: 2 } }, t.t),
@@ -17902,7 +17903,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         h('div', { className: 'aq-section-kicker', style: headerStyle }, '🔤 Aquaculture Acronyms (115)'),
         h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', marginBottom: 12 } },
           'One hundred fifteen aquaculture, regulatory, and Maine-specific acronyms. Use as quick lookup when reading reports, papers, or permits.'),
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 6 } },
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: 6 } },
           ACRONYM_DIRECTORY.map(function(a, i) {
             return h('div', { key: i, style: { padding: 6, background: 'rgba(15,23,42,0.55)', borderRadius: 4, display: 'flex', gap: 8 } },
               h('div', { style: { fontSize: 12, fontWeight: 900, color: '#fbbf24', minWidth: 80 } }, a.ac),
@@ -22437,7 +22438,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         h('div', { className: 'aq-section-kicker', style: headerStyle }, '📒 Final Glossary Extension (108 More Terms)'),
         h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', marginBottom: 12 } },
           'One hundred eight more glossary terms — combined with prior glossaries gives ~300 terms. Comprehensive vocabulary for aquaculture practice + literature.'),
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 6 } },
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: 6 } },
           GLOSSARY_EXTENDED_PT2.map(function(g, i) {
             return h('div', { key: i, style: { padding: 6, background: 'rgba(15,23,42,0.55)', borderRadius: 4 } },
               h('div', { style: { fontSize: 12, fontWeight: 900, color: '#5eead4', marginBottom: 2 } }, g.t),
@@ -23153,7 +23154,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         h('div', { className: 'aq-section-kicker', style: headerStyle }, '📒 Final Glossary Round 3 (94 More Terms)'),
         h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', marginBottom: 12 } },
           'Ninety-four more glossary terms. Combined with prior glossaries (52 + 42 + 118 + 108) gives ~400 terms total — comprehensive aquaculture vocabulary reference.'),
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 6 } },
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,260px), 1fr))', gap: 6 } },
           COMPLETE_GLOSSARY_ROUND3.map(function(g, i) {
             return h('div', { key: i, style: { padding: 6, background: 'rgba(15,23,42,0.55)', borderRadius: 4 } },
               h('div', { style: { fontSize: 12, fontWeight: 900, color: '#5eead4', marginBottom: 2 } }, g.t),
@@ -24009,7 +24010,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         h('div', { className: 'aq-section-kicker', style: headerStyle }, '📚 Ultimate Final Glossary (140+ More Terms)'),
         h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', marginBottom: 12 } },
           'One hundred forty more glossary terms. Combined with prior glossaries (52 + 42 + 118 + 108 + 94) gives 550+ terms total — truly comprehensive aquaculture vocabulary reference.'),
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 6 } },
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,260px), 1fr))', gap: 6 } },
           ULTIMATE_GLOSSARY_FINAL.map(function(g, i) {
             return h('div', { key: i, style: { padding: 6, background: 'rgba(15,23,42,0.55)', borderRadius: 4 } },
               h('div', { style: { fontSize: 12, fontWeight: 900, color: '#5eead4', marginBottom: 2 } }, g.t),
@@ -24176,7 +24177,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         h('div', { className: 'aq-section-kicker', style: headerStyle }, '📚 Final Crossing Glossary (140 More Terms)'),
         h('p', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', marginBottom: 12 } },
           'One hundred forty more glossary terms (F-L). Combined with all prior glossaries, AquacultureLab now contains 700+ defined aquaculture terms — likely the most comprehensive single-source aquaculture vocabulary reference.'),
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 6 } },
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,260px), 1fr))', gap: 6 } },
           FINAL_GLOSSARY_CROSSING.map(function(g, i) {
             return h('div', { key: i, style: { padding: 6, background: 'rgba(15,23,42,0.55)', borderRadius: 4 } },
               h('div', { style: { fontSize: 12, fontWeight: 900, color: '#5eead4', marginBottom: 2 } }, g.t),
@@ -25269,7 +25270,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                   h('h3', { id: 'aq-mussel-mission-evidence-heading', style: { margin: '3px 0', color: '#f8fafc', fontSize: 16 } }, 'Choose which depth to analyze'),
                   h('p', { style: { margin: 0, color: '#dbeafe', fontSize: 12, lineHeight: 1.5 } }, 'Both samples came from one lease visit. Load either depth, make a prediction, then test whether the model priority changes.')),
                 h('span', { style: { padding: '4px 8px', borderRadius: 999, color: '#d1fae5', background: '#0b2b28', border: '1px solid #5eead4', fontSize: 12, fontWeight: 900 } }, missionEvidenceDepth ? (missionEvidenceDepth === 'surface' ? 'Surface loaded' : 'Crop depth loaded') : 'Not loaded')),
-              h('div', { className: 'aq-mussel-mission-evidence-grid', style: { display: 'grid', gridTemplateColumns: 'minmax(210px,.7fr) minmax(360px,1.3fr)', gap: 10, marginTop: 10, alignItems: 'stretch' } },
+              h('div', { className: 'aq-mussel-mission-evidence-grid', style: { display: 'grid', gridTemplateColumns: 'minmax(210px,.7fr) minmax(min(100%,360px),1.3fr)', gap: 10, marginTop: 10, alignItems: 'stretch' } },
                 h('figure', { className: 'aq-mussel-mission-profile', style: { margin: 0, padding: 8, borderRadius: 9, background: '#061a25', border: '1px solid #416c67' } },
                   h('svg', { viewBox: '0 0 300 180', role: 'img', 'aria-labelledby': 'aq-mussel-mission-profile-title aq-mussel-mission-profile-desc', style: { display: 'block', width: '100%', height: 'auto' } },
                     h('title', { id: 'aq-mussel-mission-profile-title' }, 'Paired boat-probe depth profile'),
@@ -25336,7 +25337,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
               h('summary', { style: { minHeight: 44, boxSizing: 'border-box', padding: '11px 12px', cursor: 'pointer', color: '#f8fafc', fontSize: 12.5, fontWeight: 900 } }, 'Explore two more diagrams · culture journey + evidence ladder'),
               h('div', { style: { padding: '0 10px 10px' } },
                 h('p', { style: { margin: '0 0 9px', color: '#cbd5e1', fontSize: 12, lineHeight: 1.5 } }, 'These diagrams organize the investigation; they do not prescribe a universal production timeline or replace local operating procedures.'),
-                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(290px,1fr))', gap: 10 } },
+                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,290px),1fr))', gap: 10 } },
                   h('figure', { className: 'aq-mussel-culture-figure', style: { margin: 0, padding: 8, borderRadius: 9, background: '#061a25', border: '1px solid #416c67' } },
                     h('svg', { viewBox: '0 0 420 325', role: 'img', 'aria-labelledby': 'aq-mussel-culture-title aq-mussel-culture-desc', style: { display: 'block', width: '100%', height: 'auto' } },
                       h('title', { id: 'aq-mussel-culture-title' }, 'Four-stage suspended mussel culture journey'),
@@ -26558,7 +26559,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
     } },
       h('style', null,
         '.aq-save-readiness{margin:12px 0;padding:14px;background:#071f1d;border:1px solid #789b97;border-radius:9px;color:#e2e8f0}.aq-save-readiness h3{margin:0 0 8px;color:#f8fafc;font-size:17px}.aq-save-readiness p{margin:8px 0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}.aq-save-requirement{padding:8px 10px;background:#031714;border-left:3px solid #93c5fd}.aq-save-capture-review{padding:0 10px;border:1px solid #789b97;border-radius:8px;margin:10px 0}.aq-save-readiness-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.aq-save-readiness-actions button{min-height:44px;padding:9px 12px;border:1px solid #789b97;border-radius:8px;background:#123a36;color:#f8fafc;font-size:13px;font-weight:750;cursor:pointer}.aq-save-readiness-actions button:focus-visible{outline:3px solid #fde68a;outline-offset:3px}#aq-eco-organisms-heading:focus,#aq-eco-time-heading:focus{outline:3px solid #fde68a;outline-offset:4px}@media(max-width:620px){.aq-save-readiness{padding:12px}.aq-save-readiness-actions{display:grid}.aq-save-readiness-actions button{width:100%}}@media(forced-colors:active){.aq-save-readiness,.aq-save-readiness *{color:CanvasText!important;background-color:Canvas!important;border-color:CanvasText!important}.aq-save-readiness-actions button{color:ButtonText!important;background-color:ButtonFace!important;border-color:ButtonText!important}.aq-save-readiness-actions button:focus-visible,#aq-eco-organisms-heading:focus,#aq-eco-time-heading:focus{outline-color:Highlight!important}}' +
-        '.aq-disclosure-label{min-height:44px;box-sizing:border-box;padding:10px 4px;cursor:pointer;color:#e2e8f0;font-size:14px;font-weight:750;}.aq-home-card.aq-notebook-disclosure,.aq-context-disclosure{padding:4px 14px;margin-bottom:12px;border:1px solid #527a75;border-radius:12px;background:#071f1d}.aq-investigation-loop{padding:20px;margin-bottom:16px;border:1px solid #5eead4;border-radius:14px;background:linear-gradient(120deg,#083c36,#132a40);color:#e2e8f0}.aq-loop-eyebrow{margin:0;color:#99f6e4;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.aq-investigation-loop h2{margin:6px 0 14px;font-size:25px;color:#f8fafc}.aq-loop-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0 0 16px}.aq-loop-steps li{border:1px solid #527a75;border-radius:8px;padding:9px;color:#cbd5e1;font-size:13px}.aq-loop-steps li[aria-current]{background:#ccfbf1;color:#052e2b;border-color:#5eead4;font-weight:800}.aq-loop-instruction{font-size:15px;line-height:1.6}.aq-loop-prediction{display:block;font-size:14px}.aq-loop-prediction textarea{display:block;box-sizing:border-box;width:100%;margin-top:7px;padding:10px;background:#031714;color:#f8fafc;border:1px solid #789b97;border-radius:8px;font:inherit;resize:vertical}.aq-loop-changes{padding:12px;margin:12px 0;border-left:3px solid #93c5fd;background:#071f1d;font-size:14px}.aq-loop-changes p{margin:6px 0 0}.aq-loop-changes ul{margin:6px 0;padding-left:20px}.aq-loop-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.aq-loop-actions button{min-height:44px;border:1px solid #789b97;border-radius:8px;background:#123a36;color:#f8fafc;padding:10px 14px;font-size:14px;font-weight:750;cursor:pointer}.aq-loop-actions .aq-loop-primary{background:#99f6e4;color:#032522}.aq-loop-actions button:disabled{opacity:.5;cursor:not-allowed}.aq-loop-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.aq-loop-results div{padding:10px;background:#061a18;border:1px solid #527a75;border-radius:8px}.aq-loop-results dt{font-size:12px;color:#bfdbfe}.aq-loop-results dd{font-size:18px;font-weight:800;margin:4px 0 0}.aq-loop-note{font-size:12px;color:#cbd5e1;line-height:1.5;margin:12px 0 0}.aq-saved-inputs{font-size:13px;color:#dbeafe}.aq-saved-inputs p{margin:4px 0}.aq-loop-prediction-record{font-size:14px}.aq-library-sequence{margin-bottom:6px}@media(max-width:620px){.aq-investigation-loop{padding:14px}.aq-loop-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.aq-loop-results{grid-template-columns:1fr}.aq-loop-actions{display:grid}.aq-loop-actions button{width:100%}.aq-eco-intro>div{min-width:0}}' +
+        '.aq-disclosure-label{min-height:44px;box-sizing:border-box;padding:10px 4px;cursor:pointer;color:#e2e8f0;font-size:14px;font-weight:750;}.aq-home-card.aq-notebook-disclosure,.aq-context-disclosure{padding:4px 14px;margin-bottom:12px;border:1px solid #527a75;border-radius:12px;background:#071f1d}.aq-investigation-loop{padding:20px;margin-bottom:16px;border:1px solid #5eead4;border-radius:14px;background:linear-gradient(120deg,#083c36,#132a40);color:#e2e8f0}.aq-loop-eyebrow{margin:0;color:#99f6e4;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.aq-investigation-loop h2{margin:6px 0 14px;font-size:25px;color:#f8fafc}.aq-loop-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0 0 16px}.aq-loop-steps li{border:1px solid #527a75;border-radius:8px;padding:9px;color:#cbd5e1;font-size:13px}.aq-loop-steps li[aria-current]{background:#ccfbf1;color:#052e2b;border-color:#5eead4;font-weight:800}.theme-contrast .aq-loop-steps li[aria-current]{background:#000!important;color:#ffff00!important;border-color:#ffff00!important}.aq-loop-instruction{font-size:15px;line-height:1.6}.aq-loop-prediction{display:block;font-size:14px}.aq-loop-prediction textarea{display:block;box-sizing:border-box;width:100%;margin-top:7px;padding:10px;background:#031714;color:#f8fafc;border:1px solid #789b97;border-radius:8px;font:inherit;resize:vertical}.aq-loop-changes{padding:12px;margin:12px 0;border-left:3px solid #93c5fd;background:#071f1d;font-size:14px}.aq-loop-changes p{margin:6px 0 0}.aq-loop-changes ul{margin:6px 0;padding-left:20px}.aq-loop-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.aq-loop-actions button{min-height:44px;border:1px solid #789b97;border-radius:8px;background:#123a36;color:#f8fafc;padding:10px 14px;font-size:14px;font-weight:750;cursor:pointer}.aq-loop-actions .aq-loop-primary{background:#99f6e4;color:#032522}.aq-loop-actions button:disabled{opacity:.5;cursor:not-allowed}.aq-loop-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.aq-loop-results div{padding:10px;background:#061a18;border:1px solid #527a75;border-radius:8px}.aq-loop-results dt{font-size:12px;color:#bfdbfe}.aq-loop-results dd{font-size:18px;font-weight:800;margin:4px 0 0}.aq-loop-note{font-size:12px;color:#cbd5e1;line-height:1.5;margin:12px 0 0}.aq-saved-inputs{font-size:13px;color:#dbeafe}.aq-saved-inputs p{margin:4px 0}.aq-loop-prediction-record{font-size:14px}.aq-library-sequence{margin-bottom:6px}@media(max-width:620px){.aq-investigation-loop{padding:14px}.aq-loop-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.aq-loop-results{grid-template-columns:1fr}.aq-loop-actions{display:grid}.aq-loop-actions button{width:100%}.aq-eco-intro>div{min-width:0}}' +
         '.aq-lab-shell{line-height:1.5;overflow-wrap:anywhere;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04),0 24px 60px rgba(0,0,0,0.18);}' +
                 // ── Contrast audit note (2026-08-23) ──
         // axe marks ~310 nodes INCOMPLETE here: this decorative wash (a 4.5%-alpha

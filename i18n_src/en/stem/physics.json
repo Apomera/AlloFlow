@@ -1,13 +1,5 @@
 {
   "physics": {
-    "energy_study_2d": "2D bars",
-    "energy_study_3d": "3D energy towers",
-    "energy_study_compare": "Compare",
-    "energy_study_views": "Energy conservation views",
-    "energy_study_leg_ke": "KE (motion)",
-    "energy_study_leg_pe": "PE (height)",
-    "energy_study_leg_drag": "Drag work (air)",
-    "energy_study_leg_e0": "Initial energy E₀",
     "analysis_current_view": "Current analysis view",
     "analysis_open_view": "Open analysis view",
     "analysis_motion": "Motion",
@@ -1441,6 +1433,14 @@
     "flight_plot_available": "The interactive flight plot is available below.",
     "flight_ideal": "No drag",
     "flight_measured": "Recorded path",
-    "flight_to_plot": "Go to plot"
+    "flight_to_plot": "Go to plot",
+    "energy_study_2d": "2D bars",
+    "energy_study_3d": "3D energy towers",
+    "energy_study_compare": "Compare",
+    "energy_study_views": "Energy conservation views",
+    "energy_study_leg_ke": "KE (motion)",
+    "energy_study_leg_pe": "PE (height)",
+    "energy_study_leg_drag": "Drag work (air)",
+    "energy_study_leg_e0": "Initial energy E₀"
   }
 }

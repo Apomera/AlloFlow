@@ -1908,7 +1908,7 @@ function AnalysisView(props) {
         count: typeof added === 'number' ? added : vocabularyList.length
       }), 'success');
     },
-    className: allVocabInFocus ? 'inline-flex items-center gap-1 min-h-8 rounded-md border border-teal-600 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2' : 'min-h-8 rounded-md border border-teal-600 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2'
+    className: allVocabInFocus ? 'inline-flex items-center gap-1 min-h-11 rounded-md border border-teal-600 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2' : 'min-h-11 rounded-md border border-teal-600 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2'
   }, allVocabInFocus && /*#__PURE__*/React.createElement(CheckCircle2, {
     size: 12,
     className: "shrink-0",
@@ -1917,14 +1917,14 @@ function AnalysisView(props) {
     type: "button",
     "data-analysis-open-glossary": true,
     onClick: () => props.onOpenExistingGlossary(existingGlossary),
-    className: "min-h-8 rounded-md bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-teal-700 focus-visible:outline-offset-2"
+    className: "min-h-11 rounded-md bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-teal-700 focus-visible:outline-offset-2"
   }, analysisLabel('analysis.open_existing_glossary', 'Open Glossary')), typeof props.onGenerateGlossaryFromVocab === 'function' && (!hasOpenableExistingGlossary || glossaryHasUncoveredTerms) && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-analysis-build-glossary": true,
     disabled: isProcessing || analysisAiOff,
     title: analysisAiTitle,
     onClick: () => props.onGenerateGlossaryFromVocab(vocabularyList),
-    className: hasOpenableExistingGlossary ? 'min-h-8 rounded-md border border-teal-600 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2' : 'min-h-8 rounded-md bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-teal-700 focus-visible:outline-offset-2'
+    className: hasOpenableExistingGlossary ? 'min-h-11 rounded-md border border-teal-600 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-teal-600 focus-visible:outline-offset-2' : 'min-h-11 rounded-md bg-teal-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-teal-700 focus-visible:outline-offset-2'
   }, hasOpenableExistingGlossary ? analysisLabel('analysis.rebuild_glossary_vocab', 'Rebuild Glossary') : analysisLabel('analysis.build_glossary_vocab', 'Build Glossary')))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-2 content-start"
   }, vocabularyList.map((term, idx) => /*#__PURE__*/React.createElement("span", {

@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 // 2026-11-18 (owner): plain set and toolbar names (no Star-Rail, RAS, Stroop, Subitizing), the same as the Packets maker.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -792,11 +793,7 @@ describe('9. Timed 1-minute Symbol Naming Check lifecycle, reopen, results reade
 
     // StudentAnalytics imports the check JSON cleanly via _acThReadFile without unknown_check
     const analyticsSrc = read('student_analytics_module.js');
-    const cut = (source, start, end) => {
-      const a = source.indexOf(start), b = source.indexOf(end, a + start.length);
-      if (a < 0 || b < 0) throw new Error('not found: ' + start);
-      return source.slice(a, b);
-    };
+    const cut = (source, start, end) => sliceBetween(source, start, end);
     const AC = new Function(
       cut(analyticsSrc, '  function _acTrimStudentData(data) {', '  function _acRestoreImportedStudents(raw) {') +
       cut(analyticsSrc, '  function _acWsSoundMastered(entry) {', '  async function _acCanonicalStudentName(') +

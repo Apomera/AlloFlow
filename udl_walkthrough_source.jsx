@@ -53,6 +53,7 @@ function _ensureUdlWalkthroughA11yCss() {
     '@media (prefers-reduced-motion: reduce){[data-udl-walkthrough="true"],[data-udl-walkthrough="true"] *,[data-udl-walkthrough="true"] *::before,[data-udl-walkthrough="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
   document.head.appendChild(st);
 }
+try { _ensureUdlWalkthroughA11yCss(); } catch (_) {}
 
 const UDLWALK_PRINCIPLES = [
   { id: 'engagement', get label() { return _alloW2T("udlwalk.ui.engagement", "Engagement"); }, get hint() { return _alloW2T("udlwalk.ui.the_why_of_learning", "the \"why\" of learning"); }, color: 'amber' },

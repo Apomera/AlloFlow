@@ -3,6 +3,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -130,8 +131,8 @@ describe('AlloFlow Privacy Policy (privacy.html) — Rubric Coverage, Discoverab
   it('links privacy.html in the shared footer of all 16 marketing pages, architecture docs, and sitemap.xml', () => {
     for (const page of SHARED_FOOTER_PAGES) {
       const src = read(page);
-      const start = src.indexOf('<!-- shared footer links:start -->');
-      const end = src.indexOf('<!-- shared footer links:end -->');
+      const start = indexOfOrThrow(src, '<!-- shared footer links:start -->');
+      const end = indexOfOrThrow(src, '<!-- shared footer links:end -->');
       expect(start, `${page} shared footer start`).toBeGreaterThanOrEqual(0);
       expect(src.slice(start, end), `${page} footer missing privacy.html`).toContain('href="privacy.html"');
     }

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require2 = createRequire(import.meta.url);
 const MODULES_DIR = resolve(process.cwd(), 'desktop/web-app/node_modules');
@@ -289,8 +290,8 @@ describe('Wave 61 — Sentence Frames Rigor & Mastery Plumbing, Adapted Reading/
       expect(hostSrc, hostPath).toContain('if (item.isSelected === false || item.selected === false) return;');
       expect(hostSrc, hostPath).toContain('supportDraftSessionRef, setStudentResponses: setActiveStudentResponses,');
       expect(hostSrc, hostPath).toContain('selectedLanguages, displayLanguages, setStudentResponses: setActiveStudentResponses,');
-      const start = hostSrc.indexOf('const activeResponseId = getArtifactResponseId(generatedContent);');
-      const end = hostSrc.indexOf('const [mathCheckResults', start);
+      const start = indexOfOrThrow(hostSrc, 'const activeResponseId = getArtifactResponseId(generatedContent);');
+      const end = indexOfOrThrow(hostSrc, 'const [mathCheckResults', { from: start });
       expect(start).toBeGreaterThan(0);
       expect(end).toBeGreaterThan(start);
       const mount = new Function('useCallback', 'generatedContent', 'getArtifactResponseId', 'studentResponses', 'setStudentResponses',

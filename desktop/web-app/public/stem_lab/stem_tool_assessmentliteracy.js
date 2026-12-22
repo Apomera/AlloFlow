@@ -8647,6 +8647,68 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   };
 
 
+  var ALIT_CI_STUDY_CFG = {
+    attr: 'data-assessmentliteracy-3d', rot: { x: 24, y: -16 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x060b1c, hc ? 0 : 0x16244a);
+      shade(0, -0.5, 0, 6.2, 4.0, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var obs = Math.max(60, Math.min(140, Number(m.obs) || 100));
+      var sem = Math.max(1, Math.min(15, Number(m.sem) || 5));
+      var ciLow = Math.max(60, Math.min(140, Number(m.ciLow) || (obs - 1.96 * sem)));
+      var ciHigh = Math.max(60, Math.min(140, Number(m.ciHigh) || (obs + 1.96 * sem)));
+      var mapX = function (v) { return ((v - 100) / 40) * 2.2; };
+      var obsCol = hc ? 0xffff00 : 0x38bdf8;
+      var ciCol = hc ? 0x00ffff : 0x10b981;
+      var avgCol = hc ? 0x00ff66 : 0x64748b;
+      // Base score rail deck (60..140)
+      var deck = new T.Mesh(new T.BoxGeometry(5.0, 0.12, 2.0), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+      deck.position.set(0, -0.06, 0); S.model.add(deck);
+      // Average normative band slab (85..115)
+      var avgW = mapX(115) - mapX(85);
+      var avg = new T.Mesh(new T.BoxGeometry(avgW, 0.05, 1.5), new T.MeshStandardMaterial({ color: avgCol, emissive: avgCol, emissiveIntensity: hc ? 0.18 : 0.10, transparent: !hc, opacity: hc ? 0.6 : 0.36 }));
+      avg.position.set(0, 0.03, 0); S.model.add(avg);
+      // 3D Gaussian bell-curve ridge (slice columns so Three r128 renders cleanly everywhere)
+      var segs = 28;
+      for (var i = 0; i <= segs; i++) {
+        var sv = 60 + (i / segs) * 80;
+        var z = (sv - obs) / sem;
+        var hgt = Math.max(0.04, Math.exp(-0.5 * z * z) * 1.45);
+        var inCI = sv >= ciLow && sv <= ciHigh;
+        var col = inCI ? ciCol : (hc ? 0x444444 : 0x334155);
+        var bar = new T.Mesh(new T.BoxGeometry(0.13, hgt, 0.72), new T.MeshStandardMaterial({
+          color: col, emissive: col, emissiveIntensity: inCI ? (hc ? 0.36 : 0.22) : 0.05, roughness: 0.48
+        }));
+        bar.position.set(mapX(sv), hgt / 2 + 0.05, 0); S.model.add(bar);
+      }
+      // 95% CI caliper gates at ciLow & ciHigh
+      [ciLow, ciHigh].forEach(function (cv) {
+        var gate = new T.Mesh(new T.BoxGeometry(0.05, 0.92, 1.1), new T.MeshStandardMaterial({ color: obsCol, emissive: obsCol, emissiveIntensity: 0.42 }));
+        gate.position.set(mapX(cv), 0.50, 0); S.model.add(gate);
+      });
+      // Observed score vertical beacon needle + diamond cap
+      var ox = mapX(obs);
+      var pin = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 1.72, 10), new T.MeshStandardMaterial({ color: obsCol, emissive: obsCol, emissiveIntensity: 0.55 }));
+      pin.position.set(ox, 0.90, 0); S.model.add(pin);
+      var cap = new T.Mesh(new T.OctahedronGeometry(0.14, 0), new T.MeshStandardMaterial({ color: obsCol, emissive: obsCol, emissiveIntensity: 0.65 }));
+      cap.position.set(ox, 1.82, 0); S.model.add(cap);
+      if (mkLbl) {
+        S.model.add(mkLbl(T, 'Obs ' + Math.round(obs), { pos: [ox, 2.12, 0], color: '#f8fafc', border: hc ? '#ffff00' : '#38bdf8', height: 0.16, hc: hc }));
+        S.model.add(mkLbl(T, '95% CI: ' + ciLow.toFixed(0) + '–' + ciHigh.toFixed(0), { pos: [0, 0.22, 0.96], color: '#d1fae5', border: hc ? '#00ffff' : '#10b981', height: 0.15, hc: hc }));
+        S.model.add(mkLbl(T, 'Avg 85–115', { pos: [-1.52, 0.44, -0.72], color: '#cbd5e1', border: hc ? '#00ff66' : '#64748b', height: 0.13, hc: hc }));
+      }
+      S.target.set(0, 0.78, 0.04);
+      S.fitPts = [
+        new T.Vector3(-2.55, -0.15, -1.05),
+        new T.Vector3(2.55, -0.15, 1.15),
+        new T.Vector3(-2.55, 2.28, 1.15),
+        new T.Vector3(2.55, 2.28, -1.05)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('assessmentLiteracy', {
     icon: '\uD83D\uDCCB',
     label: 'Assessment Literacy Lab',
@@ -9934,16 +9996,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       }
 
       // ── Dispatch ──
-      if (s.view === 'cognitive') return renderCognitive();
-      if (s.view === 'personality') return renderPersonality();
-      if (s.view === 'career') return renderCareer();
-      if (s.view === 'employer') return renderEmployer();
-      if (s.view === 'schoolpsych') return renderSchoolPsych();
-      if (s.view === 'junk') return renderJunk();
-      if (s.view === 'sources') return renderSources();
-      if (s.view === 'teacher') return renderTeacher();
-      if (s.view === 'glossary') return renderGlossary();
-      if (s.view === 'inquiry') return renderReliabilityInquiry();
+      var _alSubNode = s.view === 'cognitive' ? renderCognitive()
+        : s.view === 'personality' ? renderPersonality()
+        : s.view === 'career' ? renderCareer()
+        : s.view === 'employer' ? renderEmployer()
+        : s.view === 'schoolpsych' ? renderSchoolPsych()
+        : s.view === 'junk' ? renderJunk()
+        : s.view === 'sources' ? renderSources()
+        : s.view === 'teacher' ? renderTeacher()
+        : s.view === 'glossary' ? renderGlossary()
+        : s.view === 'inquiry' ? renderReliabilityInquiry()
+        : null;
+      if (_alSubNode) {
+        return h('div', {
+          'data-al-subpage': s.view,
+          className: isContrast ? 'bg-black text-white rounded-2xl' : 'bg-slate-900 text-slate-100 rounded-2xl',
+          style: { backgroundColor: isContrast ? '#000000' : '#0f172a', color: isContrast ? '#ffffff' : '#f1f5f9' }
+        }, _alSubNode);
+      }
       return renderMenu();
 
       function renderReliabilityInquiry() {
@@ -9978,13 +10048,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         })[state];
         return h('div', { className: 'max-w-4xl mx-auto p-4 md:p-6' },
           h('header', { className: 'mb-4 flex items-center gap-3' },
-            ArrowLeft && h('button', { type: 'button', onClick: function() { upd({ view: null, sub: null }); }, className: 'transition-colors motion-reduce:transition-none p-2 hover:bg-slate-100 rounded-lg' }, h(ArrowLeft, { size: 18 })),
-            h('h1', { className: 'text-xl font-black text-teal-200' }, __alloT('stem.assessmentliteracy.reliability_inquiry_sandbox_capstone', '🔬 Reliability Inquiry — Sandbox Capstone'))
+            ArrowLeft && h('button', { type: 'button', 'aria-label': __alloT('stem.assessmentliteracy.back_to_overview', 'Back to overview'), onClick: function() { upd({ view: null, sub: null }); }, className: 'transition-colors motion-reduce:transition-none p-2 hover:bg-slate-100 rounded-lg' }, h(ArrowLeft, { size: 18 })),
+            h('h1', { className: 'text-xl font-black ' + (isContrast ? 'text-yellow-300' : 'text-teal-900') }, __alloT('stem.assessmentliteracy.reliability_inquiry_sandbox_capstone', '🔬 Reliability Inquiry — Sandbox Capstone'))
           ),
           h('div', { style: { padding: 16, borderRadius: 12, background: sm.bg, border: '1px solid ' + sm.border, color: '#e8f0f5' } },
             h('p', { className: 'text-sm opacity-85 mb-3 leading-snug' }, __alloT('stem.assessmentliteracy.adjust_the_four_sliders_predict_whethe', 'Adjust the four controls and observe whether the modeled score is action-ready. The result updates live; record a hypothesis or pattern you notice.')),
             h('p', { className: 'text-xs opacity-70 mb-3 leading-snug italic' }, __alloT('stem.assessmentliteracy.note_in_classical_test_theory_sem_and_', 'Note: in classical test theory, SEM and reliability are NOT independent — SEM = SD × √(1−r). They are separated here so you can see each lever in isolation, but a real instrument constrains both together. A claim like "r=.99 with SEM=15" is mathematically impossible at any plausible SD.')),
-            h('div', { className: 'inline-block px-3 py-1 rounded-full text-xs font-bold mb-2', style: { background: sm.color, color: '#000' } }, sm.label + ' · CI ' + ciLow.toFixed(1) + '-' + ciHigh.toFixed(1)),
+            h('div', { className: 'inline-block px-3 py-1 rounded-full text-xs font-bold mb-2', style: isContrast ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00' } : { background: sm.color, color: '#000' } }, sm.label + ' · CI ' + ciLow.toFixed(1) + '-' + ciHigh.toFixed(1)),
             h('p', { className: 'text-xs opacity-80 mb-3' }, sm.desc),
             // Live consistency check on the pair the student has actually built.
             h('div', {
@@ -10029,7 +10099,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }
               var envPath = 'M ' + envPts.map(function(pt) { return pt[0].toFixed(1) + ' ' + pt[1].toFixed(1); }).join(' L ');
               var envFill = envPath + ' L 290 96 L 30 96 Z';
-              return h('svg', { width: '100%', height: 132, viewBox: '0 0 320 132', role: 'img', 'aria-label': __alloT('stem.assessmentliteracy.confidence_interval_diagram_accessible_label', 'Confidence interval diagram') + ': observed score ' + iq.observed.toFixed(0) + ', 95% confidence interval ' + ciLow.toFixed(1) + ' to ' + ciHigh.toFixed(1) + ', ' + sm.label + '.', style: { background: hc ? '#000000' : '#060a18', borderRadius: 10, marginBottom: 12, border: hc ? '2px solid #ffffff' : '1px solid rgba(148,163,184,0.32)' } },
+              var alCi2d = h('svg', { width: '100%', height: 132, viewBox: '0 0 320 132', role: 'img', 'aria-label': __alloT('stem.assessmentliteracy.confidence_interval_diagram_accessible_label', 'Confidence interval diagram') + ': observed score ' + iq.observed.toFixed(0) + ', 95% confidence interval ' + ciLow.toFixed(1) + ' to ' + ciHigh.toFixed(1) + ', ' + sm.label + '.', style: { background: hc ? '#000000' : '#060a18', borderRadius: 10, marginBottom: 12, border: hc ? '2px solid #ffffff' : '1px solid rgba(148,163,184,0.32)' } },
                 !hc && h('defs', null,
                   h('radialGradient', { id: 'al-ci-well', cx: '50%', cy: '40%', r: '65%' },
                     h('stop', { offset: '0%', stopColor: '#131d36' }),
@@ -10079,6 +10149,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }),
                 h('text', { x: 160, y: 13, fill: hc ? '#facc15' : '#cbd5e1', fontSize: 9.8, fontWeight: 700, textAnchor: 'middle' }, 'Observed score with 95% CI · ±' + ciHalf.toFixed(1) + ' (Avg band 85–115)')
               );
+              if (!(window.StemLab && window.StemLab.StudyStage)) return alCi2d;
+              var alModel = {
+                sig: [iq.observed.toFixed(1), iq.sem.toFixed(1), ciLow.toFixed(1), ciHigh.toFixed(1), hc ? 1 : 0].join('|'),
+                hc: hc, obs: iq.observed, sem: iq.sem, ciLow: ciLow, ciHigh: ciHigh
+              };
+              var alCap = '3D Gaussian sampling envelope centered at observed score ' + iq.observed.toFixed(0) + ' with 95% CI calipers [' + ciLow.toFixed(1) + ', ' + ciHigh.toFixed(1) + '] (drag to orbit).';
+              var alLeg = [
+                { color: hc ? '#ffff00' : '#38bdf8', label: __alloT('stem.assessmentliteracy.study_leg_obs', 'Observed score') },
+                { color: hc ? '#00ffff' : '#10b981', label: __alloT('stem.assessmentliteracy.study_leg_ci', '95% CI band') },
+                { color: hc ? '#00ff66' : '#64748b', label: __alloT('stem.assessmentliteracy.study_leg_avg', 'Average band (85–115)') }
+              ];
+              return h('div', { style: { display: 'block', width: '100%', minWidth: 0, marginBottom: 12 } },
+                h(window.StemLab.StudyStage, {
+                  React: React, t: __alloT, name: 'assessmentliteracy', compareColumns: 420,
+                  cfg: ALIT_CI_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: hc,
+                  editorLabel: __alloT('stem.assessmentliteracy.study_2d', '2D interval'),
+                  title: __alloT('stem.assessmentliteracy.study_views', 'Confidence interval views'),
+                  views: [
+                    { label: __alloT('stem.assessmentliteracy.study_3d', '3D CI bell curve'), description: alCap, caption: alCap, legend: alLeg, model: alModel },
+                    { label: __alloT('stem.assessmentliteracy.study_compare', 'Compare'), paired: true, description: alCap, caption: alCap, legend: alLeg, model: alModel }
+                  ]
+                }, alCi2d));
             })(),
             h('div', { className: 'grid grid-cols-2 gap-3 mb-3' },
               h('label', { className: 'text-xs' },
@@ -10105,7 +10197,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }, className: 'flex-1 px-3 py-2 rounded text-xs font-bold', style: { background: sm.bg, color: sm.color, border: '1px solid ' + sm.border, cursor: 'pointer' } }, __alloT('stem.assessmentliteracy.log_this_configuration', '📋 Log this configuration')),
               h('button', { type: 'button', onClick: function() { setIQ({ reliability: 0.85, sem: 5, observed: 100, stakes: 5 }); }, className: 'px-3 py-2 rounded text-xs', style: { background: '#0a0a1a', color: '#94a3b8', border: '1px solid #1e293b', cursor: 'pointer' } }, __alloT('stem.assessmentliteracy.reset', 'Reset'))
             ),
-            iq.log.length > 0 && h('div', { className: 'p-2 rounded text-xs font-mono mb-3', style: { background: '#0a0a1a', maxHeight: 100, overflow: 'auto', border: '1px solid #1e293b' } },
+            iq.log.length > 0 && h('div', { tabIndex: 0, className: 'p-2 rounded text-xs font-mono mb-3', style: { background: '#0a0a1a', maxHeight: 100, overflow: 'auto', border: '1px solid #1e293b' } },
               iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, e.t + '  ' + e.state + ' · r=' + e.r + ' SEM=' + e.sem + ' obs=' + e.obs + ' stk=' + e.stk + ' → CI ' + e.ci); })
             ),
             h('label', { htmlFor: 'al-reliability-hypothesis', className: 'block text-xs font-bold opacity-85 mb-1' }, __alloT('stem.assessmentliteracy.your_hypothesis_which_slider_should_we', 'Your hypothesis (which slider should weigh most when stakes are high?)')),

@@ -960,21 +960,21 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
         @media screen { .theme-dark .text-rose-900:not([data-stem-tool-surface] *)     { color: #fda4af !important; } } /* Rose-300, completing */
         /* -950 text on tinted cards (Teach Live, Class Mailbox) was near-black on the dark tint; light pills keep it. */
         @media screen {
-          .theme-dark .text-amber-950:not([data-stem-tool-surface] *), .theme-dark .text-yellow-950:not([data-stem-tool-surface] *) { color: #fcd34d !important; }
-          .theme-dark .text-orange-950:not([data-stem-tool-surface] *) { color: #fdba74 !important; }
-          .theme-dark .text-red-950:not([data-stem-tool-surface] *) { color: #fca5a5 !important; }
-          .theme-dark .text-rose-950:not([data-stem-tool-surface] *) { color: #fda4af !important; }
-          .theme-dark .text-pink-950:not([data-stem-tool-surface] *) { color: #f9a8d4 !important; }
-          .theme-dark .text-fuchsia-950:not([data-stem-tool-surface] *) { color: #f0abfc !important; }
-          .theme-dark .text-purple-950:not([data-stem-tool-surface] *) { color: #d8b4fe !important; }
-          .theme-dark .text-violet-950:not([data-stem-tool-surface] *) { color: #c4b5fd !important; }
-          .theme-dark .text-indigo-950:not([data-stem-tool-surface] *) { color: #c7d2fe !important; }
-          .theme-dark .text-blue-950:not([data-stem-tool-surface] *) { color: #93c5fd !important; }
-          .theme-dark .text-sky-950:not([data-stem-tool-surface] *) { color: #7dd3fc !important; }
-          .theme-dark .text-cyan-950:not([data-stem-tool-surface] *) { color: #67e8f9 !important; }
-          .theme-dark .text-teal-950:not([data-stem-tool-surface] *) { color: #5eead4 !important; }
-          .theme-dark .text-emerald-950:not(.bg-emerald-200):not(.bg-emerald-300):not([data-stem-tool-surface] *) { color: #6ee7b7 !important; }
-          .theme-dark .text-green-950:not([data-stem-tool-surface] *) { color: #86efac !important; }
+          .theme-dark .text-amber-950:not(.bg-amber-200):not(.bg-amber-300):not(.bg-amber-400):not([data-stem-tool-surface] *), .theme-dark .text-yellow-950:not(.bg-yellow-200):not(.bg-yellow-300):not(.bg-yellow-400):not([data-stem-tool-surface] *) { color: #fcd34d !important; }
+          .theme-dark .text-orange-950:not(.bg-orange-200):not(.bg-orange-300):not(.bg-orange-400):not([data-stem-tool-surface] *) { color: #fdba74 !important; }
+          .theme-dark .text-red-950:not(.bg-red-200):not(.bg-red-300):not(.bg-red-400):not([data-stem-tool-surface] *) { color: #fca5a5 !important; }
+          .theme-dark .text-rose-950:not(.bg-rose-200):not(.bg-rose-300):not(.bg-rose-400):not([data-stem-tool-surface] *) { color: #fda4af !important; }
+          .theme-dark .text-pink-950:not(.bg-pink-200):not(.bg-pink-300):not(.bg-pink-400):not([data-stem-tool-surface] *) { color: #f9a8d4 !important; }
+          .theme-dark .text-fuchsia-950:not(.bg-fuchsia-200):not(.bg-fuchsia-300):not(.bg-fuchsia-400):not([data-stem-tool-surface] *) { color: #f0abfc !important; }
+          .theme-dark .text-purple-950:not(.bg-purple-200):not(.bg-purple-300):not(.bg-purple-400):not([data-stem-tool-surface] *) { color: #d8b4fe !important; }
+          .theme-dark .text-violet-950:not(.bg-violet-200):not(.bg-violet-300):not(.bg-violet-400):not([data-stem-tool-surface] *) { color: #c4b5fd !important; }
+          .theme-dark .text-indigo-950:not(.bg-indigo-200):not(.bg-indigo-300):not(.bg-indigo-400):not([data-stem-tool-surface] *) { color: #c7d2fe !important; }
+          .theme-dark .text-blue-950:not(.bg-blue-200):not(.bg-blue-300):not(.bg-blue-400):not([data-stem-tool-surface] *) { color: #93c5fd !important; }
+          .theme-dark .text-sky-950:not(.bg-sky-200):not(.bg-sky-300):not(.bg-sky-400):not([data-stem-tool-surface] *) { color: #7dd3fc !important; }
+          .theme-dark .text-cyan-950:not(.bg-cyan-200):not(.bg-cyan-300):not(.bg-cyan-400):not([data-stem-tool-surface] *) { color: #67e8f9 !important; }
+          .theme-dark .text-teal-950:not(.bg-teal-200):not(.bg-teal-300):not(.bg-teal-400):not([data-stem-tool-surface] *) { color: #5eead4 !important; }
+          .theme-dark .text-emerald-950:not(.bg-emerald-200):not(.bg-emerald-300):not(.bg-emerald-400):not([data-stem-tool-surface] *) { color: #6ee7b7 !important; }
+          .theme-dark .text-green-950:not(.bg-green-200):not(.bg-green-300):not(.bg-green-400):not([data-stem-tool-surface] *) { color: #86efac !important; }
         }
         /* Translucent -50 tints (bg-indigo-50/60) turned grey over the dark page; give them the solid tint's dark value. */
         @media screen {
@@ -1248,7 +1248,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
         [data-reading-theme="warm"] .text-green-600, [data-reading-theme="sepia"] .text-green-600, [data-reading-theme="blue"] .text-green-600, [data-reading-theme="green"] .text-green-600, [data-reading-theme="rose"] .text-green-600, [data-reading-theme="dyslexia"] .text-green-600, [data-reading-theme="dim"] .text-green-600, [data-reading-theme="warm"] .text-green-700, [data-reading-theme="sepia"] .text-green-700, [data-reading-theme="blue"] .text-green-700, [data-reading-theme="green"] .text-green-700, [data-reading-theme="rose"] .text-green-700, [data-reading-theme="dyslexia"] .text-green-700, [data-reading-theme="dim"] .text-green-700, [data-reading-theme="warm"] .text-emerald-600, [data-reading-theme="sepia"] .text-emerald-600, [data-reading-theme="blue"] .text-emerald-600, [data-reading-theme="green"] .text-emerald-600, [data-reading-theme="rose"] .text-emerald-600, [data-reading-theme="dyslexia"] .text-emerald-600, [data-reading-theme="dim"] .text-emerald-600 { color: var(--allo-rt-ok) !important; }
         [data-reading-theme="warm"] .text-red-600, [data-reading-theme="sepia"] .text-red-600, [data-reading-theme="blue"] .text-red-600, [data-reading-theme="green"] .text-red-600, [data-reading-theme="rose"] .text-red-600, [data-reading-theme="dyslexia"] .text-red-600, [data-reading-theme="dim"] .text-red-600, [data-reading-theme="warm"] .text-red-700, [data-reading-theme="sepia"] .text-red-700, [data-reading-theme="blue"] .text-red-700, [data-reading-theme="green"] .text-red-700, [data-reading-theme="rose"] .text-red-700, [data-reading-theme="dyslexia"] .text-red-700, [data-reading-theme="dim"] .text-red-700, [data-reading-theme="warm"] .text-rose-600, [data-reading-theme="sepia"] .text-rose-600, [data-reading-theme="blue"] .text-rose-600, [data-reading-theme="green"] .text-rose-600, [data-reading-theme="rose"] .text-rose-600, [data-reading-theme="dyslexia"] .text-rose-600, [data-reading-theme="dim"] .text-rose-600 { color: var(--allo-rt-err) !important; }
         [data-reading-theme="dark"] .bg-white, [data-reading-theme="dark"] .bg-slate-50, [data-reading-theme="dark"] .bg-indigo-50, [data-reading-theme="dark"] [class~="bg-indigo-50/50"] { background-color: rgba(26,26,46,0.5) !important; color: #e2e8f0 !important; }
-        [data-reading-theme="dark"] h1, [data-reading-theme="dark"] h2, [data-reading-theme="dark"] h3, [data-reading-theme="dark"] p, [data-reading-theme="dark"] span, [data-reading-theme="dark"] li, [data-reading-theme="dark"] div, [data-reading-theme="dark"] summary { color: #e2e8f0 !important; }
+        [data-reading-theme="dark"] :is(h1,h2,h3,p,span,li,div,summary):where(:not(.bg-amber-200,.bg-amber-300,.bg-amber-400,.bg-yellow-200,.bg-yellow-300,.bg-yellow-400,.bg-orange-200,.bg-orange-300,.bg-orange-400,.bg-red-200,.bg-red-300,.bg-red-400,.bg-rose-200,.bg-rose-300,.bg-rose-400,.bg-pink-200,.bg-pink-300,.bg-pink-400,.bg-fuchsia-200,.bg-fuchsia-300,.bg-fuchsia-400,.bg-purple-200,.bg-purple-300,.bg-purple-400,.bg-violet-200,.bg-violet-300,.bg-violet-400,.bg-indigo-200,.bg-indigo-300,.bg-indigo-400,.bg-blue-200,.bg-blue-300,.bg-blue-400,.bg-sky-200,.bg-sky-300,.bg-sky-400,.bg-cyan-200,.bg-cyan-300,.bg-cyan-400,.bg-teal-200,.bg-teal-300,.bg-teal-400,.bg-emerald-200,.bg-emerald-300,.bg-emerald-400,.bg-green-200,.bg-green-300,.bg-green-400)) { color: #e2e8f0 !important; }
         [data-reading-theme="highContrast"] .bg-white, [data-reading-theme="highContrast"] .bg-slate-50, [data-reading-theme="highContrast"] .bg-indigo-50, [data-reading-theme="highContrast"] [class~="bg-indigo-50/50"] { background-color: #000 !important; color: #ffff00 !important; }
         [data-reading-theme="highContrast"] h1, [data-reading-theme="highContrast"] h2, [data-reading-theme="highContrast"] h3, [data-reading-theme="highContrast"] p, [data-reading-theme="highContrast"] span, [data-reading-theme="highContrast"] li, [data-reading-theme="highContrast"] summary { color: #ffff00 !important; }
         /* Reading-color interaction layer. The app theme controls the shell;
@@ -1262,7 +1262,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             color-scheme: light;
         }
         [data-reading-theme="dark"], [data-reading-theme="highContrast"] { color-scheme: dark; }
-        [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(h1, h2, h3, h4, h5, h6, p, li, td, th, label, legend, figcaption, blockquote, dt, dd, small, strong, em, code, pre, span, div) {
+        [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(h1, h2, h3, h4, h5, h6, p, li, td, th, label, legend, figcaption, blockquote, dt, dd, small, strong, em, code, pre, span, div):where(:not(.bg-amber-200,.bg-amber-300,.bg-amber-400,.bg-yellow-200,.bg-yellow-300,.bg-yellow-400,.bg-orange-200,.bg-orange-300,.bg-orange-400,.bg-red-200,.bg-red-300,.bg-red-400,.bg-rose-200,.bg-rose-300,.bg-rose-400,.bg-pink-200,.bg-pink-300,.bg-pink-400,.bg-fuchsia-200,.bg-fuchsia-300,.bg-fuchsia-400,.bg-purple-200,.bg-purple-300,.bg-purple-400,.bg-violet-200,.bg-violet-300,.bg-violet-400,.bg-indigo-200,.bg-indigo-300,.bg-indigo-400,.bg-blue-200,.bg-blue-300,.bg-blue-400,.bg-sky-200,.bg-sky-300,.bg-sky-400,.bg-cyan-200,.bg-cyan-300,.bg-cyan-400,.bg-teal-200,.bg-teal-300,.bg-teal-400,.bg-emerald-200,.bg-emerald-300,.bg-emerald-400,.bg-green-200,.bg-green-300,.bg-green-400)) {
             color: inherit;
         }
         [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(.text-slate-400, .text-slate-500, .text-slate-600, .text-gray-400, .text-gray-500, .text-gray-600) {
@@ -1306,6 +1306,7 @@ const AppStylesStatic = React.memo(() => /*#__PURE__*/React.createElement(React.
             border: 1px solid var(--allo-rt-border) !important;
             box-shadow: none !important;
         }
+        [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]).border-e-0 { border-inline-end-width: 0 !important; }
         [data-reading-theme="highContrast"] { --allo-rt-hover-ink: #000000; }
         [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]) :where(button, [role="button"]):where(:not([data-immersive-word], [data-karaoke-sentence], #focus-reader-stage, #perspective-crawl-stage)):hover:not(:disabled) {
             background-color: var(--allo-rt-surface-hover) !important;

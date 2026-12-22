@@ -1,15 +1,5 @@
 {
   "funcgrapher": {
-    "study_leg_pos": "f(x) ≥ 0",
-    "study_leg_neg": "f(x) < 0",
-    "study_leg_root": "Roots",
-    "study_leg_yint": "y-intercept",
-    "study_leg_solid": "Solid shell",
-    "study_2d": "2D graph",
-    "study_views": "Function graph views",
-    "study_3d_ribbon": "3D ribbon",
-    "study_3d_revolve": "Revolve 3D",
-    "study_compare": "Compare",
     "graph_options": "Graph options",
     "derivative_overlay": "Derivative f′(x)",
     "signed_area_overlay": "Signed area",
@@ -430,6 +420,16 @@
     "generate_ai_explanation_aria": "Generate AI explanation at {level} level",
     "re_explain": "🔄 Re-explain",
     "explain_btn": "🧠 Explain",
-    "tutor_read_aloud_aria": "Read level explanation aloud"
+    "tutor_read_aloud_aria": "Read level explanation aloud",
+    "study_leg_pos": "f(x) ≥ 0",
+    "study_leg_neg": "f(x) < 0",
+    "study_leg_root": "Roots",
+    "study_leg_yint": "y-intercept",
+    "study_leg_solid": "Solid shell",
+    "study_2d": "2D graph",
+    "study_views": "Function graph views",
+    "study_3d_ribbon": "3D ribbon",
+    "study_3d_revolve": "Revolve 3D",
+    "study_compare": "Compare"
   }
 }

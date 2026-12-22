@@ -6177,7 +6177,14 @@ var GEOGRAPHY_PROFILES = {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-weathersystems-hc-extra-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-weathersystems-hc-extra-css';
-    st.textContent = "[data-stem-tool-shell=\"weatherSystems\"] :is(button,input,select,summary){touch-action:manipulation}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "[data-stem-tool-shell=\"weatherSystems\"] :is(button,input,select,summary){touch-action:manipulation}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"weatherSystems\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}@media (forced-colors:active){[data-stem-tool-shell=\"weatherSystems\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell=\"weatherSystems\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]) *{color:HighlightText!important;forced-color-adjust:none!important}}";
+    document.head.appendChild(st);
+  })();
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-weathersystems-layout-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-weathersystems-layout-css';
+    st.textContent = '.ws-map-grid{display:grid;gap:.75rem;padding:.75rem}@media(min-width:640px){.ws-map-grid{gap:1rem;padding:1rem}}@media(min-width:1024px){.ws-map-grid{grid-template-columns:minmax(0,1fr) 285px;align-items:start}}';
     document.head.appendChild(st);
   })();
   (function() {
@@ -16087,8 +16094,8 @@ h('div', { className: 'rounded-xl border border-cyan-300/30 bg-slate-950/80 px-4
                           h('p', { className: 'px-3 pt-2 text-[0.625rem] font-bold text-slate-300', 'data-weather-feature-evidence-time': true }, selectedFeatureEvidence.sourceLabel),
                           h('dl', { className: 'grid grid-cols-2 gap-2 p-3', 'aria-label': selectedGlossaryFeature.label + ' current evidence values' }, selectedFeatureEvidence.metrics.map(function (metric) {
                             return h('div', { key: metric.label, className: 'rounded-lg border border-white/10 bg-white/5 px-2.5 py-2', 'data-weather-evidence-kind': metric.kind },
-                              h('div', { className: 'flex flex-wrap items-start justify-between gap-1.5' },
-                                h('dt', { className: 'text-[0.5625rem] font-black uppercase tracking-wide text-slate-300' }, metric.label),
+                              h('dt', { className: 'flex flex-wrap items-start justify-between gap-1.5 text-[0.5625rem] font-black uppercase tracking-wide text-slate-300' },
+                                h('span', null, metric.label),
                                 h('span', { className: 'rounded-full border px-1.5 py-0.5 text-[0.5rem] font-black uppercase tracking-wide ' + (evidenceKindClasses[metric.kind] || evidenceKindClasses.model), 'aria-label': (evidenceKindLabels[metric.kind] || 'Model') + ' value' }, evidenceKindLabels[metric.kind] || 'Model')
                               ),
                               h('dd', { className: 'mt-1 text-[0.6875rem] font-black text-white' }, metric.value)

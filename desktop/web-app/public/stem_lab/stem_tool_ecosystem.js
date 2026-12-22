@@ -544,7 +544,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // Species accent as text. Dark is the base because an unthemed host falls back
       // to the dark canvas; .theme-default puts the authored colour back.
       '.eco-accent { color: var(--eco-acc-dark, currentColor); }',
-      ':root:not(.theme-dark):not(.theme-contrast) .eco-accent, .theme-default .eco-accent, .theme-light .eco-accent { color: var(--eco-acc-light, currentColor); }',
+      ':root:not(.dark):not(.theme-dark):not(.theme-contrast) .eco-accent, .theme-default .eco-accent, .theme-light .eco-accent { color: var(--eco-acc-light, currentColor); }',
+      '.dark .eco-accent, .theme-dark .eco-accent { color: var(--eco-acc-dark, currentColor); }',
       // The deep-dive panel hardcodes a dark gradient in every theme, so its accent
       // never switches.
       '.eco-accent-fixed { color: var(--eco-acc-dark, currentColor); }',
@@ -7901,7 +7902,7 @@ function EcoPairMeasurement(props) {
         .efw h3{font-size:19px;font-weight:800;margin:0}.efw h4{font-size:16px;font-weight:750;margin:0}.efw p{margin:5px 0}.efw small{font-size:12px;color:var(--fw-muted)}
         .efw button,.efw select,.efw input[type=number],.efw textarea{border:1px solid var(--fw-line);border-radius:8px;color:var(--fw-ink);background:var(--fw-panel);padding:8px 10px;font:inherit;min-height:42px;max-width:100%}
         .efw button{cursor:pointer;font-weight:650}.efw button:disabled{cursor:default}.efw .efw-moment-nav:disabled{opacity:.55;border-style:dashed}.efw .efw-primary{background:#155e75;color:#fff;border-color:#155e75}.efw :is(button,input,select,textarea):focus-visible{outline:3px solid var(--fw-accent);outline-offset:3px}
-        .efw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.efw-card{background:var(--fw-panel);border:1px solid var(--fw-line);border-radius:12px;padding:16px;min-width:0}.efw-stack{display:grid;gap:12px}.efw-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.efw-row>*{min-width:0}.efw-species{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:8px;align-items:center}.efw label{display:block;font-weight:600}.efw input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin-right:8px;accent-color:#155e75}.efw input[type=range]{width:100%;accent-color:#155e75;min-height:28px}.efw textarea{width:100%;min-height:80px}.efw textarea::placeholder{color:var(--fw-muted);opacity:1}.efw .efw-node:focus-visible{outline:3px solid #fde68a;outline-offset:3px}.efw select{width:100%}
+        .efw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.efw-card{background:var(--fw-panel);border:1px solid var(--fw-line);border-radius:12px;padding:16px;min-width:0}.efw-stack{display:grid;gap:12px}.efw-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.efw-row>*{min-width:0}.efw-species{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:8px;align-items:center}.efw label{display:block;font-weight:600}.efw input[type=checkbox]{width:24px;height:24px;flex-shrink:0;vertical-align:middle;margin-right:8px;accent-color:#155e75}.efw input[type=range]{width:100%;accent-color:#155e75;min-height:28px}.efw textarea{width:100%;min-height:80px}.efw textarea::placeholder{color:var(--fw-muted);opacity:1}.efw .efw-node:focus-visible{outline:3px solid #fde68a;outline-offset:3px}.efw select{width:100%}
         .efw-soil-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}.efw-soil-pool{border:1px solid var(--fw-line);border-radius:10px;padding:14px;min-width:0;display:grid;gap:10px}.efw-soil-pool h5{font-size:17px;margin:0}.efw-soil-pool p{font-size:13px;margin:0}.efw-soil-values{display:grid;gap:7px;font-variant-numeric:tabular-nums}.efw-soil-values>span{display:flex;justify-content:space-between;gap:12px}.efw-soil-values strong{font-size:20px}.efw-soil-loop{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}.efw-soil-loop li{background:#142f2b;color:#ecfdf5;border:1px solid #5c9284;border-radius:8px;padding:12px;display:flex;align-items:center;gap:12px;font-size:14px}.efw-soil-loop span{color:#a7f3d0;font-size:11px;font-weight:700}.efw-soil-setup{display:grid;gap:12px;min-width:0;padding:12px;border:1px solid var(--fw-line);border-radius:8px}.efw-soil-setup legend{font-weight:700;padding:0 5px}
         .efw-notebook-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}.efw-note{border:1px solid var(--fw-line);border-radius:10px;padding:14px;min-width:0}.efw-note-prose{white-space:pre-wrap;overflow-wrap:anywhere}.efw-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}.efw .efw-overview-group{display:grid;gap:8px;min-width:0;text-align:left;font-weight:400;padding:10px}.efw .efw-overview-group[aria-pressed=true]{border:2px solid var(--fw-accent);box-shadow:0 0 0 1px var(--fw-accent)}.efw-overview-name{font-weight:750}.efw-overview-plot{width:100%;display:block;background:#0f172a;border-radius:8px}.efw-overview-values{display:grid;gap:3px;font-size:12px;font-variant-numeric:tabular-nums}.efw-overview-values>span{display:flex;justify-content:space-between;gap:8px}.efw-overview-delta{border-top:1px solid var(--fw-line);padding-top:6px;font-size:13px;font-weight:700}.efw-overview-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--fw-muted)}.efw-meadow-stage{position:relative;height:510px;min-width:0;background:radial-gradient(ellipse at 45% 25%,#426575 0%,#203b4a 48%,#122538 100%);border:1px solid #64748b;border-radius:12px;overflow:hidden}.efw-meadow-overlay{position:absolute;z-index:1;top:14px;left:14px;max-width:calc(100% - 76px);overflow-wrap:anywhere;display:grid;gap:3px;padding:10px 14px;background:#102331;color:#f8fafc;border:1px solid #7895a1;border-radius:9px;pointer-events:none;font-size:12px;line-height:1.4}.efw-meadow-overlay strong{font-size:17px}.efw-meadow-overlay>span:first-child{font-size:10px;letter-spacing:1.5px;color:#c3d9e1}.efw-meadow-stage canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}.efw-meadow-stage canvas:active{cursor:grabbing}.efw-meadow-species{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.efw-meadow-species button[aria-pressed=true]{outline:3px solid var(--fw-accent);outline-offset:1px}.efw-network{position:relative;height:382px;background:radial-gradient(ellipse at 50% 100%,#164e3c,#0f172a 75%);border:1px solid #64748b;border-radius:12px;overflow:hidden}.efw-network>svg{position:absolute;inset:0;width:100%;height:100%}.efw button.efw-node{position:absolute;transform:translate(-50%,-50%);width:142px;min-height:86px;background:#172b3a;color:#f8fafc;border:2px solid #94a3b8;display:grid;gap:0;padding:5px;font-size:13px;line-height:1.3;text-align:center}.efw button.efw-node[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #67e8f9}.efw-node strong{font-size:18px;font-variant-numeric:tabular-nums}.efw-node small{color:#cbd5e1;font-size:11px}.efw-network-caption{color:var(--fw-muted);font-size:12px}.efw-chart{width:100%;display:block;background:#0f172a;border-radius:10px}.efw-legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px}.efw-legend span:before{content:'';display:inline-block;width:24px;border-top:3px solid var(--fw-accent);vertical-align:middle;margin-right:6px}.efw-legend span:first-child:before{border-top-style:dashed;border-color:var(--fw-muted)}
         .efw table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.efw th,.efw td{padding:9px 7px;border-bottom:1px solid var(--fw-line);text-align:right}.efw th:first-child{ text-align:left}.efw a{color:var(--fw-accent);text-decoration:underline}.efw-scroll{overflow-x:auto}.efw .efw-result{border-left:4px solid var(--fw-accent);padding-left:12px}.efw details>summary{cursor:pointer;font-weight:700}
@@ -13177,7 +13178,7 @@ function EcoPairMeasurement(props) {
 
       return h('div', { className: 'space-y-3 pb-4', 'data-ecosystem-tool': 'true', 'data-ecosystem-profile': displayProfile },
         h('style', null,
-          '.eco-header{flex-wrap:wrap}:root:not(.theme-dark):not(.theme-contrast) [data-ecosystem-tool],.theme-default [data-ecosystem-tool],.theme-light [data-ecosystem-tool]{--eco-choice-ink:#14532d;--eco-choice-soft:#166534}[data-ecosystem-tool] #eco-live-telemetry .grid{gap:8px}[data-ecosystem-tool] #eco-live-telemetry .grid>div{padding:10px 4px;border-radius:8px}' +
+          '.eco-header{flex-wrap:wrap}:root:not(.dark):not(.theme-dark):not(.theme-contrast) [data-ecosystem-tool],.theme-default [data-ecosystem-tool],.theme-light [data-ecosystem-tool]{--eco-choice-ink:#14532d;--eco-choice-soft:#166534}.dark [data-ecosystem-tool],.theme-dark [data-ecosystem-tool]{--eco-choice-ink:#86efac;--eco-choice-soft:#a7f3d0}[data-ecosystem-tool] #eco-live-telemetry .grid{gap:8px}[data-ecosystem-tool] #eco-live-telemetry .grid>div{padding:10px 4px;border-radius:8px}' +
           "\n[data-ecosystem-tool]{--eco-copy:#e2e8f0;--eco-prey:#86efac;--eco-pred:#fda4af;--eco-capacity:#fcd34d;--eco-axis:#94a3b8;min-width:0;width:100%;font-family:system-ui,sans-serif;line-height:1.5}\n.theme-default [data-ecosystem-tool],.theme-light [data-ecosystem-tool],.theme-dark [data-ecosystem-tool]{--eco-copy:#1e293b;--eco-prey:#166534;--eco-pred:#9f1239;--eco-capacity:#854d0e;--eco-axis:#64748b}\n.theme-contrast [data-ecosystem-tool]{--eco-copy:#ffff00;--eco-prey:#ffff00;--eco-pred:#fff;--eco-capacity:#67e8f9;--eco-axis:#fff}\n[data-ecosystem-tool] [class*=\"text-[0.625rem]\"],[data-ecosystem-tool] [class*=\"text-[0.6875rem]\"]{font-size:12px;line-height:1.5}\n[data-ecosystem-tool] button{min-height:44px}\n[data-ecosystem-tool] :is(button,input,select,textarea,summary){touch-action:manipulation;box-sizing:border-box}\n[data-ecosystem-tool] :is(button,input,select,textarea,canvas):focus-visible{outline:3px solid var(--eco-prey);outline-offset:3px}\n.theme-contrast [data-ecosystem-tool] :is(button,input,select,textarea,canvas,summary):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}\n@media(prefers-reduced-motion:reduce){[data-ecosystem-tool] *,[data-ecosystem-tool] *::before,[data-ecosystem-tool] *::after{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important}}\n@media(forced-colors:active){[data-ecosystem-tool] :is(button,input,select,textarea,canvas,summary):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-ecosystem-tool] :is(button,input,select,textarea,summary,[role=\"progressbar\"]){border-color:ButtonText!important}}\n.eco-scene{height:420px;background:#0f172a;box-shadow:0 8px 24px #0f172a18}\n.eco-scene-caption{position:absolute;bottom:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 12px;background:#0f172a;color:#f8fafc;font-size:12px}\n.eco-scene-caption span{color:#f8fafc!important}\n.eco-scene-controls{flex-wrap:wrap}\n.eco-scene-controls input{min-width:60px}\n#eco-live-telemetry{padding:16px}\n#eco-live-telemetry .font-bold{font-variant-numeric:tabular-nums}\n#eco-live-graph-panel>div{flex-wrap:wrap}\n@media(max-width:600px){.eco-scene{height:360px}.eco-scene-caption span:last-child{display:none}[data-ecosystem-tool] [role=\"tablist\"] button{min-height:44px}.eco-scene-controls>div{min-width:160px}}\n" +
           '[data-ecosystem-profile="beginner"] [data-eco-advanced="true"]{display:none!important;}' +
           '[data-ecosystem-profile="projection"] [data-eco-projection-panel="true"]{padding:16px!important;}' +
@@ -13204,7 +13205,7 @@ function EcoPairMeasurement(props) {
         ),
 
         // ── Grade intro ──
-        h('p', { className: 'text-xs text-slate-600 italic' + onHostInk }, tab === 'foodweb' ? 'Follow feeding relationships through a whole community, then test a change against an undisturbed baseline.' : getGradeIntro(gradeBand, activeScenario)),
+        h('p', { className: 'text-xs italic ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, tab === 'foodweb' ? 'Follow feeding relationships through a whole community, then test a change against an undisturbed baseline.' : getGradeIntro(gradeBand, activeScenario)),
 
 
         // ── Display profile and study scenario ──
@@ -13711,7 +13712,7 @@ function EcoPairMeasurement(props) {
           ),
           // ── NEW: Carrying Capacity slider ──
           h('div', { className: 'space-y-1' },
-            h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
+            h('label', { className: 'text-[0.6875rem] font-semibold flex justify-between ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
               h('span', null, '\uD83C\uDF31 ' + __alloT('stem.ecosystem.carrying_capacity_k', 'Carrying Capacity (K)')),
               h('span', { className: 'text-amber-800 font-bold', style: onHostStyle }, carryingCapacity)
             ),
@@ -13747,12 +13748,12 @@ function EcoPairMeasurement(props) {
               h('div', { className: 'flex gap-1' },
                 h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.populations', 'Populations'), 'aria-pressed': ecoGraphView === 'population',
                   className: 'flex-1 px-2 py-1 text-[0.6875rem] font-semibold rounded ' +
-                    (ecoGraphView === 'population' ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-600' + onHostInk),
+                    (ecoGraphView === 'population' ? 'bg-emerald-700 text-white' : 'bg-slate-200 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600')),
                   onClick: function() { switchGraphView('population'); }
                 }, __alloT('stem.ecosystem.populations', 'Populations')),
                 h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.environment', 'Environment'), 'aria-pressed': ecoGraphView === 'environment',
                   className: 'flex-1 px-2 py-1 text-[0.6875rem] font-semibold rounded ' +
-                    (ecoGraphView === 'environment' ? 'bg-amber-700 text-white' : 'bg-slate-200 text-slate-600' + onHostInk),
+                    (ecoGraphView === 'environment' ? 'bg-amber-700 text-white' : 'bg-slate-200 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600')),
                   onClick: function() { switchGraphView('environment'); }
                 }, __alloT('stem.ecosystem.environment', 'Environment'))
               ),
@@ -13902,7 +13903,7 @@ function EcoPairMeasurement(props) {
 
           // ── Description ──
           h('div', { className: 'flex items-start gap-2' },
-            h('p', { className: 'text-xs text-slate-600 flex-1' + onHostInk },
+            h('p', { className: 'text-xs flex-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
               'Explore a logistic extension of the Lotka-Volterra predator-prey model for the ' + activeScenario.name + ' scenario. The deterministic graph uses fourth-order Runge-Kutta integration; the animated scene uses separate stochastic teaching rules.'
             ),
             callTTS && h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.read_aloud', 'Read aloud'),
@@ -13914,7 +13915,7 @@ function EcoPairMeasurement(props) {
 
           // ── Preset buttons ──
           h('div', { className: 'flex gap-1 flex-wrap' },
-            h('p', { className: 'w-full text-[0.625rem] text-slate-600' + onHostInk }, 'Guided cases are outcome-labeled examples for learning the model, not blind inquiry trials. Set your own values for an open investigation.'),
+            h('p', { className: 'w-full text-[0.625rem] ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Guided cases are outcome-labeled examples for learning the model, not blind inquiry trials. Set your own values for an open investigation.'),
             presetNames.map(function(name, idx) {
               return h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.aria_apply_pre', 'Apply ') + presetLabels[idx] + __alloT('stem.ecosystem.aria_preset_suffix', ' preset'),
                 key: name,
@@ -13922,25 +13923,25 @@ function EcoPairMeasurement(props) {
                 className: 'flex-1 px-2 py-1.5 text-[0.6875rem] font-semibold rounded-lg border transition-all motion-reduce:transition-none disabled:opacity-60 ' +
                   (presetsUsed[name]
                     ? 'border-emerald-400 bg-emerald-50 text-emerald-700'
-                    : 'transition-colors motion-reduce:transition-none border-slate-300 text-slate-600 hover:border-emerald-400 hover:bg-emerald-50 active:scale-[0.97]' + onHostInk),
+                    : 'transition-colors motion-reduce:transition-none border-slate-300 hover:border-emerald-400 hover:bg-emerald-50 active:scale-[0.97] ' + (onHostInk ? onHostInk.trim() : 'text-slate-600')),
                 style: { minWidth: 100 },
                 onClick: function() { applyPreset(name); }
               }, presetLabels[idx]);
             })
           ),
           h('fieldset', { className: 'rounded-lg border border-emerald-200 p-2' },
-            h('legend', { className: 'px-1 text-[0.6875rem] font-bold text-slate-700' + onHostInk }, 'Parameter range'),
+            h('legend', { className: 'px-1 text-[0.6875rem] font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, 'Parameter range'),
             h('div', { className: 'flex gap-2 flex-wrap', role: 'radiogroup', 'aria-label': __alloT('stem.ecosystem.a11y_model_parameter_range', 'Model parameter range') },
               [{ id: 'guided', label: 'Guided range', hint: 'Calibrated for readable coexistence and cause-and-effect experiments.' }, { id: 'full', label: 'Full range', hint: 'Includes collapse and numerical-edge combinations for advanced investigation.' }].map(function(option) {
                 return h('label', { key: option.id, className: 'flex-1 min-w-[150px] rounded border px-2 py-1.5 cursor-pointer ' + (modelRangeMode === option.id ? 'border-emerald-600 bg-emerald-50' : 'border-slate-300') },
-                  h('span', { className: 'flex items-center gap-2 text-[0.6875rem] font-bold text-slate-700' + onHostInk },
+                  h('span', { className: 'flex items-center gap-2 text-[0.6875rem] font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') },
                     h('input', { type: 'radio', name: 'eco-model-range', value: option.id, checked: modelRangeMode === option.id, disabled: experimentControlsLocked, onChange: function() {
                       var nextRanges = ECO_MODEL_RANGES[option.id];
                       updMulti({ modelRangeMode: option.id, prey0: ecoClamp(prey0, nextRanges.prey0.min, nextRanges.prey0.max), pred0: ecoClamp(pred0, nextRanges.pred0.min, nextRanges.pred0.max), preyBirth: ecoClamp(preyBirth, nextRanges.preyBirth.min, nextRanges.preyBirth.max), preyDeath: ecoClamp(preyDeath, nextRanges.preyDeath.min, nextRanges.preyDeath.max), predBirth: ecoClamp(predBirth, nextRanges.predBirth.min, nextRanges.predBirth.max), predDeath: ecoClamp(predDeath, nextRanges.predDeath.min, nextRanges.predDeath.max), carryingCapacity: ecoClamp(carryingCapacity, nextRanges.carryingCapacity.min, nextRanges.carryingCapacity.max), data: [], steps: 0, runPrediction: '', runPredictionReason: '', committedRunPrediction: null, completedRunCommitment: null, predictionFeedback: '', experimentReflection: '', poeStage: 'predict', uncertaintyResult: null, interventionResult: null });
                     } }),
                     option.label
                   ),
-                  h('span', { className: 'block pl-5 text-[0.625rem] text-slate-600' + onHostInk }, option.hint)
+                  h('span', { className: 'block pl-5 text-[0.625rem] ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, option.hint)
                 );
               })
             )
@@ -13950,7 +13951,7 @@ function EcoPairMeasurement(props) {
           h('div', { className: 'grid grid-cols-2 gap-2' },
             // Prey Start
             h('div', { className: 'space-y-1' },
-              h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
+              h('label', { className: 'text-[0.6875rem] font-semibold flex justify-between ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
                 h('span', null, activeScenario.prey.emoji + ' ' + activeScenario.prey.label + ' \u2014 Prey Start'),
                 h('span', { className: 'text-emerald-700 font-bold' }, prey0)
               ),
@@ -13965,7 +13966,7 @@ function EcoPairMeasurement(props) {
             ),
             // Predators
             h('div', { className: 'space-y-1' },
-              h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
+              h('label', { className: 'text-[0.6875rem] font-semibold flex justify-between ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
                 h('span', null, activeScenario.predator.emoji + ' ' + activeScenario.predator.label + ' \u2014 Predators'),
                 h('span', { className: 'text-red-600 font-bold' }, pred0)
               ),
@@ -13980,7 +13981,7 @@ function EcoPairMeasurement(props) {
             ),
             // Prey Birth Rate
             h('div', { className: 'space-y-1' },
-              h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
+              h('label', { className: 'text-[0.6875rem] font-semibold flex justify-between ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
                 h('span', null, activeScenario.prey.label + ' \u2014 Prey intrinsic growth (r)'),
                 h('span', { className: 'text-green-800 font-bold', style: onHostStyle }, preyBirth.toFixed(3))
               ),
@@ -13993,7 +13994,7 @@ function EcoPairMeasurement(props) {
             ),
             // Pred Death Rate
             h('div', { className: 'space-y-1' },
-              h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
+              h('label', { className: 'text-[0.6875rem] font-semibold flex justify-between ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
                 h('span', null, activeScenario.predator.label + ' \u2014 Predator mortality (d)'),
                 h('span', { className: 'text-red-600 font-bold' }, predDeath.toFixed(3))
               ),
@@ -14006,7 +14007,7 @@ function EcoPairMeasurement(props) {
             ),
             // Prey Death Rate (interaction)
             h('div', { className: 'space-y-1' },
-              h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
+              h('label', { className: 'text-[0.6875rem] font-semibold flex justify-between ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
                 h('span', null, __alloT('stem.ecosystem.predation_coeff_a', 'Predation coefficient (a)')),
                 h('span', { className: 'text-orange-800 font-bold', style: onHostStyle }, preyDeath.toFixed(3))
               ),
@@ -14019,7 +14020,7 @@ function EcoPairMeasurement(props) {
             ),
             // Pred Birth Rate (interaction)
             h('div', { className: 'space-y-1' },
-              h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
+              h('label', { className: 'text-[0.6875rem] font-semibold flex justify-between ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
                 h('span', null, __alloT('stem.ecosystem.pred_conversion_b', 'Predator conversion (b)')),
                 h('span', { className: 'text-blue-600 font-bold' }, predBirth.toFixed(3))
               ),
@@ -14210,7 +14211,7 @@ function EcoPairMeasurement(props) {
           ),
 
           effectiveAnalysisView === 'population' && data && data.length > 1 && h('section', { id: 'eco-analysis-panel-population', role: 'tabpanel', className: 'bg-white rounded-xl border border-slate-400 p-3 space-y-2', 'aria-labelledby': 'eco-analysis-tab-population' },
-            h('p', { className: 'text-xs font-bold text-slate-700' + onHostInk }, '\uD83D\uDCC8 ' + __alloT('stem.ecosystem.logistic_pp_approx', 'Logistic Predator-Prey Approximation')),
+            h('p', { className: 'text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, '\uD83D\uDCC8 ' + __alloT('stem.ecosystem.logistic_pp_approx', 'Logistic Predator-Prey Approximation')),
             buildPopSVG(),
             // Legend
             h('div', { className: 'flex flex-wrap gap-x-4 gap-y-1 justify-center text-[0.6875rem]' },
@@ -14443,7 +14444,7 @@ function EcoPairMeasurement(props) {
               : h('p', { className: 'rounded-lg border border-dashed border-teal-400 p-3 text-center text-[0.6875rem] text-slate-600' }, 'Choose settings and run repeated trials to reveal the range of possible model outcomes.')
           ),
           effectiveAnalysisView === 'phase' && data && data.length > 1 && h('section', { id: 'eco-analysis-panel-phase', role: 'tabpanel', className: 'bg-white rounded-xl border border-slate-400 p-3 space-y-2', 'aria-labelledby': 'eco-analysis-tab-phase', 'data-eco-advanced': 'true' },
-            h('p', { className: 'text-xs font-bold text-slate-700' + onHostInk }, '\uD83D\uDD04 ' + __alloT('stem.ecosystem.phase_portrait', 'Phase Portrait')),
+            h('p', { className: 'text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, '\uD83D\uDD04 ' + __alloT('stem.ecosystem.phase_portrait', 'Phase Portrait')),
             buildPhaseSVG(),
             h('div', { className: 'flex gap-3 justify-center text-[0.6875rem]' },
               h('span', { className: 'flex items-center gap-1' }, h('span', { className: 'inline-block w-2 h-2 rounded-full bg-green-500' }), __alloT('stem.ecosystem.start', 'Start')),
@@ -14539,7 +14540,7 @@ function EcoPairMeasurement(props) {
 
           // ── Snapshot button ──
           h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.take_snapshot', 'Take Snapshot'),
-            className: 'w-full py-1.5 rounded-lg text-xs font-semibold border border-slate-400 text-slate-600 hover:bg-slate-100 transition-all motion-reduce:transition-none active:scale-[0.97]' + onHostInk,
+            className: 'w-full py-1.5 rounded-lg text-xs font-semibold border border-slate-400 hover:bg-slate-100 transition-all motion-reduce:transition-none active:scale-[0.97] ' + (onHostInk ? onHostInk.trim() : 'text-slate-600'),
             onClick: takeSnapshot
           }, '\uD83D\uDCF7 ' + __alloT('stem.ecosystem.take_snapshot', 'Take Snapshot')),
           h('button', { type: 'button', 'aria-label': __alloT('stem.ecosystem.export_csv', 'Export CSV'), onClick: function() { try { var _d = (typeof d !== 'undefined' && d && d.data) ? d.data : []; if (!_d.length) return; var _csv = '\uFEFFstep,prey,predator\n' + _d.map(function(p,i){ return i + ',' + (p.prey||0) + ',' + (p.pred||0); }).join('\n'); var _b = new Blob([_csv], { type: 'text/csv;charset=utf-8' }); var _u = URL.createObjectURL(_b); var _a = document.createElement('a'); _a.href = _u; _a.download = 'ecosystem_' + Date.now() + '.csv'; document.body.appendChild(_a); _a.click(); _a.remove(); setTimeout(function(){ try { URL.revokeObjectURL(_u); } catch(_e){} }, 1500); if (typeof addToast === 'function') addToast('CSV saved!', 'success'); } catch(e){} }, className: 'w-full py-1.5 mt-1 rounded-lg text-xs font-semibold border border-emerald-500 text-emerald-700', style: { cursor: 'pointer' } }, __alloT('stem.ecosystem.export_csv', 'Export CSV')),
@@ -14633,7 +14634,7 @@ function EcoPairMeasurement(props) {
                 className: 'flex-1 px-1.5 py-2 text-[0.6875rem] font-bold rounded-lg border-2 transition-all motion-reduce:transition-none text-center ' +
                   (sandboxTool === tool.id
                     ? 'border-teal-400 bg-teal-50 text-teal-700 shadow'
-                    : 'transition-colors motion-reduce:transition-none border-slate-200 text-slate-600 hover:border-teal-600' + onHostInk),
+                    : 'transition-colors motion-reduce:transition-none border-slate-200 hover:border-teal-600 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600')),
                 onClick: function() {
                   upd('sandboxTool', tool.id);
                   var canvasEl = document.querySelector('canvas[data-eco-canvas]');
@@ -14715,7 +14716,7 @@ function EcoPairMeasurement(props) {
 
           // ── Carrying Capacity slider (sandbox version) ──
           h('div', { className: 'space-y-1' },
-            h('label', { className: 'text-[0.6875rem] font-semibold text-slate-600 flex justify-between' + onHostInk },
+            h('label', { className: 'text-[0.6875rem] font-semibold flex justify-between ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
               h('span', null, '\uD83C\uDF31 ' + __alloT('stem.ecosystem.carrying_capacity_k', 'Carrying Capacity (K)')),
               h('span', { className: 'text-amber-800 font-bold', style: onHostStyle }, carryingCapacity)
             ),
@@ -15207,7 +15208,7 @@ function EcoPairMeasurement(props) {
                 h('button', { type: 'button', onClick: closeConservDeepDive,
                   style: { background: isContrast ? 'rgba(15,23,42,0.6)' : 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', color: 'var(--allo-stem-text, #cbd5e1)', cursor: 'pointer', borderRadius: 8, padding: '6px 12px', fontWeight: 700, fontSize: 13 } }, '✕ ' + __alloT('stem.ecosystem.close', 'Close'))
               ),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: 10 } },
                 h('div', { style: { background: isContrast ? 'rgba(15,23,42,0.7)' : 'var(--allo-stem-canvas, #0f172a)', borderRadius: 10, padding: 12 } },
                   h('div', { style: { fontSize: 11, fontWeight: 700, color: consInk('#86efac'), letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 6 } }, '🌿 ' + __alloT('stem.ecosystem.ecology', 'Ecology')),
                   h('p', { style: { margin: 0, color: 'var(--allo-stem-text, #e2e8f0)', fontSize: 13, lineHeight: 1.55 } }, dd.knowledge)
@@ -15425,7 +15426,7 @@ function EcoPairMeasurement(props) {
               renderFoodWeb(),
 
               // Species preview cards
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 10 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: 10 } },
                 MAINE_SPECIES.map(function(s) {
                   return h('div', { key: s.id, style: { background: 'var(--allo-stem-canvas, #0f172a)', borderLeft: '3px solid ' + s.color, borderRadius: 10, padding: 12 } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 } },
@@ -15651,7 +15652,7 @@ function EcoPairMeasurement(props) {
             renderFoodWeb(),
 
             // Species cards with actions
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: 10 } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,310px), 1fr))', gap: 10 } },
               conserve.species.map(function(s) {
                 var def = getSpeciesDef(s.id);
                 if (!def) return null;
@@ -16005,7 +16006,7 @@ function EcoPairMeasurement(props) {
 
         // ═══ BADGES TAB (14 badges) ═══
         tab === 'badges' && h('div', { className: 'space-y-2' },
-          h('p', { className: 'text-xs font-bold text-slate-700' + onHostInk },
+          h('p', { className: 'text-xs font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') },
             '\uD83C\uDFC5 ' + __alloT('stem.ecosystem.badges_earned', 'Badges Earned: ') + badgeCount + ' / ' + BADGES.length
           ),
           h('div', { className: 'w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-2' },
@@ -16036,7 +16037,7 @@ function EcoPairMeasurement(props) {
         ),
 
         // ── Keyboard shortcuts (updated) ──
-        h('div', { className: 'text-[0.6875rem] text-slate-600 text-center space-x-3' + onHostInk },
+        h('div', { className: 'text-[0.6875rem] text-center space-x-3 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
           h('span', null, 'E ' + __alloT('stem.ecosystem.explore', 'Explore')),
           h('span', null, 'S ' + __alloT('stem.ecosystem.sandbox', 'Sandbox')),
           h('span', null, 'C ' + __alloT('stem.ecosystem.conservation', 'Conservation')),

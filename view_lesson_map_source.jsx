@@ -4212,7 +4212,7 @@ function _lmFlowConnector(active) {
   return (
     <div className="flex flex-col items-center py-0.5 select-none" aria-hidden="true">
       <div className={`h-4 w-0.5 rounded-full ${active ? 'bg-indigo-400' : 'bg-slate-300'}`} />
-      <span className={`-mt-1.5 text-[10px] leading-none ${active ? 'text-indigo-500' : 'text-slate-400'}`}>▼</span>
+      <span className={`-mt-1.5 text-xs leading-none ${active ? 'text-indigo-700' : 'text-slate-600'}`}>▼</span>
     </div>
   );
 }
@@ -4251,7 +4251,7 @@ function LmMiniSelect({ value, onChange, className = '', wrapperClassName = 'fle
       <select
         value={value}
         onChange={onChange}
-        className={`lm-input lm-select appearance-none min-h-11 w-full rounded-lg border border-slate-300 bg-white py-1 ps-2.5 pe-8 text-[11px] font-bold text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 ${className}`}
+        className={`lm-input lm-select appearance-none min-h-11 w-full rounded-lg border border-slate-300 bg-white py-1 ps-2.5 pe-8 text-xs font-bold text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 ${className}`}
         style={{ appearance: 'none', WebkitAppearance: 'none', MozAppearance: 'none', backgroundImage: 'none' }}
         {...rest}
       >
@@ -4334,8 +4334,8 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
   if (!box || !box.id || box.noAi) return null;
   const id = box.id;
   const optLabel = (o) => (o.labelKey ? tx(o.labelKey, o.label) : o.label);
-  const inputCls = 'lm-input mt-0.5 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40';
-  const lblCls = 'lm-muted block text-[10px] font-bold text-slate-600';
+  const inputCls = 'lm-input mt-0.5 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40';
+  const lblCls = 'lm-muted block text-xs font-bold text-slate-600';
   const FullSidebarPanel = _lmResolveFullSidebarPanel(id);
 
   let primaryControl = null;
@@ -4433,7 +4433,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
     if (state.activityMode === 'discussion') {
       secondaryContext = (
         <div className="mt-1.5 flex items-center gap-1.5">
-          <span className="lm-muted text-[10px] font-bold text-slate-600 shrink-0">{tx('brainstorm.protocol_short', 'Protocol:')}</span>
+          <span className="lm-muted text-xs font-bold text-slate-600 shrink-0">{tx('brainstorm.protocol_short', 'Protocol:')}</span>
           <LmMiniSelect
             data-lesson-map-suboption="brainstorm-protocol"
             aria-label={tx('brainstorm.protocol_label', 'Discussion protocol')}
@@ -4447,7 +4447,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
     } else if (state.activityMode === 'jigsaw') {
       secondaryContext = (
         <div className="mt-1.5 flex items-center gap-1.5">
-          <span className="lm-muted text-[10px] font-bold text-slate-600 shrink-0">{tx('brainstorm.jigsaw_groups_short', 'Groups:')}</span>
+          <span className="lm-muted text-xs font-bold text-slate-600 shrink-0">{tx('brainstorm.jigsaw_groups_short', 'Groups:')}</span>
           <LmMiniSelect
             data-lesson-map-suboption="brainstorm-jigsaw-groups"
             aria-label={tx('brainstorm.jigsaw_groups_label', 'Expert groups')}
@@ -4697,11 +4697,11 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
           </label>
         </div>
         <div className="flex flex-wrap gap-3 pt-0.5">
-          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.memoryAidIncludeVisuals} onChange={(e) => state.setMemoryAidIncludeVisuals(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('lesson_map.include_visuals', 'Include visuals')}
           </label>
-          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.memoryAidIncludeHookFacts} onChange={(e) => state.setMemoryAidIncludeHookFacts(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('lesson_map.hook_facts', 'Hook facts')}
           </label>
@@ -4815,19 +4815,19 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
           />
         )}
         <div className="grid grid-cols-2 gap-1.5 pt-0.5">
-          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.fillInTheBlank} onChange={(e) => state.setFillInTheBlank(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('visuals.worksheet_mode', 'Worksheet blanks')}
           </label>
-          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.creativeMode} onChange={(e) => state.setCreativeMode(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('visuals.enhanced', 'Enhanced')}
           </label>
-          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.noText} onChange={(e) => state.setNoText(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('visuals.text_reduced', 'Text-reduced')}
           </label>
-          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.useLowQualityVisuals} onChange={(e) => state.setUseLowQualityVisuals(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('visuals.low_quality_label', 'Fast / draft')}
           </label>
@@ -4904,7 +4904,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
                 }}
                 className={`${inputCls} w-28`}
               />
-              <span className="lm-muted text-[11px] font-semibold text-slate-600">{tx('input.approx_words', '(Approx. Words)')}</span>
+              <span className="lm-muted text-xs font-semibold text-slate-600">{tx('input.approx_words', '(Approx. Words)')}</span>
             </div>
             <div className="flex flex-wrap gap-1" role="group" aria-label={tx('input.length_presets', 'Length presets')}>
               {LESSON_MAP_SOURCE_LENGTH_PRESETS.map(p => {
@@ -4917,7 +4917,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
                     title={optLabel(p)}
                     aria-pressed={active}
                     onClick={() => state.setLeveledTextLength(`${p.value} words`)}
-                    className={`min-h-11 rounded-md border px-2 py-0.5 text-[11px] font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
+                    className={`min-h-11 rounded-md border px-2 py-0.5 text-xs font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
                   >
                     {p.value}
                   </button>
@@ -4927,11 +4927,11 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
           </div>
         )}
         <div className="flex flex-wrap gap-3 pt-0.5">
-          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.keepCitations} onChange={(e) => state.setKeepCitations(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('simplified.preserve_links', 'Keep citations')}
           </label>
-          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.includeCharts} onChange={(e) => state.setIncludeCharts(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('simplified.data_visuals', 'Data charts')}
           </label>
@@ -4977,7 +4977,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
               className={inputCls}
             />
           </label>
-          <label className="lm-muted inline-flex items-end pb-2 gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-end pb-2 gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.includeTimelineVisuals} onChange={(e) => state.setIncludeTimelineVisuals(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('timeline.settings.include_visuals', 'Item visuals')}
           </label>
@@ -5283,11 +5283,11 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
           </label>
         </div>
         <div className="flex flex-wrap gap-3 pt-0.5">
-          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.includeEtymology} onChange={(e) => state.setIncludeEtymology(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('glossary.settings.include_etymology', 'Word roots / etymology')}
           </label>
-          <label className="lm-muted inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+          <label className="lm-muted inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
             <input type="checkbox" checked={!!state.includeExampleSentence} onChange={(e) => state.setIncludeExampleSentence(e.target.checked)} className="h-3.5 w-3.5 accent-indigo-600" />
             {tx('lesson_map.glossary_examples', 'Example sentences')}
           </label>
@@ -5332,7 +5332,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
     );
   } else if (id === 'analysis') {
     primaryControl = (
-      <label className="lm-subpanel flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-1 text-[11px] font-bold text-slate-700 cursor-pointer">
+      <label className="lm-subpanel flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 py-1 text-xs font-bold text-slate-700 cursor-pointer">
         <input
           type="checkbox"
           data-lesson-map-subtype="analysis"
@@ -5405,7 +5405,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
                 : tx('lesson_map.more_tool_options_aria', 'Customize options for {tool}', { tool: box.title })}
               title={isOpen ? tx('lesson_map.done', 'Done') : tx('lesson_map.more_tool_options_title', 'Customize all options')}
               onClick={onToggleOpen}
-              className={`lm-soft-btn relative inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg border px-2.5 text-[11px] font-bold transition-colors ${isOpen ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700' : (hasActiveExtra || emphasizeCustomize) ? 'border-indigo-400 bg-indigo-50 text-indigo-900 hover:bg-indigo-100' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-900'}`}
+              className={`lm-soft-btn relative inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg border px-2.5 text-xs font-bold transition-colors ${isOpen ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700' : (hasActiveExtra || emphasizeCustomize) ? 'border-indigo-400 bg-indigo-50 text-indigo-900 hover:bg-indigo-100' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-900'}`}
             >
               <span aria-hidden="true">{isOpen ? '✓' : '⚙'}</span>
               <span>{isOpen ? tx('lesson_map.done', 'Done') : tx('lesson_map.customize_short', 'Customize')}</span>
@@ -5421,7 +5421,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
           aria-expanded={isOpen}
           aria-controls={panelId}
           onClick={onToggleOpen}
-          className={`lm-soft-btn flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-dashed px-2.5 py-1 text-[11px] font-bold transition-colors ${isOpen ? 'border-indigo-600 bg-indigo-600 text-white' : (hasActiveExtra || emphasizeCustomize) ? 'border-indigo-400 bg-indigo-50/70 text-indigo-900' : 'border-slate-300 bg-slate-50/70 text-slate-600 hover:border-indigo-300 hover:text-indigo-900'}`}
+          className={`lm-soft-btn flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-dashed px-2.5 py-1 text-xs font-bold transition-colors ${isOpen ? 'border-indigo-600 bg-indigo-600 text-white' : (hasActiveExtra || emphasizeCustomize) ? 'border-indigo-400 bg-indigo-50/70 text-indigo-900' : 'border-slate-300 bg-slate-50/70 text-slate-600 hover:border-indigo-300 hover:text-indigo-900'}`}
         >
           <span className="truncate">{isOpen ? `✓ ${tx('lesson_map.done_customizing', 'Done customizing')}` : `⚙ ${extraOnlyLabel}`}</span>
           <span aria-hidden="true">{isOpen ? '▴' : '▾'}</span>
@@ -5430,7 +5430,7 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
       {summaryChips.length > 0 && (
         <div data-lesson-map-card-summary={id} className="mt-1.5 flex flex-wrap gap-1">
           {summaryChips.slice(0, 3).map((chip, idx) => (
-            <span key={idx} className="lm-pill rounded-full border border-indigo-200/80 bg-indigo-50/70 px-2 py-0.5 text-[10px] font-bold text-indigo-900">
+            <span key={idx} className="lm-pill rounded-full border border-indigo-200/80 bg-indigo-50/70 px-2 py-0.5 text-xs font-bold text-indigo-900">
               {chip}
             </span>
           ))}
@@ -5447,14 +5447,14 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
           {fullPanelProps ? (
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 px-2 py-1.5">
-                <span className="lm-heading text-[11px] font-black uppercase tracking-wider text-indigo-900">
+                <span className="lm-heading text-xs font-black uppercase tracking-wider text-indigo-900">
                   ⚙ {tx('lesson_map.full_options_heading', 'All {tool} options', { tool: box.title })}
                 </span>
                 <button
                   type="button"
                   data-lesson-map-options-done={id}
                   onClick={onToggleOpen}
-                  className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-50"
+                  className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-50"
                 >
                   {tx('lesson_map.done', 'Done')} ▴
                 </button>
@@ -5709,11 +5709,11 @@ function LmLessonHistory({ items, boxMetaMap, tx, onOpen, onRemove, onClear, onC
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span aria-hidden="true" className="text-sm">{meta ? meta.icon : '✓'}</span>
                   <span className="lm-heading text-xs font-black text-slate-900">{baseLabel}</span>
-                  {showSubBadge && <span data-lesson-map-drawer-subtype={item.id || item.type} className="lm-pill rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-bold text-violet-900 border border-violet-200">{subLabel}</span>}
-                  {auditScore !== null && <span data-lesson-map-drawer-score={item.id || item.type} className="lm-pill rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-black text-teal-900 border border-teal-200">{auditScore}/100</span>}
-                  {gradeTag && <span className="lm-pill rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-800 border border-indigo-200">{gradeTag}</span>}
-                  {langTag && <span className="lm-pill rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-900 border border-emerald-200">{langTag}</span>}
-                  {dictTag && <span className="lm-pill rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-900 border border-teal-200">{tx('lesson_map.dict_badge', 'Built-in dictionary')}</span>}
+                  {showSubBadge && <span data-lesson-map-drawer-subtype={item.id || item.type} className="lm-pill rounded-full bg-violet-50 px-2 py-0.5 text-xs font-bold text-violet-900 border border-violet-200">{subLabel}</span>}
+                  {auditScore !== null && <span data-lesson-map-drawer-score={item.id || item.type} className="lm-pill rounded-full bg-teal-50 px-2 py-0.5 text-xs font-black text-teal-900 border border-teal-200">{auditScore}/100</span>}
+                  {gradeTag && <span className="lm-pill rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-bold text-indigo-800 border border-indigo-200">{gradeTag}</span>}
+                  {langTag && <span className="lm-pill rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-900 border border-emerald-200">{langTag}</span>}
+                  {dictTag && <span className="lm-pill rounded-full bg-teal-50 px-2 py-0.5 text-xs font-bold text-teal-900 border border-teal-200">{tx('lesson_map.dict_badge', 'Built-in dictionary')}</span>}
                 </div>
                 {snippet && (
                   <p className="lm-muted mt-1 text-xs leading-snug text-slate-600">{snippet}</p>
@@ -5725,7 +5725,7 @@ function LmLessonHistory({ items, boxMetaMap, tx, onOpen, onRemove, onClear, onC
                   data-lesson-map-drawer-open={item.id || item.type}
                   aria-label={[tx('lesson_map.open_resource', 'Open'), baseLabel, gradeTag, langTag].filter(Boolean).join(' · ')}
                   onClick={() => onOpen(item)}
-                  className="min-h-11 rounded-lg bg-emerald-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-emerald-800"
+                  className="min-h-11 rounded-lg bg-emerald-700 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-800"
                 >
                   {tx('lesson_map.open_resource', 'Open')}
                 </button>
@@ -5735,7 +5735,7 @@ function LmLessonHistory({ items, boxMetaMap, tx, onOpen, onRemove, onClear, onC
                     data-lesson-map-drawer-delete={item.id || item.type}
                     aria-label={tx('lesson_map.remove_resource_aria', 'Remove {title}', { title: baseLabel })}
                     onClick={() => onRemove(item)}
-                    className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-800"
+                    className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-800"
                   >
                     {tx('lesson_map.remove_resource', 'Remove')}
                   </button>
@@ -5973,6 +5973,8 @@ function _ensureLessonMapCss() {
     /* While an Assess game is open the rail scrolls away with the page instead of covering the game. */
     body:has([data-assess-game],[data-concept-quest-solo="true"]) [data-lesson-map-rail="true"]{position:static}
     @media (prefers-reduced-motion:reduce){[data-lesson-map="true"] *,[data-lesson-map-rail="true"] *{animation:none!important;transition:none!important}}
+    [data-lm-rounded-s="lg"]{border-start-start-radius:.5rem;border-end-start-radius:.5rem;border-start-end-radius:0;border-end-end-radius:0}
+    [data-lm-rounded-s="xl"]{border-start-start-radius:.75rem;border-end-start-radius:.75rem;border-start-end-radius:0;border-end-end-radius:0}
   `;
   // Mirror .theme-dark / .theme-contrast rules to html.dark and reading-theme attributes without dropping existing selectors.
   const expandThemeRules = (css, fromPrefix, toPrefixes) => css.replace(/([^{}]+)(\{[^{}]*\})/g, (all, sel, body) => {
@@ -5988,6 +5990,7 @@ function _ensureLessonMapCss() {
   );
   document.head.appendChild(style);
 }
+try { _ensureLessonMapCss(); } catch (_) {}
 
 function LessonMapView(props) {
   _ensureLessonMapCss();
@@ -9405,7 +9408,7 @@ function LessonMapView(props) {
               className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-300 bg-indigo-950 px-3 py-2 text-xs text-white shadow-sm"
             >
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 px-2.5 py-0.5 text-[11px] font-black text-emerald-200">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 px-2.5 py-0.5 text-xs font-black text-emerald-200">
                   <span aria-hidden="true">🎙️</span>
                   {vBadge}
                 </span>
@@ -9422,7 +9425,7 @@ function LessonMapView(props) {
                     data-voice-standby-toggle="true"
                     aria-pressed={!!voiceStandbyActive}
                     onClick={onToggleVoiceStandby}
-                    className={`min-h-11 rounded-full border px-3 py-1.5 text-[11px] font-bold transition-colors ${voiceStandbyActive ? 'border-amber-300 bg-amber-400 text-amber-950' : 'border-indigo-400 bg-indigo-900 text-indigo-100 hover:bg-indigo-800'}`}
+                    className={`min-h-11 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${voiceStandbyActive ? 'border-amber-300 bg-amber-400 text-amber-950' : 'border-indigo-400 bg-indigo-900 text-indigo-100 hover:bg-indigo-800'}`}
                   >
                     {voiceStandbyActive ? tx('lesson_map.voice_standby_btn_on', 'Hey Allo On') : tx('lesson_map.voice_standby_btn_off', 'Hey Allo Standby')}
                   </button>
@@ -9433,7 +9436,7 @@ function LessonMapView(props) {
                     type="button"
                     data-voice-quick-chip={phrase}
                     onClick={() => { if (typeof onVoiceQuickCommand === 'function') onVoiceQuickCommand(phrase); }}
-                    className="min-h-11 rounded-full border border-indigo-400/60 bg-indigo-900/90 px-3 py-1.5 text-[11px] font-semibold text-indigo-100 hover:bg-indigo-800"
+                    className="min-h-11 rounded-full border border-indigo-400/60 bg-indigo-900/90 px-3 py-1.5 text-xs font-semibold text-indigo-100 hover:bg-indigo-800"
                   >
                     “{phrase}”
                   </button>
@@ -9465,7 +9468,7 @@ function LessonMapView(props) {
                 </button>
               )}
               <details data-lesson-map-choose-more className="relative">
-                <summary className="lm-soft-btn inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50">
+                <summary className="lm-soft-btn inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">
                   {tx('lesson_map.more_options_row', 'More ▾')}
                 </summary>
                 <div className="lm-surface mt-1.5 flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
@@ -9474,7 +9477,7 @@ function LessonMapView(props) {
                       type="button"
                       data-lesson-map-open-catalog
                       onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); onOpenCommunityCatalog(); }}
-                      className="lm-soft-btn min-h-11 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-teal-900 hover:border-teal-300 hover:bg-teal-50"
+                      className="lm-soft-btn min-h-11 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-teal-900 hover:border-teal-300 hover:bg-teal-50"
                     >
                       📚 {tx('lesson_map.open_catalog', 'Ready-made lessons')}
                     </button>
@@ -9484,7 +9487,7 @@ function LessonMapView(props) {
                       type="button"
                       data-lesson-map-open-saved-lesson
                       onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); triggerOpenSavedLesson(); }}
-                      className="lm-soft-btn min-h-11 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-indigo-800 hover:border-indigo-300 hover:bg-indigo-50"
+                      className="lm-soft-btn min-h-11 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:border-indigo-300 hover:bg-indigo-50"
                     >
                       📂 {tx('lesson_map.open_saved_lesson', 'Open saved lesson (.html)')}
                     </button>
@@ -9495,7 +9498,7 @@ function LessonMapView(props) {
                       data-lesson-map-chat-toggle
                       aria-pressed={!!showUDLGuide}
                       onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); onToggleAlloBotChat(); }}
-                      className="lm-soft-btn min-h-11 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                      className="lm-soft-btn min-h-11 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
                     >
                       💬 {showUDLGuide ? tx('lesson_map.close_allobot_chat', 'Hide AlloBot Chat') : tx('lesson_map.open_allobot_chat', 'Chat with AlloBot')}
                     </button>
@@ -9504,7 +9507,7 @@ function LessonMapView(props) {
                     type="button"
                     data-lesson-map-exit
                     onClick={(e) => { e.currentTarget.closest('details')?.removeAttribute('open'); onExitToFullWorkspace(); }}
-                    className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50"
+                    className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
                   >
                     {tx('lesson_map.open_full', 'Open Full Workspace')}
                   </button>
@@ -9542,7 +9545,7 @@ function LessonMapView(props) {
               >
                 <span aria-hidden="true">🧩</span>{' '}
                 <span>{homeUse ? lessonTitle : tx('lesson_map.branch_lesson_short', 'Connected Lesson')}</span>{' '}
-                <span className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-900">
+                <span className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-900">
                   {totalBuiltBoxCount > 0 ? readyLabel : tx('lesson_map.door_material_pill', 'Material loaded')}
                 </span>
               </button>
@@ -9557,7 +9560,7 @@ function LessonMapView(props) {
                 <span aria-hidden="true">⚡</span>{' '}
                 <span>{homeUse ? practiceTitle : tx('lesson_map.branch_grab_short', 'Single Tool')}</span>{' '}
                 {grabInput.trim() && (
-                  <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-900">
+                  <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-black text-teal-900">
                     {tx('lesson_map.door_draft_pill', 'Draft ready')}
                   </span>
                 )}
@@ -9595,7 +9598,7 @@ function LessonMapView(props) {
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-2xl" aria-hidden="true">🧩</span>
-                <span className="rounded-full bg-indigo-700 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">{tx('lesson_map.badge_recommended', 'Recommended')}</span>
+                <span className="rounded-full bg-indigo-700 px-2 py-0.5 text-xs font-black uppercase tracking-wider text-white">{tx('lesson_map.badge_recommended', 'Recommended')}</span>
               </div>
               <div className="lm-heading mt-2 text-sm font-black text-slate-900">{lessonTitle}</div>
               <p className="lm-muted mt-1 text-xs leading-relaxed text-slate-600">
@@ -9604,10 +9607,10 @@ function LessonMapView(props) {
                   : tx('lesson_map.branch_lesson_desc', 'Bring a reading, PDF, URL, or topic — then build linked reading, vocab, and checks.')}
               </p>
             </div>
-            <div className={`mt-3 flex items-center justify-between gap-2 text-[11px] font-black ${branch === 'lesson' ? 'lm-accent text-indigo-700' : 'lm-muted text-slate-500'}`}>
+            <div className={`mt-3 flex items-center justify-between gap-2 text-xs font-black ${branch === 'lesson' ? 'lm-accent text-indigo-700' : 'lm-muted text-slate-500'}`}>
               <span>{branch === 'lesson' ? tx('lesson_map.active_path', '✓ Active path') : homeUse ? tx('lesson_map.choose_reading', 'Choose a reading') : tx('lesson_map.start_connected_flow', 'Start connected flow →')}</span>
               {(totalBuiltBoxCount > 0 || hasMaterial) && (
-                <span className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-900">
+                <span className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-900">
                   {totalBuiltBoxCount > 0 ? readyLabel : tx('lesson_map.door_material_pill', 'Material loaded')}
                 </span>
               )}
@@ -9624,7 +9627,7 @@ function LessonMapView(props) {
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-2xl" aria-hidden="true">⚡</span>
-                <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-teal-900">{tx('lesson_map.badge_grab_go', 'Grab & Go')}</span>
+                <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-black uppercase tracking-wider text-teal-900">{tx('lesson_map.badge_grab_go', 'Grab & Go')}</span>
               </div>
               <div className="lm-heading mt-2 text-sm font-black text-slate-900">{practiceTitle}</div>
               <p className="lm-muted mt-1 text-xs leading-relaxed text-slate-600">
@@ -9632,10 +9635,10 @@ function LessonMapView(props) {
                   : tx('lesson_map.branch_grab_desc', 'No passage needed — start with a word list for Glossary, a quick quiz, scaffolds, or math.')}
               </p>
             </div>
-            <div className={`mt-3 flex items-center justify-between gap-2 text-[11px] font-black ${branch === 'grab' ? 'lm-accent text-teal-700' : 'lm-muted text-slate-500'}`}>
+            <div className={`mt-3 flex items-center justify-between gap-2 text-xs font-black ${branch === 'grab' ? 'lm-accent text-teal-700' : 'lm-muted text-slate-500'}`}>
               <span>{branch === 'grab' ? tx('lesson_map.active_path', '✓ Active path') : tx('lesson_map.jump_single_tool', 'Jump into a single tool →')}</span>
               {grabInput.trim() && (
-                <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-900">
+                <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-black text-teal-900">
                   {tx('lesson_map.door_draft_pill', 'Draft ready')}
                 </span>
               )}
@@ -9652,7 +9655,7 @@ function LessonMapView(props) {
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-2xl" aria-hidden="true">📦</span>
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-950">{tx('lesson_map.badge_offline_ready', 'Offline Ready')}</span>
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black uppercase tracking-wider text-amber-950">{tx('lesson_map.badge_offline_ready', 'Offline Ready')}</span>
               </div>
               <div className="lm-heading mt-2 text-sm font-black text-slate-900">{packetsTitle}</div>
               <p className="lm-muted mt-1 text-xs leading-relaxed text-slate-600">
@@ -9660,7 +9663,7 @@ function LessonMapView(props) {
                   : tx('lesson_map.branch_packets_desc', 'Word Sounds, Math Fluency, Reading Maze packets, or scan student sealed QR results.')}
               </p>
             </div>
-            <div className={`mt-3 text-[11px] font-black ${branch === 'packets' ? 'lm-accent text-amber-800' : 'lm-muted text-slate-500'}`}>
+            <div className={`mt-3 text-xs font-black ${branch === 'packets' ? 'lm-accent text-amber-800' : 'lm-muted text-slate-500'}`}>
               {branch === 'packets' ? tx('lesson_map.active_path', '✓ Active path') : tx('lesson_map.open_offline_tools', 'Open offline tools →')}
             </div>
           </button>
@@ -9679,7 +9682,7 @@ function LessonMapView(props) {
                 <span aria-hidden="true">🤖 </span>{tx('lesson_map.bot_label', 'Or just tell AlloBot what you need (you review and approve every box before anything runs):')}
               </label>
               {!botAiReady && (
-                <span data-lesson-map-allobot-offline-badge className="rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-950">
+                <span data-lesson-map-allobot-offline-badge className="rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-950">
                   {tx('lesson_map.bot_offline_badge', 'Offline planner · connect AI to write new text')}
                 </span>
               )}
@@ -9761,7 +9764,7 @@ function LessonMapView(props) {
                     type="button"
                     data-lesson-map-bot-prompt-chip={idx}
                     onClick={() => { setBotInput(samplePrompt); mapRef.current?.querySelector('#lesson-map-bot-input')?.focus(); }}
-                    className="lm-soft-btn min-h-11 rounded-full border border-indigo-200 bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-indigo-900 hover:bg-indigo-100 transition-colors motion-reduce:transition-none"
+                    className="lm-soft-btn min-h-11 rounded-full border border-indigo-200 bg-white/90 px-2.5 py-1 text-xs font-semibold text-indigo-900 hover:bg-indigo-100 transition-colors motion-reduce:transition-none"
                   >
                     “{samplePrompt.length > 52 ? `${samplePrompt.slice(0, 52)}…` : samplePrompt}”
                   </button>
@@ -9835,7 +9838,7 @@ function LessonMapView(props) {
                           delete nextSub[k];
                           return { ...prev, subtypes: Object.keys(nextSub).length ? nextSub : null };
                         })}
-                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] hover:bg-violet-200"
+                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-xs hover:bg-violet-200"
                       >
                         ✕
                       </button>
@@ -9854,7 +9857,7 @@ function LessonMapView(props) {
                         data-lesson-map-bot-remove-pack-action
                         aria-label={tx('lesson_map.bot_remove_pack_action', 'Remove reading pack action')}
                         onClick={() => setPendingBotPlan(prev => (prev ? { ...prev, packAction: null } : prev))}
-                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] hover:bg-teal-200"
+                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-xs hover:bg-teal-200"
                       >
                         ✕
                       </button>
@@ -9868,7 +9871,7 @@ function LessonMapView(props) {
                         data-lesson-map-bot-remove-followup
                         aria-label={tx('lesson_map.bot_remove_followup', 'Remove follow-up action')}
                         onClick={() => setPendingBotPlan(prev => (prev ? { ...prev, followUpAction: null } : prev))}
-                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] hover:bg-rose-200"
+                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-xs hover:bg-rose-200"
                       >
                         ✕
                       </button>
@@ -9882,7 +9885,7 @@ function LessonMapView(props) {
                         data-lesson-map-bot-remove-interest={i}
                         aria-label={tx('lesson_map.bot_remove_interest', 'Remove interest {interest}', { interest: i })}
                         onClick={() => setPendingBotPlan(prev => (prev ? { ...prev, interests: (prev.interests || []).filter(item => item !== i) } : prev))}
-                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] hover:bg-purple-200"
+                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-xs hover:bg-purple-200"
                       >
                         ✕
                       </button>
@@ -9892,7 +9895,7 @@ function LessonMapView(props) {
                 {pendingBotPlan.branch !== 'packets' && (
                   <div className="mt-2.5 space-y-2.5">
                     <div className={`grid grid-cols-1 gap-2 ${pendingBotPlan.branch === 'lesson' ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
-                      <label className="lm-muted block text-[11px] font-bold text-slate-600">
+                      <label className="lm-muted block text-xs font-bold text-slate-600">
                         {tx('lesson_map.bot_tweak_grade', 'Adjust grade')}
                         <LmSelect
                           data-lesson-map-bot-grade-select
@@ -9903,7 +9906,7 @@ function LessonMapView(props) {
                           {LESSON_MAP_GRADES.map(g => <option key={g} value={g}>{g}</option>)}
                         </LmSelect>
                       </label>
-                      <label className="lm-muted block text-[11px] font-bold text-slate-600">
+                      <label className="lm-muted block text-xs font-bold text-slate-600">
                         {tx('lesson_map.bot_tweak_language', 'Adjust language')}
                         <LmSelect
                           data-lesson-map-bot-lang-select
@@ -9915,7 +9918,7 @@ function LessonMapView(props) {
                         </LmSelect>
                       </label>
                       {pendingBotPlan.branch === 'lesson' && (pendingBotPlan.boxes.includes('simplified') || !!pendingBotPlan.textFormat) && (
-                        <label className="lm-muted block text-[11px] font-bold text-slate-600">
+                        <label className="lm-muted block text-xs font-bold text-slate-600">
                           {tx('lesson_map.bot_tweak_format', 'Adjust reading format')}
                           <LmSelect
                             data-lesson-map-bot-format-select
@@ -9931,7 +9934,7 @@ function LessonMapView(props) {
                     {pendingBotPlan.branch === 'lesson' && (pendingBotPlan.sourceMode === 'write_ai' || pendingBotPlan.topic != null || pendingBotPlan.sourceLength != null || typeof pendingBotPlan.includeCitations === 'boolean') && (
                       <div data-lesson-map-bot-source-controls className="lm-subpanel rounded-xl border border-indigo-100 bg-indigo-50/40 p-2.5 space-y-2">
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                          <label className="lm-muted block text-[11px] font-bold text-slate-700">
+                          <label className="lm-muted block text-xs font-bold text-slate-700">
                             {tx('lesson_map.bot_tweak_topic', 'Source topic')}
                             <input
                               type="text"
@@ -9945,10 +9948,10 @@ function LessonMapView(props) {
                               }}
                               placeholder={tx('input.topic_placeholder', 'Topic for AI-written passage')}
                               maxLength={300}
-                              className="lm-input mt-1 min-h-10 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900"
+                              className="lm-input mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900"
                             />
                           </label>
-                          <div className="lm-muted text-[11px] font-bold text-slate-700">
+                          <div className="lm-muted text-xs font-bold text-slate-700">
                             <label htmlFor="lm-bot-length-input" className="block">
                               {tx('input.length', 'Length')} <span className="font-normal opacity-80">{tx('input.approx_words', '(Approx. Words)')}</span>
                             </label>
@@ -9963,7 +9966,7 @@ function LessonMapView(props) {
                               step="50"
                               min="50"
                               max="5000"
-                              className="lm-input mt-1 min-h-10 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900"
+                              className="lm-input mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-900"
                             />
                             <div className="mt-1 flex flex-wrap gap-1" role="group" aria-label={tx('input.length_presets', 'Length presets')}>
                               {LESSON_MAP_SOURCE_LENGTH_PRESETS.map(p => {
@@ -9976,7 +9979,7 @@ function LessonMapView(props) {
                                     data-lesson-map-bot-length-preset={p.value}
                                     aria-pressed={active}
                                     onClick={() => setPendingBotPlan(prev => (prev ? { ...prev, sourceLength: p.value } : prev))}
-                                    className={`min-h-11 rounded-md border px-2.5 py-0.5 text-[11px] font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
+                                    className={`min-h-11 rounded-md border px-2.5 py-0.5 text-xs font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
                                   >
                                     {p.value}
                                   </button>
@@ -9985,7 +9988,7 @@ function LessonMapView(props) {
                             </div>
                           </div>
                           <div className="space-y-2">
-                            <label className="lm-muted block text-[11px] font-bold text-slate-700">
+                            <label className="lm-muted block text-xs font-bold text-slate-700">
                               {tx('input.tone', 'Tone')}
                               <LmSelect
                                 data-lesson-map-bot-tone-select
@@ -9998,7 +10001,7 @@ function LessonMapView(props) {
                             </label>
                             <label
                               data-lesson-map-bot-research-toggle
-                              className="lm-soft-btn flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700"
+                              className="lm-soft-btn flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700"
                             >
                               <span className="inline-flex items-center gap-1.5">
                                 <input
@@ -10010,7 +10013,7 @@ function LessonMapView(props) {
                                 />
                                 <span>{tx('input.research_toggle', 'Research')}</span>
                               </span>
-                              <span className="text-[10px] font-bold opacity-80">
+                              <span className="text-xs font-bold opacity-80">
                                 {(typeof pendingBotPlan.includeCitations === 'boolean' ? pendingBotPlan.includeCitations : !!includeSourceCitations)
                                   ? tx('input.research_web', 'Web search')
                                   : tx('input.research_off', 'Off')}
@@ -10020,7 +10023,7 @@ function LessonMapView(props) {
                         </div>
                         {hasMaterial && (pendingBotPlan.sourceMode === 'write_ai' || Boolean(String(pendingBotPlan.topic || '').trim())) && (
                           <div className="flex flex-wrap items-center gap-2">
-                            <label className="lm-soft-btn inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border border-amber-300 bg-amber-50/80 px-2.5 py-1 text-[11px] font-bold text-amber-950">
+                            <label className="lm-soft-btn inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-amber-300 bg-amber-50/80 px-2.5 py-1 text-xs font-bold text-amber-950">
                               <input
                                 type="checkbox"
                                 data-lesson-map-bot-replace-source
@@ -10031,7 +10034,7 @@ function LessonMapView(props) {
                               <span>{tx('lesson_map.bot_replace_source', 'Replace current source with this new AI passage')}</span>
                             </label>
                             {pendingBotPlan.replaceSource !== true && (
-                              <span data-lesson-map-bot-keep-source-hint className="lm-muted text-[11px] text-slate-600">
+                              <span data-lesson-map-bot-keep-source-hint className="lm-muted text-xs text-slate-600">
                                 {tx('lesson_map.bot_keeping_source_hint', 'Keeping your current source unless checked.')}
                               </span>
                             )}
@@ -10046,11 +10049,11 @@ function LessonMapView(props) {
                         onToggle={(e) => setBotMoreOptionsOpen(Boolean(e.currentTarget && e.currentTarget.open))}
                         className="lm-subpanel rounded-xl border border-slate-200 bg-slate-50/70 px-2.5 py-1.5"
                       >
-                        <summary className="cursor-pointer select-none py-1 text-[11px] font-bold text-slate-700">
+                        <summary className="cursor-pointer select-none py-1 text-xs font-bold text-slate-700">
                           {tx('lesson_map.bot_more_options', 'More lesson options (DOK, standards, interests, image style, emojis, glosses)')}
                         </summary>
                         <div className="mt-2 grid grid-cols-1 gap-2 pb-1 sm:grid-cols-2">
-                          <label className="lm-muted block text-[11px] font-bold text-slate-700">
+                          <label className="lm-muted block text-xs font-bold text-slate-700">
                             {tx('lesson_map.target_standards', 'Target standards (optional)')}
                             <input
                               type="text"
@@ -10059,10 +10062,10 @@ function LessonMapView(props) {
                               onChange={(e) => setPendingBotPlan(prev => (prev ? { ...prev, standardsInput: e.target.value } : prev))}
                               placeholder={tx('lesson_map.standards_placeholder', 'e.g., NGSS 5-LS2-1, CCSS.ELA-LITERACY.RI.9-10.1')}
                               maxLength={180}
-                              className="lm-input mt-1 min-h-10 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
+                              className="lm-input mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
                             />
                           </label>
-                          <div className="lm-muted block text-[11px] font-bold text-slate-700">
+                          <div className="lm-muted block text-xs font-bold text-slate-700">
                             <label htmlFor="lm-bot-interest-input" className="block">{tx('lesson_map.student_interests', 'Student interests')}</label>
                             <div className="mt-1 flex gap-1.5">
                               <input
@@ -10086,7 +10089,7 @@ function LessonMapView(props) {
                                 }}
                                 placeholder={tx('lesson_map.interest_placeholder', 'e.g., soccer, Minecraft, cooking')}
                                 maxLength={60}
-                                className="lm-input min-h-10 flex-1 rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
+                                className="lm-input min-h-11 flex-1 rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
                               />
                               <button
                                 type="button"
@@ -10101,13 +10104,13 @@ function LessonMapView(props) {
                                   });
                                   setBotInterestDraft('');
                                 }}
-                                className="lm-soft-btn min-h-10 rounded-xl border border-indigo-300 bg-white px-3 text-xs font-bold text-indigo-800 hover:bg-indigo-50"
+                                className="lm-soft-btn min-h-11 rounded-xl border border-indigo-300 bg-white px-3 text-xs font-bold text-indigo-800 hover:bg-indigo-50"
                               >
                                 {tx('common.add', 'Add')}
                               </button>
                             </div>
                           </div>
-                          <label className="lm-muted block text-[11px] font-bold text-slate-700">
+                          <label className="lm-muted block text-xs font-bold text-slate-700">
                             {tx('quiz.dok_target', 'DOK depth')}
                             <LmSelect
                               data-lesson-map-bot-dok-select
@@ -10118,7 +10121,7 @@ function LessonMapView(props) {
                               {LESSON_MAP_DOK_LEVELS.map(o => <option key={o.value} value={o.value}>{tx(o.labelKey, o.label)}</option>)}
                             </LmSelect>
                           </label>
-                          <label className="lm-muted block text-[11px] font-bold text-slate-700">
+                          <label className="lm-muted block text-xs font-bold text-slate-700">
                             {tx('universal.image_style', 'Universal image style (optional)')}
                             <input
                               type="text"
@@ -10127,11 +10130,11 @@ function LessonMapView(props) {
                               onChange={(e) => setPendingBotPlan(prev => (prev ? { ...prev, universalImageStyle: e.target.value } : prev))}
                               placeholder={tx('concept_sort.style_placeholder', 'e.g., cartoon, pixel art, watercolor')}
                               maxLength={120}
-                              className="lm-input mt-1 min-h-10 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
+                              className="lm-input mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-2.5 text-xs text-slate-900"
                             />
                           </label>
                           {typeof setUseEmojis === 'function' && (
-                            <label className="lm-soft-btn inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700">
+                            <label className="lm-soft-btn inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-700">
                               <input
                                 type="checkbox"
                                 data-lesson-map-bot-emojis-checkbox
@@ -10143,7 +10146,7 @@ function LessonMapView(props) {
                             </label>
                           )}
                           {typeof setTranslationMode === 'function' && ((pendingBotPlan.language || leveledTextLanguage) !== 'English' || pendingBotPlan.packAction === 'bilingual-pair' || (Array.isArray(selectedLanguages) && selectedLanguages.some(l => l && l !== 'English'))) && (
-                            <label className="lm-muted block text-[11px] font-bold text-slate-700">
+                            <label className="lm-muted block text-xs font-bold text-slate-700">
                               {tx('universal.translation_glosses', 'Translation glosses')}
                               <LmSelect
                                 data-lesson-map-bot-transmode-select
@@ -10164,7 +10167,7 @@ function LessonMapView(props) {
                 )}
                 {pendingBotPlan.branch === 'lesson' && (
                   <div className="mt-2.5 space-y-1">
-                    <div className="lm-muted text-[11px] font-bold text-slate-600">{tx('lesson_map.bot_toggle_boxes_hint', 'Toggle boxes to include (click any box to adjust before building):')}</div>
+                    <div className="lm-muted text-xs font-bold text-slate-600">{tx('lesson_map.bot_toggle_boxes_hint', 'Toggle boxes to include (click any box to adjust before building):')}</div>
                     <div className="flex flex-wrap gap-1.5">
                       {(() => {
                         const roleIds = new Set(roleBoxes.map(b => b.id));
@@ -10344,14 +10347,14 @@ function LessonMapView(props) {
                 ✕
               </button>
             ) : (
-              <kbd aria-hidden="true" className="lm-kbd pointer-events-none absolute end-2 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-500">
+              <kbd aria-hidden="true" className="lm-kbd pointer-events-none absolute end-2 rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-xs font-bold text-slate-500">
                 /
               </kbd>
             )}
           </div>
           {!toolQuery.trim() && finderFocused && recentToolItems.length > 0 && (
             <div data-lesson-map-finder-recents className="lm-surface mt-1.5 flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-sm">
-              <span className="lm-muted text-[11px] font-bold text-slate-500">{tx('lesson_map.finder_recent', 'Recent:')}</span>
+              <span className="lm-muted text-xs font-bold text-slate-500">{tx('lesson_map.finder_recent', 'Recent:')}</span>
               {recentToolItems.map(item => (
                 <button
                   key={item.id}
@@ -10359,7 +10362,7 @@ function LessonMapView(props) {
                   data-lesson-map-finder-recent={item.id}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleToolFinderPick(item)}
-                  className="lm-soft-btn min-h-11 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-slate-800 hover:border-indigo-400 hover:bg-indigo-50"
+                  className="lm-soft-btn min-h-11 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-bold text-slate-800 hover:border-indigo-400 hover:bg-indigo-50"
                 >
                   <span aria-hidden="true" className="me-1">{item.icon}</span>{item.title}
                 </button>
@@ -10393,7 +10396,7 @@ function LessonMapView(props) {
                       className={`lm-soft-btn flex min-h-11 items-center justify-between gap-2 rounded-lg border px-3 py-1.5 text-start text-xs font-bold text-slate-900 ${idx === activeFinderIdx ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-300' : 'border-slate-200 bg-slate-50/70 hover:border-indigo-400 hover:bg-indigo-50'}`}
                     >
                       <span className="truncate"><span aria-hidden="true" className="me-1.5">{match.icon}</span>{match.title}</span>
-                      <span className={`lm-pill shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black ${match.action === 'open-built' ? 'bg-emerald-100 text-emerald-900' : 'bg-indigo-100 text-indigo-900'}`}>{match.badge}</span>
+                      <span className={`lm-pill shrink-0 rounded-full px-2 py-0.5 text-xs font-black ${match.action === 'open-built' ? 'bg-emerald-100 text-emerald-900' : 'bg-indigo-100 text-indigo-900'}`}>{match.badge}</span>
                     </button>
                   ))}
                 </div>
@@ -10484,7 +10487,7 @@ function LessonMapView(props) {
                     >
                       <span aria-hidden="true">{meta ? meta.icon : '✓'}</span>
                       <span className="max-w-[140px] truncate">{label}</span>
-                      {typeCount > 1 && <span className="lm-pill rounded-full bg-emerald-100 px-1.5 text-[10px] font-black text-emerald-900">({typeCount})</span>}
+                      {typeCount > 1 && <span className="lm-pill rounded-full bg-emerald-100 px-1.5 text-xs font-black text-emerald-900">({typeCount})</span>}
                     </button>
                   );
                 })}
@@ -10516,7 +10519,7 @@ function LessonMapView(props) {
                   className="lm-soft-btn inline-flex min-h-11 items-center gap-1 rounded-xl border border-emerald-300 bg-white px-3 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
                 >
                   <span>{showBuiltDrawer ? tx('lesson_map.close_history', 'Close lesson history') : tx('lesson_map.browse_all', 'Browse all')}</span>
-                  <span aria-hidden="true" className="text-[10px]">{showBuiltDrawer ? '▴' : '▾'}</span>
+                  <span aria-hidden="true" className="text-xs">{showBuiltDrawer ? '▴' : '▾'}</span>
                 </button>
                 <button
                   type="button"
@@ -10557,7 +10560,7 @@ function LessonMapView(props) {
                         setShowMoreTune(true);
                         goToStep(2);
                       }}
-                      className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                      className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
                     >
                       ✨ {tx('lesson_map.resumed_differentiate', 'Differentiate')}
                     </button>
@@ -10631,7 +10634,7 @@ function LessonMapView(props) {
           </div>
 
           <div className="space-y-2.5">
-            <div className="lm-heading text-[11px] font-black uppercase tracking-wider text-indigo-900">
+            <div className="lm-heading text-xs font-black uppercase tracking-wider text-indigo-900">
               {tx('lesson_map.packets_group_in_app', 'Run right here in AlloFlow (No AI needed)')}
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -10643,7 +10646,7 @@ function LessonMapView(props) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">🔤 {tx('lesson_map.packet_word_sounds_in_app_title', 'Word Sounds Studio')}</div>
-                  <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black text-indigo-900">{tx('lesson_map.badge_in_app', 'In-App')}</span>
+                  <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-black text-indigo-900">{tx('lesson_map.badge_in_app', 'In-App')}</span>
                 </div>
                 <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_word_sounds_in_app_desc', 'Run phonics, sound counting, blending, Present to class, and take-home export right inside AlloFlow.')}</p>
               </button>
@@ -10655,7 +10658,7 @@ function LessonMapView(props) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">⏱️ {tx('lesson_map.packet_math_fluency_title', 'Math Fluency & CBM')}</div>
-                  <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black text-indigo-900">{tx('lesson_map.badge_in_app', 'In-App')}</span>
+                  <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-black text-indigo-900">{tx('lesson_map.badge_in_app', 'In-App')}</span>
                 </div>
                 <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_math_fluency_desc', 'Timed math fact probes, untimed accuracy practice, and Fluency Maze in full view.')}</p>
               </button>
@@ -10667,7 +10670,7 @@ function LessonMapView(props) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">📚 {tx('lesson_map.packet_offline_glossary_title', 'Built-in Dictionary Glossary')}</div>
-                  <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-900">{tx('lesson_map.badge_in_app', 'In-App')}</span>
+                  <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-black text-teal-900">{tx('lesson_map.badge_in_app', 'In-App')}</span>
                 </div>
                 <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_offline_glossary_desc', 'Paste any word list to build an instant vocabulary deck from AlloFlow’s built-in dictionary — 0 AI calls.')}</p>
               </button>
@@ -10675,7 +10678,7 @@ function LessonMapView(props) {
           </div>
 
           <div className="space-y-2.5 border-t border-slate-200 pt-4">
-            <div className="lm-heading text-[11px] font-black uppercase tracking-wider text-emerald-900">
+            <div className="lm-heading text-xs font-black uppercase tracking-wider text-emerald-900">
               {tx('lesson_map.packets_group_standalone', 'Open Standalone AlloFlow Packets ↗ (Offline Take-Home HTML)')}
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -10687,7 +10690,7 @@ function LessonMapView(props) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">📦 {tx('lesson_map.packet_hub_title', 'All Offline Packet Makers ↗')}</div>
-                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-900">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
+                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-900">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
                 </div>
                 <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_hub_desc', 'Open the full AlloFlow Packets hub: Word Sounds Packets, Read-Along Packets, Vocabulary, Reading Maze, Math Facts, and Print Cards.')}</p>
               </button>
@@ -10699,7 +10702,7 @@ function LessonMapView(props) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">📄 {tx('lesson_map.packet_maker_title', 'Word Sounds Packet Maker ↗')}</div>
-                  <span className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-900">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
+                  <span className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-900">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
                 </div>
                 <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_maker_desc', 'Jump straight into the standalone Word Sounds & phonics take-home HTML packet maker.')}</p>
               </button>
@@ -10711,7 +10714,7 @@ function LessonMapView(props) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">🧩 {tx('lesson_map.packet_maze_title', 'Reading Maze Packet Maker ↗')}</div>
-                  <span className="lm-pill rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-950">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
+                  <span className="lm-pill rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black text-amber-950">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
                 </div>
                 <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_maze_desc', 'Build timed cloze Reading Maze comprehension checks for paper or offline take-home use.')}</p>
               </button>
@@ -10723,7 +10726,7 @@ function LessonMapView(props) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="lm-heading text-sm font-black text-slate-900">📷 {tx('lesson_map.packet_collect_qr_title', 'Collect Results & Scan Sealed QR ↗')}</div>
-                  <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-black text-sky-900">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
+                  <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-black text-sky-900">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
                 </div>
                 <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_collect_qr_desc', 'Add up student work files or scan locked QR results privately on your device.')}</p>
               </button>
@@ -10736,7 +10739,7 @@ function LessonMapView(props) {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <div className="lm-heading text-sm font-black text-slate-900">🎧 {tx('lesson_map.packet_read_along_handoff_title', 'Send Step 1 Passage to Read-Along Packet ↗')}</div>
-                    <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black text-indigo-900">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
+                    <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-black text-indigo-900">{tx('lesson_map.badge_new_tab', 'Standalone ↗')}</span>
                   </div>
                   <p className="lm-muted mt-1 text-xs text-slate-600">{tx('lesson_map.packet_read_along_handoff_desc', 'Package your current Step 1 reading directly into an offline Read-Along Packet with synchronized audio.')}</p>
                 </button>
@@ -10815,15 +10818,15 @@ function LessonMapView(props) {
                         <div className="flex items-start justify-between gap-1">
                           <div className="text-lg" aria-hidden="true">{tool.icon}</div>
                           {tool.instant ? (
-                            <span className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-900">{tx('lesson_map.grab_badge_no_ai', 'No AI')}</span>
+                            <span className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-xs font-bold text-indigo-900">{tx('lesson_map.grab_badge_no_ai', 'No AI')}</span>
                           ) : tool.blankCapable ? (
-                            <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-900">{tx('lesson_map.grab_badge_blank', 'Blank · No AI')}</span>
+                            <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-xs font-bold text-emerald-900">{tx('lesson_map.grab_badge_blank', 'Blank · No AI')}</span>
                           ) : tool.wordListCapable ? (
-                            <span className="rounded-full bg-teal-100 px-1.5 py-0.5 text-[10px] font-bold text-teal-900">{tx('lesson_map.grab_badge_words', 'Word list')}</span>
+                            <span className="rounded-full bg-teal-100 px-1.5 py-0.5 text-xs font-bold text-teal-900">{tx('lesson_map.grab_badge_words', 'Word list')}</span>
                           ) : null}
                         </div>
                         <div className="lm-heading mt-1 text-xs font-black text-slate-900">{tool.title}</div>
-                        <div className="lm-muted mt-0.5 text-[11px] leading-snug text-slate-600">{tool.desc}</div>
+                        <div className="lm-muted mt-0.5 text-xs leading-snug text-slate-600">{tool.desc}</div>
                       </button>
                     );
                   })}
@@ -10878,7 +10881,7 @@ function LessonMapView(props) {
                       type="button"
                       data-lesson-map-grab-back-to-lesson
                       onClick={() => openPath('lesson', hasMaterial ? 'tune' : 'lesson')}
-                      className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                      className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
                     >
                       ← {tx('lesson_map.back_to_connected_lesson', 'Back to the connected lesson')}
                     </button>
@@ -10894,7 +10897,7 @@ function LessonMapView(props) {
                       const cleanCount = _lmCountTerms(grabInput);
                       const wasCleaned = effectiveDictMode && (rawPartCount !== cleanCount || /^[\s•*\-–—]|\n[\s•*\-–—]/.test(grabInput));
                       return (
-                        <span data-lesson-map-term-count className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-950">
+                        <span data-lesson-map-term-count className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-black text-teal-950">
                           {wasCleaned
                             ? tx('lesson_map.terms_cleaned', '{count} unique term(s) (cleaned)', { count: cleanCount })
                             : tx('lesson_map.terms_detected', '{count} term(s)', { count: cleanCount })}
@@ -10916,7 +10919,7 @@ function LessonMapView(props) {
                           setGrabInput(extracted.join(', '));
                           addToast(tx('lesson_map.pulled_step1_terms', 'Pulled {count} key terms from your Step 1 passage.', { count: extracted.length }), 'success');
                         }}
-                        className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50/70 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                        className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50/70 px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
                       >
                         📄 {tx('lesson_map.pull_from_step1', 'Pull terms from Step 1')}
                       </button>
@@ -10928,7 +10931,7 @@ function LessonMapView(props) {
                         disabled={grabSuggest.busy || isProcessing}
                         title={tx('lesson_map.suggest_terms_title', 'Type a topic, such as "magnets", then press this. AlloBot fills in a word list for you to edit.')}
                         onClick={suggestGrabTerms}
-                        className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50/70 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
+                        className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50/70 px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
                       >
                         ✨ {grabSuggest.busy ? tx('lesson_map.suggest_terms_busy', 'Suggesting words…') : tx('lesson_map.suggest_terms', 'Suggest words with AI')}
                       </button>
@@ -10938,7 +10941,7 @@ function LessonMapView(props) {
                         type="button"
                         data-lesson-map-grab-example
                         onClick={() => setGrabInput(activeTool.example)}
-                        className="lm-soft-btn min-h-11 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50"
+                        className="lm-soft-btn min-h-11 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-50"
                       >
                         {tx('lesson_map.try_example', 'Try an example')}
                       </button>
@@ -10948,7 +10951,7 @@ function LessonMapView(props) {
                         type="button"
                         data-lesson-map-grab-clear
                         onClick={() => setGrabInput('')}
-                        className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-100"
+                        className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100"
                       >
                         {tx('lesson_map.clear', 'Clear')}
                       </button>
@@ -11028,7 +11031,7 @@ function LessonMapView(props) {
                           type="button"
                           data-lesson-map-suggest-undo
                           onClick={() => { setGrabInput(grabSuggest.previous); setGrabSuggest({ busy: false, note: '', previous: '' }); }}
-                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-50"
+                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-50"
                         >
                           {tx('lesson_map.suggest_terms_undo', 'Put back what I typed')}
                         </button>
@@ -11051,7 +11054,7 @@ function LessonMapView(props) {
                       </span>
                     </label>
                     {effectiveDictMode && (
-                      <span data-lesson-map-grab-dict-badge className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-950">
+                      <span data-lesson-map-grab-dict-badge className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-950">
                         ✓ {tx('lesson_map.grab_dict_offline_ok', 'Works offline · 0 AI calls')}
                       </span>
                     )}
@@ -11059,14 +11062,14 @@ function LessonMapView(props) {
                 )}
                 {Array.isArray(activeTool.templates) && activeTool.templates.length > 0 && (
                   <div data-lesson-map-grab-templates className="flex flex-wrap items-center gap-1.5">
-                    <span className="lm-muted text-[11px] font-bold text-slate-600">{tx('lesson_map.quick_starters', 'Quick starters:')}</span>
+                    <span className="lm-muted text-xs font-bold text-slate-600">{tx('lesson_map.quick_starters', 'Quick starters:')}</span>
                     {activeTool.templates.map((tpl, idx) => (
                       <button
                         key={tpl.label}
                         type="button"
                         data-lesson-map-grab-template={idx}
                         onClick={() => setGrabInput(tpl.text)}
-                        className="lm-soft-btn min-h-11 rounded-full border border-teal-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-teal-900 hover:bg-teal-100"
+                        className="lm-soft-btn min-h-11 rounded-full border border-teal-200 bg-white px-2.5 py-0.5 text-xs font-bold text-teal-900 hover:bg-teal-100"
                       >
                         {tpl.label}
                       </button>
@@ -11106,7 +11109,7 @@ function LessonMapView(props) {
                               data-lesson-map-grab-grade-chip={c.grade}
                               aria-pressed={c.grade === gradeLevel}
                               onClick={() => setGradeLevel(c.grade)}
-                              className={`min-h-11 rounded-full border px-2 py-0.5 text-[11px] font-bold transition-colors ${c.grade === gradeLevel ? 'border-teal-700 bg-teal-700 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-teal-400 hover:bg-teal-50'}`}
+                              className={`min-h-11 rounded-full border px-2 py-0.5 text-xs font-bold transition-colors ${c.grade === gradeLevel ? 'border-teal-700 bg-teal-700 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-teal-400 hover:bg-teal-50'}`}
                             >
                               {c.grade.replace(/\s+Grade$/i, '')}{c.hint !== 'current' ? ` (${c.hint})` : ''}
                             </button>
@@ -11130,7 +11133,7 @@ function LessonMapView(props) {
                           data-lesson-map-grab-lang-chip={lang.value}
                           aria-pressed={leveledTextLanguage === lang.value}
                           onClick={() => handleLanguageSelect(lang.value)}
-                          className={`min-h-11 rounded-full border px-2 py-0.5 text-[11px] font-bold transition-colors ${leveledTextLanguage === lang.value ? 'border-teal-700 bg-teal-700 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-teal-400 hover:bg-teal-50'}`}
+                          className={`min-h-11 rounded-full border px-2 py-0.5 text-xs font-bold transition-colors ${leveledTextLanguage === lang.value ? 'border-teal-700 bg-teal-700 text-white' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-teal-400 hover:bg-teal-50'}`}
                         >
                           {lang.label}
                         </button>
@@ -11200,7 +11203,7 @@ function LessonMapView(props) {
                           data-lesson-map-grab-chain-btn="simplified"
                           disabled={isProcessing}
                           onClick={() => runSingleBox('simplified')}
-                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
+                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
                         >
                           📖 {tx('lesson_map.chain_add_reading', '+ Adapted Reading')}
                         </button>
@@ -11211,7 +11214,7 @@ function LessonMapView(props) {
                           data-lesson-map-grab-chain-btn="quiz"
                           disabled={isProcessing}
                           onClick={() => runSingleBox('quiz')}
-                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
+                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
                         >
                           ✅ {tx('lesson_map.chain_add_quiz', '+ Quick Check')}
                         </button>
@@ -11219,7 +11222,7 @@ function LessonMapView(props) {
                       <button
                         type="button"
                         onClick={() => openPath('lesson', hasMaterial ? 'tune' : 'lesson')}
-                        className="min-h-11 rounded-lg bg-indigo-700 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-indigo-800"
+                        className="min-h-11 rounded-lg bg-indigo-700 px-2.5 py-1 text-xs font-bold text-white hover:bg-indigo-800"
                       >
                         🧩 {tx('lesson_map.open_connected', 'Connected Lesson →')}
                       </button>
@@ -11253,7 +11256,7 @@ function LessonMapView(props) {
                 >
                   {st.done ? '✓ ' : ''}{st.label}
                 </button>
-                {idx < 3 && <span className="text-slate-400" aria-hidden="true">→</span>}
+                {idx < 3 && <span className="text-slate-600" aria-hidden="true">→</span>}
               </React.Fragment>
             ))}
           </nav>
@@ -11396,14 +11399,14 @@ function LessonMapView(props) {
                       <span
                         data-lesson-map-reading-level
                         title={tx('lesson_map.est_level_title', 'Estimated source complexity — Step 2 adapts this to {grade}', { grade: gradeLevel })}
-                        className="lm-pill ms-2 whitespace-nowrap rounded-full bg-white/80 border border-emerald-300 px-2 py-0.5 text-[10px] font-black text-emerald-950"
+                        className="lm-pill ms-2 whitespace-nowrap rounded-full bg-white/80 border border-emerald-300 px-2 py-0.5 text-xs font-black text-emerald-950"
                       >
                         {showAdaptGap
                           ? tx('lesson_map.adapting_gap', '~{from} → {to}', { from: estGrade, to: String(gradeLevel).replace(/\s+Grade$/i, '') })
                           : tx('lesson_map.est_reading_level', '~{grade} text', { grade: estGrade })}
                       </span>
                     )}
-                    {sourceTopic && <span className="ms-2 rounded-full bg-emerald-200/70 px-2 py-0.5 text-[11px] font-bold text-emerald-950">{String(sourceTopic).slice(0, 48)}</span>}
+                    {sourceTopic && <span className="ms-2 rounded-full bg-emerald-200/70 px-2 py-0.5 text-xs font-bold text-emerald-950">{String(sourceTopic).slice(0, 48)}</span>}
                     <div className="mt-0.5 truncate opacity-90">{trimmedSeed.slice(0, 130)}{trimmedSeed.length > 130 ? '…' : ''}</div>
                   </div>
                   <div className="lm-actions flex flex-wrap items-center gap-1.5">
@@ -11421,7 +11424,7 @@ function LessonMapView(props) {
                           ...(cardOptState.dokLevel ? { dokLevel: cardOptState.dokLevel } : {}),
                           replaceConfirmed: true
                         }, false)}
-                        className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                        className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
                       >
                         {isGeneratingSource ? tx('lesson_map.writing_passage', 'Writing passage…') : `✨ ${tx('lesson_map.expand_reading_passage', 'Expand into reading passage')}`}
                       </button>
@@ -11434,7 +11437,7 @@ function LessonMapView(props) {
                           setInputText(_lmCleanPdfLineBreaks(trimmedSeed));
                           addToast(tx('lesson_map.pdf_breaks_cleaned', 'Cleaned extra PDF line breaks.'), 'success');
                         }}
-                        className="min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                        className="min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
                       >
                         ✨ {tx('lesson_map.fix_pdf_breaks', 'Fix PDF line breaks')}
                       </button>
@@ -11446,7 +11449,7 @@ function LessonMapView(props) {
                         disabled={isProcessing}
                         onClick={() => onReadOriginal()}
                         title={tx('sidebar.read_original_guidance', 'Keep the original as the main reading. An adapted companion can build background knowledge and help students understand it.')}
-                        className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                        className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
                       >
                         📖 {tx('sidebar.read_original_with_supports', 'Read original with supports')}
                       </button>
@@ -11456,7 +11459,7 @@ function LessonMapView(props) {
                       data-lesson-map-peek-source
                       aria-expanded={peekingSource}
                       onClick={() => setPeekingSource(v => !v)}
-                      className="min-h-11 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-[11px] font-bold text-emerald-900 hover:bg-emerald-100"
+                      className="min-h-11 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
                     >
                       {peekingSource ? tx('lesson_map.hide_text', 'Hide text') : tx('lesson_map.preview_text', 'Preview text')}
                     </button>
@@ -11465,12 +11468,12 @@ function LessonMapView(props) {
                         type="button"
                         data-lesson-map-clear-source
                         onClick={() => setConfirmClearSource(true)}
-                        className="min-h-11 rounded-lg border border-emerald-300/80 bg-white/80 px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-800"
+                        className="min-h-11 rounded-lg border border-emerald-300/80 bg-white/80 px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-800"
                       >
                         {tx('lesson_map.start_new', 'Start new')}
                       </button>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-900">
+                      <span className="inline-flex items-center gap-1 rounded-lg border border-rose-300 bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-900">
                         {tx('lesson_map.clear_material_confirm', 'Clear material?')}
                         <button
                           type="button"
@@ -11501,7 +11504,7 @@ function LessonMapView(props) {
                 {peekingSource && (
                   <div data-lesson-map-source-peek className="lm-subpanel rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
                     {!isGrabSeed && (
-                      <div data-lesson-map-peek-stats className="lm-muted flex flex-wrap items-center gap-2 border-b border-slate-200 pb-1.5 text-[11px] font-bold text-slate-600">
+                      <div data-lesson-map-peek-stats className="lm-muted flex flex-wrap items-center gap-2 border-b border-slate-200 pb-1.5 text-xs font-bold text-slate-600">
                         <span>{_lmWordCount(trimmedSeed)} {tx('lesson_map.words_unit', 'words')}</span>
                         <span aria-hidden="true">·</span>
                         <span>{Math.max(1, (_lmStripRefsForMetrics(trimmedSeed).match(/[.!?]+(?:\s|$)/g) || []).length)} {tx('lesson_map.sentences_unit', 'sentences')}</span>
@@ -11521,7 +11524,7 @@ function LessonMapView(props) {
                     {(!isGrabSeed && (_lmExtractKeyTerms(trimmedSeed).length >= 3 || typeof onSendToReadAlongPacket === 'function')) && (
                       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2">
                         {_lmExtractKeyTerms(trimmedSeed).length >= 3 ? (
-                          <span className="lm-muted text-[11px] font-semibold text-slate-600">
+                          <span className="lm-muted text-xs font-semibold text-slate-600">
                             {tx('lesson_map.key_terms_preview', 'Key terms: {terms}', { terms: _lmExtractKeyTerms(trimmedSeed, 6).join(', ') })}
                           </span>
                         ) : <span />}
@@ -11537,7 +11540,7 @@ function LessonMapView(props) {
                                 if (!aiUsable) setGrabUseDict(true);
                                 setBranch('grab');
                               }}
-                              className="lm-soft-btn min-h-11 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50"
+                              className="lm-soft-btn min-h-11 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-50"
                             >
                               🗂️ {tx('lesson_map.pull_terms_to_glossary', 'Build Glossary from key words →')}
                             </button>
@@ -11547,7 +11550,7 @@ function LessonMapView(props) {
                               type="button"
                               data-lesson-map-peek-read-along
                               onClick={() => onSendToReadAlongPacket()}
-                              className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-50"
+                              className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-50"
                             >
                               🎧 {tx('lesson_map.peek_read_along_cta', 'Read-Along Packet ↗')}
                             </button>
@@ -11607,7 +11610,7 @@ function LessonMapView(props) {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1">
                       <span className="text-lg" aria-hidden="true">✨</span>
-                      {!aiUsable && <span className="max-w-full rounded-xl bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">{tx('lesson_map.needs_ai', 'Needs AI')}</span>}
+                      {!aiUsable && <span className="max-w-full rounded-xl bg-amber-100 px-1.5 py-0.5 text-xs font-bold text-amber-950">{tx('lesson_map.needs_ai', 'Needs AI')}</span>}
                     </div>
                     <div className="lm-heading mt-1 text-xs font-black text-slate-900">{tx('lesson_map.source_write_ai', 'Write with AI')}</div>
                   </button>
@@ -11637,7 +11640,7 @@ function LessonMapView(props) {
                               setInputText(_lmCleanPdfLineBreaks(inputText));
                               addToast(tx('lesson_map.pdf_breaks_cleaned', 'Cleaned extra PDF line breaks.'), 'success');
                             }}
-                            className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                            className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
                           >
                             ✨ {tx('lesson_map.fix_pdf_breaks', 'Fix PDF line breaks')}
                           </button>
@@ -11646,7 +11649,7 @@ function LessonMapView(props) {
                           <button
                             type="button"
                             onClick={() => setInputText('')}
-                            className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-100"
+                            className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100"
                           >
                             {tx('lesson_map.clear', 'Clear')}
                           </button>
@@ -11691,7 +11694,7 @@ function LessonMapView(props) {
                             const ok = await handleUrlFetch(rawUrl);
                             if (ok !== false) setEditingSource(false);
                           }}
-                          className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                          className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
                         >
                           {tx('lesson_map.import_from_url', 'Import from URL →')}
                         </button>
@@ -11710,7 +11713,7 @@ function LessonMapView(props) {
                             setSelectedGrabId('glossary');
                             setBranch('grab');
                           }}
-                          className="min-h-11 rounded-lg bg-teal-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-teal-800"
+                          className="min-h-11 rounded-lg bg-teal-700 px-3 py-1 text-xs font-bold text-white hover:bg-teal-800"
                         >
                           {tx('lesson_map.open_in_glossary', 'Open in Glossary →')}
                         </button>
@@ -11718,7 +11721,7 @@ function LessonMapView(props) {
                     )}
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       {!hasMaterial && _lmWordCount(inputText) > 0 && !_lmLooksLikeUrl(inputText) && !_lmLooksLikeWordList(inputText) ? (
-                        <span data-lesson-map-short-paste-hint className="lm-muted text-[11px] font-semibold text-slate-600">
+                        <span data-lesson-map-short-paste-hint className="lm-muted text-xs font-semibold text-slate-600">
                           {tx('lesson_map.short_paste_hint', 'Add at least 5 words for a reading passage — or try')}{' '}
                           <button
                             type="button"
@@ -11904,7 +11907,7 @@ function LessonMapView(props) {
                                 title={tx(p.labelKey, p.label)}
                                 aria-pressed={active}
                                 onClick={() => setSourceLength(p.value)}
-                                className={`min-h-11 rounded-lg border px-2 py-0.5 text-[11px] font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
+                                className={`min-h-11 rounded-lg border px-2 py-0.5 text-xs font-bold transition-colors ${active ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm' : 'lm-soft-btn border-slate-200 bg-white text-slate-700 hover:border-indigo-300'}`}
                               >
                                 {p.value}
                               </button>
@@ -11928,14 +11931,14 @@ function LessonMapView(props) {
                             />
                             <span>{tx('input.research_toggle', 'Research')}</span>
                           </span>
-                          <span className="text-[11px] font-medium opacity-75">
+                          <span className="text-xs font-medium opacity-75">
                             {includeSourceCitations ? tx('input.research_web', 'Web search') : tx('input.research_off', 'Off')}
                           </span>
                         </label>
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div data-lesson-map-write-ai-grade className="inline-flex items-center gap-1.5 text-[11px] font-bold text-indigo-900/80 lm-muted">
+                      <div data-lesson-map-write-ai-grade className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-900/80 lm-muted">
                         <span>{tx('lesson_map.write_ai_target_grade_prefix', 'Writing at:')}</span>
                         <LmMiniSelect
                           data-lesson-map-write-ai-grade-select
@@ -11977,7 +11980,7 @@ function LessonMapView(props) {
                 {recentPassages.length > 0 && (
                   <div data-lesson-map-recent-passages className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="lm-muted text-[11px] font-bold text-slate-600">{tx('lesson_map.recent_passages_label', 'Recent passages:')}</span>
+                      <span className="lm-muted text-xs font-bold text-slate-600">{tx('lesson_map.recent_passages_label', 'Recent passages:')}</span>
                       {recentPassages.map((rec, idx) => (
                         <button
                           key={`${rec.savedAt || idx}-${idx}`}
@@ -11991,7 +11994,7 @@ function LessonMapView(props) {
                             setPeekingSource(false);
                             addToast(tx('lesson_map.loaded_recent', 'Loaded recent passage: {topic}.', { topic: rec.topic || 'Saved passage' }), 'success');
                           }}
-                          className="lm-soft-btn min-h-11 rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-0.5 text-[11px] font-bold text-emerald-950 hover:bg-emerald-100"
+                          className="lm-soft-btn min-h-11 rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-0.5 text-xs font-bold text-emerald-950 hover:bg-emerald-100"
                         >
                           🕒 {String(rec.topic || 'Saved passage').slice(0, 34)}
                         </button>
@@ -12001,7 +12004,7 @@ function LessonMapView(props) {
                       type="button"
                       data-lesson-map-clear-recent-passages
                       onClick={() => setRecentPassages(_lmClearRecentPassages())}
-                      className="lm-muted min-h-11 text-[11px] font-bold text-slate-500 hover:text-rose-700 hover:underline"
+                      className="lm-muted min-h-11 text-xs font-bold text-slate-500 hover:text-rose-700 hover:underline"
                     >
                       {tx('lesson_map.clear', 'Clear')}
                     </button>
@@ -12010,7 +12013,7 @@ function LessonMapView(props) {
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="lm-muted text-[11px] font-bold text-slate-600">{tx('lesson_map.try_sample_label', 'Or try a sample:')}</span>
+                    <span className="lm-muted text-xs font-bold text-slate-600">{tx('lesson_map.try_sample_label', 'Or try a sample:')}</span>
                     {_lmRoleStarters(roleKey).map((starter, idx) => (
                       <button
                         key={starter.id}
@@ -12044,7 +12047,7 @@ function LessonMapView(props) {
                     )}
                   </div>
                   {!aiUsable && (
-                    <p data-lesson-map-sample-ai-note className="lm-muted w-full text-[11px] font-semibold text-slate-600">
+                    <p data-lesson-map-sample-ai-note className="lm-muted w-full text-xs font-semibold text-slate-600">
                       {tx('lesson_map.sample_ai_note', 'A sample passage is starting text only. Building its boxes needs AI. The finished lesson is already built.')}
                     </p>
                   )}
@@ -12088,7 +12091,7 @@ function LessonMapView(props) {
                       >
                         <span>{showMoreTune ? tx('lesson_map.hide_extra_options', 'Hide extra options') : tx('lesson_map.more_options_optional', 'More options (optional)')}</span>
                         {activeExtraCount > 0 && (
-                          <span data-lesson-map-extra-active className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-[10px] font-black text-indigo-900">
+                          <span data-lesson-map-extra-active className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-xs font-black text-indigo-900">
                             {activeExtraCount} {tx('lesson_map.active_short', 'active')}
                           </span>
                         )}
@@ -12110,7 +12113,7 @@ function LessonMapView(props) {
                       if (chips.length < 2) return null;
                       return (
                         <div data-lesson-map-grade-chips className="mt-1.5 flex flex-wrap items-center gap-1">
-                          <span className="lm-muted text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                          <span className="lm-muted text-xs font-bold uppercase tracking-wider text-slate-500">
                             {tx('lesson_map.quick_diff', 'Quick level:')}
                           </span>
                           {chips.map(c => (
@@ -12120,7 +12123,7 @@ function LessonMapView(props) {
                               data-lesson-map-grade-chip={c.grade}
                               aria-pressed={c.grade === gradeLevel}
                               onClick={() => setGradeLevel(c.grade)}
-                              className={`min-h-11 rounded-full border px-2 py-0.5 text-[11px] font-bold transition-colors ${c.grade === gradeLevel ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'}`}
+                              className={`min-h-11 rounded-full border px-2 py-0.5 text-xs font-bold transition-colors ${c.grade === gradeLevel ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'}`}
                             >
                               {c.grade.replace(/\s+Grade$/i, '')}{c.hint !== 'current' ? ` (${c.hint})` : ''}
                             </button>
@@ -12141,7 +12144,7 @@ function LessonMapView(props) {
                       </LmSelect>
                     </label>
                     <div data-lesson-map-lang-chips className="mt-1.5 flex flex-wrap items-center gap-1">
-                      <span className="lm-muted text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      <span className="lm-muted text-xs font-bold uppercase tracking-wider text-slate-500">
                         {tx('lesson_map.quick_lang', 'Common languages')}
                       </span>
                       {LESSON_MAP_QUICK_LANGUAGES.map(lang => (
@@ -12151,7 +12154,7 @@ function LessonMapView(props) {
                           data-lesson-map-lang-chip={lang.value}
                           aria-pressed={leveledTextLanguage === lang.value}
                           onClick={() => handleLanguageSelect(lang.value)}
-                          className={`min-h-11 rounded-full border px-2 py-0.5 text-[11px] font-bold transition-colors ${leveledTextLanguage === lang.value ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'}`}
+                          className={`min-h-11 rounded-full border px-2 py-0.5 text-xs font-bold transition-colors ${leveledTextLanguage === lang.value ? 'border-indigo-600 bg-indigo-600 text-white' : 'lm-soft-btn border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'}`}
                         >
                           {lang.label}
                         </button>
@@ -12189,7 +12192,7 @@ function LessonMapView(props) {
                         type="button"
                         data-lesson-map-diff-reset
                         onClick={() => setDifferentiationRange('None')}
-                        className="lm-soft-btn min-h-11 rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-[11px] font-bold text-amber-950 hover:bg-amber-100"
+                        className="lm-soft-btn min-h-11 rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-xs font-bold text-amber-950 hover:bg-amber-100"
                       >
                         {tx('lesson_map.diff_range_reset', 'Reset to single grade')}
                       </button>
@@ -12308,7 +12311,7 @@ function LessonMapView(props) {
                                 type="button"
                                 data-lesson-map-interest-chip={s.value}
                                 onClick={() => setStudentInterests(prev => (Array.isArray(prev) && prev.some(x => String(x).toLowerCase() === s.value.toLowerCase()) ? prev : [...(Array.isArray(prev) ? prev : []), s.value]))}
-                                className="lm-soft-btn min-h-11 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
+                                className="lm-soft-btn min-h-11 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:bg-indigo-50"
                               >
                                 + {s.label}
                               </button>
@@ -12334,7 +12337,7 @@ function LessonMapView(props) {
                               type="button"
                               data-lesson-map-clear-interests
                               onClick={() => setStudentInterests([])}
-                              className="lm-muted text-[11px] font-bold text-slate-600 hover:text-rose-700 hover:underline px-1"
+                              className="lm-muted text-xs font-bold text-slate-600 hover:text-rose-700 hover:underline px-1"
                             >
                               {tx('lesson_map.clear_all', 'Clear all')}
                             </button>
@@ -12396,7 +12399,7 @@ function LessonMapView(props) {
                                       cardOptState.setStandardsInput(cur ? `${cur}, ${code}` : code);
                                     }
                                   }}
-                                  className="lm-pill lm-soft-btn min-h-11 rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-50"
+                                  className="lm-pill lm-soft-btn min-h-11 rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-xs font-bold text-indigo-900 hover:bg-indigo-50"
                                 >
                                   + {code}
                                 </button>
@@ -12407,7 +12410,7 @@ function LessonMapView(props) {
                       </div>
                     )}
                     <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2.5">
-                      <span className="lm-muted text-[11px] font-semibold text-slate-600">
+                      <span className="lm-muted text-xs font-semibold text-slate-600">
                         {savedDefaults
                           ? tx('lesson_map.saved_default_active', 'Saved classroom default: {grade} · {lang}', { grade: savedDefaults.gradeLevel || gradeLevel, lang: savedDefaults.language || leveledTextLanguage })
                           : tx('lesson_map.saved_default_hint', 'Reuse this grade & language automatically next time you open Lesson Map.')}
@@ -12425,7 +12428,7 @@ function LessonMapView(props) {
                               if (typeof setTranslationMode === 'function') setTranslationMode('auto');
                               if (roleKey === 'teacher') cardOptState.setStandardsInput('');
                             }}
-                            className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                            className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100"
                           >
                             {tx('lesson_map.reset_extras', 'Reset extras')}
                           </button>
@@ -12439,7 +12442,7 @@ function LessonMapView(props) {
                             setSavedDefaults(nextPrefs);
                             addToast(tx('lesson_map.defaults_saved', 'Saved {grade} · {lang} as your Lesson Map default.', { grade: gradeLevel, lang: leveledTextLanguage }), 'success');
                           }}
-                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-50"
+                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-50"
                         >
                           ⭐ {tx('lesson_map.save_my_default', 'Save {grade} · {lang} as default', { grade: String(gradeLevel).replace(/\s+Grade$/i, ''), lang: String(leveledTextLanguage).replace(/\s*\(Simplified\)$/i, '') })}
                         </button>
@@ -12452,7 +12455,7 @@ function LessonMapView(props) {
                               setSavedDefaults(null);
                               addToast(tx('lesson_map.defaults_cleared', 'Cleared saved Lesson Map default.'), 'info');
                             }}
-                            className="lm-muted min-h-11 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-600 hover:text-rose-700 hover:underline"
+                            className="lm-muted min-h-11 rounded-lg px-2 py-1 text-xs font-bold text-slate-600 hover:text-rose-700 hover:underline"
                           >
                             {tx('lesson_map.reset', 'Reset')}
                           </button>
@@ -12481,7 +12484,7 @@ function LessonMapView(props) {
                     <div>
                       <h3 tabIndex={-1} className="lm-heading text-base font-black text-slate-900">{tx('lesson_map.activities_heading', 'Step 3 · Choose activities')}</h3>
                       {(builtCount > 0 || builtExtraCount > 0 || step3Built > 0) && (
-                        <p data-lesson-map-step3-count={bpStep3 ? 'blueprint' : 'boxes'} className="lm-muted text-[11px] font-semibold text-emerald-800">
+                        <p data-lesson-map-step3-count={bpStep3 ? 'blueprint' : 'boxes'} className="lm-muted text-xs font-semibold text-emerald-800">
                           {bpStep3
                             ? (step3OutsidePlan > 0
                               ? tx('lesson_map.blueprint_steps_ready_progress_extra', '{built} of {total} Blueprint steps ready (+{extra} more) — open any green box or build your next step.', { built: step3Built, total: step3Total, extra: step3OutsidePlan })
@@ -12523,7 +12526,7 @@ function LessonMapView(props) {
                         <span aria-hidden="true">✨</span>
                         <span>{tx('lesson_map.mode_ai_blueprint', 'AI Blueprint')}</span>
                         {blueprint.activeBlueprint && (
-                          <span className={`ms-0.5 rounded-full px-1.5 py-0.2 text-[10px] font-black ${buildMode === 'blueprint' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-800'}`}>
+                          <span className={`ms-0.5 rounded-full px-1.5 py-0.2 text-xs font-black ${buildMode === 'blueprint' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-800'}`}>
                             {tx('lesson_map.blueprint_active_badge', 'Active')}
                           </span>
                         )}
@@ -12553,17 +12556,17 @@ function LessonMapView(props) {
                             <span className="lm-muted font-semibold text-amber-900">· {dnaTopic.slice(0, 60)}</span>
                           )}
                           {concepts.length > 0 && (
-                            <span className="lm-pill rounded-full border border-amber-300 bg-white px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                            <span className="lm-pill rounded-full border border-amber-300 bg-white px-2 py-0.5 text-xs font-bold text-amber-900">
                               {tx('lesson_map.golden_thread_concepts_count', '{count} core concepts', { count: concepts.length })}
                             </span>
                           )}
                         </span>
-                        <span className="text-[11px] font-semibold text-amber-800 underline">
+                        <span className="text-xs font-semibold text-amber-800 underline">
                           {tx('lesson_map.golden_thread_details', 'Details ▾')}
                         </span>
                       </summary>
                       <div className="mt-2.5 space-y-1.5 border-t border-amber-200/80 pt-2.5 text-xs">
-                        <p className="lm-muted text-[11px] text-amber-900">
+                        <p className="lm-muted text-xs text-amber-900">
                           {tx('lesson_map.golden_thread_hint', 'Extra resources you build in Step 3 inherit this Shared Focus so concepts and vocabulary stay consistent.')}
                         </p>
                         {eq && (
@@ -12585,7 +12588,7 @@ function LessonMapView(props) {
                                 blueprint.onClearLessonDNA();
                                 addToast(tx('lesson_map.golden_thread_cleared', 'Cleared the Shared Focus.'), 'info');
                               }}
-                              className="lm-soft-btn min-h-11 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-[11px] font-bold text-amber-950 hover:bg-amber-100"
+                              className="lm-soft-btn min-h-11 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-bold text-amber-950 hover:bg-amber-100"
                             >
                               {tx('lesson_map.golden_thread_clear', 'Clear Shared Focus')}
                             </button>
@@ -12682,7 +12685,7 @@ function LessonMapView(props) {
                                     data-lesson-map-quick-scaffold={lowerNeighbor.grade}
                                     disabled={isProcessing}
                                     onClick={() => runSingleBox('simplified', { grade: lowerNeighbor.grade })}
-                                    className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-50 disabled:opacity-50"
+                                    className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-50 disabled:opacity-50"
                                   >
                                     ⚡ {tx('lesson_map.add_scaffold_grade', '+ Add {grade} scaffold', { grade: lowerNeighbor.grade.replace(/\s+Grade$/i, '') })}
                                   </button>
@@ -12693,7 +12696,7 @@ function LessonMapView(props) {
                                     data-lesson-map-quick-lang={companionLang}
                                     disabled={isProcessing}
                                     onClick={() => runSingleBox('simplified', { language: companionLang })}
-                                    className="lm-soft-btn min-h-11 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50 disabled:opacity-50"
+                                    className="lm-soft-btn min-h-11 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-50 disabled:opacity-50"
                                   >
                                     🌍 {tx('lesson_map.add_lang_copy', '+ Add {lang}', { lang: companionLang.replace(/\s*\(Simplified\)$/i, '') })}
                                   </button>
@@ -12704,7 +12707,7 @@ function LessonMapView(props) {
                                     data-lesson-map-coach-build={nextRecommendedBox.id}
                                     disabled={isProcessing}
                                     onClick={() => runSingleBox(nextRecommendedBox.id)}
-                                    className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                                    className="min-h-11 rounded-lg bg-indigo-700 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
                                   >
                                     {isProcessing ? tx('lesson_map.working', 'Working…') : tx('lesson_map.coach_build_cta', 'Build {next} →', { next: nextRecommendedBox.title })}
                                   </button>
@@ -12722,7 +12725,7 @@ function LessonMapView(props) {
                                   data-lesson-map-coach-audit
                                   disabled={isProcessing}
                                   onClick={() => runSingleBox('alignment-report')}
-                                  className="lm-soft-btn min-h-11 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-50 disabled:opacity-50"
+                                  className="lm-soft-btn min-h-11 rounded-lg border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-50 disabled:opacity-50"
                                 >
                                   🛡️ {tx('lesson_map.coach_audit_cta', 'Audit this lesson →')}
                                 </button>
@@ -12831,7 +12834,7 @@ function LessonMapView(props) {
                             <span className="text-sm font-black text-indigo-950 lm-heading">
                               <span title={tx('lesson_map.blueprint_title_tip', 'The Shared Focus is also called the Golden Thread.')}>✨ {tx('lesson_map.blueprint_title', 'AI Blueprint & Shared Focus')}</span>
                             </span>
-                            <span className="lm-pill rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-indigo-800">
+                            <span className="lm-pill rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-xs font-bold text-indigo-800">
                               {hasMaterial
                                 ? tx('lesson_map.blueprint_linked_passage', '✓ Linked to Step 1 passage')
                                 : String(sourceTopic || '').trim()
@@ -12842,7 +12845,7 @@ function LessonMapView(props) {
                           <p className="lm-muted text-xs text-slate-700 leading-relaxed">
                             {tx('lesson_map.blueprint_desc', 'Let AlloBot choose the best mix of tools for your lesson and carry one Shared Focus (core concepts, anchor terms, and objective) through every generated resource. You review and refine before anything builds.')}
                           </p>
-                          <p data-lesson-map-blueprint-autosave={bpStorageOk ? 'on' : 'off'} className={`text-[11px] leading-relaxed ${bpStorageOk ? 'lm-muted text-slate-600' : 'font-bold text-amber-950'}`}>
+                          <p data-lesson-map-blueprint-autosave={bpStorageOk ? 'on' : 'off'} className={`text-xs leading-relaxed ${bpStorageOk ? 'lm-muted text-slate-600' : 'font-bold text-amber-950'}`}>
                             {bpStorageOk
                               ? tx('lesson_map.blueprint_autosave_on', 'Autosave is on: your Blueprint and what you set and type here are kept in this browser, so you can leave and come back.')
                               : tx('lesson_map.blueprint_autosave_off', 'Autosave is off: this browser is not allowing saved data here. Leaving or reloading the page will lose this Blueprint, so keep this tab open until your resources are built.')}
@@ -12961,7 +12964,7 @@ function LessonMapView(props) {
                               <output
                                 htmlFor="lesson-map-bp-count"
                                 data-lesson-map-blueprint-count-readout
-                                className="lm-pill shrink-0 rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-indigo-800"
+                                className="lm-pill shrink-0 rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-xs font-bold text-indigo-800"
                               >
                                 {bpCountReadout}
                               </output>
@@ -12981,7 +12984,7 @@ function LessonMapView(props) {
                                 : tx('lesson_map.blueprint_create_cta', '✨ Choose Tools & Draft Blueprint')}
                           </button>
                         </div>
-                        <p id="lesson-map-bp-count-hint" data-lesson-map-blueprint-count-hint className="lm-muted text-[11px] text-slate-600 leading-relaxed">
+                        <p id="lesson-map-bp-count-hint" data-lesson-map-blueprint-count-hint className="lm-muted text-xs text-slate-600 leading-relaxed">
                           {bpCountHint}
                         </p>
                         <input
@@ -13117,7 +13120,7 @@ function LessonMapView(props) {
                                 if (recipe.subtypes) applySubtypesToState(recipe.subtypes);
                                 setBuildMode('pack');
                               }}
-                              className={`min-h-11 rounded-l-lg border border-r-0 px-2.5 py-1 text-xs font-bold transition-colors ${isActiveCustom ? 'border-amber-700 bg-amber-700 text-white' : 'lm-soft-btn border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'}`}
+                              data-lm-rounded-s="lg" className={`min-h-11 rounded-s-lg border border-e-0 px-2.5 py-1 text-xs font-bold transition-colors ${isActiveCustom ? 'border-amber-700 bg-amber-700 text-white' : 'lm-soft-btn border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'}`}
                             >
                               ★ {recipe.label}
                             </button>
@@ -13126,7 +13129,7 @@ function LessonMapView(props) {
                               data-lesson-map-custom-recipe-delete={recipe.id}
                               aria-label={tx('lesson_map.delete_custom_recipe', 'Remove saved routine {name}', { name: recipe.label })}
                               onClick={() => setCustomRecipes(_lmDeleteCustomRecipe(recipe.id))}
-                              className={`min-h-11 rounded-r-lg border px-1.5 py-1 text-xs font-black transition-colors ${isActiveCustom ? 'border-amber-600 bg-amber-700 text-white hover:bg-amber-800' : 'lm-soft-btn border-amber-300 bg-amber-50 text-amber-800 hover:bg-rose-100 hover:text-rose-900'}`}
+                              className={`min-h-11 rounded-e-lg border px-1.5 py-1 text-xs font-black transition-colors ${isActiveCustom ? 'border-amber-600 bg-amber-700 text-white hover:bg-amber-800' : 'lm-soft-btn border-amber-300 bg-amber-50 text-amber-800 hover:bg-rose-100 hover:text-rose-900'}`}
                             >
                               ×
                             </button>
@@ -13200,7 +13203,7 @@ function LessonMapView(props) {
                       return (
                         <div className="flex flex-wrap items-center gap-2">
                           {!packProgress.running && (
-                            <div className="inline-flex items-center gap-1 text-[11px] font-bold">
+                            <div className="inline-flex items-center gap-1 text-xs font-bold">
                               {!allSelected && (
                                 <button
                                   type="button"
@@ -13242,7 +13245,7 @@ function LessonMapView(props) {
                                       }
                                     }}
                                     placeholder={tx('lesson_map.save_routine_placeholder', 'e.g. ELL Daily Pack')}
-                                    className="lm-input min-h-11 w-36 rounded-lg border border-amber-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                                    className="lm-input min-h-11 w-36 rounded-lg border border-amber-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                                   />
                                   <button
                                     type="button"
@@ -13255,7 +13258,7 @@ function LessonMapView(props) {
                                       setRoutineNameDraft('');
                                       addToast(tx('lesson_map.routine_saved', 'Saved your custom pack routine.'), 'success');
                                     }}
-                                    className="min-h-11 rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-amber-700 disabled:opacity-50"
+                                    className="min-h-11 rounded-lg bg-amber-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-50"
                                   >
                                     {tx('common.save', 'Save')}
                                   </button>
@@ -13263,7 +13266,7 @@ function LessonMapView(props) {
                                     type="button"
                                     aria-label={tx('lesson_map.cancel_save_routine', 'Cancel saving routine')}
                                     onClick={() => setSavingRoutine(false)}
-                                    className="lm-muted min-h-11 px-1.5 text-[11px] font-bold text-slate-500 hover:text-slate-800"
+                                    className="lm-muted min-h-11 px-1.5 text-xs font-bold text-slate-500 hover:text-slate-800"
                                   >
                                     ×
                                   </button>
@@ -13282,7 +13285,7 @@ function LessonMapView(props) {
                             </div>
                           )}
                           {alreadyMatchingCount > 0 && !packProgress.running && (
-                            <label className="lm-soft-btn inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-900">
+                            <label className="lm-soft-btn inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900">
                               <input
                                 type="checkbox"
                                 data-lesson-map-pack-skip-built
@@ -13422,7 +13425,7 @@ function LessonMapView(props) {
                           </button>
                         )}
                       </div>
-                      <span data-lesson-map-activity-count aria-live="polite" className="lm-muted text-[11px] font-semibold text-slate-600">
+                      <span data-lesson-map-activity-count aria-live="polite" className="lm-muted text-xs font-semibold text-slate-600">
                         {tx('lesson_map.activity_filter_count', 'Showing {shown} of {total} activities', { shown: visibleStep3Boxes.length, total: allActivities.length })}
                       </span>
                     </div>
@@ -13504,12 +13507,12 @@ function LessonMapView(props) {
                                       disabled={!aiUsable || isProcessing}
                                       onClick={() => runSingleBox(box.id)}
                                       title={tx('lesson_map.stale_source_title', 'Step 1 source changed since this was built — click to update')}
-                                      className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-950 hover:bg-amber-200 disabled:opacity-50"
+                                      className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black text-amber-950 hover:bg-amber-200 disabled:opacity-50"
                                     >
                                       ↻ {tx('lesson_map.stale_source_badge', 'Source updated')}
                                     </button>
                                   )}
-                                  <span data-lesson-map-ready-badge={box.id} className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black uppercase text-emerald-900">
+                                  <span data-lesson-map-ready-badge={box.id} className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black uppercase text-emerald-900">
                                     {versions.length > 1
                                       ? tx('lesson_map.badge_versions', '✓ {count} versions', { count: versions.length })
                                       : tx('lesson_map.badge_ready', '✓ Ready')}
@@ -13518,19 +13521,19 @@ function LessonMapView(props) {
                               );
                             })()}
                             {!existing && box.noAi && (
-                              <span data-lesson-map-no-ai-badge={box.id} className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black uppercase text-teal-900">
+                              <span data-lesson-map-no-ai-badge={box.id} className="rounded-full bg-teal-100 px-2 py-0.5 text-xs font-black uppercase text-teal-900">
                                 {tx('lesson_map.badge_no_ai', 'No AI needed')}
                               </span>
                             )}
                             {!existing && !box.noAi && botHighlighted && (
-                              <span className="rounded-full bg-indigo-700 px-2 py-0.5 text-[10px] font-black uppercase text-white">{tx('lesson_map.badge_suggested', 'Suggested')}</span>
+                              <span className="rounded-full bg-indigo-700 px-2 py-0.5 text-xs font-black uppercase text-white">{tx('lesson_map.badge_suggested', 'Suggested')}</span>
                             )}
                             {isNextUp && (
-                              <span data-lesson-map-next-cue className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-black uppercase text-indigo-900">{tx('lesson_map.badge_next', 'Next →')}</span>
+                              <span data-lesson-map-next-cue className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-black uppercase text-indigo-900">{tx('lesson_map.badge_next', 'Next →')}</span>
                             )}
                           </div>
                           {box.udl && (
-                            <div className="mt-1 text-[10px] font-bold uppercase tracking-wider text-indigo-700/80 lm-muted">
+                            <div className="mt-1 text-xs font-bold uppercase tracking-wider text-indigo-700/80 lm-muted">
                               <span title={box.plainTag ? `UDL Principle: ${box.udl}` : undefined}>{box.plainTag || box.udl}</span>
                               <span aria-hidden="true">{' · '}</span>
                               <span>{box.noAi ? tx('lesson_map.runs_offline', 'Works offline') : tx('lesson_map.linked_to_step1', 'Linked to Step 1')}</span>
@@ -13555,7 +13558,7 @@ function LessonMapView(props) {
                                   type="button"
                                   data-lesson-map-version-open={ver.id || `${box.id}-${vIdx}`}
                                   onClick={() => openResourceInViewer(ver)}
-                                  className="lm-soft-btn min-h-11 rounded-full border border-emerald-300 bg-white px-2 py-0.5 text-[10px] font-bold text-emerald-950 hover:bg-emerald-100"
+                                  className="lm-soft-btn min-h-11 rounded-full border border-emerald-300 bg-white px-2 py-0.5 text-xs font-bold text-emerald-950 hover:bg-emerald-100"
                                 >
                                   {_lmVersionChipLabel(ver, vIdx)}
                                 </button>
@@ -13615,7 +13618,7 @@ function LessonMapView(props) {
                                       data-lesson-map-new-version={box.id}
                                       disabled={!aiUsable || isProcessing}
                                       onClick={() => runSingleBox(box.id)}
-                                      className={`lm-soft-btn min-h-11 border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 ${aiUsable ? 'rounded-l-xl border-r-0' : 'rounded-xl'}`}
+                                      data-lm-rounded-s={aiUsable ? 'xl' : undefined} className={`lm-soft-btn min-h-11 border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50 ${aiUsable ? 'rounded-s-xl border-e-0' : 'rounded-xl'}`}
                                       title={diffHint
                                         ? tx('lesson_map.create_another_version_for', 'Create another version for {target}', { target: diffHint })
                                         : tx('lesson_map.create_another_version', 'Create another version')}
@@ -13634,7 +13637,7 @@ function LessonMapView(props) {
                                         aria-expanded={diffMenuOpen}
                                         onClick={() => setOpenDiffBox(prev => (prev === box.id ? '' : box.id))}
                                         title={tx('lesson_map.quick_diff_box_title', 'Quick differentiate by grade or language')}
-                                        className="lm-soft-btn min-h-11 rounded-r-xl border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-black text-indigo-800 hover:bg-indigo-50 disabled:opacity-50"
+                                        className="lm-soft-btn min-h-11 rounded-e-xl border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs font-black text-indigo-800 hover:bg-indigo-50 disabled:opacity-50"
                                       >
                                         ▾
                                       </button>
@@ -13645,7 +13648,7 @@ function LessonMapView(props) {
                                         role="menu"
                                         className="lm-surface absolute right-0 top-full z-30 mt-1.5 w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl space-y-0.5"
                                       >
-                                        <div className="lm-muted px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">
+                                        <div className="lm-muted px-2 py-1 text-xs font-black uppercase tracking-wider text-slate-500">
                                           {tx('lesson_map.quick_diff_heading', 'Quick differentiate')}
                                         </div>
                                         {lowerTier && (
@@ -13691,7 +13694,7 @@ function LessonMapView(props) {
                                           return (
                                             <>
                                               <div className="my-1 border-t border-slate-200" role="separator" />
-                                              <div className="lm-muted px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-500">
+                                              <div className="lm-muted px-2 py-0.5 text-xs font-black uppercase tracking-wider text-slate-500">
                                                 {tx('lesson_map.try_another_format', 'Try another format')}
                                               </div>
                                               {altFormats.map(alt => (
@@ -13761,7 +13764,7 @@ function LessonMapView(props) {
                             disabled={isProcessing}
                             onClick={() => onReadOriginal()}
                             title={tx('sidebar.read_original_guidance', 'Keep the original as the main reading. An adapted companion can build background knowledge and help students understand it.')}
-                            className="lm-soft-btn mt-1.5 min-h-11 w-full rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
+                            className="lm-soft-btn mt-1.5 min-h-11 w-full rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
                           >
                             📖 {tx('sidebar.read_original_with_supports', 'Read original with supports')}
                           </button>
@@ -13849,7 +13852,7 @@ function LessonMapView(props) {
                         <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-xs font-black text-white">4</span>
                         <div>
                           <h3 tabIndex={-1} className="lm-heading text-base font-black text-slate-900">{tx('lesson_map.step4_title', 'Step 4: Deliver — share, print, or translate')}</h3>
-                          <p data-lesson-map-step4-summary className="lm-muted text-[11px] font-semibold text-emerald-800">
+                          <p data-lesson-map-step4-summary className="lm-muted text-xs font-semibold text-emerald-800">
                             {roleKey === 'family'
                               ? tx('lesson_map.step4_summary_family', '{count} resource(s) ready to read together, print, or translate at home.', { count: safeHistory.length })
                               : roleKey === 'independent'
@@ -13868,7 +13871,7 @@ function LessonMapView(props) {
                           return (
                             <div data-lesson-map-udl-coverage role="group" className="flex flex-wrap items-center gap-1" aria-label={tx('lesson_map.udl_coverage_aria', 'UDL pillars covered')}>
                               {coveredPillars.map(pillar => (
-                                <span key={pillar} className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-black text-emerald-950">
+                                <span key={pillar} className="lm-pill rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-950">
                                   ✓ {pillar}
                                 </span>
                               ))}
@@ -13911,7 +13914,7 @@ function LessonMapView(props) {
                               addToast(tx('lesson_map.summary_copy_failed', 'Could not copy summary automatically in this browser.'), 'info');
                             }
                           }}
-                          className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-slate-50"
+                          className="lm-soft-btn min-h-11 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50"
                         >
                           {summaryCopied ? `✓ ${tx('lesson_map.copied', 'Copied')}` : `📋 ${tx('lesson_map.copy_summary', 'Copy summary')}`}
                         </button>
@@ -13942,7 +13945,7 @@ function LessonMapView(props) {
                               addToast(tx('lesson_map.printable_save_failed', 'Could not download Lesson Map HTML.'), 'info');
                             }
                           }}
-                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                          className="lm-soft-btn min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
                         >
                           🖨️ {tx('lesson_map.print_save_map', 'Print / Save Map')}
                         </button>
@@ -13973,7 +13976,7 @@ function LessonMapView(props) {
                                   ? tx('lesson_map.deliver_view_audit', 'Lesson Audit')
                                   : tx('lesson_map.deliver_audit_lesson', 'Audit this lesson')}
                               </span>
-                              <span className="lm-muted mt-0.5 flex flex-wrap items-center gap-1 text-[10px] font-semibold text-teal-800">
+                              <span className="lm-muted mt-0.5 flex flex-wrap items-center gap-1 text-xs font-semibold text-teal-800">
                                 <span>
                                   {existingAudit
                                     ? (Number.isFinite(auditScore) ? `${auditScore}/100 · ${tx('lesson_map.view_short', 'View →')}` : tx('lesson_map.badge_ready', '✓ Ready'))
@@ -13982,7 +13985,7 @@ function LessonMapView(props) {
                                 {auditDelta !== null && (
                                   <span
                                     data-lesson-map-audit-delta={String(auditDelta)}
-                                    className={`lm-pill rounded-full px-1.5 py-0.5 text-[9px] font-black ${auditDelta > 0 ? 'bg-emerald-200 text-emerald-950' : auditDelta < 0 ? 'bg-amber-200 text-amber-950' : 'bg-slate-200 text-slate-800'}`}
+                                    className={`lm-pill rounded-full px-1.5 py-0.5 text-xs font-black ${auditDelta > 0 ? 'bg-emerald-200 text-emerald-950' : auditDelta < 0 ? 'bg-amber-200 text-amber-950' : 'bg-slate-200 text-slate-800'}`}
                                   >
                                     {auditDelta > 0 ? `↑ +${auditDelta}` : auditDelta < 0 ? `↓ ${auditDelta}` : '±0'}
                                   </span>
@@ -13999,7 +14002,7 @@ function LessonMapView(props) {
                                   runSingleBox(topGap.boxId, topGap.subtypes ? { subtypes: topGap.subtypes } : {});
                                 }}
                                 title={tx('lesson_map.audit_fix_gap_title', 'Address the lowest-scoring audit dimension ({dim}) by building {tool}', { dim: topGap.dimensionLabel, tool: topGap.boxTitle })}
-                                className="lm-soft-btn min-h-11 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-50 text-start truncate"
+                                className="lm-soft-btn min-h-11 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-50 text-start truncate"
                               >
                                 ⚡ {tx('lesson_map.audit_fix_gap', 'Fix {dim}: {tool} →', { dim: topGap.dimensionLabel, tool: topGap.boxTitle })}
                               </button>
@@ -14011,7 +14014,7 @@ function LessonMapView(props) {
                                 data-lesson-map-audit-updated-hint={auditInfo.hasNewerResources ? 'true' : undefined}
                                 disabled={isProcessing}
                                 onClick={() => runSingleBox('alignment-report')}
-                                className={`lm-soft-btn min-h-11 rounded-lg border px-2 py-1 text-[10px] font-bold disabled:opacity-50 ${auditInfo.hasNewerResources ? 'border-emerald-400 bg-emerald-50 text-emerald-950 hover:bg-emerald-100' : 'border-teal-200 bg-white text-teal-900 hover:bg-teal-50'}`}
+                                className={`lm-soft-btn min-h-11 rounded-lg border px-2 py-1 text-xs font-bold disabled:opacity-50 ${auditInfo.hasNewerResources ? 'border-emerald-400 bg-emerald-50 text-emerald-950 hover:bg-emerald-100' : 'border-teal-200 bg-white text-teal-900 hover:bg-teal-50'}`}
                               >
                                 {auditInfo.hasNewerResources
                                   ? `✨ ${tx('lesson_map.deliver_reaudit_updated', 'Lesson updated — Re-audit')}`
@@ -14029,7 +14032,7 @@ function LessonMapView(props) {
                           className="lm-card min-h-11 rounded-xl border border-violet-200 bg-violet-50 p-3 text-start text-xs font-bold text-violet-950 hover:border-violet-400"
                         >
                           <span className="block">🧭 {tx('lesson_map.deliver_student_directions', 'Student Directions')}</span>
-                          <span className="lm-muted mt-0.5 block text-[10px] font-semibold text-violet-800">
+                          <span className="lm-muted mt-0.5 block text-xs font-semibold text-violet-800">
                             {latestByType['directions']
                               ? tx('lesson_map.directions_ready_edit', '✓ Ready · Edit guide')
                               : tx('lesson_map.directions_sub', 'Choice board & stations')}
@@ -14052,7 +14055,7 @@ function LessonMapView(props) {
                             className="lm-card min-h-11 rounded-xl border border-sky-200 bg-sky-50 p-3 text-start text-xs font-bold text-sky-950 hover:border-sky-400"
                           >
                             <span className="block">📦 {tx('lesson_map.deliver_offline_packet', 'Offline Packet')}</span>
-                            <span className="lm-muted mt-0.5 block text-[10px] font-semibold text-sky-800">
+                            <span className="lm-muted mt-0.5 block text-xs font-semibold text-sky-800">
                               {packetWords.length > 0
                                 ? tx('lesson_map.deliver_offline_packet_terms', '{count} terms · No Wi-Fi', { count: packetWords.length })
                                 : tx('lesson_map.deliver_offline_packet_sub', 'Take-home · No Wi-Fi')}
@@ -14296,11 +14299,11 @@ function LessonMapRail(props) {
           <span aria-hidden="true">🗺️</span>
           <span>Lesson Map</span>
           {railBuilt > 0 && (
-            <span data-lesson-map-rail-progress className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-black">
+            <span data-lesson-map-rail-progress className="rounded-full bg-white/20 px-1.5 py-0.5 text-xs font-black">
               {railBuilt}/{railTotal}
             </span>
           )}
-          <span aria-hidden="true" className="text-[10px] opacity-90">▾</span>
+          <span aria-hidden="true" className="text-xs opacity-90">▾</span>
         </button>
         {safeHistory.length >= 2 && (() => {
           const curIdx = activeResourceId ? safeHistory.findIndex(x => x && x.id === activeResourceId) : safeHistory.length - 1;
@@ -14315,7 +14318,7 @@ function LessonMapRail(props) {
                 aria-label={tx('lesson_map.rail_prev', 'Previous resource')}
                 title={prevItem?.title || tx('lesson_map.rail_prev', 'Previous resource')}
                 onClick={() => onOpenResource(prevItem)}
-                className="lm-soft-btn min-h-11 min-w-8 inline-flex items-center justify-center rounded-l-xl border border-r-0 border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
+                data-lm-rounded-s="xl" className="lm-soft-btn min-h-11 min-w-8 inline-flex items-center justify-center rounded-s-xl border border-e-0 border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
               >
                 ‹
               </button>
@@ -14325,7 +14328,7 @@ function LessonMapRail(props) {
                 aria-label={tx('lesson_map.rail_next', 'Next resource')}
                 title={nextItem?.title || tx('lesson_map.rail_next', 'Next resource')}
                 onClick={() => onOpenResource(nextItem)}
-                className="lm-soft-btn min-h-11 min-w-8 inline-flex items-center justify-center rounded-r-xl border border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
+                className="lm-soft-btn min-h-11 min-w-8 inline-flex items-center justify-center rounded-e-xl border border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
               >
                 ›
               </button>
@@ -14366,7 +14369,7 @@ function LessonMapRail(props) {
         >
           <span>{tx('lesson_map.rail_back', '← Lesson Map')}</span>
           {railBuilt > 0 && (
-            <span data-lesson-map-rail-progress className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-black">
+            <span data-lesson-map-rail-progress className="rounded-full bg-white/20 px-1.5 py-0.5 text-xs font-black">
               {railBuilt}/{railTotal}
             </span>
           )}
@@ -14384,7 +14387,7 @@ function LessonMapRail(props) {
                 aria-label={tx('lesson_map.rail_prev', 'Previous resource')}
                 title={prevItem?.title || tx('lesson_map.rail_prev', 'Previous resource')}
                 onClick={() => onOpenResource(prevItem)}
-                className="lm-soft-btn min-h-11 min-w-6 inline-flex items-center justify-center rounded-l-xl border border-r-0 border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
+                data-lm-rounded-s="xl" className="lm-soft-btn min-h-11 min-w-6 inline-flex items-center justify-center rounded-s-xl border border-e-0 border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
               >
                 ‹
               </button>
@@ -14394,7 +14397,7 @@ function LessonMapRail(props) {
                 aria-label={tx('lesson_map.rail_next', 'Next resource')}
                 title={nextItem?.title || tx('lesson_map.rail_next', 'Next resource')}
                 onClick={() => onOpenResource(nextItem)}
-                className="lm-soft-btn min-h-11 min-w-6 inline-flex items-center justify-center rounded-r-xl border border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
+                className="lm-soft-btn min-h-11 min-w-6 inline-flex items-center justify-center rounded-e-xl border border-slate-300 bg-white px-2 text-sm font-black text-slate-700 hover:bg-slate-50"
               >
                 ›
               </button>
@@ -14425,11 +14428,11 @@ function LessonMapRail(props) {
                   if (hasOtherBuilt) setSwitcherOpen(v => !v);
                   else onOpenResource(activeVer);
                 }}
-                className={`lm-rail-chip-active min-h-11 inline-flex max-w-[16rem] sm:max-w-[20rem] items-center gap-1 border border-indigo-600 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-950 transition-colors motion-reduce:transition-none ${hasMultiple ? 'rounded-l-xl border-r-0' : 'rounded-xl'}`}
+                data-lm-rounded-s={hasMultiple ? 'xl' : undefined} className={`lm-rail-chip-active min-h-11 inline-flex max-w-[16rem] sm:max-w-[20rem] items-center gap-1 border border-indigo-600 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-950 transition-colors motion-reduce:transition-none ${hasMultiple ? 'rounded-s-xl border-e-0' : 'rounded-xl'}`}
               >
                 <span aria-hidden="true">✓</span>
                 <span className="truncate">{label}{activeVerLabel ? ` · ${activeVerLabel}` : ''}{hasMultiple ? ` (${countsByType[type]})` : ''}</span>
-                {hasOtherBuilt && <span aria-hidden="true" className="ms-0.5 text-[10px] opacity-80">▾</span>}
+                {hasOtherBuilt && <span aria-hidden="true" className="ms-0.5 text-xs opacity-80">▾</span>}
               </button>
               {hasMultiple && (
                 <button
@@ -14439,7 +14442,7 @@ function LessonMapRail(props) {
                   aria-expanded={versionMenuOpen}
                   aria-haspopup="menu"
                   onClick={() => { setSwitcherOpen(false); setMoreMenuOpen(false); setOpenVersionBox(prev => (prev === type ? '' : type)); }}
-                  className="lm-rail-chip-active min-h-11 inline-flex items-center rounded-r-xl border border-indigo-600 bg-indigo-100/80 px-2 py-1 text-xs font-black text-indigo-950 hover:bg-indigo-200/70 transition-colors motion-reduce:transition-none"
+                  className="lm-rail-chip-active min-h-11 inline-flex items-center rounded-e-xl border border-indigo-600 bg-indigo-100/80 px-2 py-1 text-xs font-black text-indigo-950 hover:bg-indigo-200/70 transition-colors motion-reduce:transition-none"
                 >
                   ▾
                 </button>
@@ -14450,7 +14453,7 @@ function LessonMapRail(props) {
                   role="menu"
                   className="lm-surface absolute left-0 top-full z-30 mt-1.5 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
                 >
-                  <div className="lm-muted px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">
+                  <div className="lm-muted px-2 py-1 text-xs font-black uppercase tracking-wider text-slate-500">
                     {tx('lesson_map.rail_versions_heading', '{box} versions', { box: label })}
                   </div>
                   {versions.map((ver, vIdx) => {
@@ -14479,7 +14482,7 @@ function LessonMapRail(props) {
                   role="menu"
                   className="lm-surface absolute left-0 top-full z-30 mt-1.5 max-h-[60vh] w-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
                 >
-                  <div className="lm-muted px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">
+                  <div className="lm-muted px-2 py-1 text-xs font-black uppercase tracking-wider text-slate-500">
                     {tx('lesson_map.rail_also_built', 'Also built in this lesson')}
                   </div>
                   {allBuiltEntries.map(entry => {
@@ -14497,7 +14500,7 @@ function LessonMapRail(props) {
                         className={`lm-soft-btn flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start text-xs font-bold ${isEntryActive ? 'bg-indigo-50 text-indigo-950' : 'text-slate-800 hover:bg-emerald-50 hover:text-emerald-950'}`}
                       >
                         <span className="truncate"><span aria-hidden="true" className="me-1.5">{isEntryActive ? '✓' : entry.icon}</span>{entry.label}</span>
-                        {cnt > 1 && <span className="text-[10px] font-black opacity-80">({cnt})</span>}
+                        {cnt > 1 && <span className="text-xs font-black opacity-80">({cnt})</span>}
                       </button>
                     );
                   })}
@@ -14539,7 +14542,7 @@ function LessonMapRail(props) {
                 type="button"
                 onClick={() => { if (typeof onOpenTeachLive === 'function') onOpenTeachLive(); }}
                 title={tx('lesson_map.live_pill_title', 'Live class session is active — click to manage room')}
-                className={`lm-pill min-h-11 inline-flex items-center gap-1 border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-black text-emerald-900 hover:bg-emerald-100 ${activeItem && typeof onPushResourceToLive === 'function' ? 'rounded-l-xl border-r-0' : 'rounded-xl'}`}
+                data-lm-rounded-s={activeItem && typeof onPushResourceToLive === 'function' ? 'xl' : undefined} className={`lm-pill min-h-11 inline-flex items-center gap-1 border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-black text-emerald-900 hover:bg-emerald-100 ${activeItem && typeof onPushResourceToLive === 'function' ? 'rounded-s-xl border-e-0' : 'rounded-xl'}`}
               >
                 <span aria-hidden="true">📡</span>
                 <span>{tx('lesson_map.live_pill_label', 'Live: {code}', { code: activeSessionCode })}</span>
@@ -14550,7 +14553,7 @@ function LessonMapRail(props) {
                   data-lesson-map-rail-push-live
                   onClick={() => onPushResourceToLive(activeItem)}
                   title={tx('lesson_map.rail_push_live_title', 'Push the current resource to live students')}
-                  className="min-h-11 inline-flex items-center rounded-r-xl border border-emerald-400 bg-emerald-700 px-2.5 py-1 text-[11px] font-black text-white hover:bg-emerald-700"
+                  className="min-h-11 inline-flex items-center rounded-e-xl border border-emerald-400 bg-emerald-700 px-2.5 py-1 text-xs font-black text-white hover:bg-emerald-700"
                 >
                   {tx('lesson_map.rail_push_live', 'Push ↗')}
                 </button>
@@ -14652,7 +14655,7 @@ function LessonMapRail(props) {
                   {hasDeliverItems && (
                     <>
                       {hasAddItems && <div className="my-1 border-t border-slate-200" role="separator" />}
-                      <div className="lm-muted px-2 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">
+                      <div className="lm-muted px-2 py-1 text-xs font-black uppercase tracking-wider text-slate-500">
                         {tx('lesson_map.rail_deliver_heading', 'Deliver')}
                       </div>
                       {typeof onStartWalkthrough === 'function' && (
@@ -14749,7 +14752,7 @@ function LessonMapRail(props) {
       {alloVoiceActive && (
         <div
           data-lesson-map-rail-voice-strip="true"
-          className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-indigo-100 pt-2 text-[11px]"
+          className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-indigo-100 pt-2 text-xs"
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <span className="lm-pill inline-flex shrink-0 items-center gap-1 rounded-full bg-indigo-100 px-2 py-0.5 font-black text-indigo-900">
@@ -14772,7 +14775,7 @@ function LessonMapRail(props) {
                   type="button"
                   data-rail-voice-chip={phrase}
                   onClick={() => onVoiceQuickCommand(phrase)}
-                  className="lm-soft-btn min-h-11 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                  className="lm-soft-btn min-h-11 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
                 >
                   “{phrase}”
                 </button>

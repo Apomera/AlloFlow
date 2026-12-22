@@ -801,7 +801,7 @@ function LmsAuditBannerView(props) {
     }, name.split('.').pop()?.toUpperCase() || 'FILE'), /*#__PURE__*/React.createElement("span", {
       className: "max-w-[200px] truncate"
     }, name), hostLabel && /*#__PURE__*/React.createElement("span", {
-      className: "text-white text-[11px] font-normal max-w-[140px] truncate"
+      className: "text-white text-xs font-normal max-w-[140px] truncate"
     }, "(", hostLabel, ")"));
   })), /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-emerald-50 mt-2"
@@ -1144,7 +1144,7 @@ function ReadThisPagePanelView(props) {
       "aria-hidden": "true"
     }, itemIcon), itemText), isActive && /*#__PURE__*/React.createElement("span", {
       "data-rtp-active-badge": "true",
-      className: "shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider border",
+      className: "shrink-0 rounded px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider border",
       style: {
         borderColor: theme === 'contrast' ? '#fbbf24' : '#c084fc',
         color: theme === 'contrast' ? '#fbbf24' : '#f3e8ff'

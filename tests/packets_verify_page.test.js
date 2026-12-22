@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { runInNewContext } from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // "Check a file" (packets-verify.html) and the guide for school IT (packets-it.html).
 // Part 1 runs the checks (packets_verify_core.js) on files made by the real builders: a practice file, a check,
@@ -746,7 +747,7 @@ describe('the pages as files', () => {
       const meta = doc.querySelector('meta[http-equiv="Content-Security-Policy"]');
       expect(meta.getAttribute('content'), file).toBe(CSP);
       const head = [...doc.head.children];
-      expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META'), file).toBe(true);
+      expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META'), file).toBe(true); // allow-raw-slice: array index lookup
       expect(doc.querySelector('meta[name="referrer"]').getAttribute('content'), file).toBe('no-referrer');
     }
     expect(CSP).toContain("connect-src 'none'");
@@ -937,7 +938,7 @@ describe('the pages as files', () => {
     const css = read(STYLES);
     expect(css).not.toMatch(/:root|--[\w-]+\s*:/);
     expect(css.match(/font-family:[^;]+;/g).every((rule) => rule === 'font-family: var(--mono);')).toBe(true);
-    const screen = css.slice(0, css.indexOf('@media print'));
+    const screen = css.slice(0, indexOfOrThrow(css, '@media print'));
     expect(screen.match(/#[0-9a-f]{3,8}\b/gi)).toBeNull();
     for (const name of new Set(css.match(/var\(--[\w-]+\)/g))) expect(read('packets.css'), name).toContain(name.slice(4, -1) + ':');
     for (const name of ['wrap', 'top', 'brand', 'proof', 'btn', 'btn-primary', 'btn-small', 'btn-text', 'hint', 'note', 'sr-only', 'skip', 'foot', 'kicker', 'plain-list', 'steps-list', 'actions', 'rule-text']) {
@@ -1606,8 +1607,8 @@ describe('embedded SVG inspection (pure text, zero DOM)', () => {
     const lesson = JSON.parse(m[1]);
     lesson.images = { ...(lesson.images || {}), testPic: uri };
     const next = baseHtml.slice(0, m.index) + 'var lesson=' + JSON.stringify(lesson).replace(/</g, '\\u003c') + ';\nvar labels=' + baseHtml.slice(m.index + m[0].length);
-    const start = next.indexOf('<script>') + 8;
-    const end = next.indexOf('</script>', start);
+    const start = indexOfOrThrow(next, '<script>') + 8;
+    const end = indexOfOrThrow(next, '</script>', { from: start });
     const script = next.slice(start, end).replace(/\r\n?/g, '\n');
     const b64 = createHash('sha256').update(script, 'utf8').digest('base64');
     const hex = createHash('sha256').update(script, 'utf8').digest('hex');

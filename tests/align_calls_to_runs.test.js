@@ -4,13 +4,13 @@
 // words, 88 boxes) and read the bullets as "*" and "+". Runs the REAL function, sliced from the source.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { resolve } from 'node:path';
 
 const SRC = readFileSync(resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8');
 function arrow(name) {
-  const at = SRC.indexOf('const ' + name + ' = ');
-  if (at < 0) throw new Error('Missing source function: ' + name);
-  const open = SRC.indexOf('{', SRC.indexOf('=>', at));
+  const at = indexOfOrThrow(SRC, 'const ' + name + ' = ', { file: 'doc_pipeline_source.jsx' });
+  const open = SRC.indexOf('{', indexOfOrThrow(SRC, '=>', { from: at, file: 'doc_pipeline_source.jsx' }));
   let depth = 0;
   for (let i = open; i < SRC.length; i++) {
     if (SRC[i] === '{') depth++;

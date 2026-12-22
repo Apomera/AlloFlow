@@ -1,12 +1,5 @@
 {
   "unitconvert": {
-    "study_2d": "2D scale",
-    "study_3d": "3D dual gauge",
-    "study_compare": "Compare",
-    "study_views": "Unit conversion scale views",
-    "study_leg_from": "Starting unit scale",
-    "study_leg_to": "Converted unit scale",
-    "study_leg_ptr": "Measured amount",
     "tiny_band_close_cousins_mm_cm": "<2 orders of magnitude — close cousins (mm→cm).",
     "length": "📏 Length",
     "weight": "⚖️ Mass",
@@ -1211,6 +1204,13 @@
     "mp_play": "Play",
     "mp_bigger_aria": "Highlight the next bigger prefix",
     "mp_bigger": "Bigger",
-    "subject_badge": "Metrology Studio"
+    "subject_badge": "Metrology Studio",
+    "study_2d": "2D scale",
+    "study_3d": "3D dual gauge",
+    "study_compare": "Compare",
+    "study_views": "Unit conversion scale views",
+    "study_leg_from": "Starting unit scale",
+    "study_leg_to": "Converted unit scale",
+    "study_leg_ptr": "Measured amount"
   }
 }

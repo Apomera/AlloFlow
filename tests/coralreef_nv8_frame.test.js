@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -286,8 +287,8 @@ describe('themes and React keys', () => {
 
 describe('text rules', () => {
   it('has no one-argument strings and no long dashes in the new code', () => {
-    const start = SRC.indexOf('// nv8: Reef science frame');
-    const end = SRC.indexOf('// nv8 end');
+    const start = indexOfOrThrow(SRC, '// nv8: Reef science frame');
+    const end = indexOfOrThrow(SRC, '// nv8 end', { from: start });
     expect(start).toBeGreaterThan(0);
     expect(end).toBeGreaterThan(start);
     const chunk = SRC.slice(start, end);

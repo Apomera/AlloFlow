@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const FILE = 'stem_lab/stem_tool_watercycle.js';
 const source = readFileSync(FILE, 'utf8');
@@ -71,7 +72,7 @@ describe('Storm Lab: one Investigate disclosure', () => {
 });
 
 describe('Forced colors: the host contract no longer hides meaning', () => {
-  const block = source.slice(source.indexOf("wcFcStyle.id = 'wc-forced-colors-r5'"), source.indexOf('document.head.appendChild(wcFcStyle)'));
+  const block = source.slice(indexOfOrThrow(source, "wcFcStyle.id = 'wc-forced-colors-r5'"), indexOfOrThrow(source, 'document.head.appendChild(wcFcStyle)'));
   it('injects one forced-colors style for every mode', () => {
     expect(block.length).toBeGreaterThan(100);
     expect(block).toContain('@media(forced-colors:active){');
@@ -102,8 +103,8 @@ describe('Be the Water: the science card and stage ledger sit behind one remembe
     const m = html.match(TAG);
     expect(m).not.toBeNull();
     expect(m[1]).toBeUndefined();
-    const at0 = html.indexOf('id="wcPilotProgress"');
-    const inside = html.slice(at0, html.indexOf('id="wcPilotInvestigate"'));
+    const at0 = indexOfOrThrow(html, 'id="wcPilotProgress"');
+    const inside = html.slice(at0, indexOfOrThrow(html, 'id="wcPilotInvestigate"'));
     expect(inside).toMatch(/Now: [^.<]+\. Stages: \d+ of \d+\. Open for the science numbers and the landings you tried\./);
     for (const hook of ['class="wc-pilot-learning-dashboard"', 'id="wcPilotScienceTitle"', 'id="wcPilotLedgerTitle"', 'class="wc-pilot-ledger-progress"', 'Landing pathways tried']) expect(inside, hook).toContain(hook);
   });

@@ -1,12 +1,12 @@
 {
   "schema": "alloflow.showcase_portal.v1",
-  "generatedAt": "2026-12-21T01:37:01.688Z",
+  "generatedAt": "2026-12-21T05:15:43.149Z",
   "orgName": "Federal & Multilingual Public Corpus (Pilot)",
   "totalDocs": 13,
-  "verifiedAfterCount": 9,
-  "unverifiedAfterCount": 4,
+  "verifiedAfterCount": 10,
+  "unverifiedAfterCount": 3,
   "totalOrigFailed": 0,
-  "totalPassed": 446554,
+  "totalPassed": 466408,
   "totalFailed": 0,
   "results": [
     {
@@ -222,14 +222,14 @@
     {
       "id": "11_irs_f1040_1954_scan",
       "title": "IRS Form 1040 (1954 Historical Scan)",
-      "category": "Baseline Source (Pending Remediation) · Scanned Archive",
+      "category": "Federal / Historical Archive (Portable PDF/UA-1 · Draft OCR)",
       "localOriginal": "remediated_documents/11_irs_f1040_1954_scan/00_ORIGINAL_SOURCE.pdf",
       "origFailedChecks": null,
-      "newFailedChecks": null,
-      "newPassedChecks": null,
+      "newFailedChecks": 0,
+      "newPassedChecks": 19854,
       "needsReview": true,
-      "relHtml": "",
-      "relPdf": "",
+      "relHtml": "remediated_documents/11_irs_f1040_1954_scan/01_ACCESSIBLE_HTML_PREFERRED.html",
+      "relPdf": "remediated_documents/11_irs_f1040_1954_scan/02_ACCESSIBLE_TAGGED_PDF_UA1.pdf",
       "relLargePrint": "",
       "relBrf": "",
       "relEpub": "",
@@ -237,7 +237,7 @@
       "relMarkdown": "",
       "relAudio": "",
       "relBeforeAfter": "",
-      "relReport": "",
+      "relReport": "remediated_documents/11_irs_f1040_1954_scan/03_ACCESSIBILITY_REPORT.json",
       "sourceUrl": ""
     },
     {

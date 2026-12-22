@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
@@ -43,7 +44,7 @@ describe('the Lingala recording app (dev-tools/ln_directions_canvas.jsx)', () =>
     });
     // The same words as the student file's Lingala pack, where both say the same thing.
     const SB = require('../packets_station_bilingual.js');
-    const byName = Object.fromEntries(LN.map((row) => [row.key.slice(row.key.indexOf(':') + 1), row.text]));
+    const byName = Object.fromEntries(LN.map((row) => [row.key.slice(indexOfOrThrow(row.key, ':') + 1), row.text]));
     expect(byName.listen).toBe(SB.LANGUAGES.ln.strings.intro.slice(0, 4) + '.');
   });
 

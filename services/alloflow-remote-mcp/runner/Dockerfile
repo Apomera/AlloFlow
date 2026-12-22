@@ -25,9 +25,12 @@ RUN apt-get update \
       tesseract-ocr-spa \
       tesseract-ocr-ara \
       tesseract-ocr-heb \
+      tesseract-ocr-fas \
       tesseract-ocr-urd \
       tesseract-ocr-fra \
       tesseract-ocr-por \
+      tesseract-ocr-khm \
+      tesseract-ocr-vie \
     && rm -rf /var/lib/apt/lists/* \
     && npm ci --ignore-scripts --omit=dev --no-audit --no-fund \
     && npx playwright install --with-deps chromium \

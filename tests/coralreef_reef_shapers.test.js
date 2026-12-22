@@ -103,7 +103,7 @@ describe('reef shapers: populations', () => {
   it('lists the four entries together, before the Acropora entries, in both tables', () => {
     const meta = X.SPECIES_META.map(m => m.id), pop = Object.keys(X.POPULATION);
     for (const ids of [meta, pop]) {
-      const at = ids.indexOf(IDS[0]);
+      const at = ids.indexOf(IDS[0]); // allow-raw-slice: array indexOf
       expect(ids.slice(at, at + 4), 'contiguous').toEqual(IDS);
       expect(at, 'after the feather-duster worm').toBeGreaterThan(ids.indexOf('feather_duster_worm'));
       expect(at + 3, 'before the Acropora entries').toBeLessThan(ids.indexOf('acropora_clathrata'));

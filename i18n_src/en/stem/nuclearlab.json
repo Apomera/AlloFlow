@@ -659,5 +659,9 @@
     "quick_status": "Quick launch and lab status",
     "core_view_controls": "Core view controls",
     "core_cutaway": "Cutaway"
+  },
+  "nuclearLab": {
+    "enter_fullscreen": "View the decay curve fullscreen",
+    "exit_fullscreen": "Exit fullscreen decay curve (Escape)"
   }
 }

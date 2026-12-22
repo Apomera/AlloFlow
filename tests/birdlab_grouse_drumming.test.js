@@ -108,7 +108,7 @@ function approach(seed, speed, stopAt) {
 describe('Bird Lab drumming grouse and an approaching observer', () => {
   it.each([57, 901])('a slow approach: holds still, hops off the far side and walks away (seed %i)', (seed) => {
     const rows = approach(seed, .6, 0), list = runs(rows), labels = list.map((run) => run.label);
-    const frozen = labels.indexOf(FROZEN), hop = labels.indexOf(HOP), sneak = labels.indexOf(SNEAK);
+    const frozen = labels.indexOf(FROZEN), hop = labels.indexOf(HOP), sneak = labels.indexOf(SNEAK); // allow-raw-slice: array indexOf
     expect(frozen).toBeGreaterThanOrEqual(0);
     expect(hop).toBeGreaterThan(frozen);
     expect(sneak).toBeGreaterThan(hop);
@@ -127,7 +127,7 @@ describe('Bird Lab drumming grouse and an approaching observer', () => {
 
   it.each([57, 901])('a rush still flushes him, and he stops drumming as he goes (seed %i)', (seed) => {
     const rows = approach(seed, 2, 0), list = runs(rows), labels = list.map((run) => run.label);
-    const flush = labels.indexOf('Taking flight');
+    const flush = labels.indexOf('Taking flight'); // allow-raw-slice: array indexOf
     expect(flush).toBeGreaterThan(0);
     expect(labels.slice(0, flush)).not.toContain(HOP);
     // He may come back to drum later; not in the seconds after bolting.
@@ -137,7 +137,7 @@ describe('Bird Lab drumming grouse and an approaching observer', () => {
 
   it('an observer who stops a few metres off sees him drum again', () => {
     const rows = approach(901, .6, 2.8), list = runs(rows), labels = list.map((run) => run.label);
-    const frozen = labels.indexOf(FROZEN);
+    const frozen = labels.indexOf(FROZEN); // allow-raw-slice: array indexOf
     expect(frozen).toBeGreaterThanOrEqual(0);
     expect(labels.slice(frozen)).toContain(DRUM);
     expect(labels).not.toContain(HOP);

@@ -3,6 +3,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // "Make a math check" on the Packets site: packets-check.html and packets-check.js. Part 1 reads the two files as
 // text. Part 2 runs the page in jsdom with the scripts the page itself names (the real problem sets, the real
@@ -1159,8 +1160,8 @@ describe('the same choices make the same bytes', () => {
     // the clock in one function, which builds that record and nothing else; the label ' · Date: ' is words, not a clock.
     const CLOCK = /\bDate\b|Math\.random|performance\b|getRandomValues/;
     const script = read(SCRIPT);
-    const recordAt = script.indexOf('  function buildMathPaperResultPayload() {');
-    const recordEnd = script.indexOf('\n  function ', recordAt + 1);
+    const recordAt = indexOfOrThrow(script, '  function buildMathPaperResultPayload() {');
+    const recordEnd = indexOfOrThrow(script, '\n  function ', { from: recordAt + 1 });
     expect(recordAt).toBeGreaterThan(0);
     expect(script.slice(recordAt, recordEnd)).toMatch(/Date\.now\(\)/);
     expect(script.slice(0, recordAt) + script.slice(recordEnd).replace(/' · Date: '/g, ''), SCRIPT).not.toMatch(CLOCK);
@@ -1350,12 +1351,12 @@ describe('the paper copy', () => {
 
     // Everything in the print stylesheet is for print: the screen is untouched.
     const css = read(PRINT_CSS);
-    expect(css.slice(0, css.indexOf('@media print {')).replace(/\/\*[\s\S]*?\*\//g, '').trim()).toBe('');
+    expect(css.slice(0, indexOfOrThrow(css, '@media print {')).replace(/\/\*[\s\S]*?\*\//g, '').trim()).toBe('');
     // 2026-12-09: the 12-07 accessibility pass (07ab565373) added a high-contrast rule and three @media blocks
     // (more contrast, reduced motion, forced colors) after the print block. Each touches only the paper copy (#paper),
     // which is hidden on screen, so the screen is still untouched.
     expect(css.match(/@media[^{]*/g).map((q) => q.trim())).toEqual(['@media print', '@media (prefers-contrast: more)', '@media (prefers-reduced-motion: reduce)', '@media (forced-colors: active)']);
-    let printEnd = css.indexOf('{', css.indexOf('@media print {')) + 1;
+    let printEnd = indexOfOrThrow(css, '{', { from: indexOfOrThrow(css, '@media print {') }) + 1;
     for (let depth = 1; depth > 0; printEnd++) depth += css[printEnd] === '{' ? 1 : css[printEnd] === '}' ? -1 : 0;
     const afterPrint = css.slice(printEnd).replace(/\/\*[\s\S]*?\*\//g, '');
     const selectors = [...afterPrint.matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith('@media'));

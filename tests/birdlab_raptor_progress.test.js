@@ -16,7 +16,7 @@ const raptor = readFileSync('stem_lab/stem_tool_raptorhunt.js', 'utf8');
 
 describe('Bird Lab 3D host progress API', () => {
   const cacheSource = sliceBetween(toolSource, '  var birdLab3DWriteCache = {};', '  function birdLab3DPick(', { file: 'stem_tool_birdlab.js' }) +
-    toolSource.slice(toolSource.indexOf('  function birdLab3DPick('), toolSource.indexOf('\n', toolSource.indexOf('  function birdLab3DPick(')) + 1);
+    sliceBetween(toolSource, '  function birdLab3DPick(', '\n', { file: 'stem_tool_birdlab.js', includeEnd: true });
   const hostSource = sliceBetween(toolSource, '      var BIRDLAB_3D_LIFE_LIST', "      if (view === 'observatory3d')", { file: 'stem_tool_birdlab.js' });
   function host(d) {
     const writes = [], toasts = [], stored = {};

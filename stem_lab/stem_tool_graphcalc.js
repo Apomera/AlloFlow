@@ -3293,7 +3293,7 @@
                 }),
                 h('span', { 'data-graphcalc-window-status': true, role: 'status', style: { fontSize: '10px', color: gcText } }, typeof d._winMsg === 'string' ? d._winMsg : '')
               ) : null,
-              showTable ? h('div', { style: { maxHeight: '150px', flexShrink: 0, overflowY: 'auto', borderTop: '1px solid ' + gcBorder, background: gcPanel } },
+              showTable ? h('div', { tabIndex: 0, style: { maxHeight: '150px', flexShrink: 0, overflowY: 'auto', borderTop: '1px solid ' + gcBorder, background: gcPanel } },
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', padding: '6px 12px', borderBottom: '1px solid ' + gcBorder } },
                   h('span', { style: { fontSize: '10px', fontWeight: 'bold', color: gcAccent } }, __alloT('stem.graphcalc.table_2', '\uD83D\uDCCA TABLE')),
                   h('label', { style: { fontSize: '11px', color: gcText, display: 'flex', alignItems: 'center', gap: '3px', fontWeight: 700 } }, 'Start:', h('input', { type: 'number', step: 'any', value: d._tableXDraft != null ? d._tableXDraft : tableX, onChange: function(e) { upd('_tableXDraft', e.target.value); }, onBlur: function() { commitTableField('tableX'); }, onKeyDown: function(e) { if (e.key === 'Enter') { e.preventDefault(); commitTableField('tableX'); } }, style: { width: '40px', padding: '1px 3px', borderRadius: '3px', border: '1px solid ' + gcBorder, background: gcPanel, color: gcText, fontFamily: 'monospace', fontSize: '11px' } })),

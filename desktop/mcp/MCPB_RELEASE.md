@@ -16,6 +16,129 @@ not require an AlloFlow account, institution account, Cloudflare Worker, or paid
    document-derived prompts and rendered page images pass through the MCP client conversation to
    that client's model provider. Review the provider/account boundary before using student records.
 
+## What's new in 0.16.0
+
+- **Live verification, companions & auto-wired pipeline (`day2_intake_queue.cjs` + `remediation_headless_driver.cjs`):**
+  `createFullPipelineRunner` adds `playwright` → bundled `playwright-core` fallback, real built-in
+  `veraPDF` / `axe-core` default runners (degrading honestly with `status: 'skipped'` when prereqs
+  are absent), and opt-in `--export-companions` (EPUB 3 / BRF). `finalizeEdited()` auto-runs
+  `MessyPdfHeuristics`, safe deterministic `MessyPdfAutoRescue` de-kerning, `OcrRoutingPolicy`, and
+  `ReviewHotspotAnalyzer` metadata attachment (`autoMessyPdfAudit !== false`).
+- **Core document fidelity upgrades:**
+  - **Direct `.xlsx`/`.xlsm` → semantic multi-table HTML:** pure-Node OOXML extractor preserving
+    multi-sheet `<section>`/`<h2>` tabs, `<caption>`, merged `colspan`/`rowspan`, `<thead>`/`<th scope>`,
+    currency/percent number formats, and XXE/zip-bomb guards.
+  - **Complex tables & PDF/UA-2 footnotes/endnotes:** `remediation_pdf_core.cjs` emits pure
+    `id`+`headers` (removing conflicting `scope`) on multi-row/spanned `<thead>` tables and pairs
+    `doc-noteref` ↔ `doc-footnote`/`doc-endnote` with accessible back-links.
+  - **AcroForm `/Sig` & format hints:** `remediation_acroform_overlay.cjs` adds `/Sig` signer/date
+    placeholder tooltips, `date`/`currency`/`phone`/`email`/`zip`/`ssn_last4` input hints, and
+    multi-page radio-group tab-order / `/Tabs /S` verification.
+  - **Narration lexicon & `create_accessible_form`:** wired Maine/K–12/ADA pronunciation lexicon and
+    SSML builder into `remediation_narration.cjs` (safe on non-`en` locales), and wired
+    `remediation_fillable_form.cjs` as opt-in `create_accessible_form` (default `50` tools unchanged;
+    `ALLOFLOW_MCP_TOOLSETS=all,day2` now exposes **`63`** tools).
+- **Unified Zero-Terminal Remediation Studio & launcher:** Extended `dev-tools/day2_review_server.cjs`
+  with drag-and-drop upload (`POST /api/upload`, magic-byte checked, `25 MiB` cap), live SSE stage
+  streaming (`GET /api/events`), root-confined side-by-side preview routes (`/api/file/:id/*`),
+  all **18** zero-rewording `accessible_html_edit.cjs` ops (`POST /api/html-ops`), 5-item rubric
+  persistence + 5 specialist roles (aligned in `review_workbench_builder.cjs`), `quick_pass_2m` batch
+  approval, `J`/`K`/`A`/`R` triage shortcuts, tamper-evident Human Verification & Audit Receipts
+  (`GET /api/receipt/:docId`), Spot-Check Runner (`/spot-check` → `time_trials.json`), and the
+  `alloflow-review` launcher (`desktop/mcp/launcher/bin/alloflow-review.cjs`).
+- **CMS ecosystem expansion & Finalsite reconciliation:** Added `rollback-static-hub` /
+  `rollbackStaticHubDeploy`, `matchFinalsiteExportCsv` (`EXACT_UUID` / `HIGH_CONFIDENCE` /
+  `AMBIGUOUS_NEEDS_HUMAN` / `UNMATCHED` + formula-safe `replacementCsv`), and 6 fail-closed
+  ecosystem connectors (`apptegy`, `civicplus`, `drupal`, `canvas`/`blackboard`, `sharepoint`,
+  `sftp`), all wired into `cms_sync_cli.cjs` and Studio UI routes.
+- **Scientific benchmarking & closed calibration loop:** Upgraded `benchmark_messy_pdfs.cjs` with
+  reading-order edit/Kendall-tau score, table-cell F1, form-widget recall, numeric exact-match,
+  Snellen/weekday exemptions, and human-vs.-simulated time-trial ROI summaries. Added raw-PDF mode,
+  Platt/temperature scaling, and accessible offline SVG reliability diagrams to
+  `calibrate_decision_model.cjs` + fail-closed `loadCalibrationProfile()` in
+  `decision_model_adapter.cjs`.
+- **Remote-MCP 10-pack Tesseract, SSE progress & `zeroRetention`:** Unlocked `fas`, `khm`, and
+  `vie` in `pilot-capabilities.ts` (all 10 installed container packs), added
+  `GET /jobs/:id/events` SSE stage updates, and added per-job `zeroRetention: true` immediate R2
+  purge with cryptographic deletion receipts (`POST /jobs/:id/purge`).
+- **Supply-chain SBOM, `--core-pdf` slim build & upgraded audio demos:** `build_mcpb.cjs` now emits
+  CycloneDX 1.5 `SBOM.cdx.json` alongside `SHA256SUMS.txt` and adds opt-in `--core-pdf` (omitting
+  optional `epubcheck` and `verapdf`, with filtered vendor manifest verification). `build_before_after_audio_demo.cjs` voices interactive form/`MathMLMath`
+  roles + emits synced WebVTT `.vtt` captions; `screen_reader_walkthrough.cjs` adds DOM-vs.-AXTree
+  diffs and cross-platform AT probing.
+- **Wave 41 corrupted-shaping non-Latin OCR routing & hardening:** Added deterministic
+  `detectCorruptedNonLatinShaping()` and `LEGACY_NON_UNICODE_FONT_RE` to `ocr_routing_policy.cjs`
+  (routing broken Khmer/Indic shaping to offline `LOCAL_TESSERACT_OCR` with mandatory human proofread
+  and zero cloud egress), symlink containment on `POST /api/cms-publish` `rollbackLedgerPath`
+  (`day2_review_server.cjs`), and surrogate/range guards in `xmlDecode`
+  (`remediation_headless_driver.cjs`).
+- **Wave 42 visual-fidelity gate, site PDF delta monitor & gated `/demo` sandbox:** Added
+  `remediation_visual_fidelity.cjs` (SSIM/PSNR/edge-clipping dual-output check),
+  `site_pdf_monitor.cjs` + `site_pdf_monitor_cli.cjs` (SSRF/XXE-guarded sitemap/HTML PDF delta
+  monitor bridging into `day2_intake_queue.cjs`), and gated fail-closed
+  `POST /demo/remediate` (`public-demo-sandbox.ts`, disabled unless explicitly enabled with Turnstile).
+- **Wave 43 monolith seam, opt-in tools (`65`), Studio routes & `/demo` hardening:** Extracted flat
+  `xlsx_ooxml_extractor.cjs` from `remediation_headless_driver.cjs`; added opt-in
+  `day2_monitor_site_pdfs` and `day2_evaluate_visual_fidelity` (`ALLOFLOW_MCP_TOOLSETS=all,day2` →
+  `65` tools; default `50` unchanged); added Studio `POST /api/site-monitor` + Site Monitor tab and
+  `POST /api/visual-fidelity` + Dual-Output Mode panel; added `dev-tools/rebuild_fillable_partner_pdf.cjs`;
+  and hardened `POST /demo/remediate` with atomic D1 daily quota, per-IP burst limiter, and streaming
+  `5 MiB` body cap (still `404`-disabled by default).
+- **Wave 44 catalog extraction, cloud/LMS discovery, visual diff QA & Studio team readiness:**
+  Extracted flat `mcp_tool_catalog.cjs` (`-1,361` lines from `alloflow-remediation-mcp-stdio.cjs`,
+  default `50` / opt-in `65` byte-exact); added read-only `cms_discovery_scanners.cjs` (SharePoint,
+  Google Drive, Canvas, Blackboard) + `cms_sync_cli.cjs discover-remote`; added
+  `dev-tools/visual_page_diff_qa.cjs`; and added Studio `If-Match`/`409` optimistic locking, opt-in
+  reverse-proxy RBAC (`trustProxyAuth`), and `GET /api/backup-bundle`.
+- **Wave 47 fillable-form hardening:** Replaced constant `errList.innerHTML = ''` with
+  `errList.textContent = ''` and added inline `<meta name="robots" content="noindex, nofollow">` in
+  `remediation_fillable_form.cjs`.
+
+## What's new in 0.15.0
+
+- **MCPB polish, icon & opt-in toolsets (`manifest_version: 0.4`):** Added a `512×512` `icon.png`,
+  `4` curated starter prompts (`remediate-pdf-ua`, `run-day2-intake`, `audit-showcase-package`,
+  `translate-multilingual-pack`), and `user_config.toolsets` wired to `ALLOFLOW_MCP_TOOLSETS`.
+  Default installs keep exact `50`-tool parity; setting `ALLOFLOW_MCP_TOOLSETS=all,day2` enables
+  **`12` opt-in Day-2 tools (`62` total)** with strict `assertAllowedKeys`, `enforceAllowedRoot`,
+  and placeholder-safe `${user_config.*}` handling.
+- **Auto-rescue, local OCR & Day-2 runtime doctor:** Bundled `messy_pdf_heuristics.cjs`,
+  `messy_pdf_auto_rescue.cjs`, and `ocr_routing_policy.cjs` (`day2_check_runtime_prerequisites`,
+  `day2_auto_rescue_messy_pdf`, `day2_run_local_ocr`, `day2_run_remediation`). Preserves weekday
+  and Snellen rows during de-kerning, performs `90/180/270` orientation-fixing offline Tesseract
+  OCR with fail-closed gates on `so`/`ach`/`ln`/`rw` and student/FERPA records (no fabricated OCR
+  text, no external vision egress), and aligns `services/alloflow-remote-mcp` (`131` staged runner
+  deps, 10-pack container Tesseract).
+- **Full-pipeline Day-2 intake queue, Review Workbench & risk-priority sorting:** Bundled
+  `day2_intake_queue.cjs` and `review_workbench_builder.cjs` with `createFullPipelineRunner`
+  (`--full-pipeline`), 3-stage role-gated sign-off (`drafter` → `reviewer` → `legal_approver`),
+  tamper-evident hash-chained audit logging, offline zero-egress `WORKBENCH.html`, localhost-only
+  CSRF-protected browser Review Queue server (`dev-tools/day2_review_server.cjs`) with inline
+  alt-text editing and stale-artifact invalidation, and formula-safe `RiskScore`/`ReviewTier`
+  CSV export + highest-risk-first sorting.
+- **Review hotspot analyzer & screen-reader speech walkthroughs:** Bundled
+  `review_hotspot_analyzer.cjs` (`day2_analyze_review_hotspots`, `day2_generate_speech_walkthrough`,
+  `dev-tools/screen_reader_walkthrough.cjs`) flagging draft alt text, rescued tables, low-confidence
+  OCR, form controls/ungrouped choices, kerning glitches, placeholders, and external links, plus
+  searchable offline 1× (`150 WPM`) / 2.2× (`325 WPM`) chapter-tagged speech walkthroughs with
+  `overflow-wrap: anywhere` mobile safety.
+- **Provider-agnostic decision adapter (`offline` + opt-in `gemini-decision-1` / `gpt-6-luna`):**
+  Bundled `decision_model_adapter.cjs` (`day2_evaluate_decision_rubric`) with zero-egress
+  `offline_heuristic` default, hard FERPA/student-record blocking, strict `clampProb()` type checks,
+  SSRF host/userinfo filtering, prompt-injection JSON isolation, and calibration backtesting
+  (`dev-tools/calibrate_decision_model.cjs`). Advisory only — never auto-approves publish or
+  certifies conformance.
+- **Opt-in CMS `--apply` & rollback ledger:** Extended `cms_adapters.cjs`,
+  `dev-tools/cms_sync_cli.cjs`, and `POST /api/cms-publish` (still strictly dry-run by default)
+  with fail-closed `APPROVED_FOR_PUBLISH` gating, SSRF checks, pre-upload SHA-256 hash-chained
+  `cms_rollback_ledger.jsonl`, and `rollbackWordPressSync` / pre-deploy Static Hub validation.
+- **Onboarding doctor, audio demos & cross-platform release verification:** Added
+  `dev-tools/alloflow_doctor.cjs` (`shell: false`, zero secret printing, live `.mcpb` SHA-256
+  verification), `dev-tools/build_before_after_audio_demo.cjs` (offline local Piper before/after
+  raw-PDF vs. AXTree MP3 demos), `dev-tools/verify_mcpb_release.cjs`, and
+  `.github/workflows/mcpb-release-verify.yml`. Also fixed RTL `clip-path` `.skip-link` overflow and
+  orphaned `[data-allo-audio-bar]` stripping in `multilingual_translation_kit.cjs`.
+
 ## What's new in 0.14.0
 
 - **WTPDF 1.0 & compliance exports:** `pdf_validate_ua` adds opt-in veraPDF 1.30.2 WTPDF 1.0 checks

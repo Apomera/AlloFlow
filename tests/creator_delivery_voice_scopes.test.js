@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
@@ -231,8 +232,8 @@ describe('Phase 7 last-mile delivery & review voice scopes (zero .click, mandato
 
   it('uses zero DOM .click() simulation inside all four viewer and delivery/review adapters', () => {
     const src = readFileSync(resolve('allo_commands_source.jsx'), 'utf8');
-    const start = src.indexOf('function createLessonViewerCommandAdapter');
-    const end = src.indexOf('function _listActiveCommandScopeRegistrations', start);
+    const start = indexOfOrThrow(src, 'function createLessonViewerCommandAdapter', { file: 'allo_commands_source.jsx' });
+    const end = indexOfOrThrow(src, 'function _listActiveCommandScopeRegistrations', { from: start, file: 'allo_commands_source.jsx' });
     expect(start).toBeGreaterThan(0);
     expect(end).toBeGreaterThan(start);
     expect(src.slice(start, end)).not.toMatch(/\.click\s*\(/);

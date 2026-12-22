@@ -13,6 +13,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { JSDOM } from 'jsdom';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = process.cwd();
 const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
@@ -506,7 +507,7 @@ describe('Wave 158 — Workstream C: Word Sounds DOCX Choices, Read-Along Scramb
     // since 311a3ff572 added 05-Teacher-DI-Script.html). The catch is now looked for inside the function itself.
     const bundleAt = compSrc.indexOf('function downloadCompileClassroomBundle() {');
     expect(bundleAt).toBeGreaterThan(-1);
-    const bundleFn = compSrc.slice(bundleAt, compSrc.indexOf('\n  function ', bundleAt + 1));
+    const bundleFn = compSrc.slice(bundleAt, indexOfOrThrow(compSrc, '\n  function ', { from: bundleAt + 1 }));
     expect(bundleFn.length).toBeLessThan(8000);
     expect(bundleFn).toMatch(/\}\)\.catch\(function \(\) \{\s*return finishBundle\(null\);\s*\}\)/);
 

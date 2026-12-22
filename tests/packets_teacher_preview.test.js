@@ -5,6 +5,7 @@ import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
 import { fakeIndexedDB } from './helpers/packets_fake_indexeddb.js';
 import { openMaker } from './helpers/packets_maker_page.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (file) => readFileSync(file, 'utf8');
@@ -410,7 +411,7 @@ describe('teacher preview mode (T4)', () => {
     await page.ready();
 
     const tryHref = page.$('try').getAttribute('href');
-    const previewId = tryHref.slice(tryHref.indexOf('#') + 1);
+    const previewId = tryHref.slice(indexOfOrThrow(tryHref, '#') + 1);
     const initialLesson = lessonOf(page.built());
     const catIsolationIdx = initialLesson.blocks[0].items.findIndex((it) => it.word === 'cat');
     expect(catIsolationIdx).toBeGreaterThanOrEqual(0);
@@ -484,7 +485,7 @@ describe('teacher preview mode (T4)', () => {
     await page.until(() => page.seen('summary'), 'vocab summary');
 
     const tryHref = page.$('try').getAttribute('href');
-    const previewId = tryHref.slice(tryHref.indexOf('#') + 1);
+    const previewId = tryHref.slice(indexOfOrThrow(tryHref, '#') + 1);
     const initial = lessonOf(page.built());
     const meaningBlockIdx = initial.blocks.findIndex((b) => b.activity === 'vocab_meaning');
     expect(meaningBlockIdx).toBeGreaterThanOrEqual(0);
@@ -537,7 +538,7 @@ describe('teacher preview mode (T4)', () => {
     await page.until(() => page.seen('summary'), 'math practice summary');
 
     const tryHref = page.$('try').getAttribute('href');
-    const previewId = tryHref.slice(tryHref.indexOf('#') + 1);
+    const previewId = tryHref.slice(indexOfOrThrow(tryHref, '#') + 1);
     const initial = lessonOf(page.built());
     const removedFirst = initial.blocks[0].items[1].word;
 
@@ -599,7 +600,7 @@ describe('teacher preview mode (T4)', () => {
     expect(manifestOf(beforeHtml).title).not.toMatch(/\(edited\)$/);
 
     const tryHref = page.$('try').getAttribute('href');
-    const previewId = tryHref.slice(tryHref.indexOf('#') + 1);
+    const previewId = tryHref.slice(indexOfOrThrow(tryHref, '#') + 1);
     const initial = lessonOf(beforeHtml);
     const sampleCount = initial.blocks[0].items.filter((it) => it.practice).length;
 

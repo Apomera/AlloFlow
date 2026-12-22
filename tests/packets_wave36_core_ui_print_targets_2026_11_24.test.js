@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -72,7 +73,7 @@ describe('Wave 36: Core Activity Mobile Typography, Print Backups & Teacher Touc
     expect(Buffer.byteLength(mpBuilt.html, 'utf8')).toBeLessThan(299500);
     expect((await V.verifyPacket(mpBuilt.html)).result).toBe('closed');
 
-    const mzPrint = MZ.EXTRA_CSS.slice(MZ.EXTRA_CSS.indexOf('@media print'));
+    const mzPrint = MZ.EXTRA_CSS.slice(indexOfOrThrow(MZ.EXTRA_CSS, '@media print'));
     expect(mzPrint).toContain('.mz-hint,.progress{display:none!important}');
     expect(mzPrint).toContain('.card{border:0;box-shadow:none;padding:0}');
   });

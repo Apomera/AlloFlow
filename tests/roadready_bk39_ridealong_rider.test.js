@@ -3,6 +3,7 @@ import { vi, describe, it, expect, beforeAll } from 'vitest';
 vi.setConfig({ testTimeout: 60000 });
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Round 39, lane_bike (bk39). Ride-Along around bicycles on the suburban road. Steps the REAL Ride-Along
 // block of updatePhysics (cut from the tool's source, as tests/roadready_ra33_ridealong.test.js does)
@@ -19,8 +20,8 @@ const src = readFileSync(TOOL, 'utf8');
 let RR, drive;
 
 function makeStepper() {
-  const a = src.indexOf('          // ─── Ride-Along autopilot override ───');
-  const b = src.indexOf('          // In Park: no movement at all');
+  const a = indexOfOrThrow(src, '          // ─── Ride-Along autopilot override ───');
+  const b = indexOfOrThrow(src, '          // In Park: no movement at all');
   if (a < 0 || b < a) throw new Error('Ride-Along block not found');
   const run = new Function('scope', 'with (scope) { var throttleInput = 0, brakeInput = 0, steerLeft = 0, steerRight = 0, gpSteer = 0;\n' + src.slice(a, b) +
     '\nreturn { throttle: throttleInput, brake: brakeInput, steerLeft: steerLeft, steerRight: steerRight }; }');

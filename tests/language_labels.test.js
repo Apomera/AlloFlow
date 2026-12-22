@@ -5,6 +5,7 @@
 // (ModuleScopeExtras.getSpeechLangCode), loaded here from its real source.
 // ALLO_PIPELINE_CANDIDATE points at a mutated copy for mutation checks.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 
 let helpers;
@@ -12,9 +13,7 @@ const previousModules = window.AlloModules;
 
 function loadLanguageHelpers() {
   const extras = readFileSync('module_scope_extras_source.jsx', 'utf8');
-  const start = extras.indexOf('const getSpeechLangCode = ');
-  const end = extras.indexOf('const languageToTTSCode', start);
-  const getSpeechLangCode = new Function(extras.slice(start, end) + '\nreturn getSpeechLangCode;')();
+  const getSpeechLangCode = new Function(sliceBetween(extras, 'const getSpeechLangCode = ', 'const languageToTTSCode', { file: 'module_scope_extras_source.jsx' }) + '\nreturn getSpeechLangCode;')();
   window.AlloModules = { ModuleScopeExtras: { getSpeechLangCode } };
   new Function(readFileSync(process.env.ALLO_PIPELINE_CANDIDATE || 'text_pipeline_helpers_module.js', 'utf8'))();
   return window.AlloModules.TextPipelineHelpers;

@@ -12,6 +12,7 @@ const targets = [
   path.join(root, 'desktop/web-app', 'public', 'test_prep_hub_module.js'),
 ];
 const catalogStartMarker = 'const TEST_PREP_REFERENCE_CATALOG = ';
+const lazyCatalogMarker = 'const TEST_PREP_REFERENCE_CATALOG = {};';
 const startMarker = 'const EPPP_NATIVE_ITEMS = ';
 const previewMarker = 'const EPPP_INTEGRATED_2027_PREVIEW_PACK = ';
 
@@ -93,11 +94,13 @@ const serializedBank = JSON.stringify(bank);
 const serializedCatalog = JSON.stringify(catalog);
 for (const target of targets) {
   const current = fs.readFileSync(target, 'utf8');
-  const withCatalog = replaceEmbeddedCatalog(current, target, serializedCatalog);
+  const withCatalog = current.includes(lazyCatalogMarker)
+    ? current
+    : replaceEmbeddedCatalog(current, target, serializedCatalog);
   const updated = withCatalog.includes(startMarker)
     ? replaceEmbeddedBank(withCatalog, target, serializedBank)
     : withCatalog;
   if (updated !== current) writeFileWithRetry(target, updated);
 }
 
-console.log('Synchronized the shared reference catalog and any legacy embedded EPPP bank into both Test Prep Hub runtime modules without rebuilding unrelated packs.');
+console.log('Synchronized any legacy embedded reference catalog and EPPP bank into both Test Prep Hub runtime modules without rebuilding unrelated packs.');

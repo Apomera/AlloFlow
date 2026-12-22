@@ -851,6 +851,56 @@ function testPrepReferencePageLabel(url) {
   return finalSegment.replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+const TEST_PREP_REFERENCE_CATALOG_URL = './test_prep/reference_catalog.json';
+let _testPrepReferenceCatalogState = 'idle';
+let _testPrepReferenceCatalogPromise = null;
+
+function testPrepIsValidReferenceCatalog(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return false;
+  const keys = Object.keys(payload);
+  if (!keys.length) return false;
+  const sample = payload[keys[0]];
+  return Boolean(sample && typeof sample === 'object' && !Array.isArray(sample) && typeof sample.title === 'string');
+}
+
+function testPrepLoadReferenceCatalog(options) {
+  if (typeof TEST_PREP_REFERENCE_CATALOG === 'undefined' || !TEST_PREP_REFERENCE_CATALOG || typeof TEST_PREP_REFERENCE_CATALOG !== 'object') {
+    return Promise.resolve(false);
+  }
+  if (_testPrepReferenceCatalogState === 'ready' || Object.keys(TEST_PREP_REFERENCE_CATALOG).length > 0) {
+    _testPrepReferenceCatalogState = 'ready';
+    return Promise.resolve(true);
+  }
+  if (_testPrepReferenceCatalogPromise) return _testPrepReferenceCatalogPromise;
+  if (typeof fetch !== 'function') {
+    _testPrepReferenceCatalogState = 'error';
+    return Promise.resolve(false);
+  }
+  _testPrepReferenceCatalogState = 'loading';
+  _testPrepReferenceCatalogPromise = testPrepFetchRepoJson(
+    TEST_PREP_REFERENCE_CATALOG_URL,
+    testPrepIsValidReferenceCatalog,
+    options,
+  )
+    .then((payload) => {
+      Object.keys(payload).forEach((key) => {
+        if (testPrepUnsafeKey(key)) return;
+        const entry = payload[key];
+        if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return;
+        TEST_PREP_REFERENCE_CATALOG[key] = entry;
+      });
+      _testPrepReferenceCatalogState = 'ready';
+      _testPrepReferenceCatalogPromise = null;
+      return true;
+    })
+    .catch((error) => {
+      _testPrepReferenceCatalogPromise = null;
+      _testPrepReferenceCatalogState = (error && error.name === 'AbortError') ? 'idle' : 'error';
+      return false;
+    });
+  return _testPrepReferenceCatalogPromise;
+}
+
 function testPrepDescribeReference(reference) {
   const refKey = String(reference || '');
   if (typeof TEST_PREP_REFERENCE_CATALOG !== 'undefined' && Object.prototype.hasOwnProperty.call(TEST_PREP_REFERENCE_CATALOG, refKey)) return TEST_PREP_REFERENCE_CATALOG[refKey];
@@ -5715,6 +5765,8 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
   const [catalogPackLoadState, setCatalogPackLoadState] = React.useState({});
   const [catalogAnnouncement, setCatalogAnnouncement] = React.useState('');
   const [, setCatalogRegistryRevision] = React.useState(0);
+  const [, setReferenceCatalogRevision] = React.useState(0);
+  const referenceCatalogAttemptedRef = React.useRef(false);
   const [questionIndex, setQuestionIndex] = React.useState(0);
   const [selectedChoice, setSelectedChoice] = React.useState(null);
   // New seed per practice set, so each session shows its own choice order.
@@ -6676,6 +6728,22 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
       if (controller) controller.abort();
     };
   }, [isOpen, packManifestRetry, assetFetchTimeoutMs]);
+
+  React.useEffect(() => {
+    if (!isOpen) {
+      referenceCatalogAttemptedRef.current = false;
+      return undefined;
+    }
+    if (tab !== 'library' && tab !== 'practice') return undefined;
+    if (typeof TEST_PREP_REFERENCE_CATALOG !== 'undefined' && TEST_PREP_REFERENCE_CATALOG && Object.keys(TEST_PREP_REFERENCE_CATALOG).length > 0) return undefined;
+    if (referenceCatalogAttemptedRef.current) return undefined;
+    referenceCatalogAttemptedRef.current = true;
+    let cancelled = false;
+    testPrepLoadReferenceCatalog({ timeoutMs: assetFetchTimeoutMs }).then((loaded) => {
+      if (!cancelled && loaded) setReferenceCatalogRevision((rev) => rev + 1);
+    });
+    return () => { cancelled = true; };
+  }, [isOpen, tab, assetFetchTimeoutMs]);
 
   React.useEffect(() => {
     setLearningLibraryState({ identity: selectedLearningLibraryIdentity, status: 'idle', payload: null });

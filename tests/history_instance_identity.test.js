@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -13,18 +14,10 @@ const hostPaths = [
 function identityBlock(source) {
   const startMarker = '// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY';
   const endMarker = '// END ALLO_ARTIFACT_INSTANCE_IDENTITY';
-  const start = source.indexOf(startMarker);
-  const end = source.indexOf(endMarker, start);
-  if (start < 0 || end < 0) throw new Error('Artifact identity block is missing');
-  return source.slice(start, end + endMarker.length);
+  return sliceBetween(source, startMarker, endMarker, { includeEnd: true });
 }
 
-function between(source, startMarker, endMarker) {
-  const start = source.indexOf(startMarker);
-  const end = source.indexOf(endMarker, start);
-  if (start < 0 || end < 0) throw new Error('Expected host block is missing: ' + startMarker);
-  return source.slice(start, end);
-}
+const between = (source, startMarker, endMarker) => sliceBetween(source, startMarker, endMarker);
 
 function loadIdentityApi() {
   let sequence = 0;
@@ -204,7 +197,7 @@ describe('persistent history artifact instance identity', () => {
     };
     const browser = { AlloModules: { StudioResponse: studio }, AlloArtifactIdentity: api };
     const shelf = new Function('window', 'history', 'studentResponses', 'isTeacherMode', '_alloResponseResource',
-      'return ' + between(host.slice(host.indexOf('React.createElement(window.AlloModules.NotebookOverlay,')),
+      'return ' + between(sliceBetween(host, 'React.createElement(window.AlloModules.NotebookOverlay,', null),
         'history: history.map(', ',\n            onSelectEntry:').slice('history: '.length));
     const cards = shelf(browser, history, responses, false, api.responseResource);
     expect(projected).toEqual(['Leaves', 'Roots']);

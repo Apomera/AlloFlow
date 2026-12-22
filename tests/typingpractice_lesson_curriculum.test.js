@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Curriculum invariants for the Typing Practice lesson path (SECTION 2d of
 // stem_lab/stem_tool_typingpractice.js): every generated text uses only the
@@ -10,10 +11,10 @@ import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke
 const source = fs.readFileSync(path.join(process.cwd(), 'stem_lab/stem_tool_typingpractice.js'), 'utf8');
 
 function loadLessonCore() {
-  const kbStart = source.indexOf('  var KB_LAYOUT = [');
-  const kb = source.slice(kbStart, source.indexOf('];', kbStart) + 2);
-  const start = source.indexOf('  // SECTION 2d: LESSON PATH');
-  const end = source.indexOf('  // SECTION 2c: AUDIO CUES');
+  const kbStart = indexOfOrThrow(source, '  var KB_LAYOUT = [');
+  const kb = source.slice(kbStart, indexOfOrThrow(source, '];', { from: kbStart }) + 2);
+  const start = indexOfOrThrow(source, '  // SECTION 2d: LESSON PATH');
+  const end = indexOfOrThrow(source, '  // SECTION 2c: AUDIO CUES');
   if (kbStart < 0 || start < 0 || end < start) throw new Error('Lesson section not found');
   const body = source.slice(start, end);
   const names = [...body.matchAll(/^  (?:function|var) ([A-Za-z_][A-Za-z0-9_]*)/gm)].map((m) => m[1]);
@@ -177,7 +178,7 @@ describe('Typing Practice lesson curriculum', () => {
   });
 
   it('replaces the fixed sample pools with generated text in the drill catalog', () => {
-    const catalog = source.slice(source.indexOf('  var DRILLS = {'), source.indexOf('  var TIER_ORDER = ['));
+    const catalog = source.slice(indexOfOrThrow(source, '  var DRILLS = {'), indexOfOrThrow(source, '  var TIER_ORDER = ['));
     expect(catalog).not.toMatch(/samples: \[/);
     expect(catalog).toContain("'lesson': {");
     expect(source).toContain('function typingPracticeDrillText(state, drill)');

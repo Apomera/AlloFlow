@@ -1383,6 +1383,36 @@ const STARTER_EDU_STEM_LEXICONS = Object.freeze({
  * accessibility acronyms. Returns a fresh shallow object for supported base
  * languages ('en') and {} for unsupported languages. Never applied automatically.
  */
+const MAINE_K12_ADA_LEXICONS = Object.freeze({
+  en: Object.freeze({
+    ...STARTER_EDU_STEM_LEXICONS.en,
+    FERPA: 'FER-puh',
+    'PDF/UA': 'P D F U A',
+    PPS: 'P P S',
+    USM: 'U S M',
+    SMCC: 'S M C C',
+    MECDHH: 'M E C D H H',
+    GBSD: 'G B S D',
+    FPAE: 'F P A E',
+    FPPS: 'F P P S',
+    Deering: 'DEER-ing',
+    Casco: 'KAS-koh',
+    Kennebec: 'KEN-uh-bek',
+    Presumpscot: 'pri-SUMP-skut',
+    'Peaks Island': 'PEEKS Island',
+    Lyseth: 'LY-seth',
+    Reiche: 'RY-kee',
+  }),
+});
+
+function getDefaultAcronymAndPlaceLexicon(lang = 'en') {
+  const base = String(lang == null ? 'en' : lang).trim().toLowerCase().split(/[-_]/)[0];
+  const preset = Object.prototype.hasOwnProperty.call(MAINE_K12_ADA_LEXICONS, base)
+    ? MAINE_K12_ADA_LEXICONS[base]
+    : null;
+  return preset ? { ...preset } : {};
+}
+
 function getStarterEduStemLexicon(lang = 'en') {
   const base = String(lang == null ? 'en' : lang).trim().toLowerCase().split(/[-_]/)[0];
   const preset = Object.prototype.hasOwnProperty.call(STARTER_EDU_STEM_LEXICONS, base)
@@ -1470,7 +1500,9 @@ function buildSsmlSnippet(segments, { lang = 'en-US', lexicon = null, pauseMs = 
   }
   const resolvedLexicon = lexicon === 'edu-stem'
     ? Object.entries(getStarterEduStemLexicon(safeLang)).map(([term, alias]) => ({ term, alias, caseSensitive: true }))
-    : lexicon;
+    : (lexicon === 'maine-k12-ada'
+      ? Object.entries(getDefaultAcronymAndPlaceLexicon(safeLang)).map(([term, alias]) => ({ term, alias, caseSensitive: /^[A-Z/]+$/.test(term) }))
+      : lexicon);
   const clampedPause = Math.max(0, Math.min(3000, Math.round(Number(pauseMs) || 0)));
   const body = (Array.isArray(segments) ? segments : [])
     .filter((s) => s && String(s.text || '').trim())
@@ -1494,4 +1526,4 @@ function buildSsmlSnippet(segments, { lang = 'en-US', lexicon = null, pauseMs = 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<speak version="1.1" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${xmlEscapeSsml(safeLang)}">\n${body}\n</speak>\n`;
 }
 
-module.exports={assessSourceCoverage,LABELS,normalizeLanguage,voiceCatalog,selectVoice,planDocument,routePlan,kokoroVoiceIds,sanitizePiperVoiceConfigJson,getStarterEduStemLexicon,applyPronunciationLexicon,buildSsmlSnippet};
+module.exports={assessSourceCoverage,LABELS,normalizeLanguage,voiceCatalog,selectVoice,planDocument,routePlan,kokoroVoiceIds,sanitizePiperVoiceConfigJson,getStarterEduStemLexicon,getDefaultAcronymAndPlaceLexicon,applyPronunciationLexicon,buildSsmlSnippet};

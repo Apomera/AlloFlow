@@ -16,6 +16,7 @@ function _ensurePhaseKInlineA11yCss() {
     ].join('\n');
     document.head.appendChild(style);
 }
+try { _ensurePhaseKInlineA11yCss(); } catch (_) {}
 
 // A random ID (no name in it) kept with this student's saves, so a teacher's private dashboard notes find them again.
 const _alloStudentFileId = (nickname, adopt) => {

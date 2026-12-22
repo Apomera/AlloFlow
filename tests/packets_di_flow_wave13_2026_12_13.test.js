@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const read = (rel) => readFileSync(resolve(process.cwd(), rel), 'utf8');
 const wait = (ms = 25) => new Promise((r) => setTimeout(r, ms));
@@ -135,8 +136,8 @@ describe('1. Offline Sound & Word Teaching Deck DI parity (buildOfflineTeachHtml
 describe('2. 4-Day Vocabulary Week Teacher Launch Guide DI upgrade (packets-vocab.js)', () => {
   it('includes inline tally boxes, 4-step Fix-a-Miss box, and printable paper session log in buildTeacherWeekGuideHtml', () => {
     const src = read('packets-vocab.js');
-    const start = src.indexOf('var buildTeacherWeekGuideHtml = function');
-    const end = src.indexOf('var buildDay3HalfPageHtml = function', start);
+    const start = indexOfOrThrow(src, 'var buildTeacherWeekGuideHtml = function');
+    const end = indexOfOrThrow(src, 'var buildDay3HalfPageHtml = function', { from: start });
     expect(start).toBeGreaterThan(0);
     expect(end).toBeGreaterThan(start);
     const fnSrc = src.slice(start, end);

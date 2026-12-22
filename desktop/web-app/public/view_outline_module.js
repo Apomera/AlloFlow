@@ -867,7 +867,7 @@ function OutlineView(props) {
       onClick: function () {
         outlineAudio.playFrom(bIdx);
       },
-      className: `min-h-9 px-2.5 py-1 rounded-full text-xs font-bold border ${bActive ? 'bg-amber-300 border-amber-600 text-slate-950' : 'bg-white border-amber-300 text-slate-700 hover:bg-amber-100'}`
+      className: `min-h-11 px-2.5 py-1 rounded-full text-xs font-bold border ${bActive ? 'bg-amber-300 border-amber-600 text-slate-950' : 'bg-white border-amber-300 text-slate-700 hover:bg-amber-100'}`
     }, b?.title || 'Section ' + (bi + 1));
   }))), isTeacherMode && isEditingOutline && !isInteractiveMap && !isInteractiveVenn && !isVennPlaying && /*#__PURE__*/React.createElement("p", {
     role: "status",

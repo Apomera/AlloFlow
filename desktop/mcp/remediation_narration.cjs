@@ -355,6 +355,51 @@ function saveCompletion(file, fingerprint, result) {
   fs.mkdirSync(path.dirname(file),{recursive:true});atomic(file,JSON.stringify({version:1,fingerprint,result,artifacts}));
 }
 
+function resolveNarrationLexicon(lexiconOpt, language) {
+  if (lexiconOpt === false || lexiconOpt === 'none') return null;
+  const safeLang = String(language || 'en').trim() || 'en';
+  if (lexiconOpt === 'edu-stem') return Planner.getStarterEduStemLexicon(safeLang);
+  if (lexiconOpt === 'maine-k12-ada' || lexiconOpt === undefined || lexiconOpt === null) {
+    return Planner.getDefaultAcronymAndPlaceLexicon(safeLang);
+  }
+  return typeof lexiconOpt === 'object' ? lexiconOpt : null;
+}
+
+function prepareSegmentSpeechText(text, { language = 'en', lexicon } = {}) {
+  const raw = String(text == null ? '' : text);
+  const resolved = resolveNarrationLexicon(lexicon, language);
+  if (!resolved) return { text: raw, replacements: 0 };
+  const entries = Array.isArray(resolved)
+    ? resolved
+    : Object.entries(resolved).map(([term, alias]) => ({
+      term,
+      alias,
+      caseSensitive: /^[A-Z0-9/]+$/.test(term),
+    }));
+  return Planner.applyPronunciationLexicon(raw, entries, { mode: 'plain' });
+}
+
+function buildNarrationSsml(segments, { lang = 'en-US', lexicon, pauseMs = 350 } = {}) {
+  let safeLang = 'en-US';
+  try {
+    const norm = Planner.normalizeLanguage(lang);
+    safeLang = norm && norm !== 'auto' ? norm : 'en-US';
+  } catch (_) {
+    safeLang = 'en-US';
+  }
+  const resolved = resolveNarrationLexicon(lexicon, safeLang);
+  const entries = Array.isArray(resolved)
+    ? resolved
+    : (resolved
+      ? Object.entries(resolved).map(([term, alias]) => ({
+        term,
+        alias,
+        caseSensitive: /^[A-Z0-9/]+$/.test(term),
+      }))
+      : null);
+  return Planner.buildSsmlSnippet(segments, { lang: safeLang, lexicon: entries, pauseMs });
+}
+
 function clipCachePath(stateDir,runtimeHash,mode,segment,route) {
   const namespace=hash(JSON.stringify({runtimeHash,implementationHash:IMPLEMENTATION_HASH,mode,sampleRate:24000,speed:1,version:4}));
   return path.join(stateDir,'narration-cache','clips-v1',namespace,hash(JSON.stringify({text:segment.text,provider:route.provider,language:route.language,voice:route.voice})));
@@ -679,7 +724,10 @@ async function narrate(o) {
     for(let i=0;i<plan.segments.length;i++) {
       if(o.signal?.aborted)throw Error('Narration cancelled');
       if(wallController?.signal?.aborted)throw Error('Narration timed out');
-      const seg=plan.segments[i];const route=routing.routes[i];const stem=clipCachePath(o.stateDir,runtimeHash,mode,seg,route);fs.mkdirSync(path.dirname(stem),{recursive:true});const wav=stem+'.wav', mp3=stem+'.mp3',meta=stem+'.json';
+      const rawSeg=plan.segments[i];const route=routing.routes[i];
+      const lexRes=prepareSegmentSpeechText(rawSeg.text,{language:route.language,lexicon:o.lexicon});
+      const seg=lexRes.replacements>0?{...rawSeg,text:lexRes.text}:rawSeg;
+      const stem=clipCachePath(o.stateDir,runtimeHash,mode,seg,route);fs.mkdirSync(path.dirname(stem),{recursive:true});const wav=stem+'.wav', mp3=stem+'.mp3',meta=stem+'.json';
       let info=readClipCache(stem);const reused=!!info;
       if(!reused) {
         let last;
@@ -940,4 +988,4 @@ async function narrate(o) {
     return result;
   } finally {clearTimeout(wallTimer);o.signal?.removeEventListener('abort',abort);if(context)await context.close().catch(()=>{});if(ownsBrowser&&browser)await browser.close().catch(()=>{});}
 }
-module.exports={narrate,preflight,clipCachePath,readClipCache,pruneClipCache,loadVerifiedLameJs,LAMEJS_SHA256,narrationRuntimeHash,completionFingerprint,loadCompletion,saveCompletion,normalizeClip,ASSETS,wavInfo,mergeWavs,mp3DurationFromBytes,voiceCatalog:Planner.voiceCatalog,normalizeLanguage:Planner.normalizeLanguage,accessibleLanguages:Object.keys(Planner.LABELS)};
+module.exports={narrate,preflight,prepareSegmentSpeechText,buildNarrationSsml,resolveNarrationLexicon,clipCachePath,readClipCache,pruneClipCache,loadVerifiedLameJs,LAMEJS_SHA256,narrationRuntimeHash,completionFingerprint,loadCompletion,saveCompletion,normalizeClip,ASSETS,wavInfo,mergeWavs,mp3DurationFromBytes,voiceCatalog:Planner.voiceCatalog,normalizeLanguage:Planner.normalizeLanguage,accessibleLanguages:Object.keys(Planner.LABELS)};

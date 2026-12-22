@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // AlloFlow Packets as a site of its own (2026-11-23): dev-tools/build_packets_site.cjs copies the Packets pages and what
 // they load into one folder with a _headers file. This builds the whole folder (about 400 MB, some seconds) into a temp
@@ -38,7 +39,7 @@ const rulesFor = (text, route) => {
   const at = lines.indexOf(route);
   if (at < 0) return null;
   const out = {};
-  for (let i = at + 1; i < lines.length && /^\s/.test(lines[i]); i++) { const t = lines[i].trim(); const c = t.indexOf(':'); out[t.slice(0, c)] = t.slice(c + 1).trim(); }
+  for (let i = at + 1; i < lines.length && /^\s/.test(lines[i]); i++) { const t = lines[i].trim(); const c = indexOfOrThrow(t, ':'); out[t.slice(0, c)] = t.slice(c + 1).trim(); }
   return out;
 };
 const policy = (value) => Object.fromEntries(value.split(',').map((s) => s.trim().split('=')));

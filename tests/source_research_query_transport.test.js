@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
-import { indexOfOrThrow, sliceTopLevelBlock } from './helpers/host_source.js';
+import { indexOfOrThrow, sliceBetween, sliceTopLevelBlock } from './helpers/host_source.js';
 
 const TOPIC = 'photosynthesis';
 const PRIVATE_MARKER = 'SYNTHETIC_PRIVATE_DOCUMENT_4812';
@@ -193,7 +193,7 @@ describe('source research query transport', () => {
     // The bridge asks the host whether a Gemini key is in effect (_alloEffectiveGeminiApiKey). The real
     // helper and the host functions and constants it reads are cut from the same file; a missing anchor throws.
     const file = 'AlloFlowANTI.txt';
-    const line = (anchor) => { const at = indexOfOrThrow(hostSource, anchor, { file }); return hostSource.slice(at, hostSource.indexOf('\n', at) + 1); };
+    const line = (anchor) => sliceBetween(hostSource, anchor, '\n', { file, includeEnd: true });
     const block = (anchor) => sliceTopLevelBlock(hostSource, anchor, { file });
     const geminiKeyHelpers = [
       line('const ALLO_QR_PACK_PARAM = '), line('const ALLO_QR_STUDENT_AI_CONFIG_KEY = '), line('const apiKey = "";'),

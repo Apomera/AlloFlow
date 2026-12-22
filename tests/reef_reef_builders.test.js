@@ -32,7 +32,7 @@ describe('reef builder registry', () => {
       expect(S.info(id).portrait.dir.every(Number.isFinite), id).toBe(true);
       expect(() => S.createSchool(T, id, 4)).toThrow();
     }
-    const at = S.ids.indexOf('acropora_millepora');
+    const at = S.ids.indexOf('acropora_millepora'); // allow-raw-slice: array indexOf
     expect(S.ids.slice(at + 1, at + 5)).toEqual(IDS);
   });
 });

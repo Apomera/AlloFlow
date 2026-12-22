@@ -1,13 +1,14 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Clips a teacher hears in the Word Sounds preview used to live only in the tab, so the student copy,
 // Word Practice and the take-home file generated (or dropped) the same audio again. The preview now
 // saves them into the lesson's clip map, teachers only, without overriding a recording or the budget.
 const MODULE = readFileSync('word_sounds_module.js', 'utf8');
 const core = new Function(readFileSync('word_sounds_core.js', 'utf8') + '\nreturn createWordSoundsCore();')();
-const start = MODULE.indexOf('    const packHeardWordSoundsClip = async');
-const end = MODULE.indexOf('    const WordSoundsReviewPanel = (props) => {', start);
+const start = indexOfOrThrow(MODULE, '    const packHeardWordSoundsClip = async');
+const end = indexOfOrThrow(MODULE, '    const WordSoundsReviewPanel = (props) => {', { from: start });
 const helpers = new Function('WS_CORE', MODULE.slice(start, end) + '\nreturn { packHeardWordSoundsClip, mergeHeardWordSoundsClips };')(core);
 
 // The pack only accepts bytes that start like real audio (here an ID3-tagged MP3).
@@ -87,7 +88,7 @@ describe('Word Sounds saves clips the teacher heard', () => {
   it('only teachers save into the class lesson, and handleAudio offers clips through a guarded ref', () => {
     expect(MODULE).toContain('const canSaveHeardClips = !!isTeacherMode && !isProbeMode && !isParentMode && typeof setWsPreloadedWords === "function" && !wsStudentDeviceVoiceOnly();');
     expect(MODULE).toContain('heardClipSinkRef.current = canSaveHeardClips ?');
-    const audio = MODULE.slice(MODULE.indexOf('      const handleAudio = React.useCallback('), MODULE.indexOf('      const handleManualAudio = React.useCallback('));
+    const audio = MODULE.slice(indexOfOrThrow(MODULE, '      const handleAudio = React.useCallback('), indexOfOrThrow(MODULE, '      const handleManualAudio = React.useCallback('));
     // 2026-11-18: four since the word audio shards (2026-11-15): a clip from the shard cache and a fetched shard clip are
     // offered the same guarded way as a new and a retried TTS clip.
     expect(audio.match(/typeof heardClipSinkRef !== "undefined" && heardClipSinkRef\.current/g)).toHaveLength(4);

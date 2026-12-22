@@ -1265,7 +1265,7 @@ function PdfDiagnosticsLog(props) {
           title={t('pdf_audit.diag.forget_caches_title') || 'Forget cached audit/remediation results so the next run is fully fresh (diagnostics)'}
         >{cachesState || ('🧹 ' + (t('pdf_audit.diag.forget_caches') || 'Forget caches'))}</button>
         <button type="button" onClick={_diagnosticBundle} disabled={bundleBusy} className="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 text-xs" title={__t("pdf_audit.ui.download_a_privacy_safe_developer_diagnostic", "Download a privacy-safe developer diagnostic bundle")}>{bundleBusy ? 'Building...' : (bundleState || __t("pdf_audit.ui.diagnostic_bundle", "Diagnostic bundle"))}</button>
-        <button type="button" onClick={() => setOpen(false)} className="ml-auto px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs" aria-label={t('pdf_audit.diag.close_aria') || 'Close diagnostics log'}>{t('pdf_audit.diag.close') || 'Close'}</button>
+        <button type="button" onClick={() => setOpen(false)} className="ms-auto px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs" aria-label={t('pdf_audit.diag.close_aria') || 'Close diagnostics log'}>{t('pdf_audit.diag.close') || 'Close'}</button>
       </div>
       {(panelNote || bundleFallback) && (
         <div className="px-3 py-2 border-t border-slate-700 text-xs text-slate-200" role="status">

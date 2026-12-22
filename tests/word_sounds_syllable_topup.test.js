@@ -17,6 +17,7 @@ const LANE = vi.hoisted(() => {
   return { dir, owned };
 });
 import { loadModal, mount as mountPlayer, unmountAll, click as clickPlayer, settle, act as playerAct } from './helpers/word_sounds_present_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 if (LANE.owned) delete process.env.LANE_DIR;
 
 const require = createRequire(import.meta.url);
@@ -507,8 +508,8 @@ describe('the player', () => {
 describe('the take-home file', () => {
   const loadLoader = () => { delete window.AlloWordSoundsTakeHome; new Function(readFileSync('word_sounds_take_home_loader.js', 'utf8'))(); return window.AlloWordSoundsTakeHome; };
   // The two helpers the player wraps the builder with, as written in the module.
-  const start = moduleSource.indexOf('      const takeHomeAdapters = (lib) =>');
-  const end = moduleSource.indexOf('      const takeHomeLesson = async', start);
+  const start = indexOfOrThrow(moduleSource, '      const takeHomeAdapters = (lib) =>');
+  const end = indexOfOrThrow(moduleSource, '      const takeHomeLesson = async', { from: start });
   const helpers = new Function('WS_CORE', moduleSource.slice(start, end) + '\nreturn { takeHomeAdapters, takeHomeOwn };');
 
   it('builds each activity from the words that activity uses and does not report the others as problems', () => {

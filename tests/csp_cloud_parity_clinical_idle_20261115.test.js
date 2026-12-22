@@ -31,7 +31,7 @@ function parseHeadersBlock(rawHeaders, routeHeader) {
       continue;
     }
     if (inBlock) {
-      const idx = trimmed.indexOf(':');
+      const idx = trimmed.indexOf(':'); // allow-raw-slice: key:value split guarded by idx > 0
       if (idx > 0) {
         out[trimmed.slice(0, idx).trim()] = trimmed.slice(idx + 1).trim();
       }
@@ -147,7 +147,7 @@ describe('CSP enforced & Report-Only parity across Cloudflare Pages and Firebase
         .map((part) => part.trim())
         .filter(Boolean)
         .map((part) => {
-          const spaceIdx = part.indexOf(' ');
+          const spaceIdx = part.indexOf(' '); // allow-raw-slice: token split guarded by spaceIdx > 0
           return spaceIdx > 0 ? [part.slice(0, spaceIdx), part.slice(spaceIdx + 1)] : [part, ''];
         })
     );

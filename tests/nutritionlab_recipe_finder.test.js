@@ -1,13 +1,10 @@
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient } from './helpers/stem_widgets_smoke_harness.js';
 
 const source = fs.readFileSync('stem_lab/stem_tool_nutritionlab.js', 'utf8');
-function slice(start, end) {
-  const first = source.indexOf(start), last = source.indexOf(end, first);
-  if (first < 0 || last < first) throw new Error('Missing recipe source boundary: ' + start);
-  return source.slice(first, last);
-}
+const slice = (start, end) => sliceBetween(source, start, end, { file: 'stem_lab/stem_tool_nutritionlab.js' });
 const { Box, Library, query, matches } = new Function('R_NL', 'nlH', '__alloNLT',
   slice('  var _nlInkCache', '  // DATA') +
   slice('  function nl_today()', '  function nlNEDABanner(') +

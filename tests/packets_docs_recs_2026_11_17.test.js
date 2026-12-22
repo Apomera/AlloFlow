@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (file) => readFileSync(file, 'utf8');
@@ -32,9 +33,9 @@ const PROMISES = /\b(?:safe|safely|safety|safer|unsafe|secure|securely|security|
 // The body of packetCsv in the loader, as text: the columns and the trailer keys are read from it, not copied here.
 const loaderText = read(LOADER);
 const csvBody = (() => {
-  const start = loaderText.indexOf('function packetCsv(result) {');
+  const start = indexOfOrThrow(loaderText, 'function packetCsv(result) {');
   expect(start, 'packetCsv in the loader').toBeGreaterThan(0);
-  const end = loaderText.indexOf('\n  function ', start + 10);
+  const end = indexOfOrThrow(loaderText, '\n  function ', { from: start + 10 });
   return loaderText.slice(start, end);
 })();
 const csvColumns = () => {
@@ -54,7 +55,7 @@ describe('the About page', () => {
     expect(meta.getAttribute('content')).toBe(CSP);
     expect(parse(GUIDE).querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')).toBe(CSP);
     const head = [...doc.head.children];
-    expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META')).toBe(true);
+    expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META')).toBe(true); // allow-raw-slice: array index lookup
     expect(doc.querySelector('meta[name="referrer"]').getAttribute('content')).toBe('no-referrer');
     expect(doc.querySelectorAll('style').length).toBe(0);
     for (const script of doc.querySelectorAll('script')) {
@@ -222,7 +223,7 @@ describe('the IT guide, 2026-11-17', () => {
 
 describe('the file format document', () => {
   const md = read(FORMATS);
-  const columnTable = md.slice(md.indexOf('The columns, in order:'), md.indexOf('The trailer lines start with'));
+  const columnTable = md.slice(indexOfOrThrow(md, 'The columns, in order:'), indexOfOrThrow(md, 'The trailer lines start with'));
 
   it('names every CSV column the engine writes, in the order it writes them', () => {
     const columns = csvColumns();

@@ -1343,7 +1343,7 @@ function GroupSessionModal(props) { if (props && typeof props.t === 'function') 
                                                 `}
                                                 title={res.title || _alloS2T("misc_panels.ui.untitled", "Untitled")}
                                             >
-                                                <div className="absolute top-1 right-1 text-slate-600 hover:text-slate-900">
+                                                <div className="absolute top-1 end-1 text-slate-600 hover:text-slate-900">
                                                     <GripVertical size={14} />
                                                 </div>
                                                 <div className="absolute -top-2 -left-2 bg-slate-600 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow">
@@ -3772,7 +3772,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                                 </span>
                                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                                     <span>{targetStandards.length > 0 ? `${targetStandards.length} ${t('universal.summary_selected') || 'selected'}` : (t('common.none') || 'None')}</span>
-                                    <span className="inline-block text-slate-400 transition-transform group-open/sgstd:rotate-180" aria-hidden="true">▾</span>
+                                    <span className="inline-block text-slate-600 transition-transform group-open/sgstd:rotate-180" aria-hidden="true">▾</span>
                                 </span>
                             </summary>
                             <div className="pt-2">
@@ -4903,7 +4903,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                             };
                             if (cleanLine.startsWith('> ')) {
                                 return (
-                                   <div key={i} className={`border-s-4 p-3 my-1 italic rounded-r-lg text-sm ${isContrast ? 'border-yellow-400 bg-black text-yellow-200' : isDark ? 'border-indigo-400 bg-slate-800/80 text-slate-200' : 'border-slate-300 bg-slate-50 text-slate-600'}`}>
+                                   <div key={i} className={`border-s-4 p-3 my-1 italic rounded-e-lg text-sm ${isContrast ? 'border-yellow-400 bg-black text-yellow-200' : isDark ? 'border-indigo-400 bg-slate-800/80 text-slate-200' : 'border-slate-300 bg-slate-50 text-slate-600'}`}>
                                      {formatText(cleanLine.substring(1).trim())}
                                    </div>
                                 );

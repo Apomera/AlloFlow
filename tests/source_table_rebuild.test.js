@@ -5,10 +5,10 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { sliceBetween } from './helpers/anchored_slice.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const SRC = readFileSync(process.env.ALLO_PIPELINE_SOURCE || resolve('doc_pipeline_source.jsx'), 'utf8');
-const fnOf = (name) => { const i = SRC.indexOf('function ' + name + '('); return SRC.slice(i, SRC.indexOf('\n}\n', i) + 3); };
+const fnOf = (name) => { const i = indexOfOrThrow(SRC, 'function ' + name + '('); return SRC.slice(i, indexOfOrThrow(SRC, '\n}\n', { from: i }) + 3); };
 const measure = sliceBetween(SRC, 'function _alloRuledTablesOnPage(', '// _computeStructuralFidelityNotes: compares the SOURCE text');
 const { ruled, tagged, byId, dataGrid, rebuild } = new Function(
   [fnOf('_alloJoinOrderedTextItems'), fnOf('_validateTableGrid'), fnOf('_emitAccessibleTableHtml'), measure].join('\n')

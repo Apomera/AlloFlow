@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 const require = createRequire(import.meta.url);
 const factory = require('../runtime_assets/document/dompurify-3.4.17/purify.min.js');
 const purifier = factory.sanitize ? factory : factory(window);
@@ -15,7 +16,7 @@ function loaderFixture(kind, initial, replacement) {
   const boundaries = kind === 'sheet' ? ['  var _sheetJsPromise =', '  const convertXlsxToMarkdownTables =']
     : kind === 'backup' ? ['const _BUILDER_BACKUP_MAX_BYTES =', 'function _builderSanitizeBackupDocument(']
     : ['  var _domPurifyPromise =', '  // Best-effort warm-up at module init'];
-  const start = source.indexOf(boundaries[0]), end = source.indexOf(boundaries[1], start);
+  const start = indexOfOrThrow(source, boundaries[0]), end = indexOfOrThrow(source, boundaries[1], { from: start });
   if (start < 0 || end <= start) throw Error('Missing loader boundary');
   const target = { setTimeout, clearTimeout }, scripts = [];
   target[kind === 'sheet' ? 'XLSX' : 'DOMPurify'] = initial;
@@ -90,8 +91,8 @@ describe('reviewed document dependency security updates', () => {
   it('uses the actual raw HTML settings to remove active content and preserve semantic tables', () => {
     window.DOMPurify = purifier;
     const source = readFileSync('doc_pipeline_source.jsx', 'utf8');
-    const start = source.indexOf('var _domPurifyPromise = null;');
-    const end = source.indexOf('// Best-effort warm-up at module init', start);
+    const start = indexOfOrThrow(source, 'var _domPurifyPromise = null;');
+    const end = indexOfOrThrow(source, '// Best-effort warm-up at module init', { from: start });
     const sanitize = new Function('warnLog', source.slice(start, end) + '\nreturn _sanitizeRawHtmlBlock;')(() => {});
     const output = sanitize('<h2>Lesson</h2><table><caption>Results</caption><tr><th scope="col">Name</th><td>Sample</td></tr></table><a href="java&#x09;script:synthetic()">Link</a><img src="x" onerror="synthetic()"><svg><foreignObject><p onclick="synthetic()">unsafe</p></foreignObject></svg><script>synthetic()</script>');
     const doc = new DOMParser().parseFromString(output, 'text/html');

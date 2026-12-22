@@ -5,6 +5,7 @@ import { webcrypto } from 'node:crypto';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
 import { core } from './helpers/word_sounds_core.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // "Add up results" (packets-results.html): the page that reads the results files students hand back.
 // Part 1 runs the reader (packets_results_reader.js) on files made by the real writer, the take-home
@@ -318,7 +319,7 @@ describe('the reader: math fact practice', () => {
       .toEqual([['practice', 'Math facts', [['2026-11-10', 90, '9 of 10 on the first try', null], ['2026-11-12', 92, '11 of 12 on the first try', 4]]]]);
     const summary = reader.parseCsv(reader.summaryCsv(heron.sessions.map((session) => ({ learner: 'BlueHeron7', session }))).slice(1));
     const head = summary[0];
-    expect(summary.slice(1).map((row) => ['measure', 'score', 'score_unit', 'first_try_pct'].map((name) => row[head.indexOf(name)]))).toEqual([['practice', '', '', '90'], ['practice', '', '', '92']]);
+    expect(summary.slice(1).map((row) => ['measure', 'score', 'score_unit', 'first_try_pct'].map((name) => row[head.indexOf(name)]))).toEqual([['practice', '', '', '90'], ['practice', '', '', '92']]); // allow-raw-slice: array index lookup
   });
 });
 
@@ -719,7 +720,7 @@ describe('parity with the dashboard importer (student_analytics_module.js)', () 
   beforeAll(() => {
     const analytics = read('student_analytics_module.js');
     const cut = (start, end) => {
-      const a = analytics.indexOf(start), b = analytics.indexOf(end, a + start.length);
+      const a = indexOfOrThrow(analytics, start), b = indexOfOrThrow(analytics, end, { from: a + start.length });
       if (a < 0 || b < 0) throw new Error('not found in the dashboard module: ' + start);
       return analytics.slice(a, b);
     };
@@ -926,7 +927,7 @@ describe('the page as files', () => {
     expect(CSP).toContain("connect-src 'none'");
     expect(CSP).not.toMatch(/unsafe|\*|blob:|https?:/);
     const head = [...doc.head.children];
-    expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META')).toBe(true);
+    expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META')).toBe(true); // allow-raw-slice: array index lookup
     expect(doc.querySelector('meta[name="referrer"]').getAttribute('content')).toBe('no-referrer');
   });
 
@@ -1060,7 +1061,7 @@ describe('the page as files', () => {
     const css = read('packets-results.css');
     expect(css).not.toMatch(/:root|--[\w-]+\s*:/);
     expect(css.match(/font-family:[^;]+;/g).every((rule) => rule === 'font-family: var(--font);')).toBe(true);
-    const screen = css.slice(0, css.indexOf('@media print'));
+    const screen = css.slice(0, indexOfOrThrow(css, '@media print'));
     expect(screen.match(/#[0-9a-f]{3,8}\b/gi)).toBeNull();
     for (const name of new Set(css.match(/var\(--[\w-]+\)/g))) expect(read('packets.css'), name).toContain(name.slice(4, -1) + ':');
     // The classes the page borrows from packets.css exist there.
@@ -1112,7 +1113,7 @@ describe('the page as files', () => {
 
   it('ships eight sample files that are real results files with made-up code names', async () => {
     const script = read('packets-results.js');
-    const block = script.slice(script.indexOf('// BEGIN SAMPLE FILES'), script.indexOf('// END SAMPLE FILES'));
+    const block = script.slice(indexOfOrThrow(script, '// BEGIN SAMPLE FILES'), indexOfOrThrow(script, '// END SAMPLE FILES'));
     const files = new Function(block.replace(/^.*\n/, '') + '\nreturn SAMPLE_FILES;')();
     expect(files).toHaveLength(8);
     const sessions = [];
@@ -1992,7 +1993,7 @@ describe('the page: take it with you', () => {
     expect(page.$('print-head').textContent).toMatch(/^AlloFlow Packets: Add up results\. RedFox3\. Printed /);
     // The print sheet: black on white, no controls, the header line shown.
     const css = read('packets-results.css');
-    const print = css.slice(css.indexOf('@media print'));
+    const print = css.slice(indexOfOrThrow(css, '@media print'));
     expect(print).toMatch(/\.top, \.proof, \.skip, \.foot, \.no-print[^{]*\{ display: none !important; \}/);
     expect(print).toMatch(/\.print-only \{ display: block; \}/);
     expect(print).toMatch(/html, body \{ background: #ffffff; color: #000000;/);
@@ -2206,7 +2207,7 @@ describe('reading tools used on a check (T7 D2)', () => {
 
     const analytics = read('student_analytics_module.js');
     const cut = (start, end) => {
-      const a = analytics.indexOf(start), b = analytics.indexOf(end, a + start.length);
+      const a = indexOfOrThrow(analytics, start), b = indexOfOrThrow(analytics, end, { from: a + start.length });
       if (a < 0 || b < 0) throw new Error('not found in the dashboard module: ' + start);
       return analytics.slice(a, b);
     };
@@ -2431,10 +2432,10 @@ describe('reading tools used on a check (T7 D2)', () => {
     // 3. Print CSS hides .scroll-cue and clears wide-table scroll shadow in both light and dark OS themes.
     const resultsCss = readFileSync('packets-results.css', 'utf8');
     const sharedCss = readFileSync('packets.css', 'utf8');
-    const resultsPrint = resultsCss.slice(resultsCss.indexOf('@media print'));
+    const resultsPrint = resultsCss.slice(indexOfOrThrow(resultsCss, '@media print'));
     expect(resultsPrint).toMatch(/\.scroll-cue\b[^}]*display:\s*none\s*!important/);
     expect(resultsPrint).toMatch(/\.table-scroll\.is-wide\s*\{\s*background:\s*#ffffff\s*!important/);
-    const sharedPrint = sharedCss.slice(sharedCss.indexOf('@media print'));
+    const sharedPrint = sharedCss.slice(indexOfOrThrow(sharedCss, '@media print'));
     expect(sharedPrint).toMatch(/--scroll-shadow:\s*transparent/);
   });
 });

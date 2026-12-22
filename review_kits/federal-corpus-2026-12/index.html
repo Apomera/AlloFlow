@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Federal &amp; Multilingual Public Corpus (Pilot) — AlloFlow Accessibility Pilot</title>
 <style>
   :root{--brand:#0f2942;--ink:#0f172a;--muted:#475569;--border:#cbd5e1;--bg:#f8fafc;--focus:#0b57d0;--focus-dark:#ffd166;}
@@ -53,7 +53,7 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <header><div class="wrap">
   <h1>Federal &amp; Multilingual Public Corpus (Pilot) — Accessible Document Pilot</h1>
-  <p style="margin:0;color:#ffffff">9 portable PDF/UA-1 runs (6 w/ Large Print 18pt, Braille .brf Grade 1 &amp; Markdown; 3 newly rebuilt born-digital 09/10/12 passing veraPDF ua1 0/0) + 4 OCR-pending sources (human AT review required).</p>
+  <p style="margin:0;color:#ffffff">10 portable PDF/UA-1 runs (6 w/ Large Print 18pt, Braille .brf Grade 1 &amp; Markdown; 09/10/12 + 11 draft OCR passing veraPDF ua1 0/0) + 3 non-Latin RTL sources pending OCR packs (human AT review required).</p>
   <nav aria-label="Portal views" style="margin-top:0.85rem;display:flex;gap:0.5rem;flex-wrap:wrap">
     <a href="BEFORE_AFTER_DEMO.html" style="background:#fff;color:#0f2942;padding:0.42rem 0.85rem;border-radius:8px;font-weight:700;text-decoration:none;font-size:0.86rem">Side-by-Side &amp; Screen-Reader Viewer</a>
     <a href="REQUEST_ACCESSIBLE_COPY.html" style="background:#1e293b;color:#fff;border:1px solid rgba(255,255,255,0.65);padding:0.42rem 0.85rem;border-radius:8px;font-weight:700;text-decoration:none;font-size:0.86rem">Request Accessible Copy (28 CFR &sect; 35.160)</a>
@@ -61,8 +61,8 @@
 </div></header>
 <main id="main-content">
   <section class="kpis" aria-label="Pilot metrics">
-    <div class="kpi"><strong>13</strong><span>Documents (4 unverified)</span></div>
-    <div class="kpi"><strong>0 Known Failed</strong><span>veraPDF PDF/UA-2 (9/13 checked, 446,554 passed)</span></div>
+    <div class="kpi"><strong>13</strong><span>Documents (3 unverified)</span></div>
+    <div class="kpi"><strong>0 Known Failed</strong><span>veraPDF PDF/UA-1 (10/13 checked, 466,408 passed)</span></div>
     
   </section>
   <div class="filter-bar">
@@ -258,20 +258,14 @@
           <a href="BEFORE_AFTER_DEMO.html?doc=10_irs_f1040_1913_scan">Side-by-Side<span class="sr-only"> — IRS Form 1040 (1913 Historical Scan)</span></a>
         </td>
       </tr>
-      <tr data-q="irs form 1040 (1954 historical scan) baseline source (pending remediation) · scanned archive" data-cat="baseline source (pending remediation) · scanned archive" data-title="irs form 1040 (1954 historical scan)" data-orig-fails="" data-after-fails="" data-pages="" data-needs-review="1">
-        <th scope="row"><strong>IRS Form 1040 (1954 Historical Scan)</strong><br><span style="color:#475569;font-size:0.82rem">Baseline Source (Pending Remediation) · Scanned Archive</span></th>
+      <tr data-q="irs form 1040 (1954 historical scan) federal / historical archive (portable pdf/ua-1 · draft ocr)" data-cat="federal / historical archive (portable pdf/ua-1 · draft ocr)" data-title="irs form 1040 (1954 historical scan)" data-orig-fails="" data-after-fails="0" data-pages="4" data-needs-review="1">
+        <th scope="row"><strong>IRS Form 1040 (1954 Historical Scan)</strong><br><span style="color:#475569;font-size:0.82rem">Federal / Historical Archive (Portable PDF/UA-1 · Draft OCR 85%)</span></th>
         <td><span class="pill unverified">Baseline unavailable</span></td>
-        <td><span class="pill unverified">Validator result unavailable</span></td>
+        <td><span class="pill pass">0 failed / 19,854 passed</span></td>
         <td class="links">
-          
-          
-          
-          
-          
-          
-          
-          
-          
+          <a href="remediated_documents/11_irs_f1040_1954_scan/01_ACCESSIBLE_HTML_PREFERRED.html">HTML<span class="sr-only"> — IRS Form 1040 (1954 Historical Scan)</span></a>
+          <a href="remediated_documents/11_irs_f1040_1954_scan/02_ACCESSIBLE_TAGGED_PDF_UA1.pdf">PDF/UA-1<span class="sr-only"> — IRS Form 1040 (1954 Historical Scan)</span></a>
+          <a href="remediated_documents/11_irs_f1040_1954_scan/03_ACCESSIBILITY_REPORT.json">Report<span class="sr-only"> — IRS Form 1040 (1954 Historical Scan)</span></a>
           <a href="BEFORE_AFTER_DEMO.html?doc=11_irs_f1040_1954_scan">Side-by-Side<span class="sr-only"> — IRS Form 1040 (1954 Historical Scan)</span></a>
         </td>
       </tr>

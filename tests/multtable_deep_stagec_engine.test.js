@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { describe, expect, it } from 'vitest';
 
 // Multiplication Table stage C (2026-11-03): the "Start here" path and the
@@ -9,10 +10,7 @@ import { describe, expect, it } from 'vitest';
 const FILE = process.env.MULTTABLE_DEEP_SRC || 'stem_lab/stem_tool_multtable.js';
 const src = fs.readFileSync(FILE, 'utf8');
 const E = (() => {
-  const start = src.indexOf('var DIFFICULTY = {');
-  const end = src.indexOf("window.StemLab.registerTool('multtable'", start);
-  // eslint-disable-next-line no-new-func
-  return new Function('window', src.slice(start, end) + `
+  return new Function('window', sliceBetween(src, 'var DIFFICULTY = {', "window.StemLab.registerTool('multtable'") + `
     return { factPool,
       learningPath: typeof learningPath === 'function' ? learningPath : null,
       TAB_ORDER: typeof TAB_ORDER !== 'undefined' ? TAB_ORDER : null };`)({});

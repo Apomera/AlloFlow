@@ -6,6 +6,7 @@ import path from 'node:path';
 import { setupLane, laneConfig } from './helpers/research_lane_harness.js';
 import { internals as hubInternals } from './helpers/research_hub_harness.js';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const React = require('../desktop/web-app/node_modules/react');
@@ -170,8 +171,8 @@ describe('Other Resources Polish — Wave 99 (ViewSidebarPanels, Games, Research
 
     const sidebarSource = fs.readFileSync(path.join(ROOT, 'view_sidebar_panels_source.jsx'), 'utf8');
     const stubCaps = (fnName) => {
-      const start = sidebarSource.indexOf(`function ${fnName}(props)`);
-      const end = sidebarSource.indexOf('} = props;', start);
+      const start = indexOfOrThrow(sidebarSource, `function ${fnName}(props)`);
+      const end = indexOfOrThrow(sidebarSource, '} = props;', { from: start });
       const out = {};
       if (start >= 0 && end > start) {
         const block = sidebarSource.slice(start, end);

@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { setupWordSounds, baseProps, React } from './helpers/word_sounds_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const tool = require('../dev-tools/make_word_sounds_packet.cjs');
@@ -48,7 +49,7 @@ const build = (over = {}) => builder.buildPacket({ words: CVC, activities: build
 const lessonOf = (html) => JSON.parse(/var lesson=(.*);\nvar labels=/.exec(html)[1]);
 const labelsOf = (html) => JSON.parse(/\nvar labels=(.*);\nvar matches=/.exec(html)[1]);
 const manifestOf = (html) => JSON.parse(/<script type="application\/json" id="packet-manifest">(.*?)<\/script>/.exec(html)[1]);
-const svgOfUri = (uri) => Buffer.from(uri.slice(uri.indexOf(',') + 1), 'base64').toString('utf8');
+const svgOfUri = (uri) => Buffer.from(uri.slice(indexOfOrThrow(uri, ',') + 1), 'base64').toString('utf8');
 // The same list tests/word_sounds_packet_builder.test.js and tests/word_sounds_take_home_packet.test.js apply to a file with no mailbox.
 const FORBIDDEN = [
   ['a web address', /https?:\/\//i], ['location assignment', /\blocation\s*(?:\.\s*\w+\s*)?=(?!=)/], ['location.assign/replace', /\blocation\s*\.\s*(?:assign|replace)\s*\(/],
@@ -527,7 +528,7 @@ describe('the builder: pictures off', () => {
       expect(plain.manifest.notices.map((n) => n.id)).toEqual(['cmudict']);
       expect(lessonOf(plain.html).images).toEqual({});
       // 2026-12-09: other kit parts (worked examples ...) may now sit between the kit and the player, never picture code.
-      const kitEnd = plain.html.indexOf('mailbox:null};\n'), shell = plain.html.indexOf('(function takeHomeShell(');
+      const kitEnd = indexOfOrThrow(plain.html, 'mailbox:null};\n'), shell = indexOfOrThrow(plain.html, '(function takeHomeShell(');
       expect(kitEnd, name).toBeGreaterThan(0);
       expect(shell, name).toBeGreaterThan(kitEnd);
       expect(plain.html.slice(kitEnd, shell), name).not.toMatch(/renders=\(|takeHomePictures/);
@@ -594,7 +595,7 @@ describe('the builder: pictures on', () => {
     expect(labelsOf(on.html)).toMatchObject(loader.PICTURE_LABELS);
     expect(Object.keys(labelsOf(off.html)).filter((key) => /^picture_/.test(key))).toEqual([]);
     // 2026-12-09: after the kit and its other parts (worked examples ...), before the player.
-    const kitEnd = on.html.indexOf('mailbox:null};\n'), pics = on.html.indexOf('renders=(function takeHomePictures('), shell = on.html.indexOf('(function takeHomeShell(');
+    const kitEnd = indexOfOrThrow(on.html, 'mailbox:null};\n'), pics = indexOfOrThrow(on.html, 'renders=(function takeHomePictures('), shell = indexOfOrThrow(on.html, '(function takeHomeShell(');
     expect(kitEnd).toBeGreaterThan(0);
     expect(pics).toBeGreaterThan(kitEnd);
     expect(shell).toBeGreaterThan(pics);
@@ -662,8 +663,8 @@ describe('when the picture shows: the app\'s rule', () => {
     //    Its alt text never names the word.
     expect(moduleSource).toMatch(/src: currentWordImage,\s*alt: ts\("word_sounds\.mystery_word"\) \|\| "Mystery Word",/);
     // 3. Which activity screens draw that prompt picture at all: the cases of the activity switch.
-    const from = moduleSource.indexOf('const renderPrompt = () =>');
-    const to = moduleSource.indexOf('const takeHomeLib = async');
+    const from = indexOfOrThrow(moduleSource, 'const renderPrompt = () =>');
+    const to = indexOfOrThrow(moduleSource, 'const takeHomeLib = async');
     expect(from).toBeGreaterThan(0);
     expect(to).toBeGreaterThan(from);
     const region = moduleSource.slice(from, to);

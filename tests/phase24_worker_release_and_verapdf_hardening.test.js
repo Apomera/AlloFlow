@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -179,7 +180,7 @@ describe('Phase 24 Track 3 — VeraPDF validator, Packets modules, and mirror pa
     expect(html).toContain('let _opQueue = Promise.resolve();');
 
     // Behavioral check on _isTrustedVeraOrigin under HTTPS origin: 'null' MUST be rejected.
-    const fnSrc = html.slice(html.indexOf('function _isOpaqueLocalOrigin()'), html.indexOf('function _isTrustedVeraSource('));
+    const fnSrc = sliceBetween(html, 'function _isOpaqueLocalOrigin()', 'function _isTrustedVeraSource(');
     const ctx = vm.createContext({
       URL,
       window: { location: { origin: 'https://alloflow-cdn.pages.dev', protocol: 'https:' } },

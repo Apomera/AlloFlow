@@ -32,7 +32,7 @@ describe('Bird Lab birds shake off the rain', () => {
     const frames = shower(seed, 30, 45), ids = frames[0].map((b) => b.id), starts = [];
     for (const id of ids) {
       const labels = frames.map((frame) => frame.find((b) => b.id === id).label);
-      const first = labels.indexOf(SHAKE);
+      const first = labels.indexOf(SHAKE); // allow-raw-slice: array indexOf
       expect(first, id).toBeGreaterThanOrEqual(30 * 30);
       expect(first - 30 * 30, id + ' shakes within seconds').toBeLessThan(8 * 30);
       starts.push(first);

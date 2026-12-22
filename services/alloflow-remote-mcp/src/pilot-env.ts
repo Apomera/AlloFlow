@@ -30,6 +30,8 @@ export interface PilotEnv extends Partial<PilotDeploymentEnv> {
   PILOT_ACCEPTANCE_VERSION?: string;
   CHATGPT_REDIRECT_URI?: string;
   GEMINI_FALLBACK_MODEL?: string;
+  ENABLE_PUBLIC_DEMO_SANDBOX?: string;
+  TURNSTILE_SECRET_KEY?: string;
   OAUTH_PROVIDER?: {
     parseAuthRequest(request: Request): Promise<OAuthAuthorizationRequest>;
     lookupClient(clientId: string): Promise<OAuthClientInfo | null>;

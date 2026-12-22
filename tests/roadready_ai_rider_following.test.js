@@ -1,13 +1,12 @@
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
 const sourcePath = process.env.RR_AI_RIDER_SOURCE || 'stem_lab/stem_tool_roadready.js';
 let RR, makeTraffic, makeRiders, makeBeforeTraffic;
 function extract(source, startText, endText, name) {
-  const start = source.indexOf(startText), end = source.indexOf(endText, start);
-  if (start < 0 || end < start) throw Error('Actual ' + name + ' updater missing');
-  return new Function('scope', 'with(scope){' + source.slice(start, end) + '\nreturn ' + name + ';}');
+  return new Function('scope', 'with(scope){' + sliceBetween(source, startText, endText, { label: name }) + '\nreturn ' + name + ';}');
 }
 beforeAll(() => {
   resetStemLab(); window.__RR_TEST_EXPORTS__ = {};

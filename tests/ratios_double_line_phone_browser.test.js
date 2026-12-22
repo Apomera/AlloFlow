@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium } from 'playwright';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const root = process.cwd();
 const FILE = process.env.RATIOS_DEEP_FILE || 'stem_lab/stem_tool_ratios.js';
@@ -57,8 +58,8 @@ async function open(state, width, height) {
   return { context, page };
 }
 const moduleSrc = fs.readFileSync(path.join(root, 'stem_lab/stem_lab_module.js'), 'utf8');
-const a0 = moduleSrc.indexOf('window.AlloModules.StemLab = function StemLabModal(props) {');
-const setters = [...new Set([...moduleSrc.slice(a0, moduleSrc.indexOf('} = props;', a0)).matchAll(/^\s+(set\w+),?$/gm)].map((m) => m[1]))];
+const a0 = indexOfOrThrow(moduleSrc, 'window.AlloModules.StemLab = function StemLabModal(props) {');
+const setters = [...new Set([...moduleSrc.slice(a0, indexOfOrThrow(moduleSrc, '} = props;', { from: a0 })).matchAll(/^\s+(set\w+),?$/gm)].map((m) => m[1]))];
 async function openHost(state, theme) {
   const context = await browser.newContext({ viewport: { width: 320, height: 640 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
   const page = await context.newPage();

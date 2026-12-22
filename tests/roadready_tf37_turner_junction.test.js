@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Round 37, traffic lane (tf37): Ride-Along's "give the junction to a turner" rule.
 // Base: Ride-Along stopped at the line for ANY vehicle with a turn intent within 11 m of the junction centre:
@@ -13,15 +14,15 @@ import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js'
 const TOOL = process.env.ROADREADY_SOURCE || 'stem_lab/stem_tool_roadready.js';
 const src = readFileSync(TOOL, 'utf8');
 let RR;
-const cut = (from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a + 1); if (a < 0 || b < 0) throw new Error('cannot find ' + from); return src.slice(a, b); };
+const cut = (from, to) => { const a = indexOfOrThrow(src, from), b = indexOfOrThrow(src, to, { from: a + 1 }); if (a < 0 || b < 0) throw new Error('cannot find ' + from); return src.slice(a, b); };
 const seeded = (seed) => { let a = (seed * 2654435761) >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 const pose = (world, station, lateral, dir) => { const p = RR.mainRoadWorldPoint(world, station, lateral); return { x: p.x, y: p.y, heading: (dir > 0 ? Math.PI / 2 : -Math.PI / 2) - p.heading }; };
 
 // The Ride-Along junction condition, cut from the drive loop and run as it is written there.
 let junctionRule;
 const makeRule = () => {
-  const a = src.indexOf('if (raJunctionSignal && raJunctionAhead < raControlDistance');
-  const b = src.indexOf('{\n', a);
+  const a = indexOfOrThrow(src, 'if (raJunctionSignal && raJunctionAhead < raControlDistance');
+  const b = indexOfOrThrow(src, '{\n', { from: a });
   if (a < 0 || b < 0) throw new Error('Ride-Along junction rule not found');
   const cond = src.slice(a + 3, b).trim(); // "( ... )" as written
   return new Function('scope', 'with (scope) { return !!(' + cond + '); }');

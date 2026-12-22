@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -184,14 +185,7 @@ function dispatchKey(target, key, extra = {}) {
   return event;
 }
 
-function extractBetween(text, startAnchor, endAnchor) {
-  const start = text.indexOf(startAnchor);
-  const end = text.indexOf(endAnchor, start + startAnchor.length);
-  if (start < 0 || end <= start) {
-    throw new Error(`Missing anchors: ${startAnchor} -> ${endAnchor}`);
-  }
-  return text.slice(start, end);
-}
+const extractBetween = (text, startAnchor, endAnchor) => sliceBetween(text, startAnchor, endAnchor);
 
 beforeAll(() => {
   globalThis.React = window.React = React;

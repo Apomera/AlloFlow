@@ -885,7 +885,7 @@ function DirectionsResultView({
                 <li key={goal.id} className="flex items-center gap-2" data-goal-missing="true">
                   <span className="w-4 h-4 rounded-full border-2 border-dashed border-slate-300 inline-block flex-shrink-0" aria-hidden="true" />
                   <span className="text-sm text-slate-600">{bt(goal.label)}<span className="sr-only">{', '}</span></span>
-                  <span className="text-xs text-slate-600 font-semibold ml-auto flex-shrink-0">{text('goalMissing', 'Not in this pack')}</span>
+                  <span className="text-xs text-slate-600 font-semibold ms-auto flex-shrink-0">{text('goalMissing', 'Not in this pack')}</span>
                 </li>
               ) : (
                 <li key={goal.id} className={goal.kind === 'manual' ? 'min-h-11 flex items-center gap-2' : 'flex items-center gap-2'}>
@@ -912,19 +912,19 @@ function DirectionsResultView({
                       </span>
                     </>
                   )}
-                  {goal.progressText && !goal.done && <span className="text-xs text-amber-700 font-bold ml-auto flex-shrink-0">{goal.progressText}</span>}
+                  {goal.progressText && !goal.done && <span className="text-xs text-amber-700 font-bold ms-auto flex-shrink-0">{goal.progressText}</span>}
                   {linkedStation && (
                     <button
                       type="button"
                       data-directions-goal-jump={goal.id}
                       onClick={() => travelTo(linkedStation)}
                       aria-label={text('openActivity', 'Open activity') + ': ' + (linkedStation.title || linkedStation.typeLabel)}
-                      className={(goal.progressText ? 'ml-1 ' : 'ml-auto ') + 'min-h-11 flex-shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 hover:border-indigo-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700'}
+                      className={(goal.progressText ? 'ms-1 ' : 'ms-auto ') + 'min-h-11 flex-shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 hover:border-indigo-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700'}
                     >
                       {text('directions.goal_go', 'Go')} →
                     </button>
                   )}
-                  {goal.done && <span className="text-xs text-emerald-700 font-bold ml-auto flex-shrink-0" aria-hidden="true">✓</span>}
+                  {goal.done && <span className="text-xs text-emerald-700 font-bold ms-auto flex-shrink-0" aria-hidden="true">✓</span>}
                 </li>
               );
               })}

@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(__dirname, '..');
@@ -23,7 +24,7 @@ const arrayOf = (src, name) => {
 const FR = arrayOf(FR_APP, 'INITIAL_LINES');
 const REDO = arrayOf(FR_APP, 'REDO_LINES');
 const ES = arrayOf(ES_APP, 'INITIAL_LINES');
-const nameOf = (key) => key.slice(key.indexOf(':') + 1);
+const nameOf = (key) => key.slice(indexOfOrThrow(key, ':') + 1);
 
 describe('the French recording app (dev-tools/fr_directions_canvas.jsx)', () => {
   it('has the 48 lines of the Spanish app, in French: same names, sections, English and joins', () => {

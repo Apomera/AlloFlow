@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -10,14 +11,14 @@ const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/c
 const { act, createElement: h } = React;
 const languages = React.createContext(null);
 const source = readFileSync(resolve('AlloFlowANTI.txt'), 'utf8');
-const hook = source.slice(source.indexOf('  const t = useCallback((keyString'), source.indexOf('  return { t, isTranslating,'));
+const hook = sliceBetween(source, '  const t = useCallback((keyString', '  return { t, isTranslating,', { file: 'AlloFlowANTI.txt' });
 const makeTranslator = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS',
   'const useCallback = f => f; ' + hook + '\nreturn t;');
 const boot = JSON.parse(readFileSync(resolve('ui_strings_boot.js'), 'utf8'));
 const joinAnchor = source.indexOf("throw new Error('Mailbox script must be updated to v7')", source.indexOf('window.__alloMailboxParticipantVersion = Number(capability'));
-const join = source.indexOf('student = {', joinAnchor);
-const participant = new Function('joined', 'entry', 'mbJoinCode', 'let student = null; ' + source.slice(join, source.indexOf('};', join) + 2) + ' return student;');
-const modal = source.slice(source.indexOf('<StudentSubmitModal'));
+const join = indexOfOrThrow(source, 'student = {', { from: joinAnchor, file: 'AlloFlowANTI.txt' });
+const participant = new Function('joined', 'entry', 'mbJoinCode', 'let student = null; ' + source.slice(join, indexOfOrThrow(source, '};', { from: join, file: 'AlloFlowANTI.txt' }) + 2) + ' return student;');
+const modal = sliceBetween(source, '<StudentSubmitModal', null, { file: 'AlloFlowANTI.txt' });
 const prop = key => new Function('mbStudent', 'mbHostedAssignment', 'activeSessionCode',
   'return ' + modal.match(new RegExp(key + '=\\{([^}]+)\\}'))[1]);
 let root, host;

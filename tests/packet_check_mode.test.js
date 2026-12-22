@@ -7,6 +7,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash, webcrypto } from 'node:crypto';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const core = new Function(readFileSync('word_sounds_core.js', 'utf8') + ';return createWordSoundsCore();')();
 delete window.AlloWordSoundsTakeHome;
@@ -56,7 +57,7 @@ function parseCsv(text) {
   }
   return rows;
 }
-const pairs = (row) => Object.fromEntries(row.slice(2).map((cell) => { const at = cell.indexOf('='); return [cell.slice(0, at), cell.slice(at + 1)]; }));
+const pairs = (row) => Object.fromEntries(row.slice(2).map((cell) => { const at = indexOfOrThrow(cell, '='); return [cell.slice(0, at), cell.slice(at + 1)]; }));
 
 // Opens a built file with its script running. Both clocks and tab visibility are the test's: tick() moves the two
 // clocks together, as real time does.
@@ -940,7 +941,7 @@ describe('the results of a check', () => {
 
 // The app's own functions, cut from its source.
 const fluency = readFileSync('math_fluency_module.js', 'utf8');
-const cut = (source, from, to) => { const a = source.indexOf(from); const b = source.indexOf(to, a); if (a < 0 || b < 0) throw new Error('not found: ' + from); return source.slice(a, b); };
+const cut = (source, from, to) => { const a = indexOfOrThrow(source, from); const b = indexOfOrThrow(source, to, { from: a }); if (a < 0 || b < 0) throw new Error('not found: ' + from); return source.slice(a, b); };
 const APP_DIGITS_SOURCE = cut(fluency, '  function countCorrectDigits(expected, actual) {', '\n  // Keeps digits and one leading minus sign');
 const appDigits = new Function(APP_DIGITS_SOURCE + '\nreturn countCorrectDigits;')();
 const appCountDigits = new Function(cut(fluency, '  function countDigits(n) {', '\n\n') + '\nreturn countDigits;')();

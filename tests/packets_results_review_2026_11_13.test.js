@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { webcrypto } from 'node:crypto';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Review of the results side of AlloFlow Packets, 2026-11-13 (findings: C:\tmp\packets_build_1111\results_review\FINDINGS.txt).
 // Every results file here is saved by a REAL built file (the packet builder, the check builder, the vocabulary builder)
@@ -25,7 +26,7 @@ const BANKS = tool.loadBanks({ shards: false });
 const BANK = JSON.parse(read('psychometric_math_probes.json'));
 const fakeWav = async (uri) => 'data:audio/wav;base64,' + Buffer.concat([Buffer.from('RIFF0000WAVE'), Buffer.from(uri.slice(-48))]).toString('base64');
 const analytics = read('student_analytics_module.js');
-const cut = (start, end) => { const a = analytics.indexOf(start), b = analytics.indexOf(end, a + start.length); if (a < 0 || b < 0) throw new Error('not found: ' + start); return analytics.slice(a, b); };
+const cut = (start, end) => { const a = indexOfOrThrow(analytics, start), b = indexOfOrThrow(analytics, end, { from: a + start.length }); if (a < 0 || b < 0) throw new Error('not found: ' + start); return analytics.slice(a, b); };
 const AC = new Function(cut('  function _acTrimStudentData(data) {', '  function _acRestoreImportedStudents(raw) {') + cut('  function _acWsSoundMastered(entry) {', '  async function _acCanonicalStudentName(')
   + '\nreturn {readFile: _acThReadFile};')();
 
@@ -143,7 +144,7 @@ const make = async () => {
   t = open(files.vocabHtml, { at: '2026-11-12T19:00:00Z' });
   t.d.getElementById('learner-name').value = 'BlueHeron7';
   t.button('Next').click();
-  const pick = (it) => { t.tick(2000); const want = it.answer.slice(0, 80); const at = it.choices.map((c) => (typeof c === 'string' ? c : c.text).slice(0, 80)).indexOf(want); t.q('[data-choice="' + (at + 1) + '"]').click(); };
+  const pick = (it) => { t.tick(2000); const want = it.answer.slice(0, 80); const at = it.choices.map((c) => (typeof c === 'string' ? c : c.text).slice(0, 80)).indexOf(want); t.q('[data-choice="' + (at + 1) + '"]').click(); }; // allow-raw-slice: array index lookup
   const vItems = vocabLesson.blocks.flatMap((b) => b.items);
   pick(vItems[0]); t.q('[data-practice-next]').click();
   t.q('[data-check-begin]').click();

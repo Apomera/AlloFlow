@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // "My words" for AlloFlow Packets: what a teacher adds for a word (a split into sounds, a recording, a picture).
 // Part 1: the device store (packets_my_words.js) against a small in-memory stand-in for IndexedDB.
@@ -472,7 +473,7 @@ describe('the store: what a teacher adds for a word', () => {
     expect(addresses(text)).toEqual([]);
     expect(text).not.toContain('https://');
     // The header is what the next page builder reads: every method and helper is named in it.
-    const header = text.slice(0, text.indexOf('(function (root) {'));
+    const header = text.slice(0, indexOfOrThrow(text, '(function (root) {'));
     for (const name of ['available()', 'get(word)', 'getMany(words)', 'put(word, patch)', 'remove(word)', 'list()', 'clear()', 'usage()', 'onChange(', 'resizeToDataUri(source, maxSide)', 'creditLine(credit)',
       'normalizeWord', 'svgRefusal', 'dataUriBytes', 'LIMITS', 'NOT_KEEPING', '400 KB', '200 KB', '256 pixels', '500 words', '2 to 24 letters', 'no_storage', 'BroadcastChannel', 'storage event',
       'This browser is not keeping your words.', "'alloflow-packets-my-words'"]) expect(header, name).toContain(name);
@@ -700,7 +701,7 @@ describe('the page as files: the one page that may reach other websites', () => 
     expect(rule).toBe(CSP);
     const head = [...doc.head.children];
     const meta = doc.querySelector('meta[http-equiv="Content-Security-Policy"]');
-    expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META')).toBe(true);
+    expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META')).toBe(true); // allow-raw-slice: array index lookup
     expect(doc.querySelector('meta[name="referrer"]').getAttribute('content')).toBe('no-referrer');
     expect(directive(rule, 'default-src')).toEqual(["'none'"]);
     expect(directive(rule, 'script-src')).toEqual(["'self'"]);

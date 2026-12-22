@@ -1,10 +1,5 @@
 {
   "areamodel": {
-    "study_2d": "2D model",
-    "study_3d": "3D partial slabs",
-    "study_compare": "Compare",
-    "study_views": "Area model views",
-    "study_leg_sel": "Selected region",
     "first_area": "First Area",
     "solve_your_first_challenge": "Solve your first challenge",
     "hot_streak": "Hot Streak",
@@ -962,6 +957,11 @@
     "open_coach_panel": "Ask the Offline Area Coach",
     "subject_badge": "Mathematics · Area Studio",
     "studio_subtitle": "Visual multiplication, partial products, division chunks, fractions & algebra tiles",
-    "read_aloud_intro_aria": "Read activity instructions aloud"
+    "read_aloud_intro_aria": "Read activity instructions aloud",
+    "study_2d": "2D model",
+    "study_3d": "3D partial slabs",
+    "study_compare": "Compare",
+    "study_views": "Area model views",
+    "study_leg_sel": "Selected region"
   }
 }

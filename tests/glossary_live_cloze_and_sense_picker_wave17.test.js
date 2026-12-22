@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import axe from 'axe-core';
@@ -137,8 +138,8 @@ describe('Wave 17A: Live Cloze Word Bank Panel & ClozeInput Blanks', () => {
     // Extract injected CSS arrays directly from compiled modules
     const extractStyleBlock = (src, id) => {
       const idx = src.indexOf(id);
-      const start = src.indexOf('[', idx);
-      const end = src.indexOf('].join(', start);
+      const start = indexOfOrThrow(src, '[', { from: idx });
+      const end = indexOfOrThrow(src, '].join(', { from: start });
       return new Function('return ' + src.slice(start, end + 1))().join('\n');
     };
     const panelCss = extractStyleBlock(panelSrc, 'allo-cloze-panel-a11y-css');
@@ -283,9 +284,7 @@ describe('Wave 17A: Live Cloze Word Bank Panel & ClozeInput Blanks', () => {
 describe('Wave 17B: Live Glossary Sense Picker, Self-Test Row Controls, Read-Mode Etymology & Language Pill', () => {
   it('maintains WCAG >= 4.5:1 contrast across warm, dark, highContrast, .theme-dark, and .theme-contrast in Chromium', async () => {
     const viewMod = readFileSync('view_glossary_module.js', 'utf8');
-    const startIdx = viewMod.indexOf('var GLOSSARY_HOVER_CSS = [');
-    const endIdx = viewMod.indexOf("].join('\\n');", startIdx);
-    const viewCss = new Function('return ' + viewMod.slice(startIdx + 'var GLOSSARY_HOVER_CSS = '.length, endIdx + "].join('\\n')".length))();
+    const viewCss = new Function('return ' + sliceBetween(viewMod, 'var GLOSSARY_HOVER_CSS = [', "].join('\\n');", { file: 'view_glossary_module.js', includeEnd: true }).slice('var GLOSSARY_HOVER_CSS = '.length))();
     const appStyles = readFileSync('app_styles_source.jsx', 'utf8');
     const rtTokens = appStyles.split(/\r?\n/).filter(l => /^\s*\[data-reading-theme="(?:warm|dark|highContrast)"\]\s*\{.*\}\s*$/.test(l)).join('\n');
 

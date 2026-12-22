@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -8,10 +9,7 @@ import { resolve } from 'node:path';
 // chain still counts.
 
 const source = readFileSync(resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8');
-const start = source.indexOf('function _alloScanActiveContent(pdfDoc, PDFLibNS)');
-const end = source.indexOf('// ── S7', start);
-if (start < 0 || end < 0) throw new Error('active-content scanner not found');
-const scanActiveContent = new Function(`${source.slice(start, end)}\nreturn _alloScanActiveContent;`)();
+const scanActiveContent = new Function(`${sliceBetween(source, 'function _alloScanActiveContent(pdfDoc, PDFLibNS)', '// ── S7', { file: 'doc_pipeline_source.jsx', label: '_alloScanActiveContent' })}\nreturn _alloScanActiveContent;`)();
 
 const PDFLibNS = { PDFName: { of: (name) => name } };
 const dict = (values = {}) => ({ get: (name) => values[name], keys: () => Object.keys(values) });

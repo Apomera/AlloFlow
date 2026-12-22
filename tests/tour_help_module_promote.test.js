@@ -4,12 +4,13 @@
 // with the module promoted showed the tour within a second. The host now asks for both when they start.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ANTI = readFileSync(process.env.TOUR_PROMOTE_HOST || 'AlloFlowANTI.txt', 'utf8');
-const start = ANTI.indexOf('  // The tour draws with TourOverlay (MiscPanels), Help Mode with SpotlightTourView.');
+const start = indexOfOrThrow(ANTI, '  // The tour draws with TourOverlay (MiscPanels), Help Mode with SpotlightTourView.');
 // f52629f8cb widened the effect to the UDL Guide and math fluency: [runTour, isHelpMode, showUDLGuide, activeView].
 const DEPS = '}, [runTour, isHelpMode, showUDLGuide, activeView]);';
-const body = start < 0 ? '' : ANTI.slice(ANTI.indexOf('useEffect(', start), ANTI.indexOf(DEPS, start) + DEPS.length);
+const body = start < 0 ? '' : ANTI.slice(indexOfOrThrow(ANTI, 'useEffect(', { from: start }), indexOfOrThrow(ANTI, DEPS, { from: start }) + DEPS.length);
 
 function run(state, loaded = {}) {
   const asked = [];

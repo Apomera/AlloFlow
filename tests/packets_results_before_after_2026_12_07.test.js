@@ -456,7 +456,7 @@ describe('C. the card, and the same lines in the Word report', () => {
     const rep = await report(twoMissed());
     const note = await copied(w, d, 'copy-learner-summary');
     const lines = note.split('\n');
-    const from = lines.indexOf('Response to teaching:');
+    const from = lines.indexOf('Response to teaching:'); // allow-raw-slice: array index lookup
     expect(from).toBeGreaterThan(0);
     expect(lines).toContain('- ' + rep.taughtRows[0].lineText);
     expect(lines).toContain('- /sh/ before and after: Before teaching: 0 of 2 Find Sounds questions on /sh/ right alone. After teaching: 2 of 3 new words right alone.');

@@ -1,16 +1,17 @@
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 const THREE=createRequire(import.meta.url)('../vendor/three-r128/three.min.js');
 const source=readFileSync('stem_lab/stem_tool_raptorhunt.js','utf8');
-function extract(name,end,scope={}){const a=source.indexOf('function '+name+'('),b=source.indexOf(end,a);return Function(...Object.keys(scope),'return ('+source.slice(a,b).trim()+')')(...Object.values(scope));}
+function extract(name,end,scope={}){const a=indexOfOrThrow(source, 'function '+name+'('),b=indexOfOrThrow(source, end, { from: a });return Function(...Object.keys(scope),'return ('+source.slice(a,b).trim()+')')(...Object.values(scope));}
 const build=extract('createShoreReedGeometry','        function planShoreReeds',{THREE});
 const plan=extract('planShoreReeds','        var shoreReedMesh');
 function seeded(){let seed=73917;return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
 
 function surfaceModel(quality,segments,biome='lake'){
   function region(start,end){
-    const i=source.indexOf(start),j=source.indexOf(end,i);
+    const i=indexOfOrThrow(source, start),j=indexOfOrThrow(source, end, { from: i });
     if(i<0||j<=i)throw Error(start);
     return source.slice(i,j);
   }

@@ -6,6 +6,7 @@ import { readFileSync } from './helpers/host_source.js';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { transformSync } from '@babel/core';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // The review panel used to say "Words missing audio" for words that play.
 // Two facts are kept apart here and must never be conflated again:
@@ -29,8 +30,8 @@ const source = read('word_sounds_module.js').replace(/\r\n/g, '\n');
 const createCore = new Function(read('word_sounds_core.js') + '\nreturn createWordSoundsCore;')();
 const core = createCore();
 function between(startMarker, endMarker, includeEnd = false) {
-  const start = source.indexOf(startMarker);
-  const end = source.indexOf(endMarker, start + startMarker.length);
+  const start = indexOfOrThrow(source, startMarker);
+  const end = indexOfOrThrow(source, endMarker, { from: start + startMarker.length });
   if (start < 0 || end < 0) throw new Error(`Missing production boundary: ${startMarker}`);
   return source.slice(start, end + (includeEnd ? endMarker.length : 0));
 }
@@ -43,10 +44,10 @@ const retrySource = between('      const handleRetryFailedTTS =', '      const h
 const REVIEW_PLAY_START = '      const handleReviewPlayAudio = React.useCallback(';
 const hasReviewPlay = source.includes(REVIEW_PLAY_START);
 const reviewPlaySource = hasReviewPlay ? between(REVIEW_PLAY_START, '      // END REVIEW PLAY AUDIO') : '';
-const helpersSource = source.slice(source.indexOf('    const syllableCountWordKey ='), source.indexOf('    // SyllableCountingView'));
+const helpersSource = source.slice(indexOfOrThrow(source, '    const syllableCountWordKey ='), indexOfOrThrow(source, '    // SyllableCountingView'));
 // 2026-11-17: wsAllowsWordShardAudio (word audio shards, 7a6123d51b 11-15) is read by handleAudio too.
 const helpers = new Function('WS_CORE', 'window', helpersSource + '\nreturn { syllableCountWordKey, syllableCountContextKey, syllableCountDeliveryReady, wsAllowsWordShardAudio };')(core, {});
-const deviceVoiceSource = source.slice(source.indexOf('  function wsStudentDeviceVoiceOnly() {'), source.indexOf('  function wsAnnounce(message) {'));
+const deviceVoiceSource = source.slice(indexOfOrThrow(source, '  function wsStudentDeviceVoiceOnly() {'), indexOfOrThrow(source, '  function wsAnnounce(message) {'));
 const deviceVoice = win => new Function('window', 'SpeechSynthesisUtterance', deviceVoiceSource + '\nreturn { wsStudentDeviceVoiceOnly, wsSpeakDeviceVoice };')(win, function (text) { this.text = text; });
 
 const previousReact = window.React;
@@ -309,7 +310,7 @@ describe('setup does not call a word failed because it has no saved clip', () =>
   const setupSource = read('word_sounds_setup_source.jsx');
   const host = readFileSync('AlloFlowANTI.txt', 'utf8');
   const section = (text, start, end) => {
-    const a = text.indexOf(start), b = text.indexOf(end, a + start.length);
+    const a = indexOfOrThrow(text, start), b = indexOfOrThrow(text, end, { from: a + start.length });
     if (a < 0 || b < 0) throw Error('Missing production seam ' + start);
     return text.slice(a, b);
   };
@@ -320,7 +321,7 @@ describe('setup does not call a word failed because it has no saved clip', () =>
     compiled + '\nreturn WordSoundsGenerator;')(React, () => {}, () => {}, (_t, key) => key, () => {}, ...iconNames.map(() => () => null));
   const ownership = section(host, 'const wordSoundsSetupReviewEpoch =', 'const setWsActivitySequence =');
   const callback = name => {
-    const tail = host.slice(host.indexOf(name + '={') + (name + '={').length);
+    const tail = host.slice(indexOfOrThrow(host, name + '={') + (name + '={').length);
     return tail.slice(0, tail.search(/^\s+\}\}/m)) + '\n}';
   };
   // The production generator with the host's own launch callbacks (as in word_sounds_setup_media_retention).

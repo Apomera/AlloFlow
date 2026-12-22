@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // 2026-11-17 (round 6, owner: "please keep improving further"):
 //   A. A teacher saves the Symbol Runner set (set, cards in a round, rehearsal, an own list) into the resource; students
@@ -97,8 +98,8 @@ describe('A. a set saved into the resource', () => {
 
   it('the host passes the saved set and, for a teacher, a saver that writes it into the resource', () => {
     const anti = read('AlloFlowANTI.txt');
-    const at = anti.indexOf('<FluencyMazeComponent');
-    const el = anti.slice(at, anti.indexOf('/>', anti.indexOf('onSaveRunnerSettings=', at)));
+    const at = indexOfOrThrow(anti, '<FluencyMazeComponent');
+    const el = anti.slice(at, indexOfOrThrow(anti, '/>', { from: indexOfOrThrow(anti, 'onSaveRunnerSettings=', { from: at }) }));
     expect(el).toContain('runnerSettings={generatedContent?.config?.runner || null}');
     expect(el).toContain("onSaveRunnerSettings={isTeacherMode && generatedContent?.id ? (runner) => {");
     expect(el).toContain("config: { ...(item.config || {}), startTab: 'runner', runner }");

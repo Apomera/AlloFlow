@@ -2,6 +2,7 @@
 // graph, System, Flip Lab, solver practice) pass axe WCAG A/AA, 320 px reflow and text
 // spacing in a real browser, as advanced_math_wcag_browser.test.js does for the others.
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium } from 'playwright';
@@ -17,9 +18,7 @@ const cssFile = fs.readdirSync(cssDirectory).find((file) => /^main\.[a-z0-9]+\.c
 if (!cssFile) throw new Error('Compiled application stylesheet was not found.');
 const appCss = fs.readFileSync(path.join(cssDirectory, cssFile), 'utf8');
 const solve = (() => {
-  const a = src.indexOf('var solveInequality = function(raw) {'), b = src.indexOf('var zoomRange', a);
-  // eslint-disable-next-line no-new-func
-  return new Function(src.slice(a, b) + '\nreturn solveInequality;')();
+  return new Function(sliceBetween(src, 'var solveInequality = function(raw) {', 'var zoomRange', { label: 'solveInequality' }) + '\nreturn solveInequality;')();
 })();
 const practiceSteps = solve('4 - 2x > 10');
 

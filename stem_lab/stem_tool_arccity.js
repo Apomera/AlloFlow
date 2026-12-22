@@ -1440,7 +1440,7 @@
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-arccity-hc-extra-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-arccity-hc-extra-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"arccity\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"arccity\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"arccity\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"arccity\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h):is([aria-label],[title]):not(:has(*)){text-shadow:0 0 1px #000,0 0 1px #000,0 0 1px #000!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"arccity\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"arccity\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"arccity\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"arccity\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h):is([aria-label],[title]):not(:has(*)){text-shadow:0 0 1px #000,0 0 1px #000,0 0 1px #000!important}}";
     document.head.appendChild(st);
     if (!document.getElementById('allo-arccity-a11y-css')) {
       var a11ySt = document.createElement('style');
@@ -1498,10 +1498,10 @@
       + '--allo-stem-canvas:#0f172a;--allo-stem-panel:#1e293b;--allo-stem-deeper:#0b1220;'
       + '--allo-stem-text:#e2e8f0;--allo-stem-text-soft:#94a3b8;--allo-stem-border:#334155;'
       + '--allo-stem-button-bg:#1e293b;--allo-stem-button-text:#e2e8f0;--allo-stem-button-border:#475569;}'
-      + '.theme-contrast #allo-arccity-root{'
+      + '@media screen{.theme-contrast #allo-arccity-root{'
       + '--allo-stem-canvas:#000000;--allo-stem-panel:#000000;--allo-stem-deeper:#000000;'
       + '--allo-stem-text:#ffff00;--allo-stem-text-soft:#ffff00;--allo-stem-border:#ffff00;'
-      + '--allo-stem-button-bg:#000000;--allo-stem-button-text:#00ff00;--allo-stem-button-border:#00ff00;}';
+      + '--allo-stem-button-bg:#000000;--allo-stem-button-text:#00ff00;--allo-stem-button-border:#00ff00;}}';
     document.head.appendChild(st);
   })();
 
@@ -1544,9 +1544,9 @@
       '#allo-arccity-root .arc-telemetry-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;}' +
       '#allo-arccity-root .arc-mission-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 11px;border-radius:10px;margin-bottom:8px;border:1px solid var(--allo-stem-border,#94a3b8);}' +
       '#allo-arccity-root .arc-district-group{padding:7px 9px;border-radius:10px;border:1px solid rgba(148,163,184,0.28);}' +
-      '.theme-contrast #allo-arccity-root .arc-hero-shell,.theme-contrast #allo-arccity-root .arc-mission-strip,.theme-contrast #allo-arccity-root .arc-district-group{background:#000000!important;border:2px solid #ffff00!important;box-shadow:none!important;}' +
-      '.theme-contrast #allo-arccity-root .arc-telemetry-pill{background:#000000!important;color:#ffff00!important;border:1px solid #ffff00!important;}' +
-      '.theme-contrast #allo-arccity-root [role="tab"][aria-selected="true"]{background:#ffff00!important;color:#000000!important;border-color:#ffff00!important;}' +
+      '@media screen{.theme-contrast #allo-arccity-root .arc-hero-shell,.theme-contrast #allo-arccity-root .arc-mission-strip,.theme-contrast #allo-arccity-root .arc-district-group{background:#000000!important;border:2px solid #ffff00!important;box-shadow:none!important;}}' +
+      '@media screen{.theme-contrast #allo-arccity-root .arc-telemetry-pill{background:#000000!important;color:#ffff00!important;border:1px solid #ffff00!important;}}' +
+      '@media screen{.theme-contrast #allo-arccity-root [role="tab"][aria-selected="true"]{background:#ffff00!important;color:#000000!important;border-color:#ffff00!important;}}' +
       // Calm board: the idle, always-running animations stop. Everything that only
       // runs in response to an action (the beam draw, the celebration, the co-highlight
       // pop) is left alone — calm reduces ambient noise, it does not mute feedback.
@@ -1848,6 +1848,7 @@
       }
       window.StemLab.ensureThree({ orbit: false, failMessage: 'The 3D engine could not load. The tactical battle view remains available.' }).then(function (THREE) {
         if (disposed || !canvas) return;
+        if (!THREE || typeof THREE.Scene !== 'function') { setStatus('unavailable'); return; }
         var arenaConfig = battleArena(props.battle.arena);
         var scene = new THREE.Scene();
         var hiContrast = props.theme === 'contrast';
@@ -3046,6 +3047,7 @@
       function on(el, ev, fn, opts) { el.addEventListener(ev, fn, opts); handlers.push([el, ev, fn, opts]); }
       window.StemLab.ensureThree({ orbit: false, failMessage: 'The 3D engine could not load. The board above is the complete game.' }).then(function (THREE) {
         if (disposed || !canvas) return;
+        if (!THREE || typeof THREE.Scene !== 'function') { setStatus('unavailable'); return; }
         var pack = arcBuildPlay3D(THREE, canvas, sceneRef.current);
         // arcBuildPlay3D is module-level and cannot see React state, so the loss
         // listener is bound here where setStatus is in scope. Same contract as the
@@ -4534,7 +4536,7 @@
           }, equationEls),
           tier === 'practice' ? h('div', { key: 'draghint', style: { fontSize: 11, color: INK, opacity: 0.65, marginBottom: 10 } }, handleEls.length ? t('arccity.drag_hint', 'Tip: drag the glowing handle on the grid — the highlighted numbers update. Or use the sliders.') : t('arccity.slider_hint', 'Tip: use the sliders (or the +/− buttons and arrow keys) to shape the beam.')) : null,
           h('div', { key: 'rows' }, paramRows),
-          h('div', { key: 'btns', className: 'arc-play-actions', style: { display: 'flex', gap: 10, marginTop: 8 } },
+          h('div', { key: 'btns', className: 'arc-play-actions', style: { display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 } },
             h('button', { key: 'fire', type: 'button', className: 'arc-fire-btn', ref: focusFireRef, onClick: fire, style: fireBtnStyle }, '⚡ ' + t('arccity.fire', 'Fire beam')),
             h('button', { key: 'reset', type: 'button', onClick: resetLevel, style: resetBtnStyle }, t('arccity.reset_btn', 'Reset')),
             h('button', { key: 'mute', type: 'button', 'aria-label': muted ? t('arccity.unmute', 'Sound is off — turn on') : t('arccity.mute', 'Sound is on — turn off'), onClick: toggleMute, style: resetBtnStyle }, muted ? '🔇' : '🔊'),

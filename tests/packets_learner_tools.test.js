@@ -11,6 +11,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (file) => readFileSync(file, 'utf8');
@@ -118,7 +119,7 @@ describe('every file carries the reading tools', () => {
     }
     // What the tools add to a file: their function (as embedded), their style rules and their words.
     const html = FILES.practice;
-    const fn = html.slice(html.indexOf('\ntools:function takeHomeTools'), html.indexOf('\nmailbox:'));
+    const fn = html.slice(indexOfOrThrow(html, '\ntools:function takeHomeTools'), indexOfOrThrow(html, '\nmailbox:'));
     const style = /<style>([\s\S]*?)<\/style>/.exec(html)[1].split('\n').filter((rule) => /lt-|data-lt/.test(rule)).join('\n');
     const words = JSON.stringify(Object.fromEntries(Object.entries(TH.DEFAULT_LABELS).filter(([k]) => /^tools_/.test(k))));
     const bytes = Buffer.byteLength(fn) + Buffer.byteLength(style) + Buffer.byteLength(words);
@@ -354,7 +355,7 @@ describe('the settings are kept in the file\'s one storage item', () => {
 describe('what was used is recorded', () => {
   const AC = (() => {
     const analytics = read('student_analytics_module.js');
-    const cut = (source, start, end) => { const a = source.indexOf(start), b = source.indexOf(end, a + start.length); if (a < 0 || b < 0) throw Error('not found: ' + start); return source.slice(a, b); };
+    const cut = (source, start, end) => { const a = indexOfOrThrow(source, start), b = indexOfOrThrow(source, end, { from: a + start.length }); if (a < 0 || b < 0) throw Error('not found: ' + start); return source.slice(a, b); };
     return new Function(cut(analytics, '  function _acTrimStudentData(data) {', '  function _acRestoreImportedStudents(raw) {') + cut(analytics, '  function _acWsSoundMastered(entry) {', '  async function _acCanonicalStudentName(')
       + '\nreturn {readFile: _acThReadFile};')();
   })();

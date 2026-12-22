@@ -4,6 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -103,7 +104,7 @@ describe('Phase 18: SEL Secrets-Lock, Core Fetch, Desktop Electron/MCP & Apps Sc
     expect(lanSrc).toContain('setTimeout(cancel, 20000)');
 
     const ccSrc = fs.readFileSync(path.join(ROOT, 'desktop/command-center/command-center.js'), 'utf8');
-    const resetIdx = ccSrc.indexOf('function resetAppBridge()');
+    const resetIdx = indexOfOrThrow(ccSrc, 'function resetAppBridge()');
     const resetSlice = ccSrc.slice(resetIdx, resetIdx + 550);
     expect(resetSlice.indexOf('delete frame.dataset.bridgeReady')).toBeLessThan(resetSlice.indexOf('for (const pending of appBridgePending.values())'));
     expect(ccSrc).toContain('setTimeout(cancel, 30000)');
@@ -123,7 +124,7 @@ describe('Phase 18: SEL Secrets-Lock, Core Fetch, Desktop Electron/MCP & Apps Sc
     ]);
     expect(Object.prototype.quantity).toBeUndefined();
     const src = fs.readFileSync(path.join(ROOT, 'apps_script/school_rewards/Code.gs'), 'utf8');
-    const schedIdx = src.indexOf('function configureSchoolRewardsEmailSchedule(');
+    const schedIdx = indexOfOrThrow(src, 'function configureSchoolRewardsEmailSchedule(');
     const schedBody = src.slice(schedIdx, schedIdx + 950);
     expect(schedBody).toContain('return locked_(function()');
   });

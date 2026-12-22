@@ -82,7 +82,7 @@ function runVeraPdf(pdfPath, flavour) {
   });
   if (r.error) return { available: false };
   const out = String(r.stdout || '');
-  const idx = out.indexOf('{');
+  const idx = out.indexOf('{'); // allow-raw-slice: returns { available: false } when idx < 0
   if (idx < 0) return { available: false };
   const parsed = JSON.parse(out.slice(idx));
   const vr = parsed.report.jobs[0].validationResult[0];

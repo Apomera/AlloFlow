@@ -1933,7 +1933,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
   return /*#__PURE__*/React.createElement("section", {
     "data-shared-activity": "true",
     "aria-busy": busy,
-    className: "min-w-0 break-words rounded-2xl border border-sky-200 bg-gradient-to-b from-sky-50 to-white p-4 text-left",
+    className: "min-w-0 break-words rounded-2xl border border-sky-200 bg-gradient-to-b from-sky-50 to-white p-4 text-start",
     "aria-label": tr("shared_activity.ui.shared", "Shared {v1}", {
       v1: localizedActivityTitle.toLowerCase()
     })
@@ -2187,7 +2187,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     role: "region",
     "aria-label": tr("shared_activity.ui.who_chose_what", "Who chose what")
   }, /*#__PURE__*/React.createElement("table", {
-    className: "w-full text-left text-xs"
+    className: "w-full text-start text-xs"
   }, /*#__PURE__*/React.createElement("caption", {
     className: "sr-only"
   }, tr("shared_activity.ui.who_chose_what", "Who chose what")), /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", {
@@ -2326,7 +2326,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     }, /*#__PURE__*/React.createElement("p", {
       className: "text-xs font-bold text-slate-800"
     }, formItem.text, formItem.required && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
-      className: "ml-1 text-rose-600",
+      className: "ms-1 text-rose-600",
       title: tr("shared_activity.ui.required", "Required"),
       "aria-hidden": "true"
     }, "*"), /*#__PURE__*/React.createElement("span", {
@@ -2365,7 +2365,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
         if (safeKey(formItem.id)) next[formItem.id] = option.id;
         return next;
       }),
-      className: `min-h-11 rounded-md px-2 py-1.5 text-left text-xs font-bold ${ownVal(surveyAnswers, formItem.id) === option.id ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700'}`
+      className: `min-h-11 rounded-md px-2 py-1.5 text-start text-xs font-bold ${ownVal(surveyAnswers, formItem.id) === option.id ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700'}`
     }, option.label))), formItem.type === 'freetext' && /*#__PURE__*/React.createElement("textarea", {
       "aria-label": formItem.text,
       "aria-required": formItem.required || undefined,
@@ -2510,7 +2510,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     v3: resultItem.aggregate.min ?? '-',
     v4: resultItem.aggregate.max ?? '-'
   })), resultItem.type === 'freetext' && Array.isArray(resultItem.texts) && /*#__PURE__*/React.createElement("ul", {
-    className: "mt-1 list-disc pl-4 text-xs text-slate-700"
+    className: "mt-1 list-disc ps-4 text-xs text-slate-700"
   }, resultItem.texts.map((answerText, at) => /*#__PURE__*/React.createElement("li", {
     key: at
   }, answerText))), resultItem.type === 'freetext' && !Array.isArray(resultItem.texts) && resultItem.aggregate && /*#__PURE__*/React.createElement("p", {
@@ -2521,7 +2521,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     role: "region",
     "aria-label": tr("shared_activity.ui.individual_responses", "Individual responses")
   }, /*#__PURE__*/React.createElement("table", {
-    className: "w-full text-left text-xs"
+    className: "w-full text-start text-xs"
   }, /*#__PURE__*/React.createElement("caption", {
     className: "sr-only"
   }, tr("shared_activity.ui.individual_responses", "Individual responses")), /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", {
@@ -2594,7 +2594,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
     }, /*#__PURE__*/React.createElement("span", {
       className: `text-xs font-bold ${gone ? 'text-slate-600 line-through' : 'text-slate-800'}`
     }, slot.label, /*#__PURE__*/React.createElement("span", {
-      className: "ml-2 text-xs font-black uppercase tracking-wide"
+      className: "ms-2 text-xs font-black uppercase tracking-wide"
     }, gone ? tr("shared_activity.ui.full", "Full") : tr("shared_activity.ui.slots_left_of", "{v1} of {v2} left", {
       v1: slot.remaining,
       v2: slot.capacity
@@ -2670,7 +2670,7 @@ const SharedAssignmentActivityPanel = React.memo(function SharedAssignmentActivi
   }, /*#__PURE__*/React.createElement("summary", {
     className: "cursor-pointer font-bold text-sky-900"
   }, tr("shared_activity.ui.word_cloud_starters_heading", "Need a starter idea?")), /*#__PURE__*/React.createElement("ul", {
-    className: "mt-1 list-disc space-y-0.5 pl-4 text-xs text-slate-700"
+    className: "mt-1 list-disc space-y-0.5 ps-4 text-xs text-slate-700"
   }, /*#__PURE__*/React.createElement("li", null, tr("shared_activity.ui.word_cloud_starter_key", "Name one key concept or vocabulary term that stood out.")), /*#__PURE__*/React.createElement("li", null, tr("shared_activity.ui.word_cloud_starter_connection", "Share a cause-and-effect pair or a connection to something you know.")), /*#__PURE__*/React.createElement("li", null, tr("shared_activity.ui.word_cloud_starter_wonder", "Capture one lingering question or curiosity in 2–4 words.")))))), !isPoll && !isSignup && !isSurvey && /*#__PURE__*/React.createElement("div", {
     className: "mt-4"
   }, /*#__PURE__*/React.createElement("p", {

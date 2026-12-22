@@ -31,8 +31,10 @@ function fixture(value) {
   const reportHelpers=['_saReportLangDir','_acLocalDate','_saOpenOrDownloadReport'];
   for(const name of reportHelpers)if(!functions.has(name))throw new Error(name+' not found in '+sourcePath);
   const cspAt=source.indexOf('var SA_REPORT_CSP = ');
-  if(cspAt<0)throw new Error('SA_REPORT_CSP not found in '+sourcePath);
-  vm.runInContext(source.slice(cspAt,source.indexOf('\n',cspAt)),ctx);
+  if(cspAt===-1)throw new Error('SA_REPORT_CSP not found in '+sourcePath);
+  const cspEnd=source.indexOf('\n',cspAt);
+  if(cspEnd===-1)throw new Error('SA_REPORT_CSP line end not found in '+sourcePath);
+  vm.runInContext(source.slice(cspAt,cspEnd),ctx);
   for(const name of ['saEscapeReportText',...reportHelpers,'printClinicalProbeReport','printMeetingSummary','printClassScreeningReport'])if(functions.has(name))vm.runInContext(functions.get(name),ctx);
   return {ctx,html:()=>output};
 }

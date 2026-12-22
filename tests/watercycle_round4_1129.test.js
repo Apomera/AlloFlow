@@ -7,6 +7,7 @@ import { vi, describe, expect, it } from 'vitest';
 vi.setConfig({ testTimeout: 60000 });
 import { readFileSync } from 'node:fs';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const FILE = 'stem_lab/stem_tool_watercycle.js';
 const source = readFileSync(FILE, 'utf8');
@@ -53,13 +54,13 @@ describe('Explore: the first screen leads with one action', () => {
     const deck = html.match(/<details class="wc-deck-more" data-wc-deck-more="true"( open="")?>/);
     expect(deck).not.toBeNull();
     expect(deck[1]).toBeUndefined();
-    const inside = html.slice(html.indexOf('class="wc-deck-more"'), html.indexOf('class="wc-mode-bar'));
+    const inside = html.slice(indexOfOrThrow(html, 'class="wc-deck-more"'), indexOfOrThrow(html, 'class="wc-mode-bar'));
     for (const text of ['Quick scenarios and live readings', 'wc-studio-telemetry', 'wc-studio-cycle-strip', 'Heatwave Surge', 'Balanced Baseline']) expect(inside, text).toContain(text);
     expect(render({ wcDeckMoreOpen: true })).toMatch(/<details class="wc-deck-more" data-wc-deck-more="true" open="">/);
   });
   it('writes the cycle strip labels as real text, with the current stage marked', () => {
     const html = render({ activeStage: 'infiltration' });
-    const strip = html.slice(html.indexOf('wc-studio-cycle-strip'), html.indexOf('wc-studio-presets'));
+    const strip = html.slice(indexOfOrThrow(html, 'wc-studio-cycle-strip'), indexOfOrThrow(html, 'wc-studio-presets'));
     expect(strip).not.toContain('<text');
     expect(strip).toContain('<span class="is-current">Infil.</span>');
     expect(strip.match(/<span[^>]*>(Evap\.|Cond\.|Precip\.|Infil\.|Transp\.|Collect\.)<\/span>/g)).toHaveLength(6);
@@ -146,9 +147,9 @@ describe('Round 4b: Storm readings, Be the Water card, Steward title, sky that m
   });
   it('shows a compact Be the Water launch card with the steps under How to play', () => {
     const html = render({ wcMode: 'pilot' });
-    const how = html.indexOf('<details class="wc-pilot-launch-how">');
+    const how = indexOfOrThrow(html, '<details class="wc-pilot-launch-how">');
     expect(how).toBeGreaterThan(0);
-    const end = html.indexOf('</details>', how);
+    const end = indexOfOrThrow(html, '</details>', { from: how });
     expect(html.slice(how, end)).toContain('Drag the world to look around.');
     expect(html.slice(how, end)).toContain('Your goal is not to win quickly.');
     expect(html.indexOf('Begin - see your parcel')).toBeGreaterThan(end);

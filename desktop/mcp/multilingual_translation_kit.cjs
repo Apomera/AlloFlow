@@ -624,6 +624,12 @@ function injectLanguageSwitcherBar(html, { currentLang = 'en', availableLangs = 
     '.allo-lang-list a[aria-current="page"]{background:#1e3a8a;color:#ffffff;border-color:#1e3a8a;}',
     '.allo-translation-draft-banner{max-width:960px;margin:0 auto 1rem;padding:0.65rem 0.9rem;border-radius:6px;background:#fffbeb;border:1px solid #d97706;border-inline-start:4px solid #b45309;color:#451a03;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:0.88rem;line-height:1.45;}',
     '@media print{.allo-lang-switcher,.allo-translation-draft-banner{display:none!important;}}',
+    ...(cur.dir === 'rtl'
+      ? [
+          '.skip-link:not(:focus):not(:focus-visible),.allo-skip-link:not(:focus):not(:focus-visible){left:auto!important;right:auto!important;inset-inline-start:0.5rem!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;}',
+          '.skip-link:focus,.skip-link:focus-visible,.allo-skip-link:focus,.allo-skip-link:focus-visible{left:auto!important;right:auto!important;inset-inline-start:0.75rem!important;top:0.75rem!important;width:auto!important;height:auto!important;margin:0!important;overflow:visible!important;clip:auto!important;clip-path:none!important;white-space:normal!important;}',
+        ]
+      : []),
     '</style>',
   ].join('');
 
@@ -880,7 +886,7 @@ var rBtn=$('allo-bi-reset-btn');if(rBtn)rBtn.addEventListener('click',function()
   baselines.forEach(function(orig,el){el.textContent=orig;});updateStatus();
 });
 var enBtn=$('allo-bi-en-btn'),enPane=$('allo-bi-en-pane'),enBody=$('allo-bi-en-body'),syncBtn=$('allo-bi-sync-btn'),syncNote=$('allo-bi-sync-note');
-var EN_STRIP_SEL='script,style,iframe,object,embed,base,noscript,template,[data-allo-lang-switcher],[data-allo-bilingual-review],[data-allo-bi-en-pane],[data-allo-low-vision-bar],[data-allo-translation-note],[data-allo-plain-note],[data-allo-review-chrome],#allo-reader-bar,#allo-reader-ruler,#allo-reader-style,#allo-reader-script,#allo-ka-style,#allo-ka-script,.allo-ka-bar,.allo-ka-audios,.alloflow-audio-downloads,.alloflow-reading-tools-shell,.alloflow-anno-colors,#alloflow-reader-line,#alloflow-reader-mask,.alloflow-export-save-tools,#allo-lv-bar,.allo-lv-bar,.allo-img-controls,.allo-audio-bar,.allo-alt-bar,.allo-download-bar,.allo-skip-link,a.skip-link,audio,video';
+var EN_STRIP_SEL='script,style,iframe,object,embed,base,noscript,template,[data-allo-lang-switcher],[data-allo-audio-bar],[data-allo-brf-link],[data-allo-epub-link],[data-allo-bilingual-review],[data-allo-bi-en-pane],[data-allo-low-vision-bar],[data-allo-translation-note],[data-allo-plain-note],[data-allo-review-chrome],#allo-reader-bar,#allo-reader-ruler,#allo-reader-style,#allo-reader-script,#allo-ka-style,#allo-ka-script,.allo-ka-bar,.allo-ka-audios,.alloflow-audio-downloads,.alloflow-reading-tools-shell,.alloflow-anno-colors,#alloflow-reader-line,#alloflow-reader-mask,.alloflow-export-save-tools,#allo-lv-bar,.allo-lv-bar,.allo-img-controls,.allo-audio-bar,.allo-alt-bar,.allo-download-bar,.allo-skip-link,a.skip-link,audio,video';
 var CHROME_SKIP='[data-allo-bilingual-review],[data-allo-bi-en-pane],[data-allo-lang-switcher],[data-allo-translation-note],[data-allo-plain-note],[data-allo-low-vision-bar],[data-allo-review-chrome],#allo-reader-bar,#allo-reader-ruler,#allo-lv-bar,.allo-lv-bar';
 function topLevelMatches(root,sel){
   var nodes=root?root.querySelectorAll(sel):[],out=[];

@@ -1,17 +1,5 @@
 {
   "alphaFold": {
-    "study_2d": "2D chart",
-    "study_3d_ribbon": "3D pLDDT towers",
-    "study_3d_pae": "3D PAE terrain",
-    "study_compare": "Compare",
-    "study_views": "AlphaFold confidence views",
-    "study_leg_vh": "Very high (> 90)",
-    "study_leg_conf": "Confident (70–90)",
-    "study_leg_low": "Low (50–70)",
-    "study_leg_vlow": "Very low (< 50)",
-    "study_leg_pae_lo": "Low error (< 5 Å)",
-    "study_leg_pae_mid": "Uncertain (5–20 Å)",
-    "study_leg_pae_hi": "High error (20+ Å)",
     "confidence_very_high": "Very high",
     "confidence_very_high_detail": "The local backbone is predicted with very high confidence. Still compare it with experimental or biological evidence.",
     "confidence_confident": "Confident",
@@ -231,6 +219,18 @@
     "pae_axis_scored_residue": "Scored residue",
     "record_download_failed_status": "Download unavailable; select the evidence record manually.",
     "record_downloaded_json_status": "Downloaded cell-atlas-alphafold-evidence.json.",
-    "record_downloaded_md_status": "Downloaded cell-atlas-alphafold-evidence.md."
+    "record_downloaded_md_status": "Downloaded cell-atlas-alphafold-evidence.md.",
+    "study_2d": "2D chart",
+    "study_3d_ribbon": "3D pLDDT towers",
+    "study_3d_pae": "3D PAE terrain",
+    "study_compare": "Compare",
+    "study_views": "AlphaFold confidence views",
+    "study_leg_vh": "Very high (> 90)",
+    "study_leg_conf": "Confident (70–90)",
+    "study_leg_low": "Low (50–70)",
+    "study_leg_vlow": "Very low (< 50)",
+    "study_leg_pae_lo": "Low error (< 5 Å)",
+    "study_leg_pae_mid": "Uncertain (5–20 Å)",
+    "study_leg_pae_hi": "High error (20+ Å)"
   }
 }

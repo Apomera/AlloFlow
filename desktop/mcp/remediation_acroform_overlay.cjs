@@ -212,9 +212,37 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
       const idx = fields.length;
       const baseLabel = getAccessibleLabel(el);
       const legend = getFieldsetLegend(el);
-      const tooltip = (legend && !baseLabel.toLowerCase().includes(legend.toLowerCase()))
+      const dataFmt = String(el.getAttribute('data-allo-format') || '').trim().toLowerCase();
+      const inputMode = String(el.getAttribute('inputmode') || '').trim().toLowerCase();
+      const pattern = String(el.getAttribute('pattern') || '').trim();
+      const probe = (dataFmt + ' ' + type + ' ' + (el.name || '') + ' ' + (el.id || '') + ' ' + baseLabel).toLowerCase();
+      const isSignaturePlaceholder = el.getAttribute('data-allo-signature') === '1'
+        || String(el.getAttribute('data-allo-field-kind') || '').toLowerCase() === 'signature'
+        || (tag === 'input' && type === 'text' && /\b(?:signature|sig[_\s-]?line|signed\s+by)\b/i.test(baseLabel + ' ' + (el.name || '') + ' ' + (el.id || '')));
+      let formatHint = '';
+      if (isSignaturePlaceholder) {
+        formatHint = 'Signature placeholder — unsigned draft; print/sign or apply digital signature externally';
+      } else if (dataFmt === 'date' || type === 'date' || /\b(?:date\s+of\s+birth|dob|mm\/dd\/yyyy|yyyy-mm-dd)\b/i.test(probe)) {
+        formatHint = 'format: YYYY-MM-DD';
+      } else if (dataFmt === 'currency' || /\b(?:currency|usd|dollar|amount\s*\(\$\))\b/i.test(probe)) {
+        formatHint = 'format: currency USD';
+      } else if (dataFmt === 'phone' || type === 'tel' || inputMode === 'tel' || /\b(?:phone|telephone|mobile\s+number)\b/i.test(probe)) {
+        formatHint = 'format: phone number (e.g., 555-0100)';
+      } else if (dataFmt === 'email' || type === 'email' || inputMode === 'email') {
+        formatHint = 'format: email address';
+      } else if (dataFmt === 'zip' || /\b(?:zip\s*code|postal\s*code)\b/i.test(probe)) {
+        formatHint = 'format: 5-digit ZIP code';
+      } else if (dataFmt === 'ssn_last4' || /\b(?:last\s*4.*ssn|ssn.*last\s*4)\b/i.test(probe)) {
+        formatHint = 'format: last 4 digits only';
+      } else if (pattern) {
+        formatHint = 'format pattern required';
+      }
+      const baseTooltip = (legend && !baseLabel.toLowerCase().includes(legend.toLowerCase()))
         ? (legend + ': ' + baseLabel)
         : baseLabel;
+      const tooltip = formatHint && !baseTooltip.toLowerCase().includes(formatHint.toLowerCase())
+        ? (baseTooltip + ' (' + formatHint + ')')
+        : baseTooltip;
 
       fields.push({
         index: idx,
@@ -225,6 +253,8 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
         label: baseLabel,
         legend,
         tooltip: tooltip.slice(0, 300),
+        signaturePlaceholder: isSignaturePlaceholder,
+        formatHint,
         required: !!el.required || el.getAttribute('aria-required') === 'true',
         readOnly: !!el.readOnly,
         value: type === 'password'
@@ -552,9 +582,16 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
 
   const radioGroups = new Map();
   const acroFormFieldRefs = [];
+  let signaturePlaceholderCount = 0;
+  let formatHintCount = 0;
+  const pageIndexMap = new Map(pages.map((pg, i) => [pg.ref.toString(), i]));
+  const pagesWithWidgets = new Set();
 
   for (const item of matchedAnnots) {
     const { field, annotRef, annotDict, pageRef, rect } = item;
+    pagesWithWidgets.add(pageRef.toString());
+    if (field.signaturePlaceholder) signaturePlaceholderCount += 1;
+    if (field.formatHint) formatHintCount += 1;
     const w = Math.max(2, Math.abs(rect[2] - rect[0]));
     const h = Math.max(2, Math.abs(rect[3] - rect[1]));
     const fontSizePt = Math.max(8, Math.min(12, (field.fontSizePx || 12) * 0.75));
@@ -646,8 +683,20 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
     acroFormFieldRefs.push(annotRef);
   }
 
-  // 4. Create parent /FT /Btn field dicts for radio groups
+  // 4. Create parent /FT /Btn field dicts for radio groups (multi-page tab-order sorted by page ASC, y DESC, x ASC)
+  let radioGroupsOrderedAcrossPages = 0;
   for (const [gKey, members] of radioGroups.entries()) {
+    members.sort((a, b) => {
+      const pa = pageIndexMap.has(a.item.pageRef.toString()) ? pageIndexMap.get(a.item.pageRef.toString()) : 0;
+      const pb = pageIndexMap.has(b.item.pageRef.toString()) ? pageIndexMap.get(b.item.pageRef.toString()) : 0;
+      if (pa !== pb) return pa - pb;
+      const ya = Math.max(a.item.rect[1], a.item.rect[3]);
+      const yb = Math.max(b.item.rect[1], b.item.rect[3]);
+      if (Math.abs(ya - yb) > 2) return yb - ya;
+      return Math.min(a.item.rect[0], a.item.rect[2]) - Math.min(b.item.rect[0], b.item.rect[2]);
+    });
+    const uniquePages = new Set(members.map((m) => m.item.pageRef.toString()));
+    if (uniquePages.size > 1) radioGroupsOrderedAcrossPages += 1;
     const parentName = uniqueName(gKey);
     const firstField = members[0].item.field;
     const groupTooltip = firstField.legend || firstField.tooltip || parentName;
@@ -671,7 +720,14 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
     acroFormFieldRefs.push(parentRef);
   }
 
-  // 5. Attach /AcroForm to Catalog (NO /NeedAppearances — forbidden in PDF/UA-2!)
+  // 5. Enforce /Tabs /S on every page carrying overlaid widgets & attach /AcroForm to Catalog (NO /NeedAppearances!)
+  let tabsSVerified = true;
+  for (const pg of pages) {
+    if (!pagesWithWidgets.has(pg.ref.toString())) continue;
+    pg.node.set(PDFName.of('Tabs'), PDFName.of('S'));
+    const curTabs = pg.node.get(PDFName.of('Tabs'));
+    if (!curTabs || curTabs.toString() !== '/S') tabsSVerified = false;
+  }
   const acroFormDict = context.obj({
     Fields: context.obj(acroFormFieldRefs),
     DA: PDFString.of('/F1 10 Tf 0.06 0.09 0.16 rg'),
@@ -685,6 +741,10 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
     bytes: outBytes,
     widgetCount: matchedAnnots.length,
     radioGroupCount: radioGroups.size,
+    radioGroupsOrderedAcrossPages,
+    signaturePlaceholderCount,
+    formatHintCount,
+    tabsSVerified,
     duplicateSentinelsRemoved: dupRemovals.length,
   };
 }

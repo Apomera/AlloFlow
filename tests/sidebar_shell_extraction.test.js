@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import { parse } from '@babel/parser';
 import traverseModule from '@babel/traverse';
 import babel from '@babel/core';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 const require = createRequire(import.meta.url);
 const traverse = traverseModule.default || traverseModule;
 const React = require(resolve('desktop/web-app/node_modules/react'));
@@ -30,8 +31,8 @@ beforeAll(() => {
   window.React = React; window.AlloModules = {};
   vm.runInNewContext(moduleText, { window, console, FileReader: function () { return new globalThis.FileReader(); } });
   api = window.AlloModules.SidebarPanels;
-  const gateStart = shell.indexOf('// MODULE_GATE_WATCH_START');
-  const gateEnd = shell.indexOf('\n})();', gateStart);
+  const gateStart = indexOfOrThrow(shell, '// MODULE_GATE_WATCH_START');
+  const gateEnd = indexOfOrThrow(shell, '\n})();', { from: gateStart });
   if (gateStart < 0 || gateEnd < gateStart) throw new Error('Missing host CDN gate');
   const compiled = babel.transformSync(shell.slice(gateStart, gateEnd + 6), { plugins: ['@babel/plugin-transform-react-jsx'], configFile: false, babelrc: false }).code;
   Gate = new Function('React', compiled + '\nreturn CDNModuleGate;')(React);
@@ -103,7 +104,7 @@ describe('sidebar shell CDN boundaries', () => {
       expect(s.includes('id="tour-generator-actions"')).toBe(false);
       expect(s.includes('id="tour-input-panel"')).toBe(false);
       for (const name of names) expect(s.includes('moduleKey="SidebarPanels.' + name + '"')).toBe(true);
-      for (const name of names) expect(s.slice(s.indexOf('moduleKey="SidebarPanels.' + name + '"')).split('\n')[1].trim().startsWith('{(View) => React.createElement(View, {')).toBe(true);
+      for (const name of names) expect(s.slice(indexOfOrThrow(s, 'moduleKey="SidebarPanels.' + name + '"')).split('\n')[1].trim().startsWith('{(View) => React.createElement(View, {')).toBe(true);
       expect(s.includes('const pdfProjectLoadEpochRef =')).toBe(true);
       expect(s.includes('window.__alloEnsureSidebarPanels = () =>')).toBe(true);
     }

@@ -1,15 +1,5 @@
 {
   "economicslab": {
-    "study_2d": "2D graph",
-    "study_3d": "3D market",
-    "study_compare": "Compare",
-    "study_views": "Supply and demand views",
-    "study_leg_d": "Demand (D)",
-    "study_leg_s": "Supply (S)",
-    "study_leg_cs": "Consumer surplus",
-    "study_leg_ps": "Producer surplus",
-    "study_leg_eq": "Equilibrium (E*)",
-    "study_leg_dwl": "Deadweight loss",
     "six_figures": "Six Figures",
     "saved_100k": "Saved $100K+",
     "millionaire": "Millionaire",
@@ -1522,6 +1512,19 @@
     "cc_split_title": "Where your payments go",
     "iq_bar_gdp": "GDP growth",
     "iq_bar_inf": "Inflation",
-    "iq_bar_un": "Unemployment"
+    "iq_bar_un": "Unemployment",
+    "study_2d": "2D graph",
+    "study_3d": "3D market",
+    "study_compare": "Compare",
+    "study_views": "Supply and demand views",
+    "study_leg_d": "Demand (D)",
+    "study_leg_s": "Supply (S)",
+    "study_leg_cs": "Consumer surplus",
+    "study_leg_ps": "Producer surplus",
+    "study_leg_eq": "Equilibrium (E*)",
+    "study_leg_dwl": "Deadweight loss",
+    "key_concepts_expand": "Definitions ▾",
+    "advanced_market_lab": "Advanced Market Lab: Externalities, Revenue & Monopoly",
+    "advanced_expand": "Expand controls ▾"
   }
 }

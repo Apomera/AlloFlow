@@ -608,7 +608,7 @@ function BrainstormPanel(props) {
       type: "button",
       "aria-pressed": activityMode === id,
       onClick: () => setActivityMode(id),
-      className: `min-h-9 px-2 py-1.5 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none ${activityMode === id ? "bg-violet-600 border-violet-600 text-white shadow-sm" : "bg-white border-slate-300 text-slate-700 hover:bg-violet-50"}`
+      className: `min-h-11 px-2 py-1.5 rounded-lg border text-xs font-bold transition-colors motion-reduce:transition-none ${activityMode === id ? "bg-violet-600 border-violet-600 text-white shadow-sm" : "bg-white border-slate-300 text-slate-700 hover:bg-violet-50"}`
     },
     modeLabel(id)
   ))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic mt-1.5 leading-tight" }, modeDesc(activityMode))), activityMode !== "simulation" && /* @__PURE__ */ React.createElement("div", { className: SIDEBAR_PANEL_UI.settingsSurface }, /* @__PURE__ */ React.createElement(

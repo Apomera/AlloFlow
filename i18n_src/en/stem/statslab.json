@@ -1,13 +1,5 @@
 {
   "statslab": {
-    "study_2d": "2D curves",
-    "study_3d": "3D H₀ / H₁ bells",
-    "study_compare": "Compare",
-    "study_views": "Power distribution views",
-    "study_leg_alpha": "α (Type I false alarm)",
-    "study_leg_beta": "β (Type II miss)",
-    "study_leg_power": "Power (1 − β)",
-    "study_leg_crit": "±crit cutoff walls",
     "boot_dropped_note": "{dropped} of {requested} resamples were dropped because {stat} is undefined in them (for example, every resampled x value was the same). The interval uses the other {kept}.",
     "boot_err_all_dropped": "Every resample left the statistic undefined (for example, no spread in a variable), so no interval can be formed.",
     "boot_err_observed_undefined": "The statistic is undefined for these data (for example, a variable with no spread), so there is nothing to bootstrap.",
@@ -395,6 +387,14 @@
     "viz2_ci_covers": "covers",
     "viz2_ci_misses": "misses",
     "viz2_ci_replay": "Replay these samples",
-    "read_misconceptions_aria": "Read common misconceptions aloud"
+    "read_misconceptions_aria": "Read common misconceptions aloud",
+    "study_2d": "2D curves",
+    "study_3d": "3D H₀ / H₁ bells",
+    "study_compare": "Compare",
+    "study_views": "Power distribution views",
+    "study_leg_alpha": "α (Type I false alarm)",
+    "study_leg_beta": "β (Type II miss)",
+    "study_leg_power": "Power (1 − β)",
+    "study_leg_crit": "±crit cutoff walls"
   }
 }

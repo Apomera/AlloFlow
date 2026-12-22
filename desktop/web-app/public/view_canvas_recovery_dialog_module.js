@@ -1161,7 +1161,7 @@ function CanvasRecoveryDialogView(props) {
     }, /*#__PURE__*/React.createElement("div", {
       className: "text-xs font-black uppercase tracking-wide text-slate-600"
     }, t('storage.recovery_workspaces_label') || 'Recovery workspaces'), capacityNearLimit && /*#__PURE__*/React.createElement("span", {
-      className: "rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-black text-amber-900"
+      className: "rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black text-amber-900"
     }, retention.overTarget ? _alloS2T("canvas_recovery.ui.over_target", "Over target") : _alloS2T("canvas_recovery.ui.at_target", "At target"))), /*#__PURE__*/React.createElement("div", {
       className: "mt-1 font-black text-slate-900"
     }, t('storage.recovery_target', {

@@ -1,9 +1,9 @@
 import { loadMailboxLive } from './helpers/mailbox_live.js';
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { sliceBetween } from './helpers/anchored_slice.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 const host=readFileSync('AlloFlowANTI.txt','utf8');
-function slice(start,end){const a=host.indexOf(start),b=host.indexOf(end,a);if(a<0||b<a)throw Error(start);return host.slice(a,b);}
+const slice=(start,end)=>sliceBetween(host,start,end,{file:'AlloFlowANTI.txt'});
 const createRetry=new Function('window',slice('function createLiveSessionRetryController(', 'const enqueueLiveSessionResourcePublish =')+';return createLiveSessionRetryController;')(window);
 const enqueue=new Function(slice('const enqueueLiveSessionResourcePublish =','const resolveRosterCodenamesToLiveUids =')+';return enqueueLiveSessionResourcePublish;')();
 // The pack effect filters teacher review copies through this host helper (real body, not a stub).
@@ -85,8 +85,8 @@ function pushHarness({peer=false}={}) {
  const values={useCallback:fn=>fn,mbLive:{code:'class-a'},mbConfig:{url:'local',admin:'test'},mbPeersRef:{current:peer?{learner:{dc:{readyState:'open'}}}:{}},prepareMailboxResourceImages:async r=>r,_alloEncodeAlloPack:async s=>s,_alloSplitPackChunks:()=>['one','two','three'],_alloDcSendDrained:drain,_alloMailboxCallWithRetry:mailbox,warnLog:vi.fn()};
  // _mbPushOneResource alone, through its own useCallback dependency line. The follow refs and the
  // P2P adventure callbacks now declared between it and pushResourceToMailbox are other features.
- const pushStart=host.indexOf('  const _mbPushOneResource = useCallback('),pushClose=host.indexOf('\n  }, [',pushStart),pushEnd=host.indexOf(');\n',pushClose);
- if(pushStart<0||pushClose<0||pushEnd<0||host.indexOf('  const pushResourceToMailbox =',pushStart)<pushEnd)throw Error('  const _mbPushOneResource = useCallback(');
+ const pushStart=indexOfOrThrow(host,'  const _mbPushOneResource = useCallback(',{file:'AlloFlowANTI.txt'}),pushClose=indexOfOrThrow(host,'\n  }, [',{from:pushStart,file:'AlloFlowANTI.txt'}),pushEnd=indexOfOrThrow(host,');\n',{from:pushClose,file:'AlloFlowANTI.txt'});
+ if(host.indexOf('  const pushResourceToMailbox =',pushStart)<pushEnd)throw Error('  const _mbPushOneResource = useCallback(');
  const push=new Function(...Object.keys(values),host.slice(pushStart,pushEnd+2)+';return _mbPushOneResource;')(...Object.values(values));
  return {push,mailbox,drain,isCurrent:()=>current};
 }

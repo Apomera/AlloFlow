@@ -8,6 +8,7 @@
 import { afterAll, describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const core = new Function(readFileSync('word_sounds_core.js', 'utf8') + ';return createWordSoundsCore();')();
 delete window.AlloWordSoundsTakeHome;
@@ -164,7 +165,7 @@ describe('on Open a practice file: the place and the results go through the page
 
 describe('the code that does it', () => {
   it('is small, uses the storage only under the one name, and the file still reads as closed on Look inside a file', () => {
-    const shell = SOURCE.slice(SOURCE.indexOf('  function takeHomeShell('), SOURCE.indexOf('  function takeHomeShell(') + 40000);
+    const shell = SOURCE.slice(indexOfOrThrow(SOURCE, '  function takeHomeShell('), indexOfOrThrow(SOURCE, '  function takeHomeShell(') + 40000);
     expect(shell.match(/localStorage\.\w+\(([^,)]*)/g)).toEqual(['localStorage.setItem(storageKey', 'localStorage.removeItem(storageKey', 'localStorage.getItem(storageKey']);
     expect(shell.match(/postMessage\(/g)).toHaveLength(1);
     // 2026-11-23: the snapshot is read with safeParse (it drops __proto__ keys) since the 11-21 hardening pass.

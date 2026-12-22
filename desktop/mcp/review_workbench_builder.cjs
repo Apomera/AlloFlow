@@ -30,9 +30,21 @@ const QUEUE_SCHEMA = 'alloflow.day2_intake_queue.v1';
 const WORKBENCH_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; frame-src 'self'";
 const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
 
+const REVIEWER_ROLES = Object.freeze([
+  'at_specialist',
+  'mmc_native_speaker',
+  'comms_lead',
+  'ada_coordinator',
+  'legal_approver',
+]);
+
 const ROLES = Object.freeze([
   Object.freeze({ id: 'drafter', label: 'Drafter (Prep / Remediation)' }),
   Object.freeze({ id: 'reviewer', label: 'Reviewer (AT & Bilingual QA)' }),
+  Object.freeze({ id: 'at_specialist', label: 'AT Specialist (NVDA / JAWS / VoiceOver)' }),
+  Object.freeze({ id: 'mmc_native_speaker', label: 'MMC Native-Language Reviewer (Bilingual QA)' }),
+  Object.freeze({ id: 'comms_lead', label: 'Communications Lead (Editorial & Links)' }),
+  Object.freeze({ id: 'ada_coordinator', label: 'ADA Coordinator (Title II Program Sign-off)' }),
   Object.freeze({ id: 'legal_approver', label: 'Legal Approver (Final Publish Sign-off)' }),
 ]);
 
@@ -1253,11 +1265,12 @@ function buildClientScript() {
       var rec = hasOwn(decisionsById, it.id) ? decisionsById[it.id] : null;
       if (!rec) continue;
       var blockReasons = getLegalApproveBlockReasons(it);
+      var mappedStage = rec.role === 'legal_approver' ? 'legal_approver' : (rec.role === 'drafter' ? 'drafter' : 'reviewer');
       var cliArgs = [
         'decide',
         '--root', '.',
         '--id', it.id,
-        '--stage', rec.role,
+        '--stage', mappedStage,
         '--decision', rec.decision,
         '--reviewer', rec.reviewer,
         '--role', rec.role,
@@ -2192,6 +2205,7 @@ module.exports = {
   WORKBENCH_CSP,
   ADVISORY_DISCLAIMER,
   ROLES,
+  REVIEWER_ROLES,
   DECISIONS,
   BLOCKED_GATES,
   RUBRIC_ITEMS,

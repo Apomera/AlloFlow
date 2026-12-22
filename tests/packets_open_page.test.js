@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { webcrypto, createHash } from 'node:crypto';
 import { TextDecoder, TextEncoder } from 'node:util';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // "Open a practice file" (packets-open.html, packets-open.js, packets-open.css, packets_handoff.js), 2026-11-12: a
 // practice file or a check run on a phone or a tablet. Part 1 reads the page as text, by the rules
@@ -49,7 +50,7 @@ const VOCAB_FILE = V.buildVocabPacket({ lesson: V.lessonFromVocab({ loader: TH, 
 // A file made before the place could be kept on this page: the same file without the code that reads the data block.
 // 2026-11-13: its rule names its script's hash, as a file made then does (the page calls a file whose script its rule
 // does not name damaged: tests/packets_robustness_2026_11_13.test.js).
-const reseal = (html) => { const at = html.indexOf('<script>') + 8; const s = html.slice(at, html.indexOf('</script>', at)); return html.replace(/'sha256-[A-Za-z0-9+/=]+'/g, "'sha256-" + createHash('sha256').update(s, 'utf8').digest('base64') + "'"); };
+const reseal = (html) => { const at = indexOfOrThrow(html, '<script>') + 8; const s = html.slice(at, indexOfOrThrow(html, '</script>', { from: at })); return html.replace(/'sha256-[A-Za-z0-9+/=]+'/g, "'sha256-" + createHash('sha256').update(s, 'utf8').digest('base64') + "'"); };
 const OLDER_FILE = reseal(WORDS_FILE.split("getElementById('packet-store-snapshot')").join("getElementById('x')"));
 const KEY = 'alloflow-take-home:L-open-page:' + JSON.parse(/var lesson=(.*);\nvar labels=/.exec(WORDS_FILE)[1]).revision;
 const sha = (text) => createHash('sha256').update(text, 'utf8').digest('hex');
@@ -63,7 +64,7 @@ describe('the page as a file', () => {
     const meta = doc.querySelector('meta[http-equiv="Content-Security-Policy"]');
     expect(meta.getAttribute('content')).toBe(RULE);
     const head = [...doc.head.children];
-    expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META')).toBe(true);
+    expect(head.slice(0, head.indexOf(meta)).every((node) => node.tagName === 'META')).toBe(true); // allow-raw-slice: array index lookup
     expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual(SCRIPTS);
     expect([...doc.querySelectorAll('script')].every((s) => s.defer && !s.textContent.trim())).toBe(true);
     expect([...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href'))).toEqual(['packets.css', 'packets-open.css']);

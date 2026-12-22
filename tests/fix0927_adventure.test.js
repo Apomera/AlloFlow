@@ -7,6 +7,7 @@
 // Mutation hooks: FIX0927_AD_TEACHER_MODULE, FIX0927_AD_TEACHER_SRC, FIX0927_AD_HANDLERS,
 // FIX0927_AD_SESSION, FIX0927_AD_VIEW_SRC, FIX0927_AD_ANTI.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -20,9 +21,7 @@ const VIEW_SRC = process.env.FIX0927_AD_VIEW_SRC || 'view_adventure_source.jsx';
 const ANTI = process.env.FIX0927_AD_ANTI || 'AlloFlowANTI.txt';
 const anti = fs.readFileSync(ANTI, 'utf8');
 // f3c6402f3 (2026-10-16) added an optional reading-source argument.
-const lessonKeyStart = anti.indexOf('const _alloAdventureLessonKey = (history, inputText, options = null) => {');
-if (lessonKeyStart < 0) throw new Error('_alloAdventureLessonKey anchor not found in ' + ANTI);
-const lessonKey = new Function(anti.slice(lessonKeyStart, anti.indexOf('window._alloAdventureLessonKey = _alloAdventureLessonKey;', lessonKeyStart)) + '\nreturn _alloAdventureLessonKey;')();
+const lessonKey = new Function(sliceBetween(anti, 'const _alloAdventureLessonKey = (history, inputText, options = null) => {', 'window._alloAdventureLessonKey = _alloAdventureLessonKey;', { file: ANTI }) + '\nreturn _alloAdventureLessonKey;')();
 const handlerSource = fs.readFileSync(HANDLERS, 'utf8');
 const loadHandlers = () => new Function('window', handlerSource + '\nreturn window.AlloModules.AdventureHandlers;')({ AlloModules: {}, _alloAdventureLessonKey: lessonKey });
 const proxy = target => new Proxy(target, { get: (t, p) => (p in t ? t[p] : vi.fn()) });
@@ -41,23 +40,18 @@ describe('AD1: dashboard adventure level uses data.snapshot.level', () => {
   });
   it('the badge and CSV read the same field, keeping the legacy shape readable', () => {
     const src = fs.readFileSync(TEACHER_SRC, 'utf8');
-    const g = src.indexOf('const getStudentLevel = (history) => {');
-    const getStudentLevel = new Function('return ' + src.slice(g + 'const getStudentLevel = '.length, src.indexOf('  const getClassMetrics', g)).trim().replace(/;\s*$/, ''))();
+    const getStudentLevel = new Function('return ' + sliceBetween(src, 'const getStudentLevel = (history) => {', '  const getClassMetrics', { file: TEACHER_SRC }).slice('const getStudentLevel = '.length).trim().replace(/;\s*$/, ''))();
     expect(getStudentLevel([real(7)])).toBe(7);
     expect(getStudentLevel([{ type: 'adventure', data: { level: 3 } }])).toBe(3);
     expect(getStudentLevel([{ type: 'quiz' }])).toBe('N/A');
     const rowsAt = src.indexOf('const rows = dashboardData.map(student => {');
-    const a = src.indexOf('const adventureItem', rowsAt);
+    const a = indexOfOrThrow(src, 'const adventureItem', { from: rowsAt, file: TEACHER_SRC });
     // The CSV row reads module-level adventure helpers (_tdGetStudentLatestAdventure, _tdExtractAdventurePortfolio,
     // the persona/Socratic/DBQ summaries), and has since grown columns between the level and `let totalQuizScore`
     // (teacher grades, math/scaffold summary, cross-tool triage, integrity flags). All helpers below are real definitions
     // cut from the same source by anchors; only the React hook and the saved-overrides state are host stand-ins
     // (no teacher overrides saved).
-    const cut = (from, to) => {
-      const start = src.indexOf(from), end = start < 0 ? -1 : src.indexOf(to, start);
-      if (start < 0 || end < 0) throw new Error('anchor not found in ' + TEACHER_SRC + ': ' + from);
-      return src.slice(start, end);
-    };
+    const cut = (from, to) => sliceBetween(src, from, to, { file: TEACHER_SRC });
     const helpers = cut('const _tdGetAdventureRubricApi = () => {', 'const _tdAggregateClassAdventureWriting = (dashboardData) => {')
       + cut('const _tdSummarizeMathAndScaffolds = (student) => {', 'const SentenceFramesReviewCard = React.memo(')
       + cut('const _tdBuildCrossToolSupportTriage = (students) => {', 'const _tdBuildStudentMasterPortfolioHtml = ')
@@ -67,10 +61,10 @@ describe('AD1: dashboard adventure level uses data.snapshot.level', () => {
       // between the two callbacks, so the cut now ends with getAdventureOverride's own closing line.
       + cut('  const getAdventureOverride = React.useCallback((studentId, resourceId) => {', '  }, [adventureOverrides]);') + '  }, [adventureOverrides]);\n';
     // The row's own student id, declared just above the adventure columns.
-    const sidAt = src.indexOf('const sid = _notesStudentId(student);', rowsAt);
-    if (sidAt < 0 || sidAt > a) throw new Error('CSV row sid line not found before the adventure columns in ' + TEACHER_SRC);
+    const sidAt = indexOfOrThrow(src, 'const sid = _notesStudentId(student);', { from: rowsAt, file: TEACHER_SRC });
+    if (sidAt > a) throw new Error('CSV row sid line not found before the adventure columns in ' + TEACHER_SRC);
     const sidLine = src.slice(sidAt, a);
-    const csvLevel = new Function('student', 'React', 'adventureOverrides', helpers + sidLine + src.slice(a, src.indexOf('let totalQuizScore', a)) + '\nreturn level;');
+    const csvLevel = new Function('student', 'React', 'adventureOverrides', helpers + sidLine + src.slice(a, indexOfOrThrow(src, 'let totalQuizScore', { from: a, file: TEACHER_SRC })) + '\nreturn level;');
     expect(csvLevel({ history: [real(4)] }, { useCallback: fn => fn }, new Map())).toBe(4);
   });
 });
@@ -102,8 +96,7 @@ describe('AD2: resuming the right story', () => {
     expect(anti).toContain("hasSavedAdventure && savedAdventureLessonKey !== 'learner:other'");
     // A fresh save of this learner's story (e.g. just loaded from a work file) re-opens the offer.
     expect(anti).toContain("setHasSavedAdventure(true);\n                  setSavedAdventureLessonKey(String(sanitizedState._adventureConfig.lessonKey || ''));");
-    const depsAt = anti.indexOf('const _alloAdventureHandlersDeps = () => ({');
-    expect(anti.slice(depsAt, anti.indexOf('});', depsAt))).toContain('studentNickname,');
+    expect(sliceBetween(anti, 'const _alloAdventureHandlersDeps = () => ({', '});', { file: ANTI })).toContain('studentNickname,');
   });
   it('a finished choice story with no options offers its ending and a restart in both layouts', () => {
     const view = fs.readFileSync(VIEW_SRC, 'utf8');

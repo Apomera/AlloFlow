@@ -13,6 +13,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
 import { React, ReactDOMServer } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 let DP;
 const read = (f) => readFileSync(resolve(process.cwd(), f), 'utf8');
@@ -153,12 +154,12 @@ describe('neutral expert-help directory', () => {
     // Slice the COMPILED component from the built view module (esbuild cannot run under jsdom,
     // and this is the code that ships).
     const built = read('view_pdf_audit_module.js');
-    const s = built.indexOf('function _helpDirectoryDescs(t) {');
-    const e = built.indexOf('function buildPdfPipelineTourSteps(', s);
+    const s = indexOfOrThrow(built, 'function _helpDirectoryDescs(t) {');
+    const e = indexOfOrThrow(built, 'function buildPdfPipelineTourSteps(', { from: s });
     expect(s > 0 && e > s).toBe(true);
     // The links are filtered through the module's real http(s)-only URL guard; slice it too.
-    const hs = built.indexOf('function _viewSafeHttpUrl(url) {');
-    const he = built.indexOf('\nfunction ', hs + 1);
+    const hs = indexOfOrThrow(built, 'function _viewSafeHttpUrl(url) {');
+    const he = indexOfOrThrow(built, '\nfunction ', { from: hs + 1 });
     expect(hs > 0 && he > hs).toBe(true);
     const AlloHelpDirectory = new Function('React', built.slice(hs, he) + '\n' + built.slice(s, e) + '\nreturn AlloHelpDirectory;')(React);
     const t = (key) => key.split('.').reduce((o, k) => (o && o[k] !== undefined ? o[k] : undefined), ui) || '';

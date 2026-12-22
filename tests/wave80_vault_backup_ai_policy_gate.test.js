@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const read = (rel) => readFileSync(resolve(process.cwd(), rel), 'utf8');
 
@@ -26,8 +27,8 @@ afterEach(() => {
 describe('Wave 80A: MTSS Triage & SpEd Timelines SensitiveWorkspace fail-closed vault gating', () => {
   it('blocks plaintext localStorage in mtssVaultBackend and spedVaultBackend for phase "new", "loading", "locked", and errors, and preloads SensitiveWorkspace in AlloFlowANTI.txt', () => {
     const anti = read('AlloFlowANTI.txt');
-    const mtssGate = anti.slice(anti.indexOf('moduleKey="MtssTriage.MtssTriagePanel"'), anti.indexOf('moduleKey="MtssTriage.MtssTriagePanel"') + 500);
-    const spedGate = anti.slice(anti.indexOf('moduleKey="SpedTimelines.SpedTimelinesPanel"'), anti.indexOf('moduleKey="SpedTimelines.SpedTimelinesPanel"') + 500);
+    const mtssGate = anti.slice(indexOfOrThrow(anti, 'moduleKey="MtssTriage.MtssTriagePanel"'), indexOfOrThrow(anti, 'moduleKey="MtssTriage.MtssTriagePanel"') + 500);
+    const spedGate = anti.slice(indexOfOrThrow(anti, 'moduleKey="SpedTimelines.SpedTimelinesPanel"'), indexOfOrThrow(anti, 'moduleKey="SpedTimelines.SpedTimelinesPanel"') + 500);
     expect(mtssGate).toContain('__alloLazySensitiveWorkspace');
     expect(spedGate).toContain('__alloLazySensitiveWorkspace');
 
@@ -36,8 +37,8 @@ describe('Wave 80A: MTSS Triage & SpEd Timelines SensitiveWorkspace fail-closed 
       ['sped_timelines_source.jsx', 'spedVaultBackend'],
     ]) {
       const src = read(file);
-      const start = src.indexOf(`function ${fnName}(`);
-      const end = src.indexOf('\nfunction ', start + 1);
+      const start = indexOfOrThrow(src, `function ${fnName}(`);
+      const end = indexOfOrThrow(src, '\nfunction ', { from: start + 1 });
       const fn = new Function(src.slice(start, end) + `\nreturn ${fnName};`)();
 
       window.AlloModules = window.AlloModules || {};
@@ -71,8 +72,8 @@ describe('Wave 80B: Leadership Hub vault-prefix exclusion, Drive token migration
     expect(built).toContain('allo_adminhubdrive_token_v1');
 
     // Evaluate pure backup & drive config helpers in isolation
-    const start = src.indexOf('const ADMIN_HUB_STORAGE_MANIFEST');
-    const end = src.indexOf('function AdminHubDriveBackup(');
+    const start = indexOfOrThrow(src, 'const ADMIN_HUB_STORAGE_MANIFEST');
+    const end = indexOfOrThrow(src, 'function AdminHubDriveBackup(');
     const factory = new Function(
       src.slice(start, end) + '\nreturn { _adminHubCollectBackup, _adminHubDriveCfg, _adminHubSaveDriveCfg, ADMIN_HUB_DRIVE_CFG_KEY, ADMIN_HUB_DRIVE_TOKEN_KEY };'
     );

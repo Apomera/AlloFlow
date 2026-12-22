@@ -10,6 +10,7 @@
 //   - quest labels follow the last render's language; a stale privacy key
 //     (registered English said "never your values") is re-keyed.
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
@@ -35,8 +36,8 @@ let core;
 beforeAll(() => {
   api = launcherApi();
   const code = inlineScripts(page)[1];
-  const a = code.indexOf('// == data lab core start');
-  const b = code.indexOf('// == data lab core end');
+  const a = indexOfOrThrow(code, '// == data lab core start');
+  const b = indexOfOrThrow(code, '// == data lab core end', { from: a });
   const ctx = {};
   vm.createContext(ctx);
   vm.runInContext(code.slice(a, b) + '\nthis.core = { revealFacts, evaluateMode, sanitizeCatalog };', ctx);

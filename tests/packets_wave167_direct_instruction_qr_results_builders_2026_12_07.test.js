@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { JSDOM } from 'jsdom';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -149,7 +150,7 @@ describe('Wave 167 — Workstream A: Direct Instruction Script, Print CSS, Maker
 
     // P1-1: print CSS resets .pc-sheet.pc-ws-sheet.pc-di-sheet, avoids giant break-inside on .pc-di-sec, keeps forced-colors
     const css = read('packets-print-cards.css');
-    const printBlock = css.slice(css.indexOf('@media print'));
+    const printBlock = css.slice(indexOfOrThrow(css, '@media print'));
     expect(printBlock).toContain('.pc-di-sheet');
     expect(css).toContain('@media (forced-colors: active)');
     expect(css).not.toMatch(/\.pc-di-sec\s*\{[^}]*break-inside:\s*avoid/);

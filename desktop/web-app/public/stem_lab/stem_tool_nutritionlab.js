@@ -16181,7 +16181,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
       nlCard(null,
         nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
           nlInput({ value: form.fruit, onChange: function(e) { setForm(Object.assign({}, form, { fruit: e.target.value })); }, placeholder: 'Fruit name' }),
-          nlH('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 4, maxHeight: 200, overflowY: 'auto' } },
+          nlH('div', { tabIndex: 0, style: { display: 'flex', flexWrap: 'wrap', gap: 4, maxHeight: 200, overflowY: 'auto' } },
             seeds.map(function(s) {
               return nlH('button', { key: s, onClick: function() { setForm(Object.assign({}, form, { fruit: s })); }, style: { padding: '3px 6px', borderRadius: 4, border: '1px solid #6ee7b7', background: form.fruit === s ? '#dcfce7' : '#fff', fontSize: 12, color: '#065f46', cursor: 'pointer' } }, s);
             })
@@ -16233,7 +16233,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
       nlCard(null,
         nlH('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
           nlInput({ value: form.vegetable, onChange: function(e) { setForm(Object.assign({}, form, { vegetable: e.target.value })); }, placeholder: 'Vegetable' }),
-          nlH('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 4, maxHeight: 200, overflowY: 'auto' } },
+          nlH('div', { tabIndex: 0, style: { display: 'flex', flexWrap: 'wrap', gap: 4, maxHeight: 200, overflowY: 'auto' } },
             seeds.map(function(s) {
               return nlH('button', { key: s, onClick: function() { setForm(Object.assign({}, form, { vegetable: s })); }, style: { padding: '3px 6px', borderRadius: 4, border: '1px solid #bef264', background: form.vegetable === s ? '#d9f99d' : '#fff', fontSize: 12, color: '#3f6212', cursor: 'pointer' } }, s);
             })
@@ -19332,20 +19332,20 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
       function TeacherNotes(props) {
         return h('details', { className: 'nutritionlab-teacher-notes bg-amber-50 border-2 border-amber-300 rounded-xl p-4' },
           h('summary', {
-            className: 'cursor-pointer text-sm font-bold text-amber-900 hover:text-amber-700 select-none flex items-center justify-between gap-3',
+            className: 'cursor-pointer text-sm font-bold text-amber-900 hover:text-amber-700 select-none',
             'aria-label': __alloT('stem.nutritionlab.teacher_notes_discussion_questions_sta', 'Teacher Notes — discussion questions, standards alignment, and extension activities')
           },
-            h('span', null, __alloT('stem.nutritionlab.teacher_notes_click_to_expand', '🍎 Teacher Notes — click to expand')),
-            h('span', {
-              role: 'button',
-              tabIndex: 0,
-              'aria-label': __alloT('stem.nutritionlab.print_this_module_page_includes_teache', 'Print this module page (includes Teacher Notes)'),
-              onClick: function(e) { e.preventDefault(); e.stopPropagation(); try { window.print(); } catch (_) {} },
-              onKeyDown: function(e) { if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); try { window.print(); } catch (_) {} } },
-              className: 'nutritionlab-no-print text-xs font-semibold normal-case px-2 py-1 rounded bg-white border border-amber-300 hover:bg-amber-100 text-amber-800'
-            }, __alloT('stem.nutritionlab.print', '🖨️ Print'))
+            h('span', null, __alloT('stem.nutritionlab.teacher_notes_click_to_expand', '🍎 Teacher Notes — click to expand'))
           ),
           h('div', { className: 'mt-3 space-y-3 text-sm' },
+            h('div', { className: 'flex justify-end' },
+              h('button', {
+                type: 'button',
+                'aria-label': __alloT('stem.nutritionlab.print_this_module_page_includes_teache', 'Print this module page (includes Teacher Notes)'),
+                onClick: function() { try { window.print(); } catch (_) {} },
+                className: 'nutritionlab-no-print text-xs font-semibold normal-case px-2.5 py-1.5 min-h-[32px] rounded bg-white border border-amber-300 hover:bg-amber-100 text-amber-800'
+              }, __alloT('stem.nutritionlab.print', '🖨️ Print'))
+            ),
             props.standards && props.standards.length > 0 && h('div', null,
               h('div', { className: 'text-xs font-bold uppercase tracking-wider text-amber-800 mb-1' }, __alloT('stem.nutritionlab.ngss_cte_standards', 'NGSS / CTE Standards')),
               h('div', { className: 'text-slate-700' },
@@ -23841,7 +23841,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
               }, style: { flex: 1, minHeight: 44, padding: 6, fontSize: 12, fontWeight: 700, borderRadius: 6, border: '1px solid ' + sm.border, background: sm.bg, color: sm.color, cursor: 'pointer' } }, __alloT('stem.nutritionlab.log_this_macro_profile', '📋 Log this macro profile')),
               h('button', { type: 'button', className: btnFocus, onClick: function() { setIQ({ carbs: 50, protein: 20, fat: 30, fiber: 25 }); }, style: { minHeight: 44, padding: '6px 10px', fontSize: 12, borderRadius: 6, border: '1px solid #475569', background: '#0a0a1a', color: '#cbd5e1', cursor: 'pointer' } }, __alloT('stem.nutritionlab.reset', 'Reset'))
             ),
-            iq.log.length > 0 && h('div', { style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 12, fontFamily: 'monospace', lineHeight: 1.4 } },
+            iq.log.length > 0 && h('div', { tabIndex: 0, style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 12, fontFamily: 'monospace', lineHeight: 1.4 } },
               iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, e.t + '  ' + e.state + (e.pick ? ' (you said ' + e.pick + ')' : '') + ' · c' + e.c + ' p' + e.p + ' f' + e.f + ' fb' + e.fb + ' → fullness ' + e.sat + ' · spike ' + e.gi + ' (model)'); })
             ),
             h('label', { htmlFor: 'nl-macro-hypothesis', style: { display: 'block', fontSize: 12, fontWeight: 700, opacity: 0.9, marginBottom: 4 } }, __alloT('stem.nutritionlab.your_hypothesis_which_macro_most_affec_v2', 'Your hypothesis: which macro moves the fullness score most? Which moves the sugar-spike score most?')),

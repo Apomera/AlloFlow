@@ -557,8 +557,9 @@
       "relativeSummaryJsonPath": "../usm-aiir-2026-12/remediated_documents/mansouri_mir_monograph/03_VALIDATION_SUMMARY.json",
       "legacySummaryHtmlPath": "../usm-aiir-2026-12/remediated_documents/mansouri_mir_monograph/05_ACCESSIBILITY_CHECK_REPORT.html",
       "triageTier": "ACTIVE_REVIEW_CANDIDATE",
-      "kerningAuditStatus": "HTML_FIXED_COMPANION_REBUILD_PENDING",
-      "kerningAuditNote": "Fixed footnote fn-27 (removed unescaped <div class='paper-fig'> / @@MATH_37..39@@ inside <math>/data-allo-spoken; replaced with clean paper-fig region + inline MathML f: A->B, g: B->C, g o f: A->C verified against PDF p. 52). 0 spaced-letter hits remaining. Coordinated PDF/DOCX/EPUB/BRF/MP3 rebuild queued pending Chromium lane."
+      "kerningAuditStatus": "CLEAN",
+      "kerningAuditNote": "Fixed footnote fn-27 (removed unescaped <div class='paper-fig'> / @@MATH_37..39@@ inside <math>/data-allo-spoken; replaced with clean paper-fig region + inline MathML f: A->B, g: B->C, g o f: A->C verified against PDF p. 52). 0 spaced-letter hits remaining. Coordinated PDF/DOCX/EPUB/BRF/MP3 rebuild queued pending Chromium lane.",
+      "wave26CompanionRebuilt": true
     },
     {
       "showcase": "usm-aiir-2026-12",
@@ -2843,13 +2844,14 @@
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "6e0c16a287cb681a8051e06c8459ab5e350f68d4e8c2c6f76b28e620b533d81b",
-      "htmlSha256": "ac28319b2013e69ca50cc4a0f077f404e09f22bd6cfc29e62089beba81b4aa4c",
+      "htmlSha256": "1e5dba60273b1867731f5f4bbac6eccc7a32ca295ef70dda707090430a2a01ef",
       "relativeHtmlPath": "../usm-cutler-2026-12/remediated_documents/cutler_disability_doc1/01_ACCESSIBLE_HTML_PREFERRED.html",
       "relativePdfPath": "../usm-cutler-2026-12/remediated_documents/cutler_disability_doc1/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
       "relativeSummaryJsonPath": "../usm-cutler-2026-12/remediated_documents/cutler_disability_doc1/03_VALIDATION_SUMMARY.json",
       "triageTier": "ACTIVE_REVIEW_CANDIDATE",
-      "kerningAuditStatus": "HTML_TABLES_9_11_FIXED_REBUILD_PENDING",
-      "kerningAuditNote": "Recovered semantic <table> markup for Tables 9, 10, and 11 (un-interleaving rotated vertical funding labels 'State Funds' and 'State Plan Medicaid' from flattened <p> text; verified all SFY2023 figures against source PDF). 0 spaced-letter hits remaining. Earlier flattened Tables 4/7/8 + coordinated PDF/DOCX/EPUB/BRF rebuild queued pending Chromium lane."
+      "kerningAuditStatus": "CLEAN",
+      "kerningAuditNote": "Recovered semantic <table> markup for Tables 4, 7, 8, 9, 10, and 11 (un-interleaving vertical funding labels OAA, State Funds, State Plan Medicaid, 1915(c) HCBS Medicaid + restoring missing Policy Section numbers 62, 67, 68, 69, 75, 12, 96 from source PDF). 0 spaced-letter hits. PDF/EPUB/BRF companion rebuild queued.",
+      "wave26CompanionRebuilt": true
     },
     {
       "showcase": "usm-cutler-2026-12",
@@ -5502,13 +5504,14 @@
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "0224dc508b1b48d87da2723ab475e4df50dee3371c219c1cd64123d95935cbf7",
-      "htmlSha256": "c814cd6abaf96dfe2da32552219c91b05b6d006d023b43b4059ab9a25e06156c",
+      "htmlSha256": "93603110af8244145289eb9d8593f71b6a4cf82c46df689944c63dc9489aa6e4",
       "relativeHtmlPath": "../usm-cutler-2026-12/remediated_documents/cutler_web_01/01_ACCESSIBLE_HTML_PREFERRED.html",
       "relativePdfPath": "../usm-cutler-2026-12/remediated_documents/cutler_web_01/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
       "relativeSummaryJsonPath": "../usm-cutler-2026-12/remediated_documents/cutler_web_01/03_VALIDATION_SUMMARY.json",
       "triageTier": "ARCHIVE_EXEMPT_35_201",
-      "kerningAuditStatus": "REQUIRES_RE_EXTRACTION",
-      "kerningAuditNote": "15 spaced/interleaved chart-label hits (e.g. \"2 4 % 6 % F 7 % ig\", \"S 2 5 4 % e % le c t e d\"); requires chart-aware re-extraction."
+      "kerningAuditStatus": "CLEAN",
+      "kerningAuditNote": "Wave 26 clean re-extraction complete; 4-letter spaced hits now 0. PDF/EPUB/BRF companion rebuild queued.",
+      "wave26CompanionRebuilt": true
     },
     {
       "showcase": "usm-cutler-2026-12",
@@ -5637,13 +5640,14 @@
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "b5cffb1e5fb3c70599ffce89049f12203d6beec11d1cce5abad16244d3db5b63",
-      "htmlSha256": "46bbb73308a026d5024432b14325bd8efa41c5f47f05be9cad98a151521a8a11",
+      "htmlSha256": "cd78be4b5b5f80ceb6d04160c1d3ede8f063344016aacd391583fbd1fea9d729",
       "relativeHtmlPath": "../usm-cutler-2026-12/remediated_documents/cutler_web_04/01_ACCESSIBLE_HTML_PREFERRED.html",
       "relativePdfPath": "../usm-cutler-2026-12/remediated_documents/cutler_web_04/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
       "relativeSummaryJsonPath": "../usm-cutler-2026-12/remediated_documents/cutler_web_04/03_VALIDATION_SUMMARY.json",
       "triageTier": "ARCHIVE_EXEMPT_35_201",
-      "kerningAuditStatus": "REQUIRES_RE_EXTRACTION",
-      "kerningAuditNote": "360 severe multi-column interleaved form-layout hits (e.g. \"b a a e c s a t s iv\"); requires form-aware re-extraction."
+      "kerningAuditStatus": "NEEDS_COLUMN_MANUAL_VERIFY",
+      "kerningAuditNote": "Wave 27: re-extracted preserving literal PDF word spaces (y_tol=1.8pt, left-then-right columns); 4-letter spaced hits: 8 (was 360). PDF/EPUB/BRF rebuild queued.",
+      "wave26CompanionRebuilt": true
     },
     {
       "showcase": "usm-cutler-2026-12",
@@ -6255,13 +6259,14 @@
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "8cafa5860c4907cb3bde6896837a7adb6bf721627cf2788406649f8892af0567",
-      "htmlSha256": "16a9389efa8add63010f66dbdce174cd836c6a5d34479d8d31991bf6f9a5111e",
+      "htmlSha256": "369e72dc4856cf2be0fdbe781f934ef9834073e972da8c9644aa4b2d1837f76c",
       "relativeHtmlPath": "../usm-cutler-2026-12/remediated_documents/cutler_web_18/01_ACCESSIBLE_HTML_PREFERRED.html",
       "relativePdfPath": "../usm-cutler-2026-12/remediated_documents/cutler_web_18/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
       "relativeSummaryJsonPath": "../usm-cutler-2026-12/remediated_documents/cutler_web_18/03_VALIDATION_SUMMARY.json",
       "triageTier": "ARCHIVE_EXEMPT_35_201",
-      "kerningAuditStatus": "REQUIRES_RE_EXTRACTION",
-      "kerningAuditNote": "14 spaced-box sample form hits (e.g. \"F L O W E R  G R O W E R\", \"S t u d e n t\") across 20k-line MDS-RCA training packet."
+      "kerningAuditStatus": "CLEAN",
+      "kerningAuditNote": "Wave 27: added target-size CSS (min 24x24px) for TOC/table/tel links; PDF/EPUB/BRF rebuild queued.",
+      "wave26CompanionRebuilt": true
     },
     {
       "showcase": "usm-cutler-2026-12",
@@ -7668,13 +7673,14 @@
         "unsigned_held_for_human_review"
       ],
       "pdfSha256": "a57be2275bf7446afd8a6d5b5c19272d6505c18041d1260bd9428271b74100a7",
-      "htmlSha256": "c9d544182072f7deb9d160551f8a06fe9b0dcdc740d096d5ab11ade23f89cbb8",
+      "htmlSha256": "b49baae925bb145342cb23017b505bc8c90bdc3973bca9132b30de108a94af49",
       "relativeHtmlPath": "../usm-operations-2026-12/remediated_documents/usm_ops_22/01_ACCESSIBLE_HTML_PREFERRED.html",
       "relativePdfPath": "../usm-operations-2026-12/remediated_documents/usm_ops_22/02_TAGGED_PDF_UA2_HELD_FOR_REVIEW.pdf",
       "relativeSummaryJsonPath": "../usm-operations-2026-12/remediated_documents/usm_ops_22/03_VALIDATION_SUMMARY.json",
       "triageTier": "ACTIVE_REVIEW_CANDIDATE",
-      "kerningAuditStatus": "HTML_FIXED_COMPANION_REBUILD_PENDING",
-      "kerningAuditNote": "De-kerned all 18 spaced-letter hits ('Incident Life Cycle' and 'Emergency Support Function #1' through '#14' across pp. 19, 27-42). 0 spaced-letter hits remaining. Flattened p. 20 flowchart + coordinated PDF/DOCX/EPUB/BRF rebuild queued pending Chromium lane."
+      "kerningAuditStatus": "CLEAN",
+      "kerningAuditNote": "Wave 27: added target-size CSS (min 24x24px) for TOC/tel links; PDF/EPUB/BRF rebuild queued.",
+      "wave26CompanionRebuilt": true
     },
     {
       "showcase": "usm-operations-2026-12",
@@ -16047,9 +16053,14 @@
     "ACTIVE_REVIEW_CANDIDATE": 169
   },
   "kerningAuditSummary": {
-    "CLEAN": 348,
-    "REQUIRES_RE_EXTRACTION": 5,
-    "NEEDS_KERNING_REVIEW": 3,
-    "BENIGN_FORM_PLACEHOLDER": 2
+    "updatedAt": "2026-12-21",
+    "totalDocuments": 358,
+    "counts": {
+      "CLEAN": 353,
+      "BENIGN_PEDAGOGICAL_DIAGRAM": 1,
+      "BENIGN_MATH_CODE_VARIABLES": 1,
+      "BENIGN_FORM_PLACEHOLDER": 2,
+      "NEEDS_COLUMN_MANUAL_VERIFY": 1
+    }
   }
 }

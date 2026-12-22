@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const read = (p) => readFileSync(p, 'utf8');
@@ -3476,11 +3477,11 @@ describe('P33: 13-Studio Humanized Support Labels, Board-Mode Recording Sheet & 
     expect(sheet).toContain('data-mt-recording-sheet="1"');
     expect(sheet).toContain('data-mt-recording-key="1"');
     // Student grid has blank prompts only (no "= 13" or "= 56" inside grid!)
-    const gridOnly = sheet.slice(sheet.indexOf('data-mt-recording-grid="1"'), sheet.indexOf('data-mt-recording-key="1"'));
+    const gridOnly = sheet.slice(indexOfOrThrow(sheet, 'data-mt-recording-grid="1"'), indexOfOrThrow(sheet, 'data-mt-recording-key="1"'));
     expect(gridOnly).toContain('6 + 7 = ________');
     expect(gridOnly).not.toContain('= 13');
     expect(gridOnly).not.toContain('= 56');
-    expect(sheet.slice(sheet.indexOf('data-mt-recording-key="1"'))).toContain('6 + 7 = 13');
+    expect(sheet.slice(indexOfOrThrow(sheet, 'data-mt-recording-key="1"'))).toContain('6 + 7 = 13');
 
     const dom = new JSDOM(read('packets-math-teach.html'), {
       runScripts: 'outside-only',
@@ -3803,7 +3804,7 @@ describe('P36: Results -> Lesson Block Live Launch, Class/RTI 14-Studio Live Par
     ];
     const href = reader.smallGroupLessonBlockHref(learners, { title: 'Tuesday Tier-2 Huddle Block' });
     expect(href).toMatch(/^packets-lesson-block\.html#title=/);
-    const hash = href.slice(href.indexOf('#'));
+    const hash = href.slice(indexOfOrThrow(href, '#'));
     const parsed = lb.parseIncomingBlockHash(hash);
     expect(parsed).toBeTruthy();
     expect(parsed.title).toBe('Tuesday Tier-2 Huddle Block');
@@ -3910,7 +3911,7 @@ describe('P37: Math Teach -> Follow-Up Lesson Block & Copy Missed Facts, Playlis
     };
     const href = mt.buildMathInterventionBlockHref(sum, mt.diagnoseMathSessionStrategies(sum), { title: 'Math Intervention Block: ×7 Facts' });
     expect(href).toMatch(/^packets-lesson-block\.html#title=/);
-    const parsed = lb.parseIncomingBlockHash(href.slice(href.indexOf('#')));
+    const parsed = lb.parseIncomingBlockHash(href.slice(indexOfOrThrow(href, '#')));
     expect(parsed).toBeTruthy();
     expect(parsed.title).toContain('Math Intervention Block');
     expect(parsed.steps.length).toBe(3);
@@ -3977,7 +3978,7 @@ describe('P37: Math Teach -> Follow-Up Lesson Block & Copy Missed Facts, Playlis
       { title: 'Timed Check', activity: 'math_computation', mode: 'check' },
     ], 'Upper Elementary Blend');
     expect(href).toMatch(/^packets-lesson-block\.html#title=/);
-    const parsed = lb.parseIncomingBlockHash(href.slice(href.indexOf('#')));
+    const parsed = lb.parseIncomingBlockHash(href.slice(indexOfOrThrow(href, '#')));
     expect(parsed.steps.length).toBe(2);
     expect(parsed.steps[0].studio).toBe('morphology');
     expect(parsed.steps[1].studio).toBe('area_model');
@@ -4066,7 +4067,7 @@ describe('P38: Universal Morphology & Lesson Block Bridges Across Read-Along, Ma
     expect(sylPack).toBeTruthy();
     const sylHref = fn(sylPack);
     expect(sylHref).toMatch(/^packets-lesson-block\.html#title=/);
-    const parsedSyl = lb.parseIncomingBlockHash(sylHref.slice(sylHref.indexOf('#')));
+    const parsedSyl = lb.parseIncomingBlockHash(sylHref.slice(indexOfOrThrow(sylHref, '#')));
     expect(parsedSyl.steps.length).toBe(3);
     expect(parsedSyl.steps[0].studio).toBe('morphology');
     expect(parsedSyl.words).toContain('cupcake');
@@ -4129,7 +4130,7 @@ describe('P39: Air-Gapped Offline Quiz End-to-End Loop (Math Teach <-> Quiz Expo
     const lines = mt.buildMathFormLines([{ a: 7, b: 8, op: 'mul' }, { a: 6, b: 8, op: 'mul' }]);
     const href = mt.buildOfflineQuizHandoffHref('Math Facts Quick Check: ×7', lines);
     expect(href).toMatch(/^packets-quiz-export\.html#form-title=/);
-    const draft = qe.parseFormDraftHash(href.slice(href.indexOf('#')));
+    const draft = qe.parseFormDraftHash(href.slice(indexOfOrThrow(href, '#')));
     expect(draft).toBeTruthy();
     expect(draft.title).toBe('Math Facts Quick Check: ×7');
     expect(draft.items.length).toBe(2);
@@ -4206,7 +4207,7 @@ describe('P40: Data-Driven Air-Gapped Exit Tickets Across Results, Vocab, Live-T
     expect(href).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
     expect(href).toMatch(/^packets-quiz-export\.html#from=results&form-title=/);
 
-    const draft = qe.parseFormDraftHash(href.slice(href.indexOf('#')));
+    const draft = qe.parseFormDraftHash(href.slice(indexOfOrThrow(href, '#')));
     expect(draft).toBeTruthy();
     expect(draft.title).toBe('Friday Small-Group Exit Ticket');
     expect(draft.items.length).toBe(3);
@@ -4689,7 +4690,7 @@ describe('Wave 44 / P44: Results Literacy Skill-Family Mastery Matrix & 8/8 Math
       const lines = st.buildLines(mod);
       const href = mod.buildOfflineQuizHandoffHref(`${st.name} Exit Ticket`, lines);
       expect(href).toMatch(/^packets-quiz-export\.html#form-title=.*&form-lines=/);
-      const hashPart = href.slice(href.indexOf('#'));
+      const hashPart = href.slice(indexOfOrThrow(href, '#'));
       const draft = quizExport.parseFormDraftHash(hashPart);
       expect(draft && draft.items.length).toBeGreaterThanOrEqual(3);
       const summary = quizExport.summarizeFormDraft(draft.text);
@@ -4726,7 +4727,7 @@ describe('Wave 44 / P44: Results Literacy Skill-Family Mastery Matrix & 8/8 Math
     // Setup offline exit ticket covers both pairs
     doc.getElementById('fr-open-offline-quiz').click();
     expect(lastHref).toMatch(/^packets-quiz-export\.html#form-title=.*Exit%20Ticket/);
-    const setupDraft = quizExport.parseFormDraftHash(lastHref.slice(lastHref.indexOf('#')));
+    const setupDraft = quizExport.parseFormDraftHash(lastHref.slice(indexOfOrThrow(lastHref, '#')));
     expect(setupDraft.items.length).toBe(2);
 
     // Run a live session where pair 1 (1/4 vs 1/8) is missed ('Not yet') and finish early -> Done ticket focuses on missed pair!
@@ -4738,7 +4739,7 @@ describe('Wave 44 / P44: Results Literacy Skill-Family Mastery Matrix & 8/8 Math
     lastHref = '';
     doc.getElementById('fr-done-offline-quiz').click();
     expect(lastHref).toMatch(/^packets-quiz-export\.html#form-title=.*Firm-Up%20Exit%20Ticket/);
-    const doneDraft = quizExport.parseFormDraftHash(lastHref.slice(lastHref.indexOf('#')));
+    const doneDraft = quizExport.parseFormDraftHash(lastHref.slice(indexOfOrThrow(lastHref, '#')));
     expect(doneDraft.items.length).toBe(1);
     expect(quizExport.summarizeFormDraft(doneDraft.text).autoGradedCount).toBe(1);
     expect(doneDraft.items[0].prompt).toContain('1/4');
@@ -4810,7 +4811,7 @@ describe('Wave 45 / P45: 14/14 Live Teach Studio Air-Gapped Offline Exit Tickets
       const lines = st.buildLines(mod);
       const href = mod.buildOfflineQuizHandoffHref(`${st.name} Exit Ticket`, lines);
       expect(href).toMatch(/^packets-quiz-export\.html#form-title=.*&form-lines=/);
-      const draft = quizExport.parseFormDraftHash(href.slice(href.indexOf('#')));
+      const draft = quizExport.parseFormDraftHash(href.slice(indexOfOrThrow(href, '#')));
       expect(draft && draft.items.length).toBeGreaterThanOrEqual(3);
       const summary = quizExport.summarizeFormDraft(draft.text);
       expect(summary.total).toBeGreaterThanOrEqual(3);
@@ -4846,7 +4847,7 @@ describe('Wave 45 / P45: 14/14 Live Teach Studio Air-Gapped Offline Exit Tickets
 
     doc.getElementById('mt-open-offline-quiz').click();
     expect(lastHref).toMatch(/^packets-quiz-export\.html#form-title=.*Exit%20Ticket/);
-    const setupDraft = quizExport.parseFormDraftHash(lastHref.slice(lastHref.indexOf('#')));
+    const setupDraft = quizExport.parseFormDraftHash(lastHref.slice(indexOfOrThrow(lastHref, '#')));
     expect(setupDraft.items.length).toBe(2);
 
     doc.getElementById('mt-start').click();
@@ -4858,7 +4859,7 @@ describe('Wave 45 / P45: 14/14 Live Teach Studio Air-Gapped Offline Exit Tickets
     lastHref = '';
     doc.getElementById('mt-done-offline-quiz').click();
     expect(lastHref).toMatch(/^packets-quiz-export\.html#form-title=.*Firm-Up%20Exit%20Ticket/);
-    const doneDraft = quizExport.parseFormDraftHash(lastHref.slice(lastHref.indexOf('#')));
+    const doneDraft = quizExport.parseFormDraftHash(lastHref.slice(indexOfOrThrow(lastHref, '#')));
     expect(doneDraft.items.length).toBe(1);
     expect(quizExport.summarizeFormDraft(doneDraft.text).autoGradedCount).toBe(1);
     expect(doneDraft.items[0].prompt).toContain('unhappy');
@@ -4904,7 +4905,7 @@ describe('Wave 45 / P45: 14/14 Live Teach Studio Air-Gapped Offline Exit Tickets
     const quizHref = reader.mathFamilyFocusOfflineQuizHref(mathGrp, 'Group');
     expect(quizHref).toMatch(/^packets-quiz-export\.html#from=results&form-title=.*&form-lines=/);
     expect(quizHref).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
-    const draft = quizExport.parseFormDraftHash(quizHref.slice(quizHref.indexOf('#')));
+    const draft = quizExport.parseFormDraftHash(quizHref.slice(indexOfOrThrow(quizHref, '#')));
     expect(draft.items.length).toBe(2);
     expect(quizExport.summarizeFormDraft(draft.text).autoGradedCount).toBe(2);
 
@@ -4949,7 +4950,7 @@ describe('Wave 46 / P46: Results Literacy Focus Exit Ticket & Printable MTSS Mas
     const litQuizHref = reader.literacySkillFocusOfflineQuizHref(litGrp, 'Group');
     expect(litQuizHref).toMatch(/^packets-quiz-export\.html#from=results&form-title=.*&form-lines=/);
     expect(litQuizHref).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
-    const draft = quizExport.parseFormDraftHash(litQuizHref.slice(litQuizHref.indexOf('#')));
+    const draft = quizExport.parseFormDraftHash(litQuizHref.slice(indexOfOrThrow(litQuizHref, '#')));
     expect(draft.items.length).toBe(5);
     expect(draft.text).toContain('unhappy');
     expect(draft.text).toContain('habitat');
@@ -5008,7 +5009,7 @@ describe('Wave 46 / P46: Results Literacy Focus Exit Ticket & Printable MTSS Mas
         ? mod.buildLessonBlockHandoffHref(['BlueFox', 'RedPanda'], ['unhappy', 'preview'])
         : mod.buildLessonBlockHandoffHref(['BlueFox', 'RedPanda']);
       expect(href).toMatch(new RegExp(`^packets-lesson-block\\.html#preset=${st.preset}`));
-      const parsed = lbMod.parseIncomingBlockHash(href.slice(href.indexOf('#')));
+      const parsed = lbMod.parseIncomingBlockHash(href.slice(indexOfOrThrow(href, '#')));
       expect(parsed.preset).toBe(st.preset);
       expect(parsed.learners).toBe('BlueFox, RedPanda');
       if (st.words) expect(parsed.words).toBe('unhappy, preview');
@@ -5042,7 +5043,7 @@ describe('Wave 46 / P46: Results Literacy Focus Exit Ticket & Printable MTSS Mas
     mDoc.getElementById('mt-not-yet').click();
     mDoc.getElementById('mt-finish-early').click();
     const mHref = mDoc.getElementById('mt-done-lesson-block').getAttribute('href');
-    const mParsed = lbMod.parseIncomingBlockHash(mHref.slice(mHref.indexOf('#')));
+    const mParsed = lbMod.parseIncomingBlockHash(mHref.slice(indexOfOrThrow(mHref, '#')));
     expect(mParsed.preset).toBe('morphology_upper_20');
     expect(mParsed.learners).toBe('BlueFox, RedPanda');
     expect(mParsed.words).toBe('unhappy');
@@ -5067,7 +5068,7 @@ describe('Wave 46 / P46: Results Literacy Focus Exit Ticket & Printable MTSS Mas
     fDoc.getElementById('fr-start').click();
     fDoc.getElementById('fr-finish-early').click();
     const fHref = fDoc.getElementById('fr-done-lesson-block').getAttribute('href');
-    const fParsed = lbMod.parseIncomingBlockHash(fHref.slice(fHref.indexOf('#')));
+    const fParsed = lbMod.parseIncomingBlockHash(fHref.slice(indexOfOrThrow(fHref, '#')));
     expect(fParsed.preset).toBe('fractions_mastery_20');
     expect(fParsed.learners).toBe('BlueFox, RedPanda');
     fDom.window.close();
@@ -5126,7 +5127,7 @@ describe('Wave 47 / P47: Results Mastery-Driven Weekly Rotation & Focus Lesson B
     const lbHref = reader.masteryFocusLessonBlockHref(mathGrp, litGrp, { title: 'Group Mastery Block' });
     expect(lbHref).toMatch(/^packets-lesson-block\.html#title=/);
     expect(lbHref).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
-    const parsedLb = lbMod.parseIncomingBlockHash(lbHref.slice(lbHref.indexOf('#')));
+    const parsedLb = lbMod.parseIncomingBlockHash(lbHref.slice(indexOfOrThrow(lbHref, '#')));
     expect(parsedLb.title).toBe('Group Mastery Block');
     expect(parsedLb.learners).toBe('BlueFox, RedPanda');
     expect(parsedLb.words).toContain('rain');
@@ -5567,7 +5568,7 @@ describe('Wave 50 / P50: Results Stalled-Skill Concrete Step-Back Escalation & 8
     });
     expect(stalled.stepBackLessonBlockHref).toMatch(/^packets-lesson-block\.html#title=/);
     expect(stalled.stepBackLessonBlockHref).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
-    const parsedLb = lbMod.parseIncomingBlockHash(stalled.stepBackLessonBlockHref.slice(stalled.stepBackLessonBlockHref.indexOf('#')));
+    const parsedLb = lbMod.parseIncomingBlockHash(stalled.stepBackLessonBlockHref.slice(indexOfOrThrow(stalled.stepBackLessonBlockHref, '#')));
     expect(parsedLb.learners).toBe('BlueFox');
     expect(parsedLb.words).toContain('unhappy');
     expect(parsedLb.steps.length).toBe(2);
@@ -5908,7 +5909,7 @@ describe('Wave 52 / P52: 22-Language RTL Family Practice Notes in Results + Prac
       } else {
         practiceCount += 1;
         expect(href).toMatch(/^packets-quiz-export\.html#form-title=.*&form-lines=/);
-        const draft = quizExport.parseFormDraftHash(href.slice(href.indexOf('#')));
+        const draft = quizExport.parseFormDraftHash(href.slice(indexOfOrThrow(href, '#')));
         expect(draft && draft.items.length).toBeGreaterThanOrEqual(2);
       }
     });
@@ -5997,9 +5998,9 @@ describe('Wave 53 / P53: Flexible Small-Group Skill Clustering in Results + 14/1
       expect(g.lessonBlockHref).toMatch(/^packets-lesson-block\.html#[a-z]+=/);
       expect(g.offlineQuizHref).toMatch(/^packets-quiz-export\.html#[a-z]+=/);
 
-      const lbParsed = lbMod.parseIncomingBlockHash(g.lessonBlockHref.slice(g.lessonBlockHref.indexOf('#')));
+      const lbParsed = lbMod.parseIncomingBlockHash(g.lessonBlockHref.slice(indexOfOrThrow(g.lessonBlockHref, '#')));
       expect(lbParsed && lbParsed.steps && lbParsed.steps.length).toBeGreaterThanOrEqual(2);
-      const qDraft = quizExport.parseFormDraftHash(g.offlineQuizHref.slice(g.offlineQuizHref.indexOf('#')));
+      const qDraft = quizExport.parseFormDraftHash(g.offlineQuizHref.slice(indexOfOrThrow(g.offlineQuizHref, '#')));
       expect(qDraft && qDraft.items.length).toBeGreaterThanOrEqual(1);
     });
 
@@ -6930,7 +6931,7 @@ describe('Wave 59 / P59: 14/14 Printable 1-Page Studio Session Summary HTML + 8/
     expect(redQuiz).toBeTruthy();
     const qHref = redQuiz.getAttribute('href');
     expect(qHref).toMatch(/^packets-quiz-export\.html#form-title=.*RedPanda.*&form-lines=/);
-    const parsed = quizExport.parseFormDraftHash(qHref.slice(qHref.indexOf('#')));
+    const parsed = quizExport.parseFormDraftHash(qHref.slice(indexOfOrThrow(qHref, '#')));
     expect(parsed && parsed.items.length).toBe(1);
     expect(parsed.text).toContain('3/8');
     expect(fd.querySelector('#fr-group-breakdown [data-breakdown-quiz="BlueFox"]')).toBeNull();
@@ -7026,7 +7027,7 @@ describe('Wave 60 / P60: 14/14 Per-Student Targeted Offline Exit Tickets & Perso
     expect(redQuiz).toBeTruthy();
     const qHref = redQuiz.getAttribute('href');
     expect(qHref).toMatch(/^packets-quiz-export\.html#form-title=.*RedPanda.*&form-lines=/);
-    const parsed = quizExport.parseFormDraftHash(qHref.slice(qHref.indexOf('#')));
+    const parsed = quizExport.parseFormDraftHash(qHref.slice(indexOfOrThrow(qHref, '#')));
     expect(parsed && parsed.items.length).toBeGreaterThanOrEqual(1);
     expect(parsed.text.toLowerCase()).toContain('train');
     expect(sd.querySelector('#st-group-breakdown [data-breakdown-quiz="BlueFox"]')).toBeNull();

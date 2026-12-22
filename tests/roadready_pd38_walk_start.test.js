@@ -7,6 +7,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const SRC = process.env.ROADREADY_SOURCE || 'stem_lab/stem_tool_roadready.js';
 let RR, makeUpdater;
@@ -16,8 +17,8 @@ beforeAll(() => {
   loadTool(SRC, 'roadReady');
   RR = window.__RR_TEST_EXPORTS__.roadReady;
   const source = readFileSync(SRC, 'utf8');
-  const start = source.indexOf('        var updatePeds = function(dt) {');
-  const end = source.indexOf('        // scanSpatialHazards:', start);
+  const start = indexOfOrThrow(source, '        var updatePeds = function(dt) {');
+  const end = indexOfOrThrow(source, '        // scanSpatialHazards:', { from: start });
   if (start < 0 || end < 0) throw new Error('Cannot locate live pedestrian updater');
   makeUpdater = new Function('scope', 'with (scope) { ' + source.slice(start, end) + '\nreturn updatePeds; }');
 });

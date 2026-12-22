@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -12,18 +13,18 @@ const readBuf = (rel) => readFileSync(resolve(ROOT, rel));
 
 const extractFn = (src, sig) => {
   const norm = src.replace(/\r\n/g, '\n');
-  const start = norm.indexOf(sig);
+  const start = indexOfOrThrow(norm, sig);
   if (start < 0) throw new Error('Function not found: ' + sig);
   const lineStart = norm.lastIndexOf('\n', start) + 1;
   const indent = norm.slice(lineStart, start).match(/^[ \t]*/)[0];
   const openBrace = norm.indexOf('{', start);
   const singleLineEnd = norm.indexOf('\n', start);
-  const sameLineClose = norm.indexOf('}', openBrace);
+  const sameLineClose = indexOfOrThrow(norm, '}', { from: openBrace });
   if (sameLineClose > openBrace && (singleLineEnd < 0 || sameLineClose < singleLineEnd)) {
     return norm.slice(start, sameLineClose + 1);
   }
   const closeMarker = '\n' + indent + '}';
-  const closeIdx = norm.indexOf(closeMarker, openBrace);
+  const closeIdx = indexOfOrThrow(norm, closeMarker, { from: openBrace });
   if (closeIdx < 0) throw new Error('Closing brace not found for: ' + sig);
   return norm.slice(start, closeIdx + closeMarker.length);
 };

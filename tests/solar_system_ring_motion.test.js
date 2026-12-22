@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const source = readFileSync('stem_lab/stem_tool_solarsystem.js', 'utf8');
-const start = source.indexOf('const SOLAR_SATURN_RADIUS_KM =');
-const end = source.indexOf('function SolarRingControls(', start);
+const start = indexOfOrThrow(source, 'const SOLAR_SATURN_RADIUS_KM =');
+const end = indexOfOrThrow(source, 'function SolarRingControls(', { from: start });
 if (start < 0 || end < 0) throw new Error('Cannot locate the ring motion model');
 // Exercise the same closed-form model used in the WebGL scene and the map.
 const { trial, read, advance } = new Function(source.slice(start, end) +

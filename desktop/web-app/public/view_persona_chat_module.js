@@ -49,7 +49,17 @@
   var X = _lazyIcon('X');
   var Zap = _lazyIcon('Zap');
 
-  function PersonaEvidenceNote({
+  function _ensurePersonaChatRtlCss() {
+  if (typeof document === 'undefined' || !document.head || document.getElementById('allo-persona-chat-rtl-css')) return;
+  const st = document.createElement('style');
+  st.id = 'allo-persona-chat-rtl-css';
+  st.textContent = '[data-pc-tail="end"]{border-end-end-radius:0}[data-pc-tail="start"]{border-end-start-radius:0}';
+  document.head.appendChild(st);
+}
+try {
+  _ensurePersonaChatRtlCss();
+} catch (_) {}
+function PersonaEvidenceNote({
   message,
   source,
   t,
@@ -555,7 +565,7 @@ function PersonaRoleSwap(props) {
   })), excerpt && /*#__PURE__*/React.createElement("details", {
     className: "mt-2 rounded-lg border border-teal-200 bg-teal-50/60 p-2 text-xs text-slate-800"
   }, /*#__PURE__*/React.createElement("summary", {
-    className: "cursor-pointer font-bold text-teal-900 min-h-8 py-1"
+    className: "cursor-pointer font-bold text-teal-900 min-h-11 py-1"
   }, label('source', 'Read the source passage'), indexedSource && indexedSource.paragraphs.length > 0 ? ' (¶1–¶' + indexedSource.paragraphs.length + ')' : ''), /*#__PURE__*/React.createElement("div", {
     "data-persona-role-swap-passage": true,
     tabIndex: 0,
@@ -567,7 +577,7 @@ function PersonaRoleSwap(props) {
       key: para.index,
       className: "leading-relaxed"
     }, /*#__PURE__*/React.createElement("span", {
-      className: "me-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-teal-900"
+      className: "me-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-xs font-bold text-teal-900"
     }, para.tag), para.text);
   }) : excerpt)), /*#__PURE__*/React.createElement("div", {
     role: "group",
@@ -661,7 +671,7 @@ function PersonaRoleSwap(props) {
   }, label('check_title', 'Self-check')), checkItems.map(function (item) {
     return /*#__PURE__*/React.createElement("label", {
       key: item[0],
-      className: "flex min-h-8 items-start gap-2 text-xs leading-relaxed text-slate-800"
+      className: "flex min-h-11 items-start gap-2 text-xs leading-relaxed text-slate-800"
     }, /*#__PURE__*/React.createElement("input", {
       type: "checkbox",
       "data-role-swap-check": item[0],
@@ -1009,13 +1019,13 @@ function PersonaChatView(props) {
         var sel = typeof window !== 'undefined' && window.getSelection ? String(window.getSelection().toString() || '').trim() : '';
         if (sel) insertSourceCitation('"' + sel.slice(0, 240) + '"');
       },
-      className: "rounded-md border border-teal-300 bg-white px-2 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-100"
+      className: "rounded-md border border-teal-300 bg-white px-2 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100"
     }, "Quote selected text"), /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: function () {
         setIsSourceDrawerOpen(false);
       },
-      className: "rounded-md border border-teal-300 bg-white px-2 py-1 text-[11px] font-bold text-teal-900 hover:bg-teal-100"
+      className: "rounded-md border border-teal-300 bg-white px-2 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100"
     }, "Hide"))), /*#__PURE__*/React.createElement("div", {
       className: "space-y-2"
     }, _indexedPersonaSource.paragraphs.map(function (para) {
@@ -1027,14 +1037,14 @@ function PersonaChatView(props) {
       }, /*#__PURE__*/React.createElement("p", {
         className: "min-w-0 flex-1 whitespace-pre-wrap break-words"
       }, /*#__PURE__*/React.createElement("span", {
-        className: "me-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-teal-900"
+        className: "me-1.5 inline-block rounded bg-teal-100 px-1.5 py-0.5 font-mono text-xs font-bold text-teal-900"
       }, para.tag), para.text), isPersonaFreeResponse && !showRoleSwap && /*#__PURE__*/React.createElement("button", {
         type: "button",
         "data-persona-cite-para": para.index,
         onClick: function () {
           insertSourceCitation('[' + para.tag + ']');
         },
-        className: "shrink-0 rounded border border-teal-200 bg-teal-50 px-2 py-0.5 text-[11px] font-bold text-teal-900 hover:bg-teal-100"
+        className: "shrink-0 rounded border border-teal-200 bg-teal-50 px-2 py-0.5 text-xs font-bold text-teal-900 hover:bg-teal-100"
       }, "Cite ", para.tag)));
     })));
   };
@@ -1089,7 +1099,7 @@ function PersonaChatView(props) {
       },
       className: "font-bold text-amber-950 underline decoration-amber-400"
     }, showTeacherTierPreview ? 'Hide Teacher Choice Key & Audit' : 'Teacher Only: Preview Choice Key & Rigor Audit'), audit && /*#__PURE__*/React.createElement("span", {
-      className: 'rounded-full border px-2 py-0.5 text-[11px] font-bold ' + (audit.passed ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-100 border-amber-300 text-amber-900')
+      className: 'rounded-full border px-2 py-0.5 text-xs font-bold ' + (audit.passed ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-100 border-amber-300 text-amber-900')
     }, audit.passed ? '✓ Haladyna parity OK' : 'Skew flagged (' + (audit.metrics && audit.metrics.lengthRatio) + 'x)')), showTeacherTierPreview && /*#__PURE__*/React.createElement("ul", {
       className: "mt-2 space-y-1.5"
     }, list.map(function (opt, idx) {
@@ -1102,11 +1112,11 @@ function PersonaChatView(props) {
       }, /*#__PURE__*/React.createElement("span", {
         className: "font-black text-slate-700"
       }, String.fromCharCode(65 + idx), "."), /*#__PURE__*/React.createElement("span", {
-        className: 'rounded-full border px-2 py-0.5 text-[11px] font-bold ' + qualityTone(optTier)
+        className: 'rounded-full border px-2 py-0.5 text-xs font-bold ' + qualityTone(optTier)
       }, qualityLabel(optTier)), (moveName || flawName) && /*#__PURE__*/React.createElement("span", {
-        className: "text-[11px] font-semibold text-slate-600"
+        className: "text-xs font-semibold text-slate-600"
       }, "· ", moveName || flawName), opt && opt.coachingTip && /*#__PURE__*/React.createElement("span", {
-        className: "text-[11px] text-slate-600 w-full ps-4"
+        className: "text-xs text-slate-600 w-full ps-4"
       }, opt.coachingTip));
     }))));
   };
@@ -2796,7 +2806,7 @@ function PersonaChatView(props) {
       "data-persona-reflection-reference": true,
       className: "rounded-xl border border-teal-200 bg-teal-50/60 p-3 text-xs text-slate-800"
     }, /*#__PURE__*/React.createElement("summary", {
-      className: "cursor-pointer font-bold text-teal-900 min-h-8 py-1"
+      className: "cursor-pointer font-bold text-teal-900 min-h-11 py-1"
     }, "Review interview highlights & source passage", _indexedPersonaSource.paragraphs.length ? ' (¶1–¶' + _indexedPersonaSource.paragraphs.length + ')' : ''), /*#__PURE__*/React.createElement("div", {
       className: "mt-2 max-h-44 overflow-y-auto space-y-2 custom-scrollbar"
     }, recentTurns.length > 0 && /*#__PURE__*/React.createElement("div", {
@@ -2818,7 +2828,7 @@ function PersonaChatView(props) {
         key: p.index,
         className: "rounded bg-white px-2 py-1 border border-teal-100 leading-relaxed"
       }, /*#__PURE__*/React.createElement("span", {
-        className: "mr-1.5 inline-block rounded bg-teal-100 px-1 py-0.5 font-mono text-[11px] font-bold text-teal-900"
+        className: "me-1.5 inline-block rounded bg-teal-100 px-1 py-0.5 font-mono text-xs font-bold text-teal-900"
       }, p.tag), p.text);
     }))));
   };
@@ -2865,7 +2875,7 @@ function PersonaChatView(props) {
   }, "(", (personaResumeOffer.state.chatHistory || []).length, " ", t('persona.resume_messages'), personaResumeOffer.savedAt ? ', ' + new Date(personaResumeOffer.savedAt).toLocaleString() : '', " — ", t('persona.resume_device_note'), "; ", t('persona.resume_recent_limit', {
     count: 80
   }), ")")), /*#__PURE__*/React.createElement("span", {
-    className: "flex items-center gap-2 ml-auto"
+    className: "flex items-center gap-2 ms-auto"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: _handleResumeSnapshot,
@@ -3234,7 +3244,7 @@ function PersonaChatView(props) {
   })), /*#__PURE__*/React.createElement("div", {
     className: "flex-1 flex overflow-hidden"
   }, /*#__PURE__*/React.createElement("div", {
-    className: `w-1/4 min-w-[250px] border-r border-slate-200 bg-white flex flex-col p-4 overflow-hidden hidden md:flex transition-all motion-reduce:transition-none ${activeSpeakerName && activeSpeakerName === personaState.selectedCharacters?.[0]?.name ? 'ring-2 ring-yellow-200 ring-inset shadow-inner' : ''}`
+    className: `w-1/4 min-w-[250px] border-e border-slate-200 bg-white flex flex-col p-4 overflow-hidden hidden md:flex transition-all motion-reduce:transition-none ${activeSpeakerName && activeSpeakerName === personaState.selectedCharacters?.[0]?.name ? 'ring-2 ring-yellow-200 ring-inset shadow-inner' : ''}`
   }, /*#__PURE__*/React.createElement(CharacterColumn, {
     character: personaState.selectedCharacters[0],
     side: "left",
@@ -3275,12 +3285,13 @@ function PersonaChatView(props) {
       className: `flex flex-col ${isUser ? 'items-end' : isCharB ? 'items-end' : 'items-start'}`
     }, /*#__PURE__*/React.createElement("div", {
       role: "group",
-      className: `relative overflow-hidden max-w-[85%] p-4 rounded-2xl text-sm shadow-sm leading-relaxed border transition-all motion-reduce:transition-none ${isUser ? 'bg-indigo-100 text-indigo-900 border-indigo-200 rounded-br-none' : isCharB ? 'bg-rose-50 text-slate-800 border-rose-200 rounded-br-none mr-2' : 'bg-white text-slate-700 border-slate-200 rounded-bl-none ml-2'} ${isMessagePlayingNow ? 'ring-2 ring-yellow-200 border-yellow-300 shadow-md' : ''}`,
+      "data-pc-tail": isUser || isCharB ? 'end' : 'start',
+      className: `relative overflow-hidden max-w-[85%] p-4 rounded-2xl text-sm shadow-sm leading-relaxed border transition-all motion-reduce:transition-none ${isUser ? 'bg-indigo-100 text-indigo-900 border-indigo-200' : isCharB ? 'bg-rose-50 text-slate-800 border-rose-200 me-2' : 'bg-white text-slate-700 border-slate-200 ms-2'} ${isMessagePlayingNow ? 'ring-2 ring-yellow-200 border-yellow-300 shadow-md' : ''}`,
       "aria-label": !isUser ? t('a11y.message_speaker_read_aloud', {
         name: speakerLabel
       }) || 'Message from ' + speakerLabel + '. Click any sentence to hear it read aloud.' : undefined
     }, isMessagePlayingNow && /*#__PURE__*/React.createElement("div", {
-      className: "absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-300 animate-pulse motion-reduce:animate-none"
+      className: "absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-300 animate-pulse motion-reduce:animate-none"
     }), isUser ? bt(panelMainText.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1')) : (() => {
       const paragraphs = panelMainText.split(/\n{2,}/);
       let sentenceCounter = 0;
@@ -3563,7 +3574,7 @@ function PersonaChatView(props) {
     "aria-busy": suggestionsRetryPending ? 'true' : 'false',
     className: "text-xs font-bold text-indigo-700 border border-indigo-300 rounded-lg px-3 py-1.5 hover:bg-indigo-50"
   }, t('persona.retry_choices'))) : null, !showRoleSwap && isPersonaFreeResponse && renderPersonaComposer(true)), /*#__PURE__*/React.createElement("div", {
-    className: `w-1/4 min-w-[250px] border-l border-slate-200 bg-white flex flex-col p-4 overflow-hidden hidden md:flex transition-all motion-reduce:transition-none ${activeSpeakerName && activeSpeakerName === personaState.selectedCharacters?.[1]?.name ? 'ring-2 ring-yellow-200 ring-inset shadow-inner' : ''}`
+    className: `w-1/4 min-w-[250px] border-s border-slate-200 bg-white flex flex-col p-4 overflow-hidden hidden md:flex transition-all motion-reduce:transition-none ${activeSpeakerName && activeSpeakerName === personaState.selectedCharacters?.[1]?.name ? 'ring-2 ring-yellow-200 ring-inset shadow-inner' : ''}`
   }, /*#__PURE__*/React.createElement(CharacterColumn, {
     character: personaState.selectedCharacters[1],
     side: "right",
@@ -4131,7 +4142,7 @@ function PersonaChatView(props) {
     const idx = personaDisplayStartIndex + visibleIdx;
     const isUser = msg.role === 'user';
     const isMessagePlayingNow = _isPersonaMessagePlaying(idx);
-    let bubbleClass = 'bg-white text-slate-700 border-slate-200 rounded-bl-none font-serif text-base';
+    let bubbleClass = 'bg-white text-slate-700 border-slate-200 font-serif text-base';
     let speakerName = isUser ? t('common.you') : personaState.selectedCharacter?.name || t('common.character');
     let avatarUrl = !isUser ? _safePersonaChatAvatarUrl(personaState.avatarUrl || personaState.selectedCharacter?.avatarUrl || null) : null;
     if (!isUser && msg.speakerName && personaState.selectedCharacters.length > 0) {
@@ -4140,12 +4151,12 @@ function PersonaChatView(props) {
       const charData = personaState.selectedCharacters.find(c => c.name === msg.speakerName);
       if (charData) avatarUrl = _safePersonaChatAvatarUrl(charData.avatarUrl);
       if (charIndex === 1) {
-        bubbleClass = 'bg-rose-50 text-slate-800 border-rose-200 rounded-bl-none border';
+        bubbleClass = 'bg-rose-50 text-slate-800 border-rose-200 border';
       } else {
-        bubbleClass = 'bg-white text-slate-700 border-slate-200 rounded-bl-none border font-serif';
+        bubbleClass = 'bg-white text-slate-700 border-slate-200 border font-serif';
       }
     } else if (isUser) {
-      bubbleClass = 'bg-indigo-50 text-indigo-900 border-indigo-200 rounded-br-none border';
+      bubbleClass = 'bg-indigo-50 text-indigo-900 border-indigo-200 border';
     }
     return /*#__PURE__*/React.createElement("div", {
       key: idx,
@@ -4162,9 +4173,10 @@ function PersonaChatView(props) {
       alt: speakerName,
       className: "w-full h-full object-cover"
     }))), /*#__PURE__*/React.createElement("div", {
+      "data-pc-tail": isUser ? 'end' : 'start',
       className: `relative overflow-hidden p-4 rounded-2xl text-sm shadow-sm leading-relaxed transition-all motion-reduce:transition-none ${bubbleClass} ${isMessagePlayingNow ? 'ring-2 ring-yellow-200 border-yellow-300 shadow-md' : ''}`
     }, isMessagePlayingNow && /*#__PURE__*/React.createElement("div", {
-      className: "absolute left-0 right-0 top-0 h-1 bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-300 animate-pulse motion-reduce:animate-none"
+      className: "absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-300 animate-pulse motion-reduce:animate-none"
     }), (() => {
       // Keep the English translation OUT of the TTS sentence spans:
       // new messages carry it in msg.translation; the split also
@@ -4270,7 +4282,8 @@ function PersonaChatView(props) {
     alt: personaState.selectedCharacter.name,
     className: "w-full h-full object-cover"
   }))), /*#__PURE__*/React.createElement("div", {
-    className: "bg-white p-3 rounded-2xl border border-yellow-200 rounded-bl-none text-xs text-slate-600 italic flex items-center gap-2 shadow-sm"
+    "data-pc-tail": "start",
+    className: "bg-white p-3 rounded-2xl border border-yellow-200 text-xs text-slate-600 italic flex items-center gap-2 shadow-sm"
   }, /*#__PURE__*/React.createElement(History, {
     size: 14,
     "aria-hidden": "true",

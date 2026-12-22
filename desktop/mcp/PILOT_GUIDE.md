@@ -1,6 +1,6 @@
 # AlloFlow Remediation MCP: supervised pilot guide
 
-_For colleagues evaluating the connector for Title II document work. Prepared 2026-09-04; updated 2026-12-20 for connector v0.14.0._
+_For colleagues evaluating the connector for Title II document work. Prepared 2026-09-04; updated 2026-12-21 for connector v0.16.0._
 
 This is a **supervised pilot**, not a certified compliance tool. The connector runs machine-verifiable
 checks (veraPDF for PDF/UA-1 and opt-in PDF/UA-2, EPUBCheck and DAISY Ace for EPUB, axe-core and IBM
@@ -11,14 +11,16 @@ PDF/UA or ADA Title II conformance. A human still reviews every document before 
 
 1. Install Claude Desktop. Other MCP hosts (Codex CLI, Cursor, VS Code, Gemini CLI, ChatGPT via a
    tunnel) work too; see HOSTS.md. They need Node.js 22.12 or newer on PATH.
-2. Install a Java runtime (Temurin 21 LTS is fine). veraPDF and EPUBCheck need it.
-3. Drag `alloflow-remediation.mcpb` into Claude Desktop Settings > Extensions. Verify the SHA-256
+2. Install a Java runtime (Java 17+ / Temurin 21 LTS; the remote-MCP Docker container ships `openjdk-17-jre-headless`). veraPDF and EPUBCheck need it.
+3. Optional preflight: run `node dev-tools/alloflow_doctor.cjs` to check Node, Java, veraPDF, EPUBCheck, Chromium, Python/pdfplumber, Tesseract, `.mcpb` SHA-256, and remote-MCP status in one command.
+4. Drag `alloflow-remediation.mcpb` into Claude Desktop Settings > Extensions. Verify the SHA-256
    against SHA256SUMS.txt first.
-4. Ask: "Run remediation_capabilities." Confirm Java, Chromium, EPUBCheck and Ace are reported as
+5. Ask: "Run remediation_capabilities." Confirm Java, Chromium, EPUBCheck and Ace are reported as
    available. If Chromium is missing, ask: "Run remediation_setup" (one-time download). If Java is
    missing, `javaHint` says what to install; without Java every tagged PDF stays review-required.
-5. No Gemini key is needed for the pilot. The keyless path uses the model already in your Claude
+6. No Gemini key is needed for the pilot. The keyless path uses the model already in your Claude
    conversation. Never paste an API key into chat.
+7. Optional Day-2 & review studio tools: set `ALLOFLOW_MCP_TOOLSETS=all,day2` to enable the 12 opt-in Day-2 tools (queue, rescue, hotspot analyzer, speech walkthrough, decision rubric), or launch the local browser review workbench via `node dev-tools/day2_review_server.cjs --root <queue-dir>`.
 
 Read PRIVACY.md before the pilot. In keyless mode, document-derived text and rendered page images
 enter your Claude conversation and are processed by that model provider. Use only the fixtures below

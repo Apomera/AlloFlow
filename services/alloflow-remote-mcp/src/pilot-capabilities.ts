@@ -13,9 +13,12 @@ export const BUNDLED_TESSERACT_LANGUAGES = [
   "spa",
   "ara",
   "heb",
+  "fas",
   "urd",
   "fra",
   "por",
+  "khm",
+  "vie",
 ] as const;
 
 export const PILOT_TOOL_NAMES = [
@@ -80,7 +83,7 @@ export type RemoteCapabilities = {
 const REMEDIATION_COVERAGE: RemoteCapabilities["remediationCoverage"] = {
   effortProfiles: ["standard", "thorough"],
   ocrLanguage:
-    "Optional supported lower-case language tag such as en, es, ar, he, ur, fr, pt, so, or zh-hant. Offline Tesseract dual-engine verification covers bundled languages (eng, spa, ara, heb, urd, fra, por); non-bundled languages (including Somali, which has no official Debian bookworm or upstream Tesseract traineddata package) rely on vision/text extraction rather than silent Tesseract fallback.",
+    "Optional supported lower-case language tag such as en, es, ar, he, fa, ur, fr, pt, km, vi, so, or zh-hant. Offline Tesseract dual-engine verification covers all 10 bundled languages (eng, spa, ara, heb, fas, urd, fra, por, khm, vie); non-bundled languages (including Somali, which has no official Debian bookworm or upstream Tesseract traineddata package) rely on vision/text extraction rather than silent Tesseract fallback.",
   bundledTesseractLanguages: BUNDLED_TESSERACT_LANGUAGES,
   wtpdfProfiles: WTPDF_PROFILES,
   iso32005Normalization: true,

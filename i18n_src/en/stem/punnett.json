@@ -1,12 +1,13 @@
 {
   "punnett": {
-    "study_2d": "2D matrix",
-    "study_3d": "3D genotype towers",
-    "study_compare": "Compare",
-    "study_views": "Punnett square views",
-    "study_leg_dom": "Dominant",
-    "study_leg_mid": "Blended / Codominant",
-    "study_leg_rec": "Recessive",
+    "w42_chi2_n_vt": "{n} offspring",
+    "w42_bayes_kids_vt": "{k} unaffected children",
+    "w42_pop_freq_vt": "p equals {p}, q equals {q}",
+    "w42_pop_size_vt": "{n} individuals",
+    "w42_pop_gens_vt": "{n} generations",
+    "w42_pop_sel_vt": "selection s equals {s}",
+    "w42_pop_mut_vt": "mutation rate {m}",
+    "w42_fd_slider_vt": "{lbl}: {val}",
     "a11y_hp_remaining": "{value1} HP remaining",
     "a11y_allele_frequencies_p_and_q_across_simulated_generations_current": "Allele frequencies p and q across {value1} simulated generations; current p is {displayedPopFreqA} and q is {value2}",
     "a11y_illustrative_sample_of_individuals_at_allele_frequency_p": "Illustrative sample of {popSize} individuals at allele frequency p {displayedPopFreqA}",
@@ -131,6 +132,13 @@
     "viz_ped_female": "Circle = female",
     "viz_ped_affected": "Filled = affected",
     "viz_ped_carrier": "Half filled = carrier",
-    "viz_pop_counts": "Sorted sample: {AA} AA, {Aa} Aa, {aa} aa. Dark half = A allele, light half = a allele. A alleles: {a} of {all} ({pct}%)."
+    "viz_pop_counts": "Sorted sample: {AA} AA, {Aa} Aa, {aa} aa. Dark half = A allele, light half = a allele. A alleles: {a} of {all} ({pct}%).",
+    "study_2d": "2D matrix",
+    "study_3d": "3D genotype towers",
+    "study_compare": "Compare",
+    "study_views": "Punnett square views",
+    "study_leg_dom": "Dominant",
+    "study_leg_mid": "Blended / Codominant",
+    "study_leg_rec": "Recessive"
   }
 }

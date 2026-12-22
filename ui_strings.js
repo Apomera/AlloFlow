@@ -35969,7 +35969,7 @@
       "download_plan": "⬇ Download .txt"
     },
     "printlab": {
-      "pipeline_svg_aria": "Print Lab workflow pipeline currently on step {step} of 4 ({tab}), printer bed {w} by {d} by {h} millimeters, preflight status {status}.",
+      "pipeline_svg_aria": "Print Lab workflow pipeline currently on step {step} of 4 ({tab}), printer bed {bed} millimeters, preflight status {status}.",
       "a11y_apply_suggested_geometry_world_scale_of_millimeters_per_block": "Apply suggested Geometry World scale of {recommendedUnitMm} millimeters per block",
       "a11y_print_revision": "Print revision",
       "a11y_saved_revision_comparison": "Saved revision comparison",
@@ -36048,7 +36048,6 @@
       "nextPrintStep": "Next print step",
       "studio_eyebrow": "Additive manufacturing studio",
       "telemetry_aria": "Active print workspace telemetry",
-      "pipeline_svg_aria": "Print Lab workflow pipeline currently on step {step} of 4 ({tab}), printer bed {bed} millimeters, preflight status {status}.",
       "vis_fit_none": "Run preflight to see your model on the bed.",
       "vis_fit_over": "{axis} is {size} mm, {over} mm over the {bed} mm bed.",
       "vis_fit_tight": "Fits the bed, but it goes past the planning limit ({c} mm in from each edge) in: {axes}.",
@@ -36980,7 +36979,14 @@
       "lang_pashto": "Pashto",
       "lang_khmer": "Khmer",
       "lang_tagalog": "Tagalog",
-      "lang_english": "English"
+      "lang_english": "English",
+      "study_2d": "2D viewfinder",
+      "study_3d": "3D optical bench",
+      "study_compare": "Compare",
+      "study_views": "Optical workflow views",
+      "study_leg_optic": "Camera & optics",
+      "study_leg_active": "Active step",
+      "study_leg_done": "Step complete"
     },
     "a11yauditor": {
       "rewrite_failed_try_again": "Rewrite failed. Please try again.",
@@ -37430,7 +37436,15 @@
       "read_letter_aloud_aria": "Read barrier notice letter aloud",
       "badges_repair_mastery": "🛠️ Repair Studio Mastery: {done}/{total} WCAG missions repaired",
       "badges_open_repair_studio": "Open Repair Studio",
-      "wcag22_expand": "Expand guide ▾"
+      "wcag22_expand": "Expand guide ▾",
+      "study_2d": "2D principles",
+      "study_3d": "3D POUR colonnade",
+      "study_compare": "Compare",
+      "study_views": "POUR principle views",
+      "study_leg_p": "Perceivable",
+      "study_leg_o": "Operable",
+      "study_leg_u": "Understandable",
+      "study_leg_r": "Robust"
     },
     "ai": {
       "get_hint": "Get a hint"
@@ -51830,7 +51844,15 @@
       "inquiry_presets_group": "Psychometric benchmark presets",
       "preset_clinical_battery": "Clinical Battery (r=.95, SEM=3.5)",
       "preset_screening_tool": "Screening Tool (r=.80, SEM=6.5)",
-      "preset_low_reliability": "Low-Reliability Quiz (r=.60, SEM=9.5)"
+      "preset_low_reliability": "Low-Reliability Quiz (r=.60, SEM=9.5)",
+      "study_2d": "2D interval",
+      "study_3d": "3D CI bell curve",
+      "study_compare": "Compare",
+      "study_views": "Confidence interval views",
+      "study_leg_obs": "Observed score",
+      "study_leg_ci": "95% CI band",
+      "study_leg_avg": "Average band (85–115)",
+      "back_to_overview": "Back to overview"
     },
     "astronomy": {
       "a11y_solar_luminosities": "{val} solar luminosities",
@@ -57172,13 +57194,13 @@
       "study_leg_yeast": "Yeast cells"
     },
     "beehive": {
+      "5": "⏭ +5",
+      "30": "⏭ +30",
       "reading_level_aria": "Reading level: {label}",
       "reading_level_selected_aria": "Reading level: {label} (selected)",
       "polyethism_svg_aria": "Temporal polyethism spatial progression from inner brood nest to outdoor meadow: {nurses} nurses, {builders} wax builders, {guards} entrance guards and fanners, and {foragers} outdoor foragers and scouts.",
       "honey_moisture_svg_aria": "Nectar to honey moisture reduction schematic from 80 percent water floral nectar to under 18.6 percent wax-capped honey. Current stores: {honey} pounds floral honey.",
       "honey_moisture_syrup_svg_aria": "Nectar to honey moisture reduction schematic from 80 percent water floral nectar to under 18.6 percent wax-capped honey. Current stores: {honey} pounds floral honey plus {syrup} pounds fed sugar syrup survival fuel.",
-      "5": "⏭ +5",
-      "30": "⏭ +30",
       "a11y_desc_cost_ap": "{desc} (Cost: {cost} AP)",
       "a11y_effect_cost_action_points_unavailable": "{label}: {desc}. Effect: {effectText}. Cost: {cost} action points. Unavailable. {conservationUnavailable}.",
       "a11y_effect_cost_action_points_ready": "{label}: {desc}. Effect: {effectText}. Cost: {cost} action points. Ready.",
@@ -68700,7 +68722,14 @@
       "w28_atp_forecast_choices_aria": "ATP knockout forecast options",
       "w28_coach_topics_aria": "Offline biology coach quick topics",
       "w28_coach_input_aria": "Ask the offline cell biology coach",
-      "w28_coach_placeholder": "Ask about SA:V, osmosis, ATP, or organelles..."
+      "w28_coach_placeholder": "Ask about SA:V, osmosis, ATP, or organelles...",
+      "study_2d": "2D membrane",
+      "study_3d": "3D lipid bilayer",
+      "study_compare": "Compare",
+      "study_views": "Membrane view modes",
+      "study_leg_lipid": "Phospholipid bilayer",
+      "study_leg_aqp": "Aquaporin channel",
+      "study_leg_solute": "Solute (cannot cross)"
     },
     "cephalopodlab": {
       "2016": ", 2016.",
@@ -94804,7 +94833,14 @@
       "sandbox_title": "Isolated Sandbox Preview",
       "bench_a_summary": "Spec & UDL Complexity Estimator Bench (Offline)",
       "bench_b_summary": "Sandbox Safety & Prompt-Injection Audit Bench (Offline)",
-      "coach_summary": "Offline Plugin Blueprint Coach (No AI Required)"
+      "coach_summary": "Offline Plugin Blueprint Coach (No AI Required)",
+      "study_2d": "2D pipeline",
+      "study_3d": "3D forge gate",
+      "study_compare": "Compare",
+      "study_views": "Forge pipeline views",
+      "study_leg_idle": "Pending stage",
+      "study_leg_done": "Passed",
+      "study_leg_fail": "Needs fix"
     },
     "fractions": {
       "a11y_plate_rush_zen_practice": "Plate Rush zen practice",
@@ -102519,6 +102555,7 @@
       "dating_earth_limit": "Earth is about 4,540 million years old, so the slider stops there."
     },
     "geometryworld": {
+      "a11y_choose_a_saved_hud_preset": "Choose a saved HUD preset",
       "a11y_3d_graphics_quality": "3D graphics quality",
       "a11y_camera_views": "Camera views",
       "a11y_hide_progress_hud": "Hide progress HUD",
@@ -106335,7 +106372,15 @@
       "vis1129_ebb_caption": "Draws only the amounts in the paragraph above (Ebbinghaus 1885, lists of nonsense syllables), rounded the same way. He measured \"kept\" as time saved when he relearned a list. The columns are not evenly spaced in time. Meaningful material is usually forgotten more slowly.",
       "vis1129_spacing_title": "Each wait is longer than the last",
       "vis1129_illustration_tag": "Illustration, not to scale",
-      "vis1129_spacing_caption": "One bar per review in the plan below. Longer bar = longer wait before that review. Only the order of the lengths is meaningful."
+      "vis1129_spacing_caption": "One bar per review in the plan below. Longer bar = longer wait before that review. Only the order of the lengths is meaningful.",
+      "study_2d": "2D diagram",
+      "study_3d": "3D science pillars",
+      "study_compare": "Compare",
+      "study_views": "Learning science views",
+      "study_leg_ret": "Retrieval & spacing",
+      "study_leg_cog": "Cognitive load",
+      "study_leg_meta": "Metacognition",
+      "study_leg_udl": "UDL 3.0 access"
     },
     "lifeskills": {
       "a11y_exponential_bacterial_growth_at_minutes_showing_x_population": "Exponential bacterial growth at {mins} minutes showing {factor}x population",
@@ -108538,9 +108583,17 @@
       "quick_launch": "Quick-launch practice canvas:",
       "starter_growth": "Plant Growth (Trend) →",
       "starter_scatter": "Paired Measures (Scatter) →",
-      "starter_multi": "Two Conditions (Multi-line) →"
+      "starter_multi": "Two Conditions (Multi-line) →",
+      "study_2d": "2D ladder",
+      "study_3d": "3D provenance ladder",
+      "study_compare": "Compare",
+      "study_views": "Provenance ladder views",
+      "study_leg_obs": "L0–L1 Observed / math",
+      "study_leg_org": "L2 AI-organized",
+      "study_leg_read": "L3 AI reading"
     },
     "manipulatives": {
+      "5": "+ 5",
       "mute_sound_aria": "Mute sound",
       "enable_sound_aria": "Enable sound",
       "ai_tutor_thinking_aria": "AI Tutor thinking",
@@ -108548,7 +108601,6 @@
       "switch_mode_aria": "Switch to {mode} mode",
       "ten_frame_cell_filled_aria": "Cell {n}, filled. Click to remove.",
       "ten_frame_cell_empty_aria": "Cell {n}, empty. Click to fill.",
-      "5": "+ 5",
       "webgl_lost_restart": "Restart 3D view",
       "webgl_lost_flat": "The flat blocks are showing meanwhile.",
       "webgl_lost_body": "This device ran low on graphics memory, so the 3D view stopped. Your work is saved.",
@@ -158794,7 +158846,14 @@
       "starter_warmup": "Vocal Warm-ups",
       "starter_pitch": "Pitch Match",
       "starter_mirror": "Voice Mirror",
-      "starter_range": "Map Vocal Range"
+      "starter_range": "Map Vocal Range",
+      "study_2d": "2D schematic",
+      "study_3d": "3D vocal chain",
+      "study_compare": "Compare",
+      "study_views": "Vocal acoustic chain views",
+      "study_leg_active": "Active stage",
+      "study_leg_chain": "Acoustic flow",
+      "study_leg_wave": "Pitch / vibrato"
     },
     "skatelab": {
       "a11y_simulation_view": "Simulation view",
@@ -163106,6 +163165,7 @@
       "realworld": "Real-World"
     },
     "spacecolony": {
+      "4": "⛽ +4",
       "colony_3d_aria": "3D colony. Installed systems: {systems}. Scenario restoration {progress} percent.",
       "central_habitat_only": "central habitat only",
       "colony_alarm_reserve_empty": "Alarm: {alarms} reserve empty.",
@@ -163115,7 +163175,6 @@
       "status_online": "online",
       "status_planned": "planned",
       "water_recovery_valuetext": "{pct} percent recovered, {shipped} liters shipped per year",
-      "4": "⛽ +4",
       "map_tile_keys": "Enter selects the tile in the middle of the view. Shift plus an arrow key moves the selection one tile.",
       "sr_tile_unexplored": "Not explored yet.",
       "sr_tile_selected": "Selected {name} at {x}, {y}.",
@@ -168300,7 +168359,14 @@
       "qs_lessons": "Lesson Path",
       "qs_progress": "Progress & IEP",
       "pill_session": "session",
-      "pill_sessions": "sessions"
+      "pill_sessions": "sessions",
+      "study_2d": "2D home row",
+      "study_3d": "3D keycap deck",
+      "study_compare": "Compare",
+      "study_views": "Home-row views",
+      "study_leg_anchor": "Anchor keys (bump)",
+      "study_leg_left": "Left hand",
+      "study_leg_right": "Right hand"
     },
     "unitconvert": {
       "tiny_band_close_cousins_mm_cm": "<2 orders of magnitude — close cousins (mm→cm).",
@@ -184657,7 +184723,14 @@
       "summary_predicted_label": "Predicted ",
       "summary_progress_prefix": "Progress: Opened ",
       "summary_protocol": "Protocol: 1. Predict first -> 2. Explore simulation -> 3. Explain & compare with your prediction.",
-      "summary_selected_prefix": "Selected starter: "
+      "summary_selected_prefix": "Selected starter: ",
+      "study_2d": "2D workflow",
+      "study_3d": "3D inquiry stage",
+      "study_compare": "Compare",
+      "study_views": "Inquiry stage views",
+      "study_leg_pred": "1 · Predict first",
+      "study_leg_exp": "2 · Explore sim",
+      "study_leg_ex": "3 · Explain & check"
     },
     "zoomGallery": {
       "win_title": "🔍 Zoom Gallery",
@@ -184902,7 +184975,15 @@
       "observatory_badge": "Deep-Zoom Observatory",
       "metric_observed": "observed",
       "metric_pins": "pins",
-      "metric_notes": "notes"
+      "metric_notes": "notes",
+      "scale_deck_aria": "Orders of magnitude spanned by Zoom Gallery artifacts: Micro, Museum and Maps, and Space and Cosmos",
+      "study_2d": "2D collection",
+      "study_3d": "3D scale deck",
+      "study_compare": "Compare",
+      "study_views": "Gallery scale views",
+      "study_leg_micro": "Micro & nature",
+      "study_leg_museum": "Museum & maps",
+      "study_leg_space": "Space & cosmos"
     },
     "circuitShelf": {
       "popup_blocked": "The Circuit Shelf window was blocked. Allow pop-ups for this page, then try again.",
@@ -196631,7 +196712,15 @@
       "view_gallery": "Gallery",
       "svg_rights_ledger": "RIGHTS LEDGER",
       "svg_verified": "VERIFIED",
-      "svg_palette_fill": "PALETTE TARGET"
+      "svg_palette_fill": "PALETTE TARGET",
+      "study_2d": "2D ledger",
+      "study_3d": "3D rights deck",
+      "study_compare": "Compare",
+      "study_views": "Rights ledger views",
+      "study_leg_pd": "Public Domain (PD)",
+      "study_leg_cc0": "CC0",
+      "study_leg_ccby": "CC BY",
+      "study_leg_pal": "Palette target"
     },
     "heatlab": {
       "sr_bars_reset_to_20_degrees": "Bars reset to 20 degrees.",

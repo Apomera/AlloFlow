@@ -18,7 +18,10 @@ function _ensureViewRenderersA11yCss() {
   style.id = 'allo-view-renderers-a11y-css';
   style.textContent = '[data-view-renderer="true"] :where(button,a,summary,[role="button"],input,select,textarea,label),#vo-cg3d-overlay :where(button,a,input,select,textarea){touch-action:manipulation}'
     + '[data-view-renderer="true"] :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible,#vo-cg3d-overlay :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #4f46e5;outline-offset:2px}'
-    + '[data-vr-start-4]{inset-inline-start:1rem}[data-vr-end-3]{inset-inline-end:0.75rem}'
+    + '[data-vr-start-4]{inset-inline-start:1rem}[data-vr-end-3]{inset-inline-end:0.75rem}[data-vr-end-4]{inset-inline-end:1rem}'
+    + '[data-vr-border-s="3"]{border-inline-start-width:3px}[data-vr-border-s="8"]{border-inline-start-width:8px}[data-vr-border-e="2"]{border-inline-end-width:2px}[data-vr-border-e="4"]{border-inline-end-width:4px}'
+    + '[data-vr-border-s-color="indigo-500"]{border-inline-start-color:#6366f1}'
+    + '[data-vr-rounded-s="xl"]{border-start-start-radius:.75rem;border-end-start-radius:.75rem;border-start-end-radius:0;border-end-end-radius:0}[data-vr-rounded-e="3xl"]{border-start-end-radius:1.5rem;border-end-end-radius:1.5rem;border-start-start-radius:0;border-end-start-radius:0}'
     + '@media screen{'
     + ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-view-renderer="true"],#vo-cg3d-overlay) :focus-visible{outline:2px solid #fbbf24!important;outline-offset:2px!important}'
     + ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-view-renderer="true"],#vo-cg3d-overlay) button:is(:disabled,[aria-disabled="true"]){background-color:#0f172a!important;background-image:none!important;color:#94a3b8!important;border:1px dashed #64748b!important;opacity:1!important}'
@@ -2749,7 +2752,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                             const text = itemText(it);
                                             const trans = (typeof it === 'object' && it?.text_en) || (Array.isArray(branch.items_en) ? branch.items_en[k] : null);
                                             return (
-                                                <li key={`fb-${branchIdx}-${k}`} className="flex items-start gap-2 text-sm text-violet-900 bg-violet-50/50 px-2 py-1.5 rounded border-l-3 border-violet-300">
+                                                <li key={`fb-${branchIdx}-${k}`} data-vr-border-s="3" className="flex items-start gap-2 text-sm text-violet-900 bg-violet-50/50 px-2 py-1.5 rounded border-s-3 border-violet-300">
                                                     <span className="mt-0.5 text-violet-500" aria-hidden="true">▸</span>
                                                     <div className="flex-1">
                                                         {isEditingOutline ? (
@@ -2864,7 +2867,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                             {branches.map((b, i) => (
                                  <div key={i} className="relative ps-4 md:pl-0 group">
                                      <div className="flex flex-col md:flex-row items-stretch gap-0 bg-white rounded-2xl border border-slate-400 shadow-md overflow-hidden">
-                                         <div className="flex-1 p-6 bg-orange-50 border-r border-orange-100 relative">
+                                         <div className="flex-1 p-6 bg-orange-50 border-e border-orange-100 relative">
                                              <div className="absolute top-0 start-0 bg-orange-200 text-orange-800 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-br-lg">{t('outline.labels.cause')}</div>
                                              <div className="pt-2 h-full flex items-center">
                                                  {isEditingOutline ? (
@@ -2921,7 +2924,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                     <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-16 mb-10">
                         <div className="flex-1 flex flex-col gap-6 w-full lg:items-end">
                             {causes.map((branch, i) => (
-                                <div key={`c-${i}`} className="bg-orange-50 border-s-4 border-orange-400 p-5 rounded-r-xl shadow-sm w-full max-w-md relative group hover:shadow-md transition-shadow">
+                                <div key={`c-${i}`} className="bg-orange-50 border-s-4 border-orange-400 p-5 rounded-e-xl shadow-sm w-full max-w-md relative group hover:shadow-md transition-shadow">
                                     <h4 className="font-black text-orange-800 text-xs uppercase tracking-wider mb-3 flex items-center gap-2">
                                         <div className="w-2 h-2 rounded-full bg-orange-400"></div> {branch.title || t('outline.labels.causes')}
                                     </h4>
@@ -2943,7 +2946,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                         </div>
                         <div className="flex-1 flex flex-col gap-6 w-full lg:items-start">
                              {effects.map((branch, i) => (
-                                <div key={`e-${i}`} className="bg-teal-50 border-r-4 border-teal-400 p-5 rounded-l-xl shadow-sm w-full max-w-md relative group hover:shadow-md transition-shadow text-end lg:text-start">
+                                <div key={`e-${i}`} data-vr-border-e="4" data-vr-rounded-s="xl" className="bg-teal-50 border-e-4 border-teal-400 p-5 rounded-s-xl shadow-sm w-full max-w-md relative group hover:shadow-md transition-shadow text-end lg:text-start">
                                     <h4 className="font-black text-teal-800 text-xs uppercase tracking-wider mb-3 flex items-center gap-2 justify-end lg:justify-start">
                                         {branch.title || t('outline.labels.effects')} <div className="w-2 h-2 rounded-full bg-teal-400"></div>
                                     </h4>
@@ -3024,7 +3027,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                          </div>
                      )}
                      <div className="relative z-10 mb-16">
-                         <div className="bg-white border-l-8 border-red-500 rounded-r-3xl shadow-xl p-8 relative transform transition-transform hover:scale-[1.01] max-w-3xl mx-auto">
+                         <div data-vr-border-s="8" data-vr-rounded-e="3xl" className="bg-white border-s-8 border-red-500 rounded-e-3xl shadow-xl p-8 relative transform transition-transform hover:scale-[1.01] max-w-3xl mx-auto">
                              <div className="absolute -left-6 top-6 bg-red-700 text-white p-3 rounded-full shadow-md border-4 border-white">
                                 <AlertCircle size={32} />
                              </div>
@@ -3261,9 +3264,9 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                         </div>
                     )}
                     <div className="grid grid-cols-2 gap-0 border-2 border-slate-400 rounded-2xl overflow-hidden shadow-lg bg-white relative" style={{ minHeight: '460px' }}>
-                        {renderQuadrant(defBranch,    'indigo',  'border-r border-b border-slate-300', 'Definition',     false, false)}
+                        {renderQuadrant(defBranch,    'indigo',  'border-e border-b border-slate-300', 'Definition',     false, false)}
                         {renderQuadrant(charBranch,   'emerald', 'border-b border-slate-300',          'Characteristics', false, false)}
-                        {renderQuadrant(exBranch,     'amber',   'border-r border-slate-300',          'Examples',        true,  true)}
+                        {renderQuadrant(exBranch,     'amber',   'border-e border-slate-300',          'Examples',        true,  true)}
                         {renderQuadrant(nonExBranch,  'rose',    '',                                   'Non-Examples',    false, true)}
                         {/* Centered vocabulary-term pill — sits exactly on the
                             row+column intersection. Tighter px/py + smaller
@@ -3761,7 +3764,7 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                             <div key={i} className="relative group animate-in motion-reduce:animate-none slide-in-from-left-4 duration-500" style={{ animationDelay: `${i * 100}ms` }}>
                                 <div className="absolute left-[-29px] top-6 w-3 h-3 rounded-full bg-white border-2 border-indigo-400 z-10 group-hover:scale-125 transition-transform shadow-sm"></div>
                                 <div className="absolute left-[-24px] top-[29px] w-6 h-px bg-indigo-300"></div>
-                                <div className="bg-white rounded-r-xl rounded-bl-xl border-s-4 border-l-indigo-500 border-y border-r border-indigo-100 p-5 shadow-sm hover:shadow-md transition-all">
+                                <div data-vr-border-s-color="indigo-500" className="bg-white rounded-e-xl rounded-bl-xl border-s-4 border-y border-e border-indigo-100 p-5 shadow-sm hover:shadow-md transition-all">
                                     <div className="flex items-start gap-3 mb-3">
                                         <span className="font-serif font-bold text-indigo-200 text-3xl leading-none select-none -mt-1">
                                             {toRoman(i + 1)}
@@ -5284,7 +5287,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
                 <div className="mb-3 bg-white border border-fuchsia-300 rounded-xl px-4 py-3 text-slate-800" role="group" aria-label={t('concept_space.furnish_panel_aria') || 'Furnish every concept'}>
                     <div className="flex items-center gap-2 flex-wrap mb-2">
                         <h3 className="text-xs font-extrabold text-fuchsia-700">🎨 {t('concept_space.furnish_heading') || 'Furnish every concept'}</h3>
-                        <span className="text-xs text-slate-600 ml-auto">
+                        <span className="text-xs text-slate-600 ms-auto">
                             {(t('concept_space.furnish_pending') || '{n} still need art').replace('{n}', String(furnishTargets.length))}
                         </span>
                     </div>
@@ -5395,7 +5398,7 @@ const ConceptSpace3DView = ({ data, title, t, addToast, onSafetyFlag, callImagen
                 <div className="mb-3 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-slate-200">
                     <div className="flex items-center gap-2 flex-wrap mb-2">
                         <span className="text-xs font-bold text-indigo-300">🌌 {t('cg3d.constel_heading') || 'Constellation — weight the connections yourself'}</span>
-                        <div className="flex items-center gap-0.5 bg-slate-800 rounded-full p-0.5 ml-auto" role="group" aria-label={t('cg3d.constel_mode_label') || 'Constellation view mode'}>
+                        <div className="flex items-center gap-0.5 bg-slate-800 rounded-full p-0.5 ms-auto" role="group" aria-label={t('cg3d.constel_mode_label') || 'Constellation view mode'}>
                             {['off', 'mine', 'ai', 'diff'].map((m) => (
                                 <button type="button" key={m} onClick={() => setConstelMode(m)} aria-pressed={constelMode === m ? 'true' : 'false'}
                                     className={`px-2.5 py-1 rounded-full text-xs font-bold transition-colors ${constelMode === m ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-700'}`}>
@@ -7963,7 +7966,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                                         aria-current={isCurrent ? 'step' : undefined}
                                         aria-label={(i + 1) + '. ' + locus.label + '; ' + statusLabel + (strengthLabel ? (_alloW2T("renderers.ui.memory_strength", "; memory strength") + " ") + strengthLabel : '')}
                                         title={(room?.label || '') + ': ' + locus.label + ' — ' + statusLabel + (strengthLabel ? (" " + _alloW2T("renderers.ui.memory_strength_2", "· memory strength") + " ") + strengthLabel : '')}
-                                        className={'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 text-[11px] font-black text-slate-900 shadow-sm transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 motion-reduce:transition-none ' + progressColors[status] + (isCurrent ? ' ring-2 ring-amber-400 ring-offset-2' : '')}
+                                        className={'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 text-xs font-black text-slate-900 shadow-sm transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 motion-reduce:transition-none ' + progressColors[status] + (isCurrent ? ' ring-2 ring-amber-400 ring-offset-2' : '')}
                                     >
                                         {i + 1}
                                         {status === 'generating' && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-white border-2 border-indigo-600" aria-hidden="true" />}
@@ -8035,7 +8038,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl font-bold text-slate-300 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">×</button>
                         </div>
                         <div className="h-1.5 bg-slate-800" role="progressbar" aria-label={t('memory_palace.tour_progress') || 'Tour progress'} aria-valuemin="0" aria-valuemax={progressStops.length} aria-valuenow={Math.max(0, tourStopIndex + 1)}>
-                            <div className="h-full rounded-r-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-[width] duration-500 motion-reduce:transition-none"
+                            <div className="h-full rounded-e-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-[width] duration-500 motion-reduce:transition-none"
                                 style={{ width: (progressStops.length ? Math.max(0, ((tourStopIndex + 1) / progressStops.length) * 100) : 0) + '%' }} />
                         </div>
                         {tourRoomGroups.length > 1 && (
@@ -9220,7 +9223,7 @@ const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function
                                 🧊 <span className="hidden sm:inline">{t('concept_map.toolbar.view_3d') || 'View in 3D'}</span>
                             </button>
                           </div>
-                          <div className="flex items-center gap-2 border-l border-slate-300 ps-2">
+                          <div className="flex items-center gap-2 border-s border-slate-300 ps-2">
                               {!isChallengeActive && isTeacherMode ? (
                                   <>
                                       <select aria-label={t('common.selection')}
@@ -9317,12 +9320,12 @@ const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function
                   {/* Cause & Effect zone backgrounds */}
                   {generatedContent?.data?.structureType === 'Cause and Effect' && (
                       <div className="absolute inset-0 pointer-events-none z-0 flex">
-                          <div className="w-1/2 h-full bg-gradient-to-br from-orange-50/80 to-orange-100/40 border-r-2 border-dashed border-orange-200">
-                              <div className="absolute top-3 left-4 text-orange-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5">
+                          <div data-vr-border-e="2" className="w-1/2 h-full bg-gradient-to-br from-orange-50/80 to-orange-100/40 border-e-2 border-dashed border-orange-200">
+                              <div data-vr-start-4="true" className="absolute top-3 text-orange-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5">
                                   <div className="w-2.5 h-2.5 rounded-full bg-orange-300"></div>{_alloW2T("renderers.ui.causes", "CAUSES")}</div>
                           </div>
                           <div className="w-1/2 h-full bg-gradient-to-bl from-teal-50/80 to-teal-100/40">
-                              <div className="absolute top-3 right-4 text-teal-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5">{_alloW2T("renderers.ui.effects", "EFFECTS")}<div className="w-2.5 h-2.5 rounded-full bg-teal-300"></div>
+                              <div data-vr-end-4="true" className="absolute top-3 text-teal-700 text-xs font-black uppercase tracking-widest flex items-center gap-1.5">{_alloW2T("renderers.ui.effects", "EFFECTS")}<div className="w-2.5 h-2.5 rounded-full bg-teal-300"></div>
                               </div>
                           </div>
                           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-slate-600">
