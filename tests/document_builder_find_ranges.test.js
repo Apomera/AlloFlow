@@ -1,11 +1,12 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 
 // Run the built editor callbacks with a real iframe selection and the builder's
 // own tracked-change helpers, without mounting the rest of the application.
 const moduleText = readFileSync('view_export_preview_module.js', 'utf8');
-const helpers = moduleText.slice(moduleText.indexOf('const _BUILDER_REVIEWER_PALETTE ='), moduleText.indexOf('function _builderSyncLiveFormState('));
-const callbacks = moduleText.slice(moduleText.indexOf('  const findRanges ='), moduleText.indexOf('  const getCleanBuilderDocument ='));
+const helpers = sliceBetween(moduleText, 'const _BUILDER_REVIEWER_PALETTE =', 'function _builderSyncLiveFormState(');
+const callbacks = sliceBetween(moduleText, '  const findRanges =', '  const getCleanBuilderDocument =');
 const create = new Function('doc', 'findQuery', 'replaceQuery', 'findOptions', 'setFindMatchState', 'addToast', `
   const React = { useCallback: fn => fn, useEffect: fn => fn() };
   const exportPreviewRef = { current: { contentDocument: doc } }, findCursorRef = { current: null };

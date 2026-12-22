@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -242,7 +243,7 @@ describe('Wave 67B: Annotations Persistence, Teacher Eraser & Sticky-Note Crisis
       expect(src).toContain('serializeForStudentPersistence');
     }
     const suiteSrc = readFileSync(resolve(process.cwd(), 'annotation_suite_source.jsx'), 'utf8');
-    const layersFn = suiteSrc.slice(suiteSrc.indexOf('function WorkspaceLayers({'), suiteSrc.indexOf('window.AlloModules.AnnotationSuite = {'));
+    const layersFn = sliceBetween(suiteSrc, 'function WorkspaceLayers({', 'window.AlloModules.AnnotationSuite = {');
     expect(layersFn).toMatch(/<DrawingCapture\b[^>]*\bshape=\{shape\}[\s\S]{0,160}?isTeacher=\{isTeacher\}/);
     expect(layersFn).toMatch(/<Overlay\b[^>]*\bisTeacher=\{isTeacher\}\s+onSafetyFlag=\{onSafetyFlag\}/);
     const handlersSrc = readFileSync(resolve(process.cwd(), 'host_handlers_source.jsx'), 'utf8');
@@ -254,14 +255,14 @@ describe('Wave 67C: Lesson Plan Bilingual/RTL, Full Pack venn Parity, Alignment 
   it('preserves BCP-47 bilingual keys in Lesson Plan study guides and exports RTL HTML with logical CSS', () => {
     const src = readFileSync(resolve(process.cwd(), 'view_lesson_plan_source.jsx'), 'utf8');
     const helpers = new Function(
-      src.slice(src.indexOf('function projectStudentGuideValue'), src.indexOf('function _lessonPlanHeaderMode'))
+      sliceBetween(src, 'function projectStudentGuideValue', 'function _lessonPlanHeaderMode')
       + '\n'
       // A JSX component (LessonPlanTranslations) now sits inside this range; the plain helpers on both sides are kept.
-      + src.slice(src.indexOf('function _lessonPlanBilingualText'), src.indexOf('function LessonPlanTranslations('))
+      + sliceBetween(src, 'function _lessonPlanBilingualText', 'function LessonPlanTranslations(')
       + '\n'
-      + src.slice(src.indexOf('function _lessonPlanPlain'), src.indexOf('function _lessonPlanExportPalette'))
+      + sliceBetween(src, 'function _lessonPlanPlain', 'function _lessonPlanExportPalette')
       + '\n'
-      + src.slice(src.indexOf('function _lessonPlanResolveLangDir'), src.indexOf('const _LESSON_SCRIPT_PHASES'))
+      + sliceBetween(src, 'function _lessonPlanResolveLangDir', 'const _LESSON_SCRIPT_PHASES')
       + '\nconst _lessonPlanCriterionText = v => v;'
       + '\nconst _lessonPlanScriptTiming = () => ({ timed: null });'
       + '\nconst _lessonPlanPlannedTiming = () => [];'

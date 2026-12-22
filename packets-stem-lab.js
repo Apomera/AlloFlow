@@ -2864,15 +2864,22 @@
         announce('Copied activity summary to clipboard.');
       };
       var execFallback = function () {
+        var prevFocus = document && document.activeElement;
+        var ta = null;
+        var ok = false;
         try {
           if (document.body && typeof document.execCommand === 'function') {
-            var ta = document.createElement('textarea');
-            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            ta = document.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
             document.body.appendChild(ta); ta.focus(); ta.select();
-            var ok = document.execCommand('copy'); document.body.removeChild(ta);
-            if (ok) { onCopied(); return; }
+            ok = document.execCommand('copy');
           }
-        } catch (_) {}
+        } catch (_) {
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+          try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+        }
+        if (ok) { onCopied(); return; }
         said.textContent = 'Could not copy activity summary on this browser.';
       };
       var _h = window.AlloPacketStudioHelpers;

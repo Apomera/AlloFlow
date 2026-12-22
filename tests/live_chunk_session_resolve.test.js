@@ -5,6 +5,7 @@
 // the "Review complete" + "Fixing…" contradiction the user saw. onSessionComplete now resolves any
 // still-'working' card to a terminal, honestly AI-skipped state. This pins the resolution + the wiring.
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -59,13 +60,13 @@ describe('anti-drift: onSessionComplete resolves dangling working cards (not jus
     // doc_pipeline_source.jsx; the host hands it the two state setters through withPdfRepairMonitor.
     const from = pipeline.indexOf('  observeProgress(deps) {');
     expect(from).toBeGreaterThan(-1);
-    const observer = pipeline.slice(from, pipeline.indexOf("window.addEventListener('alloflow:chunk-session-complete', onSessionComplete);", from));
+    const observer = pipeline.slice(from, indexOfOrThrow(pipeline, "window.addEventListener('alloflow:chunk-session-complete', onSessionComplete);", { from }));
     expect(observer).toMatch(/const onSessionComplete = \([^)]*\) => \{[\s\S]*?setLiveChunkSessionActive\(false\);/);
     expect(observer).toMatch(/setLiveChunkStream\(prev => prev\.map\(c => c\.status === 'working'/);
     expect(observer).toMatch(/status: 'deferred', usedOriginal: true, aiVerified: false, integrityPassed: false, incomplete: true/);
     const call = host.indexOf('withPdfRepairMonitor(monitor => monitor.observeProgress({');
     expect(call).toBeGreaterThan(-1);
-    const handed = host.slice(call, host.indexOf('}));', call));
+    const handed = host.slice(call, indexOfOrThrow(host, '}));', { from: call }));
     expect(handed).toMatch(/[\s,{]setLiveChunkStream,/);
     expect(handed).toMatch(/[\s,{]setLiveChunkSessionActive,/);
   });

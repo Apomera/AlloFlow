@@ -13391,6 +13391,7 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
               }
             } catch (e) { /* fall through to the standalone path */ }
             try {
+              var prevFocus = document.activeElement;
               var area = document.createElement('textarea');
               area.id = 'allo-ba-copy-buffer';
               area.setAttribute('aria-hidden', 'true');
@@ -13399,10 +13400,16 @@ var d = (_rawBa && typeof _rawBa === 'object' && !Array.isArray(_rawBa)) ? _rawB
               area.setAttribute('readonly', 'readonly');
               area.style.position = 'fixed';
               area.style.left = '-9999px';
-              document.body.appendChild(area);
-              area.select();
-              var copied = document.execCommand('copy');
-              document.body.removeChild(area);
+              area.style.top = '0';
+              var copied = false;
+              try {
+                document.body.appendChild(area);
+                area.select();
+                copied = !!document.execCommand('copy');
+              } finally {
+                if (area.parentNode) { try { area.parentNode.removeChild(area); } catch (_) {} }
+                if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+              }
               finish(copied);
             } catch (e2) { finish(false); }
           }

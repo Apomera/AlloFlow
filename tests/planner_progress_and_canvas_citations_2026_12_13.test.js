@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -329,8 +330,8 @@ describe('Canvas / WebSearchProvider inline citation matching regression fix', (
 
     expect(html).toContain('data-additional-sources-section="true"');
     expect(html).toContain('Additional sources found');
-    const olPart = html.slice(html.indexOf('<ol'), html.indexOf('</ol>'));
-    const ulPart = html.slice(html.indexOf('<ul'), html.indexOf('</ul>'));
+    const olPart = sliceBetween(html, '<ol', '</ol>');
+    const ulPart = sliceBetween(html, '<ul', '</ul>');
     expect(olPart).toContain('Louvre Official');
     expect(olPart).not.toContain('Extra Guide');
     expect(olPart).not.toContain('Travel Tips');

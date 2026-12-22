@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
@@ -109,7 +110,7 @@ describe('Info modal accuracy contracts', () => {
   it('keeps the Feature Guide keyed by stable ids, with every string registered', () => {
     const ui = JSON.parse(strings).about;
     const start = source.indexOf('const FEATURE_GUIDE = ');
-    const items = JSON.parse(source.slice(start + 'const FEATURE_GUIDE = '.length, source.indexOf(';\n/* FEATURE_GUIDE_DATA_END */', start)));
+    const items = JSON.parse(source.slice(start + 'const FEATURE_GUIDE = '.length, indexOfOrThrow(source, ';\n/* FEATURE_GUIDE_DATA_END */', { from: start })));
     expect(items.length).toBeGreaterThan(40);
     expect(new Set(items.map((item) => item.id)).size).toBe(items.length);
     for (const item of items) {
@@ -225,7 +226,7 @@ describe('Info modal accuracy contracts', () => {
 
   it('lists each studio once and keeps other hubs and actions out of Studios & Surfaces', () => {
     const start = source.indexOf('const ATLAS_HUBS = ');
-    const hubs = JSON.parse(source.slice(start + 'const ATLAS_HUBS = '.length, source.indexOf(';\nconst ATLAS_STEAM_DIRECT_LINKS', start)));
+    const hubs = JSON.parse(source.slice(start + 'const ATLAS_HUBS = '.length, indexOfOrThrow(source, ';\nconst ATLAS_STEAM_DIRECT_LINKS', { from: start })));
     const studios = hubs.find((hub) => hub.id === 'studios').categories[0].tools;
     const letters = studios.map((name) => name.toLowerCase().replace(/[^a-z0-9]/g, ''));
     expect(new Set(letters).size).toBe(letters.length);

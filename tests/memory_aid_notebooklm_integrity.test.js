@@ -1,4 +1,5 @@
 import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -15,7 +16,7 @@ function builderTextScopeFrom(previewSource) {
   const safeTEnd = previewSource.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
   const textStart = previewSource.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
   if (safeTStart < 0 || safeTEnd < 0 || textStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
-  return previewSource.slice(safeTStart, safeTEnd) + '\n' + previewSource.slice(textStart, previewSource.indexOf('\n', textStart)) + '\n';
+  return previewSource.slice(safeTStart, safeTEnd) + '\n' + previewSource.slice(textStart, indexOfOrThrow(previewSource, '\n', { from: textStart })) + '\n';
 }
 beforeAll(() => {
   global.React = window.React = require(resolve('desktop/web-app/node_modules/react'));

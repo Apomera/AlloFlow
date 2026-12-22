@@ -8,6 +8,7 @@
 // 3. Watershed: the prediction now comes before the cards and the table that hold its answer.
 // Fail-first: FE_FILE=C:/tmp/sports_labs_1123/fireecology/start_r10.js runs every block against the round-10 copy.
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -188,7 +189,7 @@ describe('phone layouts keep drawing labels at readable sizes', () => {
     expect(html).toContain('data-fe-watershed-slope="burned"');
     expect(html).toMatch(/class="fireecology-cyc-wide"><div[^>]*data-fe-watershed-diagram="true"/);
     const at = html.indexOf('data-fe-watershed-narrow');
-    const narrow = html.slice(at, html.indexOf('data-fe-water-predict', at));
+    const narrow = html.slice(at, indexOfOrThrow(html, 'data-fe-water-predict', { from: at }));
     const phoneSvgs = svgs(narrow);
     expect(phoneSvgs).toHaveLength(2);
     for (const sv of phoneSvgs) { expect(sv).not.toContain('<text'); expect(sv).toContain('aria-hidden="true"'); }

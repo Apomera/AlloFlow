@@ -3,6 +3,7 @@
 // nothing: router -> c.openWordSounds(goal) -> context defines it and hands the goal over -> the host passes
 // handleOpenWordSounds -> the setup screen takes the goal once. Nothing is generated without the teacher.
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from './helpers/host_source.js';
 import { readFileSync as readRaw } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -56,8 +57,8 @@ describe('the chain behind it', () => {
     expect(contextModule, 'the built module carries it').toContain('openWordSounds');
   });
   it('the host passes handleOpenWordSounds into the context', () => {
-    const at = anti.indexOf('    return build({\n      history, canvasRecoveryCurrentIdRef,');
-    expect(anti.slice(at, anti.indexOf('});', at))).toContain('handleOpenSchoolRewardsPortal, handleOpenWordSounds,');
+    const at = indexOfOrThrow(anti, '    return build({\n      history, canvasRecoveryCurrentIdRef,');
+    expect(anti.slice(at, indexOfOrThrow(anti, '});', { from: at }))).toContain('handleOpenSchoolRewardsPortal, handleOpenWordSounds,');
   });
 });
 

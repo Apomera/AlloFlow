@@ -5935,15 +5935,19 @@ window.StemLab = window.StemLab || {
             });
           }
           function physCopyFallback(text) {
+            var prevFocus = document.activeElement;
+            var ta = null;
             try {
-              var ta = document.createElement('textarea');
+              ta = document.createElement('textarea');
               ta.value = text; ta.setAttribute('readonly', '');
               ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
               document.body.appendChild(ta); ta.select();
               var ok = document.execCommand && document.execCommand('copy');
-              document.body.removeChild(ta);
               return !!ok;
-            } catch (e) { return false; }
+            } catch (e) { return false; } finally {
+              if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} }
+              if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+            }
           }
           function physDownloadCsv(csvText, filename) {
             if (!csvText || typeof document === 'undefined') return false;

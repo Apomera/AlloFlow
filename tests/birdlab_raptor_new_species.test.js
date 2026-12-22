@@ -2,6 +2,7 @@
 // (chipping sparrow, American tree sparrow, hermit thrush, purple finch) and
 // three flyable hawks for Raptor Lab (broad-winged, red-shouldered, harrier).
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 
@@ -101,7 +102,7 @@ describe('three more flyable hawks', () => {
 
   it('keeps each roster entry consistent: wing loading and aspect ratio follow from mass, span and area', () => {
     for (const id of HAWKS) {
-      const entry = raptor.slice(raptor.indexOf("{ id: '" + id + "', name:")).split('pullupG')[0];
+      const entry = raptor.slice(indexOfOrThrow(raptor, "{ id: '" + id + "', name:")).split('pullupG')[0];
       const num = key => Number(new RegExp(key + ': ([0-9.]+)').exec(entry)[1]);
       expect(num('massKg') / num('wingAreaSqM'), id).toBeCloseTo(num('wingLoading'), 1);
       expect(num('wingspanM') ** 2 / num('wingAreaSqM'), id).toBeCloseTo(num('aspectRatio'), 1);

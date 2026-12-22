@@ -4,6 +4,7 @@
 // first ten; a new assessment: ten in all) and the teacher's own ticks always stay. Compound words: the original 64 plus a
 // machine-vetted set whose parts resolve to part audio the same way.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -20,7 +21,7 @@ const core = new Function('pronunciations', coreSource + ';return createWordSoun
 
 // The real preset data, as the app's data module defines it.
 const data = readFileSync('allo_data_source.jsx', 'utf8');
-const presetText = data.slice(data.indexOf('const WORD_FAMILY_PRESETS = {'), data.indexOf('};', data.indexOf('const SIGHT_WORD_PRESETS = {')) + 2);
+const presetText = sliceBetween(data, 'const WORD_FAMILY_PRESETS = {', '};', { includeEnd: true }).length ? data.slice(indexOfOrThrow(data, 'const WORD_FAMILY_PRESETS = {'), indexOfOrThrow(data, '};', { from: indexOfOrThrow(data, 'const SIGHT_WORD_PRESETS = {') }) + 2) : '';
 const PRESETS = new Function(presetText + '\nreturn { families: WORD_FAMILY_PRESETS, sightWords: SIGHT_WORD_PRESETS };')();
 
 const icons = [...new Set([...source.matchAll(/<([A-Z]\w*)\b|icon:\s*([A-Z]\w*)/g)].map((m) => m[1] || m[2]))]
@@ -83,7 +84,7 @@ describe('the list catalogue', () => {
     const offered = groups.flatMap((entry) => entry.lists).filter((list) => /^(family|sight):/.test(list.id));
     expect(offered.length).toBe(Object.keys(PRESETS.families).length + Object.keys(PRESETS.sightWords).length);
     offered.forEach((list) => {
-      const [kind, name] = [list.id.slice(0, list.id.indexOf(':')), list.id.slice(list.id.indexOf(':') + 1)];
+      const [kind, name] = [list.id.slice(0, indexOfOrThrow(list.id, ':')), list.id.slice(indexOfOrThrow(list.id, ':') + 1)];
       expect(list.words, list.id).toEqual([...new Set((kind === 'family' ? PRESETS.families : PRESETS.sightWords)[name])]);
     });
   });

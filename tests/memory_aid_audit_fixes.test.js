@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -208,7 +209,7 @@ describe('C · memory-aid is registered in every host table', () => {
     const bot = src('allobot_source.jsx');
     const accessoryStart = bot.indexOf('function getBotAccessoryInternal({');
     expect(accessoryStart).toBeGreaterThan(-1);
-    const accessoryFn = bot.slice(accessoryStart, bot.indexOf('\n}\n', accessoryStart));
+    const accessoryFn = bot.slice(accessoryStart, indexOfOrThrow(bot, '\n}\n', { from: accessoryStart }));
     expect(accessoryFn).toMatch(/case 'memory-aid':\n\s+case 'applied-challenge':\n\s+return 'thinking-cap';/);
     expect(bot).toContain('const accessory = accessoryFromView ? getBotAccessoryInternal({');
     const botMount = a.indexOf('<AlloBot\n');
@@ -216,7 +217,8 @@ describe('C · memory-aid is registered in every host table', () => {
     expect(a.slice(botMount, botMount + 2500)).toMatch(/\n\s+accessoryFromView\n/);
     // The expand-all label threshold has to keep pace with the list length.
     expect(src('view_sidebar_panels_source.jsx')).toContain('allEditorsExpanded: expandedTools.length >= 18,');
-    const sidebarProps = a.slice(a.indexOf('moduleKey="SidebarPanels.GeneratorActionsView"'), a.indexOf('moduleKey="SidebarPanels.GeneratorActionsView"') + 14000);
+    const sidebarAt = indexOfOrThrow(a, 'moduleKey="SidebarPanels.GeneratorActionsView"');
+    const sidebarProps = a.slice(sidebarAt, sidebarAt + 14000);
     expect(sidebarProps).toMatch(/\bexpandedTools\b/);
     expect(sidebarProps).toMatch(/\bhandleToggleAllTools\b/);
   });
@@ -456,7 +458,7 @@ describe('delivery boundary · one predicate, three call sites', () => {
 describe('cost and honesty', () => {
   it('the visual loop honours the low-quality preference like every other lane', () => {
     const dispatcher = src('generate_dispatcher_source.jsx');
-    const branch = dispatcher.slice(dispatcher.indexOf("} else if (type === 'memory-aid') {"), dispatcher.indexOf("} else if (type === 'anchor-chart') {"));
+    const branch = sliceBetween(dispatcher, "} else if (type === 'memory-aid') {", "} else if (type === 'anchor-chart') {");
     expect(branch).toContain('const _maWidth = useLowQualityVisuals ? 320 : 512;');
     expect(branch).toContain('const _maQuality = useLowQualityVisuals ? 0.6 : 0.82;');
     expect(branch).not.toContain('card.visualPrompt), 512, 0.82)');

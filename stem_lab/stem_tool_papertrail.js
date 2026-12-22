@@ -2583,6 +2583,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
       function fallbackCopy(text) {
         try {
           if (typeof document === 'undefined' || !document.body) return false;
+          var prevFocus = document.activeElement;
           var ta = document.createElement('textarea');
           ta.value = text;
           ta.setAttribute('readonly', 'true');
@@ -2590,11 +2591,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
           ta.setAttribute('aria-hidden', 'true');
           ta.tabIndex = -1;
           ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
-          document.body.appendChild(ta);
-          ta.select();
           var copiedOk = false;
-          try { copiedOk = !!document.execCommand('copy'); } catch (_) { copiedOk = false; }
-          document.body.removeChild(ta);
+          try {
+            document.body.appendChild(ta);
+            ta.select();
+            copiedOk = !!document.execCommand('copy');
+          } catch (_) { copiedOk = false; } finally {
+            if (ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} }
+            if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+          }
           return copiedOk;
         } catch (_) { return false; }
       }

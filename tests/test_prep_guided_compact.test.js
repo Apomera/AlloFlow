@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,8 +27,8 @@ describe('guided-review compact() keeps whole sentences', () => {
     const text = 'Early intervention, e.g. Part C services under the IDEA, follows referral, screening, evaluation, consent, notice, and timeline procedures for each eligible infant or toddler and family. '
       + 'The team does not wait for failure, and 12.5 percent is not a cutoff. ' + 'It documents the decision in writing for the family.';
     // The first two sentences end at 256 chars; "e.g." and "12.5" must not count as sentence ends.
-    expect(compact(text, 260)).toBe(text.slice(0, text.indexOf('cutoff.') + 'cutoff.'.length));
-    expect(compact(text, 200)).toBe(text.slice(0, text.indexOf('family.') + 'family.'.length));
+    expect(compact(text, 260)).toBe(text.slice(0, indexOfOrThrow(text, 'cutoff.') + 'cutoff.'.length));
+    expect(compact(text, 200)).toBe(text.slice(0, indexOfOrThrow(text, 'family.') + 'family.'.length));
   });
 
   it('still strips the Correct/Not the best answer lead-in and short text passes through', () => {

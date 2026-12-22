@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { JSDOM } from 'jsdom';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -70,7 +71,7 @@ describe('Wave 29 Enhancements — Sound Skills Check TTS Post-Start Watchdog, P
       expect(src).toContain('@media print{.awp-overlay{position:static;background:#fff;padding:0}');
       // The rule that hides player chrome on paper has grown since (stage dots, timer bar, overlays);
       // each of these must still be in it, wherever it sits in the list.
-      const hideRule = /((?:\.awp-player \.[\w-]+,?)+)\{display:none!important\}/.exec(src.slice(src.indexOf('@media print{.awp-overlay{')));
+      const hideRule = /((?:\.awp-player \.[\w-]+,?)+)\{display:none!important\}/.exec(src.slice(indexOfOrThrow(src, '@media print{.awp-overlay{')));
       expect(hideRule, 'print rule that hides the player chrome').not.toBeNull();
       const hidden = hideRule[1].split(',');
       for (const cls of ['controls', 'footer', 'status', 'appearance-panel', 'key-help', 'anno-tools']) expect(hidden, cls).toContain('.awp-player .awp-' + cls);

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 
@@ -231,7 +232,7 @@ describe('the Progress panel says what this device keeps (ps32)', () => {
     expect(html).not.toContain('This device keeps your progress');
   });
   it('the hub raises the flag only where its saver runs', () => {
-    const block = HUB_SRC.slice(HUB_SRC.indexOf('function _createStemAutosave()'), HUB_SRC.indexOf('// STEM_AUTOSAVE_END'));
+    const block = sliceBetween(HUB_SRC, 'function _createStemAutosave()', '// STEM_AUTOSAVE_END');
     expect(block).toContain('window.__alloStemSavesRoadReady = true');
     expect(HUB_SRC.split('__alloStemSavesRoadReady').length).toBe(2);
   });
@@ -256,7 +257,7 @@ describe('a hostile or old stored blob crashes nothing (ps32)', () => {
     return i === -1 ? null : html.slice(i, i + 700).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(16, 240);
   }
   function hubApi() {
-    const cutBlock = (a, b) => HUB_SRC.slice(HUB_SRC.indexOf(a), HUB_SRC.indexOf(b));
+    const cutBlock = (a, b) => sliceBetween(HUB_SRC, a, b);
     const win = new EventTarget(), doc = new EventTarget();
     return Function('window', 'document', 'localStorage', 'JSON', cutBlock('// BEEHIVE_PERSISTENCE_HELPER_START', '// BEEHIVE_PERSISTENCE_HELPER_END') + cutBlock('// STEM_AUTOSAVE_START', '// STEM_AUTOSAVE_END') +
       '\nreturn { hydrate: _stemHydrateLabToolData };')(win, doc, { getItem: () => null, setItem() {} }, JSON);

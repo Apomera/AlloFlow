@@ -561,19 +561,24 @@
                     }
                 };
                 var fallbackCopy = function () {
+                    var prevFocus = document.activeElement;
+                    var ta = null;
                     try {
-                        var ta = document.createElement('textarea');
+                        ta = document.createElement('textarea');
                         ta.value = sha;
                         ta.setAttribute('readonly', '');
                         ta.style.position = 'fixed';
+                        ta.style.left = '-9999px';
                         ta.style.opacity = '0';
                         document.body.appendChild(ta);
                         ta.select();
                         var ok = document.execCommand && document.execCommand('copy');
-                        document.body.removeChild(ta);
                         done(Boolean(ok));
                     } catch (_) {
                         done(false);
+                    } finally {
+                        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+                        if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
                     }
                 };
                 if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {

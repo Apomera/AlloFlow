@@ -1,6 +1,7 @@
 // 2026-12-07 accessibility pass (docs/ui_complexity_review_2026-12-07.md, section 13).
 // Measured in a browser on the deployed app first; each case below pins one fix.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -362,10 +363,10 @@ describe('phone reading area: controls are not parked under floating or sticky l
       const at = src.indexOf('#allo-resource {');
       expect(at, file).toBeGreaterThan(-1);
       expect(src.indexOf('#allo-resource {', at + 1), file + ': one rule only').toBe(-1);
-      const rule = src.slice(at, src.indexOf('}', at));
+      const rule = src.slice(at, indexOfOrThrow(src, '}', { from: at }));
       expect(rule, file).toMatch(/padding-bottom: 4\.75rem;\s+scroll-padding-bottom: 4\.75rem;/);
       const media = src.lastIndexOf('@media', at);
-      expect(src.slice(media, src.indexOf('{', media)), file).toContain('(max-width: 767px)');
+      expect(src.slice(media, indexOfOrThrow(src, '{', { from: media })), file).toContain('(max-width: 767px)');
       // Still inside that media block: every brace opened since "@media" is closed except the block's own and the rule's.
       const between = src.slice(media, at + '#allo-resource {'.length);
       expect((between.match(/\{/g) || []).length - (between.match(/\}/g) || []).length, file).toBe(2);
@@ -400,7 +401,7 @@ describe('structure fixes reach source and built module', () => {
       const hits = [...src.matchAll(new RegExp(attr + '\\s*\\n', 'g'))];
       expect(hits.length, attr).toBeGreaterThan(0);
       for (const hit of hits) {
-        const cls = src.slice(hit.index, src.indexOf('>', src.indexOf('className="', hit.index)));
+        const cls = src.slice(hit.index, indexOfOrThrow(src, '>', { from: indexOfOrThrow(src, 'className="', { from: hit.index }) }));
         const minWidth = /\bmin-w-(\d+)\b/.exec(cls);
         expect(minWidth, attr).not.toBeNull();
         expect(Number(minWidth[1]), attr).toBeGreaterThanOrEqual(6);

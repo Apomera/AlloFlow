@@ -670,7 +670,7 @@
       '  card.appendChild(fb);host.appendChild(card);',
       '  controls.push({item:it,getValue:getter,setValue:setter,reset:resetter,lock:locker,fb:fb});',
       '});',
-      'if(snapEl){try{var snap=JSON.parse(snapEl.textContent||"{}");var rawSaved=snap&&snap.items&&snap.items[storeKey];if(typeof rawSaved==="string"&&rawSaved){var sv=JSON.parse(rawSaved);if(sv&&typeof sv==="object"){if(!li.value&&typeof sv.learner==="string"){var rc=cleanCode(sv.learner);if(rc)li.value=rc;}if(Array.isArray(sv.answers)){for(var si=0;si<controls.length&&si<sv.answers.length;si++){controls[si].setValue(sv.answers[si]);}}}}}catch(_){}}',
+      'if(snapEl){try{var safeRev=function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;};var snap=JSON.parse(snapEl.textContent||"{}",safeRev);var rawSaved=snap&&snap.items&&snap.items[storeKey];if(typeof rawSaved==="string"&&rawSaved){var sv=JSON.parse(rawSaved,safeRev);if(sv&&typeof sv==="object"){if(!li.value&&typeof sv.learner==="string"){var rc=cleanCode(sv.learner);if(rc)li.value=rc;}if(Array.isArray(sv.answers)){for(var si=0;si<controls.length&&si<sv.answers.length;si++){controls[si].setValue(sv.answers[si]);}}}}}catch(_){}}',
       'updateProgress();',
       'function evaluate(){',
       '  if(isCheck&&tries>0)return;',

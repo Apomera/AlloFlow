@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
@@ -960,7 +961,7 @@ describe('glossary structured dictionary card layout and typography', () => {
 
       // 5. Dispatcher normalizes root field aliases (language/gloss) and string-formatted roots cleanly
       const dispSrc = readFileSync('generate_dispatcher_source.jsx', 'utf8');
-      const dispHarness = new Function(dispSrc.slice(0, dispSrc.indexOf('const handleGenerate')) + '\nreturn { normalizeGlossaryTerms, parseWordListGlossary };')();
+      const dispHarness = new Function(dispSrc.slice(0, indexOfOrThrow(dispSrc, 'const handleGenerate')) + '\nreturn { normalizeGlossaryTerms, parseWordListGlossary };')();
       const normalized = dispHarness.normalizeGlossaryTerms([
         {
           term: 'adaptation',

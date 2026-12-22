@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { presentCopies } from './helpers/build_mirrors.js';
@@ -79,15 +80,15 @@ describe('Document Builder primary export button', () => {
     for (const key of ['action_print_pdf', 'action_download_html', 'action_export_slides']) {
       expect(source.split("t('export_preview." + key + "')").length - 1, key).toBe(1);
     }
-    const disabled = source.slice(end, source.indexOf('\n', end));
+    const disabled = source.slice(end, indexOfOrThrow(source, '\n', { from: end }));
     expect(disabled).toContain("exportActionBusy || !!altExportBusy || (exportPreviewMode === 'slides' && !pptxLoaded)");
   });
 
   it('shows the button only where the header has room (1024px and wider)', () => {
     const cssStart = source.indexOf('const _BUILDER_RESPONSIVE_LAYOUT_CSS = `');
-    const css = source.slice(cssStart, source.indexOf('`;', cssStart));
+    const css = source.slice(cssStart, indexOfOrThrow(source, '`;', { from: cssStart }));
     expect(css).toContain('.allo-docsuite .builder-export-primary { display:none; }');
-    const wide = css.slice(css.indexOf('@media(min-width:1024px) {'));
+    const wide = css.slice(indexOfOrThrow(css, '@media(min-width:1024px) {'));
     expect(wide.indexOf('.allo-docsuite .builder-export-primary { display:inline-flex;')).toBeGreaterThan(-1);
     // Below 1024px the header is unchanged: the Export trigger is still the filled primary.
     expect(menu).toContain('<summary className="min-h-9 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-800 cursor-pointer list-none">');

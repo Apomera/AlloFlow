@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -30,7 +31,7 @@ function extractedScope(entries=[]){
   scope.getFamiliarityScore=label=>api.symbolPracticeScore(api.symbolFamiliarityEntry(scope.familiarity,label));
   vm.createContext(scope);
   // exportGardenCSV writes every cell through the module-level csvCell (formula-guard + quoting); run the real one-line definition first.
-  const cellAt=source.indexOf('  var csvCell = function (s) {');expect(cellAt).toBeGreaterThan(-1);vm.runInContext(source.slice(cellAt,source.indexOf(String.fromCharCode(10),cellAt)),scope);
+  const cellAt=source.indexOf('  var csvCell = function (s) {');expect(cellAt).toBeGreaterThan(-1);vm.runInContext(source.slice(cellAt,indexOfOrThrow(source,String.fromCharCode(10),{from:cellAt})),scope);
   // 2026-12-14: 311a3ff572 routes the Garden toasts through the module-level __alloT (fallback text + {param} fill); run the real definition too.
   const trAt=source.indexOf('  var __alloT = function (key, fallback, params) {'),trEnd=source.indexOf('\n  };',trAt);expect(trAt).toBeGreaterThan(-1);expect(trEnd).toBeGreaterThan(trAt);vm.runInContext(source.slice(trAt,trEnd+5),scope);
   for(const [start,end] of [['    function computeWordBank() {','    var generateGardenStory ='],['    function gardenSuggestions(word) {','    function renderGrowthCelebrations() {'],['    function exportGardenCSV(bank) {','    // ── Quick Boards tab']]){

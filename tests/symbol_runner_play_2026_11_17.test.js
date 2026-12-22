@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
 
@@ -305,7 +306,7 @@ describe('translation', () => {
 
   it('every word the game asks for is registered in ui_strings.js with the same English', () => {
     const src = read('symbol_runner_core.js');
-    const en = JSON.parse(src.slice(src.indexOf('var SR_EN = ') + 'var SR_EN = '.length, src.indexOf('};', src.indexOf('var SR_EN = ')) + 1).replace(/,\s*\}$/, '}'));
+    const en = JSON.parse(sliceBetween(src, 'var SR_EN = ', '};', { includeEnd: true }).slice('var SR_EN = '.length, -1).replace(/,\s*\}$/, '}'));
     const ui = JSON.parse(read('ui_strings.js')).math_fluency;
     for (const [id, english] of Object.entries(en)) expect(ui['sr_' + id], id).toBe(english);
     // Every T('id') in the game names a word that exists.

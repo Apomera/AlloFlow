@@ -725,10 +725,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return Promise.resolve().then(function () {
       if (typeof window.alloCopyText === 'function') return window.alloCopyText(text);
       if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function () { return true; });
+      var prevFocus = document.activeElement;
       var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.setAttribute('aria-hidden', 'true'); ta.setAttribute('aria-label', 'Copy to clipboard');
       ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); ta.select();
-      var ok = false; try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
-      ta.remove(); return ok;
+      var ok = false; try { ok = document.execCommand('copy'); } catch (_) { ok = false; } finally { ta.remove(); if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} } }
+      return ok;
     }).then(function (r) { return r !== false; }, function () { return false; });
   }
 

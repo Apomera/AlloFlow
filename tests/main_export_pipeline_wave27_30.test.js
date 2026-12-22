@@ -5,6 +5,7 @@
 // - Wave 30: Submission Inbox (studentAnnotations, colon-safe auto-grading & trusted prompts, self-check exemption, calibration scoping, CSV formula neutralization) & 4-mirror SHA-256 parity across all 7 runtime bundles
 
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -469,7 +470,7 @@ describe('Wave 28 · QTI/IMS/H5P/Slides, Forms Delivery & Export Preview', () =>
     const safeTEnd = exportPreviewSrc.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
     const textStart = exportPreviewSrc.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
     if (safeTStart < 0 || safeTEnd < 0 || textStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
-    return exportPreviewSrc.slice(safeTStart, safeTEnd) + '\n' + exportPreviewSrc.slice(textStart, exportPreviewSrc.indexOf('\n', textStart)) + '\n';
+    return exportPreviewSrc.slice(safeTStart, safeTEnd) + '\n' + exportPreviewSrc.slice(textStart, indexOfOrThrow(exportPreviewSrc, '\n', { from: textStart })) + '\n';
   })();
 
   it('exports answer-evidence with reasoning without index mismatch in QTI & H5P and respects builderResourceIds/resourceOrder/assessmentMode across IMS, H5P & Slides', async () => {

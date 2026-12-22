@@ -6963,15 +6963,19 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       var copyPlainText = function(text) {
         var s = String(text == null ? '' : text);
         var legacy = function() {
+          var prevFocus = document.activeElement;
+          var area = null;
           try {
-            var area = document.createElement('textarea'); area.setAttribute('aria-hidden', 'true'); area.setAttribute('aria-label', 'Copy to clipboard');
+            area = document.createElement('textarea'); area.setAttribute('aria-hidden', 'true'); area.setAttribute('aria-label', 'Copy to clipboard');
             area.value = s; area.setAttribute('readonly', 'readonly');
-            area.style.position = 'fixed'; area.style.top = '-1000px'; area.style.opacity = '0';
+            area.style.position = 'fixed'; area.style.left = '-9999px'; area.style.top = '-1000px'; area.style.opacity = '0';
             document.body.appendChild(area); area.select();
             var ok = document.execCommand && document.execCommand('copy');
-            document.body.removeChild(area);
             return !!ok;
-          } catch (e) { return false; }
+          } catch (e) { return false; } finally {
+            if (area && area.parentNode) { try { area.parentNode.removeChild(area); } catch (_) {} }
+            if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+          }
         };
         return new Promise(function(resolve) {
           if (typeof window.alloCopyText === 'function') {

@@ -234,10 +234,11 @@
       });
     }
     var fb = function () {
+      var ta = null;
       var ok = false;
       try {
         if (doc && doc.body && typeof doc.execCommand === 'function') {
-          var ta = doc.createElement('textarea');
+          ta = doc.createElement('textarea');
           ta.value = String(text == null ? '' : text);
           ta.setAttribute('readonly', '');
           ta.style.position = 'fixed';
@@ -248,9 +249,12 @@
           ta.focus();
           ta.select();
           ok = !!doc.execCommand('copy');
-          ta.remove();
         }
-      } catch (_) { ok = false; }
+      } catch (_) {
+        ok = false;
+      } finally {
+        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+      }
       restore(ok ? onOk : onFail);
       return ok;
     };
@@ -1560,8 +1564,10 @@
       var from = parts.some(function (p) { return p[1]; }) && !parts.some(function (p) { return p[0]; }) ? 1 : 0;
       var trigger = button(buttons, 'Practice · ' + option.title, function () {
         var original = panel.ownerDocument.createDocumentFragment();
+        var prevLesson = panel.__mrLesson;
         while (panel.firstChild) original.appendChild(panel.firstChild);
         runStepPractice(panel, option, student, from, function () {
+          panel.__mrLesson = prevLesson;
           panel.replaceChildren(original);
           trigger.focus();
         }, 'Back to results');

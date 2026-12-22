@@ -8,6 +8,7 @@
 // Fail-first: FE_FILE=C:/tmp/sports_labs_1123/fireecology/start_r4.js runs every block against the round-4
 // reference copy, where each one fails.
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -110,7 +111,8 @@ describe('mosaic voice: year review land notes', () => {
     expect(html).toContain('data-fe-land-notes="3"');
     expect(html).toContain('Land notes');
     expect(html).not.toContain('Elder Guidance');
-    const block = html.slice(html.indexOf('data-fe-land-notes'), html.indexOf('data-fe-land-notes') + 1800);
+    const blockAt = indexOfOrThrow(html, 'data-fe-land-notes');
+    const block = html.slice(blockAt, blockAt + 1800);
     expect(block).not.toContain('\u201C');
     expect(block).not.toContain('font-style:italic');
     expect(block).toContain('Blueberry Barren: fuel is above 60.');
@@ -187,7 +189,7 @@ describe('phone layouts', () => {
     expect(html).toContain('data-fe-case-timeline="5"');
     expect(html).toContain('data-fe-case-timeline-narrow="5"');
     const at = html.indexOf('data-fe-case-timeline-narrow');
-    const svg = html.slice(at, html.indexOf('</svg>', at));
+    const svg = html.slice(at, indexOfOrThrow(html, '</svg>', { from: at }));
     expect(svg).toContain('viewBox="0 0 340 ');
     for (const name of ['Yellowstone Fires', 'Camp Fire', 'Montecito Debris Flow', 'Australian Black Summer', 'Oregon Labor Day Fires']) {
       expect(svg, name).toContain(name);
@@ -207,7 +209,7 @@ describe('phone layouts', () => {
     expect(html).toContain('data-fe-cycle-narrow="4"');
     expect(html).toContain('class="fireecology-cyc-wide"');
     const at = html.indexOf('data-fe-cycle-narrow');
-    const list = html.slice(at, html.indexOf('</ol>', at));
+    const list = html.slice(at, indexOfOrThrow(html, '</ol>', { from: at }));
     expect((list.match(/<li/g) || []).length).toBe(4);
     for (const m of list.matchAll(/font-size:(\d+)px/g)) expect(Number(m[1])).toBeGreaterThanOrEqual(12);
     expect(src()).toContain('.fireecology-cyc-narrow{display:none;}@media (max-width:900px){.fireecology-cyc-wide{display:none;}.fireecology-cyc-narrow{display:block;}}');

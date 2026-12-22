@@ -3,6 +3,7 @@
 //  2. the command "Compare with the original" switched that layout instead of opening the Original | Adapted view.
 // The reader, the command context and the command list are the real built modules.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -22,7 +23,7 @@ beforeAll(() => {
   const hostSource = readFileSync(resolve('AlloFlowANTI.txt'), 'utf8');
   const start = hostSource.indexOf('const getSideBySideContent = (text) => {');
   expect(start, 'host bilingual splitter not found').toBeGreaterThan(-1);
-  getSideBySideContent = new Function(hostSource.slice(start, hostSource.indexOf('const pcmToWav = ', start)) + '\nreturn getSideBySideContent;')();
+  getSideBySideContent = new Function(hostSource.slice(start, indexOfOrThrow(hostSource, 'const pcmToWav = ', { from: start })) + '\nreturn getSideBySideContent;')();
 });
 afterEach(() => { if (root) act(() => root.unmount()); host?.remove(); root = null; host = null; document.body.innerHTML = ''; localStorage.clear(); vi.restoreAllMocks(); });
 

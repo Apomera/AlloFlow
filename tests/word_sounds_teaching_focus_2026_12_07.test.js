@@ -3,6 +3,7 @@
 // to decide "what is this lesson about" separately and disagreed. Both now embed word_sounds_teaching_focus.js.
 // These tests run both generators on the same word lists; they do not read source text for behaviour.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -78,7 +79,7 @@ describe('the embedded copies', () => {
 
   it('hold the canonical rule text, once each', () => {
     const canonical = readFileSync(path.join(ROOT, 'word_sounds_teaching_focus.js'), 'utf8').replace(/\r\n/g, '\n');
-    const rule = canonical.slice(canonical.indexOf('// BEGIN TEACHING FOCUS RULE\n') + '// BEGIN TEACHING FOCUS RULE\n'.length, canonical.indexOf('// END TEACHING FOCUS RULE')).trim();
+    const rule = sliceBetween(canonical, '// BEGIN TEACHING FOCUS RULE\n', '// END TEACHING FOCUS RULE').slice('// BEGIN TEACHING FOCUS RULE\n'.length).trim();
     expect(rule.length).toBeGreaterThan(1500);
     ['word_sounds_di_loader.js', 'packets-print-cards.js'].forEach((file) => {
       const source = readFileSync(path.join(ROOT, file), 'utf8').replace(/\r\n/g, '\n');

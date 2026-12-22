@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
@@ -30,7 +31,7 @@ function hostDependencyNames(host) {
   expect(start).toBeGreaterThan(0);
   const end = host.indexOf('\n  };\n', start);
   expect(end).toBeGreaterThan(start);
-  const object = parser.parseExpression(host.slice(host.indexOf('{', start), end) + '\n}');
+  const object = parser.parseExpression(host.slice(indexOfOrThrow(host, '{', { from: start }), end) + '\n}');
   return new Set(object.properties.map(property => {
     if (property.type === 'SpreadElement' || property.computed) throw new Error('Host dependency keys must be explicit');
     return property.key.name ?? property.key.value;
@@ -62,7 +63,7 @@ describe('wave-3 host handler extraction', () => {
         // The host now stamps translation provenance around the delegated edit.
         const start = host.indexOf('  const handleGlossaryChange = (index, field, value, lang = null) => {');
         expect(start).toBeGreaterThan(-1);
-        const wrapper = host.slice(start, host.indexOf('\n  };', start) + 5);
+        const wrapper = host.slice(start, indexOfOrThrow(host, '\n  };', { from: start }) + 5);
         expect(wrapper).toContain('const result = _alloHostHandlers().handleGlossaryChange(index, field, value, lang);');
         expect(wrapper.match(/_alloHostHandlers\(\)\.handleGlossaryChange\(/g)).toHaveLength(1);
         expect(wrapper).toContain('return result;');
@@ -70,7 +71,7 @@ describe('wave-3 host handler extraction', () => {
         // f52629f8cb: the host also re-broadcasts the Adventure scene art before the delegated push.
         const start = host.indexOf('  const pushResourceToMailbox = useCallback(async (...__a) => {');
         expect(start).toBeGreaterThan(-1);
-        const wrapper = host.slice(start, host.indexOf('\n  }, [', start) + 5);
+        const wrapper = host.slice(start, indexOfOrThrow(host, '\n  }, [', { from: start }) + 5);
         expect(wrapper).toContain('return _alloHostHandlers().pushResourceToMailbox(...__a);');
         expect(wrapper.match(/_alloHostHandlers\(\)\.pushResourceToMailbox\(/g)).toHaveLength(1);
       } else if (name === 'handleCompleteGuidedMode') {

@@ -26399,19 +26399,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
 
         function fallbackCopyFieldReport(reportText) {
+          var prevFocus = typeof document !== 'undefined' ? document.activeElement : null;
+          var copyArea = null;
           try {
             if (typeof document === 'undefined') return finishFieldReportCopy(false);
-            var copyArea = document.createElement('textarea');
+            copyArea = document.createElement('textarea');
             copyArea.value = reportText;
             copyArea.setAttribute('readonly', '');
             copyArea.style.position = 'fixed';
+            copyArea.style.left = '-9999px';
+            copyArea.style.top = '0';
             copyArea.style.opacity = '0';
             document.body.appendChild(copyArea);
             copyArea.select();
             var copied = document.execCommand('copy');
-            document.body.removeChild(copyArea);
             finishFieldReportCopy(!!copied);
-          } catch (copyError) { finishFieldReportCopy(false); }
+          } catch (copyError) { finishFieldReportCopy(false); } finally {
+            if (copyArea && copyArea.parentNode) { try { copyArea.parentNode.removeChild(copyArea); } catch (_) {} }
+            if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+          }
         }
 
         function copyHabitatFieldReport() {

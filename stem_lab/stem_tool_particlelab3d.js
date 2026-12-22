@@ -6100,17 +6100,21 @@
       }
       function legacyCopy(text) {
         // execCommand needs the click's transient activation, so this runs synchronously inside the handler.
+        var prevFocus = document.activeElement;
+        var area = null;
         try {
-          var area = document.createElement('textarea');
+          area = document.createElement('textarea');
           area.value = text; area.setAttribute('readonly', 'readonly');
           area.setAttribute('aria-hidden', 'true');
           area.setAttribute('aria-label', __alloT('stem.particlelab3d.aria_clipboard_buffer', 'Clipboard copy buffer'));
-          area.style.position = 'fixed'; area.style.top = '-1000px'; area.style.opacity = '0';
+          area.style.position = 'fixed'; area.style.left = '-9999px'; area.style.top = '-1000px'; area.style.opacity = '0';
           document.body.appendChild(area); area.select();
           var ok = document.execCommand && document.execCommand('copy');
-          document.body.removeChild(area);
           return !!ok;
-        } catch (error) { return false; }
+        } catch (error) { return false; } finally {
+          if (area && area.parentNode) { try { area.parentNode.removeChild(area); } catch (_) {} }
+          if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+        }
       }
       function restoreKeysFocus() {
         var opener = keysOpenerRef.current || canvasRef.current;

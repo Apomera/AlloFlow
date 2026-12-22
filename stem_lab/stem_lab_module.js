@@ -723,7 +723,7 @@
   function _stemListenTtsOff() {
     try {
       if (typeof window !== 'undefined' && typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) return true;
-      if (typeof localStorage !== 'undefined' && JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'off') return true;
+      if (typeof localStorage !== 'undefined' && JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).ttsProvider === 'off') return true;
     } catch (_) {}
     return false;
   }
@@ -5781,22 +5781,28 @@
           }
         };
         var fallbackCopy = function () {
+          var prevFocus = document && document.activeElement;
+          var ta = null;
           try {
             if (!document || !document.body) return false;
-            var ta = document.createElement('textarea');
+            ta = document.createElement('textarea');
             ta.value = url;
             ta.setAttribute('readonly', '');
             ta.setAttribute('aria-label', 'Temporary clipboard text');
             ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            ta.style.top = '0';
             ta.style.opacity = '0';
             ta.style.pointerEvents = 'none';
             document.body.appendChild(ta);
             ta.select();
             var ok = typeof document.execCommand === 'function' ? document.execCommand('copy') : false;
-            document.body.removeChild(ta);
             return !!ok;
           } catch (e) {
             return false;
+          } finally {
+            if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} }
+            if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
           }
         };
         if (window.StemLab && typeof window.StemLab.writeClipboard === 'function') {
@@ -7507,7 +7513,7 @@
       function _stemTtsOff() {
         try {
           if (typeof window !== 'undefined' && typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff()) return true;
-          if (typeof localStorage !== 'undefined' && JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}').ttsProvider === 'off') return true;
+          if (typeof localStorage !== 'undefined' && JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).ttsProvider === 'off') return true;
         } catch (_) {}
         return false;
       }

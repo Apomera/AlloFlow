@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 const source = readFileSync('stem_lab/stem_tool_coasterlab.js', 'utf8');
-const block = source.slice(source.indexOf('function buildRidgeData('), source.indexOf('/* @clab-ridge-end */'));
+const block = sliceBetween(source, 'function buildRidgeData(', '/* @clab-ridge-end */');
 const buildRidgeData = new Function(block + '; return buildRidgeData;')();
 describe('Coaster infield clearance', () => {
-  const body = source.slice(source.indexOf('function coasterInfield('), source.indexOf('/* @clab-infield-end */'));
+  const body = sliceBetween(source, 'function coasterInfield(', '/* @clab-infield-end */');
   const infield = new Function(body + '; return coasterInfield;')();
   const station = { x: -60, z: -27 }, wheel = { x: 60, z: 28 };
   it('uses a smaller circular shore when both park fixtures constrain the long axis', () => {

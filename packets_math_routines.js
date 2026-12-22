@@ -852,7 +852,7 @@
   }
   function svg(h, label, parts) {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 ' + h + '" role="img" aria-label="' + escape(label) +
-      '" font-family="system-ui, sans-serif"><rect width="480" height="' + h + '" rx="10" fill="white"/>' + parts + '</svg>';
+      '" focusable="false" font-family="system-ui, sans-serif"><rect width="480" height="' + h + '" rx="10" fill="white"/>' + parts + '</svg>';
   }
   function box(x, y, w, h, fill, dashed) {
     return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h +

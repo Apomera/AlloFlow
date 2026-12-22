@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -67,7 +68,7 @@ describe('Echo Navigator model: one source for every echo number', () => {
 
   it('the sound, the Echo timing panel and the challenge all call the model', () => {
     const emitAt = SRC.indexOf('function emitClick()');
-    const emit = SRC.slice(emitAt, SRC.indexOf('// ── Distance estimation challenge ──', emitAt));
+    const emit = SRC.slice(emitAt, indexOfOrThrow(SRC, '// ── Distance estimation challenge ──', { from: emitAt }));
     expect(emit).toContain('EchoModel.castFan(');
     expect(emit).toContain('var delaySec = EchoModel.delaySecFromPx(minDist);');
     expect(emit).toContain('var atten = EchoModel.gainFromPx(minDist, hitRef);');
@@ -90,7 +91,7 @@ describe('Echo Navigator model: one source for every echo number', () => {
 
   it('sends no click, and awards no XP, for merely pressing Click', () => {
     const emitAt = SRC.indexOf('function emitClick()');
-    const emit = SRC.slice(emitAt, SRC.indexOf('// ── Distance estimation challenge ──', emitAt));
+    const emit = SRC.slice(emitAt, indexOfOrThrow(SRC, '// ── Distance estimation challenge ──', { from: emitAt }));
     expect(emit).not.toMatch(/awardXP\s*\(/);
     // nothing happens before the safety notice is acknowledged
     expect(emit).toMatch(/if \(!curData\.disclaimerDismissed\) return;/);

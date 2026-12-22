@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -96,8 +97,8 @@ describe('Other Resources Polish — Wave 31', () => {
     // Verify [VS_SHARED_BEGIN..END] stays verbatim identical to video_studio_module.js
     const vsBegin = '// [VS_SHARED_BEGIN]';
     const vsEnd = '// [VS_SHARED_END]';
-    const htmlBlock = src.slice(src.indexOf(vsBegin), src.indexOf(vsEnd) + vsEnd.length);
-    const modBlock = mod.slice(mod.indexOf(vsBegin), mod.indexOf(vsEnd) + vsEnd.length);
+    const htmlBlock = sliceBetween(src, vsBegin, vsEnd, { includeEnd: true });
+    const modBlock = sliceBetween(mod, vsBegin, vsEnd, { includeEnd: true });
     expect(htmlBlock.length).toBeGreaterThan(500);
     expect(htmlBlock).toBe(modBlock);
 

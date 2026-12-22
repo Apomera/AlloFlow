@@ -6,6 +6,7 @@
 // functions: these tests compare the pictures with reference values worked out here.
 // STATSLAB_VISUALS_R2_SRC points the suite at another copy (fail-first against start_r2.js).
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { React, ReactDOMClient, loadTool, renderTool, resetStemLab, makeCtx } from './helpers/stem_widgets_smoke_harness.js';
 
 const SRC_PATH = process.env.STATSLAB_VISUALS_R2_SRC || 'stem_lab/stem_tool_statslab.js';
@@ -102,7 +103,7 @@ function pictures(html) {
   const re = /<svg\b[^>]*role="img"[^>]*>[\s\S]*?<\/svg>/g;
   let m;
   while ((m = re.exec(html))) {
-    const tag = m[0].slice(0, m[0].indexOf('>') + 1);
+    const tag = m[0].slice(0, indexOfOrThrow(m[0], '>') + 1);
     out.push({
       viewBox: (/viewBox="([^"]+)"/.exec(tag) || [])[1] || '',
       fluid: /width:\s*100%/.test(tag),
@@ -259,7 +260,7 @@ describe('re-lettered charts: geometry still comes from the same data', () => {
     expect(html).toContain('data-sl-series="8.8,14.8"');
     expect(html).toContain('data-sl-series="5.2,9.4"');
     // Lines are told apart by dash and marker shape, not only by color.
-    const fig = html.slice(html.indexOf('data-sl-fig="interaction"'));
+    const fig = html.slice(indexOfOrThrow(html, 'data-sl-fig="interaction"'));
     expect(fig).toContain('stroke-dasharray="7 4"');
     expect(fig).toContain('stroke-dasharray="2 4"');
   });
@@ -745,7 +746,8 @@ describe('finishing checks: whole slider range, edge data, every number kept', (
   it('histogram of identical values: one bar in the middle, nothing drawn at NaN', () => {
     installJStat();
     const html = render(state({ mode: 'test', selectedTest: 'ttest_oneSample', oneColData: { values: [7, 7, 7, 7, 7], mu0: 5 } }));
-    const fig = html.slice(html.indexOf('data-sl-fig="histogram"'), html.indexOf('data-sl-fig="histogram"') + 6000);
+    const figAt = indexOfOrThrow(html, 'data-sl-fig="histogram"');
+    const fig = html.slice(figAt, figAt + 6000);
     expect(fig).toContain('data-sl-hist-bins="0,0,5,0,0"');
     expect(html).not.toMatch(/="NaN"|NaN,|,NaN/);
   });

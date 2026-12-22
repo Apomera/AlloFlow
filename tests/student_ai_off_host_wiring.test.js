@@ -2,6 +2,7 @@
 // as well as "policy off", AI never leaks past it, and modules get one helper
 // that answers "is this AI usable" without trusting typeof on a blocked fn.
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 
 const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
@@ -9,7 +10,7 @@ const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
 function liftAiUsable({ disabled = false, cap = { text: true, images: true }, audio = false, studentEntry = false, caps = {} } = {}) {
   const s = anti.indexOf('function _alloAiUsable(kind, fn) {');
   expect(s).toBeGreaterThan(-1);
-  const body = anti.slice(s, anti.indexOf('\n}', s) + 2);
+  const body = anti.slice(s, indexOfOrThrow(anti, '\n}', { from: s }) + 2);
   return new Function('env', `
     const window = { __alloStudentAiDisabled: env.disabled };
     const resolveAiCapability = () => env.cap;
@@ -69,7 +70,7 @@ describe('exposures closed', () => {
   const callbackBody = (name) => {
     const at = anti.indexOf(`const ${name} = useCallback(() => {`);
     expect(at, name).toBeGreaterThan(-1);
-    return anti.slice(at, anti.indexOf('\n  }, [', at));
+    return anti.slice(at, indexOfOrThrow(anti, '\n  }, [', { from: at }));
   };
   it('AlloBot mic and Read more send students to the Socratic route, never the teacher UDL Guide', () => {
     for (const name of ['handleBotMicClick', 'handleReadMore']) {

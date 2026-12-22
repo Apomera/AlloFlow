@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -98,8 +99,8 @@ describe('Other resources polish wave 113 (Video Studio, Life Skills Outing, Imm
 
     const vsBegin = '// [VS_SHARED_BEGIN]';
     const vsEnd = '// [VS_SHARED_END]';
-    expect(src.slice(src.indexOf(vsBegin), src.indexOf(vsEnd) + vsEnd.length)).toBe(
-      mod.slice(mod.indexOf(vsBegin), mod.indexOf(vsEnd) + vsEnd.length),
+    expect(sliceBetween(src, vsBegin, vsEnd, { includeEnd: true })).toBe(
+      sliceBetween(mod, vsBegin, vsEnd, { includeEnd: true }),
     );
 
     const staticCount = assertZeroUntypedStaticButtons(src, 'video_studio.html');

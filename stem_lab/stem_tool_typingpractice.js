@@ -22187,6 +22187,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     var appended = false;
     var copied = false;
     try {
+      var prevFocus = document.activeElement;
       ta = document.createElement('textarea');
       ta.setAttribute('aria-label', 'Temporary clipboard copy buffer');
       ta.setAttribute('readonly', '');
@@ -22205,6 +22206,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       if (appended && ta && ta.parentNode) {
         try { ta.parentNode.removeChild(ta); } catch (cleanupError) {}
       }
+      if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
     }
     if (copied) ok(); else fail();
   }

@@ -4,6 +4,7 @@
 // sketches, rock-cycle badges, balance) build their gradients from it. Values
 // the pictures show still come from the data and the models.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -57,7 +58,7 @@ function mount(rocks) {
 }
 const q = (m, sel) => m.host.querySelector(sel);
 const click = (m, sel) => { const el = q(m, sel); expect(el, sel).toBeTruthy(); act(() => el.click()); };
-const fnBody = (name) => { const i = SRC.indexOf('function ' + name + '('); expect(i, name).toBeGreaterThan(-1); return SRC.slice(i, SRC.indexOf('\n  }\n', i)); };
+const fnBody = (name) => { const i = indexOfOrThrow(SRC, 'function ' + name + '('); return SRC.slice(i, indexOfOrThrow(SRC, '\n  }\n', { from: i })); };
 
 describe('one shared illustration style', () => {
   it('defines the palette, line weights and label style once', () => {

@@ -1101,20 +1101,25 @@
             const text = lines.join('\n');
             const okMsg = `Copied summary for ${selectedProducts.size} ${selectedProducts.size === 1 ? 'tool' : 'tools'} (${formatCurrency(total)}/yr illustrative total).`;
             const fallbackCopy = () => {
+                const prevFocus = document.activeElement;
+                let ta = null;
                 try {
-                    const ta = document.createElement('textarea');
+                    ta = document.createElement('textarea');
                     ta.value = text;
                     ta.setAttribute('readonly', '');
                     ta.setAttribute('aria-hidden', 'true');
                     ta.style.position = 'fixed';
+                    ta.style.left = '-9999px';
                     ta.style.opacity = '0';
                     document.body.appendChild(ta);
                     ta.select();
                     const ok = Boolean(document.execCommand && document.execCommand('copy'));
-                    document.body.removeChild(ta);
                     report(ok ? okMsg : 'Clipboard copy unavailable — use Print summary to save as PDF.');
                 } catch (_) {
                     report('Clipboard copy unavailable — use Print summary to save as PDF.');
+                } finally {
+                    if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+                    if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
                 }
             };
             if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {

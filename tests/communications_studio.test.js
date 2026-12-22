@@ -5,6 +5,7 @@
 // scope anywhere; outputs are copy / Drive). Plus the plain-language estimate,
 // the batch parser, the Drive document, and the hub/host wiring pins.
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -300,12 +301,14 @@ describe('wiring pins', () => {
     it('has an Educator Hub card behind the professional gate and the five host wiring points', () => {
         expect(hubModal).toContain('data-hub-id="communications-studio"');
         expect(hubModal).toContain('openCommunicationsStudio = (() => {}),');
-        const card = hubModal.slice(hubModal.indexOf('data-hub-id="communications-studio"') - 80, hubModal.indexOf('data-hub-id="communications-studio"'));
+        const cardAt = indexOfOrThrow(hubModal, 'data-hub-id="communications-studio"');
+        const card = hubModal.slice(cardAt - 80, cardAt);
         expect(card).toContain('{!hideSchoolProfessional && (');
         // 2026-12-11 (15ca477574, loader fix): every lazy loader is a plain arrow now. The load-once guard lives in
         // __alloLoadModuleNow (skips a module that is registered or in flight), so a failed load can be retried.
         expect(anti).toMatch(/window\.__alloLazyCommunicationsStudio = \(\) => \{ loadModule\('CommunicationsStudio', 'https:\/\/alloflow-cdn\.pages\.dev\/communications_studio_module\.js\?v=[a-z0-9_]+'\); \};/); // cache-bust tokens now look like 20261207_w86
-        const loadNow = anti.slice(anti.indexOf('const __alloLoadModuleNow = (name, url) => {'), anti.indexOf('const __alloLoadModuleNow = (name, url) => {') + 600);
+        const loadAt = indexOfOrThrow(anti, 'const __alloLoadModuleNow = (name, url) => {');
+        const loadNow = anti.slice(loadAt, loadAt + 600);
         expect(loadNow).toContain('if (window.AlloModules && window.AlloModules[name]) {');
         expect(loadNow).toContain("if (existing && existing.status === 'pending') return;");
         expect(anti).toContain('const [isCommunicationsStudioOpen, setIsCommunicationsStudioOpen] = useState(false);');
@@ -317,7 +320,7 @@ describe('wiring pins', () => {
     it('the host passes the roster and the Teacher Dashboard data to the panel', () => {
         const at = anti.indexOf('React.createElement(CommunicationsStudioPanel, {');
         expect(at).toBeGreaterThan(-1);
-        const props = anti.slice(at, anti.indexOf('})', at));
+        const props = anti.slice(at, indexOfOrThrow(anti, '})', { from: at }));
         expect(props).toContain('roster: rosterKey,');
         expect(props).toContain('dashboardData,');
     });

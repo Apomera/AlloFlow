@@ -10,6 +10,7 @@
 //      while keeping Gemini/OpenAI/Claude behavior unchanged
 //   6. AI Settings modal exposes Vision Model selector, SANA image provider option, and Ollama CORS tip
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -274,7 +275,7 @@ describe('AlloFlowANTI local vision/image bridging and capability resolution', (
   const grabLine = (mark) => {
     const s = anti.indexOf(mark);
     expect(s, mark).toBeGreaterThan(-1);
-    return anti.slice(s, anti.indexOf('\n', s));
+    return anti.slice(s, indexOfOrThrow(anti, '\n', { from: s }));
   };
 
   function liftResolver({ canvas = false, config = null, hostKey = '', desktopSana = false, sdTurboReady = false }) {

@@ -4,6 +4,7 @@
 // (one item per story, one entry per ending). It rides the hand-in and the
 // teacher reads it in the Submission Inbox. A BLOCKED callGemini spy must never run.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -156,7 +157,7 @@ describe('offline adventure: reflection at an ending (no AI)', () => {
 });
 
 const handlers = readFileSync('host_handlers_source.jsx', 'utf8');
-const sanitizeSubmissionData = new Function(handlers.slice(handlers.indexOf('const sanitizeSubmissionData = '), handlers.indexOf('const formatLessonDNA = ')) + '\nreturn sanitizeSubmissionData;')();
+const sanitizeSubmissionData = new Function(sliceBetween(handlers, 'const sanitizeSubmissionData = ', 'const formatLessonDNA = ') + '\nreturn sanitizeSubmissionData;')();
 const reflectionItem = () => ({ id: 'adventure-reflection-off1', type: 'adventure', title: 'Reflection: River Trip', data: { kind: 'offline-reflection', storyId: 'off1', storyTitle: 'River Trip', reflections: [
   { endingId: 's2', ending: 'You float home safely.', text: 'Rafting was faster but riskier.', at: '2026-11-04T10:00:00.000Z' },
   { endingId: 's3', ending: 'You walk home over the bridge.', text: 'The bridge was slow but safe.', at: '2026-11-04T10:05:00.000Z' },
@@ -181,7 +182,7 @@ describe('Submission Inbox: teacher reads offline adventure reflections', () => 
   const submission = (content) => ({ kind: 'alloflow-student-submission', schemaVersion: 2, nickname: 'Learner1', studentName: 'Learner1', docTitle: 'River', timestamp: '2026-11-04T10:00:00.000Z', content, responses: {}, answers: {} });
 
   it('the hand-in carries it; the inbox shows each ending with the learner words, unscored', async () => {
-    const relevant = handlers.slice(handlers.indexOf('const relevantTypes = ['), handlers.indexOf('const filteredContent'));
+    const relevant = sliceBetween(handlers, 'const relevantTypes = [', 'const filteredContent');
     expect(relevant).toContain("'adventure'");
     const handedIn = JSON.parse(JSON.stringify(sanitizeSubmissionData([reflectionItem()])));
     expect(handedIn[0]).toEqual(reflectionItem());

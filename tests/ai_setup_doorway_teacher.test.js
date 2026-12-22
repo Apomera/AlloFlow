@@ -7,6 +7,7 @@
 // The doorway and notice are lifted from AlloFlowANTI.txt and exercised for real;
 // the call sites are checked for wiring.
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync as readRaw } from 'node:fs';
 import { resolve } from 'node:path';
@@ -23,7 +24,7 @@ const src = (name) => readRaw(resolve(ROOT, name), 'utf8');
 const grabFn = (mark) => {
   const s = anti.indexOf(mark);
   expect(s, mark).toBeGreaterThan(-1);
-  return anti.slice(s, anti.indexOf('\n}', s) + 2);
+  return anti.slice(s, indexOfOrThrow(anti, '\n}', { from: s }) + 2);
 };
 
 // cap: what resolveAiCapability() reports; win: the window stub.
@@ -167,7 +168,7 @@ describe('wave 3: remaining teacher surfaces', () => {
     const quiz = src('view_quiz_source.jsx');
     const at = quiz.indexOf('var refinedUrl = await callGeminiImageEdit(prompt, rawBase64);');
     expect(at).toBeGreaterThan(-1);
-    const after = quiz.slice(at, quiz.indexOf("addToast(t('toasts.image_refined'), 'success')", at));
+    const after = quiz.slice(at, indexOfOrThrow(quiz, "addToast(t('toasts.image_refined'), 'success')", { from: at }));
     expect(after).toContain("if (!refinedUrl) throw new Error(");
     expect(after.indexOf('if (!refinedUrl) throw')).toBeLessThan(after.indexOf('handleQuizImageRefine(qIdx'));
     expect(quiz).toContain("disabled={isLoading || !!_quizAiDoor(t, 'imageEdit')?.disabled}");
@@ -225,9 +226,11 @@ describe('wave 3: remaining teacher surfaces', () => {
     expect(modals).toContain('disabled={isChatProcessing || aiOff} title={aiTitle}');
   });
   it('Report Writer and Cinematic Studio get no text AI fn when AI is not usable', () => {
-    const rw = anti.slice(anti.indexOf('moduleKey="ReportWriter"'), anti.indexOf('</CDNModuleGate>', anti.indexOf('moduleKey="ReportWriter"')));
+    const rwAt = indexOfOrThrow(anti, 'moduleKey="ReportWriter"');
+    const rw = anti.slice(rwAt, indexOfOrThrow(anti, '</CDNModuleGate>', { from: rwAt }));
     expect(rw).toContain('callGemini: aiCapability.text ? callGemini : null,');
-    const cs = anti.slice(anti.indexOf('moduleKey="CinematicStudio"'), anti.indexOf('</CDNModuleGate>', anti.indexOf('moduleKey="CinematicStudio"')));
+    const csAt = indexOfOrThrow(anti, 'moduleKey="CinematicStudio"');
+    const cs = anti.slice(csAt, indexOfOrThrow(anti, '</CDNModuleGate>', { from: csAt }));
     expect(cs).toContain('callGemini: (studentAiFeaturesHidden || !aiCapability.text ? null : callGemini),');
   });
 });

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -500,7 +501,7 @@ describe('Wave 105 polish — PdfAuditView, HeaderBar, LessonPlanView, ProjectSe
 
     // Verify ProjectSettingsView itself remains hook-free
     const rawSrc = fs.readFileSync(path.join(ROOT, 'view_project_settings_source.jsx'), 'utf8');
-    const viewBody = rawSrc.slice(rawSrc.indexOf('function ProjectSettingsView('));
+    const viewBody = rawSrc.slice(indexOfOrThrow(rawSrc, 'function ProjectSettingsView('));
     expect(viewBody).not.toMatch(/\buseEffect\s*\(/);
 
     const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});

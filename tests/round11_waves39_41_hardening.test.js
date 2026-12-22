@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -91,7 +92,7 @@ describe('Round 11 Wave 39 — Remote MCP Runner & veraPDF Hardening', () => {
     const headers = readRepo('_headers');
 
     // Behavioral check on _isTrustedVeraOrigin: loopback requires http: or https:.
-    const fnSrc = html.slice(html.indexOf('function _isOpaqueLocalOrigin()'), html.indexOf('function _isTrustedVeraSource('));
+    const fnSrc = sliceBetween(html, 'function _isOpaqueLocalOrigin()', 'function _isTrustedVeraSource(');
     const ctx = vm.createContext({
       URL,
       window: { location: { origin: 'https://alloflow-cdn.pages.dev', protocol: 'https:' } },
@@ -237,7 +238,7 @@ describe('Round 11 Wave 41 — Video Studio Companion & Shared Block Hardening',
     const modSrc = readRepo('video_studio_module.js');
     const bMark = '// [VS_SHARED_BEGIN]';
     const eMark = '// [VS_SHARED_END]';
-    const sharedSrc = modSrc.slice(modSrc.indexOf(bMark), modSrc.indexOf(eMark) + eMark.length);
+    const sharedSrc = sliceBetween(modSrc, bMark, eMark, { includeEnd: true });
     const ctx = vm.createContext({ URL, Date, Math, Number, String, Array, Object, RegExp, JSON, Uint8Array, DataView, isFinite, encodeURIComponent });
     vm.runInContext(sharedSrc, ctx);
 

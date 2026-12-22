@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const THREE = require('../vendor/three-r128/three.min.js');
 const source = readFileSync('stem_lab/stem_tool_coasterlab.js', 'utf8');
-const block = source.slice(source.indexOf('function fittedOrbitRadius('), source.indexOf('/* @clab-camera-fit-end */'));
+const block = sliceBetween(source, 'function fittedOrbitRadius(', '/* @clab-camera-fit-end */');
 const fit = new Function(block + '; return fittedOrbitRadius;')();
 describe('Coaster perspective fit for the swept path', () => {
-  const code = source.slice(source.indexOf('const lastCoasterFit = {}'), source.indexOf('let stationShot ='));
+  const code = sliceBetween(source, 'const lastCoasterFit = {}', 'let stationShot =');
   const makeFit = new Function('orbit', 'camera', 'orbitFrameBounds', 'track', 'M', 'orbitFramePaddingY',
     code + '; return trackFitRadius;');
   it.each([[-0.95, 0.42], [0, 1.55], [0, 0.08], [2.1, 0.8]])('centers asymmetric layouts at %j/%j after resize', (theta, phi) => {

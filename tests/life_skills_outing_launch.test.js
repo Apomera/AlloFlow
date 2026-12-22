@@ -1,12 +1,13 @@
 import { describe, it, expect, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 
 const source = readFileSync('stem_lab/stem_tool_lifeskills.js', 'utf8');
-const launch = source.slice(source.indexOf('function openLifeSkillsOuting()'), source.indexOf('function openLifeSkillsSafety3D()'));
+const launch = sliceBetween(source, 'function openLifeSkillsOuting()', 'function openLifeSkillsSafety3D()');
 // 4486e116ec: the bridge only gets a provider when the tool's own AI gate (_lsIsAiBlocked) allows it.
-const aiGate = source.slice(source.indexOf('function _lsIsAiBlocked(callGeminiFn)'), source.indexOf('function _lsFence('));
-const cleanup = source.slice(source.indexOf('function closeOutingBridge()'), source.indexOf('// ── Reduced motion CSS'));
+const aiGate = sliceBetween(source, 'function _lsIsAiBlocked(callGeminiFn)', 'function _lsFence(');
+const cleanup = sliceBetween(source, 'function closeOutingBridge()', '// ── Reduced motion CSS');
 const tick = async () => { await Promise.resolve(); await Promise.resolve(); };
 
 function harness({ blocked = false, loadFailure = false, runtimeFailure = false, provider = true } = {}) {

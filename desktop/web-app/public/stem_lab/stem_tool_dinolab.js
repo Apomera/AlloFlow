@@ -27747,17 +27747,24 @@ var evidenceRoute = [
         }
         function fallbackCopyFieldInvestigationSummary(summary) {
           if (typeof document === 'undefined' || !document.createElement || !document.body) return false;
+          var prevFocus = document.activeElement;
           var area = document.createElement('textarea');
           area.value = summary;
           area.setAttribute('readonly', 'true');
           area.style.position = 'fixed';
+          area.style.left = '-9999px';
+          area.style.top = '0';
           area.style.opacity = '0';
-          document.body.appendChild(area);
-          area.focus();
-          area.select();
           var copied = false;
-          try { copied = typeof document.execCommand === 'function' && document.execCommand('copy'); } catch (e) { copied = false; }
-          document.body.removeChild(area);
+          try {
+            document.body.appendChild(area);
+            area.focus();
+            area.select();
+            copied = typeof document.execCommand === 'function' && document.execCommand('copy');
+          } catch (e) { copied = false; } finally {
+            if (area.parentNode) { try { area.parentNode.removeChild(area); } catch (_) {} }
+            if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+          }
           return copied;
         }
         function copyFieldInvestigationSummary() {

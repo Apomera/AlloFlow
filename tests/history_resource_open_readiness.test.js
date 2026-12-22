@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { describe, expect, it, vi } from 'vitest';
 import { parse } from '@babel/parser';
 import { createRequire } from 'node:module';
@@ -290,9 +291,9 @@ describe('History production wiring', () => {
     const view = readFileSync('view_sidebar_tabs_nav_source.jsx', 'utf8');
     const gate = host.indexOf('<CDNModuleGate moduleKey="SidebarTabsNav.WorkspaceHistory"');
     expect(gate).toBeGreaterThan(-1);
-    const handed = host.slice(gate, host.indexOf('</CDNModuleGate>', gate));
+    const handed = host.slice(gate, indexOfOrThrow(host, '</CDNModuleGate>', { from: gate }));
     const viewAt = view.indexOf('function WorkspaceHistory({');
-    const received = view.slice(viewAt, view.indexOf('}) {', viewAt));
+    const received = view.slice(viewAt, indexOfOrThrow(view, '}) {', { from: viewAt }));
     for (const name of ['HistoryPanel', 'handleOpenHistoryResource', 'pendingHistoryResource']) {
       expect(handed, 'host hands ' + name).toMatch(new RegExp('[\\s,{]' + name + ','));
       expect(received, 'view takes ' + name).toMatch(new RegExp('[\\s,{]' + name + ','));

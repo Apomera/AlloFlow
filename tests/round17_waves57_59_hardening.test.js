@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -134,7 +135,7 @@ describe('Round 17 — Wave 57: Desktop Managers & Core Helpers Hardening', () =
     const src = read('utils_pure_source.jsx');
     // Reading places stay on this device: run the real key predicate, and check that both the snapshot and the restore use it.
     const keyStart = src.indexOf('const _isPrivateClassroomStorageKey = (key) =>');
-    const isPrivateKey = new Function(src.slice(keyStart, src.indexOf('const _isProtectedClinicalStorageKey', keyStart)) + 'return _isPrivateClassroomStorageKey;')();
+    const isPrivateKey = new Function(src.slice(keyStart, indexOfOrThrow(src, 'const _isProtectedClinicalStorageKey', { from: keyStart })) + 'return _isPrivateClassroomStorageKey;')();
     expect(isPrivateKey('alloflow_reading_places_v1')).toBe(true);
     expect(isPrivateKey('alloflow_theme')).toBe(false);
     expect(src.split('_isPrivateClassroomStorageKey(').length - 1).toBeGreaterThanOrEqual(2);

@@ -8392,20 +8392,26 @@
       // so a rejected writeText must fall through to execCommand instead of
       // reporting failure; the shell publishes window.alloCopyText for this.
       function legacyCopyText(text) {
+        var prevFocus = document.activeElement;
+        var field = null;
         try {
-          var field = document.createElement('textarea');
+          field = document.createElement('textarea');
           field.setAttribute('aria-label', __alloT('stem.sourcebook.aria_temporary_copy_field', 'Temporary field for copying Sourcebook text'));
           field.value = text;
           field.setAttribute('readonly', 'readonly');
           field.style.position = 'fixed';
+          field.style.left = '-9999px';
+          field.style.top = '0';
           field.style.opacity = '0';
           document.body.appendChild(field);
           field.select();
           var copied = document.execCommand('copy');
-          document.body.removeChild(field);
           return !!copied;
         } catch (_) {
           return false;
+        } finally {
+          if (field && field.parentNode) { try { field.parentNode.removeChild(field); } catch (_) {} }
+          if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
         }
       }
 

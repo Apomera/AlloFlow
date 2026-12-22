@@ -5,6 +5,7 @@
 // every model-describing sentence by RUNNING Water Cycle's own steward functions (extracted from the tool file).
 // Fail-first: WATERCYCLE_TOOL_FILE=C:/tmp/sports_labs_1123/watercycle/start.js npx vitest run <this file>
 import { describe, it, expect, beforeAll } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
@@ -136,9 +137,9 @@ describe('facts the old text got wrong or could not source are gone', () => {
       'sw_hint_bufferFeedsHeadwaters_near_v2', 'sw_hint_agCleansUp_near_v2', 'sw_tech_easement_desc_v2']) {
       expect(CODE.includes("t('stem.watercycle." + key + "', "), "t('stem.watercycle." + key + "', ").toBe(true);
     }
-    const copy = SOURCE.slice(SOURCE.indexOf('function wcWatershedCopy('), SOURCE.indexOf('function localizeWatershedComponents('));
+    const copy = sliceBetween(SOURCE, 'function wcWatershedCopy(', 'function localizeWatershedComponents(');
     expect((copy.match(/t\('stem\.watercycle\.ws_/g) || []).length).toBe(30);
-    const steward = SOURCE.slice(SOURCE.indexOf('function wcStewardCopy('), SOURCE.indexOf('function applyStewardCopy('));
+    const steward = sliceBetween(SOURCE, 'function wcStewardCopy(', 'function applyStewardCopy(');
     expect((steward.match(/t\('stem\.watercycle\.sw_/g) || []).length).toBe(48);
     expect((steward.match(/\{v\}/g) || []).length).toBe(4);
   });

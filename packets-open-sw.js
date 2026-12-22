@@ -75,6 +75,7 @@
   });
 
   sw.addEventListener('message', function (event) {
+    if (event && event.origin && sw.location && event.origin !== sw.location.origin) return;
     if (event && event.data && event.data.type === 'CLEAR_OPEN_CACHE') {
       event.waitUntil(sw.caches.delete(CACHE_NAME));
     }

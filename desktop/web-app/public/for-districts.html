@@ -810,20 +810,25 @@
                     }
                 };
                 const fallback = () => {
+                    const prevFocus = document.activeElement;
+                    let ta = null;
                     try {
-                        const ta = document.createElement('textarea');
+                        ta = document.createElement('textarea');
                         ta.value = allowlistText;
                         ta.setAttribute('readonly', '');
                         ta.setAttribute('aria-hidden', 'true');
                         ta.style.position = 'fixed';
+                        ta.style.left = '-9999px';
                         ta.style.opacity = '0';
                         document.body.appendChild(ta);
                         ta.select();
                         const ok = Boolean(document.execCommand && document.execCommand('copy'));
-                        document.body.removeChild(ta);
                         finish(ok);
                     } catch (_) {
                         finish(false);
+                    } finally {
+                        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+                        if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
                     }
                 };
                 if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {

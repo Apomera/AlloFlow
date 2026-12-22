@@ -3212,14 +3212,21 @@
                 if (typeof cb.say === 'function') cb.say(msg);
               };
               var execFallback = function () {
+                var prevFocus = doc && doc.activeElement;
+                var ta = null;
+                var ok = false;
                 try {
                   if (doc && doc.body && typeof doc.execCommand === 'function') {
-                    var ta = doc.createElement('textarea'); ta.value = codeText; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    ta = doc.createElement('textarea'); ta.value = codeText; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
                     doc.body.appendChild(ta); ta.focus(); ta.select();
-                    var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
-                    if (ok) { onCodesCopied(); return; }
+                    ok = doc.execCommand('copy');
                   }
-                } catch (_) {}
+                } catch (_) {
+                } finally {
+                  if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+                  try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+                }
+                if (ok) { onCodesCopied(); return; }
                 fallback();
               };
               try {

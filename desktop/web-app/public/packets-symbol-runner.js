@@ -4004,15 +4004,22 @@
         if ($('sr-status')) $('sr-status').textContent = 'Copied examiner directions to clipboard.';
       };
       var execFallback = function () {
+        var prevFocus = doc && doc.activeElement;
+        var ta = null;
+        var ok = false;
         try {
           if (doc.body && typeof doc.execCommand === 'function') {
-            var ta = doc.createElement('textarea');
-            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            ta = doc.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
             doc.body.appendChild(ta); ta.focus(); ta.select();
-            var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
-            if (ok) { onCopied(); return; }
+            ok = doc.execCommand('copy');
           }
-        } catch (_) {}
+        } catch (_) {
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+          try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+        }
+        if (ok) { onCopied(); return; }
         if ($('sr-status')) $('sr-status').textContent = 'Could not copy examiner directions on this browser.';
       };
       var _h = root && root.AlloPacketStudioHelpers;

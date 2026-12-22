@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -125,12 +126,12 @@ describe('Completed social story library', () => {
 
 describe('Visual Pack deletion confirmation ownership', () => {
   const source = fs.readFileSync(resolve(process.cwd(), 'symbol_studio_module.js'), 'utf8');
-  const callback = source.slice(source.indexOf('    var deleteBook = useCallback'), source.indexOf('    var updatePackField'));
+  const callback = sliceBetween(source, '    var deleteBook = useCallback', '    var updatePackField');
   // 2026-12-14: 311a3ff572 routes the two toasts through the module-level `t` / `__alloT` pair (fallback text when no
   // app translator is present), so the slice runs behind the real definitions of both.
   const trStart = source.indexOf('  var t = function () {');
   const trLast = source.indexOf('  var __alloT = function (key, fallback, params) {', trStart);
-  const translator = source.slice(trStart, source.indexOf('\n  };', trLast) + 5);
+  const translator = source.slice(trStart, indexOfOrThrow(source, '\n  };', { from: trLast }) + 5);
   function fixture() {
     expect(trStart).toBeGreaterThan(-1); expect(trLast).toBeGreaterThan(trStart); expect(translator).toMatch(/\n  \};$/);
     const wait = deferred(); const work = { profileId: 'a', epoch: 1 };

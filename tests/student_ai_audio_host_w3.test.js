@@ -3,6 +3,7 @@
 // and a larger output clamp for JSON callers, without widening student access.
 // fluency_module.js routes its voice analysis through that host transport instead of a raw fetch.
 import { describe, it, expect, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -14,7 +15,7 @@ const anti = readFileSync(resolve(SRC, 'AlloFlowANTI.txt'), 'utf8');
 const grabFn = (mark) => {
   const s = anti.indexOf(mark);
   expect(s, mark).toBeGreaterThan(-1);
-  return anti.slice(s, anti.indexOf('\n}', s) + 2);
+  return anti.slice(s, indexOfOrThrow(anti, '\n}', { from: s }) + 2);
 };
 const grabAudio = () => {
   const s = anti.indexOf('const callGeminiAudio = async');

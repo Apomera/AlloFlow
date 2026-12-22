@@ -1,6 +1,7 @@
 // Hide/show translations across Writing Scaffolds (toggle + teacher lock + export parity),
 // Adapted Text, Visual Organizer (Flow Chart + Structured Outline), Timeline (+ Sequencer game), and FAQ.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -67,7 +68,7 @@ beforeAll(() => {
   const hostSource = readFileSync(resolve('AlloFlowANTI.txt'), 'utf8');
   const start = hostSource.indexOf('const getSideBySideContent = (text) => {');
   expect(start).toBeGreaterThan(-1);
-  getSideBySideContent = new Function(hostSource.slice(start, hostSource.indexOf('const pcmToWav = ', start)) + '\nreturn getSideBySideContent;')();
+  getSideBySideContent = new Function(hostSource.slice(start, indexOfOrThrow(hostSource, 'const pcmToWav = ', { from: start })) + '\nreturn getSideBySideContent;')();
 });
 
 afterEach(async () => {

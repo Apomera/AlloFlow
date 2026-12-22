@@ -1773,21 +1773,29 @@
     var done = function () { setText('ps-preview', 'Copied score summary to clipboard.'); };
     var fail = function () { setText('ps-problem', 'Could not copy automatically. Select and copy the preview line above.'); };
     var execFallback = function () {
+      var prevFocus = doc && doc.activeElement;
+      var ta = null;
+      var ok = false;
       try {
         if (doc.body && typeof doc.execCommand === 'function') {
-          var ta = doc.createElement('textarea');
+          ta = doc.createElement('textarea');
           ta.value = text;
           ta.setAttribute('readonly', '');
           ta.style.position = 'fixed';
+          ta.style.top = '0';
+          ta.style.left = '-9999px';
           ta.style.opacity = '0';
           doc.body.appendChild(ta);
           ta.focus();
           ta.select();
-          var ok = doc.execCommand('copy');
-          doc.body.removeChild(ta);
-          if (ok) { done(); return; }
+          ok = doc.execCommand('copy');
         }
-      } catch (_) {}
+      } catch (_) {
+      } finally {
+        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+      }
+      if (ok) { done(); return; }
       fail();
     };
     var _h = window.AlloPacketStudioHelpers;

@@ -10,6 +10,7 @@
 //   - the birthday curve and the big number come from one function.
 // PROB_VISUALS_SRC points the same file at an older copy (fail-first check).
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -175,7 +176,7 @@ describe('lettering at 12 px or more on a 390 px phone', () => {
     const bins = [0, 1, 3, 9, 20, 30, 34, 30, 20, 9, 3, 1, 0];
     const html = render({ mode: 'galton', galtonBins: bins });
     const svg = svgOf(html, 'Galton board with');
-    const openTag = svg.slice(0, svg.indexOf('>') + 1);
+    const openTag = svg.slice(0, indexOfOrThrow(svg, '>') + 1);
     expect(openTag).toMatch(/^<svg viewBox="0 0 360 280" width="100%"/);
     // It used to be width="360" height="280": 360 px in a card about 300 px wide on a phone.
     expect(openTag).not.toMatch(/ (width="360"|height=)/);

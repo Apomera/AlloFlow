@@ -9,6 +9,7 @@
 // 3. The "Without Fire" box and the plant chips clear 4.5:1 in light and dark, measured on the translucent wash.
 // Fail-first: FE_FILE=C:/tmp/sports_labs_1123/fireecology/start_r8.js runs every block against the round-8 copy.
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -155,7 +156,7 @@ describe('light and dark: Without Fire box and plant chips reach 4.5:1 on their 
       for (const id of ['boreal', 'savanna', 'chaparral', 'tallgrass', 'longleafPine', 'eucalyptus']) {
         const html = eco(id, { isDark });
         const head = colorAfter(html, 'background:#7f1d1d20', 'div');
-        const text = colorAfter(html.slice(html.indexOf('Without Fire')), 'Without Fire', 'p');
+        const text = colorAfter(html.slice(indexOfOrThrow(html, 'Without Fire')), 'Without Fire', 'p');
         for (const g of grounds) {
           const ground = over('#7f1d1d', A, g);
           expect(ratio(rgb(head), ground), id + ' heading ' + head).toBeGreaterThanOrEqual(4.5);

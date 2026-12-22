@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -114,7 +115,7 @@ describe('Export Parity Wave 29 (Phase 15) — DAISY DTBook Parity, CommonMark C
     const portalNorm = portal.replace(/\r\n/g, '\n');
     const portalMainStart = portalNorm.search(/<main\b[^>]*\bclass="shell"[^>]*>/);
     expect(portalMainStart).toBeGreaterThan(-1);
-    expect(practice.replace(/\r\n/g, '\n')).toContain(portalNorm.slice(portalMainStart, portalNorm.indexOf('<script>')));
+    expect(practice.replace(/\r\n/g, '\n')).toContain(portalNorm.slice(portalMainStart, indexOfOrThrow(portalNorm, '<script>')));
   });
 
   it('5. Hard CI Rule #7 (CSP_MISSING_OBJECT_NONE) passes across all 1,507 production files and mirrors match 4-way SHA-256', () => {

@@ -202,7 +202,7 @@
 
       var PREFS_KEY = 'alloflow_public_stage_prefs_v1';
       var savedPrefs = {};
-      try { savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {}; } catch (_) { savedPrefs = {}; }
+      try { savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {}; } catch (_) { savedPrefs = {}; }
       var themeModes = ['dark', 'light', 'contrast'];
       var themeIdx = Math.max(0, themeModes.indexOf(savedPrefs.theme));
       var scalePct = (typeof savedPrefs.scalePct === 'number' && savedPrefs.scalePct >= 85 && savedPrefs.scalePct <= 160) ? savedPrefs.scalePct : 100;

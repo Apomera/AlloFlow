@@ -7,6 +7,7 @@
 // 3. Net-carbon chart: a phone / tablet layout of plain HTML rows (no sideways scroll), wide SVG kept for desktop.
 // Fail-first: FE_FILE=C:/tmp/sports_labs_1123/fireecology/start_r6.js runs every block against the round-6 copy.
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -25,7 +26,7 @@ const carbon = (acres, ctx) => unesc(render({ tab: 'carbon', carbonCalculated: t
 const block = (html, attr, end) => {
   const at = html.indexOf(attr);
   expect(at, attr).toBeGreaterThan(-1);
-  return html.slice(at, end ? html.indexOf(end, at) : at + 6000);
+  return html.slice(at, end ? indexOfOrThrow(html, end, { from: at }) : at + 6000);
 };
 
 describe('Kalapuya card: bracken, berries and Garry oak follow their sources', () => {
@@ -124,7 +125,7 @@ describe('net-carbon chart has a phone layout with no sideways scroll', () => {
     const net = block(html, 'data-fe-carbon-net="4"', 'Gray line = 0 tons');
     expect(net).toMatch(/class="fireecology-cyc-wide"/);
     expect(net).toContain('data-fe-carbon-net-narrow="4"');
-    const narrow = net.slice(net.indexOf('data-fe-carbon-net-narrow'));
+    const narrow = net.slice(indexOfOrThrow(net, 'data-fe-carbon-net-narrow'));
     expect(narrow).not.toContain('overflow-x');
     expect(narrow).not.toContain('<svg');
     for (const k of ROWS) expect(narrow).toContain('data-fe-carbon-net-row="' + k + '"');
@@ -140,7 +141,7 @@ describe('net-carbon chart has a phone layout with no sideways scroll', () => {
       const narrow = block(carbon(acres), 'data-fe-carbon-net-narrow', 'Gray line = 0 tons');
       const bar = (k) => {
         const at = narrow.indexOf('data-fe-carbon-net-bar="' + k + '"');
-        return narrow.slice(at, narrow.indexOf('>', at));
+        return narrow.slice(at, indexOfOrThrow(narrow, '>', { from: at }));
       };
       const zero = 30;
       const sink = bar('culturalBurn'), wf = bar('wildfire'), sup = bar('suppression50yr'), even = bar('prescribedBurn');

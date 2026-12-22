@@ -2090,14 +2090,21 @@
           say(msg);
         };
         var execFallback = function () {
+          var prevFocus = document && document.activeElement;
+          var ta = null;
+          var ok = false;
           try {
             if (document && document.body && typeof document.execCommand === 'function') {
-              var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+              ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
               document.body.appendChild(ta); ta.focus(); ta.select();
-              var ok = document.execCommand('copy'); document.body.removeChild(ta);
-              if (ok) { onCopied(); return; }
+              ok = document.execCommand('copy');
             }
-          } catch (_) {}
+          } catch (_) {
+          } finally {
+            if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+            try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+          }
+          if (ok) { onCopied(); return; }
           manual();
         };
         try {
@@ -2737,21 +2744,27 @@
           say(msg);
         };
         var execFallback = function () {
+          var prevFocus = document && document.activeElement;
+          var ta = null;
+          var ok = false;
           try {
-            var ta = document.createElement('textarea');
+            ta = document.createElement('textarea');
             ta.value = text;
             ta.setAttribute('readonly', '');
             ta.style.position = 'fixed';
+            ta.style.top = '0';
+            ta.style.left = '-9999px';
             ta.style.opacity = '0';
-            var prevFocus = document.activeElement;
             document.body.appendChild(ta);
             if (typeof ta.focus === 'function') ta.focus();
             ta.select();
-            var ok = document.execCommand && document.execCommand('copy');
-            document.body.removeChild(ta);
-            if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
-            if (ok) done();
-          } catch (_) {}
+            ok = document.execCommand && document.execCommand('copy');
+          } catch (_) {
+          } finally {
+            if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+            try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+          }
+          if (ok) done();
         };
         try {
           if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
@@ -2929,14 +2942,21 @@
             say(msg);
           };
           var execFallback = function () {
+            var prevFocus = document && document.activeElement;
+            var ta = null;
+            var ok = false;
             try {
               if (document && document.body && typeof document.execCommand === 'function') {
-                var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+                ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
                 document.body.appendChild(ta); ta.focus(); ta.select();
-                var ok = document.execCommand('copy'); document.body.removeChild(ta);
-                if (ok) { onCopied(); return; }
+                ok = document.execCommand('copy');
               }
-            } catch (_) {}
+            } catch (_) {
+            } finally {
+              if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+              try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+            }
+            if (ok) { onCopied(); return; }
             manual();
           };
           try {
@@ -4072,14 +4092,21 @@
         say(udlCopySaid.textContent);
       };
       var execFallback = function () {
+        var prevFocus = document && document.activeElement;
+        var ta = null;
+        var ok = false;
         try {
           if (document && document.body && typeof document.execCommand === 'function') {
-            var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
             document.body.appendChild(ta); ta.focus(); ta.select();
-            var ok = document.execCommand('copy'); document.body.removeChild(ta);
-            if (ok) { onUdlCopied(); return; }
+            ok = document.execCommand('copy');
           }
-        } catch (_) {}
+        } catch (_) {
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+          try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+        }
+        if (ok) { onUdlCopied(); return; }
         manual();
       };
       try {
@@ -4183,15 +4210,22 @@
           say('Copied ' + count(names.length, 'code name') + ' from ' + tierName + ' to paste into any maker.');
         };
         var execFallback = function () {
+          var prevFocus = doc && doc.activeElement;
+          var ta = null;
+          var ok = false;
           try {
             if (doc && doc.body && typeof doc.execCommand === 'function') {
-              var ta = doc.createElement('textarea');
-              ta.value = payload; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+              ta = doc.createElement('textarea');
+              ta.value = payload; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
               doc.body.appendChild(ta); ta.focus(); ta.select();
-              var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
-              if (ok) { onCopied(); return; }
+              ok = doc.execCommand('copy');
             }
-          } catch (_) {}
+          } catch (_) {
+          } finally {
+            if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+            try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+          }
+          if (ok) { onCopied(); return; }
           say('Could not copy code names on this browser.');
         };
         try {
@@ -4497,15 +4531,22 @@
           say(saidSpan.textContent);
         };
         var execFallback = function () {
+          var prevFocus = doc && doc.activeElement;
+          var ta = null;
+          var ok = false;
           try {
             if (doc && doc.body && typeof doc.execCommand === 'function') {
-              var ta = doc.createElement('textarea');
-              ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+              ta = doc.createElement('textarea');
+              ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
               doc.body.appendChild(ta); ta.focus(); ta.select();
-              var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
-              if (ok) { onCopied(); return; }
+              ok = doc.execCommand('copy');
             }
-          } catch (_) {}
+          } catch (_) {
+          } finally {
+            if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+            try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+          }
+          if (ok) { onCopied(); return; }
           manual();
         };
         try {
@@ -5946,15 +5987,22 @@
         say(saidSpan.textContent);
       };
       var execFallback = function () {
+        var prevFocus = doc && doc.activeElement;
+        var ta = null;
+        var ok = false;
         try {
           if (doc && doc.body && typeof doc.execCommand === 'function') {
-            var ta = doc.createElement('textarea');
-            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            ta = doc.createElement('textarea');
+            ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
             doc.body.appendChild(ta); ta.focus(); ta.select();
-            var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
-            if (ok) { onCopied(); return; }
+            ok = doc.execCommand('copy');
           }
-        } catch (_) {}
+        } catch (_) {
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+          try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+        }
+        if (ok) { onCopied(); return; }
         manual();
       };
       try {
@@ -8429,18 +8477,24 @@
         if (!code) return;
         var done = function () { setText('take-said', 'Recovery code copied to clipboard. Store it in your teaching notes.'); };
         var fallback = function () {
+          var prevFocus = doc && doc.activeElement;
+          var ta = null;
+          var ok = false;
           try {
-            var ta = doc.createElement('textarea');
+            ta = doc.createElement('textarea');
             ta.value = code;
             ta.setAttribute('readonly', '');
             ta.className = 'sr-only';
             doc.body.appendChild(ta);
             ta.focus();
             ta.select();
-            var ok = doc.execCommand && doc.execCommand('copy');
-            if (ta.parentNode) ta.parentNode.removeChild(ta);
-            if (ok) { done(); return; }
-          } catch (_) {}
+            ok = doc.execCommand && doc.execCommand('copy');
+          } catch (_) {
+          } finally {
+            if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+            try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+          }
+          if (ok) { done(); return; }
           setText('take-said', 'Select and copy the recovery code shown above.');
         };
         if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
@@ -10037,14 +10091,21 @@
       say(msg);
     };
     var execFallback = function () {
+      var prevFocus = document && document.activeElement;
+      var ta = null;
+      var ok = false;
       try {
         if (document && document.body && typeof document.execCommand === 'function') {
-          var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+          ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
           document.body.appendChild(ta); ta.focus(); ta.select();
-          var ok = document.execCommand('copy'); document.body.removeChild(ta);
-          if (ok) { onSummaryCopied(); return; }
+          ok = document.execCommand('copy');
         }
-      } catch (_) {}
+      } catch (_) {
+      } finally {
+        if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+        try { if (prevFocus && prevFocus !== document.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+      }
+      if (ok) { onSummaryCopied(); return; }
       manual();
     };
     try {

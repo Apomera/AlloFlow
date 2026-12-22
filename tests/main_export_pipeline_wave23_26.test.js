@@ -5,6 +5,7 @@
 // - Wave 26: Hidden .alloflow-cs-response/.alloflow-venn-response filled selection preservation across secondary exporters & Builder (.txt/.epub/.brf), EPUB inline-term attrs, Submission Inbox :ac:/shorthand/MCQ/timeline grading & prompts, generateExportAudio escaping/validation
 
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -204,7 +205,7 @@ function builderTextScopeFrom(previewSource) {
   const safeTEnd = previewSource.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
   const textStart = previewSource.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
   if (safeTStart < 0 || safeTEnd < 0 || textStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
-  return previewSource.slice(safeTStart, safeTEnd) + '\n' + previewSource.slice(textStart, previewSource.indexOf('\n', textStart)) + '\n';
+  return previewSource.slice(safeTStart, safeTEnd) + '\n' + previewSource.slice(textStart, indexOfOrThrow(previewSource, '\n', { from: textStart })) + '\n';
 }
 // Host translator for those callbacks: no string registered, so builderText uses its English fallback.
 const hostT = (key) => key;
@@ -294,7 +295,7 @@ describe('Wave 23 · Assessment Integrity & Teacher-Key Parity', () => {
     expect(studentMd1).toContain('### Items to Sort');
     expect(studentMd1).toContain('Category answer key omitted');
     // Venn zone answers omitted in activity mode; shuffled bank present
-    const vennSection = studentMd1.slice(studentMd1.indexOf('## Mitosis vs Meiosis'));
+    const vennSection = studentMd1.slice(indexOfOrThrow(studentMd1, '## Mitosis vs Meiosis'));
     expect(vennSection).toContain('_Sort items into this zone._');
     expect(vennSection).toContain('### Items to Sort');
     expect(vennSection).toContain('DNA Replication');
@@ -309,7 +310,7 @@ describe('Wave 23 · Assessment Integrity & Teacher-Key Parity', () => {
     const teacherMd = await runNlm(historyItems, { includeAnswerKey: true, assessmentMode: false, vennExportMode: 'activity' });
     expect(teacherMd).toContain('### Plant Cell\n- Cell Wall\n- Chloroplast');
     expect(teacherMd).not.toContain('Category answer key omitted');
-    const teacherVenn = teacherMd.slice(teacherMd.indexOf('## Mitosis vs Meiosis'));
+    const teacherVenn = teacherMd.slice(indexOfOrThrow(teacherMd, '## Mitosis vs Meiosis'));
     expect(teacherVenn).not.toContain('_Sort items into this zone._');
     expect(teacherVenn).toContain('- Mitosis\n  - Two identical cells');
     expect(teacherVenn).toContain('- Both\n  - DNA Replication');

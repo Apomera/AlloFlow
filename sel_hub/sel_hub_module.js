@@ -2518,15 +2518,19 @@
       window.SelHub.copyText = function (text) {
         var str = text == null ? '' : String(text);
         function viaExec() {
+          var prevFocus = document && document.activeElement;
+          var ta = null;
           try {
-            var ta = document.createElement('textarea');
+            ta = document.createElement('textarea');
             ta.value = str; ta.setAttribute('readonly', ''); ta.setAttribute('aria-hidden', 'true');
             ta.style.cssText = 'position:fixed;left:-9999px;top:0';
             document.body.appendChild(ta); ta.select();
             var ok = document.execCommand && document.execCommand('copy');
-            document.body.removeChild(ta);
             return !!ok;
-          } catch (e) { return false; }
+          } catch (e) { return false; } finally {
+            if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} }
+            if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+          }
         }
         try {
           if (typeof window.alloCopyText === 'function') {

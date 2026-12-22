@@ -4061,18 +4061,23 @@ var GEOGRAPHY_PROFILES = {
   // builder and the teacher handoff each carried their own copy of this.
   function legacyClipboardCopy(text, finish) {
     try {
+      var prevFocus = document.activeElement;
       var field = document.createElement('textarea');
       field.value = text;
       field.setAttribute('readonly', '');
       field.style.position = 'fixed';
       field.style.left = '-9999px';
       field.style.top = '0';
-      document.body.appendChild(field);
-      field.focus();
-      field.select();
       var copied = false;
-      try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
-      document.body.removeChild(field);
+      try {
+        document.body.appendChild(field);
+        field.focus();
+        field.select();
+        copied = document.execCommand('copy');
+      } catch (error) { copied = false; } finally {
+        if (field.parentNode) { try { field.parentNode.removeChild(field); } catch (_) {} }
+        if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+      }
       finish(copied);
     } catch (error) {
       finish(false);

@@ -11,6 +11,7 @@
 //      contains Bold/Italic/Highlighter (the toolbar icons were invisible
 //      because window.AlloIcons never included them).
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 // Host files (ANTI, its mirror, App.jsx) come back with the code moved out of them (host_handlers_source.jsx,
 // allo_command_context_source.js, CDN view sources) put back; every other file reads unchanged.
 import { readFileSync } from './helpers/host_source.js';
@@ -30,7 +31,7 @@ describe('global text undo/redo system (AlloFlowANTI.txt)', () => {
     const ref = { current: { undo: [], redo: [], prevInput: null } };
     const start = anti.indexOf('const _textUndoLiveRef = ');
     const render = new Function('React', 'useRef', 'textUndoRef', 'textUndoScope', 'inputText', 'history', 'generatedContent',
-      anti.slice(start, anti.indexOf('const _readTextDomain = ', start)));
+      anti.slice(start, indexOfOrThrow(anti, 'const _readTextDomain = ', { from: start })));
     const run = fn => fn();
     const show = (scope, text) => render({ useLayoutEffect: run, useEffect: run }, value => ({ current: value }), ref, scope, text, [], null);
     show('one', 'first source');
@@ -51,7 +52,7 @@ describe('global text undo/redo system (AlloFlowANTI.txt)', () => {
   it('undoes quick edits to repeated readings separately and skips removed copies on redo', () => {
     const textUndoRef = { current: { undo: [], redo: [] } };
     const start = anti.indexOf('const _recordTextChange = ');
-    const record = new Function('textUndoRef', anti.slice(start, anti.indexOf('React.useEffect(', start))
+    const record = new Function('textUndoRef', anti.slice(start, indexOfOrThrow(anti, 'React.useEffect(', { from: start }))
       + '\nreturn _recordTextChange;')(textUndoRef);
     const first = { id: 'repeated', type: 'simplified', _artifactInstanceId: 'artifact-first-row', data: 'first' };
     const second = { ...first, _artifactInstanceId: 'artifact-second-row', data: 'second' };

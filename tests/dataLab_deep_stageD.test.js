@@ -10,6 +10,7 @@
 //   5. RTL: list bullets, table text and the panel border used physical
 //      left/right CSS, so Arabic/Hebrew pages put them on the wrong side.
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
@@ -169,7 +170,7 @@ describe('4. pasted data does not hijack a teacher assignment', () => {
 
 describe('6. the CODAP plugin keeps every value in its own column', () => {
   const plugin = read('data_lab/tutor_plugin.html');
-  const code = plugin.slice(plugin.indexOf('// == dataset prep start'), plugin.indexOf('// == dataset prep end'));
+  const code = sliceBetween(plugin, '// == dataset prep start', '// == dataset prep end');
   const ctx = {};
   vm.runInNewContext(code + '\nthis.prepareDataset = prepareDataset;', ctx);
   it('renames a repeated column name instead of dropping it and shifting later columns', () => {
@@ -257,7 +258,7 @@ describe('launcher mounts cleanly on hostile, legacy and partial saved state', (
 
 describe('5. right-to-left layout', () => {
   it('uses logical CSS for list indents, table alignment and the panel border', () => {
-    const css = page.slice(page.indexOf('<style>'), page.indexOf('</style>'));
+    const css = sliceBetween(page, '<style>', '</style>');
     expect(css).not.toMatch(/padding-left\s*:/);
     expect(css).not.toMatch(/text-align\s*:\s*left/);
     expect(css).not.toMatch(/border-right/);

@@ -1,4 +1,5 @@
 import {beforeAll,beforeEach,afterEach,describe,it,expect,vi} from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {React,ReactDOMClient,resetStemLab} from './helpers/stem_widgets_smoke_harness.js';
@@ -8,7 +9,7 @@ const candidatePath=resolve(process.env.GW_EDITOR_ROOM_CANDIDATE||'stem_lab/stem
 function helperSource(){const source=readFileSync(candidatePath,'utf8'),from=source.indexOf('  function keepEditorControlVisible('),to=source.indexOf('  function installStyles() {',from);if(from<0||to<from)throw Error('Installed editor focus helpers missing');return source.slice(from,to);}
 beforeAll(()=>{
  const exports={};new Function('exports','module',readFileSync('vendor/three-r128/three.min.js','utf8'))(exports,{exports});THREE=exports;
- const core=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8');makeShape=new Function(core.slice(core.indexOf('  function createShapeGeometry('),core.indexOf('  // Format fractional volume for display'))+'\nreturn createShapeGeometry;')();
+ const core=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8');makeShape=new Function(sliceBetween(core,'  function createShapeGeometry(','  // Format fractional volume for display')+'\nreturn createShapeGeometry;')();
 });
 describe('closed editor summary scroll belongs to current focused disclosure only',()=>{
  it.each(['below','above','visible','other-focus','open','detached','desktop','too-short'])('handles %s without moving focus or model',mode=>{
@@ -47,7 +48,7 @@ describe('actual rendered event bindings preserve geometry and focus',()=>{
  function mountedCandidate(){
   vi.useFakeTimers();window.THREE=THREE;const lab=resetStemLab();lab.registerTool('geometryWorld',{aliases:[],render(ctx){return ctx.React.createElement('main',{id:'geoworld-fs-workspace'},ctx.React.createElement('div',{id:'geoworld-fs-wrap',tabIndex:0}));}});
   if(!document.getElementById('allo-geometryworld-builder-css')){const style=document.createElement('style');style.id='allo-geometryworld-builder-css';document.head.appendChild(style);}
-  new Function(readFileSync(candidatePath,'utf8'))();const api=window.StemLab.geometryWorldBuilderPure,inspector=readFileSync('tests/geometry_world_selected_inspector.test.js','utf8'),helpers=inspector.slice(inspector.indexOf('const key='),inspector.indexOf('function precedes('));
+  new Function(readFileSync(candidatePath,'utf8'))();const api=window.StemLab.geometryWorldBuilderPure,inspector=readFileSync('tests/geometry_world_selected_inspector.test.js','utf8'),helpers=sliceBetween(inspector,'const key=','function precedes(');
   const fixture=new Function('React','ReactDOMClient','THREE','makeShape','api','vi','let mounted;'+helpers+';return {mount,worldState,cleanup(){if(mounted){React.act(()=>mounted.root.unmount());mounted.host.remove();}}};')(React,ReactDOMClient,THREE,makeShape,api,vi);
   const app=fixture.mount();app.click(app.host.querySelector('[data-gwe-edit-selection]'));React.act(()=>vi.advanceTimersByTime(100));const body=app.host.querySelector('.gwe-builder-body');body.style.overflowY='auto';body.getBoundingClientRect=()=>({top:100,bottom:200});body.scrollTop=100;return {fixture,app,body};
  }
@@ -93,7 +94,7 @@ describe('preview return focus yields to newer builder intent',()=>{
   const lab=resetStemLab();lab.registerTool('geometryWorld',{aliases:[],render(ctx){return ctx.React.createElement('main',{id:'geoworld-fs-workspace'},ctx.React.createElement('div',{id:'geoworld-fs-wrap',tabIndex:0}));}});
   if(!document.getElementById('allo-geometryworld-builder-css')){const style=document.createElement('style');style.id='allo-geometryworld-builder-css';document.head.appendChild(style);}
   new Function(readFileSync(candidatePath,'utf8'))();const api=window.StemLab.geometryWorldBuilderPure;
-  const inspector=readFileSync('tests/geometry_world_selected_inspector.test.js','utf8'),helpers=inspector.slice(inspector.indexOf('const key='),inspector.indexOf('function precedes('));
+  const inspector=readFileSync('tests/geometry_world_selected_inspector.test.js','utf8'),helpers=sliceBetween(inspector,'const key=','function precedes(');
   fixture=new Function('React','ReactDOMClient','THREE','makeShape','api','vi','let mounted;'+helpers+';return {mount,worldState,cleanup(){if(mounted){React.act(()=>mounted.root.unmount());mounted.host.remove();mounted=null;}}};')(React,ReactDOMClient,THREE,makeShape,api,vi);
   app=fixture.mount({retained:null});const engine=app.engine;
   for(const [key,mesh]of Object.entries(engine.blocks))if(mesh.userData._measurementLayer==='student'){engine.scene.remove(mesh);delete engine.blocks[key];}

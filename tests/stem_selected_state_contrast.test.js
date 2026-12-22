@@ -4,6 +4,7 @@
 // Only the ring and edge change: a fill rule here gave black on black in 12 of 93 tools.
 
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { describe, expect, it } from 'vitest';
 import { presentCopies } from './helpers/build_mirrors.js';
 
@@ -62,7 +63,7 @@ describe.each(COPIES)('selected STEM buttons in the contrast theme: %s', (file) 
   it('never sets a fill or ink, which is what made black on black', () => {
     expect(blocks.length).toBe(3);
     for (const l of blocks) {
-      const body = l.slice(l.indexOf('{', l.indexOf('@media') + 14));
+      const body = l.slice(indexOfOrThrow(l, '{', { from: indexOfOrThrow(l, '@media') + 14 }));
       expect(body).not.toMatch(/background|[^-]color:/);
     }
   });

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -381,7 +382,7 @@ describe('Wave 53 — Persona Reflection Rigor, Applied Challenge Guards & Cross
       '--offline',
       '--json'
     ], { encoding: 'utf8' });
-    const parsed = JSON.parse(out.slice(out.indexOf('{')));
+    const parsed = JSON.parse(out.slice(indexOfOrThrow(out, '{')));
     expect(parsed.summary.itemCount).toBeGreaterThanOrEqual(46);
     expect(parsed.summary.deterministicPassed).toBe(parsed.summary.deterministicTotal);
     expect(parsed.rows.filter((r) => r.surface === 'persona_reflection')).toHaveLength(4);

@@ -3101,4 +3101,36 @@ describe('Visual math lessons from the picker to Packets Results', () => {
     const vbSrc = read('packets_vocab_bank_en.js');
     expect(vbSrc).toContain("k === '__proto__' || k === 'constructor' || k === 'prototype'");
   });
+
+  it('Round 2 hardening: all 20 lessons SVGs have focusable=false + role=img + aria-label, offerStepPractice restores __mrLesson, quiz_export revives snapEl JSON, and open-sw checks origin', () => {
+    const routinesBank = require('../packets_math_routines.js');
+    expect(routinesBank.routines).toHaveLength(20);
+    let checked = 0;
+    for (const r of routinesBank.routines) {
+      const items = [].concat(r.items || [], r.review || [], r.extra || [], (r.compare && r.compare.items) || [], r.rounds || []);
+      for (const it of items) {
+        for (const stage of ['question', 'hint', 'working', 'model']) {
+          const svg = routinesBank.visual(it, stage);
+          if (!svg) continue;
+          checked++;
+          const tag = svg.match(/<svg\b[^>]*>/i)[0];
+          expect(tag).toContain('role="img"');
+          expect(tag).toMatch(/aria-label="[^"]+"/);
+          expect(tag).toContain('focusable="false"');
+        }
+      }
+    }
+    expect(checked).toBe(1840);
+
+    const mrSrc = read('packets-math-routines.js');
+    expect(mrSrc).toContain('var prevLesson = panel.__mrLesson;');
+    expect(mrSrc).toContain('panel.__mrLesson = prevLesson;');
+
+    const qzSrc = read('packets_quiz_export.js');
+    expect(qzSrc).toContain('JSON.parse(snapEl.textContent||"{}",safeRev)');
+    expect(qzSrc).toContain('JSON.parse(rawSaved,safeRev)');
+
+    const swSrc = read('packets-open-sw.js');
+    expect(swSrc).toContain('event.origin !== sw.location.origin');
+  });
 });

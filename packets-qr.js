@@ -562,17 +562,23 @@
         setStatus(keyStatus, 'Public key copied (Key ID ' + activeKey.fingerprint + ').' + (unsavedPrivateKey() ? ' Save the private key file too: it is the only way to read the results.' : ''), unsavedPrivateKey() ? 'warn' : 'ok');
       };
       var execFallback = function () {
+        var d = root.document;
+        var prevFocus = d && d.activeElement;
+        var ta = null;
+        var ok = false;
         try {
-          var d = root.document;
           if (d && d.body && typeof d.execCommand === 'function') {
-            var ta = d.createElement('textarea');
-            ta.value = activeKey.publicKey; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            ta = d.createElement('textarea');
+            ta.value = activeKey.publicKey; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
             d.body.appendChild(ta); ta.focus(); ta.select();
-            var ok = d.execCommand('copy');
-            d.body.removeChild(ta);
-            if (ok) { onKeyCopied(); return; }
+            ok = d.execCommand('copy');
           }
-        } catch (_) {}
+        } catch (_) {
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+          try { if (prevFocus && prevFocus !== d.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+        }
+        if (ok) { onKeyCopied(); return; }
         fallback();
       };
       var _h = root && root.AlloPacketStudioHelpers;
@@ -1272,15 +1278,22 @@
 
     function copyQrPlainText(payload, onCopied, onFail) {
       var execFallback = function () {
+        var prevFocus = doc && doc.activeElement;
+        var ta = null;
+        var ok = false;
         try {
           if (doc.body && typeof doc.execCommand === 'function') {
-            var ta = doc.createElement('textarea');
-            ta.value = payload; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            ta = doc.createElement('textarea');
+            ta.value = payload; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '-9999px'; ta.style.opacity = '0';
             doc.body.appendChild(ta); ta.focus(); ta.select();
-            var ok = doc.execCommand('copy'); doc.body.removeChild(ta);
-            if (ok) { onCopied(); return; }
+            ok = doc.execCommand('copy');
           }
-        } catch (_) {}
+        } catch (_) {
+        } finally {
+          if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+          try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+        }
+        if (ok) { onCopied(); return; }
         onFail();
       };
       var _h = root && root.AlloPacketStudioHelpers;

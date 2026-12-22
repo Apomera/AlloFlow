@@ -460,8 +460,10 @@
           navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
         } else {
           // Fallback for older browsers
+          const prevFocus = document.activeElement;
+          let ta = null;
           try {
-            const ta = document.createElement('textarea');
+            ta = document.createElement('textarea');
             ta.setAttribute('aria-label', 'Canvas launch link');
             ta.setAttribute('aria-hidden', 'true');
             ta.tabIndex = -1;
@@ -470,9 +472,11 @@
             document.body.appendChild(ta);
             ta.select();
             const ok = document.execCommand('copy');
-            document.body.removeChild(ta);
             done(ok);
-          } catch (e) { done(false); }
+          } catch (e) { done(false); } finally {
+            if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+            if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+          }
         }
       });
     })();

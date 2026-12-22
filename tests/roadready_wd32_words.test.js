@@ -11,6 +11,7 @@
 // The tool is read from ROADREADY_SOURCE so the same file runs on the base copy (fails) and the lane copy (passes).
 
 import { describe, it, expect, beforeAll } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -156,7 +157,8 @@ describe('wd32 fact corrections, each against its source', () => {
     expect(src).toContain('72% to 80% fewer injury crashes (IIHS)');
   });
   it('the flood card gives the manual\'s way out: a window, at once', () => {
-    const card = src.slice(src.indexOf("id: 'flood_water'"), src.indexOf("id: 'flood_water'") + 2200);
+    const cardAt = indexOfOrThrow(src, "id: 'flood_water'");
+    const card = src.slice(cardAt, cardAt + 2200);
     expect(card).toContain('Get out through a window');
     expect(card).toContain('Do not wait');
   });
@@ -245,7 +247,7 @@ describe('wd32 in-drive alerts and spoken safety lines go through the translator
     expect(src).toContain(".replace('{n}', String(scn.speedLimit)), 2.5, 2, 'caution');");
   });
   it('coach wording has no formula jargon', () => {
-    const coach = src.slice(src.indexOf('function coachTipFor'), src.indexOf('function rrPracticeFocusFor'));
+    const coach = sliceBetween(src, 'function coachTipFor', 'function rrPracticeFocusFor');
     expect(coach).not.toMatch(/v²|kinetic-energy|Friction circle: 100%|reaction buffer/);
     expect(src).not.toContain('μ ≈ 0.2. Gentle inputs only.');
     expect(src).not.toContain('Braking distance grows with v².');

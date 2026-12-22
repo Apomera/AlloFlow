@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { createRequire } from 'node:module';
 
 const THREE = createRequire(import.meta.url)('../vendor/three-r128/three.min.js');
 const source = readFileSync('stem_lab/stem_tool_raptorhunt.js', 'utf8');
-const makeHistory = source.slice(source.indexOf('function makeStudyPoseHistory('), source.indexOf('var studyPoses = makeStudyPoseHistory('));
+const makeHistory = sliceBetween(source, 'function makeStudyPoseHistory(', 'var studyPoses = makeStudyPoseHistory(');
 
 function setup() {
   const node = () => Object.assign(new THREE.Group(), { morphTargetInfluences: [0, 0, 0, 0] });
@@ -44,8 +45,8 @@ describe('Raptor studio pose history', () => {
   });
 
   it.each([16, 25, 40, 50])('finds a recorded sweep and keeps it out of reduced-motion flight at %d ms', dt => {
-    const advance = runInNewContext('(' + source.slice(source.indexOf('function advanceRaptorBlink('), source.indexOf('var blinkCycle=')) + ')');
-    const recent = runInNewContext('(' + source.slice(source.indexOf('function latestRaptorBlink('), source.indexOf('function updateBlinkReadings(')) + ')');
+    const advance = runInNewContext('(' + sliceBetween(source, 'function advanceRaptorBlink(', 'var blinkCycle=') + ')');
+    const recent = runInNewContext('(' + sliceBetween(source, 'function latestRaptorBlink(', 'function updateBlinkReadings(') + ')');
     for (const owl of [false, true]) {
       const { history, step, scene } = setup();
       const cycle = { start: -1, next: 1320, rest: 3120, index: 0 };
