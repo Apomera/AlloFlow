@@ -27,7 +27,7 @@
   // Zero-network built-in home-language glossary & family notes (6 curated languages matching Packets).
   var HOME_LANGS = {
     es: {
-      code: 'es', name: 'Spanish', nativeName: 'Español', dir: 'ltr',
+      code: 'es', voiceLang: 'es', name: 'Spanish', nativeName: 'Español', dir: 'ltr',
       heading: 'Nota para la familia', glossHeading: 'Palabras clave',
       cuesHeading: 'Frases de apoyo',
       cues: {
@@ -41,19 +41,35 @@
       badge: 'Sin internet · Sin cuenta · Sin IA'
     },
     pt: {
-      code: 'pt', name: 'Portuguese', nativeName: 'Português', dir: 'ltr',
+      code: 'pt', voiceLang: 'pt', name: 'Portuguese', nativeName: 'Português', dir: 'ltr',
       heading: 'Nota para a família', glossHeading: 'Palavras-chave',
+      cuesHeading: 'Frases de apoio',
+      cues: {
+        promptCue: 'Leia o problema em voz alta ou observe o desenho primeiro.',
+        stepA: 'Passo A: Encontre o primeiro grupo ou a primeira parte.',
+        stepB: 'Passo B: Faça o próximo passo usando o modelo.',
+        finishCue: 'Final: Diga o total e explique como você sabe.',
+        speechHint: 'Voz no dispositivo: pressione Ouvir (Alt+L) se houver uma voz offline.'
+      },
       note: 'Esta prática funciona sem internet, sem conta e sem IA. Peça para a criança explicar como pensou em um dos problemas com suas próprias palavras ou um desenho.',
       badge: 'Sem internet · Sem conta · Sem IA'
     },
     fr: {
-      code: 'fr', name: 'French', nativeName: 'Français', dir: 'ltr',
+      code: 'fr', voiceLang: 'fr', name: 'French', nativeName: 'Français', dir: 'ltr',
       heading: 'Note pour la famille', glossHeading: 'Mots clés',
+      cuesHeading: 'Phrases d’aide',
+      cues: {
+        promptCue: 'Lis le problème à voix haute ou regarde d’abord le dessin.',
+        stepA: 'Étape A : Trouve le premier groupe ou la première partie.',
+        stepB: 'Étape B : Passe à l’étape suivante avec le modèle.',
+        finishCue: 'Final : Donne le résultat et explique comment tu sais.',
+        speechHint: 'Voix de l’appareil : appuie sur Écouter (Alt+L) si une voix hors ligne est disponible.'
+      },
       note: 'Cette pratique fonctionne hors ligne, sans compte et sans IA. Demandez à votre enfant d’expliquer sa démarche pour un problème avec ses propres mots ou un dessin.',
       badge: 'Hors ligne · Sans compte · Sans IA'
     },
     ar: {
-      code: 'ar', name: 'Arabic', nativeName: 'العربية', dir: 'rtl',
+      code: 'ar', voiceLang: 'ar', name: 'Arabic', nativeName: 'العربية', dir: 'rtl',
       heading: 'ملاحظة للأسرة', glossHeading: 'كلمات مفتاحية',
       cuesHeading: 'خطوات مساعدة',
       cues: {
@@ -67,14 +83,30 @@
       badge: 'بدون إنترنت · بدون حساب · بدون ذكاء اصطناعي'
     },
     vi: {
-      code: 'vi', name: 'Vietnamese', nativeName: 'Tiếng Việt', dir: 'ltr',
+      code: 'vi', voiceLang: 'vi', name: 'Vietnamese', nativeName: 'Tiếng Việt', dir: 'ltr',
       heading: 'Ghi chú cho gia đình', glossHeading: 'Từ khóa',
+      cuesHeading: 'Câu gợi ý từng bước',
+      cues: {
+        promptCue: 'Đọc to bài toán hoặc nhìn hình vẽ trước.',
+        stepA: 'Bước A: Tìm nhóm đầu tiên hoặc phần đầu tiên.',
+        stepB: 'Bước B: Làm bước tiếp theo dựa vào mô hình.',
+        finishCue: 'Kết thúc: Nêu tổng và giải thích cách em biết.',
+        speechHint: 'Giọng đọc trên máy: nhấn Nghe (Alt+L) nếu thiết bị có giọng đọc ngoại tuyến.'
+      },
       note: 'Bài luyện tập này chạy ngoại tuyến, không cần tài khoản và không dùng AI. Hãy nhờ con giải thích cách làm một bài toán bằng lời của mình hoặc bằng hình vẽ.',
       badge: 'Không internet · Không tài khoản · Không AI'
     },
     zh: {
-      code: 'zh', name: 'Chinese', nativeName: '简体中文', dir: 'ltr',
+      code: 'zh', voiceLang: 'zh', name: 'Chinese', nativeName: '简体中文', dir: 'ltr',
       heading: '家长说明', glossHeading: '关键词',
+      cuesHeading: '分步提示句',
+      cues: {
+        promptCue: '先大声读题，或者先看图。',
+        stepA: '步骤 A：先找出第一组或第一部分。',
+        stepB: '步骤 B：借助图示完成下一步。',
+        finishCue: '完成：说出答案，并解释你是怎么知道的。',
+        speechHint: '设备语音：如果本机有离线语音，请按“朗读”（Alt+L）。'
+      },
       note: '本练习无需联网、无需账号，也不使用人工智能。请让孩子用自己的话或画图讲解其中一道题的思路。',
       badge: '离线 · 无需账号 · 无 AI'
     }
@@ -187,7 +219,70 @@
     return normalizeHomeLang(lesson && lesson.homeLang);
   }
 
-  function renderLangBox(host, lessonOrId, code, collapsible) {
+  function copyPlainText(doc, text, onOk, onFail) {
+    var win = doc && doc.defaultView;
+    var prev = doc && doc.activeElement;
+    var helpers = win && win.AlloPacketStudioHelpers;
+    var restore = function (cb) {
+      if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+      if (typeof cb === 'function') cb();
+    };
+    if (helpers && typeof helpers.copyTextSafe === 'function') {
+      return helpers.copyTextSafe(text, doc, win, {
+        onOk: function () { restore(onOk); },
+        onFail: function () { restore(onFail); }
+      });
+    }
+    var fb = function () {
+      var ok = false;
+      try {
+        if (doc && doc.body && typeof doc.execCommand === 'function') {
+          var ta = doc.createElement('textarea');
+          ta.value = String(text == null ? '' : text);
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '0';
+          ta.style.left = '-9999px';
+          ta.style.opacity = '0';
+          doc.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ok = !!doc.execCommand('copy');
+          ta.remove();
+        }
+      } catch (_) { ok = false; }
+      restore(ok ? onOk : onFail);
+      return ok;
+    };
+    var cb = win && win.navigator && win.navigator.clipboard;
+    if (cb && typeof cb.writeText === 'function') {
+      try {
+        var pr = cb.writeText(String(text == null ? '' : text));
+        if (pr && typeof pr.then === 'function') return pr.then(function () { restore(onOk); return true; }, fb);
+      } catch (_) {}
+    }
+    return fb();
+  }
+
+  function familyNoteText(data) {
+    if (!data || !data.pack) return '';
+    var p = data.pack;
+    var lines = [p.glossHeading + ' (' + p.nativeName + ')'];
+    data.terms.forEach(function (t) { lines.push('- ' + t.key + ': ' + t.tr); });
+    if (p.cues) {
+      lines.push('');
+      lines.push(p.cuesHeading || 'Steps');
+      ['promptCue', 'stepA', 'stepB', 'finishCue', 'speechHint'].forEach(function (k) {
+        if (p.cues[k]) lines.push('- ' + p.cues[k]);
+      });
+    }
+    lines.push('');
+    lines.push(p.heading + ': ' + p.note);
+    lines.push(p.badge);
+    return lines.join('\n');
+  }
+
+  function renderLangBox(host, lessonOrId, code, collapsible, onCopyFn) {
     if (!host) return;
     host.replaceChildren();
     var data = langGlossary(lessonOrId, code);
@@ -218,6 +313,24 @@
     }
     put(box, 'p', p.heading + ': ' + p.note, 'mr-lang-note');
     put(box, 'p', p.badge, 'mr-lang-badge');
+    var copyImpl = typeof onCopyFn === 'function' ? onCopyFn : (host.ownerDocument && host.ownerDocument.__mrCopyText);
+    if (typeof copyImpl === 'function') {
+      var actions = put(box, 'div', '', 'mr-lang-actions');
+      actions.setAttribute('dir', 'ltr');
+      actions.setAttribute('lang', 'en');
+      var copyBtn = put(actions, 'button', 'Copy family note', 'btn btn-small mr-copy-note');
+      copyBtn.type = 'button';
+      var copyNote = put(actions, 'span', '', 'hint mr-copy-status');
+      copyNote.setAttribute('role', 'status');
+      copyNote.setAttribute('aria-live', 'polite');
+      copyBtn.addEventListener('click', function () {
+        copyImpl(host.ownerDocument, familyNoteText(data), function () {
+          copyNote.textContent = 'Copied family note.';
+        }, function () {
+          copyNote.textContent = 'Could not copy family note on this browser.';
+        });
+      });
+    }
   }
 
   function syncBoardLang(doc, lesson, glossHost) {
@@ -2221,6 +2334,7 @@
       'var MATH_GLOSSARY=' + safeJson(MATH_GLOSSARY) + ';',
       'var LESSON_TERMS=' + safeJson(LESSON_TERMS) + ';',
       normalizeHomeLang.toString(), langGlossary.toString(), langPrintHtml.toString(), currentHomeLang.toString(),
+      familyNoteText.toString(),
       renderLangBox.toString(), syncBoardLang.toString(), mountLangBar.toString(),
       mrSpeaker.toString(), listenBar.toString(),
       showDrawing.toString(), checkEntry.toString(), errorCue.toString(), escapeHtml.toString(),
@@ -2323,7 +2437,7 @@
       '.mr-gloss[dir=rtl]{text-align:right}.mr-gloss summary{cursor:pointer;font-weight:700;color:#2a2580;min-height:2.75rem;display:flex;align-items:center}' +
       '.mr-gloss-list{list-style:none;margin:.35rem 0 .5rem;padding:0;display:grid;gap:.3rem}' +
       '.mr-gloss-list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem .75rem;padding:.25rem .45rem;background:#fff;border:1px solid #c8d4e1;border-radius:.35rem}' +
-      '.mr-gloss-en{font-weight:650}.mr-lang-cues{list-style:none;margin:.35rem 0 0;padding:.4rem .55rem;background:#fff;border:1px solid #c8d4e1;border-inline-start:3px solid #3730a3;border-radius:.35rem;display:grid;gap:.2rem;font-size:.9rem}.mr-lang-note{margin:.35rem 0 0;font-size:.93rem}.mr-lang-badge{margin:.35rem 0 0;color:#475569;font-size:.85rem;font-weight:600}' +
+      '.mr-gloss-en{font-weight:650}.mr-lang-cues{list-style:none;margin:.35rem 0 0;padding:.4rem .55rem;background:#fff;border:1px solid #c8d4e1;border-inline-start:3px solid #3730a3;border-radius:.35rem;display:grid;gap:.2rem;font-size:.9rem}.mr-lang-note{margin:.35rem 0 0;font-size:.93rem}.mr-lang-badge{margin:.35rem 0 0;color:#475569;font-size:.85rem;font-weight:600}.mr-lang-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .65rem;margin:.5rem 0 0}.mr-copy-note{min-height:2.75rem;padding:.35rem .75rem;font-size:.9rem}' +
       '@media (max-width:33rem){.mr-lang-bar select{width:100%}}' +
       '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}' +
       '@media (prefers-contrast:more){body{background:#fff;color:#000}.mr-card,.mr-step,.mr-coach,.mr-answer,.mr-lang-bar,.mr-gloss,.mr-gloss-list li,button,input,select{border-color:#000;border-width:2px}.mr-step,.mr-gloss{border-inline-start:4px solid #1e1b4b}.btn-primary,.mr-listen-btn[aria-pressed=true]{background:#1e1b4b;border-color:#1e1b4b;color:#fff}}' +
@@ -2947,6 +3061,7 @@
 
   function mount(doc) {
     var view = doc.defaultView;
+    doc.__mrCopyText = copyPlainText;
     function get(id) { return doc.getElementById('mr-' + id); }
     var langSelect = get('home-lang');
     function selectedLang() { return langSelect ? normalizeHomeLang(langSelect.value) : ''; }
@@ -3304,8 +3419,23 @@
         '</tbody></table></main>';
       return body;
     }
+    function huddlePlanText(plan) {
+      var lines = ['Teacher huddle plan (private - code names only): ' + plan.title, 'Summary: ' + plan.evidence];
+      if (plan.ready.length) lines.push('Ready to move on: ' + plan.ready.join(', '));
+      plan.rows.forEach(function (row) {
+        lines.push(row.code + ' | ' + row.skillTitle + ' | ' + row.status + (row.stepHelp ? ' | ' + row.stepHelp : ''));
+      });
+      return lines.join('\n');
+    }
     function addHuddleExports(host, plan) {
       var bar = put(host, 'div', '', 'mr-choices mr-huddle-actions');
+      choice(bar, 'Copy huddle summary', function () {
+        copyPlainText(doc, huddlePlanText(plan), function () {
+          get('return-status').textContent = 'Copied huddle summary (code names only; keep private).';
+        }, function () {
+          get('return-status').textContent = 'Could not copy huddle summary on this browser.';
+        });
+      }).className = 'btn btn-small';
       choice(bar, 'Print huddle plan', function () { printSheet('huddle-plan'); }).className = 'btn btn-small';
       choice(bar, 'Save huddle plan CSV', function () {
         var slug = String(plan.slug || 'lesson').replace(/[^a-z0-9-]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'lesson';
@@ -3953,6 +4083,28 @@
       fillMix(incoming.ids, incoming.round);
     }
     if (!route && incoming) openMix(incoming.ids, incoming.round);
+    view.addEventListener('hashchange', function () {
+      var hp = new URLSearchParams(view.location.hash.slice(1));
+      var nextLang = normalizeHomeLang(hp.get('lang'));
+      if (langSelect && langSelect.value !== nextLang) {
+        langSelect.value = nextLang;
+        syncBoardLang(doc);
+      }
+      var nextRoute = routines.find(function (r) { return r.id === hp.get('routine'); });
+      var nextSlot = hp.get('problem');
+      var nextMix = mixFromId(hp.get('mix'));
+      var nextProblem = nextRoute && /^(?:[3-9]|10|1[3-9]|2[0-3])$/.test(nextSlot) ? Number(nextSlot) : 0;
+      var nextOrig = nextMix && nextProblem >= 15 && mixLesson(nextMix.ids, nextMix.round).blocks[0].items.some(function (item) {
+        return item.id === nextRoute.id + '-' + nextProblem;
+      });
+      if (nextRoute && get('board').hidden) {
+        select(nextRoute, nextProblem, nextOrig ? nextMix : null);
+        if (nextOrig) { mixEdited = true; fillMix(nextMix.ids, nextMix.round); }
+      } else {
+        updatePreviewLang();
+        if (!nextRoute && nextMix && get('board').hidden) openMix(nextMix.ids, nextMix.round);
+      }
+    });
   }
   var api = { compile: compile, accepts: accepts, errorCue: errorCue, studentFile: studentFile, printFile: printFile,
     largeFile: largeFile, hintFile: hintFile, checkFile: checkFile, stepFile: stepFile, matFile: matFile, anotherWay: anotherWay,

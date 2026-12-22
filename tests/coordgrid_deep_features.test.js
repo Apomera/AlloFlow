@@ -2,6 +2,7 @@
 // bands, two-try misconception feedback, predict-then-check, teacher hooks, the
 // keyboard grid cursor, "describe my points", the shared graph core and i18n.
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -527,7 +528,7 @@ describe('accessibility and i18n sweeps', () => {
 
   it('every t() key is a literal in the coordgrid namespace', () => {
     const src = fs.readFileSync(FILE, 'utf8');
-    const ours = src.slice(src.indexOf('var CG_CORE'));
+    const ours = src.slice(indexOfOrThrow(src, 'var CG_CORE', { file: FILE }));
     const calls = [...ours.matchAll(/\bt\(\s*([^,)]+)/g)].map((m) => m[1].trim());
     const bad = calls.filter((c) => !/^'stem\.coordgrid\.[a-z0-9_]+'$/.test(c));
     expect(bad).toEqual([]);

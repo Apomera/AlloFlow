@@ -931,12 +931,15 @@
       return;
     }
     var execFallback = function () {
+      var prevFocus = doc.activeElement;
       try {
         if (doc.body && typeof doc.execCommand === 'function') {
           var tmp = doc.createElement('textarea');
           tmp.value = text;
           tmp.setAttribute('readonly', '');
           tmp.style.position = 'fixed';
+          tmp.style.top = '0';
+          tmp.style.left = '-9999px';
           tmp.style.opacity = '0';
           doc.body.appendChild(tmp);
           tmp.focus();
@@ -945,7 +948,9 @@
           doc.body.removeChild(tmp);
           if (ok) { onDone(); return; }
         }
-      } catch (_) {}
+      } catch (_) {} finally {
+        if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+      }
       onFail();
     };
     try {

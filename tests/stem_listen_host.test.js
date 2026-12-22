@@ -2,6 +2,7 @@
 // mounted the way tests/stem_lab_teacher_split.test.js mounts it. STEM_LISTEN_HUB
 // points the suite at a hub copy; against the untouched base it fails.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -127,7 +128,7 @@ describe('the Listen toggle in the STEAM Lab header', () => {
   });
   it('the keyboard help lists the shortcut', () => {
     const src = readFileSync(HUB, 'utf8');
-    const help = src.slice(src.indexOf('// ── Keyboard Help Panel ──'), src.indexOf('// ═══ XP Progress Overlay Panel ═══'));
+    const help = sliceBetween(src, '// ── Keyboard Help Panel ──', '// ═══ XP Progress Overlay Panel ═══');
     expect(help).toContain('"Alt+R"');
     expect(help).toContain('_listenHint');
   });

@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
@@ -287,7 +288,7 @@ describe('Wave 5: P0 Safety, Privacy, Crash & Security Fixes', () => {
     expect(cspMatches.length).toBeGreaterThanOrEqual(3);
 
     const evalSrc = fs.readFileSync(path.join(ROOT, 'educator_evaluation_source.jsx'), 'utf8');
-    const exportBlock = evalSrc.slice(evalSrc.indexOf('const _aeDocLang ='), evalSrc.indexOf('const exportResponsePacket ='));
+    const exportBlock = sliceBetween(evalSrc, 'const _aeDocLang =', 'const exportResponsePacket =');
     expect(exportBlock).not.toMatch(/t\("educator_evaluation\.[^"]+",\s*'<\/?(?:!doctype|html|head|body|h[1-4]|tr|td|th|table|tbody|thead|section|div|p|ul|li|label|textarea|button|style)/i);
     expect(exportBlock).toContain('dir="\' + _aePktDir');
   });

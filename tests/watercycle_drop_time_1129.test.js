@@ -6,6 +6,7 @@
 // Berkeley UGC water-cycle table; the rain split and the land return-to-air
 // share come from Trenberth et al. 2007 (J. Hydrometeorology 8:758-769, Fig. 1).
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { resolve } from 'node:path';
 import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest';
 import { React, ReactDOMServer, ReactDOMClient, loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -353,7 +354,7 @@ describe('placement in the Water Cycle tool', () => {
     const entryAt = html.indexOf('data-wcdt-entry');
     expect(entryAt).toBeLessThan(html.indexOf('id="wcCanvas"'));
     const src = readFileSync(resolve(process.cwd(), FILE), 'utf8');
-    const tabs = src.slice(src.indexOf('var WC_MODE_TABS = ['), src.indexOf('];', src.indexOf('var WC_MODE_TABS = [')));
+    const tabs = sliceBetween(src, 'var WC_MODE_TABS = [', '];', { file: FILE });
     expect((tabs.match(/\{ id: '/g) || []).length).toBe(5);
   });
 

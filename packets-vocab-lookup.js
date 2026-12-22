@@ -131,6 +131,11 @@
         } catch (_) { return false; }
       };
       var fb = function () { if (viaTa()) onOk(); else onFail(); };
+      var _h = win && win.AlloPacketStudioHelpers;
+      if (_h && typeof _h.copyTextSafe === 'function') {
+        _h.copyTextSafe(out, doc, win, { onOk: onOk, onFail: onFail });
+        return;
+      }
       if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
         win.navigator.clipboard.writeText(out).then(onOk, fb);
       } else {
@@ -256,6 +261,8 @@
     };
     var MAX_DICT_JSON_BYTES = 2 * 1024 * 1024;
     var safeJsonParse = function (raw) {
+      var _h = win && win.AlloPacketStudioHelpers;
+      if (_h && typeof _h.safeJsonParse === 'function') return _h.safeJsonParse(raw, { throwOnError: true });
       return JSON.parse(raw, function (k, v) {
         return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
       });
@@ -309,10 +316,12 @@
     if (!m) return;
     var key = keyOf(found.word), edits;
     if (!key) return;
+    var _he = win && win.AlloPacketStudioHelpers;
     try {
-      edits = JSON.parse(win.localStorage.getItem(EDITS_KEY) || 'null', function (k, v) {
-        return k === '__proto__' ? undefined : v;
-      });
+      var rawEdits = _he && typeof _he.readStorageItem === 'function' ? _he.readStorageItem(win, EDITS_KEY, null) : win.localStorage.getItem(EDITS_KEY);
+      edits = _he && typeof _he.safeJsonParse === 'function'
+        ? _he.safeJsonParse(rawEdits || 'null', { fallback: null })
+        : JSON.parse(rawEdits || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     } catch (_) { edits = null; }
     if (!isObject(edits) || edits.v !== 1) edits = { v: 1, words: Object.create(null), senses: Object.create(null) };
     var wordsMap = Object.create(null);

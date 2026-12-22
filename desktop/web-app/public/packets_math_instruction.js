@@ -293,9 +293,20 @@
     var p = item.entry || item.fact;
     var problem = prefix === 'fr' ? p.labelA + '  ?  ' + p.labelB
       : item.expr || p.expr || p.story || p.displayEq || p.taskText;
+    var prevFocus = doc.activeElement;
     var modal = doc.createElement('dialog');
     modal.className = 'math-retry';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-labelledby', 'retry-question');
+    var restored = false;
+    function restoreFocus() {
+      if (restored) return;
+      restored = true;
+      if (prevFocus && prevFocus.isConnected && typeof prevFocus.focus === 'function') {
+        try { prevFocus.focus(); } catch (_) {}
+      }
+    }
     function add(tag, text, cls) {
       var element = doc.createElement(tag);
       element.textContent = text;
@@ -316,14 +327,22 @@
       b.onclick = function () {
         if (modal.close) modal.close();
         modal.remove();
+        restoreFocus();
         if (advance) doc.getElementById(prefix + '-fix-continue').click();
       };
       controls.appendChild(b);
     }
     action('Continue after practice', true);
     action('Show the model again', false);
-    modal.addEventListener('keydown', function (event) { event.stopPropagation(); });
-    modal.addEventListener('close', function () { modal.remove(); });
+    modal.addEventListener('keydown', function (event) {
+      event.stopPropagation();
+      if (event.key === 'Escape' && !modal.showModal) {
+        event.preventDefault();
+        modal.remove();
+        restoreFocus();
+      }
+    });
+    modal.addEventListener('close', function () { modal.remove(); restoreFocus(); });
     doc.body.appendChild(modal);
     if (modal.showModal) modal.showModal();
     else modal.setAttribute('open', '');
@@ -352,6 +371,7 @@
     controls.className = 'actions';
     var cue = doc.createElement('p');
     cue.setAttribute('role', 'status');
+    cue.setAttribute('aria-live', 'polite');
     cue.hidden = true;
     choices.forEach(function (choice) {
       var btn = doc.createElement('button');

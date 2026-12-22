@@ -823,7 +823,7 @@ describe('the pages as files', () => {
 
   it('refer only to local files that exist, and say exactly which files they load', () => {
     const want = {
-      [PAGE]: { loaded: ['packets-mark.svg', 'packets.css', STYLES, 'packets-page.js', CORE, ...SAMPLE_FILES, SCRIPT], says: 'This page loads ten files, all from this site' },
+      [PAGE]: { loaded: ['packets-mark.svg', 'packets.css', STYLES, 'packets-page.js', 'packets_studio_helpers.js', CORE, ...SAMPLE_FILES, SCRIPT], says: 'This page loads eleven files, all from this site' },
       [GUIDE]: { loaded: ['packets-mark.svg', 'packets.css', STYLES, 'packets-page.js'], says: 'This page loads five files, all from this site' },
     };
     for (const file of [PAGE, GUIDE]) {
@@ -841,7 +841,7 @@ describe('the pages as files', () => {
       const said = [...doc.querySelectorAll('details.proof li')].find((item) => item.textContent.startsWith('This page loads'));
       expect(said.textContent, file).toContain(want[file].says);
       expect([...said.querySelectorAll('code')].map((node) => node.textContent), file).toEqual(loaded.filter((name) => /\.(?:css|js)$/.test(name)));
-      expect(loaded.length + 1).toBe({ ten: 10, five: 5 }[/loads (\w+) files/.exec(said.textContent)[1]]);
+      expect(loaded.length + 1).toBe({ eleven: 11, ten: 10, five: 5 }[/loads (\w+) files/.exec(said.textContent)[1]]);
     }
     for (const quoted of read(SCRIPT).match(/'[\w./-]+\.(?:json|html|js|css|svg)'/g) || []) expect(existsSync(quoted.slice(1, -1)), quoted).toBe(true);
   });

@@ -1,6 +1,7 @@
 // Local-only speech: with the host switch on, no caller can reach the browser's
 // cloud recognizer. The real engine runs in a browser check; these pin the rules.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
 
@@ -313,7 +314,7 @@ describe('host wiring', () => {
   const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
   it('is off unless this device opted in, and leaves the desktop app alone', () => {
     expect(anti.includes("localSpeechOnly = localStorage.getItem('alloflow_voice_local_only') === '1';")).toBe(true);
-    const block = anti.slice(anti.indexOf('if (!_isDesktopBundledApp) {\n        let localSpeechOnly'), anti.indexOf('window.__alloLocalSpeechOnly = true;'));
+    const block = sliceBetween(anti, 'if (!_isDesktopBundledApp) {\n        let localSpeechOnly', 'window.__alloLocalSpeechOnly = true;', { file: 'AlloFlowANTI.txt' });
     expect(block.length).toBeGreaterThan(100);
   });
   it('replaces both constructor names, so no || chain can find the native one', () => {

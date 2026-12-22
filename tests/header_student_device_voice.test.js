@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
@@ -28,7 +29,7 @@ walk(parse(header, { sourceType: 'script', plugins: ['jsx'] }));
 const select = elements.find(n => n.openingElement.attributes.some(a => a.name?.name === 'id' && a.value?.value === 'header-spoken-output-voice'));
 const code = babel.transformSync('(' + header.slice(select.start, select.end) + ')', { plugins: ['@babel/plugin-transform-react-jsx'], configFile: false, babelrc: false }).code;
 const flagLine = header.split('\n').find(l => l.includes('const studentDeviceVoiceOnly ='));
-const policyCheck = header.slice(header.indexOf('function _hdrHardAiPolicyBlocked'), header.indexOf('function _aiUsable'));
+const policyCheck = sliceBetween(header, 'function _hdrHardAiPolicyBlocked', 'function _aiUsable', { file: 'view_header_source.jsx' });
 // The select's value and its offline Piper group come from the header's own derivations
 // (piperVoiceOptions ... outputVoice). Run them as written, on a device with no Piper engine
 // loaded (no window._piperTTS / __loadPiperTTS), where they yield no Piper voices.

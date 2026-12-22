@@ -1,4 +1,5 @@
 import { withLiveRouting } from './helpers/live_session_routing.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { mailboxLiveSource } from './helpers/mailbox_live.js';
 import { describe, it, expect, vi, beforeAll } from 'vitest';
 import fs from 'fs';
@@ -32,7 +33,7 @@ describe('Fast Wins Batch (Fixes 1-6)', () => {
   it('1. Symbol Runner and Fluency Maze trigger __alloLazyMathFluency and subscribe to module load across hosts & sidebar', () => {
     const map = fs.readFileSync(path.join(ROOT, 'view_lesson_map_source.jsx'), 'utf8');
     expect(map).toContain("onLaunchFluencyMaze: () => launchFluency('math-fluency-maze'");
-    expect(map.slice(map.indexOf('function launchFluency('), map.indexOf('openFluencyItem({'))).toContain('window.__alloLazyMathFluency?.()');
+    expect(sliceBetween(map, 'function launchFluency(', 'openFluencyItem({')).toContain('window.__alloLazyMathFluency?.()');
     const sidebar = fs.readFileSync(path.join(ROOT, 'view_sidebar_panels_source.jsx'), 'utf8');
     expect(sidebar).toMatch(/const launchMaze = \(\) => \{\s*try \{ window\.__alloLazyMathFluency\?\.\(\); \}/);
     expect(sidebar).toMatch(/const openSymbolRunner = \(\) => \{\s*try \{ window\.__alloLazyMathFluency\?\.\(\); \}/);

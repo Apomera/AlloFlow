@@ -7,6 +7,7 @@
 // 4. Bar models: a clamped bar gets a break mark and a "not drawn to scale" line; the clamps are unchanged.
 // ARITH_VISUALS_FILE points the suite at an older copy to show that it fails there.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -404,7 +405,7 @@ describe('motion and themes', () => {
   it('both new motions stop for reduced motion and in high contrast', () => {
     pure();
     const css = document.getElementById('allo-arithmetic-motion-css').textContent;
-    const rm = css.slice(css.indexOf('@media(prefers-reduced-motion:reduce)'));
+    const rm = css.slice(indexOfOrThrow(css, '@media(prefers-reduced-motion:reduce)'));
     for (const cls of ['arith-zoom-grow', 'arith-hd-move']) {
       expect(rm).toMatch(new RegExp('\\.' + cls + '[^{]*\\{animation:none!important\\}|\\.' + cls + ',[^{]*\\{animation:none!important'));
       expect(css).toContain('.theme-contrast [data-arithmetic-studio] .' + cls);

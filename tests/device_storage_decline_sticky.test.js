@@ -2,6 +2,7 @@
 // every time AlloFlow autosaves. The decline lasts for the visit; only an explicit
 // "Open device storage" (connectWithApproval) asks again. Other failures still retry.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { JSDOM } from 'jsdom';
@@ -144,7 +145,7 @@ describe('recovery dialog after a Deny', () => {
   it('offers "Open device storage" (asks again) instead of a retry that can no longer prompt', () => {
     expect(dialogSource).toContain("canvasRecoveryErrorCode === 'allo/approval-denied'");
     expect(dialogSource).toContain("canvasRecoveryErrorCode === 'allo/consent-timeout'");
-    const errorBranch = dialogSource.slice(dialogSource.indexOf("canvasRecoveryDialogMode === 'error'"), dialogSource.indexOf("canvasRecoveryDialogMode === 'choice'"));
+    const errorBranch = sliceBetween(dialogSource, "canvasRecoveryDialogMode === 'error'", "canvasRecoveryDialogMode === 'choice'");
     expect(errorBranch).not.toContain("canvasRecoveryErrorCode === 'allo/approval-required'");
     expect(errorBranch.match(/needsStorageApproval/g)).toHaveLength(3);
   });

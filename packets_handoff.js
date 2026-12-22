@@ -2404,21 +2404,29 @@
         if (typeof o.announce === 'function') o.announce(fMsg);
       };
       var execFallback = function () {
+        var prevFocus = doc && doc.activeElement;
+        var tmp = null;
+        var ok = false;
         try {
           if (doc.body && typeof doc.execCommand === 'function') {
-            var tmp = doc.createElement('textarea');
+            tmp = doc.createElement('textarea');
             tmp.value = payload;
             tmp.setAttribute('readonly', '');
             tmp.style.position = 'fixed';
+            tmp.style.top = '0';
+            tmp.style.left = '-9999px';
             tmp.style.opacity = '0';
             doc.body.appendChild(tmp);
             tmp.focus();
             tmp.select();
-            var ok = doc.execCommand('copy');
-            doc.body.removeChild(tmp);
-            if (ok) { onCopied(); return; }
+            ok = doc.execCommand('copy');
           }
-        } catch (_) {}
+        } catch (_) {
+        } finally {
+          if (tmp && tmp.parentNode) tmp.parentNode.removeChild(tmp);
+          try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+        }
+        if (ok) { onCopied(); return; }
         onFail();
       };
       try {
@@ -3197,21 +3205,29 @@
           if (typeof ann === 'function') ann(copiedSaid);
         };
         var execFallback = function () {
+          var prevFocus = doc && doc.activeElement;
+          var ta = null;
+          var ok = false;
           try {
             if (doc.body && typeof doc.execCommand === 'function') {
-              var ta = doc.createElement('textarea');
+              ta = doc.createElement('textarea');
               ta.value = text;
               ta.setAttribute('readonly', '');
               ta.style.position = 'fixed';
+              ta.style.top = '0';
+              ta.style.left = '-9999px';
               ta.style.opacity = '0';
               doc.body.appendChild(ta);
               ta.focus();
               ta.select();
-              var ok = doc.execCommand('copy');
-              doc.body.removeChild(ta);
-              if (ok) { onCopied(); return; }
+              ok = doc.execCommand('copy');
             }
-          } catch (_) {}
+          } catch (_) {
+          } finally {
+            if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+            try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+          }
+          if (ok) { onCopied(); return; }
           if (said) said.textContent = failSaid;
         };
         try {

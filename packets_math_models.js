@@ -368,8 +368,11 @@
 
   // These are reusable blank surfaces. Only the lesson determines a mat.
   // Never copy live moves, prompts, drafts or answers into a printable.
+  function escText(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
   function matArt(label, shapes, height) {
-    return '<svg role="img" aria-label="' + label + '" viewBox="0 0 480 ' + (height || 330) + '">' + shapes + '</svg>';
+    return '<svg role="img" focusable="false" aria-label="' + escText(label) + '" viewBox="0 0 480 ' + (height || 330) + '">' + shapes + '</svg>';
   }
   function matPage(lesson) {
     var id = lesson.lessonId.slice(5), spec = lesson.blocks[0].items[0].build;
@@ -496,7 +499,7 @@
       tell = 'Point to the two moves that cancel each other. How can you check both changes?';
     }
     return '<main class="mr-sheet mr-mat"><p class="paper-type">Build a model · Mat ' + lesson.number + '</p>' +
-      '<h1>' + lesson.title.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</h1>' +
+      '<h1>' + escText(lesson.title) + '</h1>' +
       '<p>Name ________________________ &nbsp; Problem ______ &nbsp; Date ____________</p>' +
       '<section><h2>1 &nbsp; Build it</h2><p>' + build + '</p><p>' + how + '</p>' +
       matArt(description, shapes) + '</section><section><h2>2 &nbsp; Record what you made</h2>' +

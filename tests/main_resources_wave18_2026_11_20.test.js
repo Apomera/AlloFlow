@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -138,7 +139,8 @@ describe('Wave 18: Educator SPED, MTSS, Admin, Comms, Meetings, Dispro, Rewards 
 
     const commsSrc = readFileSync(resolve('communications_studio_source.jsx'), 'utf8');
     // fec534c0da: the AI gate is now _csAiUsable(), which refuses when secrets are locked.
-    const csGate = commsSrc.slice(commsSrc.indexOf('function _csAiUsable('), commsSrc.indexOf('function _csAiUsable(') + 600);
+    const csAt = indexOfOrThrow(commsSrc, 'function _csAiUsable(', { file: 'communications_studio_source.jsx' });
+    const csGate = commsSrc.slice(csAt, csAt + 600);
     expect(csGate).toMatch(/if \([^)]*window\.__alloAiSecretsLocked === true[^)]*\) return false;/);
     expect(commsSrc).toContain("if (!_csAiUsable('text', fn)) throw new Error(");
     expect(commsSrc).toContain('readOnly={busy === \'draft\' || busy === \'simplify\'}');

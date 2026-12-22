@@ -199,7 +199,7 @@ describe('Look up a word online (packets-vocab-lookup.html)', () => {
     const doc = new JSDOM(read('packets-vocab-lookup.html')).window.document;
     expect(doc.querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'))
       .toBe("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.dictionaryapi.dev; form-action 'none'; base-uri 'none'");
-    expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual(['packets-page.js', 'packets-vocab-lookup.js']);
+    expect([...doc.querySelectorAll('script')].map((s) => s.getAttribute('src'))).toEqual(['packets-page.js', 'packets_studio_helpers.js', 'packets-vocab-lookup.js']);
     expect(doc.querySelectorAll('style, [style]')).toHaveLength(0);
     expect(doc.getElementById('online-about').textContent).toMatch(/the word you typed is sent to the Free Dictionary API \(api\.dictionaryapi\.dev\)/);
     const js = read('packets-vocab-lookup.js');
@@ -280,7 +280,7 @@ describe('Look up a word online (packets-vocab-lookup.html)', () => {
 // ---------------------------------------------------------------------------
 // 2026-11-26 (Wave K): Wave 56 added packets_station_bilingual.js to packets-vocab.html.
 // 2026-11-30: packets_check_directions.js before the builder (a vocabulary check gets "Hear the directions").
-const PAGE_SCRIPTS = ['packets-page.js', 'word_sounds_take_home_loader.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_zip.js', 'packets_handoff.js', 'packets_my_words.js', 'packets_vocab_bank_en.js',
+const PAGE_SCRIPTS = ['packets-page.js', 'packets_studio_helpers.js', 'word_sounds_take_home_loader.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_zip.js', 'packets_handoff.js', 'packets_my_words.js', 'packets_vocab_bank_en.js',
   'word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js', 'word_sounds_packet_builder.js', 'packets_vocab_media.js', 'packets_check_directions.js', 'packet_vocab_builder.js', 'packets-print-cards.js', 'packets_word_starters.js', 'packets_station_bilingual.js', 'packets-vocab.js'];
 async function maker() {
   const dom = new JSDOM(read('packets-vocab.html'), { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://site.test/packets-vocab.html' });

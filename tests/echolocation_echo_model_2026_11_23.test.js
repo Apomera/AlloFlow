@@ -17,6 +17,7 @@
 //  - a first visit opened on a species picker instead of the hunt.
 // ECHOLOCATION_FILE=<path> points the suite at another copy (start.js turns it red).
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { React, ReactDOMClient, loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -111,7 +112,7 @@ describe('numbers on screen come from the model', () => {
     const where = new Set();
     for (const dist of [1, 2, 3, 4, 5, 6]) {
       const html = render({ tab: 'waves', distCalcDist: dist, distCalcMedium: 'air' });
-      const block = html.slice(html.indexOf('data-echo-timer'));
+      const block = html.slice(indexOfOrThrow(html, 'data-echo-timer'));
       const t = text(block);
       expect(t).toContain('How long until the echo comes back?');
       expect(t).not.toContain('time = 2'); // the math only appears after a pick

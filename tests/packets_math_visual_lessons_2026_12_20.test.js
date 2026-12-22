@@ -2958,4 +2958,147 @@ describe('Visual math lessons from the picker to Packets Results', () => {
     printBtn.click();
     expect(printed).toContain('Open a returned CSV first');
   });
+
+  it('Rev 51: gives all 6 homeLang packs cues/speechHint/voiceLang parity plus Copy family note and Copy huddle summary with focus preservation', async () => {
+    // 1. All 6 languages carry complete cues, speechHint, voiceLang, and accurate dir
+    const expectedDirs = { es: 'ltr', pt: 'ltr', fr: 'ltr', ar: 'rtl', vi: 'ltr', zh: 'ltr' };
+    for (const [code, dir] of Object.entries(expectedDirs)) {
+      const pack = api.homeLangs[code];
+      expect(pack, code).toBeTruthy();
+      expect(pack.dir, code).toBe(dir);
+      expect(pack.voiceLang, code).toBe(code);
+      expect(pack.cuesHeading, code).toBeTruthy();
+      for (const k of ['promptCue', 'stepA', 'stepB', 'finishCue', 'speechHint']) {
+        expect(pack.cues && pack.cues[k], code + '.' + k).toBeTruthy();
+      }
+      const printable = api.printFile('make-ten', false, 'extra', false, code);
+      expect(printable, code).toContain('class="mr-lang-cues"');
+      expect(printable, code).toContain(pack.cues.stepA);
+      expect(printable, code).toContain(pack.cues.speechHint);
+      expect(printable, code).not.toMatch(/<script|Copy family note/i);
+    }
+
+    // 2. Live Copy family note (uses AlloPacketStudioHelpers.copyTextSafe, preserves focus, PII-free)
+    const liveHtml = read('packets-math-routines.html');
+    const copied = [];
+    const w = new JSDOM(liveHtml, {
+      url: 'https://packets.test/packets-math-routines.html#routine=make-ten&lang=fr',
+      runScripts: 'outside-only',
+      beforeParse(view) {
+        view.TextEncoder = TextEncoder;
+        view.scrollTo = () => {};
+        view.HTMLElement.prototype.scrollIntoView = () => {};
+        Object.defineProperty(view.navigator, 'clipboard', {
+          configurable: true,
+          value: { writeText: async (text) => { copied.push(text); } }
+        });
+      }
+    }).window;
+    open.push(w);
+    for (const s of w.document.querySelectorAll('script[src]')) w.eval(read(s.getAttribute('src')));
+    const d = w.document;
+    const copyNoteBtn = d.querySelector('#mr-lang-box .mr-copy-note');
+    expect(copyNoteBtn).toBeTruthy();
+    copyNoteBtn.focus();
+    copyNoteBtn.click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(copied[0]).toContain('Étape A');
+    expect(copied[0]).toContain('Mots clés (Français)');
+    expect(copied[0]).not.toMatch(/Test07|Sample77/);
+    expect(d.activeElement).toBe(copyNoteBtn);
+    expect(d.querySelector('#mr-lang-box .mr-copy-status').textContent).toContain('Copied family note');
+
+    // 3. Copy huddle summary (code names only, preserves focus, clears on collapse)
+    const r = bank.routines[5];
+    const stu = ui(r.id, true, false);
+    stu.model();
+    stu.type(r.items[1].answer);
+    stu.press('Try one independently');
+    stu.type(r.items[2].answer);
+    stu.press('Continue');
+    stu.type(r.items[3].answer);
+    stu.press('Continue');
+    stu.results();
+    const csv = stu.saved();
+    const ret = d.getElementById('mr-return');
+    ret.open = true;
+    Object.defineProperty(d.getElementById('mr-file'), 'files', { configurable: true, value: [{ size: csv.length, text: async () => csv }] });
+    d.getElementById('mr-file').dispatchEvent(new w.Event('change'));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const huddleCopyBtn = Array.from(d.querySelectorAll('#mr-plan button')).find(b => b.textContent === 'Copy huddle summary');
+    expect(huddleCopyBtn).toBeTruthy();
+    huddleCopyBtn.focus();
+    huddleCopyBtn.click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(copied[1]).toContain('code names only');
+    expect(copied[1]).toContain('Test07');
+    expect(d.activeElement).toBe(huddleCopyBtn);
+    expect(d.getElementById('mr-return-status').textContent).toContain('Copied huddle summary');
+    ret.open = false;
+    ret.dispatchEvent(new w.Event('toggle'));
+    expect(d.getElementById('mr-plan').children).toHaveLength(0);
+    expect(d.getElementById('mr-return-status').textContent).toBe('');
+  });
+
+  it('Hardening pass: hashchange sync, matPage escaping, rehearse focus restore, DI audio CSV neutralization + revoke, and voice meanings reviver', async () => {
+    // 1. hashchange updates #mr-home-lang, RTL dir, and lesson selection dynamically
+    const w = new JSDOM(read('packets-math-routines.html'), {
+      url: 'https://packets.test/packets-math-routines.html#routine=make-ten&lang=es',
+      runScripts: 'outside-only',
+      beforeParse(view) { view.TextEncoder = TextEncoder; view.scrollTo = () => {}; view.HTMLElement.prototype.scrollIntoView = () => {}; }
+    }).window;
+    open.push(w);
+    for (const s of w.document.querySelectorAll('script[src]')) w.eval(read(s.getAttribute('src')));
+    expect(w.document.getElementById('mr-home-lang').value).toBe('es');
+    w.location.hash = '#routine=equivalent-fractions&lang=ar';
+    w.dispatchEvent(new w.Event('hashchange'));
+    expect(w.document.getElementById('mr-home-lang').value).toBe('ar');
+    expect(w.document.querySelector('#mr-lang-box .mr-lang-box').getAttribute('dir')).toBe('rtl');
+    expect(w.document.getElementById('mr-choice').textContent).toContain('Rename');
+
+    // 2. matPage & matArt escape full HTML attrs & add focusable="false"
+    const models = require('../packets_math_models.js')();
+    const xssMat = models.matPage({
+      lessonId: 'math-five-frame', number: 1, title: 'Test "<script>&\'',
+      blocks: [{ items: [{ build: { kind: 'frame', pattern: '10100' } }] }]
+    });
+    expect(xssMat).toContain('Test &quot;&lt;script&gt;&amp;&#39;');
+    expect(xssMat).toContain('focusable="false"');
+
+    // 3. rehearse modal sets role/aria-modal and restores focus on close (fallback non-showModal path)
+    const mi = require('../packets_math_instruction.js');
+    const mw = new JSDOM('<button id="trig">Open</button><button id="nl-fix-continue"></button><div id="nl-coach"></div>', { url: 'https://packets.test/' }).window;
+    open.push(mw);
+    const md = mw.document;
+    const session = mi.createModelSession([{ id: 'x', a: 3, b: 4, op: 'add', expr: '3 + 4' }], { learner: 'A' }, {
+      model: 'model', guided: 'guided', check: 'check', parseLearners: () => ['A']
+    });
+    session.advancePhase(); session.advancePhase(); session.mark(false);
+    mi.renderSupport(md, 'nl', session, () => {}, () => {});
+    const cue = md.querySelector('#nl-coach p[role="status"]');
+    expect(cue.getAttribute('aria-live')).toBe('polite');
+    const retryBtn = Array.from(md.querySelectorAll('#nl-coach button')).find(b => b.textContent === 'Cover and try together');
+    retryBtn.focus();
+    retryBtn.click();
+    const dlg = md.querySelector('dialog.math-retry');
+    expect(dlg.getAttribute('role')).toBe('dialog');
+    expect(dlg.getAttribute('aria-modal')).toBe('true');
+    dlg.dispatchEvent(new mw.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(md.querySelector('dialog.math-retry')).toBeNull();
+    expect(md.activeElement).toBe(retryBtn);
+
+    // 4. packets_di_audio_refresher standalone CSV export emits valid JS, neutralizes formulas, and revokes blob URLs
+    const refresherApi = require('../packets_di_audio_refresher.js');
+    const outHtml = refresherApi.buildStudentChainRefresherHtml({ title: '=HYPERLINK("x")', steps: [{ word: 'cat', change: 'Start' }, { word: 'hat', change: 'c -> h' }], includeModel: true });
+    const inlineScript = outHtml.match(/<script>([\s\S]*?)<\/script>/)[1];
+    expect(() => new Function(inlineScript)).not.toThrow();
+    expect(inlineScript).toContain('URL.revokeObjectURL(url)');
+    expect(inlineScript).toContain('/^[\\s\\uFEFF]*[=+\\-@|]/.test(s)');
+
+    // 5. packets_voice_meanings.js revives untrusted JSON hash input cleanly
+    const vmSrc = read('packets_voice_meanings.js');
+    expect(vmSrc).toContain("k === '__proto__' || k === 'constructor' || k === 'prototype'");
+    const vbSrc = read('packets_vocab_bank_en.js');
+    expect(vbSrc).toContain("k === '__proto__' || k === 'constructor' || k === 'prototype'");
+  });
 });

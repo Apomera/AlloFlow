@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -128,7 +129,7 @@ describe('localized classroom invitations', () => {
     const heading = 'الحصة <em>تعليم</em> & "جلسة"';
     const t = key => key === 'mailbox.print_live' ? heading : ar.t(key);
     const source = readFileSync('desktop/web-app/src/AlloFlowANTI.txt', 'utf8');
-    const policy = source.slice(source.indexOf('const _alloStaticSvgPolicy ='), source.indexOf('const _ALLO_UNSAFE_TAGS ='));
+    const policy = sliceBetween(source, 'const _alloStaticSvgPolicy =', 'const _ALLO_UNSAFE_TAGS =', { file: 'desktop/web-app/src/AlloFlowANTI.txt' });
     window.sanitizeSvgGraph = new Function(policy + '\nreturn sanitizeSvgGraph;')();
     const qrcode = require('../qrcode.js');
     window.__alloMakeQrSvg = vi.fn(async (url, title) => {

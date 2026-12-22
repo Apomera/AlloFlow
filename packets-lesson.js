@@ -62,7 +62,8 @@
     const local = 'packets-private:' + loader.sha256(activeFragment).hex;
     const items = {};
     try {
-      const prior = localStorage.getItem(local);
+      const _h = w && w.AlloPacketStudioHelpers;
+      const prior = _h && typeof _h.readStorageItem === 'function' ? _h.readStorageItem(w, local, null) : localStorage.getItem(local);
       if (prior) items[key] = prior;
     } catch (_) { warn('Keep this tab open until your teacher receives your work.'); }
     const snap = JSON.stringify({ kind, items, parentOrigin: location.origin }).replace(/</g, '\\u003c');
@@ -89,12 +90,18 @@
       if (m.kind === 'alloflow-packet-save' && typeof m.text === 'string' && m.text.length <= 4000000 &&
           /\.(csv|json)$/i.test(m.name) && Date.now() - last > 800) {
         last = Date.now();
-        const a = doc.createElement('a');
-        const href = URL.createObjectURL(new Blob([m.text], { type: 'application/octet-stream' }));
-        a.href = href;
-        a.download = 'Practice-results.' + (/\.csv$/i.test(m.name) ? 'csv' : 'json');
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(href), 30000);
+        const _hb = w && w.AlloPacketStudioHelpers;
+        const outName = 'Practice-results.' + (/\.csv$/i.test(m.name) ? 'csv' : 'json');
+        if (_hb && typeof _hb.downloadBlob === 'function') {
+          _hb.downloadBlob(doc, w, outName, m.text, 'application/octet-stream', { revokeMs: 30000 });
+        } else {
+          const a = doc.createElement('a');
+          const href = URL.createObjectURL(new Blob([m.text], { type: 'application/octet-stream' }));
+          a.href = href;
+          a.download = outName;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(href), 30000);
+        }
       }
     });
     $('welcome').hidden = true;

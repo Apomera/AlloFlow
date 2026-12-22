@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="packets.css">
 <link rel="stylesheet" href="packets-verify.css">
 <script src="packets-page.js" defer></script>
+<script src="packets_studio_helpers.js" defer></script>
 <script src="packets_verify_core.js" defer></script>
 <script src="packets_samples/sample_practice.js" defer></script>
 <script src="packets_samples/sample_check.js" defer></script>
@@ -42,7 +43,7 @@
       <li>Nothing is sent. This page cannot connect to anything: the rule below tells the browser to refuse every connection, and the browser enforces it.</li>
       <li>This page runs without AI. It reads, counts and compares what is in the file, and nothing else.</li>
       <li>Nothing is kept on this device. There are no cookies, there is no storage, and there is nothing to sign in to. Closing the tab clears the page.</li>
-      <li>This page loads ten files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-verify.css</code>), six scripts (<code>packets-page.js</code>, <code>packets_verify_core.js</code>, <code>packets_samples/sample_practice.js</code>, <code>packets_samples/sample_check.js</code>, <code>packets_samples/sample_changed.js</code>, <code>packets-verify.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
+      <li>This page loads eleven files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-verify.css</code>), seven scripts (<code>packets-page.js</code>, <code>packets_studio_helpers.js</code>, <code>packets_verify_core.js</code>, <code>packets_samples/sample_practice.js</code>, <code>packets_samples/sample_check.js</code>, <code>packets_samples/sample_changed.js</code>, <code>packets-verify.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
       <li>The three sample scripts hold the sample files as text. The checks are in <code>packets_verify_core.js</code>, which is written to be read.</li>
       <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
     </ul>

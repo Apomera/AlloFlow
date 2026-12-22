@@ -3,6 +3,7 @@
 // flag once ran the full in-place bank rebuild). Both now have a read-only --check and refuse
 // unknown flags before doing any work.
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,7 +33,8 @@ describe('test-prep builders: read-only --check and refused unknown flags', () =
     const source = read('dev-tools/build_test_prep_pack_manifest.cjs');
     expect(source).toMatch(/const manifestOnly = checkOnly \|\| process\.argv\.includes\('--manifest-only'\)/);
     for (const helper of ['function copyFileIfChanged', 'function writeFileIfChanged']) {
-      const body = source.slice(source.indexOf(helper), source.indexOf(helper) + 600);
+      const helperAt = indexOfOrThrow(source, helper);
+    const body = source.slice(helperAt, helperAt + 600);
       expect(body.indexOf('if (checkOnly)'), helper).toBeGreaterThan(-1);
       expect(body.indexOf('if (checkOnly)'), helper).toBeLessThan(body.indexOf('mkdirSync'));
     }

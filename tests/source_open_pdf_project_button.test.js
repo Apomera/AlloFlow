@@ -3,6 +3,7 @@
 // opens from Class & Materials) gets directions instead of "not a valid
 // AlloFlow project". Runs the real file-check code from the source panel.
 import { describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 
 const source = fs.readFileSync('view_sidebar_panels_source.jsx', 'utf8');
@@ -55,7 +56,7 @@ describe('Open PDF project (Source Material)', () => {
     // Registered on render: these views stay hook-free (sidebar_shell_extraction).
     expect(source).toContain("if (typeof window !== 'undefined') window.__alloOpenPdfProjectFile = openPdfProjectFile;");
     // The button itself goes through the same function.
-    const button = source.slice(source.indexOf('data-source-open-pdf-project="true"'), source.indexOf('</label>', source.indexOf('data-source-open-pdf-project="true"')));
+    const button = sliceBetween(source, 'data-source-open-pdf-project="true"', '</label>');
     expect(button).toContain('openPdfProjectFile(file);');
   });
 

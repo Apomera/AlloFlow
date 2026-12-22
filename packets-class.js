@@ -1505,6 +1505,7 @@
         return;
       }
       const fallback = () => {
+        const prevFocus = doc.activeElement;
         try {
           const ta = doc.createElement('textarea');
           ta.value = code;
@@ -1516,7 +1517,9 @@
           const ok = doc.execCommand && doc.execCommand('copy');
           ta.remove();
           if (ok) { done(); return; }
-        } catch (_) {}
+        } catch (_) {} finally {
+          if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+        }
         fail();
       };
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {

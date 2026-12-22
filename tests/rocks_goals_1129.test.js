@@ -3,6 +3,7 @@
 // 1. Journey goals inside "Rock's journey": every verdict ("possible",
 //    "impossible", "fewest changes") comes from searching rkJourneyRun.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -313,7 +314,7 @@ describe('carved stone in the weather: the Weathering lab\'s model', () => {
   });
 
   it('never claims years or a lifetime', () => {
-    const block = SRC.slice(SRC.indexOf('// ══ Carved stone in the weather'), SRC.indexOf('// ══ Texture match'));
+    const block = sliceBetween(SRC, '// ══ Carved stone in the weather', '// ══ Texture match', { file: ROCKS_FILE });
     expect(block).not.toMatch(/100 years|lasts longest here|wears the least/);
   });
 });

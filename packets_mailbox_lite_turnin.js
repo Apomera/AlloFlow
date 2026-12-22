@@ -780,6 +780,7 @@
           return true;
         }
       } catch (_) {}
+      var prevFocus = doc && doc.activeElement;
       try {
         if (doc && doc.body && typeof doc.execCommand === 'function') {
           var ta = doc.createElement('textarea');
@@ -787,12 +788,15 @@
           ta.setAttribute('readonly', '');
           ta.className = 'sr-only';
           doc.body.appendChild(ta);
+          ta.focus();
           ta.select();
           var ok = doc.execCommand('copy');
           ta.remove();
           return !!ok;
         }
-      } catch (_) {}
+      } catch (_) {} finally {
+        if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} }
+      }
       return false;
     }
 

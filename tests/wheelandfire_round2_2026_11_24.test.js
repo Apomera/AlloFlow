@@ -3,6 +3,7 @@
 // one "More kiln detail" disclosure. WHEELANDFIRE_FILE points the suite at another copy (e.g. the round-2 reference)
 // for fail-first checks.
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -204,7 +205,7 @@ describe('kiln view layout', () => {
     const html = renderTool('wheelAndFire', { wheelAndFire: { view: 'kiln', vessel } });
     expect(html).toContain('data-wheel-fire-phone-legend="true"');
     expect(html).toContain('data-wheel-fire-curve-legend="true"');
-    const svg = html.slice(html.indexOf('<svg viewBox="0 0 560 380"'), html.indexOf('</svg>', html.indexOf('<svg viewBox="0 0 560 380"')));
+    const svg = sliceBetween(html, '<svg viewBox="0 0 560 380"', '</svg>');
     const texts = svg.match(/<text[^>]*>[^<]*<\/text>/g) || [];
     expect(texts.length).toBeGreaterThan(10);
     texts.filter((t) => !/>\?<\/text>$/.test(t)).forEach((t) => expect(t).toContain('wf-svg-label'));

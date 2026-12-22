@@ -2,6 +2,7 @@
 // calculator start, sourced benchmark numbers, and quiz explanations.
 // Most of these fail on the pre-pass tool (C:/tmp/sports_labs_1123/climate/start.js).
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -178,7 +179,7 @@ describe('Quiz explains every answer', () => {
   it('every question has a why, and it is shown after answering', () => {
     const src = fs.readFileSync(TOOL, 'utf8');
     const qCount = (src.match(/\{ q: '/g) || []).length;
-    const whyCount = (src.slice(src.indexOf('var QUIZ_WHY = ['), src.indexOf('QUIZ.forEach(function(item) {')).match(/\n\s+\['/g) || []).length;
+    const whyCount = (sliceBetween(src, 'var QUIZ_WHY = [', 'QUIZ.forEach(function(item) {').match(/\n\s+\['/g) || []).length;
     expect(qCount).toBeGreaterThan(30);
     expect(whyCount).toBe(qCount);
     const html = text(render({ tab: 'carbon', quizOpen: true, quizIdx: 0, quizAnswer: 0 }));

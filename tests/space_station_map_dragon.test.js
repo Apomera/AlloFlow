@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
@@ -6,7 +7,7 @@ const source = readFileSync('stem_lab/stem_tool_spacestation.js', 'utf8');
 const vendor = {};
 runInNewContext(readFileSync('vendor/three-r128/three.min.js', 'utf8'), vendor);
 const THREE = vendor.THREE;
-const build = new Function(source.slice(source.indexOf('  function issDragonCapsuleGeometry('), source.indexOf('  function issModuleEndcapCanvas(')) + '\nreturn issDragonCapsuleGeometry;')();
+const build = new Function(sliceBetween(source, '  function issDragonCapsuleGeometry(', '  function issModuleEndcapCanvas(', { file: 'stem_lab/stem_tool_spacestation.js' }) + '\nreturn issDragonCapsuleGeometry;')();
 const radius = (attribute, i) => Math.hypot(attribute.getX(i), attribute.getZ(i));
 function ring(geometry, y) {
   const p = geometry.getAttribute('position'), radii = [];

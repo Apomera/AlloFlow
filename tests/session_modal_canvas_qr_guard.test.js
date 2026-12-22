@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -38,7 +39,7 @@ beforeAll(() => {
   SessionModal = window.AlloModules.SessionModal.SessionModal;
 
   const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
-  const policy = anti.slice(anti.indexOf('const _alloStaticSvgPolicy ='), anti.indexOf('const _ALLO_UNSAFE_TAGS ='));
+  const policy = sliceBetween(anti, 'const _alloStaticSvgPolicy =', 'const _ALLO_UNSAFE_TAGS =', { file: 'AlloFlowANTI.txt' });
   sanitizeSvgGraph = new Function(policy + '\nreturn sanitizeSvgGraph;')();
   const qrcode = require('../qrcode.js');
   makeQrSvg = async (joinUrl, title) => {

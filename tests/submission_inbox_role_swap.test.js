@@ -8,6 +8,7 @@
 // grades[idx] state, Save to gradebook record and CSV path as a response.
 // The Role Swap item is produced by the REAL personas module save handler.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -26,7 +27,7 @@ const persona = { id: 'role-swap-resource', type: 'persona', data: [{ name: 'Lin
 const timerTick = () => new Promise(r => setTimeout(r, 10));
 
 // Slice the real pure helpers (same technique as submission_inbox_work_evidence).
-const helpers = new Function(source.slice(source.indexOf('function siWorkEvidence('), source.indexOf('function SubmissionInbox('))
+const helpers = new Function(sliceBetween(source, 'function siWorkEvidence(', 'function SubmissionInbox(', { file: 'view_submission_inbox_source.jsx' })
   + '\nreturn { siWorkEvidence, siRoleSwapItems, siResponsesWithRoleSwaps };')();
 
 let SubmissionInbox, roleSwapItem, root, host;

@@ -5,13 +5,14 @@
 // export, so shipped packs went out with most cards in that state.
 
 import { beforeAll, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { loadAlloModule } from './setup.js';
 
 const source = readFileSync('view_export_preview_source.jsx', 'utf8');
-const preflight = new Function(source.slice(source.indexOf('const _BUILDER_STYLE_GALLERY'), source.indexOf('function ExportPreviewView')) + '\nreturn _builderExportPreflight;')();
+const preflight = new Function(sliceBetween(source, 'const _BUILDER_STYLE_GALLERY', 'function ExportPreviewView') + '\nreturn _builderExportPreflight;')();
 
 let pipeline;
 beforeAll(() => {

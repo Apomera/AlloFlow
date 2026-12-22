@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -603,7 +604,7 @@ describe('Adventure Phase 2 Refinements', () => {
       expect(viewSrc).toContain('openAdventureActionVote');
       expect(viewSrc).toContain('adventureState.canStartSequel && (isTeacherMode || !activeSessionCode) && !soloStudentAiOff');
       expect(viewSrc).toContain('theme={theme}');
-      const avSrc = viewSrc.slice(viewSrc.indexOf('function AdventureView'));
+      const avSrc = viewSrc.slice(indexOfOrThrow(viewSrc, 'function AdventureView', { file: 'view_adventure_source.jsx' }));
       expect((avSrc.match(/role="progressbar"/g) || []).length).toBe(5);
     });
   });

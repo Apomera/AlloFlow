@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
 import { loadAlloModule } from './setup.js';
@@ -80,7 +81,7 @@ describe('Host recording ownership', () => {
       abort = vi.fn();
     });
     const src = readFileSync('AlloFlowANTI.txt', 'utf8');
-    const body = src.slice(src.indexOf('const useAudioRecorder ='), src.indexOf('// 4 fluency-assessment functions'));
+    const body = sliceBetween(src, 'const useAudioRecorder =', '// 4 fluency-assessment functions');
     const useRecorder = new Function('React', 'useState', 'useRef', 't', 'warnLog', body + '\nreturn useAudioRecorder;')(
       React, React.useState, React.useRef, k => k, vi.fn());
     const discard = vi.fn();

@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -72,7 +73,7 @@ describe('1. where the recordings are asked for', () => {
 
   it('every recording the panel asks for goes through it; nothing is asked for beside the page alone', () => {
     const src = read('math_fluency_module.js');
-    const panel = src.slice(src.indexOf('  function SymbolRunnerPanel(props) {'), src.indexOf('  function FluencyMazePanel(props) {'));
+    const panel = sliceBetween(src, '  function SymbolRunnerPanel(props) {', '  function FluencyMazePanel(props) {');
     expect(panel.length).toBeGreaterThan(10000);
     for (const file of ["'audio_bank/phonemes.json'", "'audio_bank/letters.json'", "'audio_bank/words.json'", "'word_audio_shards/index.json'", "'word_audio_shards/' + file"]) expect(panel, file).toContain('_srFetchJson(' + file + ')');
     expect(panel).not.toMatch(/[^_A-Za-z]fetch\(\s*'(?:audio_bank|word_audio_shards)/);

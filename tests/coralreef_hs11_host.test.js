@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, afterEach } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import path from 'node:path';
 
 // Round 11: what the real app and other languages do to this tool. Bare test pages never showed these.
@@ -194,7 +195,7 @@ describe('right to left', () => {
   });
   it('leaves the rules with no effect on a left to right page', async () => {
     const css = allCss(await mount());
-    const hs = css.slice(css.indexOf(':where([data-coralreef-root]) :is(h1'));
+    const hs = css.slice(indexOfOrThrow(css, ':where([data-coralreef-root]) :is(h1'));
     const unguarded = hs.split('}').filter((r) => /scaleX\(-1\)|padding-right:22px|direction:ltr/.test(r) && !/\[dir=rtl\]/.test(r));
     expect(unguarded).toEqual([]);
   });

@@ -214,7 +214,7 @@ label.mr-pair { display:inline-flex; align-items:center; gap:.55rem; cursor:poin
 @media (forced-colors:active) {
   #mr-picker [aria-pressed=true], .mr-track [aria-current=step], .mr-listen-btn[aria-pressed=true] { outline:3px solid Highlight; }
   .mr-lang-box, .mr-gloss, .mr-lang-bar select, .mr-lang-cues { border:1px solid CanvasText; }
-  #mr-home-lang:focus-visible, .mr-gloss summary:focus-visible, .mr-listen-btn:focus-visible, .mr-shortcut-opt input:focus-visible { outline:3px solid Highlight; outline-offset:2px; }
+  #mr-home-lang:focus-visible, .mr-gloss summary:focus-visible, .mr-listen-btn:focus-visible, .mr-shortcut-opt input:focus-visible, .mr-copy-note:focus-visible { outline:3px solid Highlight; outline-offset:2px; }
 }
 /* Read-aloud and optional home-language support (offline, zero-network, RTL-safe logical properties). */
 .mr-lang-bar { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem .65rem; margin:.75rem 0 1rem; padding:.55rem .8rem; background:var(--surface); border:1px solid var(--line); border-radius:.6rem; }
@@ -238,6 +238,9 @@ label.mr-pair { display:inline-flex; align-items:center; gap:.55rem; cursor:poin
 .mr-lang-cues { list-style:none; margin:.4rem 0 0; padding:.45rem .6rem; background:var(--surface); border:1px solid var(--line); border-inline-start:3px solid var(--accent); border-radius:.35rem; display:grid; gap:.25rem; font-size:.92rem; }
 .mr-lang-note { margin:.35rem 0 0; color:var(--ink); font-size:.93rem; }
 .mr-lang-badge { margin:.35rem 0 0; color:var(--muted); font-size:.85rem; font-weight:600; }
+.mr-lang-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem .65rem; margin:.5rem 0 0; }
+.mr-copy-note { min-height:2.75rem; padding:.35rem .75rem; border:1px solid var(--line-strong); border-radius:.55rem; background:var(--surface); color:var(--ink); font-size:.9rem; font-weight:650; cursor:pointer; }
+.mr-copy-note:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
 @media (max-width:33rem) {
   .mr-lang-bar select { width:100%; }
 }

@@ -6,6 +6,7 @@
 //    1.02-1.9:1 in light and dark, including the whole Year 1 coaching tip. Pixel readings are in the lightdark report.
 // ECOSYSTEM_LD_FILE=<path> runs against another copy, to show the failure on the old file.
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -57,7 +58,7 @@ describe('Ecosystem notebook: disabled buttons say what turns them on', () => {
 });
 
 describe('Ecosystem Conservation: tints and inks', () => {
-  const region = src.slice(src.indexOf('function renderConservAIPanel'), src.indexOf('// ═══ INQUIRY TAB'));
+  const region = sliceBetween(src, 'function renderConservAIPanel', '// ═══ INQUIRY TAB');
   const setupPanel = (ctx) => [...dom({ tab: 'conserve' }, ctx).querySelectorAll('div')].find((e) => /rgba\(21, ?128, ?61, ?0\.18\)/.test(e.getAttribute('style') || ''));
 
   it('has no pale ink left as a bare colour', () => {

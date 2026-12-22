@@ -4547,9 +4547,12 @@
           }
         };
         var fallbackCopy = function () {
+          var prevFocus = doc && doc.activeElement;
+          var ta = null;
+          var ok = false;
           try {
             if (!doc || typeof doc.createElement !== 'function' || !doc.body) return;
-            var ta = doc.createElement('textarea');
+            ta = doc.createElement('textarea');
             ta.value = payload;
             ta.setAttribute('readonly', '');
             ta.style.position = 'fixed';
@@ -4559,10 +4562,13 @@
             doc.body.appendChild(ta);
             ta.focus();
             ta.select();
-            var ok = typeof doc.execCommand === 'function' && doc.execCommand('copy');
-            doc.body.removeChild(ta);
-            if (ok) done();
-          } catch (_) {}
+            ok = typeof doc.execCommand === 'function' && doc.execCommand('copy');
+          } catch (_) {
+          } finally {
+            if (ta && ta.parentNode) ta.parentNode.removeChild(ta);
+            try { if (prevFocus && prevFocus !== doc.body && typeof prevFocus.focus === 'function') prevFocus.focus(); } catch (_) {}
+          }
+          if (ok) done();
         };
         var nav = (doc.defaultView && doc.defaultView.navigator) || (root && root.navigator);
         if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {

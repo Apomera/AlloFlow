@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -125,8 +126,7 @@ describe('materials come from an absorption table', () => {
   });
 
   it('the room plays that timbre: shelf filters from echoTilt, no made-up low-pass per material', () => {
-    const emitAt = SRC.indexOf('function emitClick()');
-    const emit = SRC.slice(emitAt, SRC.indexOf('// ── Distance estimation challenge ──', emitAt));
+    const emit = sliceBetween(SRC, 'function emitClick()', '// ── Distance estimation challenge ──');
     expect(emit).toContain('var tilt = EchoModel.echoTilt(hitMat);');
     expect(emit).toContain('filter.gain.value = tilt.lowDb;');
     expect(emit).toContain('filterHi.gain.value = tilt.highDb;');

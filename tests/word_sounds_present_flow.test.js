@@ -1,6 +1,7 @@
 // Word Sounds "Present to class" (2026-11-07): every activity projects, the end of an activity moves on in
 // lesson-plan order, and the teacher sets the space between sounds and one speed for every clip.
 import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import {
   SOURCE_PATH, loadModal, mount, unmountAll, presentButton, presenter, click, settle, key, buttonNamed, fullscreenGrants, makeHatItem, act, wait, played,
@@ -21,7 +22,7 @@ async function present(extra = {}) {
 }
 const core = new Function(readFileSync('word_sounds_core.js', 'utf8') + '\nreturn createWordSoundsCore();')();
 const { wsPresentItems } = new Function('WS_CORE', 'React', 'window', 'document',
-  SOURCE.slice(SOURCE.indexOf('    const WS_PRESENT_ACTIVITIES ='), SOURCE.indexOf('    const wsPresentKeyAction =')) +
+  sliceBetween(SOURCE, '    const WS_PRESENT_ACTIVITIES =', '    const wsPresentKeyAction =') +
   '\nreturn { wsPresentItems };')(core, {}, globalThis.window, globalThis.document);
 
 beforeAll(() => { loadModal(); });

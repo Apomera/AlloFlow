@@ -69,7 +69,11 @@
     var m = /[#&]meanings=([^&]*)/.exec(hash || '');
     if (!m) return [];
     var list = [];
-    try { list = JSON.parse(decodeURIComponent(m[1])); } catch (_) { return []; }
+    try {
+      list = JSON.parse(decodeURIComponent(m[1]), function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) { return []; }
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (t) {
       var k = typeof t === 'string' ? t.replace(/\s+/g, ' ').trim() : '';

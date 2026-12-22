@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -163,7 +164,7 @@ describe('AlloBot mobile touch-to-reveal controls and Settings button', () => {
 
   it('removes forced permanent opacity:1 from desktop/web-app/src/index.css and keeps allobot + header deliverables 4-way mirrored and 3-host SRI synced', () => {
     const indexCss = readFileSync('desktop/web-app/src/index.css', 'utf8');
-    const botCssBlock = indexCss.slice(indexCss.indexOf("[data-help-key='bot_sleep_btn']"));
+    const botCssBlock = indexCss.slice(indexOfOrThrow(indexCss, "[data-help-key='bot_sleep_btn']", { file: 'desktop/web-app/src/index.css' }));
     expect(botCssBlock).not.toContain('opacity: 1 !important');
     expect(botCssBlock).not.toContain('top: -12px !important');
 

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 
@@ -112,7 +113,7 @@ describe('in30 item 1: a drive reads the settings as they are NOW', () => {
     expect(m.host.querySelector('.rr-ridealong-state')).toBeTruthy();
   });
   it('source: every d. read in startDriving comes from the merged live object', () => {
-    const body = SRC.slice(SRC.indexOf('var startDriving = useCallback('), SRC.indexOf('_testStartDrivingRef.current = startDriving;'));
+    const body = sliceBetween(SRC, 'var startDriving = useCallback(', '_testStartDrivingRef.current = startDriving;', { file: 'roadready' });
     expect(body).toContain('var d = Object.assign({}, ctxData === rrMountDataRef.current ? (dataRef.current || {}) : (ctxData || {}), rrLivePatchRef.current || {});');
     const reads = Array.from(new Set((body.match(/\bd\.[A-Za-z]+/g) || []))).sort();
     expect(reads).toEqual(['d.calmDrive', 'd.dynamicWeather', 'd.freeExplore', 'd.freeExploreScenario', 'd.freeExploreTrip', 'd.parentRideMode', 'd.rideAlong', 'd.roadTestStage', 'd.rrRetryStation', 'd.worldSeed']);

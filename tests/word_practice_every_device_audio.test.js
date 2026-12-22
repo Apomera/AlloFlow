@@ -6,6 +6,7 @@
 // C:\tmp\mini_app_all\tests\e2e_portable_audio.cjs; this file uses a stand-in
 // Web Audio so the conversion path runs in Node.
 import { beforeEach, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
@@ -107,7 +108,7 @@ describe('Word Practice sounds that play on every device', () => {
   });
 
   it('the Download HTML button converts before building, and says how many could not be converted', () => {
-    const handler = uiSource.slice(uiSource.indexOf("tx('word_practice.download_html', 'Download HTML')"), uiSource.indexOf("tx('word_practice.download_pptx'"));
+    const handler = sliceBetween(uiSource, "tx('word_practice.download_html', 'Download HTML')", "tx('word_practice.download_pptx'");
     const callIdx = handler.search(/media\.everyDeviceAudio\(\s*current\b/);
     expect(callIdx).toBeGreaterThan(-1);
     expect(callIdx).toBeLessThan(handler.indexOf('buildHtml(fileInput'));

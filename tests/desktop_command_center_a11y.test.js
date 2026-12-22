@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 
 const html = fs.readFileSync('desktop/command-center/index.html', 'utf8');
@@ -11,7 +12,7 @@ describe('desktop command center accessibility', () => {
     const select = doc.querySelector('#live-session-mode-select');
     const hint = doc.getElementById(select.getAttribute('aria-describedby'));
     expect(hint.getAttribute('aria-live')).toBe('polite');
-    const section = (a, b) => js.slice(js.indexOf(a), js.indexOf(b, js.indexOf(a)));
+    const section = (a, b) => sliceBetween(js, a, b);
     new Function('$',
       section('const LIVE_SESSION_GUIDANCE =', 'let appFocusIdleTimer') +
       section('function setText(', 'function selectPane(') +

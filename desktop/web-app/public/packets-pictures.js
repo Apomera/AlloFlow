@@ -256,6 +256,8 @@
     return String(value == null ? '' : value).trim().toLowerCase() === 'a4' ? 'a4' : 'letter';
   }
   function escHtml(value) {
+    var _h = root && root.AlloPacketStudioHelpers;
+    if (_h && typeof _h.escHtml === 'function') return _h.escHtml(value);
     return String(value == null ? '' : value)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -426,6 +428,8 @@
 
   function storage() { try { return root.localStorage; } catch (_) { return null; } }
   function safeJsonParse(raw) {
+    var _h = root && root.AlloPacketStudioHelpers;
+    if (_h && typeof _h.safeJsonParse === 'function') return _h.safeJsonParse(raw, { throwOnError: true });
     return JSON.parse(raw, function (k, v) {
       return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
     });
@@ -726,7 +730,8 @@
     say('Copying the picture.');
     var free = function () { button.removeAttribute('aria-disabled'); item.classList.remove('is-busy'); };
     ask(picture.show, COPY_MS, 'file').then(function (file) {
-      if (!file || !file.size || file.size > COPY_MAX) throw new Error('size');
+      var _h = root && root.AlloPacketStudioHelpers;
+      if (_h && typeof _h.isFileWithinLimit === 'function' ? (!file || !file.size || !_h.isFileWithinLimit(file, COPY_MAX)) : (!file || !file.size || file.size > COPY_MAX)) throw new Error('size');
       return store.resizeToDataUri(file, store.LIMITS.pictureSide);
     }).then(function (dataUri) {
       var credit = { title: picture.title, author: picture.author, license: picture.license, licenseUrl: picture.licenseUrl, source: picture.source, sourceUrl: picture.sourceUrl,

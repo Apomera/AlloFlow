@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createHash, webcrypto } from 'node:crypto';
 import JSZip from 'jszip';
@@ -15,7 +16,7 @@ beforeAll(() => {
   new Function('exports','module',readFileSync('vendor/three-r128/three.min.js','utf8'))(exports,{exports});
   THREE = exports;
   const core = readFileSync('stem_lab/stem_tool_geometryworld.js','utf8');
-  const shapeFunction = core.slice(core.indexOf('  function createShapeGeometry('), core.indexOf('  // Format fractional volume for display'));
+  const shapeFunction = sliceBetween(core, '  function createShapeGeometry(', '  // Format fractional volume for display', { file: 'stem_lab/stem_tool_geometryworld.js' });
   makeShape = new Function(shapeFunction+'\nreturn createShapeGeometry;')();
 });
 

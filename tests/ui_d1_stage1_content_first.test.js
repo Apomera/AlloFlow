@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -229,7 +230,7 @@ describe('UI Complexity D1 Stage 1 — content-first resource screen', () => {
     expect(dock).toContain('data-live-dock-run-grid="true"');
     expect(dock).toContain('data-live-dock-guide-grid="true"');
     expect(dock).toContain('data-live-dock-culture-grid="true"');
-    const guideSection = dock.slice(dock.indexOf('data-live-dock-guide-grid="true"'), dock.indexOf('data-live-dock-culture-grid="true"'));
+    const guideSection = sliceBetween(dock, 'data-live-dock-guide-grid="true"', 'data-live-dock-culture-grid="true"', { file: 'view_live_session_dock_source.jsx' });
     expect(guideSection).not.toContain('handleSetShowGroupModalToTrue');
 
     const sessionModal = readFileSync(resolve('view_session_modal_source.jsx'), 'utf8');

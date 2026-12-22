@@ -1,4 +1,5 @@
 import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { isPresentCopy } from './helpers/build_mirrors.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -132,7 +133,7 @@ describe('exact word-list Glossary', () => {
     expect(f.saved[0].data[0].termLanguage).toBe('English');
     expect(f.saved[0].data[0].definitionLanguage).toBe('French');
     const view = readFileSync('view_glossary_source.jsx', 'utf8');
-    const fn = view.slice(view.indexOf('function glossaryFieldLanguage('), view.indexOf('function glossaryHasBaseMetadata('));
+    const fn = sliceBetween(view, 'function glossaryFieldLanguage(', 'function glossaryHasBaseMetadata(');
     const languageFor = new Function('window', fn + '; return glossaryFieldLanguage;')(window);
     expect(languageFor(f.saved[0], f.saved[0].data[0], 'term')).toBe('English');
     expect(languageFor(f.saved[0], f.saved[0].data[0], 'definition')).toBe('French');

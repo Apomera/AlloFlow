@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -15,7 +16,7 @@ if (validatorStart < 0 || validatorEnd < 0) throw new Error('audit schema valida
 // The validators parse with the module's own JSON reviver (declared at the top of the file): the real line.
 const reviverStart = source.indexOf('const _dpSafeJsonReviver = (k, v) =>');
 if (reviverStart < 0) throw new Error('JSON reviver marker missing');
-const reviverSource = source.slice(reviverStart, source.indexOf('\n', reviverStart) + 1);
+const reviverSource = sliceBetween(source, 'const _dpSafeJsonReviver = (k, v) =>', '\n', { file: 'doc_pipeline_source.jsx', includeEnd: true });
 
 const validators = new Function(
   'var SEVERITY_WEIGHTS = { critical: 15, serious: 10, moderate: 5, minor: 2 };'

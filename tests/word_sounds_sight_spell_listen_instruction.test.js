@@ -2,6 +2,7 @@
 // (2026-11-08). The bank's inst_orthography recording says "look at the word and choose the correct
 // spelling"; inst_spelling_bee says "listen to the word and spell it", which is what the learner does.
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 
 const files = ['word_sounds_module.js', 'word_sounds_readiness_contract.js',
@@ -18,7 +19,8 @@ describe('Sight & Spell instruction', () => {
   }
   it('the practice view never shows the word, only a play button', () => {
     const src = readFileSync('word_sounds_module.js', 'utf8');
-    const view = src.slice(src.indexOf('    const OrthographyView = React.memo('), src.indexOf('    const OrthographyView = React.memo(') + 12000);
+    const viewAt = indexOfOrThrow(src, '    const OrthographyView = React.memo(', { file: 'word_sounds_module.js' });
+    const view = src.slice(viewAt, viewAt + 12000);
     expect(view).toContain('ts("word_sounds.hear_word_again") || "Hear Word Again"');
   });
 });

@@ -4,6 +4,7 @@
 // shell by the lane harness; here the button count and the phone CSS are checked in jsdom.
 // STEM_HUB points the suite at a hub copy.
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -86,7 +87,7 @@ describe('phone header action bar', () => {
     const css = document.getElementById('stem-xp-keyframes').textContent;
     const rule = css.split('\n').find((l) => l.startsWith('@media (max-width: 640px)') && l.includes('.stem-lab-actionbar {'));
     expect(rule, 'no 640px action bar rule').toBeTruthy();
-    return rule.slice(rule.indexOf('.stem-lab-actionbar {'), rule.indexOf('}', rule.indexOf('.stem-lab-actionbar {')));
+    return sliceBetween(rule, '.stem-lab-actionbar {', '}');
   };
   // 390 px phone: topbar padding 96 px left (430 px rule) + 12 px right.
   const ROW = 390 - 96 - 12;

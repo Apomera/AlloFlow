@@ -723,7 +723,7 @@ describe('the page as files: the one page that may reach other websites', () => 
   it('has no inline script, no inline style and no inline handler, and nothing to sign in to', () => {
     const doc = page();
     expect(doc.querySelectorAll('style').length).toBe(0);
-    expect([...doc.querySelectorAll('script')].map((script) => script.getAttribute('src'))).toEqual(['packets-page.js', STORE, SCRIPT]);
+    expect([...doc.querySelectorAll('script')].map((script) => script.getAttribute('src'))).toEqual(['packets-page.js', 'packets_studio_helpers.js', STORE, SCRIPT]);
     for (const script of doc.querySelectorAll('script')) {
       expect(script.textContent.trim()).toBe('');
       expect(script.hasAttribute('defer')).toBe(true);
@@ -837,8 +837,9 @@ describe('the page as files: the one page that may reach other websites', () => 
     // The files it says it loads are the files it loads.
     const loaded = [...doc.querySelectorAll('link[rel="stylesheet"], script[src]')].map((node) => node.getAttribute('href') || node.getAttribute('src'));
     expect([...doc.querySelectorAll('#proof-files code')].map((code) => code.textContent)).toEqual(loaded);
-    expect(said('proof-files')).toContain('This page loads seven files, all from this site: the page itself, two stylesheets');
-    expect(1 + loaded.length + 1).toBe(7);
+    // 2026-12-21: eight files (+packets_studio_helpers.js).
+    expect(said('proof-files')).toContain('This page loads eight files, all from this site: the page itself, two stylesheets');
+    expect(1 + loaded.length + 1).toBe(8);
     // The rule is shown word for word by packets-page.js.
     const { window } = new JSDOM(read(PAGE), { runScripts: 'outside-only' });
     window.eval(read('packets-page.js'));
