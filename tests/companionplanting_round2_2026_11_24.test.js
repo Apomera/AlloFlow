@@ -2,6 +2,7 @@
 // experiment bench and the Companions garden view, dead tables removed, 12 px text and 44 px target floors.
 // Fail-first check: CP_TOOL_FILE=C:/tmp/sports_labs_1123/companionplanting/start_r2.js npx vitest run <this file>
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadTool, renderTool, resetStemLab, newStore, makeCtx, React } from './helpers/stem_widgets_smoke_harness.js';
@@ -55,7 +56,7 @@ function extractArray(name) {
     if (ch === ']') { depth--; if (depth === 0) { end = i; break; } }
   }
   // eslint-disable-next-line no-new-func
-  return new Function('__alloT', 'return ' + SOURCE.slice(SOURCE.indexOf('[', start), end + 1))((k, t) => t);
+  return new Function('__alloT', 'return ' + SOURCE.slice(indexOfOrThrow(SOURCE, '[', { from: start }), end + 1))((k, t) => t);
 }
 
 afterEach(() => { vi.restoreAllMocks(); });

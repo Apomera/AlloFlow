@@ -1397,9 +1397,12 @@
     a.download = file.name;
     a.hidden = true;
     doc.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(function () { revokeDownloadUrl(url); }, 60000);
+    try {
+      a.click();
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      window.setTimeout(function () { revokeDownloadUrl(url); }, 60000);
+    }
   }
   function shareableFile(file) {
     if (!file || typeof window.File !== 'function' || !navigator || typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return null;

@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab, React, ReactDOMClient } from './helpers/stem_widgets_smoke_harness.js';
 import { runIsolatedAxe } from './helpers/isolated_axe_harness.js';
@@ -537,7 +538,7 @@ describe('keyboard', () => {
 
 describe('source rules', () => {
   const src = readFileSync(TOOL, 'utf8');
-  const a = src.indexOf('// ── Who eats whom'), b = src.indexOf('function ScienceSection(props)');
+  const a = indexOfOrThrow(src, '// ── Who eats whom'), b = indexOfOrThrow(src, 'function ScienceSection(props)');
   const block = src.slice(a, b);
   it('stays ES5, plain English, and keyed under fw_', () => {
     expect(a).toBeGreaterThan(0);

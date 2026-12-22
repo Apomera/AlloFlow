@@ -680,7 +680,7 @@
         if (base.z != null) base.z &= ~8;
         return json;
       };
-      var done = function (level) { return { payload: JSON.parse(packed()), truncated: level > 0, level: level }; };
+      var done = function (level) { return { payload: JSON.parse(packed(), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }), truncated: level > 0, level: level }; };
       var fits = function () { return utf8Encode(packed()).length <= MAX_QR_PLAINTEXT; };
       var fitsScan = function () { return utf8Encode(packed()).length <= SCAN_QR_PLAINTEXT; };
       var wording = function (i, timed) { return [ids[i], rows[i][0], rows[i][1], rows[i][2]].concat(timed ? [rows[i][3]] : []); };

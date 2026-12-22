@@ -7,10 +7,11 @@
 //    it off is done, and never before: it shows the bike's state, not which tool the step needs.
 // BIKELAB_SRC points the suite at another copy for the fail-first check.
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 
 const src = readFileSync(process.env.BIKELAB_SRC || 'stem_lab/stem_tool_bikelab.js', 'utf8').replace(/\r\n/g, '\n');
-const cut = (from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a + 1); if (a < 0 || b < 0) throw new Error('anchors missing: ' + from); return src.slice(a, b); };
+const cut = (from, to) => sliceBetween(src, from, to);
 const h = (tag, props, ...kids) => ({ tag, props: props || {}, kids: kids.flat(Infinity).filter((k) => k != null && k !== false) });
 const all = (nodes, pred, out = []) => { for (const n of [].concat(nodes)) if (n && n.tag) { if (pred(n)) out.push(n); all(n.kids, pred, out); } return out; };
 

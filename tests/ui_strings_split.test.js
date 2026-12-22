@@ -1,6 +1,7 @@
 // ui_strings split (2026-11-17): the app boots from ui_strings_core.js and loads
 // ui_strings_stem.js with STEAM Lab. ui_strings.js stays the full source of truth.
 import { describe, it, expect } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { isDeepStrictEqual } from 'node:util';
@@ -34,7 +35,7 @@ describe('derived files', () => {
 
 // ── runtime loader ─────────────────────────────────────────────────────────────
 const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
-const slice = (from, to) => { const a = anti.indexOf(from), b = anti.indexOf(to, a); if (a < 0 || b < 0) throw Error('missing ' + from); return anti.slice(a, b); };
+const slice = (from, to) => sliceBetween(anti, from, to);
 const SOURCE = slice('// __ALLO_UI_STRINGS_IDB_BEGIN__', 'const _scheduleRemoteStringsRefresh');
 
 function fakeIndexedDB(initial) {

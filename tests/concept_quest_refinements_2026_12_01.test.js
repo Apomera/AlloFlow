@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import { loadAlloModule } from './setup.js';
@@ -229,9 +230,7 @@ describe('Live Teacher, Student, Launch, LAN redaction, and Practice Games polic
     loadAlloModule('view_quiz_module.js');
 
     const src = fs.readFileSync('teacher_source.jsx', 'utf8');
-    const start = src.indexOf('const StudentConceptQuestOverlay =');
-    const end = src.indexOf('// Leaf writes keep simultaneous teammates', start);
-    const compiled = babel.transformSync(src.slice(start, end), {
+    const compiled = babel.transformSync(sliceBetween(src, 'const StudentConceptQuestOverlay =', '// Leaf writes keep simultaneous teammates'), {
       plugins: [['@babel/plugin-transform-react-jsx', { useBuiltIns: false }]],
       babelrc: false,
       configFile: false,

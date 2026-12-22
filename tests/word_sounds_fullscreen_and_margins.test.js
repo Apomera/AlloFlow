@@ -4,6 +4,7 @@
 // Sounds printout carries its own 0.6in margin on every page, so the print
 // dialog's "Margins: None" cannot put the sheet on the paper's edge.
 import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -246,7 +247,7 @@ describe('print margins do not depend on the print dialog', () => {
     expect(L.WS_PRINT_CSS).not.toMatch(/@page\{margin:0\.5in\}/);
     expect((L.WS_PRINT_CSS.match(/@page/g) || []).length).toBe(1);
     const css = L.WS_PRINT_MARGIN_CSS;
-    const at = css.indexOf('@media print{');
+    const at = indexOfOrThrow(css, '@media print{');
     const screen = css.slice(0, at), print = css.slice(at);
     // On screen the wrapper is plain blocks and the spacers are gone.
     expect(screen).toContain('.ws-pg-top,.ws-pg-bottom{display:none}');

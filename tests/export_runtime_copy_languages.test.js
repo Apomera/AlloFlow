@@ -4,6 +4,7 @@
 // en/es/fr/pt/ar/zh catalog in doc_pipeline_source.jsx. Uses the real
 // generateFullPackHTML.
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -18,9 +19,7 @@ let pipeline;
 let loadPlugin;
 
 function inlineEnglish() {
-  const a = pipelineSource.indexOf('const _runtimeCopyCatalog = ') + 'const _runtimeCopyCatalog = '.length;
-  const b = pipelineSource.indexOf('\n      const _runtimeLanguage', a);
-  return new Function('return ' + pipelineSource.slice(a, b).trim().replace(/;$/, ''))().en;
+  return new Function('return ' + sliceBetween(pipelineSource, 'const _runtimeCopyCatalog = ', '\n      const _runtimeLanguage').slice('const _runtimeCopyCatalog = '.length).trim().replace(/;$/, ''))().en;
 }
 function catalogFromModule() {
   const win = {};

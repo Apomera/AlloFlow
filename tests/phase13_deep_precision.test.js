@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -237,9 +238,9 @@ describe('Phase 13 Delivery — 4-way mirror & 3-host SRI parity', () => {
     const ANCHOR = 'const _alloBrowserDeliveryManifest = (() => {\n  const manifest = ';
     for (const host of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
       const src = read(host);
-      const start = src.indexOf(ANCHOR);
+      const start = indexOfOrThrow(src, ANCHOR);
       const jsonStart = start + ANCHOR.length;
-      const lineEnd = src.indexOf(';\n', jsonStart);
+      const lineEnd = indexOfOrThrow(src, ';\n', { from: jsonStart });
       const manifest = JSON.parse(src.slice(jsonStart, lineEnd));
       const { releaseId, ...body } = manifest;
       expect(crypto.createHash('sha256').update(canonical(body)).digest('hex'), host).toBe(releaseId);

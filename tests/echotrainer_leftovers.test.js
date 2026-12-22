@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
@@ -19,7 +20,7 @@ const SRC = fs.readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
 const box = (() => { const b = { console: { log() {}, warn() {}, error() {} } }; b.window = b; vm.runInNewContext(SRC, b); return b; })();
 const M = box.__alloEchoNavModel;
 const NORTH = -Math.PI / 2;
-const between = (from, to) => { const a = SRC.indexOf(from); const b = SRC.indexOf(to, a + 1); if (a < 0 || b < 0) throw new Error('anchors missing: ' + from); return SRC.slice(a, b); };
+const between = (from, to) => sliceBetween(SRC, from, to);
 
 describe('2D Echo Vision lights only what the click can reach', () => {
   it('every lit point is the first thing along its ray, and the old ring rule lit points behind walls', () => {

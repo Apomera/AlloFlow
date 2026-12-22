@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -30,7 +31,7 @@ function pcm(seed) {
 }
 const PCM = [pcm(1100), pcm(2200), pcm(3300)];
 const WAV = PCM.map(bytes => 'data:audio/wav;base64,' + bytes.toString('base64'));
-const sourcePayload = source => Buffer.from(source.slice(source.indexOf(',') + 1), 'base64');
+const sourcePayload = source => Buffer.from(source.slice(indexOfOrThrow(source, ',') + 1), 'base64');
 function fixture({ annotations = false, sounds = true, sentence = false } = {}) {
   return { title: 'Playback capacity', language: 'English', words: [{ id: 'answer', word: ANSWER, termLanguage: 'English', definitionLanguage: 'English', definition: 'A clue that does not reveal the word.',
     wordAudio: WAV[0], phonemes: sounds ? [{ label: 'a', audio: WAV[1] }, { label: 'b', audio: WAV[2] }] : [],

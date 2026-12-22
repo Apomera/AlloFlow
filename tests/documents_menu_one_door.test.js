@@ -7,6 +7,7 @@
 // so Document Builder is the one door and the format is chosen in the Builder header.
 // ALLO_HEADER_CANDIDATE / ALLO_ANTI_CANDIDATE point at other copies for the fail-first check.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -231,7 +232,7 @@ describe('the finished-resource bar has a Documents button', () => {
   it('sits beside Maximize, for the roles that have the menu, and opens the same menu', () => {
     expect(anti.split('data-output-documents-toggle').length - 1).toBe(1);
     const at = anti.indexOf('data-output-documents-toggle');
-    const line = anti.slice(anti.lastIndexOf('\n', at), anti.indexOf('</button>', at));
+    const line = anti.slice(anti.lastIndexOf('\n', at), indexOfOrThrow(anti, '</button>', { from: at }));
     const gate = anti.slice(anti.lastIndexOf('{', anti.lastIndexOf('\n', at) - 1), at);
     expect(gate).toContain('{isTeacherMode && generatedContent && (');
     expect(line).toContain('onClick={handleToggleShowExportMenu}');
@@ -247,7 +248,7 @@ describe('the finished-resource bar has a Documents button', () => {
     expect(maximize - at, 'right before Maximize').toBeLessThan(1400);
     // 21b28ef641 lengthened the Maximize gate (Lesson Map clause + comment), so pin adjacency directly:
     // the only button between the Documents toggle and the Maximize label is Maximize itself.
-    const between = anti.slice(anti.indexOf('</button>', at), maximize);
+    const between = anti.slice(indexOfOrThrow(anti, '</button>', { from: at }), maximize);
     expect((between.match(/<button\b/g) || []).length, 'no other control between Documents and Maximize').toBe(1);
   });
 });

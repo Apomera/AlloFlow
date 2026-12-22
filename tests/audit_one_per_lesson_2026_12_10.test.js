@@ -1,13 +1,14 @@
 // Lesson Audit: reviewers see the whole lesson, the rating stays steady, a check that did not run is
 // shown, and a re-run replaces the lesson's earlier audit, which can be brought back (2026-12-10).
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const read = (file) => readFileSync(resolve(process.cwd(), file), 'utf8');
 const dispatcher = read('generate_dispatcher_source.jsx');
-const h = new Function(dispatcher.slice(0, dispatcher.indexOf('const handleGenerate')) + `
+const h = new Function(dispatcher.slice(0, indexOfOrThrow(dispatcher, 'const handleGenerate')) + `
   return { replaceLessonAudit, isSameLessonAudit, shareAuditBudget, buildAuditPriorNotes, normalizeStandardsDimension };`)();
 
 const audit = (id, ids, extra = {}) => ({ id, type: 'alignment-report', data: { comprehensive: { auditScope: { includedArtifactIds: ids }, ...extra } } });
@@ -65,8 +66,7 @@ describe('what the reviewers see', () => {
   });
 
   it('reviewers may say there is nothing to fix', () => {
-    const start = dispatcher.indexOf('const vocabTask ='), end = dispatcher.indexOf('await Promise.all([vocabTask');
-    expect(dispatcher.slice(start, end)).not.toMatch(/array of [1-9]-\d/);
+    expect(sliceBetween(dispatcher, 'const vocabTask =', 'await Promise.all([vocabTask')).not.toMatch(/array of [1-9]-\d/);
   });
 });
 

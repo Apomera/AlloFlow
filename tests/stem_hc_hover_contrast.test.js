@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -78,7 +79,7 @@ const CHAIN = ':not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h)';
 
 // Every double-quoted style text in the file that holds a hover rule.
 const hoverRules = (src) => src.split('\n').filter((line) => line.includes('#hc-h') && line.includes('st.textContent')).flatMap((line) => {
-  const a = line.indexOf('"'), b = line.lastIndexOf('"');
+  const a = indexOfOrThrow(line, '"'), b = line.lastIndexOf('"');
   return JSON.parse(line.slice(a, b + 1)).split('}').filter((r) => r.includes('#hc-h'));
 });
 

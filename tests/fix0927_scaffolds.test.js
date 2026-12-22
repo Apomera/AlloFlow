@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -246,8 +247,7 @@ describe('Mastery Check grading uses the session scaffold, counts drafts and rep
 
   it('keeps a draft and rubric on the selected copy when two imports reuse an id', async () => {
     const source = fs.readFileSync('AlloFlowANTI.txt', 'utf8');
-    const api = new Function('window', source.slice(source.indexOf('// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY'),
-      source.indexOf('// END ALLO_ARTIFACT_INSTANCE_IDENTITY')) + '\nreturn window.AlloArtifactIdentity;')({ crypto });
+    const api = new Function('window', sliceBetween(source, '// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY', '// END ALLO_ARTIFACT_INSTANCE_IDENTITY') + '\nreturn window.AlloArtifactIdentity;')({ crypto });
     const [first, second] = api.normalizeArtifactInstanceIds([{ ...A }, { ...B, id: A.id }]);
     const key = api.getArtifactResponseId(second);
     const h = gradingHost({ session: { isOpen: false }, active: second, history: [first, second], result: { status: 'mastery', rawScore: 93 } });

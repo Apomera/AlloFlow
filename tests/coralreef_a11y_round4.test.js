@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import { loadTool, resetStemLab, React, ReactDOMClient } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -145,8 +146,7 @@ describe('fix 1b: buttons that turn themselves off or leave the page hand focus 
 
   it('dive navigator buttons that turn themselves off (Clear selection, Stop swimming) hand focus on', () => {
     const src = fs.readFileSync(TOOL, 'utf8');
-    const start = src.indexOf('  function DiveNavigator(props) {');
-    const body = src.slice(start, src.indexOf('  function DiveHabitatTrail(props) {', start));
+    const body = sliceBetween(src, '  function DiveNavigator(props) {', '  function DiveHabitatTrail(props) {');
     expect(body.length).toBeGreaterThan(1000);
     expect(body.includes('var a11yNavCall = call;')).toBe(true);
     expect(body.includes("document.querySelectorAll('[data-dive-navigation] [role=group] button')")).toBe(true);

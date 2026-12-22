@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab, React, ReactDOMClient } from './helpers/stem_widgets_smoke_harness.js';
 
@@ -51,9 +52,9 @@ const click = async (el) => { expect(el, 'control exists').toBeTruthy(); await a
 // One CSS rule body from the tool source, for an exact selector.
 function rule(selector) {
   const needle = '[data-coralreef-root] ' + selector + '{';
-  const at = SOURCE.indexOf(needle);
+  const at = indexOfOrThrow(SOURCE, needle);
   expect(at, 'rule exists: ' + selector).toBeGreaterThanOrEqual(0);
-  return SOURCE.slice(at + needle.length, SOURCE.indexOf('}', at));
+  return SOURCE.slice(at + needle.length, indexOfOrThrow(SOURCE, '}', { from: at }));
 }
 const OWN_SHAPE = 'aspect-ratio:960/630';
 const lum = (hex) => {

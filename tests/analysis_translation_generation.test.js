@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { loadAlloModule } from './setup.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -241,10 +242,10 @@ describe('output-language passage added after the check', () => {
 
   it('names the language in the app language when the language names are available', async () => {
     const extras = readFileSync(resolve(process.cwd(), 'module_scope_extras_source.jsx'), 'utf8');
-    const from = extras.indexOf('const getSpeechLangCode = ');
+    const from = indexOfOrThrow(extras, 'const getSpeechLangCode = ');
     const before = { extras: window.AlloModules.ModuleScopeExtras, pipeline: window.AlloModules.TextPipelineHelpers, flag: window.AlloModules.TextPipelineHelpersModule };
     try {
-      window.AlloModules.ModuleScopeExtras = { getSpeechLangCode: new Function(extras.slice(from, extras.indexOf('const languageToTTSCode', from)) + '\nreturn getSpeechLangCode;')() };
+      window.AlloModules.ModuleScopeExtras = { getSpeechLangCode: new Function(extras.slice(from, indexOfOrThrow(extras, 'const languageToTTSCode', { from })) + '\nreturn getSpeechLangCode;')() };
       delete window.AlloModules.TextPipelineHelpersModule;
       loadAlloModule('text_pipeline_helpers_module.js');
       const f = fixture(report(), { addToast: vi.fn(), appLanguage: 'French', currentUiLanguage: 'French' });

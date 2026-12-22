@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -133,9 +134,7 @@ describe('Export Parity Wave 8 — CSV Safety, Sandboxed Print Fallbacks, STEM L
       expect(src).toContain('openSafePopup: function (html, fallbackFilename, opts)');
 
       // Extract and execute the two helpers in an isolated VM context
-      const start = src.indexOf('buildPrintableHtml: function (opts)');
-      const end = src.indexOf('// renderer.dispose() frees GPU objects', start);
-      const snippet = '({ ' + src.slice(start, end).trim().replace(/,\s*$/, '') + ' })';
+      const snippet = '({ ' + sliceBetween(src, 'buildPrintableHtml: function (opts)', '// renderer.dispose() frees GPU objects').trim().replace(/,\s*$/, '') + ' })';
       let clickedDownload = '';
       const fakeDoc = {
         documentElement: { lang: 'ar', dir: 'rtl' },

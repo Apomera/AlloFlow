@@ -13,6 +13,11 @@
     if (sh && typeof sh.isFileWithinLimit === 'function') return sh.isFileWithinLimit(file, maxBytes);
     return !!(file && typeof file.size === 'number' && Number.isFinite(file.size) && file.size >= 0 && file.size <= maxBytes);
   };
+  const csvCell = v => {
+    const s = v == null ? '' : String(v);
+    const safe = /^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s) ? "'" + s : s;
+    return '"' + safe.replace(/"/g, '""') + '"';
+  };
   const practiceOnly = document.documentElement.hasAttribute('data-rehearsal-only');
   const $ = id => document.getElementById(id);
   const all = selector => Array.from(document.querySelectorAll(selector));
@@ -1010,7 +1015,7 @@
   on('season', drawNorms, 'change');
   on('makeup-list', () => {
     const s = T.summary(db, season());
-    const list = ['code,site', ...s.makeup.map(r => r.code + ',' + r.site)];
+    const list = ['code,site', ...s.makeup.map(r => [r.code, r.site].map(csvCell).join(','))];
     download(list.join('\r\n'), 'RTI-restricted-makeup-' + db.config.study + '-' + db.config.measure + '-' + F.seasons[season()] + '.csv', 'text/csv');
     notify('Possible makeup codes only. Keep the full roster as the denominator and check local permission first.');
   });
@@ -1051,8 +1056,7 @@
       rows.push([db.config.study, sites.get(r.code), r.code, f.grade, f.measure, f.unit, r.date, r.letter, r.fp, rowPurpose(r),
         r.score, r.attempted, r.correct, r.seconds, r.condition, held.get(r.sid) || '', ref ? ref.version : '', ref ? T.band(ref, r) : '']);
     });
-    const quote = v => '"' + String(v).replace(/"/g, '""') + '"';
-    download(rows.map(row => row.map(quote).join(',')).join('\r\n'), 'RTI-restricted-scores-' + db.config.study + '-' + db.config.measure + '.csv', 'text/csv');
+    download(rows.map(row => row.map(csvCell).join(',')).join('\r\n'), 'RTI-restricted-scores-' + db.config.study + '-' + db.config.measure + '.csv', 'text/csv');
     notify('Staff export includes coded student data across all windows. Keep it restricted.');
   });
   function heading(title) {
@@ -1810,7 +1814,7 @@
     const site = new Map(db.roster.map(r => [r.code, r.site]));
     const rows = [['code', 'site', 'first', 'second', 'date_' + 'ABC'[i], 'date_' + s.letter, 'status'],
       ...s.rows.map(r => [r.code, site.get(r.code), r.first, r.second, r.anchor, r.probe, r.status])];
-    download(rows.map(r => r.join(',')).join('\r\n'), 'RTI-restricted-order-' + db.config.study + '-' + db.config.measure + '-' + F.seasons[i] + '.csv', 'text/csv');
+    download(rows.map(r => r.map(csvCell).join(',')).join('\r\n'), 'RTI-restricted-order-' + db.config.study + '-' + db.config.measure + '-' + F.seasons[i] + '.csv', 'text/csv');
     notify('Order list prepared for staff. Keep it separate from student materials.');
   });
   on('alternate-zip', () => {

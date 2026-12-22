@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { transformSync } from '@babel/core';
@@ -34,13 +35,13 @@ it('keeps navigation available on failure, honors synchronization and shows teac
   vi.stubGlobal('AlloModules', {});
   vi.stubGlobal('__alloModuleRegistry', { ResourceContext: { status: 'failed' } });
   vi.stubGlobal('__alloLazyResourceContext', vi.fn());
-  const start = host.indexOf('// MODULE_GATE_WATCH_START');
-  const gate = host.slice(start, host.indexOf('\n})();', start) + 6);
+  const start = indexOfOrThrow(host, '// MODULE_GATE_WATCH_START');
+  const gate = host.slice(start, indexOfOrThrow(host, '\n})();', { from: start }) + 6);
   const section = name => {
-    const pos = host.indexOf('moduleKey="ResourceContext.' + name + '"');
+    const pos = indexOfOrThrow(host, 'moduleKey="ResourceContext.' + name + '"');
     const gateLine = host.lastIndexOf('\n', pos);
     return host.slice(host.lastIndexOf('\n', gateLine - 1) + 1,
-      host.indexOf(')}', host.indexOf('</CDNModuleGate>', pos)) + 2);
+      indexOfOrThrow(host, ')}', { from: indexOfOrThrow(host, '</CDNModuleGate>', { from: pos }) }) + 2);
   };
   const resource = { id: 'a', type: 'timeline', lessonPath: { seed: { kind: 'topic', text: 'Rivers' } } };
   const props = {

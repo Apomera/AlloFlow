@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
@@ -282,9 +283,7 @@ describe('Wave 33 Pass 3 - FullPackRunView, FabStack, CanvasRecoveryDialog, Info
     // Template-string contract for main_resources_wave20_2026_11_20.test.js
     expect(src).toContain('className={`shrink-0 min-h-11 rounded-md border border-indigo-300');
     // Exact 3 needsStorageApproval occurrences in error branch
-    const errStart = src.indexOf("canvasRecoveryDialogMode === 'error'");
-    const choiceStart = src.indexOf("canvasRecoveryDialogMode === 'choice'");
-    const errSlice = src.slice(errStart, choiceStart);
+    const errSlice = sliceBetween(src, "canvasRecoveryDialogMode === 'error'", "canvasRecoveryDialogMode === 'choice'");
     expect((errSlice.match(/needsStorageApproval/g) || []).length).toBe(3);
     expect(errSlice).not.toContain("canvasRecoveryErrorCode === 'allo/approval-required'");
     // Hardening checks

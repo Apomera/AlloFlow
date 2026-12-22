@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { presentCopies } from './helpers/build_mirrors.js';
@@ -61,7 +62,7 @@ describe('the five source actions share one name everywhere', () => {
   it('the new names are registered in all four string files and ship in the built modules', () => {
     for (const file of COPIES('ui_strings.js')) {
       const raw = read(file);
-      const strings = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+      const strings = JSON.parse(raw.slice(indexOfOrThrow(raw, '{'), raw.lastIndexOf('}') + 1));
       expect(strings.input.find_online, file).toBe('Find online');
       expect(strings.input.reading_catalog, file).toBe('Reading catalog');
       expect(strings.sidebar.source_ways_in_hint_named, file).toContain('Find online, Reading catalog');

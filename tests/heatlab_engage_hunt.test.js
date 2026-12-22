@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   React, ReactDOMClient, loadTool, makeCtx, resetStemLab,
@@ -11,9 +12,7 @@ const FILE = process.env.HEATLAB_SRC || 'stem_lab/stem_tool_heatlab.js';
 const SRC = fs.readFileSync(FILE, 'utf8');
 const MATERIALS = (() => {
   const mark = 'var MATERIALS = [';
-  const a = SRC.indexOf(mark);
-  const b = SRC.indexOf('\n  ];', a);
-  return new Function('return ' + SRC.slice(a + mark.length - 1, b) + '\n  ]')();
+  return new Function('return ' + sliceBetween(SRC, mark, '\n  ];').slice(mark.length - 1) + '\n  ]')();
 })();
 let cfg, host, root, previousAct, reduce, frames, mqListeners, texts, ops;
 vi.setConfig({ testTimeout: 120000 });

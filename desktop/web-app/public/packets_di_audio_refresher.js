@@ -280,7 +280,7 @@
       + '<script type="application/json" id="chain-data">' + payloadJson + '</script>\n'
       + '<script>\n'
       + '(function(){\n'
-      + '  var data = JSON.parse(document.getElementById("chain-data").textContent);\n'
+      + '  var data = JSON.parse(document.getElementById("chain-data").textContent, function(k, v){ return (k === "__proto__" || k === "constructor" || k === "prototype") ? undefined : v; });\n'
       + '  var slow = false, idx = 1, tries = 0, firstTryOk = 0, records = [], startedAt = new Date().toISOString();\n'
       + '  var $ = function(id){ return document.getElementById(id); };\n'
       + '  function pickVoice(){\n'

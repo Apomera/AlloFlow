@@ -4,6 +4,7 @@
 // Speech Setup / Dictation Source Studio, School Rewards, Communications Studio,
 // and Admin / Leadership Hub.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -156,7 +157,7 @@ describe('Wave H Resource Clarity, Reading Settings, Privacy/Mic Safety & Help M
 
     // Load help_strings.js & verify every static Wave H help key is registered (>20 chars)
     const hsRaw = readFileSync(resolve(process.cwd(), 'help_strings.js'), 'utf8');
-    const hsObj = vm.runInNewContext('(' + hsRaw.slice(hsRaw.indexOf('{'), hsRaw.lastIndexOf('}') + 1) + ')');
+    const hsObj = vm.runInNewContext('(' + hsRaw.slice(indexOfOrThrow(hsRaw, '{'), hsRaw.lastIndexOf('}') + 1) + ')');
     for (const srcFile of WAVE_H_SOURCES) {
       const txt = readFileSync(resolve(process.cwd(), srcFile), 'utf8');
       const untyped = txt.match(/<button\b(?![^>]*\btype=)/g) || [];

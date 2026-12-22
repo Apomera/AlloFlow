@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -45,7 +46,7 @@ const unsafe = (rule) => {
 
 // Every string literal holding an id-chain rule, whichever way the block assembles its text.
 const rulesIn = (src) => src.split('\n').filter((line) => line.includes('#hc-k')).flatMap((line) => {
-  const a = line.indexOf('"'), b = line.lastIndexOf('"');
+  const a = indexOfOrThrow(line, '"'), b = line.lastIndexOf('"');
   return JSON.parse(line.slice(a, b + 1)).split('}').filter(Boolean);
 });
 

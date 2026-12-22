@@ -7,10 +7,11 @@
 // fullscreen stretched the canvases).
 // BIKELAB_SRC points the suite at another copy for the fail-first check.
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { readFileSync } from 'node:fs';
 
 const src = readFileSync(process.env.BIKELAB_SRC || 'stem_lab/stem_tool_bikelab.js', 'utf8').replace(/\r\n/g, '\n');
-const cut = (from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a + 1); if (a < 0 || b < 0) throw new Error('anchors missing: ' + from); return src.slice(a, b); };
+const cut = (from, to) => sliceBetween(src, from, to);
 const model = () => new Function('window', cut('  var BIKES = [', '  // SECTION 3').replace(/\n[^\n]*$/, '') +
   '\nreturn { BIKES, TERRAINS, brakingStop, sandboxStep, SANDBOX_DT, REACTION_TRIALS, REACTION_MIN_MS, REACTION_TIMEOUT_MS, reactionWaitMs, reactionCounted, reactionSummary, reactionCompare };')({});
 const pictures = () => new Function(cut('  var REPAIR_JOBS = [', '  // SECTION 4').replace(/\n[^\n]*$/, '') +
@@ -163,7 +164,7 @@ describe('Sandbox: coasting to a stop', () => {
 describe('leftovers', () => {
   it('a hostile Bike Fit save falls back to the defaults instead of drawing NaN', () => {
     const v = view('BikeFit', 'BrakingPhysics');
-    const fitNum = new Function(v.slice(v.indexOf('var fitNum = '), v.indexOf('var heightState')) + '\nreturn fitNum;')();
+    const fitNum = new Function(sliceBetween(v, 'var fitNum = ', 'var heightState') + '\nreturn fitNum;')();
     expect(fitNum('abc', 105, 210, 170)).toBe(170); expect(fitNum(400, 45, 100, 78)).toBe(78); expect(fitNum({}, 45, 100, 78)).toBe(78);
     expect(fitNum('150', 105, 210, 170)).toBe(150);
     expect(v).toContain('useState(fitNum(d.fitHeightCm, 105, 210, 170))');

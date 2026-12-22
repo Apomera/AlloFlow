@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
@@ -113,9 +114,7 @@ describe('Wave 16A: Live Glossary Edit Mode, Flashcard Edit Drawer, Undo Toast &
 
   it('maintains WCAG >= 4.5:1 contrast and active stress-button distinction across warm, dark, highContrast, .theme-dark, and .theme-contrast in Chromium', async () => {
     const viewMod = readFileSync('view_glossary_module.js', 'utf8');
-    const startIdx = viewMod.indexOf('var GLOSSARY_HOVER_CSS = [');
-    const endIdx = viewMod.indexOf("].join('\\n');", startIdx);
-    const viewCss = new Function('return ' + viewMod.slice(startIdx + 'var GLOSSARY_HOVER_CSS = '.length, endIdx + "].join('\\n')".length))();
+    const viewCss = new Function('return ' + sliceBetween(viewMod, 'var GLOSSARY_HOVER_CSS = [', "].join('\\n');", { includeEnd: true }).slice('var GLOSSARY_HOVER_CSS = '.length, -1))();
     const appStyles = readFileSync('app_styles_source.jsx', 'utf8');
     const rtTokens = appStyles.split(/\r?\n/).filter(l => /^\s*\[data-reading-theme="(?:warm|dark|highContrast)"\]\s*\{.*\}\s*$/.test(l)).join('\n');
 

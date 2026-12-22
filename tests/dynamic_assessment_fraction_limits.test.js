@@ -2,12 +2,12 @@
 // A compare item could also name only one fraction, leaving the student to compare against whatever was on screen.
 // DA_SRC points the suite at another copy for the fail-first check.
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { describe, expect, it } from 'vitest';
 
 const src = readFileSync(process.env.DA_SRC || 'dynamic_assessment_module.js', 'utf8');
-const a = src.indexOf('function sanitizeManipulativePreset('), b = src.indexOf('// Phase 3', a);
-const sanitize = new Function(src.slice(a, b) + ';return sanitizeManipulativePreset;')();
-const title = (() => { const c = src.indexOf('function defaultManipulativeTitle('); const d = src.indexOf('\n  }\n', c); return new Function(src.slice(c, d) + '\n  }\n;return defaultManipulativeTitle;')(); })();
+const sanitize = new Function(sliceBetween(src, 'function sanitizeManipulativePreset(', '// Phase 3') + ';return sanitizeManipulativePreset;')();
+const title = new Function(sliceBetween(src, 'function defaultManipulativeTitle(', '\n  }\n') + '\n  }\n;return defaultManipulativeTitle;')();
 
 describe('Dynamic Assessment fraction limits match the tool', () => {
   it.each([[24, 24, 20, 20], [21, 25, 20, 20], [20, 20, 20, 20], [3, 4, 3, 4]])('%i/%i becomes %i/%i', (n, d, wantN, wantD) => {

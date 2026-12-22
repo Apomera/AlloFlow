@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -630,7 +631,7 @@ describe('Phase 7 enhancements across Waves 1–4', () => {
         const body = prompt.split(tag + ':\n')[1];
         expect(body.startsWith('<UNTRUSTED_' + tag + '>\n')).toBe(true);
         expect(body).toContain('\n</UNTRUSTED_' + tag + '>');
-        return body.slice(('<UNTRUSTED_' + tag + '>\n').length, body.indexOf('\n</UNTRUSTED_' + tag + '>'));
+        return body.slice(('<UNTRUSTED_' + tag + '>\n').length, indexOfOrThrow(body, '\n</UNTRUSTED_' + tag + '>'));
       };
       expect(() => JSON.parse(fencedJson(prepPrompt, 'EDIT_REQUEST_JSON'))).not.toThrow();
 

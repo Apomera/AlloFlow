@@ -4,6 +4,7 @@
 // Phase 3: School Wi-Fi lazy-loading (Life Skills & Sound Check), opt-in packets-open-sw.js offline launcher, optional vault locks on Class & Results
 // Phase 4: Class Mailbox variant media deduplication, Adventure Choice rationale Cite pills + Developing revision target, & 4-copy mirror parity
 import { afterEach, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createHash, webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -228,8 +229,7 @@ describe('Phase 4 — Class Mailbox Media Deduplication, Adventure Citations & M
     expect(Object.keys(require('../packets_class_mailbox.js'))).toEqual(['connect', 'open']);
     const gs = read('apps_script/session_mailbox/Code.gs');
     const fixture = read('tests/class_mailbox_submission_pickup.test.js');
-    const from = fixture.indexOf('function makeSandbox('), to = fixture.indexOf('const PACK = ', from);
-    const makeSandbox = new Function('gsSource', 'expect', fixture.slice(from, to) + '; return makeSandbox;')(gs, expect);
+    const makeSandbox = new Function('gsSource', 'expect', sliceBetween(fixture, 'function makeSandbox(', 'const PACK = ') + '; return makeSandbox;')(gs, expect);
     const box = makeSandbox();
     const url = 'https://script.google.com/a/macros/example.test/s/synthetic-id_22/exec';
     const calls = [];

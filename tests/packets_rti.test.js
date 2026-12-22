@@ -850,4 +850,35 @@ describe('Packets RTI fixed forms', () => {
     expect(html).not.toMatch(/<form\b|<script(?! src)|\son\w+=/);
     expect(path.basename(p.pages.find(s => s.includes('rti')))).toBe('packets-rti.html');
   });
+  it('Phase B hardening: neutralizes CSV formulas in packets-rti.js, revives last 3 JSON.parse sites, and guards packets-open download cleanup', () => {
+    const rtiJs = read('packets-rti.js');
+    const fnMatch = rtiJs.match(/const csvCell = v => \{[\s\S]*?\n  \};/);
+    expect(fnMatch).toBeTruthy();
+    const csvCell = new Function(fnMatch[0] + '\nreturn csvCell;')();
+    expect(csvCell('=HYPERLINK("x")')).toBe('"\'=HYPERLINK(""x"")"');
+    expect(csvCell('+1+1')).toBe('"\'+1+1"');
+    expect(csvCell('-2+3')).toBe('"\'-2+3"');
+    expect(csvCell('@SUM(A1)')).toBe('"\'@SUM(A1)"');
+    expect(csvCell('\t=1')).toBe('"\'\t=1"');
+    expect(csvCell('\r=1')).toBe('"\'\r=1"');
+    expect(csvCell('  =1')).toBe('"\'  =1"');
+    expect(csvCell('P001,EAST')).toBe('"P001,EAST"');
+    expect(csvCell(null)).toBe('""');
+    expect(rtiJs).toContain('[r.code, r.site].map(csvCell).join');
+    expect(rtiJs).toContain('rows.map(row => row.map(csvCell).join');
+    expect(rtiJs).toContain('rows.map(r => r.map(csvCell).join');
+
+    const diOut = require('../packets_di_audio_refresher.js').buildStudentChainRefresherHtml({
+      title: 'T', steps: [{ word: 'cat', change: 'Start' }, { word: 'hat', change: 'c->h' }], includeModel: true
+    });
+    const diScript = diOut.match(/<script>([\s\S]*?)<\/script>/)[1];
+    expect(() => new Function(diScript)).not.toThrow();
+    expect(diScript).toContain('chain-data").textContent, function(k, v)');
+    expect(diScript).toContain('__proto__');
+
+    expect(read('packets_sound_teach_studio.js')).toContain('sts-data").textContent, function(k, v)');
+    expect(read('packets_qr_crypto.js')).toContain('JSON.parse(packed(), function (k, v)');
+    const openJs = read('packets-open.js');
+    expect(openJs).toMatch(/try\s*\{\s*a\.click\(\);\s*\}\s*finally\s*\{\s*if \(a\.parentNode\) a\.parentNode\.removeChild\(a\);/);
+  });
 });

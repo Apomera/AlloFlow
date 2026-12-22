@@ -718,7 +718,7 @@
     var scriptBody = [
       '(function(){',
       '  "use strict";',
-      '  var data = JSON.parse(document.getElementById("sts-data").textContent);',
+      '  var data = JSON.parse(document.getElementById("sts-data").textContent, function(k, v){ return (k === "__proto__" || k === "constructor" || k === "prototype") ? undefined : v; });',
       '  var mode = (data.initialMode === "words" && data.wordModels && data.wordModels.length) ? "words" : "sounds", idx = 0, wordIdx = 0, returnWordIdx = -1, slow = false, boardMode = false, showSpellings = true, showPictures = true, swapped = false, revealWord = true, tapped = Object.create(null), practiced = Object.create(null), practicedSounds = Object.create(null), missedWords = Object.create(null), missedSounds = Object.create(null), playRun = 0, audioEl = null, activeCancel = null;',
       '  var rootEl = document.getElementById("sts-root");',
       '  var statusEl = document.getElementById("sts-status");',

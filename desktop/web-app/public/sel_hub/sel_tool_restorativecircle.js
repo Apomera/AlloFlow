@@ -2387,7 +2387,7 @@ window.SelHub = window.SelHub || {
           Promise.resolve().then(function() { return window.SelHub.copyText(body); }).then(function(ok) { if (ok !== false) okFn(); else errFn(); }).catch(errFn);
           return;
         }
-        var execCopy = function() { try { var ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.setAttribute('aria-label', __alloT('sel.restorativecircle.copy_buffer_aria', 'Clipboard copy buffer')); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); var ok = !!document.execCommand('copy'); document.body.removeChild(ta); return ok; } catch (_) { return false; } };
+        var execCopy = function() { var prevFocus = document.activeElement, ta = null; try { ta = document.createElement('textarea'); ta.value = body; ta.readOnly = true; ta.setAttribute('aria-hidden', 'true'); ta.setAttribute('aria-label', __alloT('sel.restorativecircle.copy_buffer_aria', 'Clipboard copy buffer')); ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;'; document.body.appendChild(ta); ta.select(); return !!document.execCommand('copy'); } catch (_) { return false; } finally { if (ta && ta.parentNode) { try { ta.parentNode.removeChild(ta); } catch (_) {} } if (prevFocus && typeof prevFocus.focus === 'function') { try { prevFocus.focus(); } catch (_) {} } } };
         var fallbackFn = function() { if (execCopy()) okFn(); else errFn(); };
         if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
           Promise.resolve().then(function() { return window.alloCopyText(body); }).then(function(ok) { if (ok !== false) okFn(); else fallbackFn(); }).catch(fallbackFn);

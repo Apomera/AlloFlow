@@ -1,4 +1,5 @@
 import {describe,it,expect} from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
@@ -15,10 +16,10 @@ const glossary=pack.history.find(r=>r.type==='glossary').data;
 const refs=pack.history.filter(r=>/-visual-reference$/.test(r.id));
 const panels=pack.history.filter(r=>r.type==='image'&&!refs.includes(r)).flatMap(r=>r.data.visualPlan.panels);
 // The 2026-11-02 collection pass re-encoded this pack's pictures (<=768 px WebP), so they no longer byte-match the media files.
-const webpSize=x=>{const b=Buffer.isBuffer(x)?x:Buffer.from(x.slice(x.indexOf(',')+1),'base64'),t=b.toString('ascii',12,16);if(t==='VP8 ')return[b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff];if(t==='VP8L'){const v=b.readUInt32LE(21);return[(v&0x3fff)+1,((v>>14)&0x3fff)+1];}if(t==='VP8X')return[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];return null;};
+const webpSize=x=>{const b=Buffer.isBuffer(x)?x:Buffer.from(x.slice(indexOfOrThrow(x,',')+1),'base64'),t=b.toString('ascii',12,16);if(t==='VP8 ')return[b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff];if(t==='VP8L'){const v=b.readUInt32LE(21);return[(v&0x3fff)+1,((v>>14)&0x3fff)+1];}if(t==='VP8X')return[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];return null;};
 const fit=([w,h])=>Math.max(w,h)<=768?[w,h]:[Math.round(w*768/Math.max(w,h)),Math.round(h*768/Math.max(w,h))];
 const source=fs.readFileSync('view_glossary_source.jsx','utf8');
-const helper=source.slice(0,source.indexOf('// Lazy Lucide'));
+const helper=source.slice(0,indexOfOrThrow(source,'// Lazy Lucide'));
 const getAlt=new Function(helper+'\nreturn getGlossaryImageAlt;')();
 const window={React,AlloModules:{}};
 vm.runInNewContext(fs.readFileSync('alt_text_module.js','utf8'),{window,console});

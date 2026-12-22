@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -19,7 +20,7 @@ const lum = (h) => { const c = rgb(h); return 0.2126 * lin(c[0]) + 0.7152 * lin(
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 
 const hexes = (s) => (s.match(/#[0-9a-f]{6}/gi) || []).map((x) => x.toLowerCase());
-const between = (a, b) => { const i = src.indexOf(a); return src.slice(i, src.indexOf(b, i)); };
+const between = (a, b) => sliceBetween(src, a, b);
 const useFills = [...between('var USES = [', 'var USE_BY_ID').matchAll(/fill: '(#[0-9a-f]{6})'/gi)].map((x) => x[1].toLowerCase());
 const terrain = hexes(between('var TERRAIN_RAMP = [', '];'));
 const twins = between('contrast: {', '};');

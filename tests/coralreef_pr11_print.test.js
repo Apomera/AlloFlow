@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import path from 'node:path';
 
 // Round 11 lane print: the handouts judged as real pages. Page layout itself can only be judged in a
@@ -137,7 +138,7 @@ describe('a sheet stands alone once it is copied', () => {
 });
 
 describe('print CSS, the sizes a page was judged at', () => {
-  const rule = (css, sel) => { const i = css.lastIndexOf(sel + '{'); return i < 0 ? '' : css.slice(i, css.indexOf('}', i)); };
+  const rule = (css, sel) => { const i = css.lastIndexOf(sel + '{'); return i < 0 ? '' : css.slice(i, indexOfOrThrow(css, '}', { from: i })); };
   it('reads at 11 pt and gives a code box a child can write three letters in', () => {
     const css = PR.PRINT_CSS;
     expect(css.includes('\n.pr4-doc{font-size:11pt}')).toBe(true);
@@ -223,7 +224,7 @@ describe('My reef report on paper', () => {
     expect(/@page\{@bottom-right\{content:counter\(page\) " \/ " counter\(pages\)/.test(R.PAPER_CSS)).toBe(true);
   });
   it('prints the prediction diamond white, also from a dark theme where the card color is dark', () => {
-    const print = R.PAPER_CSS.slice(R.PAPER_CSS.indexOf('@media print{'));
+    const print = R.PAPER_CSS.slice(indexOfOrThrow(R.PAPER_CSS, '@media print{'));
     expect(print.includes('.rep-v-dia{fill:#fff}')).toBe(true);
   });
   it('names the Not recorded share on the cover chips, not by its pattern alone', async () => {

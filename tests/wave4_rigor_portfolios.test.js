@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -606,8 +607,7 @@ describe('Wave 4D: Teacher Dashboard Review Cards & Additive CSV Columns', () =>
 
   it('keeps repeated assignments separate through Submit Work, saved files, dashboard review and downloads', async () => {
     const source = readFileSync('AlloFlowANTI.txt', 'utf8');
-    const identity = new Function('window', source.slice(source.indexOf('// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY'),
-      source.indexOf('// END ALLO_ARTIFACT_INSTANCE_IDENTITY')) + '\nreturn window.AlloArtifactIdentity;')({ crypto });
+    const identity = new Function('window', sliceBetween(source, '// BEGIN ALLO_ARTIFACT_INSTANCE_IDENTITY', '// END ALLO_ARTIFACT_INSTANCE_IDENTITY') + '\nreturn window.AlloArtifactIdentity;')({ crypto });
     const original = window.AlloArtifactIdentity;
     const warn = window.warnLog;
     try {

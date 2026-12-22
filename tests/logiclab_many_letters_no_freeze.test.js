@@ -1,6 +1,7 @@
 // A truth table doubles with every letter. A student typing a formula with 16 letters froze the tab for 18 s,
 // and more letters never came back. LOGIC_SRC points the suite at another copy for the fail-first check.
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import vm from 'node:vm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -11,8 +12,7 @@ const LIMIT_MS = 4000;
 const formula = (n) => Array.from({ length: n }, (_, i) => String.fromCharCode(65 + i)).join(' ∧ ');
 
 function rowsFor(expr) {
-  const a = src.indexOf('var CONN = {'), b = src.indexOf('var engMap', a);
-  const script = src.slice(a, b) + '\nvar table = genTable(EXPR);\ntable ? table.rows.length : null;';
+  const script = sliceBetween(src, 'var CONN = {', 'var engMap') + '\nvar table = genTable(EXPR);\ntable ? table.rows.length : null;';
   return vm.runInNewContext(script, { EXPR: expr, t: (k, f) => f }, { timeout: LIMIT_MS });
 }
 
