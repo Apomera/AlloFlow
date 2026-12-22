@@ -112,6 +112,10 @@
     ['life_skills', 'Life skills & transition'],
     ['aac_sel', 'AAC & focus toolkits'],
     ['literacy_fluency', 'Literacy fluency & Maze'],
+    ['word_study_morphology', 'Word study & morphology'],
+    ['comprehension_strategy', 'Guided comprehension'],
+    ['grammar_syntax', 'Grammar & academic syntax'],
+    ['hs_reading_placement', 'HS reading placement'],
     ['compiled_activities', 'Compiled activities'],
   ];
   var EXTENDED_ACTIVITIES = {
@@ -160,6 +164,25 @@
     cbm_lnf: ['Letter Naming Fluency (LNF)', 'literacy_fluency'],
     cbm_ran: ['Rapid Automatized Naming (RAN)', 'literacy_fluency'],
     cbm_orf: ['Oral Reading Fluency (ORF)', 'literacy_fluency'],
+    morph_model: ['Morphology Worked Model', 'word_study_morphology'],
+    morph_peel: ['Morpheme Peel', 'word_study_morphology'],
+    morph_meaning: ['Meaning from Parts', 'word_study_morphology'],
+    morph_build: ['Build the Word', 'word_study_morphology'],
+    morph_syllable_sort: ['Syllable Split & Sort', 'word_study_morphology'],
+    comp_model: ['Comprehension Strategy Model', 'comprehension_strategy'],
+    comp_passage_item: ['Guided Comprehension', 'comprehension_strategy'],
+    comp_evidence_click: ['Evidence Spotlight', 'comprehension_strategy'],
+    comp_reflect: ['Strategy Reflection', 'comprehension_strategy'],
+    comp_organizer: ['Graphic Organizer', 'comprehension_strategy'],
+    gram_model: ['Grammar Rule Model', 'grammar_syntax'],
+    gram_spot: ['Spot the Structure', 'grammar_syntax'],
+    gram_clause_build: ['Build the Clause', 'grammar_syntax'],
+    gram_choice: ['Choose the Edit', 'grammar_syntax'],
+    gram_sort: ['Sort by Function', 'grammar_syntax'],
+    gram_paragraph_edit: ['Paragraph Editing', 'grammar_syntax'],
+    gram_clause_tag: ['Visual Clause Tagging', 'grammar_syntax'],
+    hs_placement_item: ['Reading Placement Item', 'hs_reading_placement'],
+    hs_placement_summary: ['Reading Track Summary', 'hs_reading_placement'],
   };
   var EXTENDED_MEASURES = {
     maze_correct_3m: 'CBM-Maze (3 min)',
@@ -194,6 +217,10 @@
     cbm_ran_sec: 'Rapid Automatized Naming (RAN)',
     cbm_ran_ipm: 'Rapid Automatized Naming (RAN), stopped early',
     cbm_orf_wcpm: 'Oral Reading Fluency (ORF)',
+    morphology_items: 'Morphology & Word Study check',
+    comprehension_items: 'Guided Comprehension check',
+    grammar_items: 'Grammar & Academic Syntax check',
+    hs_reading_placement: 'HS Reading 3-Strand Placement Check',
   };
   var EXTENDED_MEASURE_UNITS = {
     maze_correct_3m: 'items_correct',
@@ -211,6 +238,10 @@
     cbm_ran_sec: 'seconds',
     cbm_ran_ipm: 'items_per_min',
     cbm_orf_wcpm: 'wcpm',
+    morphology_items: 'items_correct',
+    comprehension_items: 'items_correct',
+    grammar_items: 'items_correct',
+    hs_reading_placement: 'items_correct',
   };
   var EXTENDED_UNITS = {
     wcpm: 'words correct per minute',

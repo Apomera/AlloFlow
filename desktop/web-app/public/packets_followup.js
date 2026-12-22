@@ -213,6 +213,10 @@
     flagged_during_echo: 'Flagged tricky word in Echo Reading',
     sentence_routine: 'Sentence Building Studio (syntax routine)',
     morpheme_tiles: 'Morphology Studio (color-coded morpheme tiles)',
+    lookback_used: 'Passage look-back hint',
+    rule_card_used: 'Rule card shown',
+    transfer_recheck: 'Delayed transfer check',
+    step_down_rescue: 'In-packet step-down rescue',
     delayed_return: 'Live Studio (delayed-return review item)',
     offline_quiz: 'Air-gapped Offline Student Quiz (exit ticket)',
   };
@@ -802,6 +806,10 @@
     var lifeAcc = { students: [], seenStu: Object.create(null), errors: 0, items: [], seenItem: Object.create(null), acts: Object.create(null) };
     var choiceAcc = { students: [], seenStu: Object.create(null), errors: 0, items: [], seenItem: Object.create(null), acts: Object.create(null) };
     var numSenseAcc = { students: [], seenStu: Object.create(null), errors: 0, items: [], seenItem: Object.create(null), measures: Object.create(null) };
+    var morphAcc = { students: [], seenStu: Object.create(null), total: 0, firstTry: 0, errors: 0, ruleCards: 0, items: [], seenItem: Object.create(null), acts: Object.create(null) };
+    var compAcc = { students: [], seenStu: Object.create(null), total: 0, firstTry: 0, errors: 0, lookbacks: 0, items: [], seenItem: Object.create(null), acts: Object.create(null) };
+    var gramAcc = { students: [], seenStu: Object.create(null), total: 0, firstTry: 0, errors: 0, ruleCards: 0, items: [], seenItem: Object.create(null), acts: Object.create(null) };
+    var hsPlaceAcc = { students: [], seenStu: Object.create(null), sessions: 0, wsZ1Total: 0, wsZ1Right: 0, wsTotal: 0, wsRight: 0, grTotal: 0, grRight: 0, cpTotal: 0, cpRight: 0 };
 
     function addStudentCode(bucket, label) {
       var code = String(label || '').trim();
@@ -1110,6 +1118,84 @@
             } else {
               var wok = bumpEntry(wsMasteredMap, wsMasteredList, wk, wk, wsOkSeen, studentKey);
               wok.successes += 1;
+            }
+            return;
+          }
+
+          if (/^morph_/i.test(act)) {
+            addStudentCode(morphAcc, studentLabel);
+            morphAcc.total += 1;
+            if (masteredOnItem) morphAcc.firstTry += 1;
+            else {
+              morphAcc.errors += 1;
+              morphAcc.acts[act] = (morphAcc.acts[act] || 0) + 1;
+              var mLabel = String(it.word || it.target || act).trim().slice(0, 60);
+              var mKey = mLabel.toLowerCase();
+              if (mLabel && !morphAcc.seenItem[mKey] && morphAcc.items.length < maxMissed) {
+                morphAcc.seenItem[mKey] = true;
+                morphAcc.items.push(mLabel);
+              }
+            }
+            var mSup = parseRawSupportsMap(it.supports);
+            if (Number(mSup.rule_card_used) > 0 || Number(mSup.rulecard) > 0) morphAcc.ruleCards += 1;
+            return;
+          }
+
+          if (act === 'comp_passage_item' || act === 'comp_evidence_click' || act === 'comp_organizer') {
+            addStudentCode(compAcc, studentLabel);
+            compAcc.total += 1;
+            if (masteredOnItem) compAcc.firstTry += 1;
+            else {
+              compAcc.errors += 1;
+              compAcc.acts[act] = (compAcc.acts[act] || 0) + 1;
+              var cLabel = String(it.word || it.target || act).trim().slice(0, 60);
+              var cKey = cLabel.toLowerCase();
+              if (cLabel && !compAcc.seenItem[cKey] && compAcc.items.length < maxMissed) {
+                compAcc.seenItem[cKey] = true;
+                compAcc.items.push(cLabel);
+              }
+            }
+            var cSup = parseRawSupportsMap(it.supports);
+            if (Number(cSup.lookback_used) > 0 || Number(cSup.lookback) > 0) compAcc.lookbacks += 1;
+            return;
+          }
+
+          if (/^gram_/i.test(act)) {
+            addStudentCode(gramAcc, studentLabel);
+            gramAcc.total += 1;
+            if (masteredOnItem) gramAcc.firstTry += 1;
+            else {
+              gramAcc.errors += 1;
+              gramAcc.acts[act] = (gramAcc.acts[act] || 0) + 1;
+              var gLabel = String(it.word || it.target || act).trim().slice(0, 60);
+              var gKey = gLabel.toLowerCase();
+              if (gLabel && !gramAcc.seenItem[gKey] && gramAcc.items.length < maxMissed) {
+                gramAcc.seenItem[gKey] = true;
+                gramAcc.items.push(gLabel);
+              }
+            }
+            var gSup = parseRawSupportsMap(it.supports);
+            if (Number(gSup.rule_card_used) > 0 || Number(gSup.rulecard) > 0) gramAcc.ruleCards += 1;
+            return;
+          }
+
+          if (act === 'hs_placement_item') {
+            addStudentCode(hsPlaceAcc, studentLabel);
+            var idLow = String(it.itemId || '').toLowerCase();
+            var wLow = String(it.word || '').toLowerCase();
+            if (/^ws_|word_study|morph/.test(idLow) || /^ws/.test(wLow)) {
+              hsPlaceAcc.wsTotal += 1;
+              if (it.correct) hsPlaceAcc.wsRight += 1;
+              if (/z1|bridge/.test(idLow)) {
+                hsPlaceAcc.wsZ1Total += 1;
+                if (it.correct) hsPlaceAcc.wsZ1Right += 1;
+              }
+            } else if (/^gr_|gram/.test(idLow) || /^gr/.test(wLow)) {
+              hsPlaceAcc.grTotal += 1;
+              if (it.correct) hsPlaceAcc.grRight += 1;
+            } else {
+              hsPlaceAcc.cpTotal += 1;
+              if (it.correct) hsPlaceAcc.cpRight += 1;
             }
             return;
           }
@@ -1816,6 +1902,155 @@
       };
     }
 
+    if (morphAcc.total > 0) {
+      var mPct = Math.round((morphAcc.firstTry / morphAcc.total) * 100);
+      var mHeavyRule = morphAcc.ruleCards >= Math.max(2, Math.ceil(morphAcc.total * 0.35));
+      var mTier = (mPct >= 85 && !mHeavyRule) ? 'advance' : (mPct >= 65 && !mHeavyRule ? 'parallel' : 'reteach');
+      var mHref = mTier === 'advance' ? 'packets-packs.html#path=path_912_reading'
+        : (mTier === 'reteach' ? 'packets-morphology-teach.html' : 'packets-morphology.html');
+      var mAction = mTier === 'advance'
+        ? 'Advance to the next High School Reading weekly unit or track'
+        : (mTier === 'reteach'
+          ? 'Reteach live in Morphology Studio + assign Foundational Bridge practice (check packets-cat.html if decoding breaks down)'
+          : 'Assign a parallel Morphology & Word Study practice set in the same zone');
+      targets.word_study_morphology = {
+        target: 'word_study_morphology',
+        name: 'Word Study & Morphology',
+        href: mHref,
+        buttonLabel: mTier === 'advance' ? 'Open HS Reading Pathway' : (mTier === 'reteach' ? 'Open Morphology Teaching Studio' : 'Open Morphology Practice Maker'),
+        recommendationBand: mTier,
+        firstTryPct: mPct,
+        scaffoldCount: morphAcc.ruleCards,
+        missedItems: morphAcc.items.slice(),
+        reviewItems: [],
+        items: morphAcc.items.length ? morphAcc.items.slice() : [mPct + '% first-try accuracy'],
+        missedCount: morphAcc.errors,
+        reviewCount: 0,
+        studentCodes: morphAcc.students.slice(),
+        focusSummary: mAction + ' (' + mPct + '% first-try; ' + countWord(morphAcc.ruleCards, 'rule card') + ')',
+        summaryLine: 'Word Study & Morphology (' + mPct + '% first-try): ' + mAction + '.',
+        launchDetail: mAction,
+        draft: {
+          kind: 'morphology',
+          title: clipTitle('Follow-up Word Study - ' + who),
+          recommendationBand: mTier,
+          words: morphAcc.items.slice(),
+          studentCodes: morphAcc.students.slice(),
+        },
+      };
+    }
+
+    if (compAcc.total > 0) {
+      var cPct = Math.round((compAcc.firstTry / compAcc.total) * 100);
+      var cHeavyLookback = compAcc.lookbacks >= Math.max(2, Math.ceil(compAcc.total * 0.35));
+      var cTier = (cPct >= 85 && !cHeavyLookback) ? 'advance' : (cPct >= 65 && !cHeavyLookback ? 'parallel' : 'reteach');
+      var cHref = cTier === 'advance' ? 'packets-packs.html#path=path_912_reading'
+        : (cTier === 'reteach' ? 'packets-fluency-teach.html' : 'packets-comprehension.html');
+      var cAction = cTier === 'advance'
+        ? 'Advance to the next High School Reading weekly unit or track'
+        : (cTier === 'reteach'
+          ? 'Model evidence look-backs live in Fluency/Echo Reading Studio + pair with Hi-Lo Guided Comprehension'
+          : 'Assign a parallel Guided Comprehension passage in the same zone');
+      targets.comprehension_strategy = {
+        target: 'comprehension_strategy',
+        name: 'Guided Comprehension',
+        href: cHref,
+        buttonLabel: cTier === 'advance' ? 'Open HS Reading Pathway' : (cTier === 'reteach' ? 'Open Fluency & Echo Reading Studio' : 'Open Guided Comprehension Maker'),
+        recommendationBand: cTier,
+        firstTryPct: cPct,
+        scaffoldCount: compAcc.lookbacks,
+        missedItems: compAcc.items.slice(),
+        reviewItems: [],
+        items: compAcc.items.length ? compAcc.items.slice() : [cPct + '% first-try accuracy'],
+        missedCount: compAcc.errors,
+        reviewCount: 0,
+        studentCodes: compAcc.students.slice(),
+        focusSummary: cAction + ' (' + cPct + '% first-try; ' + countWord(compAcc.lookbacks, 'look-back hint') + ')',
+        summaryLine: 'Guided Comprehension (' + cPct + '% first-try): ' + cAction + '.',
+        launchDetail: cAction,
+        draft: {
+          kind: 'comprehension',
+          title: clipTitle('Follow-up Comprehension - ' + who),
+          recommendationBand: cTier,
+          missedItems: compAcc.items.slice(),
+          studentCodes: compAcc.students.slice(),
+        },
+      };
+    }
+
+    if (gramAcc.total > 0) {
+      var gPct = Math.round((gramAcc.firstTry / gramAcc.total) * 100);
+      var gHeavyRule = gramAcc.ruleCards >= Math.max(2, Math.ceil(gramAcc.total * 0.35));
+      var gTier = (gPct >= 85 && !gHeavyRule) ? 'advance' : (gPct >= 65 && !gHeavyRule ? 'parallel' : 'reteach');
+      var gHref = gTier === 'advance' ? 'packets-packs.html#path=path_912_reading'
+        : (gTier === 'reteach' ? 'packets-sentence-teach.html' : 'packets-grammar.html');
+      var gAction = gTier === 'advance'
+        ? 'Advance to the next High School Reading weekly unit or track'
+        : (gTier === 'reteach'
+          ? 'Model clauses live in Sentence Building Studio + assign Foundational Bridge grammar practice'
+          : 'Assign a parallel Grammar & Academic Syntax practice unit in the same zone');
+      targets.grammar_syntax = {
+        target: 'grammar_syntax',
+        name: 'Grammar & Academic Syntax',
+        href: gHref,
+        buttonLabel: gTier === 'advance' ? 'Open HS Reading Pathway' : (gTier === 'reteach' ? 'Open Sentence Building Studio' : 'Open Grammar & Syntax Maker'),
+        recommendationBand: gTier,
+        firstTryPct: gPct,
+        scaffoldCount: gramAcc.ruleCards,
+        missedItems: gramAcc.items.slice(),
+        reviewItems: [],
+        items: gramAcc.items.length ? gramAcc.items.slice() : [gPct + '% first-try accuracy'],
+        missedCount: gramAcc.errors,
+        reviewCount: 0,
+        studentCodes: gramAcc.students.slice(),
+        focusSummary: gAction + ' (' + gPct + '% first-try; ' + countWord(gramAcc.ruleCards, 'rule card') + ')',
+        summaryLine: 'Grammar & Academic Syntax (' + gPct + '% first-try): ' + gAction + '.',
+        launchDetail: gAction,
+        draft: {
+          kind: 'grammar',
+          title: clipTitle('Follow-up Grammar & Syntax - ' + who),
+          recommendationBand: gTier,
+          missedItems: gramAcc.items.slice(),
+          studentCodes: gramAcc.students.slice(),
+        },
+      };
+    }
+
+    if (hsPlaceAcc.wsTotal + hsPlaceAcc.grTotal + hsPlaceAcc.cpTotal > 0) {
+      var wsZ1Low = hsPlaceAcc.wsZ1Total > 0 && (hsPlaceAcc.wsZ1Right / hsPlaceAcc.wsZ1Total) < 0.6;
+      var trackLabelOf = function (r, t) {
+        if (!t) return 'Foundational Bridge';
+        var p = (r / t) * 100;
+        return p >= 80 ? 'Advanced HS Reader' : (p >= 50 ? 'Intermediate Builder' : 'Foundational Bridge');
+      };
+      var placeSummary = 'Word Study: ' + trackLabelOf(hsPlaceAcc.wsRight, hsPlaceAcc.wsTotal)
+        + ' | Grammar: ' + trackLabelOf(hsPlaceAcc.grRight, hsPlaceAcc.grTotal)
+        + ' | Comprehension: ' + trackLabelOf(hsPlaceAcc.cpRight, hsPlaceAcc.cpTotal)
+        + (wsZ1Low ? ' (Also run Word Reading Check at packets-cat.html for decoding)' : '');
+      targets.hs_reading_placement = {
+        target: 'hs_reading_placement',
+        name: 'HS Reading 3-Strand Placement',
+        href: wsZ1Low ? 'packets-cat.html' : 'packets-packs.html#path=path_912_reading',
+        buttonLabel: wsZ1Low ? 'Open Word Reading Check (decoding screen)' : 'Open HS Reading Pathway (6-Week Bundles)',
+        catNudge: wsZ1Low,
+        missedItems: [placeSummary],
+        reviewItems: [],
+        items: [placeSummary],
+        missedCount: (hsPlaceAcc.wsTotal - hsPlaceAcc.wsRight) + (hsPlaceAcc.grTotal - hsPlaceAcc.grRight) + (hsPlaceAcc.cpTotal - hsPlaceAcc.cpRight),
+        reviewCount: 0,
+        studentCodes: hsPlaceAcc.students.slice(),
+        focusSummary: placeSummary,
+        summaryLine: 'HS Reading Placement \u2014 ' + placeSummary + '.',
+        launchDetail: placeSummary,
+        draft: {
+          kind: 'hs_reading_placement',
+          title: clipTitle('HS Reading Track Plan - ' + who),
+          catNudge: wsZ1Low,
+          studentCodes: hsPlaceAcc.students.slice(),
+        },
+      };
+    }
+
     var list = [
       targets.word_sounds,
       targets.vocab,
@@ -1826,6 +2061,10 @@
       targets.cbm_maze,
       targets.word_reading_cat,
       targets.sound_check,
+      targets.word_study_morphology,
+      targets.comprehension_strategy,
+      targets.grammar_syntax,
+      targets.hs_reading_placement,
       targets.manipulatives,
       targets.stem_lab,
       targets.life_skills,

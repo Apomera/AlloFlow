@@ -551,7 +551,17 @@
     var perLearner = {};
     var firmUpStore = normalizeFirmUpStore(null);
 
-    PRESETS.forEach(function (p) {
+    var bankSets = (win && win.AlloMorphologyBank && Array.isArray(win.AlloMorphologyBank.WORD_SETS))
+      ? win.AlloMorphologyBank.WORD_SETS.map(function (s) {
+        return {
+          id: 'bank:' + s.id,
+          label: 'High School · ' + s.title + ' (' + s.words.length + ' words)',
+          title: s.title,
+          lines: win.AlloMorphologyBank.formatSetForStudio(s.id).slice(0, 8),
+        };
+      })
+      : [];
+    PRESETS.concat(bankSets).forEach(function (p) {
       var opt = doc.createElement('option');
       opt.value = p.id;
       opt.textContent = p.label;
@@ -591,7 +601,7 @@
     }
 
     function applyPreset(id) {
-      var found = PRESETS.find(function (p) { return p.id === id; });
+      var found = PRESETS.concat(bankSets).find(function (p) { return p.id === id; });
       if (!found) return;
       activeTitle = found.title;
       $('mt-words').value = found.lines.join('\n');
@@ -804,6 +814,10 @@
       if ($('mt-open-vocab')) {
         var wordList = activeEntries.map(function (e) { return e.word; }).join(',');
         $('mt-open-vocab').setAttribute('href', 'packets-vocab-teach.html#words=' + encodeURIComponent(wordList));
+      }
+      if ($('mt-done-student-packet')) {
+        var studentLines = activeEntries.map(function (e) { return e.breakdown + ' | ' + e.meaning + ' | ' + (e.example || ''); }).join('\n');
+        $('mt-done-student-packet').setAttribute('href', 'packets-morphology.html#title=' + encodeURIComponent(activeTitle) + '&words=' + encodeURIComponent(studentLines));
       }
       refreshFirmUpBanner();
       var mtMissedEntries = [];
@@ -1040,6 +1054,20 @@
     }
     if ($('mt-open-offline-quiz')) {
       $('mt-open-offline-quiz').addEventListener('click', function () { openOfflineQuiz(null, $('mt-setup-status'), ' Exit Ticket'); });
+    }
+    if ($('mt-make-student-packet')) {
+      $('mt-make-student-packet').addEventListener('click', function () {
+        var rawLines = String(($('mt-words') && $('mt-words').value) || '').trim();
+        if (!rawLines) {
+          if ($('mt-setup-status')) $('mt-setup-status').textContent = 'Add at least one multisyllabic word first.';
+          return;
+        }
+        var curId = presetSel && presetSel.value ? String(presetSel.value) : '';
+        var href = curId.indexOf('bank:') === 0
+          ? ('packets-morphology.html#set=' + encodeURIComponent(curId.slice(5)))
+          : ('packets-morphology.html#title=' + encodeURIComponent(activeTitle) + '&words=' + encodeURIComponent(rawLines));
+        win.location.href = href;
+      });
     }
     if ($('mt-done-offline-quiz')) {
       $('mt-done-offline-quiz').addEventListener('click', function () {

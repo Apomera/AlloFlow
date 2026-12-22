@@ -573,6 +573,9 @@
       var found = PRESETS.find(function (p) { return p.id === presetSel.value; });
       if (!found) return;
       $('se-stems').value = formatSentenceLines(found.entries);
+      var gramUnit = found.id === 'combine_clauses' ? 'gram_z3_combining' : (found.id === 'expand_kernels' ? 'gram_z2_subord' : 'gram_z2_bbs');
+      if ($('se-make-grammar-packet')) $('se-make-grammar-packet').setAttribute('href', 'packets-grammar.html#unit=' + gramUnit);
+      if ($('se-done-grammar-packet')) $('se-done-grammar-packet').setAttribute('href', 'packets-grammar.html#unit=' + gramUnit);
       updateHint();
     });
     $('se-stems').addEventListener('input', updateHint);

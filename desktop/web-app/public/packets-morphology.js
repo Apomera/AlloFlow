@@ -1,0 +1,709 @@
+// Maker UI for packets-morphology.html (Multisyllabic Words & Morphology Student Packet Maker).
+// Zero AI, zero accounts, pure DOM (zero raw markup sinks). Reuses word_audio_shards/ via AlloVocabMedia.
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'alloflow-packets-morphology/1';
+  var TRY_PAGE = 'packets-try.html';
+  var MAX_STUDENTS = 40;
+  var doc = document;
+  var $ = function (id) { return doc.getElementById(id); };
+  var el = function (tag, cls, text) {
+    var n = doc.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  var setText = function (id, text) { var n = $(id); if (n) n.textContent = text; };
+  var show = function (id, on) { var n = $(id); if (n) n.hidden = !on; };
+
+  var bank = window.AlloMorphologyBank;
+  var builder = window.AlloPacketMorphology;
+  var loader = window.AlloWordSoundsTakeHome;
+  var media = window.AlloVocabMedia || null;
+  var bilingualMod = window.AlloPacketStationBilingual || null;
+
+  var state = {
+    semesterFilter: 'all',
+    zoneFilter: 'all',
+    setId: (bank && bank.WORD_SETS[0] && bank.WORD_SETS[0].id) || 'morph_z1_vccv',
+    customText: '',
+    mode: 'practice',
+    form: 'Form A',
+    activities: ['morph_peel', 'morph_meaning', 'morph_build', 'morph_syllable_sort'],
+    wordCount: 8,
+    embedAudio: true,
+    readAloud: true,
+    homeLanguages: [],
+    stationMode: false,
+    qrPublicKey: '',
+    title: '',
+  };
+
+  var step = 1;
+  var built = null;
+  var buildRun = 0;
+  var previewSession = null;
+
+  function safeParse(raw) {
+    try {
+      return JSON.parse(raw, function (k, v) {
+        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+      });
+    } catch (_) { return null; }
+  }
+
+  function loadSaved() {
+    try {
+      var raw = window.localStorage && window.localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var obj = safeParse(raw);
+      if (!obj || typeof obj !== 'object') return;
+      if (typeof obj.semesterFilter === 'string' && /^(all|1|2)$/.test(obj.semesterFilter)) state.semesterFilter = obj.semesterFilter;
+      if (typeof obj.zoneFilter === 'string' && /^(all|bridge|builder|advanced)$/.test(obj.zoneFilter)) state.zoneFilter = obj.zoneFilter;
+      if (typeof obj.setId === 'string' && bank && bank.getSet(obj.setId)) state.setId = obj.setId;
+      if (typeof obj.customText === 'string') state.customText = obj.customText.slice(0, 3000);
+      if (obj.mode === 'probe' || obj.mode === 'practice') state.mode = obj.mode;
+      if (typeof obj.form === 'string' && obj.form.trim()) state.form = obj.form.slice(0, 40);
+      if (Array.isArray(obj.activities) && obj.activities.length) state.activities = obj.activities.slice();
+      if (Number(obj.wordCount) >= 4) state.wordCount = Math.min(12, Math.floor(Number(obj.wordCount)));
+      if (typeof obj.embedAudio === 'boolean') state.embedAudio = obj.embedAudio;
+      if (typeof obj.readAloud === 'boolean') state.readAloud = obj.readAloud;
+      if (Array.isArray(obj.homeLanguages)) state.homeLanguages = obj.homeLanguages.slice(0, 8);
+      if (typeof obj.stationMode === 'boolean') state.stationMode = obj.stationMode;
+      if (typeof obj.qrPublicKey === 'string') state.qrPublicKey = obj.qrPublicKey.slice(0, 120);
+      if (typeof obj.title === 'string') state.title = obj.title.slice(0, 80);
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      if (!window.localStorage) return;
+      window.localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function formatWordsForCustomBox(rawList) {
+    var items = Array.isArray(rawList) ? rawList : String(rawList || '').replace(/\r\n?/g, '\n').split(/[\n,;]+/);
+    var lines = [];
+    var seen = Object.create(null);
+    for (var i = 0; i < items.length && lines.length < 24; i++) {
+      var raw = String(items[i] == null ? '' : items[i]).trim();
+      if (!raw) continue;
+      if (raw.indexOf('|') >= 0 || raw.indexOf('+') >= 0) {
+        if (!seen[raw.toLowerCase()]) {
+          seen[raw.toLowerCase()] = true;
+          lines.push(raw.slice(0, 240));
+        }
+        continue;
+      }
+      var clean = raw.toLowerCase().replace(/[^a-z]/g, '');
+      if (clean.length < 4 || seen[clean]) continue;
+      seen[clean] = true;
+      var rec = bank && typeof bank.getWord === 'function' ? bank.getWord(clean) : null;
+      if (rec && Array.isArray(rec.parts) && rec.parts.length) {
+        lines.push(rec.parts.map(function (p) { return p.text; }).join(' + ') + ' | ' + rec.meaning + ' | ' + rec.sentence);
+      } else {
+        lines.push(clean);
+      }
+    }
+    return lines.join('\n').slice(0, 3000);
+  }
+
+  function showHandoffBanner(msg) {
+    var text = String(msg || '').trim();
+    if (!text) return;
+    var step1 = $('step-1');
+    if (step1) {
+      var box = $('handoff-note');
+      if (!box) {
+        box = el('div', 'note');
+        box.id = 'handoff-note';
+        box.setAttribute('role', 'status');
+        box.setAttribute('aria-live', 'polite');
+        box.setAttribute('data-handoff-note', '1');
+        var firstBlock = step1.querySelector('.block');
+        if (firstBlock) step1.insertBefore(box, firstBlock);
+        else step1.appendChild(box);
+      }
+      box.textContent = text;
+      box.hidden = false;
+    }
+    setText('live-status', text);
+  }
+
+  function applyHandoffDraft(draft) {
+    if (!draft || typeof draft !== 'object' || draft.kind !== 'morphology') return false;
+    var band = String(draft.recommendationBand || '').trim().toLowerCase();
+    var targetZone = /^(bridge|builder|advanced)$/.test(String(draft.zone || ''))
+      ? String(draft.zone)
+      : (band === 'reteach' ? 'bridge' : (band === 'advance' ? 'advanced' : 'builder'));
+    state.zoneFilter = targetZone;
+    state.semesterFilter = 'all';
+    state.mode = 'practice';
+
+    var rawWords = Array.isArray(draft.words) && draft.words.length
+      ? draft.words
+      : (Array.isArray(draft.missedItems) ? draft.missedItems : []);
+    var matchedSetId = '';
+    if (rawWords.length && bank && typeof bank.getWord === 'function') {
+      for (var wi = 0; wi < rawWords.length; wi++) {
+        var found = bank.getWord(String(rawWords[wi] || ''));
+        if (found && found.setId && bank.getSet(found.setId)) {
+          matchedSetId = found.setId;
+          break;
+        }
+      }
+    }
+    if (draft.setId && bank && bank.getSet(draft.setId)) {
+      state.setId = draft.setId;
+    } else if (matchedSetId) {
+      state.setId = matchedSetId;
+    } else if (bank) {
+      var zSets = bank.getSetsByZone(targetZone);
+      if (zSets && zSets.length) state.setId = zSets[0].id;
+    }
+
+    var formatted = rawWords.length ? formatWordsForCustomBox(rawWords) : '';
+    var parsedCount = formatted && bank ? bank.parseCustomLines(formatted).length : 0;
+    if (parsedCount > 0) {
+      state.customText = formatted;
+      var fold = $('custom-words-fold');
+      if (fold) fold.open = true;
+    } else {
+      state.customText = '';
+    }
+    if (typeof draft.title === 'string' && draft.title.trim()) {
+      state.title = draft.title.trim().slice(0, 80);
+    }
+    saveState();
+    syncUiFromState();
+    var zoneLabels = { bridge: 'Syllable Patterns', builder: 'Academic Affixes', advanced: 'Greek and Latin Roots' };
+    var detail = parsedCount > 0
+      ? (parsedCount + ' focus word' + (parsedCount === 1 ? '' : 's') + ' prefilled')
+      : (zoneLabels[targetZone] || targetZone);
+    showHandoffBanner('Loaded recommended word study practice from My Reading Progress (' + detail + ').');
+    return true;
+  }
+
+  function consumeIncomingDraft() {
+    var rawHash = String((window.location && window.location.hash) || '').replace(/^#/, '');
+    if (rawHash !== 'import-draft') return;
+    var handoff = window.AlloPacketHandoff;
+    var readerFn = handoff && typeof handoff.takeDraft === 'function'
+      ? handoff.takeDraft
+      : (handoff && typeof handoff.consumeDraft === 'function' ? handoff.consumeDraft : null);
+    if (!readerFn) return;
+    try {
+      Promise.resolve(readerFn.call(handoff)).then(function (draft) {
+        if (applyHandoffDraft(draft)) {
+          try {
+            if (window.history && typeof window.history.replaceState === 'function') {
+              window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+          } catch (_) {}
+        }
+      }).catch(function () {});
+    } catch (_) {}
+  }
+
+  function applyHash() {
+    var raw = String((window.location && window.location.hash) || '').replace(/^#/, '');
+    if (!raw || raw === 'import-draft') return;
+    if (raw === 'check-mode') { state.mode = 'probe'; return; }
+    if (raw === 'practice-mode') { state.mode = 'practice'; return; }
+    var params = {};
+    raw.split('&').forEach(function (pair) {
+      var eq = pair.indexOf('=');
+      if (eq > 0) params[pair.slice(0, eq)] = decodeURIComponent(pair.slice(eq + 1));
+    });
+    if (params.semester && /^(1|2|all)$/.test(params.semester)) {
+      state.semesterFilter = params.semester;
+    }
+    if (params.set && bank && bank.getSet(params.set)) state.setId = params.set;
+    if (params.zone && /^(bridge|builder|advanced)$/.test(params.zone)) {
+      state.zoneFilter = params.zone;
+    }
+    if (!params.set && bank && typeof bank.filterSets === 'function' && (params.zone || params.semester)) {
+      var zSets = bank.filterSets({ zone: state.zoneFilter, semester: state.semesterFilter });
+      if (zSets && zSets.length) state.setId = zSets[0].id;
+    }
+    if (params.mode === 'probe' || params.mode === 'check') state.mode = 'probe';
+    if (params.mode === 'practice') state.mode = 'practice';
+    if (params.words) {
+      state.customText = formatWordsForCustomBox(params.words) || String(params.words).slice(0, 3000);
+      var fold = $('custom-words-fold');
+      if (fold) fold.open = true;
+    }
+    if (params.title) state.title = String(params.title).slice(0, 80);
+  }
+
+  function fileSize(bytes) {
+    return bytes >= 1e6 ? (bytes / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1000)) + ' KB';
+  }
+
+  function activeWords() {
+    if (state.customText.trim() && bank) {
+      var parsed = bank.parseCustomLines(state.customText);
+      if (parsed.length) return parsed;
+    }
+    var set = bank && bank.getSet(state.setId);
+    if (!set) return [];
+    return set.words.slice(0, state.wordCount);
+  }
+
+  function syncFilterButtons() {
+    Array.prototype.forEach.call(doc.querySelectorAll('#semester-filters button'), function (b) {
+      b.setAttribute('aria-pressed', (b.getAttribute('data-semester') || 'all') === state.semesterFilter ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(doc.querySelectorAll('#zone-filters button'), function (b) {
+      b.setAttribute('aria-pressed', (b.getAttribute('data-zone') || 'all') === state.zoneFilter ? 'true' : 'false');
+    });
+  }
+
+  function renderSets() {
+    var host = $('set-list');
+    if (!host || !bank) return;
+    host.textContent = '';
+    syncFilterButtons();
+    var zoneNames = { bridge: 'Syllable Patterns', builder: 'Academic Affixes', advanced: 'Greek & Latin Roots' };
+    var sets = typeof bank.filterSets === 'function'
+      ? bank.filterSets({ zone: state.zoneFilter, semester: state.semesterFilter })
+      : bank.getSetsByZone(state.zoneFilter);
+    sets.forEach(function (s) {
+      var card = el('button', 'template-card');
+      card.type = 'button';
+      card.setAttribute('data-set-id', s.id);
+      card.setAttribute('aria-pressed', s.id === state.setId && !state.customText.trim() ? 'true' : 'false');
+      var meta = el('div', 'template-meta');
+      meta.appendChild(el('span', 'template-tag', 'Semester ' + (s.semester || 1)));
+      meta.appendChild(el('span', 'template-tag', zoneNames[s.zone] || s.zone));
+      meta.appendChild(el('span', 'template-tag', s.words.length + ' words'));
+      card.appendChild(meta);
+      card.appendChild(el('span', 'template-name', s.title));
+      card.appendChild(el('span', 'template-summary', s.words.slice(0, 5).map(function (w) { return w.word; }).join(', ') + '…'));
+      card.addEventListener('click', function () {
+        state.setId = s.id;
+        state.customText = '';
+        if ($('f-custom-words')) $('f-custom-words').value = '';
+        state.title = '';
+        saveState();
+        renderSets();
+        syncCustomHint();
+      });
+      host.appendChild(card);
+    });
+  }
+
+  function syncCustomHint() {
+    var parsed = state.customText.trim() && bank ? bank.parseCustomLines(state.customText) : [];
+    setText('custom-now', parsed.length ? (parsed.length + ' custom words') : 'Using curated set');
+    setText('custom-status', parsed.length
+      ? ('Ready: ' + parsed.length + ' custom words (' + parsed.slice(0, 4).map(function (w) { return w.word; }).join(', ') + (parsed.length > 4 ? '…' : '') + ').')
+      : (state.customText.trim() ? 'Add at least one valid word (4+ letters), e.g., pre + dict + able | able to be known ahead | ...' : ''));
+  }
+
+  function renderWordPreview() {
+    var host = $('word-preview');
+    if (!host) return;
+    host.textContent = '';
+    var list = activeWords();
+    list.forEach(function (w) {
+      var li = el('li', 'word-preview-row');
+      var head = el('div', 'word-preview-head');
+      head.appendChild(el('span', 'word-preview-word', w.word));
+      head.appendChild(el('span', 'word-preview-parts', w.parts.map(function (p) { return p.text; }).join(' + ') + ' (' + w.syllables.join('\u00b7') + ')'));
+      li.appendChild(head);
+      li.appendChild(el('p', 'word-preview-mean', w.meaning));
+      host.appendChild(li);
+    });
+  }
+
+  function renderBilingual() {
+    var host = $('bilingual-langs');
+    if (!host || !bilingualMod) return;
+    host.textContent = '';
+    var codes = Array.isArray(bilingualMod.ALL_LANGUAGES) ? bilingualMod.ALL_LANGUAGES : ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw'];
+    codes.forEach(function (code) {
+      var pack = typeof bilingualMod.getLanguagePack === 'function' ? bilingualMod.getLanguagePack(code) : null;
+      var label = (pack && (pack.nativeLabel || pack.label)) || code.toUpperCase();
+      var lbl = el('label', 'pill');
+      var inp = doc.createElement('input');
+      inp.type = 'checkbox';
+      inp.value = code;
+      inp.checked = state.homeLanguages.indexOf(code) >= 0;
+      inp.addEventListener('change', function () {
+        if (inp.checked) {
+          if (state.homeLanguages.indexOf(code) < 0) state.homeLanguages.push(code);
+        } else {
+          state.homeLanguages = state.homeLanguages.filter(function (c) { return c !== code; });
+        }
+        saveState();
+        syncSupportsSummary();
+      });
+      lbl.appendChild(inp);
+      lbl.appendChild(el('span', '', label));
+      host.appendChild(lbl);
+    });
+    syncSupportsSummary();
+  }
+
+  function syncSupportsSummary() {
+    var parts = [];
+    if (state.homeLanguages.length) parts.push(state.homeLanguages.length + ' home language' + (state.homeLanguages.length === 1 ? '' : 's'));
+    if (state.stationMode) parts.push('Station Mode');
+    if (state.qrPublicKey.trim()) parts.push('Sealed QR');
+    setText('supports-now', parts.length ? parts.join(' \u00b7 ') : 'English only');
+  }
+
+  function currentBuildOptions(audioClips, overrideLearner) {
+    var set = bank && bank.getSet(state.setId);
+    var defaultTitle = state.customText.trim()
+      ? ('Custom Morphology' + (state.mode === 'probe' ? ' Check' : ' Practice'))
+      : ((set ? set.title : 'Morphology') + (state.mode === 'probe' ? ' Check' : ' Practice'));
+    var title = state.title.trim() || defaultTitle;
+    var teacherCode = ($('f-teacher-code') && $('f-teacher-code').value || '').trim();
+    return {
+      bank: bank,
+      loader: loader,
+      setId: state.customText.trim() ? '' : state.setId,
+      customText: state.customText.trim(),
+      wordCount: state.wordCount,
+      activities: state.activities.slice(),
+      mode: state.mode,
+      form: state.form || 'Form A',
+      teacherCode: state.mode === 'probe' ? teacherCode : '',
+      title: title,
+      readAloud: state.readAloud,
+      audioClips: audioClips || {},
+      homeLanguages: state.homeLanguages.length ? state.homeLanguages.slice() : undefined,
+      stationMode: state.stationMode,
+      qrPublicKey: state.qrPublicKey.trim() || undefined,
+      learner: overrideLearner != null ? overrideLearner : singleBatchName(),
+    };
+  }
+
+  function batchList() {
+    var raw = String(($('f-batch-names') && $('f-batch-names').value) || '');
+    return raw.replace(/\r\n?/g, '\n').split('\n').map(function (s) { return s.trim().slice(0, 40); }).filter(Boolean).slice(0, MAX_STUDENTS);
+  }
+
+  function singleBatchName() {
+    var list = batchList();
+    return list.length === 1 ? list[0] : '';
+  }
+
+  function syncBatchUi() {
+    var list = batchList();
+    show('batch-make', list.length >= 2);
+    setText('batch-said', list.length === 0 ? ''
+      : list.length === 1 ? ('Code name "' + list[0] + '" will be embedded in the single file above.')
+        : (list.length + ' code names ready for .zip export.'));
+  }
+
+  function fetchAudioIfWanted(words) {
+    if (!state.embedAudio || !media || typeof media.clips !== 'function') return Promise.resolve({});
+    var list = [];
+    words.forEach(function (w) {
+      if (w && w.word && list.indexOf(w.word) < 0) list.push(w.word);
+      if (w && w.transferWord && list.indexOf(w.transferWord) < 0) list.push(w.transferWord);
+    });
+    return media.clips(list, loader, function (msg) {
+      setText('making-line', msg);
+    }).catch(function () { return {}; });
+  }
+
+  function buildPacket() {
+    var run = ++buildRun;
+    built = null;
+    show('making', true);
+    show('summary', false);
+    show('build-problem', false);
+    show('save', false);
+    show('try', false);
+    setText('making-line', 'Putting the offline Morphology file together…');
+
+    var words = activeWords();
+    fetchAudioIfWanted(words).then(function (clips) {
+      if (run !== buildRun) return;
+      try {
+        var opts = currentBuildOptions(clips);
+        var res = builder.buildHtml(opts);
+        built = { html: res.html, fileName: res.fileName, itemCount: res.itemCount, audioCount: Object.keys(clips || {}).length, clips: clips || {} };
+        if ($('f-title') && !$('f-title').value.trim()) $('f-title').value = res.lesson.title;
+        var bytes = new Blob([res.html], { type: 'text/html' }).size;
+        setText('summary-facts', res.itemCount + ' items \u00b7 ' + (state.mode === 'probe' ? 'Check mode' : 'Practice mode')
+          + (built.audioCount ? (' \u00b7 ' + built.audioCount + ' recorded words') : '')
+          + ' \u00b7 ' + fileSize(bytes));
+        show('making', false);
+        show('summary', true);
+        show('save', true);
+        show('try', true);
+        wirePreviewAndHandoff();
+      } catch (err) {
+        show('making', false);
+        show('build-problem', true);
+        setText('build-problem-text', String((err && err.message) || err || 'Could not build the file.'));
+      }
+    });
+  }
+
+  function wirePreviewAndHandoff() {
+    if (!built) return;
+    var actionsRow = doc.querySelector('.actions-file');
+    if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
+      window.AlloPacketHandoff.mountAddToPlaylistButton(actionsRow, function () {
+        return built ? { name: built.fileName, bytes: built.html } : null;
+      });
+    }
+  }
+
+  function triggerDownload(name, content, mime) {
+    var blob = content instanceof Blob ? content : new Blob([content], { type: mime || 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = doc.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.hidden = true;
+    doc.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+  }
+
+  function loadScriptOnce(src) {
+    return new Promise(function (resolve, reject) {
+      var existing = doc.querySelector('script[src="' + src + '"]');
+      if (existing && existing.getAttribute('data-loaded') === '1') { resolve(); return; }
+      var s = doc.createElement('script');
+      s.src = src;
+      s.async = false;
+      s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
+      s.onerror = function () { reject(new Error('Could not load ' + src)); };
+      doc.head.appendChild(s);
+    });
+  }
+
+  function goStep(n) {
+    step = n;
+    [1, 2, 3].forEach(function (i) {
+      show('step-' + i, i === n);
+      var tab = doc.querySelector('.step-tab[data-go="' + i + '"]');
+      if (tab) {
+        if (i === n) tab.setAttribute('aria-current', 'step');
+        else tab.removeAttribute('aria-current');
+      }
+    });
+    if (n === 2) renderWordPreview();
+    if (n === 3) buildPacket();
+    var h = $('step-' + n + '-title');
+    if (h && typeof h.focus === 'function') h.focus();
+  }
+
+  function syncUiFromState() {
+    renderSets();
+    syncCustomHint();
+    if ($('f-custom-words')) $('f-custom-words').value = state.customText;
+    Array.prototype.forEach.call(doc.querySelectorAll('input[name="mode"]'), function (r) {
+      r.checked = r.value === state.mode;
+    });
+    show('check-extra', state.mode === 'probe');
+    if ($('f-form')) $('f-form').value = state.form;
+    if ($('f-word-count')) $('f-word-count').value = String(state.wordCount);
+    if ($('f-embed-audio')) $('f-embed-audio').checked = state.embedAudio;
+    if ($('f-read-aloud')) $('f-read-aloud').checked = state.readAloud;
+    if ($('f-station-mode')) $('f-station-mode').checked = state.stationMode;
+    if ($('f-qr-key')) $('f-qr-key').value = state.qrPublicKey;
+    if ($('f-title')) $('f-title').value = state.title;
+    ['peel', 'meaning', 'build', 'sort'].forEach(function (k) {
+      var box = $('act-' + k);
+      if (box) box.checked = state.activities.indexOf(box.value) >= 0;
+    });
+    renderBilingual();
+    renderWordPreview();
+  }
+
+  function bindEvents() {
+    Array.prototype.forEach.call(doc.querySelectorAll('#semester-filters button'), function (btn) {
+      btn.addEventListener('click', function () {
+        state.semesterFilter = btn.getAttribute('data-semester') || 'all';
+        saveState();
+        renderSets();
+      });
+    });
+
+    Array.prototype.forEach.call(doc.querySelectorAll('#zone-filters button'), function (btn) {
+      btn.addEventListener('click', function () {
+        state.zoneFilter = btn.getAttribute('data-zone') || 'all';
+        saveState();
+        renderSets();
+      });
+    });
+
+    if ($('f-custom-words')) {
+      $('f-custom-words').addEventListener('input', function () {
+        state.customText = $('f-custom-words').value.slice(0, 3000);
+        saveState();
+        syncCustomHint();
+        renderSets();
+      });
+    }
+
+    Array.prototype.forEach.call(doc.querySelectorAll('input[name="mode"]'), function (r) {
+      r.addEventListener('change', function () {
+        if (!r.checked) return;
+        state.mode = r.value;
+        show('check-extra', state.mode === 'probe');
+        saveState();
+      });
+    });
+
+    if ($('f-form')) $('f-form').addEventListener('input', function () { state.form = $('f-form').value.slice(0, 40); saveState(); });
+    if ($('f-word-count')) $('f-word-count').addEventListener('change', function () { state.wordCount = Number($('f-word-count').value) || 8; saveState(); renderWordPreview(); });
+    if ($('f-embed-audio')) $('f-embed-audio').addEventListener('change', function () { state.embedAudio = $('f-embed-audio').checked; saveState(); });
+    if ($('f-read-aloud')) $('f-read-aloud').addEventListener('change', function () { state.readAloud = $('f-read-aloud').checked; saveState(); });
+    if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () { state.stationMode = $('f-station-mode').checked; saveState(); syncSupportsSummary(); });
+    if ($('f-qr-key')) $('f-qr-key').addEventListener('input', function () { state.qrPublicKey = $('f-qr-key').value.slice(0, 120); saveState(); syncSupportsSummary(); });
+    if ($('f-title')) $('f-title').addEventListener('change', function () { state.title = $('f-title').value.slice(0, 80); saveState(); if (step === 3) buildPacket(); });
+
+    ['act-peel', 'act-meaning', 'act-build', 'act-sort'].forEach(function (id) {
+      var box = $(id);
+      if (!box) return;
+      box.addEventListener('change', function () {
+        var picked = ['act-peel', 'act-meaning', 'act-build', 'act-sort']
+          .map(function (x) { return $(x); })
+          .filter(function (x) { return x && x.checked; })
+          .map(function (x) { return x.value; });
+        state.activities = picked;
+        saveState();
+      });
+    });
+
+    Array.prototype.forEach.call(doc.querySelectorAll('.step-tab'), function (tab) {
+      tab.addEventListener('click', function () {
+        var target = Number(tab.getAttribute('data-go')) || 1;
+        if (target === 2 || target === 3) {
+          if (!activeWords().length) { setText('step-1-problem', 'Choose a word set or add at least one valid custom word first.'); return; }
+        }
+        if (target === 3 && !state.activities.length) { setText('step-2-problem', 'Select at least one interactive activity.'); return; }
+        setText('step-1-problem', '');
+        setText('step-2-problem', '');
+        goStep(target);
+      });
+    });
+
+    if ($('next-1')) $('next-1').addEventListener('click', function () {
+      if (!activeWords().length) { setText('step-1-problem', 'Choose a word set or add at least one valid custom word.'); return; }
+      setText('step-1-problem', '');
+      goStep(2);
+    });
+    if ($('back-2')) $('back-2').addEventListener('click', function () { goStep(1); });
+    if ($('next-2')) $('next-2').addEventListener('click', function () {
+      if (!state.activities.length) { setText('step-2-problem', 'Select at least one interactive activity.'); return; }
+      setText('step-2-problem', '');
+      goStep(3);
+    });
+    if ($('back-3')) $('back-3').addEventListener('click', function () { goStep(2); });
+    if ($('retry')) $('retry').addEventListener('click', function () { buildPacket(); });
+
+    if ($('save')) $('save').addEventListener('click', function () {
+      if (!built) return;
+      triggerDownload(built.fileName, built.html, 'text/html;charset=utf-8');
+      show('after-save', true);
+      var after = $('after-save');
+      if (after && typeof after.focus === 'function') after.focus();
+    });
+
+    if ($('try')) $('try').addEventListener('click', function (ev) {
+      if (!built) { ev.preventDefault(); return; }
+      if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.startPreview === 'function') {
+        ev.preventDefault();
+        if (previewSession) { try { previewSession.stop(); } catch (_) {} }
+        previewSession = window.AlloPacketHandoff.startPreview({ name: built.fileName, html: built.html }, TRY_PAGE);
+      }
+    });
+
+    if ($('f-batch-names')) $('f-batch-names').addEventListener('input', function () {
+      syncBatchUi();
+      if (step === 3 && batchList().length <= 1) buildPacket();
+    });
+
+    if ($('batch-make')) $('batch-make').addEventListener('click', function () {
+      var names = batchList();
+      if (names.length < 2 || !window.AlloPacketZip) return;
+      try {
+        var zip = window.AlloPacketZip.create();
+        var clips = (built && built.clips) || {};
+        names.forEach(function (learner) {
+          var res = builder.buildHtml(currentBuildOptions(clips, learner));
+          zip.add(res.fileName, res.html);
+        });
+        var blob = new Blob(zip.finish(), { type: 'application/zip' });
+        triggerDownload('morphology-class-' + names.length + '.zip', blob, 'application/zip');
+        setText('batch-problem', '');
+      } catch (err) {
+        setText('batch-problem', String((err && err.message) || err));
+      }
+    });
+
+    if ($('download-docx')) $('download-docx').addEventListener('click', function () {
+      loadScriptOnce('packets_docx.js').then(function () {
+        if (!window.AlloPacketDocx || typeof window.AlloPacketDocx.buildGeneralHandoutDocx !== 'function') return;
+        var model = builder.buildDocxModel(currentBuildOptions({}));
+        var res = window.AlloPacketDocx.buildGeneralHandoutDocx({
+          title: model.title,
+          subtitle: model.subtitle,
+          sections: model.sections,
+          includeAnswerKey: true,
+        });
+        window.AlloPacketDocx.downloadDocx(res, window, doc);
+      }).catch(function (err) {
+        setText('build-problem-text', String((err && err.message) || err));
+        show('build-problem', true);
+      });
+    });
+
+    // Reopen saved Morphology HTML
+    show('reopen', true);
+    if ($('reopen-choose') && $('reopen-file')) {
+      $('reopen-choose').addEventListener('click', function () { $('reopen-file').click(); });
+      $('reopen-file').addEventListener('change', function () {
+        var f = $('reopen-file').files && $('reopen-file').files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var got = builder.reopenFromHtml(String(reader.result || ''));
+          show('reopen-note', true);
+          if (!got) {
+            setText('reopen-line', 'That file is not a Morphology packet made on this page.');
+            return;
+          }
+          if (got.setId && bank.getSet(got.setId)) state.setId = got.setId;
+          state.customText = got.customText || '';
+          state.mode = got.mode || 'practice';
+          state.activities = got.activities.length ? got.activities : state.activities;
+          state.title = got.title || '';
+          state.form = got.form || 'Form A';
+          saveState();
+          syncUiFromState();
+          setText('reopen-line', 'Loaded "' + (got.title || f.name) + '". You can edit settings and rebuild.');
+        };
+        reader.readAsText(f);
+      });
+    }
+    if ($('reopen-close')) $('reopen-close').addEventListener('click', function () { show('reopen-note', false); });
+
+    if ($('forget')) $('forget').addEventListener('click', function () {
+      try { if (window.localStorage) window.localStorage.removeItem(STORE_KEY); } catch (_) {}
+      setText('forget-said', 'Saved choices cleared.');
+    });
+  }
+
+  if (bank && builder && loader) {
+    loadSaved();
+    applyHash();
+    syncUiFromState();
+    bindEvents();
+    consumeIncomingDraft();
+  }
+})();

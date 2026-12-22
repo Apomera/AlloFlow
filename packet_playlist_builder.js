@@ -384,6 +384,15 @@
     { id: 'st_sel_calm', source: 'sel', activity: 'sel_calm_toolkit', starterId: 'sel_calm_reset_cards', domain: 'Focus & UDL', gradeBand: 'Grades K-12', label: 'Private Calm Reset Cards', summary: 'Optional private breathing, grounding, and stretch cards between tasks.', defaultMaxItems: 0 },
     { id: 'st_sel_udl_reflect', source: 'sel', activity: 'sel_udl_reflect', starterId: 'sel_udl_goal_check', domain: 'Focus & UDL', gradeBand: 'Grades 3-12', label: 'Private UDL Reflection & Goal Check', summary: 'Wrap up by choosing which learning supports helped most (notes private by default).', defaultMaxItems: 0 },
     { id: 'st_sel_task_chunks', source: 'sel', activity: 'sel_task_chunks', starterId: 'sel_task_chunks_routine', domain: 'Focus & UDL', gradeBand: 'Grades 3-12', label: 'Task Chunks & Step Breakdown', summary: 'Break a bigger assignment into calm, manageable steps with self-paced check-ins.', defaultMaxItems: 0 },
+    { id: 'st_morph_bridge_vccv', source: 'morphology', activity: 'morph_meaning', starterId: 'morph_z1_vccv', domain: 'Word Study', gradeBand: 'Grades 6-12', label: 'Word Study · Closed Syllables (VCCV)', summary: 'Divide multisyllabic words and deduce meanings in high school context sentences.', defaultMaxItems: 4 },
+    { id: 'st_morph_builder_affix', source: 'morphology', activity: 'morph_meaning', starterId: 'morph_z2_prefixes', domain: 'Word Study', gradeBand: 'Grades 6-12', label: 'Word Study · Academic Prefixes & Roots', summary: 'Peel academic prefixes (contra-, inter-, sub-, trans-) and unlock word meaning.', defaultMaxItems: 4 },
+    { id: 'st_morph_adv_roots', source: 'morphology', activity: 'morph_meaning', starterId: 'morph_z3_assimilated', domain: 'Word Study', gradeBand: 'Grades 9-12', label: 'Word Study · Assimilated Prefixes & Roots', summary: 'Decode high school words with chameleon prefixes (ir-, il-, im-, col-, ac-) and Latin roots.', defaultMaxItems: 4 },
+    { id: 'st_gram_bridge_complete', source: 'grammar', activity: 'gram_choice', starterId: 'gram_z1_complete', domain: 'Grammar & Syntax', gradeBand: 'Grades 6-12', label: 'Grammar · Complete Sentences & Run-Ons', summary: 'Spot and fix fragments, run-ons, and comma splices with Grammar Rule Cards.', defaultMaxItems: 4 },
+    { id: 'st_gram_builder_subord', source: 'grammar', activity: 'gram_clause_build', starterId: 'gram_z2_subord', domain: 'Grammar & Syntax', gradeBand: 'Grades 6-12', label: 'Grammar · Subordinating Clauses', summary: 'Build nuanced complex sentences using although, whereas, unless, and since.', defaultMaxItems: 4 },
+    { id: 'st_gram_adv_parallel', source: 'grammar', activity: 'gram_choice', starterId: 'gram_z3_parallel', domain: 'Grammar & Syntax', gradeBand: 'Grades 9-12', label: 'Grammar · Parallel Structure & Syntax', summary: 'Balance lists, correlative pairs, and academic comparisons cleanly.', defaultMaxItems: 4 },
+    { id: 'st_comp_hilo_first_shift', source: 'comprehension', activity: 'comp_passage_item', starterId: 'comp_hilo_first_shift', domain: 'Comprehension', gradeBand: 'Grades 6-12', label: 'Guided Reading · First Shift (Hi-Lo)', summary: 'Split-pane informational reading with click-a-sentence evidence and Look Back hints.', defaultMaxItems: 5 },
+    { id: 'st_comp_hs_urban_canopy', source: 'comprehension', activity: 'comp_passage_item', starterId: 'comp_hs_urban_canopy', domain: 'Comprehension', gradeBand: 'Grades 9-12', label: 'Guided Reading · Urban Tree Canopies', summary: 'Grade-level science reading with evidence selection, inference, and Look Back hints.', defaultMaxItems: 5 },
+    { id: 'st_comp_arg_solar', source: 'comprehension', activity: 'comp_passage_item', starterId: 'comp_arg_hs_community_solar', domain: 'Comprehension', gradeBand: 'Grades 9-12', label: 'Guided Reading · Paired Solar Arguments', summary: 'Evaluate opposing claims, click text evidence, and synthesize two viewpoints.', defaultMaxItems: 5 },
   ];
 
   // 7 Curated Cross-Curricular Starter Unit Arcs spanning Grades 2-12 and Transition.
@@ -621,6 +630,9 @@
       lifeSkills: g.lifeSkills || root.AlloPacketLifeSkills || null,
       sel: g.sel || root.AlloPacketSel || null,
       aac: g.aac || root.AlloPacketAac || null,
+      morphology: g.morphology || root.AlloPacketMorphology || (typeof require === 'function' ? (function () { try { return require('./packet_morphology_builder.js'); } catch (_) { return null; } })() : null),
+      comprehension: g.comprehension || root.AlloPacketComprehension || (typeof require === 'function' ? (function () { try { return require('./packet_comprehension_builder.js'); } catch (_) { return null; } })() : null),
+      grammar: g.grammar || root.AlloPacketGrammar || (typeof require === 'function' ? (function () { try { return require('./packet_grammar_builder.js'); } catch (_) { return null; } })() : null),
     };
   }
 
@@ -670,11 +682,31 @@
     vocab_picture: { source: 'builtin', domain: 'Vocabulary', badge: 'Vocabulary', label: 'Vocabulary Pictures', summary: 'Connect vocabulary words with offline pictures.', defaultStarterId: '' },
     vocab_picture_word: { source: 'builtin', domain: 'Vocabulary', badge: 'Vocabulary', label: 'Picture to Word', summary: 'Choose the word that matches an offline picture.', defaultStarterId: '' },
     exit_ticket: { source: 'exitTicket', domain: 'Quick Check', badge: 'Quick Check', label: 'Offline Exit Ticket Quiz', summary: 'Answer auto-graded multiple-choice and short-response exit ticket questions.', defaultStarterId: '' },
+    morph_model: { source: 'morphology', domain: 'Word Study', badge: 'Word Study', label: 'Morphology Rule & Worked Model', summary: 'Preview the syllable or morpheme rule with a worked example before practice.', defaultStarterId: 'morph_z1_vccv' },
+    morph_peel: { source: 'morphology', domain: 'Word Study', badge: 'Word Study', label: 'Peel & Divide Words', summary: 'Divide multisyllabic words into syllables or morpheme parts.', defaultStarterId: 'morph_z1_vccv' },
+    morph_meaning: { source: 'morphology', domain: 'Word Study', badge: 'Word Study', label: 'Root-to-Meaning Deduction', summary: 'Use word parts and context sentences to deduce academic meanings.', defaultStarterId: 'morph_z2_prefixes' },
+    morph_build: { source: 'morphology', domain: 'Word Study', badge: 'Word Study', label: 'Build Academic Words', summary: 'Combine prefix, root, and suffix tiles to build academic words.', defaultStarterId: 'morph_z2_suffixes' },
+    morph_syllable_sort: { source: 'morphology', domain: 'Word Study', badge: 'Word Study', label: 'Pattern & Affix Sort', summary: 'Sort multisyllabic words by syllable division or affix pattern.', defaultStarterId: 'morph_z1_vcv' },
+    comp_model: { source: 'comprehension', domain: 'Comprehension', badge: 'Comprehension', label: 'Comprehension Strategy Model', summary: 'Preview the reading strategy and worked model before answering passage items.', defaultStarterId: 'comp_hs_urban_canopy' },
+    comp_passage_item: { source: 'comprehension', domain: 'Comprehension', badge: 'Comprehension', label: 'Guided Comprehension', summary: 'Split-pane passage reading with Look Back paragraph hints.', defaultStarterId: 'comp_hs_urban_canopy' },
+    comp_evidence_click: { source: 'comprehension', domain: 'Comprehension', badge: 'Comprehension', label: 'Text Evidence (Click a Sentence)', summary: 'Click the exact sentence in the passage that proves a claim.', defaultStarterId: 'comp_hs_urban_canopy' },
+    comp_organizer: { source: 'comprehension', domain: 'Comprehension', badge: 'Comprehension', label: 'Graphic Organizer', summary: 'Map key claims, causes, plot turns, or paired-text evidence into a structured organizer.', defaultStarterId: 'comp_hs_urban_canopy' },
+    comp_reflect: { source: 'comprehension', domain: 'Writing', badge: 'Writing', label: 'Written Synthesis', summary: 'Write a short text-based response using tiered scaffolds.', defaultStarterId: 'comp_hs_urban_canopy' },
+    gram_model: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Grammar Rule & Worked Model', summary: 'Preview the grammar rule with a worked example before editing sentences.', defaultStarterId: 'gram_z1_complete' },
+    gram_spot: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Spot & Fix Grammar', summary: 'Tap the grammar error in an academic sentence and pick the fix.', defaultStarterId: 'gram_z1_complete' },
+    gram_clause_build: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Clause & Connector Builder', summary: 'Slot exact conjunctions, punctuation, and parallel clauses.', defaultStarterId: 'gram_z2_bbs' },
+    gram_choice: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Academic Revision Choice', summary: 'Select the clearest, most concise, or parallel sentence revision.', defaultStarterId: 'gram_z3_combining' },
+    gram_sort: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Structure & Function Sort', summary: 'Classify academic sentences by structure or convention.', defaultStarterId: 'gram_z1_complete' },
+    gram_paragraph_edit: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Paragraph Editing', summary: 'Revise three connected syntax slots inside an academic paragraph.', defaultStarterId: 'gram_s2_z1_irreg_questions' },
+    gram_clause_tag: { source: 'grammar', domain: 'Grammar & Syntax', badge: 'Grammar & Syntax', label: 'Visual Clause Tagging', summary: 'Tag subjects, predicates, dependent clauses, and modifiers across sentence chunks.', defaultStarterId: 'gram_s2_z1_clause_foundations' },
   };
 
   function resolveSourceForActivity(act) {
     if (act === 'concept_sort' || act === 'sequence_order' || act === 'tiered_writing' || act === 'choice_board') return 'choice';
     if (act === 'maze_reading') return 'maze';
+    if (act === 'morph_model' || /^morph_/.test(act)) return 'morphology';
+    if (act === 'comp_model' || act === 'comp_organizer' || /^comp_/.test(act)) return 'comprehension';
+    if (act === 'gram_model' || act === 'gram_paragraph_edit' || act === 'gram_clause_tag' || /^gram_/.test(act)) return 'grammar';
     if (/^manip_/.test(act)) return 'manipulatives';
     if (/^stem_/.test(act)) return 'stemLab';
     if (/^life_/.test(act)) return 'lifeSkills';
@@ -711,6 +743,9 @@
       lifeSkills: 'Life Skills',
       sel: 'Focus & UDL',
       aac: 'AAC Boards',
+      morphology: 'Word Study',
+      comprehension: 'Comprehension',
+      grammar: 'Grammar & Syntax',
       wordSounds: 'Word Sounds',
       builtin: 'Packet Activity',
     };
@@ -745,7 +780,95 @@
     var extraCss = '';
     var extraLabels = null;
 
-    if (source === 'choice') {
+    var multiBlocks = null;
+    var multiTitles = null;
+
+    if (source === 'morphology') {
+      if (!builders.morphology || !builders.morphology.ADAPTERS) {
+        throw new Error('Playlist stage "' + activity + '" requires AlloPacketMorphology.');
+      }
+      extraCss = builders.morphology.EXTRA_CSS || '';
+      if (Array.isArray(spec && spec.items) && spec.items.length) {
+        adapter = builders.morphology.ADAPTERS[activity];
+        items = clone(spec.items);
+      } else {
+        var mActs = Array.isArray(spec && spec.activities) && spec.activities.length
+          ? spec.activities.slice()
+          : ['morph_peel', 'morph_meaning', 'morph_build'];
+        var mLes = builders.morphology.buildLesson({
+          setId: starterId || 'morph_z1_vccv',
+          activities: mActs,
+          wordCount: Number(spec && spec.wordCount) || 6,
+          includeModel: !(spec && spec.includeModel === false),
+          includeTransferRecheck: true,
+          mode: 'practice',
+        });
+        multiBlocks = clone(mLes.blocks).map(function (b) {
+          var lim = maxItems > 0 ? Math.min(b.items.length, Math.max(2, maxItems)) : Math.min(b.items.length, 3);
+          return { activity: b.activity, items: b.items.slice(0, lim) };
+        });
+        // Reserve remaining meaning items as deterministic stretch challenges for high-streak mastery branching.
+        var mMeanBlk = mLes.blocks.filter(function (b) { return b.activity === 'morph_meaning'; })[0];
+        if (mMeanBlk && mMeanBlk.items.length > 3) stretchItems = clone(mMeanBlk.items.slice(3, 5));
+        if (mLes.activityTitles && typeof mLes.activityTitles === 'object') multiTitles = clone(mLes.activityTitles);
+        items = multiBlocks[0].items;
+        activity = multiBlocks[0].activity;
+        adapter = builders.morphology.ADAPTERS[activity];
+        extraLabels = (adapter && adapter.labels) || null;
+      }
+    } else if (source === 'comprehension') {
+      if (!builders.comprehension || !builders.comprehension.ADAPTERS) {
+        throw new Error('Playlist stage "' + activity + '" requires AlloPacketComprehension.');
+      }
+      extraCss = builders.comprehension.EXTRA_CSS || '';
+      if (Array.isArray(spec && spec.items) && spec.items.length) {
+        adapter = builders.comprehension.ADAPTERS[activity];
+        extraLabels = (adapter && adapter.labels) || null;
+        items = clone(spec.items);
+      } else {
+        var cLes = builders.comprehension.buildLesson({
+          passageId: starterId || 'comp_hs_urban_canopy',
+          includeReflect: !!(spec && spec.includeReflect),
+          includeOrganizer: !(spec && spec.includeOrganizer === false),
+          maxItems: maxItems > 0 ? maxItems : 5,
+          mode: 'practice',
+        });
+        multiBlocks = clone(cLes.blocks);
+        if (cLes.activityTitles && typeof cLes.activityTitles === 'object') multiTitles = clone(cLes.activityTitles);
+        items = multiBlocks[0].items;
+        activity = multiBlocks[0].activity;
+        adapter = builders.comprehension.ADAPTERS[activity];
+        extraLabels = (adapter && adapter.labels) || null;
+      }
+    } else if (source === 'grammar') {
+      if (!builders.grammar || !builders.grammar.ADAPTERS) {
+        throw new Error('Playlist stage "' + activity + '" requires AlloPacketGrammar.');
+      }
+      extraCss = builders.grammar.EXTRA_CSS || '';
+      if (Array.isArray(spec && spec.items) && spec.items.length) {
+        adapter = builders.grammar.ADAPTERS[activity];
+        extraLabels = (adapter && adapter.labels) || null;
+        items = clone(spec.items);
+      } else {
+        var gOpts = {
+          unitId: starterId || 'gram_z1_complete',
+          itemCount: maxItems > 0 ? maxItems : 6,
+          mode: 'practice',
+        };
+        if (Array.isArray(spec && spec.formats) && spec.formats.length) {
+          gOpts.formats = spec.formats.slice();
+        }
+        var gLes = builders.grammar.buildLesson(gOpts);
+        multiBlocks = clone(gLes.blocks);
+        if (gLes.activityTitles && typeof gLes.activityTitles === 'object') multiTitles = clone(gLes.activityTitles);
+        var gAllChoice = gLes.blocks.filter(function (b) { return b.activity === 'gram_choice'; })[0];
+        if (gAllChoice && gAllChoice.items.length > 1) stretchItems = clone(gAllChoice.items.slice(-1));
+        items = multiBlocks[0].items;
+        activity = multiBlocks[0].activity;
+        adapter = builders.grammar.ADAPTERS[activity];
+        extraLabels = (adapter && adapter.labels) || null;
+      }
+    } else if (source === 'choice') {
       if (!builders.sortWrite || !builders.sortWrite.ADAPTERS || !builders.sortWrite.ADAPTERS[activity]) {
         throw new Error('Playlist stage "' + activity + '" requires AlloPacketSortWriteAdapters.');
       }
@@ -930,10 +1053,10 @@
       extraCss: extraCss,
       extraLabels: extraLabels,
       importedPacket: !!(spec && spec.importedPacket),
-      blocks: (spec && Array.isArray(spec.blocks) && spec.blocks.length) ? clone(spec.blocks) : null,
+      blocks: multiBlocks || ((spec && Array.isArray(spec.blocks) && spec.blocks.length) ? clone(spec.blocks) : null),
       audio: (spec && spec.audio && typeof spec.audio === 'object') ? clone(spec.audio) : null,
       images: (spec && spec.images && typeof spec.images === 'object') ? clone(spec.images) : null,
-      activityTitles: (spec && spec.activityTitles && typeof spec.activityTitles === 'object') ? clone(spec.activityTitles) : null,
+      activityTitles: multiTitles || ((spec && spec.activityTitles && typeof spec.activityTitles === 'object') ? clone(spec.activityTitles) : null),
       extraMeta: (spec && spec.extraMeta && typeof spec.extraMeta === 'object') ? clone(spec.extraMeta) : null,
     };
   }
@@ -960,6 +1083,24 @@
     }
     if (src === 'aac' && builders.aac && builders.aac.ADAPTERS && builders.aac.ADAPTERS[activity]) {
       return { source: 'aac', adapter: builders.aac.ADAPTERS[activity], extraCss: builders.aac.EXTRA_CSS || '', extraLabels: null, needsWsCore: false };
+    }
+    if (src === 'morphology' && builders.morphology && builders.morphology.ADAPTERS) {
+      var mAdapter = builders.morphology.ADAPTERS[activity] || null;
+      if (mAdapter) {
+        return { source: 'morphology', adapter: mAdapter, extraCss: builders.morphology.EXTRA_CSS || '', extraLabels: mAdapter.labels || null, needsWsCore: false };
+      }
+    }
+    if (src === 'comprehension' && builders.comprehension && builders.comprehension.ADAPTERS) {
+      var cAdapter = builders.comprehension.ADAPTERS[activity] || null;
+      if (cAdapter) {
+        return { source: 'comprehension', adapter: cAdapter, extraCss: builders.comprehension.EXTRA_CSS || '', extraLabels: cAdapter.labels || null, needsWsCore: false };
+      }
+    }
+    if (src === 'grammar' && builders.grammar && builders.grammar.ADAPTERS) {
+      var gAdapter = builders.grammar.ADAPTERS[activity] || null;
+      if (gAdapter) {
+        return { source: 'grammar', adapter: gAdapter, extraCss: builders.grammar.EXTRA_CSS || '', extraLabels: gAdapter.labels || null, needsWsCore: false };
+      }
     }
     if (src === 'exitTicket') {
       return { source: 'exitTicket', adapter: EXIT_TICKET_ADAPTER, extraCss: EXIT_TICKET_CSS, extraLabels: EXIT_TICKET_ADAPTER.labels, needsWsCore: false };

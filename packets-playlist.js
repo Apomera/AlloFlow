@@ -1767,6 +1767,24 @@
           seen['packet_aac_builder.js'] = true;
           tasks.push(loadLocalScript('packet_aac_builder.js', 'data-allo-aac', function () { return !!window.AlloPacketAac; }));
         }
+        if ((src === 'morphology' || actSrc === 'morphology' || /^morph_/.test(String(act || ''))) && !seen['packet_morphology_builder.js'] && !window.AlloPacketMorphology) {
+          seen['packet_morphology_builder.js'] = true;
+          tasks.push(loadLocalScript('packets_morphology_bank.js', 'data-allo-morph-bank', function () { return !!window.AlloMorphologyBank; }).then(function () {
+            return loadLocalScript('packet_morphology_builder.js', 'data-allo-morph-builder', function () { return !!window.AlloPacketMorphology; });
+          }));
+        }
+        if ((src === 'comprehension' || actSrc === 'comprehension' || /^comp_/.test(String(act || ''))) && !seen['packet_comprehension_builder.js'] && !window.AlloPacketComprehension) {
+          seen['packet_comprehension_builder.js'] = true;
+          tasks.push(loadLocalScript('packets_comp_passages.js', 'data-allo-comp-bank', function () { return !!window.AlloCompPassages; }).then(function () {
+            return loadLocalScript('packet_comprehension_builder.js', 'data-allo-comp-builder', function () { return !!window.AlloPacketComprehension; });
+          }));
+        }
+        if ((src === 'grammar' || actSrc === 'grammar' || /^gram_/.test(String(act || ''))) && !seen['packet_grammar_builder.js'] && !window.AlloPacketGrammar) {
+          seen['packet_grammar_builder.js'] = true;
+          tasks.push(loadLocalScript('packets_grammar_bank.js', 'data-allo-gram-bank', function () { return !!window.AlloGrammarBank; }).then(function () {
+            return loadLocalScript('packet_grammar_builder.js', 'data-allo-gram-builder', function () { return !!window.AlloPacketGrammar; });
+          }));
+        }
       });
     });
     return tasks.length ? Promise.all(tasks) : null;

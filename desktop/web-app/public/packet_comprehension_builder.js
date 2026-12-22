@@ -1,0 +1,2773 @@
+// Guided Comprehension Strategy Offline Student Packet Builder (Zero AI, Zero Network).
+// Plain UMD script for browser pages (window.AlloPacketComprehension) and Node (module.exports).
+// Compiles offline single-file split-pane HTML packets via AlloWordSoundsTakeHome.buildHtml with 4
+// self-contained DOM adapters (comp_passage_item, comp_evidence_click, comp_organizer, comp_reflect)
+// plus the Practice-only non-scored Strategy Mini-Lesson intro card adapter (comp_model).
+// Features numbered paragraphs [P1]..[Pn], two-passage Paired Texts (Text A / Text B) headers,
+// sentence-by-sentence synced highlighted Read-Aloud (Play/Pause/Stop, 0.85x/1.0x/1.15x, Read from
+// here, optional embedded s_p_s MP3 clips with local deviceVoice fallback), click-a-sentence text
+// evidence, interactive Graphic Organizers (main_idea_web, cause_effect, plot_arc, claim_counterclaim),
+// 2-step deterministic Look Back error branching, 2-consecutive-miss In-Packet Adaptive Step-Down
+// Rescue (Practice only), Check mode (1 try, sealed key, measure: comprehension_items), custom
+// teacher passage authoring (up to 6,000 chars), reopen reader, and .docx export model.
+(function (root) {
+  'use strict';
+
+  var VERSION = 2;
+  var ACTIVITY_IDS = ['comp_passage_item', 'comp_evidence_click', 'comp_organizer', 'comp_reflect'];
+  var MAX_CUSTOM_CHARS = 6000;
+
+  function getBank(opts) {
+    if (opts && opts.bank) return opts.bank;
+    if (root && root.AlloCompPassages) return root.AlloCompPassages;
+    if (typeof globalThis !== 'undefined' && globalThis.AlloCompPassages) return globalThis.AlloCompPassages;
+    if (typeof require === 'function') {
+      try { return require('./packets_comp_passages.js'); } catch (_) {}
+    }
+    return null;
+  }
+
+  function getLoader(opts) {
+    if (opts && opts.loader) return opts.loader;
+    if (root && root.AlloWordSoundsTakeHome) return root.AlloWordSoundsTakeHome;
+    if (typeof globalThis !== 'undefined' && globalThis.AlloWordSoundsTakeHome) return globalThis.AlloWordSoundsTakeHome;
+    if (typeof require === 'function') {
+      try {
+        var mod = require('./word_sounds_take_home_loader.js');
+        if (mod && typeof mod.buildHtml === 'function') return mod;
+        if (root && root.AlloWordSoundsTakeHome) return root.AlloWordSoundsTakeHome;
+        if (typeof globalThis !== 'undefined' && globalThis.AlloWordSoundsTakeHome) return globalThis.AlloWordSoundsTakeHome;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function str(v, max) {
+    var s = v == null ? '' : String(v);
+    var out = '';
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      out += (c < 32 || c === 127) ? ' ' : s.charAt(i);
+    }
+    return out.replace(/\s+/g, ' ').trim().slice(0, max || 280);
+  }
+
+  function fnv1a(text) {
+    var h = 2166136261;
+    var s = String(text || '');
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16).padStart(8, '0');
+  }
+
+  function slug(text, max) {
+    var raw = str(text, 80).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return (raw || 'comprehension-packet').slice(0, max || 44).replace(/-+$/, '') || 'comprehension-packet';
+  }
+
+  function seededShuffle(arr, seedText) {
+    var out = arr.slice();
+    var h = parseInt(fnv1a(seedText), 16) || 1;
+    for (var i = out.length - 1; i > 0; i--) {
+      h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+      var j = h % (i + 1);
+      var tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  function splitPassage(rawText) {
+    var paras = String(rawText || '').slice(0, MAX_CUSTOM_CHARS).replace(/\r\n?/g, '\n').split(/\n\s*\n+/).map(function (p) {
+      return p.replace(/\s+/g, ' ').trim();
+    }).filter(Boolean);
+    return paras.map(function (p) {
+      var sents = p.match(/[^.!?]+[.!?]+(?:"|'|”|’)?|[^.!?]+$/g) || [p];
+      return sents.map(function (s) { return s.trim(); }).filter(Boolean);
+    });
+  }
+
+  function withSpeechManifest(html) {
+    if (typeof html !== 'string' || html.indexOf('speechSynthesis') < 0) return html;
+    var tag = '<script type="application/json" id="packet-manifest">';
+    var start = html.indexOf(tag);
+    if (start < 0) return html;
+    var bodyStart = start + tag.length;
+    var end = html.indexOf('</script>', bodyStart);
+    if (end < 0) return html;
+    try {
+      var obj = JSON.parse(html.slice(bodyStart, end), function (k, v) {
+        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+      });
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return html;
+      if (!obj.speech) {
+        obj.speech = {
+          engine: 'speechSynthesis',
+          localOnly: true,
+          when: 'only when the learner presses Play or Read from here on a passage',
+        };
+      }
+      var json = JSON.stringify(obj)
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/&/g, '\\u0026')
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029');
+      return html.slice(0, bodyStart) + json + html.slice(end);
+    } catch (_) {
+      return html;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Embedded CSS for the Split-Pane Adolescent Comprehension Reader
+  // ---------------------------------------------------------------------------
+  var EXTRA_CSS = [
+    '.cp-split{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}',
+    '@media (min-width:760px){.cp-split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}}',
+    '.cp-passage-pane{border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:12px 14px;max-height:66vh;overflow-y:auto}',
+    '@media (max-width:759px){.cp-passage-pane{max-height:42vh}}',
+    '.cp-passage-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:10px;border-bottom:1.5px solid var(--line)}',
+    '.cp-passage-title{margin:0;font-size:1.05rem;font-weight:800;line-height:1.3}',
+    '.cp-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}',
+    '.cp-tools button{min-height:44px;padding:6px 10px;font-size:.86rem}',
+    '.cp-ra-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin-top:4px}',
+    '.cp-ra-btn{min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}',
+    '.cp-ra-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}',
+    '.cp-ra-btn[disabled]{opacity:.5;cursor:not-allowed}',
+    '.cp-ra-status{margin:4px 0 0;font-size:.82rem;color:var(--muted);line-height:1.35;width:100%}',
+    '.cp-text-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 8px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--accent);background:var(--soft)}',
+    '.cp-text-header:first-of-type{margin-top:0}',
+    '.cp-text-tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}',
+    '.cp-text-name{font-size:.94rem;font-weight:800;color:var(--ink);line-height:1.3}',
+    '.cp-para{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:baseline;margin:0 0 10px;padding:8px 10px;border-radius:10px;border:2px solid transparent;line-height:1.65;font-size:1rem}',
+    '.cp-para:last-child{margin-bottom:0}',
+    '.cp-para-num{font-size:.78rem;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--soft);color:var(--accent);border:1px solid var(--line);user-select:none}',
+    '.cp-read-from-btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit}',
+    '.cp-read-from-btn:hover{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}',
+    '.cp-para.is-spotlight{border-color:#b45309;background:#fffbeb}',
+    '.cp-para.is-spotlight .cp-para-num{background:#b45309;color:#fff;border-color:#b45309}',
+    '.cp-para.is-ruler{background:var(--soft);border-color:var(--accent)}',
+    '.cp-sent{border-radius:4px;padding:2px 3px}',
+    '.cp-sent[data-cp-read-from]{cursor:pointer}',
+    '.cp-sent.is-speaking,.cp-sent-btn.is-speaking{background:#dbeafe;color:#0f172a;outline:2px solid #1d4ed8;font-weight:700}',
+    '.cp-sent.is-evidence-hit{background:#fde68a;color:#111;outline:2px solid #b45309;font-weight:700}',
+    '.cp-sent-btn{display:inline;font:inherit;line-height:1.7;text-align:start;background:transparent;color:inherit;border:1.5px solid transparent;border-radius:6px;padding:6px 4px;margin:2px 2px;cursor:pointer;min-height:44px}',
+    '.cp-sent-btn:hover{border-color:var(--accent);background:var(--soft)}',
+    '.cp-sent-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700}',
+    '.cp-sent-btn.is-evidence-hit{border-color:#065f46;background:#d1fae5;color:#064e3b;font-weight:700}',
+    '.cp-sent-btn.is-wrong-pick{border-color:#991b1b;background:#fee2e2;color:#7f1d1d}',
+    '.cp-sent-btn:focus-visible,.cp-choice:focus-visible,.cp-tier-btn:focus-visible,.cp-textarea:focus-visible,.cp-ra-btn:focus-visible,.cp-read-from-btn:focus-visible,.cp-org-chip:focus-visible,.cp-org-slot:focus-visible,.cp-rescue-step:focus-visible,.cp-rescue-jump:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
+    '.cp-question-pane{display:grid;gap:12px}',
+    '.cp-badge-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}',
+    '.cp-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;border:1.5px solid var(--accent);background:var(--soft);color:var(--ink);font-size:.82rem;font-weight:800}',
+    '.cp-genre{border-color:var(--line);background:var(--card);color:var(--muted)}',
+    '.cp-prompt{margin:0;font-size:1.06rem;font-weight:700;line-height:1.45}',
+    '.cp-choices{display:grid;gap:10px}',
+    '.cp-choice{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:48px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:start;cursor:pointer;line-height:1.42}',
+    '.cp-choice-key{flex:none;width:28px;height:28px;border-radius:999px;background:var(--soft);border:1.5px solid var(--accent);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.86rem}',
+    '.cp-choice.is-right{border-color:var(--ok,#065f46);background:var(--ok-bg,#ecfdf5);font-weight:700}',
+    '.cp-choice.is-tried{opacity:.58;border-style:dashed}',
+    '.cp-choice.is-wrong{border-color:var(--warn,#991b1b);background:var(--warn-bg,#fef2f2)}',
+    '.cp-lookback{padding:12px 14px;border-radius:12px;border:2px solid #b45309;background:#fffbeb;color:#451a03;display:grid;gap:6px}',
+    '.cp-lookback-title{margin:0;font-size:.84rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}',
+    '.cp-lookback-body{margin:0;font-size:.95rem;line-height:1.5}',
+    '.cp-rescue{padding:12px 14px;border-radius:12px;border:2px solid #1d4ed8;background:#eff6ff;color:#1e3a8a;display:grid;gap:8px}',
+    '.cp-rescue-title{margin:0;font-size:.84rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}',
+    '.cp-rescue-body{margin:0;font-size:.92rem;line-height:1.45}',
+    '.cp-rescue-steps{display:grid;gap:6px}',
+    '.cp-rescue-step{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 10px;border:1.5px solid #1d4ed8;border-radius:10px;background:#fff;color:#0f172a;font:inherit;font-size:.9rem;font-weight:600;text-align:start;cursor:pointer}',
+    '.cp-rescue-step[aria-pressed="true"]{background:#dbeafe;border-color:#1e40af;font-weight:800}',
+    '.cp-rescue-jump{min-height:44px;padding:8px 12px;border:1.5px solid #1d4ed8;border-radius:10px;background:#1d4ed8;color:#fff;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;justify-self:start}',
+    '.cp-org-bank{display:grid;gap:8px}',
+    '.cp-org-subhead{margin:0;font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}',
+    '.cp-org-chip{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;width:100%;min-height:46px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:.94rem;line-height:1.42;text-align:start;cursor:pointer}',
+    '.cp-org-chip:hover{border-color:var(--accent);background:var(--soft)}',
+    '.cp-org-chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700}',
+    '.cp-org-chip.is-placed{opacity:.68;border-style:dashed}',
+    '.cp-org-chip-tag{flex:none;font-size:.76rem;font-weight:800;padding:2px 7px;border-radius:999px;border:1px solid currentColor}',
+    '.cp-org-slots{display:grid;gap:10px}',
+    '.cp-org-kind-claim_counterclaim{grid-template-columns:1fr}',
+    '@media (min-width:540px){.cp-org-kind-claim_counterclaim{grid-template-columns:repeat(2,minmax(0,1fr))}}',
+    '.cp-org-slot{display:grid;gap:5px;width:100%;min-height:58px;padding:11px 12px;border:2px dashed var(--accent);border-radius:12px;background:var(--soft);color:var(--ink);font:inherit;text-align:start;cursor:pointer;line-height:1.4}',
+    '.cp-org-slot.is-filled{border-style:solid;background:var(--card)}',
+    '.cp-org-slot.is-slot-right{border-style:solid;border-color:#065f46;background:#ecfdf5;color:#064e3b}',
+    '.cp-org-slot.is-slot-wrong{border-style:solid;border-color:#991b1b;background:#fef2f2;color:#7f1d1d}',
+    '.cp-org-slot-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}',
+    '.cp-org-slot-label{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}',
+    '.cp-org-slot.is-slot-right .cp-org-slot-label{color:#065f46}',
+    '.cp-org-slot.is-slot-wrong .cp-org-slot-label{color:#991b1b}',
+    '.cp-org-slot-tag{font-size:.76rem;font-weight:800;padding:2px 7px;border-radius:999px;border:1px solid currentColor}',
+    '.cp-org-slot-val{font-size:.94rem;font-weight:600}',
+    '.cp-org-status{margin:0;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);font-size:.9rem;line-height:1.4}',
+    '.cp-org-worked-list{margin:4px 0 0;padding-inline-start:18px;display:grid;gap:4px;font-size:.92rem;line-height:1.45}',
+    '.cp-selected-box{padding:10px 12px;border-radius:10px;border:1.5px dashed var(--accent);background:var(--soft);font-size:.94rem;line-height:1.45}',
+    '.cp-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
+    '.cp-actions button{min-height:46px}',
+    '.cp-tier-row{display:flex;flex-wrap:wrap;gap:8px}',
+    '.cp-tier-btn{min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}',
+    '.cp-tier-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}',
+    '.cp-scaffold-box{padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);font-size:.92rem;line-height:1.5}',
+    '.cp-textarea{width:100%;min-height:120px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;line-height:1.5;box-sizing:border-box;resize:vertical}',
+    '.cp-count{margin:0;font-size:.88rem;font-weight:700;color:var(--muted)}',
+    '.cp-model-wrap{display:grid;gap:14px}',
+    '.cp-model-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}',
+    '.cp-model-card{display:grid;gap:10px;padding:14px 16px;border-radius:14px;border:2px solid var(--accent);background:var(--soft)}',
+    '.cp-model-steps{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:.94rem;line-height:1.45}',
+    '.cp-model-passage{border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:12px 14px;display:grid;gap:8px}',
+    '.cp-model-q{margin:0;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:.98rem;font-weight:700;line-height:1.45}',
+    '.cp-model-btn{min-height:46px;padding:10px 16px;border-radius:12px;font-weight:700;cursor:pointer}',
+    '.cp-model-btn:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
+    '.cp-model-btn[disabled]{opacity:.55;cursor:not-allowed}',
+    '@media (prefers-reduced-motion:reduce){.cp-split *,.cp-model-wrap *{transition:none!important;animation:none!important}}',
+    '@media (forced-colors:active){.cp-para.is-spotlight,.cp-sent.is-evidence-hit,.cp-sent.is-speaking,.cp-sent-btn.is-speaking,.cp-sent-btn[aria-pressed="true"],.cp-lookback,.cp-tier-btn[aria-pressed="true"],.cp-org-chip[aria-pressed="true"],.cp-rescue-step[aria-pressed="true"]{forced-color-adjust:none;border:2px solid Highlight;background:Highlight;color:HighlightText}.cp-model-card,.cp-model-passage,.cp-model-q,.cp-text-header,.cp-org-slot,.cp-rescue{forced-color-adjust:none;border:2px solid CanvasText;background:Canvas;color:CanvasText}}',
+    '@media print{.cp-tools,.cp-ra-bar,.cp-actions,.cp-tier-row,.cp-rescue-jump{display:none!important}.cp-passage-pane{max-height:none;overflow:visible}.cp-split{grid-template-columns:1fr}.cp-model-card,.cp-model-passage,.cp-lookback,.cp-rescue,.cp-org-slot,.cp-text-header{break-inside:avoid}}',
+  ].join('\n');
+
+  // ---------------------------------------------------------------------------
+  // Adapter 0: comp_model (Practice-only Strategy Mini-Lesson: Read, Spot, Prove)
+  // ---------------------------------------------------------------------------
+  function renderCompModel(item, ctx) {
+    var el = ctx.el;
+    var isCheck = !!ctx.check;
+    var sentences = Array.isArray(item.sentences) && item.sentences.length
+      ? item.sentences
+      : [
+          'Cool-roof paint reflects sunlight instead of trapping heat on flat apartment buildings.',
+          'In a two-summer city study, blocks with painted roofs stayed up to four degrees cooler during afternoon heat waves.',
+        ];
+    var evIdx = Number(item.evidenceIndex);
+    if (!isFinite(evIdx) || evIdx < 0 || evIdx >= sentences.length) evIdx = sentences.length - 1;
+    var sentNodes = [];
+    var step1Done = false;
+    var locked = false;
+
+    var wrap = el('div', { class: 'cp-model-wrap', 'data-comp-model': '' });
+    var headRow = el('div', { class: 'cp-model-head' }, [
+      el('div', { class: 'cp-badge-row' }, [
+        el('span', { class: 'cp-badge', text: 'Strategy Mini-Lesson \u00b7 Not Scored' }),
+        item.genreLabel ? el('span', { class: 'cp-badge cp-genre', text: item.genreLabel }) : null,
+      ]),
+    ]);
+
+    if (typeof ctx.deviceVoice === 'function' && !isCheck) {
+      headRow.appendChild(el('button', {
+        type: 'button',
+        class: 'cp-model-btn',
+        'data-comp-model-hear': '',
+        text: '\u25B6 Read example',
+        on: {
+          click: function () {
+            if (typeof ctx.support === 'function') ctx.support('readAloud');
+            var v = ctx.deviceVoice('en-US');
+            if (v && typeof v.speak === 'function') v.speak(sentences.join(' '));
+          },
+        },
+      }));
+    }
+    wrap.appendChild(headRow);
+
+    wrap.appendChild(el('div', { class: 'cp-model-card' }, [
+      el('p', { class: 'cp-prompt', text: 'Strategy Mini-Lesson: Read, Spot, Prove' }),
+      el('ol', { class: 'cp-model-steps' }, [
+        el('li', { text: 'Read the numbered paragraph carefully.' }),
+        el('li', { text: 'Spot the exact sentence that supports the claim.' }),
+        el('li', { text: 'Prove your choice against the text before submitting.' }),
+      ]),
+    ]));
+
+    var pBody = el('div', {});
+    sentences.forEach(function (sText, idx) {
+      var sp = el('span', { class: 'cp-sent', 'data-comp-model-sent': String(idx), text: String(sText) + ' ' });
+      sentNodes.push(sp);
+      pBody.appendChild(sp);
+    });
+    var paraEl = el('div', { class: 'cp-para', 'data-comp-model-para': '0' }, [
+      el('span', { class: 'cp-para-num', text: 'P1' }),
+      pBody,
+    ]);
+    var passageBox = el('section', { class: 'cp-model-passage', 'aria-label': item.microTitle || 'Strategy Micro-Example' }, [
+      el('h3', { class: 'cp-passage-title', text: item.microTitle || 'Micro-Example' }),
+      paraEl,
+      el('p', { class: 'cp-model-q', text: 'Model check: ' + (item.modelQuestion || 'Which sentence proves the claim directly?') }),
+    ]);
+    wrap.appendChild(passageBox);
+
+    var revealSlot = el('div', { 'data-comp-model-reveal': '', hidden: true });
+    wrap.appendChild(revealSlot);
+
+    function revealEvidence() {
+      paraEl.classList.add('is-spotlight');
+      if (sentNodes[evIdx]) sentNodes[evIdx].classList.add('is-evidence-hit');
+      revealSlot.textContent = '';
+      revealSlot.hidden = false;
+      var box = el('div', { class: 'cp-lookback', role: 'status', 'aria-live': 'polite' }, [
+        el('p', { class: 'cp-lookback-title', text: 'Text Evidence Proven \u00b7 Paragraph 1, Sentence ' + (evIdx + 1) }),
+        el('p', { class: 'cp-lookback-body', text: item.evidenceTakeaway || 'The highlighted sentence provides the exact proof from the text.' }),
+        item.passageTitle ? el('p', {
+          class: 'cp-lookback-body',
+          text: 'Up next: "' + item.passageTitle + '"' + (item.firstSkillLabel ? (' (' + item.firstSkillLabel + ')') : '') + '.',
+        }) : null,
+      ]);
+      revealSlot.appendChild(box);
+    }
+
+    var startBtn = el('button', {
+      type: 'button',
+      class: 'cp-model-btn',
+      'data-comp-model-start': '',
+      disabled: true,
+      'aria-disabled': 'true',
+      text: 'Start Passage',
+      on: {
+        click: function () {
+          if (!step1Done || locked || (typeof ctx.isDone === 'function' && ctx.isDone())) return;
+          locked = true;
+          lockAll();
+          if (typeof ctx.practice === 'function') {
+            ctx.practice('read', 'Strategy mini-lesson complete. Starting passage.', { advance: true });
+          } else if (typeof ctx.answer === 'function') {
+            ctx.answer('modeled', true, { correctText: 'Strategy mini-lesson complete. Starting passage.' });
+          }
+        },
+      },
+    });
+
+    var step1Btn = el('button', {
+      type: 'button',
+      class: 'primary cp-model-btn',
+      'data-comp-model-step1': '',
+      'aria-pressed': 'false',
+      text: 'Reveal Text Evidence',
+      on: {
+        click: function () {
+          if (locked || (typeof ctx.isDone === 'function' && ctx.isDone())) return;
+          if (!step1Done) {
+            step1Done = true;
+            if (typeof ctx.support === 'function') ctx.support('model_viewed');
+            step1Btn.setAttribute('aria-pressed', 'true');
+            step1Btn.className = 'cp-model-btn';
+            step1Btn.textContent = 'Evidence revealed';
+            startBtn.disabled = false;
+            startBtn.removeAttribute('aria-disabled');
+            startBtn.className = 'primary cp-model-btn';
+          }
+          revealEvidence();
+          if (typeof ctx.announce === 'function') {
+            ctx.announce('Text evidence highlighted in Sentence ' + (evIdx + 1) + '. Press Start Passage when ready.');
+          }
+        },
+      },
+    });
+
+    function lockAll() {
+      step1Btn.disabled = true;
+      startBtn.disabled = true;
+    }
+
+    wrap.appendChild(el('div', { class: 'cp-actions' }, [step1Btn, startBtn]));
+    ctx.root.appendChild(wrap);
+
+    return {
+      stop: function (lock) { if (lock !== false) { locked = true; lockAll(); } },
+      reveal: function () {
+        locked = true;
+        step1Done = true;
+        revealEvidence();
+        lockAll();
+      },
+    };
+  }
+
+  function prepareCompModelCheck(raw) {
+    return { item: Object.assign({}, raw, { practice: true, answer: 'modeled' }) };
+  }
+
+  function scoreCompModel() { return true; }
+
+  // ---------------------------------------------------------------------------
+  // Adapter 1: comp_passage_item (Split-Pane Reader + Synced Audio + 2-Step Look Back + Rescue)
+  // ---------------------------------------------------------------------------
+  function renderCompPassageItem(item, ctx) {
+    var el = ctx.el;
+    var isCheck = !!ctx.check;
+    var paragraphs = Array.isArray(item.paragraphs) ? item.paragraphs : [];
+    var choices = Array.isArray(item.choices) ? item.choices : [];
+    var expected = String(item.target || '').trim();
+    var evP = Number(item.evidenceParagraph);
+    var evS = Number(item.evidenceSentence);
+    var splitAt = Number(item.textSplitIndex) > 0 ? Math.floor(Number(item.textSplitIndex)) : 0;
+    var letters = 'ABCDEFGH';
+    var tried = Object.create(null);
+    var buttons = [];
+    var paraNodes = [];
+    var sentNodes = Object.create(null);
+    var flatSents = [];
+    var sentIdxByCoord = Object.create(null);
+    var rulerOn = false;
+    var rulerIdx = 0;
+    var locked = false;
+
+    // Sentence-synced Read-Aloud state (self-contained for standalone HTML serialization)
+    var doc = ctx.root && ctx.root.ownerDocument;
+    var win = doc && doc.defaultView;
+    var directClips = (item.sentenceAudio && typeof item.sentenceAudio === 'object') ? item.sentenceAudio : null;
+    var clipKeys = (item.sentenceAudioKeys && typeof item.sentenceAudioKeys === 'object') ? item.sentenceAudioKeys : null;
+    var canReadAloud = (!isCheck || !!item.allowReadAloudInCheck) && (typeof ctx.deviceVoice === 'function' || !!directClips || !!clipKeys);
+    var speeds = [0.85, 1.0, 1.15];
+    var speedIdx = 1;
+    var raRun = 0;
+    var raIdx = 0;
+    var raPlaying = false;
+    var raPaused = false;
+    var raVoice = null;
+    var raAudio = null;
+    var raPlayBtn = null;
+    var raPauseBtn = null;
+    var raStopBtn = null;
+    var raSpeedBtn = null;
+    var raStatusEl = null;
+
+    function clearSpeaking() {
+      for (var i = 0; i < flatSents.length; i++) {
+        if (flatSents[i].node) flatSents[i].node.classList.remove('is-speaking');
+      }
+    }
+    function stopMediaOnly() {
+      if (raAudio) {
+        try { raAudio.onended = raAudio.onerror = null; raAudio.pause(); } catch (_) {}
+        raAudio = null;
+      }
+      if (raVoice && typeof raVoice.stop === 'function') {
+        try { raVoice.stop(); } catch (_) {}
+      }
+      if (typeof ctx.stop === 'function') {
+        try { ctx.stop(true); } catch (_) {}
+      }
+    }
+    function updateRaButtons() {
+      if (raPlayBtn) {
+        raPlayBtn.textContent = raPaused ? '\u25B6 Resume' : (raPlaying ? '\u25B6 Playing' : '\u25B6 Play');
+        raPlayBtn.setAttribute('aria-pressed', raPlaying ? 'true' : 'false');
+      }
+      if (raPauseBtn) raPauseBtn.disabled = !raPlaying;
+      if (raStopBtn) raStopBtn.disabled = !raPlaying && !raPaused;
+    }
+    function stopReadAloud(note) {
+      raRun++;
+      raPlaying = false;
+      raPaused = false;
+      stopMediaOnly();
+      clearSpeaking();
+      updateRaButtons();
+      if (raStatusEl) raStatusEl.textContent = note || '';
+    }
+    function pauseReadAloud() {
+      if (!raPlaying) return;
+      raRun++;
+      raPlaying = false;
+      raPaused = true;
+      stopMediaOnly();
+      updateRaButtons();
+      var cur = flatSents[raIdx];
+      if (raStatusEl && cur) {
+        raStatusEl.textContent = 'Paused at Paragraph ' + (cur.pi + 1) + ', Sentence ' + (cur.si + 1) + '. Press Resume to continue.';
+      }
+    }
+    function speakAt(idx, fromUser) {
+      if (!canReadAloud || !flatSents.length) return;
+      if (idx < 0 || idx >= flatSents.length) { stopReadAloud('Finished reading passage.'); return; }
+      if (fromUser && typeof ctx.support === 'function') ctx.support('readAloud');
+      stopMediaOnly();
+      clearSpeaking();
+      var mine = ++raRun;
+      raIdx = idx;
+      raPlaying = true;
+      raPaused = false;
+      updateRaButtons();
+      var entry = flatSents[idx];
+      var rate = speeds[speedIdx];
+      if (entry.node) {
+        entry.node.classList.add('is-speaking');
+        try { if (typeof entry.node.scrollIntoView === 'function') entry.node.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+      }
+      var speedStr = rate.toFixed(rate === 1 ? 1 : 2) + 'x';
+      if (raStatusEl) {
+        raStatusEl.textContent = 'Reading Paragraph ' + (entry.pi + 1) + ', Sentence ' + (entry.si + 1) + ' (' + speedStr + ').';
+      }
+      try { if (doc && doc.documentElement) doc.documentElement.setAttribute('data-audio-speed', String(rate)); } catch (_) {}
+
+      // Path A: Direct data URI on item.sentenceAudio['s_p_s']
+      var directUri = directClips && directClips[entry.clipKey];
+      if (typeof directUri === 'string' && /^data:audio\//i.test(directUri) && win && typeof win.Audio === 'function') {
+        try {
+          var a = new win.Audio(directUri);
+          raAudio = a;
+          try { a.playbackRate = rate; } catch (_) {}
+          a.onended = function () {
+            if (mine !== raRun || raPaused) return;
+            speakAt(idx + 1, false);
+          };
+          a.onerror = function () {
+            if (mine !== raRun || raPaused) return;
+            if (raStatusEl) raStatusEl.textContent = 'Audio clip could not play. Highlighting sentence for guided pacing.';
+          };
+          var playRes = a.play();
+          if (playRes && typeof playRes.catch === 'function') {
+            playRes.catch(function () {});
+          }
+          return;
+        } catch (_) {}
+      }
+
+      // Path B: Embedded clip in lesson.audio['s_p_s'] via ctx.play
+      if (clipKeys && clipKeys[entry.clipKey] && typeof ctx.play === 'function') {
+        Promise.resolve(ctx.play(entry.clipKey, rate)).then(function (ok) {
+          if (mine !== raRun || raPaused) return;
+          if (ok !== false) speakAt(idx + 1, false);
+          else if (raStatusEl) raStatusEl.textContent = 'Audio clip unavailable. Highlighting sentence for guided pacing.';
+        });
+        return;
+      }
+
+      // Path C: Local device voice chained sentence-by-sentence
+      var v = typeof ctx.deviceVoice === 'function' ? ctx.deviceVoice('en-US') : null;
+      raVoice = v;
+      if (!v || typeof v.speak !== 'function' || (typeof v.available === 'function' && !v.available())) {
+        if (raStatusEl) {
+          raStatusEl.textContent = 'Local device voice unavailable in this browser. Highlighting Paragraph ' + (entry.pi + 1) + ', Sentence ' + (entry.si + 1) + ' for visual pacing.';
+        }
+        return;
+      }
+      var started = v.speak(entry.text, function (ok) {
+        if (mine !== raRun || raPaused) return;
+        if (ok === false) {
+          if (raStatusEl) {
+            raStatusEl.textContent = 'Local device voice unavailable in this browser. Highlighting Paragraph ' + (entry.pi + 1) + ', Sentence ' + (entry.si + 1) + ' for visual pacing.';
+          }
+          return;
+        }
+        if (idx + 1 < flatSents.length) speakAt(idx + 1, false);
+        else stopReadAloud('Finished reading passage.');
+      });
+      if (started === false && mine === raRun && raStatusEl) {
+        raStatusEl.textContent = 'Local device voice unavailable in this browser. Highlighting Paragraph ' + (entry.pi + 1) + ', Sentence ' + (entry.si + 1) + ' for visual pacing.';
+      }
+    }
+
+    var split = el('div', { class: 'cp-split', 'data-comp-item': '' });
+
+    // Left Pane: Numbered Passage (with optional Text A / Text B headers)
+    var pPane = el('section', { class: 'cp-passage-pane', 'aria-label': 'Reading passage: ' + (item.passageTitle || 'Passage') });
+    var pHead = el('div', { class: 'cp-passage-head' }, [
+      el('h3', { class: 'cp-passage-title', text: item.passageTitle || 'Reading Passage' }),
+    ]);
+    var toolBar = el('div', { class: 'cp-tools' });
+
+    var rulerBtn = el('button', {
+      type: 'button',
+      'aria-pressed': 'false',
+      text: 'Focus paragraph',
+      on: {
+        click: function () {
+          rulerOn = !rulerOn;
+          rulerBtn.setAttribute('aria-pressed', rulerOn ? 'true' : 'false');
+          paraNodes.forEach(function (pn, idx) {
+            pn.classList.toggle('is-ruler', rulerOn && idx === rulerIdx);
+          });
+        },
+      },
+    });
+    toolBar.appendChild(rulerBtn);
+    pHead.appendChild(toolBar);
+
+    if (canReadAloud) {
+      var raBar = el('div', { class: 'cp-ra-bar', role: 'group', 'aria-label': 'Read-aloud controls' });
+      raPlayBtn = el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-ra-play': '',
+        'aria-pressed': 'false',
+        text: '\u25B6 Play',
+        on: {
+          click: function () {
+            if (raPlaying) return;
+            speakAt(raPaused ? raIdx : 0, true);
+          },
+        },
+      });
+      raPauseBtn = el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-ra-pause': '',
+        disabled: true,
+        text: 'Pause',
+        on: { click: function () { pauseReadAloud(); } },
+      });
+      raStopBtn = el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-ra-stop': '',
+        disabled: true,
+        text: 'Stop',
+        on: { click: function () { stopReadAloud('Reading stopped.'); } },
+      });
+      raSpeedBtn = el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-ra-speed': '',
+        'aria-label': 'Reading speed 1.0x',
+        text: '1.0x',
+        on: {
+          click: function () {
+            speedIdx = (speedIdx + 1) % speeds.length;
+            var r = speeds[speedIdx];
+            var lbl = r.toFixed(r === 1 ? 1 : 2) + 'x';
+            raSpeedBtn.textContent = lbl;
+            raSpeedBtn.setAttribute('aria-label', 'Reading speed ' + lbl);
+            try { if (doc && doc.documentElement) doc.documentElement.setAttribute('data-audio-speed', String(r)); } catch (_) {}
+            if (raAudio) { try { raAudio.playbackRate = r; } catch (_) {} }
+          },
+        },
+      });
+      raStatusEl = el('p', { class: 'cp-ra-status', 'data-cp-ra-status': '', role: 'status', 'aria-live': 'polite', text: '' });
+      raBar.appendChild(raPlayBtn);
+      raBar.appendChild(raPauseBtn);
+      raBar.appendChild(raStopBtn);
+      raBar.appendChild(raSpeedBtn);
+      raBar.appendChild(raStatusEl);
+      pHead.appendChild(raBar);
+    }
+    pPane.appendChild(pHead);
+
+    paragraphs.forEach(function (sents, pi) {
+      if (splitAt > 0 && pi === 0) {
+        pPane.appendChild(el('div', { class: 'cp-text-header', 'data-cp-text-header': 'A' }, [
+          el('span', { class: 'cp-text-tag', text: 'Text A' }),
+          el('span', { class: 'cp-text-name', text: item.titleA || 'First Passage' }),
+        ]));
+      } else if (splitAt > 0 && pi === splitAt) {
+        pPane.appendChild(el('div', { class: 'cp-text-header', 'data-cp-text-header': 'B' }, [
+          el('span', { class: 'cp-text-tag', text: 'Text B' }),
+          el('span', { class: 'cp-text-name', text: item.titleB || 'Second Passage' }),
+        ]));
+      }
+      var pBody = el('div', {});
+      (Array.isArray(sents) ? sents : [String(sents)]).forEach(function (sText, si) {
+        var flatIndex = flatSents.length;
+        var spAttrs = { class: 'cp-sent', 'data-cp-sent': pi + '-' + si, text: String(sText) + ' ' };
+        if (canReadAloud) {
+          spAttrs['data-cp-read-from'] = pi + ':' + si;
+          spAttrs.title = 'Click to read from this sentence';
+          spAttrs.on = {
+            click: function (ev) {
+              if (rulerOn) return;
+              if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+              speakAt(flatIndex, true);
+            },
+          };
+        }
+        var sp = el('span', spAttrs);
+        sentNodes[pi + '-' + si] = sp;
+        sentIdxByCoord[pi + ':' + si] = flatIndex;
+        flatSents.push({ pi: pi, si: si, clipKey: 's_' + pi + '_' + si, text: String(sText), node: sp });
+        pBody.appendChild(sp);
+      });
+      var pLead = canReadAloud
+        ? el('button', {
+            type: 'button',
+            class: 'cp-para-num cp-read-from-btn',
+            'data-cp-read-from': pi + ':0',
+            'aria-label': 'Read from Paragraph ' + (pi + 1),
+            title: 'Read from Paragraph ' + (pi + 1),
+            text: 'P' + (pi + 1),
+            on: {
+              click: function (ev) {
+                if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+                var startIdx = sentIdxByCoord[pi + ':0'];
+                if (startIdx != null) speakAt(startIdx, true);
+              },
+            },
+          })
+        : el('span', { class: 'cp-para-num', text: 'P' + (pi + 1) });
+      var pEl = el('div', {
+        class: 'cp-para',
+        'data-cp-para': String(pi),
+        'data-cp-source': splitAt > 0 ? (pi < splitAt ? 'A' : 'B') : undefined,
+        on: {
+          click: function () {
+            if (!rulerOn) return;
+            rulerIdx = pi;
+            paraNodes.forEach(function (pn, idx) { pn.classList.toggle('is-ruler', idx === rulerIdx); });
+          },
+        },
+      }, [pLead, pBody]);
+      paraNodes.push(pEl);
+      pPane.appendChild(pEl);
+    });
+    split.appendChild(pPane);
+
+    // Right Pane: Strategy Badge + Question + Look Back Slot + Step-Down Rescue Slot
+    var qPane = el('div', { class: 'cp-question-pane' });
+    var badges = el('div', { class: 'cp-badge-row' }, [
+      el('span', { class: 'cp-badge', text: item.skillLabel || 'Comprehension Strategy' }),
+      item.genreLabel ? el('span', { class: 'cp-badge cp-genre', text: item.genreLabel }) : null,
+    ]);
+    qPane.appendChild(badges);
+    qPane.appendChild(el('p', { class: 'cp-prompt', text: item.prompt || 'Choose the best answer based on the passage.' }));
+
+    var lookbackSlot = el('div', { 'data-cp-lookback': '', hidden: true });
+    qPane.appendChild(lookbackSlot);
+
+    var rescueSlot = el('div', { 'data-cp-rescue-slot': '', hidden: true });
+    qPane.appendChild(rescueSlot);
+
+    // In-Packet Adaptive Step-Down Rescue state (Practice only)
+    var rescueEnabled = !isCheck && item.adaptiveStepDown !== false;
+    var cache = (ctx.sessionCache && typeof ctx.sessionCache === 'object') ? ctx.sessionCache : null;
+    var localStreak = 0;
+    var rescueLogged = false;
+
+    function paraLabelFor(pIndex) {
+      var safeP = isFinite(pIndex) && pIndex >= 0 && pIndex < paragraphs.length ? pIndex : 0;
+      var tag = splitAt > 0 ? (safeP < splitAt ? 'Text A \u00b7 ' : 'Text B \u00b7 ') : '';
+      return tag + 'Paragraph ' + (safeP + 1);
+    }
+
+    function recordMissAndMaybeRescue() {
+      if (!rescueEnabled) return;
+      var nextStreak = (Number(cache ? cache.compMissStreak : localStreak) || 0) + 1;
+      if (cache) cache.compMissStreak = nextStreak;
+      localStreak = nextStreak;
+      if (nextStreak < 2) return;
+      if (!rescueLogged) {
+        rescueLogged = true;
+        if (typeof ctx.support === 'function') ctx.support('step_down_rescue');
+      }
+      var targetP = isFinite(evP) && evP >= 0 && evP < paragraphs.length ? evP : 0;
+      if (paraNodes[targetP]) {
+        paraNodes[targetP].classList.add('is-spotlight');
+        try { if (typeof paraNodes[targetP].scrollIntoView === 'function') paraNodes[targetP].scrollIntoView({ block: 'nearest' }); } catch (_) {}
+      }
+      var pLbl = paraLabelFor(targetP);
+      rescueSlot.textContent = '';
+      rescueSlot.hidden = false;
+      var stepDone = [false, false, false];
+      var rescueStatus = el('p', { class: 'cp-rescue-body', 'data-rescue-status': '', role: 'status', text: 'Check off all 3 steps to reset your reading strategy.' });
+      var stepTexts = [
+        '1. Read ' + pLbl + ' closely from start to finish.',
+        '2. Spot the key signal word or fact matching the question.',
+        '3. Verify the exact evidence sentence in the passage.',
+      ];
+      var stepList = el('div', { class: 'cp-rescue-steps', role: 'group', 'aria-label': 'Look-Back Strategy Rescue Checklist' });
+      stepTexts.forEach(function (txt, si) {
+        var sb = el('button', {
+          type: 'button',
+          class: 'cp-rescue-step',
+          'data-rescue-step': String(si + 1),
+          'aria-pressed': 'false',
+          text: txt,
+          on: {
+            click: function () {
+              stepDone[si] = !stepDone[si];
+              sb.setAttribute('aria-pressed', stepDone[si] ? 'true' : 'false');
+              var doneCount = stepDone.filter(Boolean).length;
+              if (doneCount === 3) {
+                rescueStatus.textContent = 'All 3 strategy steps checked. Ready to continue with confidence.';
+                if (cache) cache.compMissStreak = 0;
+                localStreak = 0;
+              } else {
+                rescueStatus.textContent = doneCount + ' of 3 strategy steps checked.';
+              }
+            },
+          },
+        });
+        stepList.appendChild(sb);
+      });
+      var jumpBtn = el('button', {
+        type: 'button',
+        class: 'cp-rescue-jump',
+        'data-rescue-jump': '',
+        text: 'Highlight ' + pLbl,
+        on: {
+          click: function () {
+            if (paraNodes[targetP]) {
+              paraNodes[targetP].classList.add('is-spotlight');
+              try { if (typeof paraNodes[targetP].scrollIntoView === 'function') paraNodes[targetP].scrollIntoView({ block: 'nearest' }); } catch (_) {}
+            }
+          },
+        },
+      });
+      rescueSlot.appendChild(el('div', { class: 'cp-rescue', 'data-comp-rescue': '', role: 'region', 'aria-label': 'Look-Back Strategy Rescue Card' }, [
+        el('p', { class: 'cp-rescue-title', text: 'Look-Back Strategy Rescue Card' }),
+        el('p', { class: 'cp-rescue-body', text: 'Pause and use this 3-step guide with ' + pLbl + ' highlighted in the passage:' }),
+        stepList,
+        jumpBtn,
+        rescueStatus,
+      ]));
+    }
+
+    function resetMissStreak() {
+      if (!rescueEnabled) return;
+      if (cache) cache.compMissStreak = 0;
+      localStreak = 0;
+    }
+
+    function spotlightEvidence(exactSentence) {
+      if (isCheck) return;
+      if (isFinite(evP) && paraNodes[evP]) {
+        paraNodes[evP].classList.add('is-spotlight');
+        try { if (typeof paraNodes[evP].scrollIntoView === 'function') paraNodes[evP].scrollIntoView({ block: 'nearest' }); } catch (_) {}
+      }
+      if (exactSentence && isFinite(evP) && isFinite(evS) && sentNodes[evP + '-' + evS]) {
+        sentNodes[evP + '-' + evS].classList.add('is-evidence-hit');
+      }
+      var pLbl = paraLabelFor(evP);
+      lookbackSlot.textContent = '';
+      lookbackSlot.hidden = false;
+      var box = el('div', { class: 'cp-lookback', role: 'status' });
+      box.appendChild(el('p', {
+        class: 'cp-lookback-title',
+        text: exactSentence
+          ? ('Text Evidence \u00b7 ' + pLbl)
+          : ('Look Back at ' + pLbl + ' & Try Again'),
+      }));
+      box.appendChild(el('p', {
+        class: 'cp-lookback-body',
+        text: exactSentence
+          ? (item.workedExplanation || item.strategyCue || 'Review the highlighted sentence in the passage.')
+          : (item.strategyCue || ('Re-read ' + pLbl + ' carefully before choosing again.')),
+      }));
+      lookbackSlot.appendChild(box);
+    }
+
+    var list = el('div', { class: 'cp-choices', role: 'group', 'aria-label': 'Answer choices' });
+    choices.forEach(function (ch, idx) {
+      var btn = el('button', {
+        type: 'button',
+        class: 'cp-choice',
+        'data-comp-choice': String(idx),
+        on: {
+          click: function () {
+            if (locked || ctx.isDone() || tried[idx]) return;
+            if (isCheck) {
+              locked = true;
+              buttons.forEach(function (b, bi) {
+                b.disabled = true;
+                if (bi === idx) b.setAttribute('aria-pressed', 'true');
+              });
+              ctx.answer(String(ch));
+              return;
+            }
+            var isRight = String(ch).trim().toLowerCase() === expected.toLowerCase();
+            var outcome = ctx.answer(String(ch), isRight, {
+              correctText: 'Correct. Strong text-based reading.',
+              retryText: 'Not quite. Look back at the highlighted paragraph and try another choice.',
+              missedText: 'Check the highlighted sentence and explanation below.',
+            });
+            if (outcome === 'correct') {
+              locked = true;
+              resetMissStreak();
+              buttons.forEach(function (b, bi) {
+                b.disabled = true;
+                if (bi === idx) b.className = 'cp-choice is-right';
+              });
+              spotlightEvidence(true);
+            } else if (outcome === 'retry') {
+              tried[idx] = true;
+              btn.className = 'cp-choice is-tried';
+              btn.setAttribute('aria-disabled', 'true');
+              ctx.support('lookback_used');
+              spotlightEvidence(false);
+              recordMissAndMaybeRescue();
+            } else if (outcome === 'missed') {
+              locked = true;
+              ctx.support('lookback_used');
+              buttons.forEach(function (b, bi) {
+                b.disabled = true;
+                var val = String(choices[bi] || '').trim().toLowerCase();
+                if (val === expected.toLowerCase()) b.className = 'cp-choice is-right';
+                else if (bi === idx) b.className = 'cp-choice is-wrong';
+              });
+              spotlightEvidence(true);
+              recordMissAndMaybeRescue();
+            }
+          },
+        },
+      }, [
+        el('span', { class: 'cp-choice-key', 'aria-hidden': 'true', text: letters.charAt(idx) || String(idx + 1) }),
+        el('span', { text: String(ch) }),
+      ]);
+      buttons.push(btn);
+      list.appendChild(btn);
+    });
+    qPane.appendChild(list);
+    split.appendChild(qPane);
+    ctx.root.appendChild(split);
+
+    return {
+      stop: function (lock) {
+        stopReadAloud('');
+        if (lock !== false) { locked = true; buttons.forEach(function (b) { b.disabled = true; }); }
+      },
+      reveal: function () {
+        stopReadAloud('');
+        locked = true;
+        buttons.forEach(function (b) { b.disabled = true; });
+        if (!isCheck) spotlightEvidence(true);
+      },
+    };
+  }
+
+  function cloneParagraphs(paras) {
+    return Array.isArray(paras)
+      ? paras.map(function (p) { return Array.isArray(p) ? p.slice() : []; })
+      : [];
+  }
+
+  function cloneAudioKeys(keys) {
+    return (keys && typeof keys === 'object' && !Array.isArray(keys))
+      ? Object.assign({}, keys)
+      : undefined;
+  }
+
+  function clonePlain(val) {
+    if (val === undefined || val === null) return val;
+    return JSON.parse(JSON.stringify(val));
+  }
+
+  function prepareCompItemCheck(raw) {
+    var target = String(raw && (raw.target || raw.answer) || '').trim();
+    var choices = Array.isArray(raw && raw.choices) ? raw.choices.slice(0, 6) : [];
+    var paragraphs = cloneParagraphs(raw && raw.paragraphs);
+    if (!target || choices.length < 2 || !paragraphs.length) return { missing: ['paragraphs', 'choices', 'target'] };
+    return {
+      item: {
+        word: raw.word || raw.skill || 'comp_item',
+        passageTitle: raw.passageTitle || '',
+        genreLabel: raw.genreLabel || '',
+        skill: raw.skill || 'comp_main_idea',
+        skillLabel: raw.skillLabel || 'Comprehension',
+        prompt: raw.prompt || '',
+        paragraphs: paragraphs,
+        textSplitIndex: Number(raw.textSplitIndex) > 0 ? Math.floor(Number(raw.textSplitIndex)) : 0,
+        titleA: raw.titleA || '',
+        titleB: raw.titleB || '',
+        choices: choices,
+        allowReadAloudInCheck: !!raw.allowReadAloudInCheck,
+        sentenceAudioKeys: raw.allowReadAloudInCheck && raw.sentenceAudioKeys ? cloneAudioKeys(raw.sentenceAudioKeys) : undefined,
+        adaptiveStepDown: false,
+        answer: target,
+      },
+    };
+  }
+
+  function scoreCompItem(response, answer) {
+    return String(response || '').trim().toLowerCase() === String(answer || '').trim().toLowerCase();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Adapter 2: comp_evidence_click (Click-a-Sentence Text Evidence + Synced Audio + Rescue)
+  // ---------------------------------------------------------------------------
+  function renderCompEvidenceClick(item, ctx) {
+    var el = ctx.el;
+    var isCheck = !!ctx.check;
+    var paragraphs = Array.isArray(item.paragraphs) ? item.paragraphs : [];
+    var evP = Number(item.evidenceParagraph);
+    var evS = Number(item.evidenceSentence);
+    var splitAt = Number(item.textSplitIndex) > 0 ? Math.floor(Number(item.textSplitIndex)) : 0;
+    var expectedKey = String(item.target || (evP + ':' + evS));
+    var altKeys = Array.isArray(item.altTargets) ? item.altTargets : [];
+    var selectedKey = '';
+    var selectedText = '';
+    var sentBtns = Object.create(null);
+    var paraNodes = [];
+    var flatSents = [];
+    var sentIdxByCoord = Object.create(null);
+    var locked = false;
+
+    // Sentence-synced Read-Aloud state
+    var doc = ctx.root && ctx.root.ownerDocument;
+    var win = doc && doc.defaultView;
+    var directClips = (item.sentenceAudio && typeof item.sentenceAudio === 'object') ? item.sentenceAudio : null;
+    var clipKeys = (item.sentenceAudioKeys && typeof item.sentenceAudioKeys === 'object') ? item.sentenceAudioKeys : null;
+    var canReadAloud = (!isCheck || !!item.allowReadAloudInCheck) && (typeof ctx.deviceVoice === 'function' || !!directClips || !!clipKeys);
+    var speeds = [0.85, 1.0, 1.15];
+    var speedIdx = 1;
+    var raRun = 0;
+    var raIdx = 0;
+    var raPlaying = false;
+    var raPaused = false;
+    var raVoice = null;
+    var raAudio = null;
+    var raPlayBtn = null;
+    var raPauseBtn = null;
+    var raStopBtn = null;
+    var raSpeedBtn = null;
+    var raStatusEl = null;
+
+    function clearSpeaking() {
+      for (var i = 0; i < flatSents.length; i++) {
+        if (flatSents[i].node) flatSents[i].node.classList.remove('is-speaking');
+      }
+    }
+    function stopMediaOnly() {
+      if (raAudio) {
+        try { raAudio.onended = raAudio.onerror = null; raAudio.pause(); } catch (_) {}
+        raAudio = null;
+      }
+      if (raVoice && typeof raVoice.stop === 'function') {
+        try { raVoice.stop(); } catch (_) {}
+      }
+      if (typeof ctx.stop === 'function') {
+        try { ctx.stop(true); } catch (_) {}
+      }
+    }
+    function updateRaButtons() {
+      if (raPlayBtn) {
+        raPlayBtn.textContent = raPaused ? '\u25B6 Resume' : (raPlaying ? '\u25B6 Playing' : '\u25B6 Play');
+        raPlayBtn.setAttribute('aria-pressed', raPlaying ? 'true' : 'false');
+      }
+      if (raPauseBtn) raPauseBtn.disabled = !raPlaying;
+      if (raStopBtn) raStopBtn.disabled = !raPlaying && !raPaused;
+    }
+    function stopReadAloud(note) {
+      raRun++;
+      raPlaying = false;
+      raPaused = false;
+      stopMediaOnly();
+      clearSpeaking();
+      updateRaButtons();
+      if (raStatusEl) raStatusEl.textContent = note || '';
+    }
+    function pauseReadAloud() {
+      if (!raPlaying) return;
+      raRun++;
+      raPlaying = false;
+      raPaused = true;
+      stopMediaOnly();
+      updateRaButtons();
+      var cur = flatSents[raIdx];
+      if (raStatusEl && cur) {
+        raStatusEl.textContent = 'Paused at Paragraph ' + (cur.pi + 1) + ', Sentence ' + (cur.si + 1) + '. Press Resume to continue.';
+      }
+    }
+    function speakAt(idx, fromUser) {
+      if (!canReadAloud || !flatSents.length) return;
+      if (idx < 0 || idx >= flatSents.length) { stopReadAloud('Finished reading passage.'); return; }
+      if (fromUser && typeof ctx.support === 'function') ctx.support('readAloud');
+      stopMediaOnly();
+      clearSpeaking();
+      var mine = ++raRun;
+      raIdx = idx;
+      raPlaying = true;
+      raPaused = false;
+      updateRaButtons();
+      var entry = flatSents[idx];
+      var rate = speeds[speedIdx];
+      if (entry.node) {
+        entry.node.classList.add('is-speaking');
+        try { if (typeof entry.node.scrollIntoView === 'function') entry.node.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+      }
+      var speedStr = rate.toFixed(rate === 1 ? 1 : 2) + 'x';
+      if (raStatusEl) {
+        raStatusEl.textContent = 'Reading Paragraph ' + (entry.pi + 1) + ', Sentence ' + (entry.si + 1) + ' (' + speedStr + ').';
+      }
+      try { if (doc && doc.documentElement) doc.documentElement.setAttribute('data-audio-speed', String(rate)); } catch (_) {}
+
+      var directUri = directClips && directClips[entry.clipKey];
+      if (typeof directUri === 'string' && /^data:audio\//i.test(directUri) && win && typeof win.Audio === 'function') {
+        try {
+          var a = new win.Audio(directUri);
+          raAudio = a;
+          try { a.playbackRate = rate; } catch (_) {}
+          a.onended = function () { if (mine !== raRun || raPaused) return; speakAt(idx + 1, false); };
+          a.onerror = function () { if (mine !== raRun || raPaused) return; if (raStatusEl) raStatusEl.textContent = 'Audio clip could not play. Highlighting sentence for guided pacing.'; };
+          var pr = a.play();
+          if (pr && typeof pr.catch === 'function') pr.catch(function () {});
+          return;
+        } catch (_) {}
+      }
+      if (clipKeys && clipKeys[entry.clipKey] && typeof ctx.play === 'function') {
+        Promise.resolve(ctx.play(entry.clipKey, rate)).then(function (ok) {
+          if (mine !== raRun || raPaused) return;
+          if (ok !== false) speakAt(idx + 1, false);
+          else if (raStatusEl) raStatusEl.textContent = 'Audio clip unavailable. Highlighting sentence for guided pacing.';
+        });
+        return;
+      }
+      var v = typeof ctx.deviceVoice === 'function' ? ctx.deviceVoice('en-US') : null;
+      raVoice = v;
+      if (!v || typeof v.speak !== 'function' || (typeof v.available === 'function' && !v.available())) {
+        if (raStatusEl) {
+          raStatusEl.textContent = 'Local device voice unavailable in this browser. Highlighting Paragraph ' + (entry.pi + 1) + ', Sentence ' + (entry.si + 1) + ' for visual pacing.';
+        }
+        return;
+      }
+      var started = v.speak(entry.text, function (ok) {
+        if (mine !== raRun || raPaused) return;
+        if (ok === false) {
+          if (raStatusEl) raStatusEl.textContent = 'Local device voice unavailable in this browser. Highlighting Paragraph ' + (entry.pi + 1) + ', Sentence ' + (entry.si + 1) + ' for visual pacing.';
+          return;
+        }
+        if (idx + 1 < flatSents.length) speakAt(idx + 1, false);
+        else stopReadAloud('Finished reading passage.');
+      });
+      if (started === false && mine === raRun && raStatusEl) {
+        raStatusEl.textContent = 'Local device voice unavailable in this browser. Highlighting Paragraph ' + (entry.pi + 1) + ', Sentence ' + (entry.si + 1) + ' for visual pacing.';
+      }
+    }
+
+    var split = el('div', { class: 'cp-split', 'data-comp-evidence': '' });
+
+    var pPane = el('section', { class: 'cp-passage-pane', 'aria-label': 'Selectable passage: ' + (item.passageTitle || 'Passage') });
+    var pHead = el('div', { class: 'cp-passage-head' }, [
+      el('h3', { class: 'cp-passage-title', text: item.passageTitle || 'Reading Passage' }),
+    ]);
+    if (canReadAloud) {
+      var raBar = el('div', { class: 'cp-ra-bar', role: 'group', 'aria-label': 'Read-aloud controls' });
+      raPlayBtn = el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-ra-play': '',
+        'aria-pressed': 'false',
+        text: '\u25B6 Play',
+        on: { click: function () { if (!raPlaying) speakAt(raPaused ? raIdx : 0, true); } },
+      });
+      raPauseBtn = el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-ra-pause': '',
+        disabled: true,
+        text: 'Pause',
+        on: { click: function () { pauseReadAloud(); } },
+      });
+      raStopBtn = el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-ra-stop': '',
+        disabled: true,
+        text: 'Stop',
+        on: { click: function () { stopReadAloud('Reading stopped.'); } },
+      });
+      raSpeedBtn = el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-ra-speed': '',
+        'aria-label': 'Reading speed 1.0x',
+        text: '1.0x',
+        on: {
+          click: function () {
+            speedIdx = (speedIdx + 1) % speeds.length;
+            var r = speeds[speedIdx];
+            var lbl = r.toFixed(r === 1 ? 1 : 2) + 'x';
+            raSpeedBtn.textContent = lbl;
+            raSpeedBtn.setAttribute('aria-label', 'Reading speed ' + lbl);
+            try { if (doc && doc.documentElement) doc.documentElement.setAttribute('data-audio-speed', String(r)); } catch (_) {}
+            if (raAudio) { try { raAudio.playbackRate = r; } catch (_) {} }
+          },
+        },
+      });
+      raStatusEl = el('p', { class: 'cp-ra-status', 'data-cp-ra-status': '', role: 'status', 'aria-live': 'polite', text: '' });
+      raBar.appendChild(raPlayBtn);
+      raBar.appendChild(raPauseBtn);
+      raBar.appendChild(raStopBtn);
+      raBar.appendChild(raSpeedBtn);
+      raBar.appendChild(raStatusEl);
+      pHead.appendChild(raBar);
+    }
+    pPane.appendChild(pHead);
+
+    var selectedBox = el('div', { class: 'cp-selected-box', 'aria-live': 'polite', text: 'Click any sentence in the passage on the left to select it as your text evidence.' });
+
+    paragraphs.forEach(function (sents, pi) {
+      if (splitAt > 0 && pi === 0) {
+        pPane.appendChild(el('div', { class: 'cp-text-header', 'data-cp-text-header': 'A' }, [
+          el('span', { class: 'cp-text-tag', text: 'Text A' }),
+          el('span', { class: 'cp-text-name', text: item.titleA || 'First Passage' }),
+        ]));
+      } else if (splitAt > 0 && pi === splitAt) {
+        pPane.appendChild(el('div', { class: 'cp-text-header', 'data-cp-text-header': 'B' }, [
+          el('span', { class: 'cp-text-tag', text: 'Text B' }),
+          el('span', { class: 'cp-text-name', text: item.titleB || 'Second Passage' }),
+        ]));
+      }
+      var pBody = el('div', {});
+      (Array.isArray(sents) ? sents : [String(sents)]).forEach(function (sText, si) {
+        var key = pi + ':' + si;
+        var flatIndex = flatSents.length;
+        var btn = el('button', {
+          type: 'button',
+          class: 'cp-sent-btn',
+          'data-cp-sent-key': key,
+          'aria-pressed': 'false',
+          text: String(sText) + ' ',
+          on: {
+            click: function () {
+              if (locked || ctx.isDone()) return;
+              if (selectedKey && sentBtns[selectedKey]) sentBtns[selectedKey].setAttribute('aria-pressed', 'false');
+              selectedKey = key;
+              selectedText = String(sText);
+              btn.setAttribute('aria-pressed', 'true');
+              btn.classList.remove('is-wrong-pick');
+              var srcPrefix = splitAt > 0 ? (pi < splitAt ? 'Text A \u00b7 ' : 'Text B \u00b7 ') : '';
+              selectedBox.textContent = 'Selected (' + srcPrefix + 'Paragraph ' + (pi + 1) + '): "' + selectedText + '"';
+            },
+          },
+        });
+        sentBtns[key] = btn;
+        sentIdxByCoord[key] = flatIndex;
+        flatSents.push({ pi: pi, si: si, clipKey: 's_' + pi + '_' + si, text: String(sText), node: btn });
+        pBody.appendChild(btn);
+      });
+      var pLead = canReadAloud
+        ? el('button', {
+            type: 'button',
+            class: 'cp-para-num cp-read-from-btn',
+            'data-cp-read-from': pi + ':0',
+            'aria-label': 'Read from Paragraph ' + (pi + 1),
+            title: 'Read from Paragraph ' + (pi + 1),
+            text: 'P' + (pi + 1),
+            on: {
+              click: function () {
+                var startIdx = sentIdxByCoord[pi + ':0'];
+                if (startIdx != null) speakAt(startIdx, true);
+              },
+            },
+          })
+        : el('span', { class: 'cp-para-num', text: 'P' + (pi + 1) });
+      var pEl = el('div', {
+        class: 'cp-para',
+        'data-cp-para': String(pi),
+        'data-cp-source': splitAt > 0 ? (pi < splitAt ? 'A' : 'B') : undefined,
+      }, [pLead, pBody]);
+      paraNodes.push(pEl);
+      pPane.appendChild(pEl);
+    });
+    split.appendChild(pPane);
+
+    var qPane = el('div', { class: 'cp-question-pane' });
+    qPane.appendChild(el('div', { class: 'cp-badge-row' }, [
+      el('span', { class: 'cp-badge', text: item.skillLabel || 'Text Evidence (Click a Sentence)' }),
+      item.genreLabel ? el('span', { class: 'cp-badge cp-genre', text: item.genreLabel }) : null,
+    ]));
+    qPane.appendChild(el('p', { class: 'cp-prompt', text: item.prompt || 'Click the sentence in the passage that best supports the claim.' }));
+    qPane.appendChild(selectedBox);
+
+    var lookbackSlot = el('div', { 'data-cp-lookback': '', hidden: true });
+    qPane.appendChild(lookbackSlot);
+
+    var rescueSlot = el('div', { 'data-cp-rescue-slot': '', hidden: true });
+    qPane.appendChild(rescueSlot);
+
+    var rescueEnabled = !isCheck && item.adaptiveStepDown !== false;
+    var cache = (ctx.sessionCache && typeof ctx.sessionCache === 'object') ? ctx.sessionCache : null;
+    var localStreak = 0;
+    var rescueLogged = false;
+
+    function paraLabelFor(pIndex) {
+      var safeP = isFinite(pIndex) && pIndex >= 0 && pIndex < paragraphs.length ? pIndex : 0;
+      var tag = splitAt > 0 ? (safeP < splitAt ? 'Text A \u00b7 ' : 'Text B \u00b7 ') : '';
+      return tag + 'Paragraph ' + (safeP + 1);
+    }
+
+    function recordMissAndMaybeRescue() {
+      if (!rescueEnabled) return;
+      var nextStreak = (Number(cache ? cache.compMissStreak : localStreak) || 0) + 1;
+      if (cache) cache.compMissStreak = nextStreak;
+      localStreak = nextStreak;
+      if (nextStreak < 2) return;
+      if (!rescueLogged) {
+        rescueLogged = true;
+        if (typeof ctx.support === 'function') ctx.support('step_down_rescue');
+      }
+      var targetP = isFinite(evP) && evP >= 0 && evP < paragraphs.length ? evP : 0;
+      if (paraNodes[targetP]) {
+        paraNodes[targetP].classList.add('is-spotlight');
+        try { if (typeof paraNodes[targetP].scrollIntoView === 'function') paraNodes[targetP].scrollIntoView({ block: 'nearest' }); } catch (_) {}
+      }
+      var pLbl = paraLabelFor(targetP);
+      rescueSlot.textContent = '';
+      rescueSlot.hidden = false;
+      var stepDone = [false, false, false];
+      var rescueStatus = el('p', { class: 'cp-rescue-body', 'data-rescue-status': '', role: 'status', text: 'Check off all 3 steps to reset your evidence strategy.' });
+      var stepTexts = [
+        '1. Read ' + pLbl + ' closely from start to finish.',
+        '2. Spot a key signal word or fact matching the prompt.',
+        '3. Verify the exact evidence sentence before submitting.',
+      ];
+      var stepList = el('div', { class: 'cp-rescue-steps', role: 'group', 'aria-label': 'Look-Back Strategy Rescue Checklist' });
+      stepTexts.forEach(function (txt, si) {
+        var sb = el('button', {
+          type: 'button',
+          class: 'cp-rescue-step',
+          'data-rescue-step': String(si + 1),
+          'aria-pressed': 'false',
+          text: txt,
+          on: {
+            click: function () {
+              stepDone[si] = !stepDone[si];
+              sb.setAttribute('aria-pressed', stepDone[si] ? 'true' : 'false');
+              var doneCount = stepDone.filter(Boolean).length;
+              if (doneCount === 3) {
+                rescueStatus.textContent = 'All 3 strategy steps checked. Ready to continue with confidence.';
+                if (cache) cache.compMissStreak = 0;
+                localStreak = 0;
+              } else {
+                rescueStatus.textContent = doneCount + ' of 3 strategy steps checked.';
+              }
+            },
+          },
+        });
+        stepList.appendChild(sb);
+      });
+      var jumpBtn = el('button', {
+        type: 'button',
+        class: 'cp-rescue-jump',
+        'data-rescue-jump': '',
+        text: 'Highlight ' + pLbl,
+        on: {
+          click: function () {
+            if (paraNodes[targetP]) {
+              paraNodes[targetP].classList.add('is-spotlight');
+              try { if (typeof paraNodes[targetP].scrollIntoView === 'function') paraNodes[targetP].scrollIntoView({ block: 'nearest' }); } catch (_) {}
+            }
+          },
+        },
+      });
+      rescueSlot.appendChild(el('div', { class: 'cp-rescue', 'data-comp-rescue': '', role: 'region', 'aria-label': 'Look-Back Strategy Rescue Card' }, [
+        el('p', { class: 'cp-rescue-title', text: 'Look-Back Strategy Rescue Card' }),
+        el('p', { class: 'cp-rescue-body', text: 'Pause and walk through these 3 steps using ' + pLbl + ':' }),
+        stepList,
+        jumpBtn,
+        rescueStatus,
+      ]));
+    }
+
+    function resetMissStreak() {
+      if (!rescueEnabled) return;
+      if (cache) cache.compMissStreak = 0;
+      localStreak = 0;
+    }
+
+    function showLookback(exact) {
+      if (isCheck) return;
+      if (isFinite(evP) && paraNodes[evP]) {
+        paraNodes[evP].classList.add('is-spotlight');
+        try { if (typeof paraNodes[evP].scrollIntoView === 'function') paraNodes[evP].scrollIntoView({ block: 'nearest' }); } catch (_) {}
+      }
+      if (exact && sentBtns[expectedKey]) sentBtns[expectedKey].classList.add('is-evidence-hit');
+      var pLbl = paraLabelFor(evP);
+      lookbackSlot.textContent = '';
+      lookbackSlot.hidden = false;
+      var box = el('div', { class: 'cp-lookback', role: 'status' });
+      box.appendChild(el('p', {
+        class: 'cp-lookback-title',
+        text: exact ? ('Evidence Sentence \u00b7 ' + pLbl) : ('Look Back at ' + pLbl + ' & Pick a Sentence There'),
+      }));
+      box.appendChild(el('p', {
+        class: 'cp-lookback-body',
+        text: exact ? (item.workedExplanation || 'The highlighted sentence directly proves the answer.') : (item.strategyCue || ('Find the evidence sentence inside ' + pLbl + '.')),
+      }));
+      lookbackSlot.appendChild(box);
+    }
+
+    var checkBtn = el('button', {
+      type: 'button',
+      class: 'primary',
+      'data-comp-submit': '',
+      text: isCheck ? 'Record selected sentence' : 'Check selected sentence',
+      on: {
+        click: function () {
+          if (locked || ctx.isDone()) return;
+          if (!selectedKey) {
+            selectedBox.textContent = 'Click one sentence in the passage first, then press Check.';
+            return;
+          }
+          if (isCheck) {
+            locked = true;
+            lockAll();
+            ctx.answer(selectedKey);
+            return;
+          }
+          var ok = selectedKey === expectedKey || altKeys.indexOf(selectedKey) >= 0;
+          var outcome = ctx.answer(selectedKey, ok, {
+            correctText: 'Exact text evidence. That sentence proves the claim.',
+            retryText: 'Not quite. Look inside the spotlighted paragraph and pick a sentence there.',
+            missedText: 'See the highlighted evidence sentence and explanation.',
+          });
+          if (outcome === 'correct') {
+            locked = true;
+            lockAll();
+            resetMissStreak();
+            if (sentBtns[selectedKey]) sentBtns[selectedKey].classList.add('is-evidence-hit');
+            showLookback(true);
+          } else if (outcome === 'retry') {
+            ctx.support('lookback_used');
+            if (sentBtns[selectedKey]) sentBtns[selectedKey].classList.add('is-wrong-pick');
+            showLookback(false);
+            recordMissAndMaybeRescue();
+          } else if (outcome === 'missed') {
+            locked = true;
+            lockAll();
+            ctx.support('lookback_used');
+            if (sentBtns[selectedKey]) sentBtns[selectedKey].classList.add('is-wrong-pick');
+            showLookback(true);
+            recordMissAndMaybeRescue();
+          }
+        },
+      },
+    });
+
+    function lockAll() {
+      Object.keys(sentBtns).forEach(function (k) { sentBtns[k].disabled = true; });
+      checkBtn.disabled = true;
+    }
+
+    qPane.appendChild(el('div', { class: 'cp-actions' }, [checkBtn]));
+    split.appendChild(qPane);
+    ctx.root.appendChild(split);
+
+    return {
+      stop: function (lock) { stopReadAloud(''); if (lock !== false) { locked = true; lockAll(); } },
+      reveal: function () { stopReadAloud(''); locked = true; lockAll(); if (!isCheck) showLookback(true); },
+    };
+  }
+
+  function prepareCompEvidenceCheck(raw) {
+    var target = String(raw && (raw.target || raw.answer) || '').trim();
+    var paragraphs = cloneParagraphs(raw && raw.paragraphs);
+    if (!target || !paragraphs.length) return { missing: ['paragraphs', 'target'] };
+    return {
+      item: {
+        word: raw.word || 'comp_evidence',
+        passageTitle: raw.passageTitle || '',
+        genreLabel: raw.genreLabel || '',
+        skill: 'comp_evidence',
+        skillLabel: raw.skillLabel || 'Text Evidence',
+        prompt: raw.prompt || '',
+        paragraphs: paragraphs,
+        textSplitIndex: Number(raw.textSplitIndex) > 0 ? Math.floor(Number(raw.textSplitIndex)) : 0,
+        titleA: raw.titleA || '',
+        titleB: raw.titleB || '',
+        allowReadAloudInCheck: !!raw.allowReadAloudInCheck,
+        sentenceAudioKeys: raw.allowReadAloudInCheck && raw.sentenceAudioKeys ? cloneAudioKeys(raw.sentenceAudioKeys) : undefined,
+        adaptiveStepDown: false,
+        answer: target,
+        altAnswers: Array.isArray(raw.altTargets) ? raw.altTargets.slice() : [],
+      },
+    };
+  }
+
+  function scoreCompEvidence(response, answer, item) {
+    var r = String(response || '').trim();
+    if (!r) return false;
+    if (r === String(answer || '').trim()) return true;
+    if (item && Array.isArray(item.altAnswers) && item.altAnswers.indexOf(r) >= 0) return true;
+    return false;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Adapter 3: comp_organizer (Check-Capable Interactive Graphic Organizer)
+  // ---------------------------------------------------------------------------
+  function renderCompOrganizer(item, ctx) {
+    var el = ctx.el;
+    var isCheck = !!ctx.check;
+    var paragraphs = Array.isArray(item.paragraphs) ? item.paragraphs : [];
+    var slots = Array.isArray(item.slots) ? item.slots : [];
+    var chips = Array.isArray(item.chips) ? item.chips : [];
+    var kind = String(item.organizerKind || 'main_idea_web');
+    var splitAt = Number(item.textSplitIndex) > 0 ? Math.floor(Number(item.textSplitIndex)) : 0;
+    var kindLabels = {
+      main_idea_web: 'Main Idea Web',
+      cause_effect: 'Cause & Effect Chain',
+      plot_arc: 'Plot Arc',
+      claim_counterclaim: 'Claim & Counterclaim',
+    };
+    var chipById = Object.create(null);
+    chips.forEach(function (c) { if (c && c.id) chipById[c.id] = c; });
+    var expected = String(item.target || slots.map(function (s) { return s.id + '=' + (s.correctId || ''); }).join(';')).trim();
+
+    var selectedChipId = '';
+    var assigned = Object.create(null);
+    var slotState = Object.create(null);
+    var chipBtns = Object.create(null);
+    var slotBtns = Object.create(null);
+    var paraNodes = [];
+    var flatSents = [];
+    var sentIdxByCoord = Object.create(null);
+    var locked = false;
+
+    // Sentence-synced Read-Aloud state
+    var doc = ctx.root && ctx.root.ownerDocument;
+    var win = doc && doc.defaultView;
+    var directClips = (item.sentenceAudio && typeof item.sentenceAudio === 'object') ? item.sentenceAudio : null;
+    var clipKeys = (item.sentenceAudioKeys && typeof item.sentenceAudioKeys === 'object') ? item.sentenceAudioKeys : null;
+    var canReadAloud = (!isCheck || !!item.allowReadAloudInCheck) && (typeof ctx.deviceVoice === 'function' || !!directClips || !!clipKeys);
+    var speeds = [0.85, 1.0, 1.15];
+    var speedIdx = 1;
+    var raRun = 0;
+    var raIdx = 0;
+    var raPlaying = false;
+    var raPaused = false;
+    var raVoice = null;
+    var raAudio = null;
+    var raPlayBtn = null;
+    var raPauseBtn = null;
+    var raStopBtn = null;
+    var raSpeedBtn = null;
+    var raStatusEl = null;
+
+    function clearSpeaking() {
+      for (var i = 0; i < flatSents.length; i++) {
+        if (flatSents[i].node) flatSents[i].node.classList.remove('is-speaking');
+      }
+    }
+    function stopMediaOnly() {
+      if (raAudio) {
+        try { raAudio.onended = raAudio.onerror = null; raAudio.pause(); } catch (_) {}
+        raAudio = null;
+      }
+      if (raVoice && typeof raVoice.stop === 'function') {
+        try { raVoice.stop(); } catch (_) {}
+      }
+      if (typeof ctx.stop === 'function') {
+        try { ctx.stop(true); } catch (_) {}
+      }
+    }
+    function updateRaButtons() {
+      if (raPlayBtn) {
+        raPlayBtn.textContent = raPaused ? '\u25B6 Resume' : (raPlaying ? '\u25B6 Playing' : '\u25B6 Play');
+        raPlayBtn.setAttribute('aria-pressed', raPlaying ? 'true' : 'false');
+      }
+      if (raPauseBtn) raPauseBtn.disabled = !raPlaying;
+      if (raStopBtn) raStopBtn.disabled = !raPlaying && !raPaused;
+    }
+    function stopReadAloud(note) {
+      raRun++;
+      raPlaying = false;
+      raPaused = false;
+      stopMediaOnly();
+      clearSpeaking();
+      updateRaButtons();
+      if (raStatusEl) raStatusEl.textContent = note || '';
+    }
+    function pauseReadAloud() {
+      if (!raPlaying) return;
+      raRun++;
+      raPlaying = false;
+      raPaused = true;
+      stopMediaOnly();
+      updateRaButtons();
+      var cur = flatSents[raIdx];
+      if (raStatusEl && cur) {
+        raStatusEl.textContent = 'Paused at Paragraph ' + (cur.pi + 1) + ', Sentence ' + (cur.si + 1) + '. Press Resume to continue.';
+      }
+    }
+    function speakAt(idx, fromUser) {
+      if (!canReadAloud || !flatSents.length) return;
+      if (idx < 0 || idx >= flatSents.length) { stopReadAloud('Finished reading passage.'); return; }
+      if (fromUser && typeof ctx.support === 'function') ctx.support('readAloud');
+      stopMediaOnly();
+      clearSpeaking();
+      var mine = ++raRun;
+      raIdx = idx;
+      raPlaying = true;
+      raPaused = false;
+      updateRaButtons();
+      var entry = flatSents[idx];
+      var rate = speeds[speedIdx];
+      if (entry.node) {
+        entry.node.classList.add('is-speaking');
+        try { if (typeof entry.node.scrollIntoView === 'function') entry.node.scrollIntoView({ block: 'nearest' }); } catch (_) {}
+      }
+      var speedStr = rate.toFixed(rate === 1 ? 1 : 2) + 'x';
+      if (raStatusEl) raStatusEl.textContent = 'Reading Paragraph ' + (entry.pi + 1) + ', Sentence ' + (entry.si + 1) + ' (' + speedStr + ').';
+      try { if (doc && doc.documentElement) doc.documentElement.setAttribute('data-audio-speed', String(rate)); } catch (_) {}
+
+      var directUri = directClips && directClips[entry.clipKey];
+      if (typeof directUri === 'string' && /^data:audio\//i.test(directUri) && win && typeof win.Audio === 'function') {
+        try {
+          var a = new win.Audio(directUri);
+          raAudio = a;
+          try { a.playbackRate = rate; } catch (_) {}
+          a.onended = function () { if (mine !== raRun || raPaused) return; speakAt(idx + 1, false); };
+          a.onerror = function () { if (mine !== raRun || raPaused) return; if (raStatusEl) raStatusEl.textContent = 'Audio clip could not play. Highlighting sentence for guided pacing.'; };
+          var pr = a.play();
+          if (pr && typeof pr.catch === 'function') pr.catch(function () {});
+          return;
+        } catch (_) {}
+      }
+      if (clipKeys && clipKeys[entry.clipKey] && typeof ctx.play === 'function') {
+        Promise.resolve(ctx.play(entry.clipKey, rate)).then(function (ok) {
+          if (mine !== raRun || raPaused) return;
+          if (ok !== false) speakAt(idx + 1, false);
+          else if (raStatusEl) raStatusEl.textContent = 'Audio clip unavailable. Highlighting sentence for guided pacing.';
+        });
+        return;
+      }
+      var v = typeof ctx.deviceVoice === 'function' ? ctx.deviceVoice('en-US') : null;
+      raVoice = v;
+      if (!v || typeof v.speak !== 'function' || (typeof v.available === 'function' && !v.available())) {
+        if (raStatusEl) raStatusEl.textContent = 'Local device voice unavailable in this browser. Highlighting Paragraph ' + (entry.pi + 1) + ', Sentence ' + (entry.si + 1) + ' for visual pacing.';
+        return;
+      }
+      var started = v.speak(entry.text, function (ok) {
+        if (mine !== raRun || raPaused) return;
+        if (ok === false) {
+          if (raStatusEl) raStatusEl.textContent = 'Local device voice unavailable in this browser. Highlighting Paragraph ' + (entry.pi + 1) + ', Sentence ' + (entry.si + 1) + ' for visual pacing.';
+          return;
+        }
+        if (idx + 1 < flatSents.length) speakAt(idx + 1, false);
+        else stopReadAloud('Finished reading passage.');
+      });
+      if (started === false && mine === raRun && raStatusEl) {
+        raStatusEl.textContent = 'Local device voice unavailable in this browser. Highlighting Paragraph ' + (entry.pi + 1) + ', Sentence ' + (entry.si + 1) + ' for visual pacing.';
+      }
+    }
+
+    var split = el('div', { class: 'cp-split', 'data-comp-organizer': kind });
+
+    // Left Pane: Passage Reference
+    var pPane = el('section', { class: 'cp-passage-pane', 'aria-label': 'Reference passage: ' + (item.passageTitle || 'Passage') });
+    var pHead = el('div', { class: 'cp-passage-head' }, [
+      el('h3', { class: 'cp-passage-title', text: item.passageTitle || 'Reading Passage' }),
+    ]);
+    if (canReadAloud) {
+      var raBar = el('div', { class: 'cp-ra-bar', role: 'group', 'aria-label': 'Read-aloud controls' });
+      raPlayBtn = el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-ra-play': '',
+        'aria-pressed': 'false',
+        text: '\u25B6 Play',
+        on: { click: function () { if (!raPlaying) speakAt(raPaused ? raIdx : 0, true); } },
+      });
+      raPauseBtn = el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-ra-pause': '',
+        disabled: true,
+        text: 'Pause',
+        on: { click: function () { pauseReadAloud(); } },
+      });
+      raStopBtn = el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-ra-stop': '',
+        disabled: true,
+        text: 'Stop',
+        on: { click: function () { stopReadAloud('Reading stopped.'); } },
+      });
+      raSpeedBtn = el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-ra-speed': '',
+        'aria-label': 'Reading speed 1.0x',
+        text: '1.0x',
+        on: {
+          click: function () {
+            speedIdx = (speedIdx + 1) % speeds.length;
+            var r = speeds[speedIdx];
+            var lbl = r.toFixed(r === 1 ? 1 : 2) + 'x';
+            raSpeedBtn.textContent = lbl;
+            raSpeedBtn.setAttribute('aria-label', 'Reading speed ' + lbl);
+            try { if (doc && doc.documentElement) doc.documentElement.setAttribute('data-audio-speed', String(r)); } catch (_) {}
+            if (raAudio) { try { raAudio.playbackRate = r; } catch (_) {} }
+          },
+        },
+      });
+      raStatusEl = el('p', { class: 'cp-ra-status', 'data-cp-ra-status': '', role: 'status', 'aria-live': 'polite', text: '' });
+      raBar.appendChild(raPlayBtn);
+      raBar.appendChild(raPauseBtn);
+      raBar.appendChild(raStopBtn);
+      raBar.appendChild(raSpeedBtn);
+      raBar.appendChild(raStatusEl);
+      pHead.appendChild(raBar);
+    }
+    pPane.appendChild(pHead);
+
+    paragraphs.forEach(function (sents, pi) {
+      if (splitAt > 0 && pi === 0) {
+        pPane.appendChild(el('div', { class: 'cp-text-header', 'data-cp-text-header': 'A' }, [
+          el('span', { class: 'cp-text-tag', text: 'Text A' }),
+          el('span', { class: 'cp-text-name', text: item.titleA || 'First Passage' }),
+        ]));
+      } else if (splitAt > 0 && pi === splitAt) {
+        pPane.appendChild(el('div', { class: 'cp-text-header', 'data-cp-text-header': 'B' }, [
+          el('span', { class: 'cp-text-tag', text: 'Text B' }),
+          el('span', { class: 'cp-text-name', text: item.titleB || 'Second Passage' }),
+        ]));
+      }
+      var pBody = el('div', {});
+      (Array.isArray(sents) ? sents : [String(sents)]).forEach(function (sText, si) {
+        var flatIndex = flatSents.length;
+        var spAttrs = { class: 'cp-sent', 'data-cp-sent': pi + '-' + si, text: String(sText) + ' ' };
+        if (canReadAloud) {
+          spAttrs['data-cp-read-from'] = pi + ':' + si;
+          spAttrs.title = 'Click to read from this sentence';
+          spAttrs.on = { click: function () { speakAt(flatIndex, true); } };
+        }
+        var sp = el('span', spAttrs);
+        sentIdxByCoord[pi + ':' + si] = flatIndex;
+        flatSents.push({ pi: pi, si: si, clipKey: 's_' + pi + '_' + si, text: String(sText), node: sp });
+        pBody.appendChild(sp);
+      });
+      var pLead = canReadAloud
+        ? el('button', {
+            type: 'button',
+            class: 'cp-para-num cp-read-from-btn',
+            'data-cp-read-from': pi + ':0',
+            'aria-label': 'Read from Paragraph ' + (pi + 1),
+            title: 'Read from Paragraph ' + (pi + 1),
+            text: 'P' + (pi + 1),
+            on: { click: function () { var sIdx = sentIdxByCoord[pi + ':0']; if (sIdx != null) speakAt(sIdx, true); } },
+          })
+        : el('span', { class: 'cp-para-num', text: 'P' + (pi + 1) });
+      var pEl = el('div', {
+        class: 'cp-para',
+        'data-cp-para': String(pi),
+        'data-cp-source': splitAt > 0 ? (pi < splitAt ? 'A' : 'B') : undefined,
+      }, [pLead, pBody]);
+      paraNodes.push(pEl);
+      pPane.appendChild(pEl);
+    });
+    split.appendChild(pPane);
+
+    // Right Pane: Interactive Graphic Organizer Board
+    var qPane = el('div', { class: 'cp-question-pane' });
+    qPane.appendChild(el('div', { class: 'cp-badge-row' }, [
+      el('span', { class: 'cp-badge', text: 'Graphic Organizer' }),
+      el('span', { class: 'cp-badge cp-genre', text: kindLabels[kind] || 'Organizer' }),
+      item.genreLabel ? el('span', { class: 'cp-badge cp-genre', text: item.genreLabel }) : null,
+    ]));
+    qPane.appendChild(el('p', { class: 'cp-prompt', text: (item.title ? (item.title + ': ') : '') + (item.prompt || 'Select an evidence chip, then click the matching organizer slot.') }));
+
+    var statusEl = el('p', {
+      class: 'cp-org-status',
+      'data-org-status': '',
+      role: 'status',
+      'aria-live': 'polite',
+      text: 'Step 1: Select an evidence chip below. Step 2: Click a slot to place it.',
+    });
+    qPane.appendChild(statusEl);
+
+    var bankHost = el('div', { class: 'cp-org-bank', role: 'group', 'aria-label': 'Evidence chips to place' }, [
+      el('p', { class: 'cp-org-subhead', text: 'Evidence chips' }),
+    ]);
+    var slotsHost = el('div', { class: 'cp-org-slots cp-org-kind-' + kind, role: 'group', 'aria-label': 'Graphic organizer slots' });
+
+    function findSlotHolding(chipId) {
+      for (var i = 0; i < slots.length; i++) {
+        if (assigned[slots[i].id] === chipId) return slots[i].id;
+      }
+      return '';
+    }
+
+    function paintBoard() {
+      chips.forEach(function (c) {
+        var b = chipBtns[c.id];
+        if (!b) return;
+        var isSel = selectedChipId === c.id;
+        var placedIn = findSlotHolding(c.id);
+        b.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+        b.classList.toggle('is-placed', !!placedIn);
+        var tagNode = b.querySelector('.cp-org-chip-tag');
+        if (tagNode) {
+          tagNode.textContent = isSel ? 'Selected' : (placedIn ? 'Placed' : 'Select');
+        }
+      });
+      slots.forEach(function (s, idx) {
+        var sb = slotBtns[s.id];
+        if (!sb) return;
+        var cid = assigned[s.id] || '';
+        var ch = cid ? chipById[cid] : null;
+        var st = slotState[s.id] || '';
+        sb.classList.toggle('is-filled', !!ch);
+        sb.classList.toggle('is-slot-right', !isCheck && st === 'right');
+        sb.classList.toggle('is-slot-wrong', !isCheck && st === 'wrong');
+        var valNode = sb.querySelector('.cp-org-slot-val');
+        var tagNode = sb.querySelector('.cp-org-slot-tag');
+        if (valNode) {
+          valNode.textContent = ch ? ch.text : 'Empty slot \u2014 select a chip above, then click here to place it.';
+        }
+        if (tagNode) {
+          if (!isCheck && st === 'right') tagNode.textContent = 'Matched';
+          else if (!isCheck && st === 'wrong') tagNode.textContent = 'Check this slot';
+          else tagNode.textContent = ch ? 'Placed (click to clear)' : ('Slot ' + (idx + 1));
+        }
+      });
+    }
+
+    chips.forEach(function (c) {
+      var btn = el('button', {
+        type: 'button',
+        class: 'cp-org-chip',
+        'data-org-chip': c.id,
+        'aria-pressed': 'false',
+        on: {
+          click: function () {
+            if (locked || ctx.isDone()) return;
+            selectedChipId = (selectedChipId === c.id) ? '' : c.id;
+            statusEl.textContent = selectedChipId
+              ? ('Selected chip: "' + c.text + '" Now click a slot below to place it.')
+              : 'Chip deselected. Choose any chip to place.';
+            paintBoard();
+          },
+        },
+      }, [
+        el('span', { text: c.text }),
+        el('span', { class: 'cp-org-chip-tag', 'aria-hidden': 'true', text: 'Select' }),
+      ]);
+      chipBtns[c.id] = btn;
+      bankHost.appendChild(btn);
+    });
+
+    slots.forEach(function (s, idx) {
+      var prefix = (kind === 'cause_effect' || kind === 'plot_arc') ? ((idx + 1) + '. ') : '';
+      var sBtn = el('button', {
+        type: 'button',
+        class: 'cp-org-slot',
+        'data-org-slot': s.id,
+        on: {
+          click: function () {
+            if (locked || ctx.isDone()) return;
+            if (selectedChipId) {
+              var prevSlot = findSlotHolding(selectedChipId);
+              if (prevSlot) { delete assigned[prevSlot]; delete slotState[prevSlot]; }
+              assigned[s.id] = selectedChipId;
+              delete slotState[s.id];
+              var placedText = chipById[selectedChipId] ? chipById[selectedChipId].text : '';
+              selectedChipId = '';
+              statusEl.textContent = 'Placed in ' + s.label + ': "' + placedText + '"';
+              paintBoard();
+            } else if (assigned[s.id]) {
+              delete assigned[s.id];
+              delete slotState[s.id];
+              statusEl.textContent = 'Cleared ' + s.label + '. Select a chip to assign it.';
+              paintBoard();
+            } else {
+              statusEl.textContent = 'Select an evidence chip above first, then click ' + s.label + ' to place it.';
+            }
+          },
+        },
+      }, [
+        el('span', { class: 'cp-org-slot-top' }, [
+          el('span', { class: 'cp-org-slot-label', text: prefix + s.label }),
+          el('span', { class: 'cp-org-slot-tag', text: 'Slot ' + (idx + 1) }),
+        ]),
+        el('span', { class: 'cp-org-slot-val', text: 'Empty slot \u2014 select a chip above, then click here to place it.' }),
+      ]);
+      slotBtns[s.id] = sBtn;
+      slotsHost.appendChild(sBtn);
+    });
+
+    qPane.appendChild(bankHost);
+    qPane.appendChild(el('p', { class: 'cp-org-subhead', text: 'Organizer slots' }));
+    qPane.appendChild(slotsHost);
+
+    var lookbackSlot = el('div', { 'data-cp-lookback': '', hidden: true });
+    qPane.appendChild(lookbackSlot);
+
+    var rescueSlot = el('div', { 'data-cp-rescue-slot': '', hidden: true });
+    qPane.appendChild(rescueSlot);
+
+    var rescueEnabled = !isCheck && item.adaptiveStepDown !== false;
+    var cache = (ctx.sessionCache && typeof ctx.sessionCache === 'object') ? ctx.sessionCache : null;
+    var localStreak = 0;
+    var rescueLogged = false;
+
+    function recordMissAndMaybeRescue() {
+      if (!rescueEnabled) return;
+      var nextStreak = (Number(cache ? cache.compMissStreak : localStreak) || 0) + 1;
+      if (cache) cache.compMissStreak = nextStreak;
+      localStreak = nextStreak;
+      if (nextStreak < 2) return;
+      if (!rescueLogged) {
+        rescueLogged = true;
+        if (typeof ctx.support === 'function') ctx.support('step_down_rescue');
+      }
+      if (paraNodes[0]) paraNodes[0].classList.add('is-spotlight');
+      rescueSlot.textContent = '';
+      rescueSlot.hidden = false;
+      var stepDone = [false, false, false];
+      var rescueStatus = el('p', { class: 'cp-rescue-body', 'data-rescue-status': '', role: 'status', text: 'Check off all 3 steps to rebuild your organizer map.' });
+      var stepList = el('div', { class: 'cp-rescue-steps', role: 'group', 'aria-label': 'Look-Back Strategy Rescue Checklist' });
+      [
+        '1. Read the passage headers and Paragraph 1 closely.',
+        '2. Spot signal words linking claims, causes, or plot turns.',
+        '3. Verify each chip against a sentence in the passage.',
+      ].forEach(function (txt, si) {
+        var sb = el('button', {
+          type: 'button',
+          class: 'cp-rescue-step',
+          'data-rescue-step': String(si + 1),
+          'aria-pressed': 'false',
+          text: txt,
+          on: {
+            click: function () {
+              stepDone[si] = !stepDone[si];
+              sb.setAttribute('aria-pressed', stepDone[si] ? 'true' : 'false');
+              var doneCount = stepDone.filter(Boolean).length;
+              if (doneCount === 3) {
+                rescueStatus.textContent = 'All 3 strategy steps checked. Ready to continue with confidence.';
+                if (cache) cache.compMissStreak = 0;
+                localStreak = 0;
+              } else {
+                rescueStatus.textContent = doneCount + ' of 3 strategy steps checked.';
+              }
+            },
+          },
+        });
+        stepList.appendChild(sb);
+      });
+      var jumpBtn = el('button', {
+        type: 'button',
+        class: 'cp-rescue-jump',
+        'data-rescue-jump': '',
+        text: 'Highlight Paragraph 1',
+        on: {
+          click: function () {
+            if (paraNodes[0]) {
+              paraNodes[0].classList.add('is-spotlight');
+              try { if (typeof paraNodes[0].scrollIntoView === 'function') paraNodes[0].scrollIntoView({ block: 'nearest' }); } catch (_) {}
+            }
+          },
+        },
+      });
+      rescueSlot.appendChild(el('div', { class: 'cp-rescue', 'data-comp-rescue': '', role: 'region', 'aria-label': 'Look-Back Strategy Rescue Card' }, [
+        el('p', { class: 'cp-rescue-title', text: 'Look-Back Strategy Rescue Card' }),
+        el('p', { class: 'cp-rescue-body', text: 'Pause and use these 3 look-back steps before revising the organizer:' }),
+        stepList,
+        jumpBtn,
+        rescueStatus,
+      ]));
+    }
+
+    function resetMissStreak() {
+      if (!rescueEnabled) return;
+      if (cache) cache.compMissStreak = 0;
+      localStreak = 0;
+    }
+
+    function showOrganizerFeedback(showWorked, wrongCount) {
+      if (isCheck) return;
+      lookbackSlot.textContent = '';
+      lookbackSlot.hidden = false;
+      var box = el('div', { class: 'cp-lookback', role: 'status' });
+      if (!showWorked) {
+        if (paraNodes[0]) paraNodes[0].classList.add('is-spotlight');
+        box.appendChild(el('p', { class: 'cp-lookback-title', text: 'Look Back & Revise Organizer' }));
+        box.appendChild(el('p', {
+          class: 'cp-lookback-body',
+          text: (wrongCount === 1 ? '1 slot needs another look.' : (wrongCount + ' slots need another look.')) + ' Click any highlighted slot to clear it, check the passage on the left, and try again.',
+        }));
+      } else {
+        box.appendChild(el('p', { class: 'cp-lookback-title', text: 'Worked Graphic Organizer Map' }));
+        if (item.workedExplanation) {
+          box.appendChild(el('p', { class: 'cp-lookback-body', text: item.workedExplanation }));
+        }
+        var ul = el('ul', { class: 'cp-org-worked-list' });
+        slots.forEach(function (s) {
+          var rightChip = chipById[s.correctId];
+          ul.appendChild(el('li', { text: s.label + ': ' + (rightChip ? rightChip.text : '') }));
+        });
+        box.appendChild(ul);
+      }
+      lookbackSlot.appendChild(box);
+    }
+
+    var clearBtn = el('button', {
+      type: 'button',
+      'data-org-clear': '',
+      text: 'Clear board',
+      on: {
+        click: function () {
+          if (locked || ctx.isDone()) return;
+          selectedChipId = '';
+          slots.forEach(function (s) { delete assigned[s.id]; delete slotState[s.id]; });
+          statusEl.textContent = 'Organizer board cleared. Select a chip to begin.';
+          paintBoard();
+        },
+      },
+    });
+
+    var submitBtn = el('button', {
+      type: 'button',
+      class: 'primary',
+      'data-org-submit': '',
+      text: isCheck ? 'Record organizer' : 'Check organizer',
+      on: {
+        click: function () {
+          if (locked || ctx.isDone()) return;
+          var missing = slots.filter(function (s) { return !assigned[s.id]; });
+          if (missing.length) {
+            statusEl.textContent = 'Place a chip in every slot before checking (' + missing.length + ' left).';
+            return;
+          }
+          var serialized = slots.map(function (s) { return s.id + '=' + assigned[s.id]; }).join(';');
+          if (isCheck) {
+            locked = true;
+            lockAll();
+            ctx.answer(serialized);
+            return;
+          }
+          var wrongCount = 0;
+          slots.forEach(function (s) {
+            if (assigned[s.id] === s.correctId) slotState[s.id] = 'right';
+            else { slotState[s.id] = 'wrong'; wrongCount++; }
+          });
+          var ok = wrongCount === 0 && serialized === expected;
+          var outcome = ctx.answer(serialized, ok, {
+            correctText: 'Complete organizer map. Every detail fits its role.',
+            retryText: 'Some slots do not match yet. Check the flagged slots and look back at the passage.',
+            missedText: 'Review the completed graphic organizer map below.',
+          });
+          if (outcome === 'correct') {
+            locked = true;
+            lockAll();
+            resetMissStreak();
+            paintBoard();
+            showOrganizerFeedback(true, 0);
+          } else if (outcome === 'retry') {
+            ctx.support('lookback_used');
+            paintBoard();
+            showOrganizerFeedback(false, wrongCount);
+            recordMissAndMaybeRescue();
+          } else if (outcome === 'missed') {
+            locked = true;
+            lockAll();
+            ctx.support('lookback_used');
+            slots.forEach(function (s) {
+              if (s.correctId && chipById[s.correctId]) {
+                assigned[s.id] = s.correctId;
+                slotState[s.id] = 'right';
+              }
+            });
+            paintBoard();
+            showOrganizerFeedback(true, wrongCount);
+            recordMissAndMaybeRescue();
+          }
+        },
+      },
+    });
+
+    function lockAll() {
+      Object.keys(chipBtns).forEach(function (k) { chipBtns[k].disabled = true; });
+      Object.keys(slotBtns).forEach(function (k) { slotBtns[k].disabled = true; });
+      clearBtn.disabled = true;
+      submitBtn.disabled = true;
+    }
+
+    qPane.appendChild(el('div', { class: 'cp-actions' }, [submitBtn, clearBtn]));
+    split.appendChild(qPane);
+    ctx.root.appendChild(split);
+
+    return {
+      stop: function (lock) { stopReadAloud(''); if (lock !== false) { locked = true; lockAll(); } },
+      reveal: function () {
+        stopReadAloud('');
+        locked = true;
+        lockAll();
+        if (!isCheck) {
+          slots.forEach(function (s) {
+            if (s.correctId && chipById[s.correctId]) {
+              assigned[s.id] = s.correctId;
+              slotState[s.id] = 'right';
+            }
+          });
+          paintBoard();
+          showOrganizerFeedback(true, 0);
+        }
+      },
+    };
+  }
+
+  function prepareCompOrganizerCheck(raw) {
+    var paragraphs = cloneParagraphs(raw && raw.paragraphs);
+    var rawSlots = Array.isArray(raw && raw.slots) ? raw.slots : [];
+    var rawChips = Array.isArray(raw && raw.chips) ? raw.chips : [];
+    if (!paragraphs.length || rawSlots.length < 2 || rawChips.length < 2) {
+      return { missing: ['paragraphs', 'slots', 'chips'] };
+    }
+    var target = String(raw && (raw.target || raw.answer) || rawSlots.map(function (s) { return s.id + '=' + (s.correctId || ''); }).join(';')).trim();
+    if (!target) return { missing: ['target'] };
+    // Strip correctId from rendered slots in Check mode so answers stay sealed inside answer key only.
+    var cleanSlots = rawSlots.map(function (s) { return { id: String(s.id || ''), label: String(s.label || '') }; });
+    var cleanChips = rawChips.map(function (c) { return { id: String(c.id || ''), text: String(c.text || '') }; });
+    return {
+      item: {
+        word: raw.word || 'comp_organizer',
+        passageTitle: raw.passageTitle || '',
+        genreLabel: raw.genreLabel || '',
+        organizerKind: raw.organizerKind || 'main_idea_web',
+        title: raw.title || 'Graphic Organizer',
+        prompt: raw.prompt || '',
+        paragraphs: paragraphs,
+        textSplitIndex: Number(raw.textSplitIndex) > 0 ? Math.floor(Number(raw.textSplitIndex)) : 0,
+        titleA: raw.titleA || '',
+        titleB: raw.titleB || '',
+        slots: cleanSlots,
+        chips: cleanChips,
+        allowReadAloudInCheck: !!raw.allowReadAloudInCheck,
+        sentenceAudioKeys: raw.allowReadAloudInCheck && raw.sentenceAudioKeys ? cloneAudioKeys(raw.sentenceAudioKeys) : undefined,
+        adaptiveStepDown: false,
+        answer: target,
+      },
+    };
+  }
+
+  function scoreCompOrganizer(response, answer) {
+    var r = String(response || '').trim();
+    var a = String(answer || '').trim();
+    return !!r && r === a;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Adapter 4: comp_reflect (Tiered Text-Based Written Synthesis — Practice only)
+  // ---------------------------------------------------------------------------
+  function renderCompReflect(item, ctx) {
+    var el = ctx.el;
+    var paragraphs = Array.isArray(item.paragraphs) ? item.paragraphs : [];
+    var splitAt = Number(item.textSplitIndex) > 0 ? Math.floor(Number(item.textSplitIndex)) : 0;
+    var tier = 'starters';
+    var locked = false;
+
+    var split = el('div', { class: 'cp-split', 'data-comp-reflect': '' });
+    var pPane = el('section', { class: 'cp-passage-pane', 'aria-label': 'Reference passage: ' + (item.passageTitle || 'Passage') });
+    pPane.appendChild(el('div', { class: 'cp-passage-head' }, [
+      el('h3', { class: 'cp-passage-title', text: item.passageTitle || 'Reference Passage' }),
+    ]));
+    paragraphs.forEach(function (sents, pi) {
+      if (splitAt > 0 && pi === 0) {
+        pPane.appendChild(el('div', { class: 'cp-text-header', 'data-cp-text-header': 'A' }, [
+          el('span', { class: 'cp-text-tag', text: 'Text A' }),
+          el('span', { class: 'cp-text-name', text: item.titleA || 'First Passage' }),
+        ]));
+      } else if (splitAt > 0 && pi === splitAt) {
+        pPane.appendChild(el('div', { class: 'cp-text-header', 'data-cp-text-header': 'B' }, [
+          el('span', { class: 'cp-text-tag', text: 'Text B' }),
+          el('span', { class: 'cp-text-name', text: item.titleB || 'Second Passage' }),
+        ]));
+      }
+      pPane.appendChild(el('div', { class: 'cp-para' }, [
+        el('span', { class: 'cp-para-num', text: 'P' + (pi + 1) }),
+        el('div', { text: (Array.isArray(sents) ? sents.join(' ') : String(sents)) }),
+      ]));
+    });
+    split.appendChild(pPane);
+
+    var qPane = el('div', { class: 'cp-question-pane' });
+    qPane.appendChild(el('div', { class: 'cp-badge-row' }, [
+      el('span', { class: 'cp-badge', text: 'Written Synthesis' }),
+    ]));
+    qPane.appendChild(el('p', { class: 'cp-prompt', text: item.prompt || 'Write a short response citing at least one specific detail from the passage.' }));
+
+    var scaffoldBox = el('div', { class: 'cp-scaffold-box' });
+    var tiers = [
+      { id: 'frames', label: 'Sentence Frame', text: splitAt > 0 ? 'Frame: "In Text A (Paragraph ___), the author shows ___. In Text B (Paragraph ___), the author adds ___. Together, these details suggest ___."' : 'Frame: "In Paragraph ___, the author explains that ___. This matters because ___."' },
+      { id: 'starters', label: 'Sentence Starters', text: splitAt > 0 ? 'Starters: "Text A emphasizes..." / "Meanwhile, Text B argues..." / "Comparing both texts shows..."' : 'Starters: "One key detail from the passage is..." / "This evidence shows that..."' },
+      { id: 'independent', label: 'Independent', text: 'Checklist: State a clear claim, cite at least one paragraph detail, and explain how it connects.' },
+    ];
+    var tierBtns = [];
+    function paintTier() {
+      tierBtns.forEach(function (b, i) { b.setAttribute('aria-pressed', tiers[i].id === tier ? 'true' : 'false'); });
+      var active = tiers.filter(function (t) { return t.id === tier; })[0];
+      scaffoldBox.textContent = active ? active.text : '';
+    }
+    var tierRow = el('div', { class: 'cp-tier-row', role: 'group', 'aria-label': 'Writing scaffold level' });
+    tiers.forEach(function (t) {
+      var b = el('button', {
+        type: 'button',
+        class: 'cp-tier-btn',
+        'aria-pressed': t.id === tier ? 'true' : 'false',
+        text: t.label,
+        on: { click: function () { tier = t.id; ctx.support('tier_' + t.id); paintTier(); } },
+      });
+      tierBtns.push(b);
+      tierRow.appendChild(b);
+    });
+    paintTier();
+    qPane.appendChild(tierRow);
+    qPane.appendChild(scaffoldBox);
+
+    var ta = el('textarea', { class: 'cp-textarea', rows: '5', maxlength: '1200', 'aria-label': 'Your text-based response', placeholder: 'Write your response using evidence from the passage\u2026' });
+    var countEl = el('p', { class: 'cp-count', role: 'status', text: '0 words (aim for 15+ words)' });
+    ta.addEventListener('input', function () {
+      var wc = String(ta.value || '').trim().split(/\s+/).filter(Boolean).length;
+      countEl.textContent = wc + ' word' + (wc === 1 ? '' : 's') + (wc < 15 ? ' (aim for 15+ words)' : ' \u2014 ready to save');
+    });
+    var saveBtn = el('button', {
+      type: 'button',
+      class: 'primary',
+      'data-comp-reflect-save': '',
+      text: 'Save response',
+      on: {
+        click: function () {
+          if (locked || ctx.isDone()) return;
+          var val = String(ta.value || '').trim();
+          if (!val) { countEl.textContent = 'Write a short response above before saving.'; ta.focus(); return; }
+          locked = true;
+          ta.disabled = true;
+          saveBtn.disabled = true;
+          ctx.support('tier_' + tier);
+          ctx.practice(val, 'Response saved for teacher review.', { advance: true });
+        },
+      },
+    });
+    qPane.appendChild(ta);
+    qPane.appendChild(countEl);
+    qPane.appendChild(el('div', { class: 'cp-actions' }, [saveBtn]));
+    split.appendChild(qPane);
+    ctx.root.appendChild(split);
+
+    return {
+      stop: function (lock) { if (lock !== false) { locked = true; ta.disabled = true; saveBtn.disabled = true; } },
+      reveal: function () { locked = true; ta.disabled = true; saveBtn.disabled = true; },
+    };
+  }
+
+  function prepareCompReflectCheck(raw) {
+    return { item: Object.assign({}, raw, { answer: 'recorded' }) };
+  }
+
+  function scoreCompReflect() { return true; }
+
+  var ADAPTERS = {
+    comp_model: {
+      title: 'Strategy Mini-Lesson: Read, Spot, Prove',
+      labels: { comp_model_title: 'Strategy Mini-Lesson' },
+      render: renderCompModel,
+      prepare: prepareCompModelCheck,
+      score: scoreCompModel,
+    },
+    comp_passage_item: {
+      title: 'Guided Comprehension Question',
+      labels: { comp_passage_item_title: 'Guided Comprehension' },
+      render: renderCompPassageItem,
+      prepare: prepareCompItemCheck,
+      score: scoreCompItem,
+    },
+    comp_evidence_click: {
+      title: 'Text Evidence (Click a Sentence)',
+      labels: { comp_evidence_click_title: 'Text Evidence' },
+      render: renderCompEvidenceClick,
+      prepare: prepareCompEvidenceCheck,
+      score: scoreCompEvidence,
+    },
+    comp_organizer: {
+      title: 'Interactive Graphic Organizer',
+      labels: { comp_organizer_title: 'Graphic Organizer' },
+      render: renderCompOrganizer,
+      prepare: prepareCompOrganizerCheck,
+      score: scoreCompOrganizer,
+    },
+    comp_reflect: {
+      title: 'Written Synthesis',
+      labels: { comp_reflect_title: 'Written Synthesis' },
+      render: renderCompReflect,
+      prepare: prepareCompReflectCheck,
+      score: scoreCompReflect,
+    },
+  };
+
+  // ---------------------------------------------------------------------------
+  // Custom Passage Parser & Lesson / HTML Builder
+  // ---------------------------------------------------------------------------
+  // Format for custom items textarea (one per line):
+  //   MC | Skill | Prompt | Correct Choice | Wrong 1 | Wrong 2 | Wrong 3 | Para# (1-based) | Strategy cue
+  //   EV | Evidence Prompt | Para# (1-based) | Sent# (1-based) | Strategy cue
+  function parseCustomItems(rawLines, paragraphs) {
+    var lines = String(rawLines || '').replace(/\r\n?/g, '\n').split('\n');
+    var pCount = Math.max(1, paragraphs.length);
+    var out = [];
+    for (var i = 0; i < lines.length && out.length < 8; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      var cols = line.split('|').map(function (c) { return str(c, 320); });
+      var kindTag = (cols[0] || '').toUpperCase();
+      if (kindTag === 'EV' || kindTag === 'EVIDENCE') {
+        var promptEv = cols[1] || 'Click the sentence in the passage that best proves the point.';
+        var pIdx = Math.max(0, Math.min(pCount - 1, (parseInt(cols[2], 10) || 1) - 1));
+        var sCount = Math.max(1, (paragraphs[pIdx] || []).length);
+        var sIdx = Math.max(0, Math.min(sCount - 1, (parseInt(cols[3], 10) || 1) - 1));
+        var cueEv = cols[4] || ('Look back at Paragraph ' + (pIdx + 1) + ' for direct text evidence.');
+        out.push({
+          id: 'cust-ev-' + (i + 1),
+          skill: 'comp_evidence',
+          skillLabel: 'Text Evidence (Click a Sentence)',
+          kind: 'evidence_click',
+          prompt: promptEv,
+          evidenceParagraph: pIdx,
+          evidenceSentence: sIdx,
+          strategyCue: cueEv,
+          workedExplanation: 'Paragraph ' + (pIdx + 1) + ', Sentence ' + (sIdx + 1) + ' directly supports the answer.',
+        });
+      } else {
+        var offset = kindTag === 'MC' ? 1 : 0;
+        var skillLabel = cols[offset] || 'Comprehension Strategy';
+        var promptMc = cols[offset + 1] || '';
+        var correct = cols[offset + 2] || '';
+        var w1 = cols[offset + 3] || '';
+        var w2 = cols[offset + 4] || '';
+        var w3 = cols[offset + 5] || '';
+        if (!promptMc || !correct || !w1) continue;
+        var choices = [correct, w1].concat([w2, w3].filter(Boolean));
+        var pNum = Math.max(0, Math.min(pCount - 1, (parseInt(cols[offset + 6], 10) || 1) - 1));
+        var cueMc = cols[offset + 7] || ('Look back at Paragraph ' + (pNum + 1) + ' to check your answer.');
+        out.push({
+          id: 'cust-mc-' + (i + 1),
+          skill: 'comp_inference',
+          skillLabel: skillLabel,
+          kind: 'mc',
+          prompt: promptMc,
+          choices: choices,
+          answerIndex: 0,
+          evidenceParagraph: pNum,
+          evidenceSentence: 0,
+          strategyCue: cueMc,
+          workedExplanation: 'Review Paragraph ' + (pNum + 1) + ': "' + ((paragraphs[pNum] && paragraphs[pNum][0]) || '') + '"',
+        });
+      }
+    }
+    return out;
+  }
+
+  function resolveSource(options) {
+    var opts = options && typeof options === 'object' ? options : {};
+    var bank = getBank(opts);
+    if (opts.customPassage && typeof opts.customPassage === 'object' && String(opts.customPassage.text || '').trim()) {
+      var cText = String(opts.customPassage.text).slice(0, MAX_CUSTOM_CHARS).trim();
+      var paras = splitPassage(cText);
+      var cItems = Array.isArray(opts.customPassage.items) && opts.customPassage.items.length
+        ? opts.customPassage.items
+        : parseCustomItems(opts.customPassage.itemsText || '', paras);
+      return {
+        id: 'custom',
+        title: str(opts.customPassage.title, 80) || 'Custom Reading Passage',
+        genre: str(opts.customPassage.genre || 'informational', 32),
+        genreLabel: str(opts.customPassage.genreLabel || 'Classroom Text', 40),
+        zone: 'hs',
+        text: cText,
+        paragraphs: paras,
+        items: cItems,
+        organizer: opts.customPassage.organizer || null,
+        reflectPrompt: str(opts.customPassage.reflectPrompt, 240) || 'Summarize the central claim of this passage using one piece of text evidence.',
+      };
+    }
+    if (!bank) throw new Error('Comprehension passage bank is required.');
+    var rec = opts.passageId ? bank.getPassage(opts.passageId) : bank.PASSAGES[0];
+    if (!rec) rec = bank.PASSAGES[0];
+    var resolved = bank.resolvePassage(rec, opts);
+    if (!resolved || !resolved.paragraphs || !resolved.paragraphs.length) {
+      throw new Error('Could not resolve passage text for ' + rec.id);
+    }
+    var genreNames = {
+      informational: 'Informational',
+      literary: 'Literary & Narrative',
+      argumentative: 'Paired Arguments',
+      paired_synthesis: 'Paired Texts',
+    };
+    return Object.assign({}, resolved, {
+      genreLabel: genreNames[resolved.genre] || resolved.genre,
+    });
+  }
+
+  function buildCompModelItem(src, firstItem) {
+    var genre = String((src && src.genre) || 'informational').toLowerCase();
+    var preset = genre === 'literary'
+      ? {
+          microTitle: 'Micro-Example \u00b7 Literary & Narrative Reading',
+          sentences: [
+            'Before stepping onto the stage, Devon folded and refolded his note card until the corners softened.',
+            'When the microphone hummed, he exhaled slowly, met his sister\u2019s eyes in the third row, and began without looking down.',
+          ],
+          modelQuestion: 'What detail shows Devon steadying himself after feeling nervous?',
+          evidenceIndex: 1,
+          evidenceTakeaway: 'Sentence 1 hints at nerves (folding the card), while Sentence 2 proves his shift ("exhaled slowly... began without looking down"). Watch what a character does, not just what they say.',
+        }
+      : genre === 'paired_synthesis'
+        ? {
+            microTitle: 'Micro-Example \u00b7 Paired-Text Synthesis',
+            sentences: [
+              'Text A shows that streetcars carry commuters quietly along main corridors without tailpipe exhaust.',
+              'Text B notes that feeder bikes and local buses are still needed to carry riders across hilly side streets.',
+            ],
+            modelQuestion: 'Which detail from Text B explains what streetcars alone cannot solve?',
+            evidenceIndex: 1,
+            evidenceTakeaway: 'Compare both texts together: Text A highlights clean main-corridor capacity, while Text B proves why connecting side-street options are still required.',
+          }
+        : genre === 'argumentative'
+          ? {
+              microTitle: 'Micro-Example \u00b7 Evaluating Arguments',
+              sentences: [
+                'Supporters argue that later school start times improve attendance because teens naturally fall asleep later.',
+                'Critics counter that shifting bus schedules could delay after-school jobs and athletic practices unless routes are redesigned.',
+              ],
+              modelQuestion: 'Which sentence identifies a trade-off raised by critics of later start times?',
+              evidenceIndex: 1,
+              evidenceTakeaway: 'Sentence 2 signals the opposing viewpoint ("Critics counter...") and names the specific trade-off (after-school jobs and practices). Track signal words like "argue" and "counter" to separate claims.',
+            }
+          : {
+              microTitle: 'Micro-Example \u00b7 Informational Reading',
+              sentences: [
+                'Cool-roof paint reflects sunlight instead of trapping heat on flat apartment buildings.',
+                'In a two-summer city study, blocks with painted roofs stayed up to four degrees cooler during afternoon heat waves.',
+              ],
+              modelQuestion: 'How does the author prove that cool-roof paint lowers summer heat?',
+              evidenceIndex: 1,
+              evidenceTakeaway: 'Sentence 2 gives the exact proof ("a two-summer city study" and "up to four degrees cooler"). Spot the concrete fact or number, then match your answer to the text.',
+            };
+    return {
+      id: 'comp-model-' + (src ? src.id : 'passage'),
+      word: 'comp_model',
+      practice: true,
+      passageTitle: (src && src.title) || 'Reading Passage',
+      genreLabel: (src && src.genreLabel) || 'Guided Reading',
+      firstSkillLabel: (firstItem && firstItem.skillLabel) || 'Comprehension Strategy',
+      microTitle: preset.microTitle,
+      sentences: preset.sentences.slice(),
+      modelQuestion: preset.modelQuestion,
+      evidenceIndex: preset.evidenceIndex,
+      evidenceTakeaway: preset.evidenceTakeaway,
+    };
+  }
+
+  function sanitizeSentenceAudio(rawMap) {
+    if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) return null;
+    var audio = {};
+    var keys = {};
+    var count = 0;
+    Object.keys(rawMap).forEach(function (k) {
+      if (!/^s_\d+_\d+$/.test(k)) return;
+      var uri = rawMap[k];
+      if (typeof uri === 'string' && /^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(uri)) {
+        audio[k] = uri;
+        keys[k] = 1;
+        count++;
+      }
+    });
+    return count ? { audio: audio, keys: keys } : null;
+  }
+
+  function buildLesson(options) {
+    var opts = options && typeof options === 'object' ? options : {};
+    var src = resolveSource(opts);
+    if (!src.items || !src.items.length) throw new Error('At least one comprehension question is required.');
+
+    var isCheck = opts.mode === 'probe' || opts.mode === 'check';
+    var skillFilter = Array.isArray(opts.skills) && opts.skills.length ? opts.skills : null;
+    var items = src.items.filter(function (it) {
+      return !skillFilter || skillFilter.indexOf(it.skill) >= 0;
+    });
+    if (!items.length) items = src.items.slice();
+    if (Number(opts.maxItems) > 0) items = items.slice(0, Math.floor(Number(opts.maxItems)));
+
+    var allowRaCheck = isCheck && !!opts.allowReadAloudInCheck;
+    var adaptiveStepDown = !isCheck && opts.adaptiveStepDown !== false;
+    var splitIndex = Number(src.textSplitIndex) > 0 ? Math.floor(Number(src.textSplitIndex)) : 0;
+    var audioBundle = sanitizeSentenceAudio(opts.sentenceAudio);
+    var sentenceAudioKeys = audioBundle ? audioBundle.keys : undefined;
+
+    var blocks = [];
+    var isSingleCustom = src.id === 'custom' && items.length <= 1;
+    var wantModel = !isCheck && (
+      opts.includeModel === true ||
+      (opts.includeModel !== false && !isSingleCustom)
+    );
+    if (wantModel) {
+      blocks.push({
+        activity: 'comp_model',
+        title: 'Strategy Mini-Lesson: Read, Spot, Prove',
+        items: [buildCompModelItem(src, items[0])],
+      });
+    }
+    items.forEach(function (it, idx) {
+      if (it.kind === 'evidence_click' || it.skill === 'comp_evidence') {
+        var targetCoord = it.evidenceParagraph + ':' + it.evidenceSentence;
+        var altCoords = Array.isArray(it.altSentences) ? it.altSentences.map(function (pair) { return pair[0] + ':' + pair[1]; }) : [];
+        blocks.push({
+          activity: 'comp_evidence_click',
+          title: 'Text Evidence',
+          items: [{
+            id: (it.id || ('ev-' + (idx + 1))),
+            word: 'comp_evidence',
+            passageTitle: src.title,
+            genreLabel: src.genreLabel,
+            skill: 'comp_evidence',
+            skillLabel: it.skillLabel || 'Text Evidence (Click a Sentence)',
+            prompt: it.prompt,
+            paragraphs: cloneParagraphs(src.paragraphs),
+            paragraphSources: Array.isArray(src.paragraphSources) ? src.paragraphSources.slice() : undefined,
+            textSplitIndex: splitIndex,
+            titleA: src.titleA || '',
+            titleB: src.titleB || '',
+            evidenceParagraph: it.evidenceParagraph,
+            evidenceSentence: it.evidenceSentence,
+            target: targetCoord,
+            altTargets: altCoords,
+            strategyCue: it.strategyCue,
+            workedExplanation: it.workedExplanation,
+            allowReadAloudInCheck: allowRaCheck,
+            sentenceAudioKeys: cloneAudioKeys(sentenceAudioKeys),
+            adaptiveStepDown: adaptiveStepDown,
+          }],
+        });
+      } else {
+        var ans = it.choices[it.answerIndex != null ? it.answerIndex : 0];
+        var shuffled = seededShuffle(it.choices, 'comp-ch|' + src.id + '|' + (it.id || idx));
+        blocks.push({
+          activity: 'comp_passage_item',
+          title: it.skillLabel || 'Guided Comprehension',
+          items: [{
+            id: (it.id || ('mc-' + (idx + 1))),
+            word: it.skill || 'comp_main_idea',
+            passageTitle: src.title,
+            genreLabel: src.genreLabel,
+            skill: it.skill || 'comp_main_idea',
+            skillLabel: it.skillLabel || 'Comprehension Strategy',
+            prompt: it.prompt,
+            paragraphs: cloneParagraphs(src.paragraphs),
+            paragraphSources: Array.isArray(src.paragraphSources) ? src.paragraphSources.slice() : undefined,
+            textSplitIndex: splitIndex,
+            titleA: src.titleA || '',
+            titleB: src.titleB || '',
+            choices: shuffled.slice(),
+            target: ans,
+            evidenceParagraph: it.evidenceParagraph,
+            evidenceSentence: it.evidenceSentence,
+            strategyCue: it.strategyCue,
+            workedExplanation: it.workedExplanation,
+            allowReadAloudInCheck: allowRaCheck,
+            sentenceAudioKeys: cloneAudioKeys(sentenceAudioKeys),
+            adaptiveStepDown: adaptiveStepDown,
+          }],
+        });
+      }
+    });
+
+    var hasOrg = !!(src.organizer && Array.isArray(src.organizer.slots) && src.organizer.slots.length >= 2 && Array.isArray(src.organizer.chips) && src.organizer.chips.length >= 2);
+    var wantOrganizer = hasOrg && (
+      (!isCheck && opts.includeOrganizer !== false && !isSingleCustom) ||
+      (isCheck && opts.includeOrganizer === true)
+    );
+    if (wantOrganizer) {
+      var org = clonePlain(src.organizer);
+      var orgTarget = org.slots.map(function (s) { return s.id + '=' + s.correctId; }).join(';');
+      var shuffledChips = seededShuffle(org.chips, 'comp-org|' + src.id + '|' + org.kind);
+      blocks.push({
+        activity: 'comp_organizer',
+        title: 'Graphic Organizer',
+        items: [{
+          id: 'org-' + src.id,
+          word: 'comp_organizer',
+          passageTitle: src.title,
+          genreLabel: src.genreLabel,
+          organizerKind: org.kind || 'main_idea_web',
+          title: org.title || 'Graphic Organizer',
+          prompt: org.prompt || 'Match each detail from the passage to its organizer slot.',
+          paragraphs: cloneParagraphs(src.paragraphs),
+          paragraphSources: Array.isArray(src.paragraphSources) ? src.paragraphSources.slice() : undefined,
+          textSplitIndex: splitIndex,
+          titleA: src.titleA || '',
+          titleB: src.titleB || '',
+          slots: org.slots.map(function (s) { return { id: s.id, label: s.label, correctId: s.correctId }; }),
+          chips: shuffledChips.map(function (c) { return { id: c.id, text: c.text }; }),
+          target: orgTarget,
+          workedExplanation: org.workedExplanation || '',
+          allowReadAloudInCheck: allowRaCheck,
+          sentenceAudioKeys: cloneAudioKeys(sentenceAudioKeys),
+          adaptiveStepDown: adaptiveStepDown,
+        }],
+      });
+    }
+
+    if (!isCheck && opts.includeReflect === true && src.reflectPrompt) {
+      blocks.push({
+        activity: 'comp_reflect',
+        title: 'Written Synthesis',
+        items: [{
+          id: 'reflect-' + src.id,
+          word: 'comp_reflect',
+          passageTitle: src.title,
+          paragraphs: cloneParagraphs(src.paragraphs),
+          paragraphSources: Array.isArray(src.paragraphSources) ? src.paragraphSources.slice() : undefined,
+          textSplitIndex: splitIndex,
+          titleA: src.titleA || '',
+          titleB: src.titleB || '',
+          prompt: src.reflectPrompt,
+          sentenceAudioKeys: cloneAudioKeys(sentenceAudioKeys),
+        }],
+      });
+    }
+
+    var title = str(opts.title, 80) || (src.title + (isCheck ? ' Comprehension Check' : ' Guided Reading'));
+    var lesson = {
+      schema: 'alloflow-take-home-lesson/v2',
+      lessonId: 'comprehension-' + slug(src.id + '-' + title, 36),
+      revision: 1,
+      title: title,
+      mode: isCheck ? 'probe' : 'practice',
+      learner: str(opts.learner || opts.codeName || '', 40) || undefined,
+      form: isCheck ? (str(opts.form, 40) || 'Form A') : undefined,
+      measure: isCheck ? 'comprehension_items' : undefined,
+      timeLimitS: isCheck && Number(opts.timeLimitMin) > 0 ? Math.round(Number(opts.timeLimitMin) * 60) : undefined,
+      audio: audioBundle ? audioBundle.audio : undefined,
+      blocks: blocks,
+      meta: {
+        kind: 'comprehension',
+        version: VERSION,
+        passageId: src.id,
+        genre: src.genre,
+        zone: src.zone,
+        includeModel: wantModel,
+        includeOrganizer: wantOrganizer,
+        includeReflect: !isCheck && opts.includeReflect === true,
+        adaptiveStepDown: adaptiveStepDown,
+        customPassage: src.id === 'custom' ? { title: src.title, text: src.text, itemsText: opts.customPassage && opts.customPassage.itemsText || '' } : null,
+      },
+    };
+    if (!lesson.learner) delete lesson.learner;
+    if (!lesson.form) delete lesson.form;
+    if (!lesson.measure) delete lesson.measure;
+    if (!lesson.timeLimitS) delete lesson.timeLimitS;
+    if (!lesson.audio) delete lesson.audio;
+    if (isCheck) {
+      lesson.check = {
+        measure: 'comprehension_items',
+        unit: 'items_correct',
+        readAloudAccommodation: allowRaCheck,
+      };
+    }
+    return lesson;
+  }
+
+  function buildHtml(options) {
+    var opts = options && typeof options === 'object' ? options : {};
+    var loader = getLoader(opts);
+    if (!loader || typeof loader.buildHtml !== 'function') {
+      throw new Error('AlloWordSoundsTakeHome.buildHtml is required.');
+    }
+    var lesson = opts.lesson || buildLesson(opts);
+    var isProbe = lesson.mode === 'probe';
+    var readAloud = isProbe ? !!(lesson.check && lesson.check.readAloudAccommodation) : (opts.readAloud !== false);
+    var buildOpts = {
+      extraAdapters: isProbe ? undefined : ADAPTERS,
+      adapters: isProbe ? ADAPTERS : undefined,
+      core: isProbe ? { soundAnswerMatches: function () { return false; } } : undefined,
+      extraCss: EXTRA_CSS,
+      readAloud: readAloud,
+      teacherCode: opts.teacherCode || '',
+      homeLanguages: opts.homeLanguages,
+      bilingualGlossary: opts.bilingualGlossary,
+      stationMode: !!opts.stationMode,
+      qrPublicKey: opts.qrPublicKey || '',
+      adaptiveScaffold: opts.adaptiveScaffold !== false && !isProbe,
+      builderMeta: clonePlain(lesson.meta),
+      credits: ['AlloFlow Packets Guided Comprehension Strategy Practice (Zero AI at runtime)'],
+    };
+    var html = loader.buildHtml(lesson, buildOpts);
+    if (readAloud) html = withSpeechManifest(html);
+    var fname = slug(lesson.title, 44) + (lesson.learner ? '__' + slug(lesson.learner, 24) : '') + '.html';
+    return {
+      html: html,
+      lesson: lesson,
+      fileName: fname,
+      itemCount: lesson.blocks.reduce(function (sum, b) { return sum + (b.items ? b.items.length : 0); }, 0),
+    };
+  }
+
+  function reopenFromHtml(html, verifyCore) {
+    var verify = verifyCore || (root && root.AlloPacketVerify) || (typeof globalThis !== 'undefined' && globalThis.AlloPacketVerify) || (typeof require === 'function' ? (function () { try { return require('./packets_verify_core.js'); } catch (_) { return null; } })() : null);
+    if (!verify || typeof verify.readParts !== 'function') return null;
+    var parts = verify.readParts(html);
+    if (!parts || !parts.ok || !parts.lesson) return null;
+    var lesson = parts.lesson;
+    var manifest = parts.manifest || {};
+    var blocks = Array.isArray(lesson.blocks) ? lesson.blocks : [];
+    var meta = lesson.meta || {};
+    var hasComp = meta.kind === 'comprehension' || blocks.some(function (b) { return b && ACTIVITY_IDS.indexOf(b.activity) >= 0; });
+    if (!hasComp) return null;
+    return {
+      title: str(lesson.title || manifest.title, 80),
+      mode: lesson.mode === 'probe' || (manifest.packet && manifest.packet.mode === 'check') ? 'probe' : 'practice',
+      passageId: str(meta.passageId || '', 60),
+      includeOrganizer: meta.includeOrganizer !== false,
+      includeReflect: !!meta.includeReflect,
+      customPassage: meta.customPassage || null,
+      form: str(lesson.form || 'Form A', 40),
+    };
+  }
+
+  function buildDocxModel(options) {
+    var opts = options && typeof options === 'object' ? options : {};
+    var src = resolveSource(opts);
+    var title = str(opts.title, 80) || (src.title + ' \u2014 Guided Reading Worksheet');
+    var splitAt = Number(src.textSplitIndex) > 0 ? Math.floor(Number(src.textSplitIndex)) : 0;
+    var passageItems = src.paragraphs.map(function (sents, idx) {
+      var prefix = '';
+      if (splitAt > 0 && idx === 0) prefix = 'TEXT A: ' + (src.titleA || 'First Passage') + '\n';
+      else if (splitAt > 0 && idx === splitAt) prefix = 'TEXT B: ' + (src.titleB || 'Second Passage') + '\n';
+      return { prompt: prefix + '[P' + (idx + 1) + '] ' + sents.join(' '), answer: '' };
+    });
+    var qItems = src.items.map(function (it, idx) {
+      var pText = (idx + 1) + '. [' + (it.skillLabel || 'Strategy') + '] ' + it.prompt;
+      if (it.kind === 'mc' && Array.isArray(it.choices)) {
+        pText += '\n   ' + it.choices.map(function (c, ci) { return String.fromCharCode(65 + ci) + ') ' + c; }).join('\n   ');
+      } else {
+        pText += '\n   Write the paragraph number and sentence that proves your answer: ________________________';
+      }
+      var ans = it.kind === 'mc'
+        ? (it.choices[it.answerIndex] + ' \u2014 ' + it.workedExplanation)
+        : ('Paragraph ' + (it.evidenceParagraph + 1) + ', Sentence ' + (it.evidenceSentence + 1) + ': ' + it.workedExplanation);
+      return { prompt: pText, answer: ans };
+    });
+    var sections = [
+      { heading: 'Passage: ' + src.title, directions: 'Paragraphs are numbered [P1] to [P' + src.paragraphs.length + '] for easy look-back.', items: passageItems },
+      { heading: 'Comprehension Strategy Questions', directions: 'Answer each question and note the paragraph where you found evidence.', items: qItems },
+    ];
+    if (src.organizer && Array.isArray(src.organizer.slots) && src.organizer.slots.length) {
+      var chipMap = {};
+      (src.organizer.chips || []).forEach(function (c) { chipMap[c.id] = c.text; });
+      sections.push({
+        heading: 'Graphic Organizer: ' + (src.organizer.title || 'Text Structure Map'),
+        directions: src.organizer.prompt || 'Record the matching evidence from the passage for each slot.',
+        items: src.organizer.slots.map(function (s, idx) {
+          return {
+            prompt: (idx + 1) + '. ' + s.label + ': ________________________________________________',
+            answer: chipMap[s.correctId] || '',
+          };
+        }),
+      });
+    }
+    return {
+      title: title,
+      subtitle: 'Read the numbered passage carefully. Underline or cite the paragraph number that supports each answer.',
+      sections: sections,
+      includeKey: opts.includeKey !== false,
+    };
+  }
+
+  var api = {
+    version: VERSION,
+    ACTIVITY_IDS: ACTIVITY_IDS,
+    MAX_CUSTOM_CHARS: MAX_CUSTOM_CHARS,
+    ADAPTERS: ADAPTERS,
+    EXTRA_CSS: EXTRA_CSS,
+    splitPassage: splitPassage,
+    parseCustomItems: parseCustomItems,
+    buildLesson: buildLesson,
+    buildHtml: buildHtml,
+    reopenFromHtml: reopenFromHtml,
+    buildDocxModel: buildDocxModel,
+    fileName: function (title, learner) { return slug(title, 44) + (learner ? '__' + slug(learner, 24) : '') + '.html'; },
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root && (typeof root === 'object' || typeof root === 'function')) root.AlloPacketComprehension = api;
+})((typeof window === 'object' && window !== null) ? window
+  : ((typeof globalThis === 'object' && globalThis !== null) ? globalThis
+    : ((typeof self === 'object' && self !== null) ? self : null)));

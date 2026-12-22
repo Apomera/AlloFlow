@@ -1870,7 +1870,1036 @@
       packIds: ['oer_stem_parallel_g912', 'oer_maze_bench_g912_a', 'oer_maze_hilo_g612_a', 'oer_life_skills_transition', 'oer_life_skills_community_signs_g612', 'oer_life_skills_money_g912', 'oer_life_skills_transit_g912', 'oer_life_skills_calendar_g912', 'oer_playlist_community_indep_g912', 'oer_vocab_el_life_work_g912', 'oer_sel_ef_toolkit', 'oer_sel_focus_timer', 'oer_aac_core_16', 'oer_aac_home_daily'],
       benchmarkLink: { href: 'packets-maze.html', label: 'High School Maze Checks (Forms A-DD)' },
     },
+    {
+      id: 'path_68_reading',
+      gradeBand: '6-8',
+      label: 'Self-Paced Middle School Reading Pathway (Grades 6-8, 3 Tracks \u00d7 12 Weeks)',
+      focus: 'Start with the 3-Strand Reading Placement Check (Word Study, Grammar & Syntax, Guided Comprehension), then download Semester 1 (Weeks 1-6) and Semester 2 (Weeks 7-12) offline bundles matched to your track: Foundational Bridge, Middle School Builder, or Advanced Middle School Reader. Every week combines Zone 1-2 multisyllabic morphology, sentence grammar (including paragraph editing and visual clause tagging in Semester 2), Middle School & Hi-Lo multi-genre comprehension with graphic organizers and paired-text synthesis, and Grades 6-8 Maze fluency.',
+      standards: 'CCSS RL/RI.6-8.1-9 · L.6-8.1-4 · IES Reading Interventions 4-9 (2022)',
+      packIds: [
+        'oer_hs_reading_placement',
+        'oer_ms_t1_w1', 'oer_ms_t1_w2', 'oer_ms_t1_w3', 'oer_ms_t1_w4', 'oer_ms_t1_w5', 'oer_ms_t1_w6',
+        'oer_ms_t1_w7', 'oer_ms_t1_w8', 'oer_ms_t1_w9', 'oer_ms_t1_w10', 'oer_ms_t1_w11', 'oer_ms_t1_w12',
+        'oer_ms_t2_w1', 'oer_ms_t2_w2', 'oer_ms_t2_w3', 'oer_ms_t2_w4', 'oer_ms_t2_w5', 'oer_ms_t2_w6',
+        'oer_ms_t2_w7', 'oer_ms_t2_w8', 'oer_ms_t2_w9', 'oer_ms_t2_w10', 'oer_ms_t2_w11', 'oer_ms_t2_w12',
+        'oer_ms_t3_w1', 'oer_ms_t3_w2', 'oer_ms_t3_w3', 'oer_ms_t3_w4', 'oer_ms_t3_w5', 'oer_ms_t3_w6',
+        'oer_ms_t3_w7', 'oer_ms_t3_w8', 'oer_ms_t3_w9', 'oer_ms_t3_w10', 'oer_ms_t3_w11', 'oer_ms_t3_w12',
+      ],
+      benchmarkLink: { href: 'packets-cat.html', label: 'Word Reading Check (optional decoding screen)' },
+      isMsReadingPathway: true,
+    },
+    {
+      id: 'path_912_reading',
+      gradeBand: '9-12',
+      label: 'Self-Paced High School Reading Pathway (3 Tracks \u00d7 12 Weeks)',
+      focus: 'Start with the 3-Strand Reading Placement Check (Word Study, Grammar & Syntax, Guided Comprehension), then download Semester 1 (Weeks 1-6) and Semester 2 (Weeks 7-12) offline bundles matched to your track: Foundational Bridge, Intermediate Builder, or Advanced Secondary Reader. Every week combines multisyllabic morphology, sentence grammar (including paragraph editing and visual clause tagging in Semester 2), multi-genre comprehension with graphic organizers and paired-text synthesis, and Maze fluency practice.',
+      standards: 'CCSS RL/RI.9-12.1-9 · L.9-12.1-4 · IES Adolescent Literacy (2008) & Reading Interventions 4-9 (2022)',
+      packIds: [
+        'oer_hs_reading_placement',
+        'oer_hs_t1_w1', 'oer_hs_t1_w2', 'oer_hs_t1_w3', 'oer_hs_t1_w4', 'oer_hs_t1_w5', 'oer_hs_t1_w6',
+        'oer_hs_t1_w7', 'oer_hs_t1_w8', 'oer_hs_t1_w9', 'oer_hs_t1_w10', 'oer_hs_t1_w11', 'oer_hs_t1_w12',
+        'oer_hs_t2_w1', 'oer_hs_t2_w2', 'oer_hs_t2_w3', 'oer_hs_t2_w4', 'oer_hs_t2_w5', 'oer_hs_t2_w6',
+        'oer_hs_t2_w7', 'oer_hs_t2_w8', 'oer_hs_t2_w9', 'oer_hs_t2_w10', 'oer_hs_t2_w11', 'oer_hs_t2_w12',
+        'oer_hs_t3_w1', 'oer_hs_t3_w2', 'oer_hs_t3_w3', 'oer_hs_t3_w4', 'oer_hs_t3_w5', 'oer_hs_t3_w6',
+        'oer_hs_t3_w7', 'oer_hs_t3_w8', 'oer_hs_t3_w9', 'oer_hs_t3_w10', 'oer_hs_t3_w11', 'oer_hs_t3_w12',
+      ],
+      benchmarkLink: { href: 'packets-cat.html', label: 'Word Reading Check (optional decoding screen)' },
+      isHsReadingPathway: true,
+    },
   ];
+
+  // Self-Paced High School Reading Pathway: 3-Strand Placement Check + 36 Weekly Unit Playlists (3 tracks x 12 weeks across Semesters 1 & 2).
+  // Kept in HS_READING_PACKS so the core 67-pack catalog stays uncluttered while packById / buildPackFile / buildHsTrackZip serve all 37 files seamlessly.
+  var HS_READING_TRACKS = [
+    {
+      id: 'bridge',
+      trackNum: 1,
+      label: 'Track 1: Foundational Bridge',
+      shortLabel: 'Foundational Bridge',
+      summary: 'Semesters 1 & 2 (Weeks 1-12): multisyllabic syllable division (VCCV, VCV, VCCCV, VCe, V/V, academic endings), core sentence parts, agreement, pronoun case & paragraph editing, high-interest low-barrier passages with graphic organizers, and Maze fluency.',
+      sem1PackIds: ['oer_hs_t1_w1', 'oer_hs_t1_w2', 'oer_hs_t1_w3', 'oer_hs_t1_w4', 'oer_hs_t1_w5', 'oer_hs_t1_w6'],
+      sem2PackIds: ['oer_hs_t1_w7', 'oer_hs_t1_w8', 'oer_hs_t1_w9', 'oer_hs_t1_w10', 'oer_hs_t1_w11', 'oer_hs_t1_w12'],
+      packIds: [
+        'oer_hs_t1_w1', 'oer_hs_t1_w2', 'oer_hs_t1_w3', 'oer_hs_t1_w4', 'oer_hs_t1_w5', 'oer_hs_t1_w6',
+        'oer_hs_t1_w7', 'oer_hs_t1_w8', 'oer_hs_t1_w9', 'oer_hs_t1_w10', 'oer_hs_t1_w11', 'oer_hs_t1_w12',
+      ],
+    },
+    {
+      id: 'builder',
+      trackNum: 2,
+      label: 'Track 2: Intermediate Builder',
+      shortLabel: 'Intermediate Builder',
+      summary: 'Semesters 1 & 2 (Weeks 1-12): academic prefixes, derivational suffixes & base shifts, subordination, compound-complex sentences, colons/dashes, visual clause tagging & paragraph editing, bridging accessible teen texts into full high school paired-text synthesis.',
+      sem1PackIds: ['oer_hs_t2_w1', 'oer_hs_t2_w2', 'oer_hs_t2_w3', 'oer_hs_t2_w4', 'oer_hs_t2_w5', 'oer_hs_t2_w6'],
+      sem2PackIds: ['oer_hs_t2_w7', 'oer_hs_t2_w8', 'oer_hs_t2_w9', 'oer_hs_t2_w10', 'oer_hs_t2_w11', 'oer_hs_t2_w12'],
+      packIds: [
+        'oer_hs_t2_w1', 'oer_hs_t2_w2', 'oer_hs_t2_w3', 'oer_hs_t2_w4', 'oer_hs_t2_w5', 'oer_hs_t2_w6',
+        'oer_hs_t2_w7', 'oer_hs_t2_w8', 'oer_hs_t2_w9', 'oer_hs_t2_w10', 'oer_hs_t2_w11', 'oer_hs_t2_w12',
+      ],
+    },
+    {
+      id: 'advanced',
+      trackNum: 3,
+      label: 'Track 3: Advanced Secondary Reader',
+      shortLabel: 'Advanced Secondary Reader',
+      summary: 'Semesters 1 & 2 (Weeks 1-12): Greek/Latin science, civics, motion & humanities roots, multi-affix synthesis, complex combining, parallelism, tone, coherence & rhetorical paragraph editing, and full Grade 9-12 informational, literary & two-passage paired-text synthesis.',
+      sem1PackIds: ['oer_hs_t3_w1', 'oer_hs_t3_w2', 'oer_hs_t3_w3', 'oer_hs_t3_w4', 'oer_hs_t3_w5', 'oer_hs_t3_w6'],
+      sem2PackIds: ['oer_hs_t3_w7', 'oer_hs_t3_w8', 'oer_hs_t3_w9', 'oer_hs_t3_w10', 'oer_hs_t3_w11', 'oer_hs_t3_w12'],
+      packIds: [
+        'oer_hs_t3_w1', 'oer_hs_t3_w2', 'oer_hs_t3_w3', 'oer_hs_t3_w4', 'oer_hs_t3_w5', 'oer_hs_t3_w6',
+        'oer_hs_t3_w7', 'oer_hs_t3_w8', 'oer_hs_t3_w9', 'oer_hs_t3_w10', 'oer_hs_t3_w11', 'oer_hs_t3_w12',
+      ],
+    },
+  ];
+
+  var HS_READING_PLACEMENT = {
+    id: 'oer_hs_reading_placement',
+    title: 'HS Reading 3-Strand Placement Check',
+    subject: 'Literacy',
+    gradeBand: '9-12',
+    hsTrack: 'placement',
+    hsWeek: 0,
+    standards: 'Informal 3-strand starting check (not a standardized test)',
+    features: ['Check', 'Print-Ready'],
+    summary: 'Short 24-item offline check sampling Word Study (8), Grammar & Syntax (8), and Comprehension (8) to suggest an independent starting track for each strand, with an automatic Word Reading Check nudge when foundational decoding needs support.',
+    makerName: 'Starter Pack Library',
+    makerHref: 'packets-packs.html#path=path_912_reading',
+    directDownload: true,
+    buildKind: 'hs_placement',
+    buildConfig: {
+      title: 'Reading 3-Strand Placement Check',
+    },
+  };
+
+  function makeHsWeeklyPack(cfg) {
+    var sem = cfg.semester || (cfg.week >= 7 ? 2 : 1);
+    var gramCount = cfg.gramMaxItems || (sem === 2 ? 8 : 6);
+    return {
+      id: cfg.id,
+      title: cfg.title,
+      subject: 'Unit Playlist',
+      gradeBand: '9-12',
+      hsTrack: cfg.track,
+      hsWeek: cfg.week,
+      semester: sem,
+      standards: cfg.standards,
+      features: ['Practice', 'Print-Ready'],
+      summary: cfg.summary,
+      makerName: 'Unit Playlists',
+      makerHref: 'packets-playlist.html',
+      directDownload: true,
+      buildKind: 'playlist',
+      buildConfig: {
+        title: cfg.packetTitle,
+        adaptiveScaffold: true,
+        stages: [
+          { activity: 'morph_peel', starterId: cfg.morphSet, label: 'Word Study: ' + cfg.morphLabel, wordCount: 6, maxItems: 3 },
+          { activity: 'gram_spot', starterId: cfg.gramUnit, label: 'Grammar: ' + cfg.gramLabel, maxItems: gramCount },
+          { activity: 'comp_passage_item', starterId: cfg.compId, label: 'Reading: ' + cfg.compLabel, includeReflect: !!cfg.includeReflect, includeOrganizer: true, maxItems: 5 },
+          { activity: 'maze_reading', starterId: cfg.mazeId, label: 'Fluency Maze: ' + cfg.mazeLabel, maxItems: 8 },
+        ],
+      },
+    };
+  }
+
+  var HS_READING_UNITS = [
+    // Track 1: Foundational Bridge (Weeks 1-6)
+    makeHsWeeklyPack({
+      id: 'oer_hs_t1_w1', track: 'bridge', week: 1,
+      title: 'Bridge Week 1: Syllable Splits, Parts of Speech & First Shift',
+      packetTitle: 'Reading Practice: Bridge Week 1',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.1',
+      summary: 'VCCV syllable breaks, core parts of speech, informational reading (First Shift) with click-a-sentence evidence, and Maze context fluency.',
+      morphSet: 'morph_z1_vccv', morphLabel: 'VCCV Closed Syllables',
+      gramUnit: 'gram_z1_pos', gramLabel: 'Parts of Speech in Action',
+      compId: 'comp_hilo_first_shift', compLabel: 'First Shift (Informational)', includeReflect: false,
+      mazeId: 'hilo_first_shift', mazeLabel: 'First Shift',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t1_w2', track: 'bridge', week: 2,
+      title: 'Bridge Week 2: Open Syllables, Complete Sentences & The Night Bus',
+      packetTitle: 'Reading Practice: Bridge Week 2',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RL.9-12.1-3',
+      summary: 'VCV syllable flexibility, fixing fragments and run-ons, literary excerpt (The Last Bus Home) inference and craft, plus Skate Park Maze.',
+      morphSet: 'morph_z1_vcv', morphLabel: 'VCV Open & Closed Splits',
+      gramUnit: 'gram_z1_complete', gramLabel: 'Complete Sentences vs. Fragments',
+      compId: 'comp_lit_hilo_night_bus', compLabel: 'The Last Bus Home (Literary)', includeReflect: false,
+      mazeId: 'hilo_skate_park', mazeLabel: 'Skate Park',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t1_w3', track: 'bridge', week: 3,
+      title: 'Bridge Week 3: Vowel Teams, Agreement & Later Start Times',
+      packetTitle: 'Reading Practice: Bridge Week 3',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.8',
+      summary: 'Vowel teams and r-controlled syllables, subject-verb agreement across phrases, paired viewpoints on school start times, and Phone Battery Maze.',
+      morphSet: 'morph_z1_vteam_r', morphLabel: 'Vowel Teams & R-Controlled',
+      gramUnit: 'gram_z1_sva', gramLabel: 'Subject-Verb Agreement',
+      compId: 'comp_arg_hilo_later_start', compLabel: 'Later School Start (Paired Views)', includeReflect: true,
+      mazeId: 'hilo_phone_battery', mazeLabel: 'Phone Battery',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t1_w4', track: 'bridge', week: 4,
+      title: 'Bridge Week 4: Consonant-le, Verb Tense & Food Truck Shift',
+      packetTitle: 'Reading Practice: Bridge Week 4',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.2',
+      summary: 'Consonant-le and schwa endings, consistent verb tense across sentences, informational reading (Food Truck), and Maze fluency.',
+      morphSet: 'morph_z1_cle_schwa', morphLabel: 'Consonant-le & Schwa',
+      gramUnit: 'gram_z1_tense', gramLabel: 'Consistent Verb Tense',
+      compId: 'comp_hilo_food_truck', compLabel: 'Food Truck Shift (Informational)', includeReflect: false,
+      mazeId: 'hilo_food_truck', mazeLabel: 'Food Truck',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t1_w5', track: 'bridge', week: 5,
+      title: 'Bridge Week 5: Syllable Transfer, Clauses & Garage Amp',
+      packetTitle: 'Reading Practice: Bridge Week 5',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RL.9-12.2',
+      summary: 'Spiral review of closed-syllable decoding and complete sentence editing, literary analysis (The Borrowed Amp), and EMT Call Maze.',
+      morphSet: 'morph_z1_vccv', morphLabel: 'Syllable Split Spiral',
+      gramUnit: 'gram_z1_complete', gramLabel: 'Sentence Boundary Spiral',
+      compId: 'comp_lit_hilo_garage_amp', compLabel: 'The Borrowed Amp (Literary)', includeReflect: true,
+      mazeId: 'hilo_emt_call', mazeLabel: 'EMT Call',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t1_w6', track: 'bridge', week: 6,
+      title: 'Bridge Week 6: Word Attack Review, Agreement & Phone Pouches',
+      packetTitle: 'Reading Practice: Bridge Week 6',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.8',
+      summary: 'Capstone Bridge week pairing final-syllable decoding, agreement in longer clauses, paired viewpoints on classroom phone pouches, and Game Testing Maze.',
+      morphSet: 'morph_z1_cle_schwa', morphLabel: 'Final Syllable Capstone',
+      gramUnit: 'gram_z1_sva', gramLabel: 'Agreement Capstone',
+      compId: 'comp_arg_hilo_phone_pouches', compLabel: 'Phone Pouches (Paired Views)', includeReflect: true,
+      mazeId: 'hilo_game_testing', mazeLabel: 'Game Testing',
+    }),
+
+    // Track 2: Intermediate Builder (Weeks 1-6)
+    makeHsWeeklyPack({
+      id: 'oer_hs_t2_w1', track: 'builder', week: 1,
+      title: 'Builder Week 1: Academic Prefixes, Because/But/So & First Race',
+      packetTitle: 'Reading Practice: Builder Week 1',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.1-4',
+      summary: 'High-utility prefixes (re-, un-, dis-, pre-, mis-, inter-), precision conjunctions (because/but/so), First Race comprehension, and Maze fluency.',
+      morphSet: 'morph_z2_prefixes', morphLabel: 'Academic Prefixes',
+      gramUnit: 'gram_z2_bbs', gramLabel: 'Because, But, So Clauses',
+      compId: 'comp_hilo_first_race', compLabel: 'First Race (Informational)', includeReflect: false,
+      mazeId: 'hilo_first_race', mazeLabel: 'First Race',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t2_w2', track: 'builder', week: 2,
+      title: 'Builder Week 2: Derivational Suffixes, Subordination & Frost Alert',
+      packetTitle: 'Reading Practice: Builder Week 2',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RL.9-12.3-4',
+      summary: 'Part-of-speech suffixes (-tion, -ment, -ous, -ity), subordinating conjunctions (although, unless, whereas), literary excerpt (Frost in the Greenhouse), and Goalkeeper Maze.',
+      morphSet: 'morph_z2_suffixes', morphLabel: 'Derivational Suffixes',
+      gramUnit: 'gram_z2_subord', gramLabel: 'Subordinating Clauses',
+      compId: 'comp_lit_hilo_greenhouse_frost', compLabel: 'Greenhouse Frost (Literary)', includeReflect: true,
+      mazeId: 'hilo_goalkeeper', mazeLabel: 'Goalkeeper',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t2_w3', track: 'builder', week: 3,
+      title: 'Builder Week 3: Spelling Shifts, Pronouns & Youth Transit',
+      packetTitle: 'Reading Practice: Builder Week 3',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.8',
+      summary: 'Drop-e, double-consonant, and y-to-i suffix shifts, clear pronoun reference, paired viewpoints on free youth transit, and Learning to Drive Maze.',
+      morphSet: 'morph_z2_shifts', morphLabel: 'Suffix Spelling Shifts',
+      gramUnit: 'gram_z2_pronouns', gramLabel: 'Clear Pronoun Reference',
+      compId: 'comp_arg_hilo_youth_transit', compLabel: 'Youth Transit (Paired Views)', includeReflect: true,
+      mazeId: 'hilo_learning_to_drive', mazeLabel: 'Learning to Drive',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t2_w4', track: 'builder', week: 4,
+      title: 'Builder Week 4: -able/-ible & -ance/-ence, Commas & Urban Canopy',
+      packetTitle: 'Reading Practice: Builder Week 4',
+      standards: 'CCSS L.9-12.2 · L.9-12.4 · RI.9-12.1-3',
+      summary: 'High-frequency academic suffixes (-able/-ible, -ance/-ence), commas after openers and around nonessential clauses, transitioning to Grade 9-12 Urban Canopy text and Maze.',
+      morphSet: 'morph_z2_able_ance', morphLabel: '-able/-ible & -ance/-ence',
+      gramUnit: 'gram_z2_commas', gramLabel: 'Commas & Clauses',
+      compId: 'comp_hs_urban_canopy', compLabel: 'Urban Tree Canopy (HS Info)', includeReflect: true,
+      mazeId: 'g9_12_urban_canopy', mazeLabel: 'Urban Canopy',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t2_w5', track: 'builder', week: 5,
+      title: 'Builder Week 5: Prefix Contrast, Complex Clauses & The Mill Shift',
+      packetTitle: 'Reading Practice: Builder Week 5',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RL.9-12.1-6',
+      summary: 'Spiral prefix contrast and subordinating clauses paired with a high school literary excerpt (The Night Shift at the Mill) and Kelp Forests Maze.',
+      morphSet: 'morph_z2_prefixes', morphLabel: 'Prefix Meaning Spiral',
+      gramUnit: 'gram_z2_subord', gramLabel: 'Complex Clause Spiral',
+      compId: 'comp_lit_hs_mill_shift', compLabel: 'The Mill Shift (HS Literary)', includeReflect: true,
+      mazeId: 'g9_12_kelp_forests', mazeLabel: 'Kelp Forests',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t2_w6', track: 'builder', week: 6,
+      title: 'Builder Week 6: Academic Suffixes, Punctuation & Community Solar',
+      packetTitle: 'Reading Practice: Builder Week 6',
+      standards: 'CCSS L.9-12.2 · L.9-12.4 · RI.9-12.8',
+      summary: 'Capstone Builder week combining academic suffix mastery, clause punctuation, paired HS arguments on community solar grids, and Dark Skies Maze.',
+      morphSet: 'morph_z2_able_ance', morphLabel: 'Academic Suffix Capstone',
+      gramUnit: 'gram_z2_commas', gramLabel: 'Clause Punctuation Capstone',
+      compId: 'comp_arg_hs_community_solar', compLabel: 'Community Solar (HS Paired Views)', includeReflect: true,
+      mazeId: 'g9_12_dark_skies', mazeLabel: 'Dark Skies',
+    }),
+
+    // Track 3: Advanced HS Reader (Weeks 1-6)
+    makeHsWeeklyPack({
+      id: 'oer_hs_t3_w1', track: 'advanced', week: 1,
+      title: 'Advanced Week 1: Science Roots, Combining & Feed Algorithms',
+      packetTitle: 'Reading Practice: Advanced Week 1',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.1-6',
+      summary: 'Greek & Latin science roots (bio, geo, therm, graph, meter), appositives and relative-clause combining, Feed Algorithms analysis with reflection, and HS Maze.',
+      morphSet: 'morph_z3_science_roots', morphLabel: 'Greek & Latin Science Roots',
+      gramUnit: 'gram_z3_combining', gramLabel: 'Sentence Combining & Appositives',
+      compId: 'comp_hs_feed_algorithms', compLabel: 'Feed Algorithms (HS Info)', includeReflect: true,
+      mazeId: 'g9_12_feed_algorithms', mazeLabel: 'Feed Algorithms',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t3_w2', track: 'advanced', week: 2,
+      title: 'Advanced Week 2: Civics Roots, Modifiers & Observatory Fog',
+      packetTitle: 'Reading Practice: Advanced Week 2',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RL.9-12.1-6',
+      summary: 'History & civics Latin roots (dict, ject, port, struct, cred, spect), fixing dangling and misplaced modifiers, literary analysis (Fog at the Observatory), and Coral Bleaching Maze.',
+      morphSet: 'morph_z3_civics_roots', morphLabel: 'Civics & History Roots',
+      gramUnit: 'gram_z3_modifiers', gramLabel: 'Modifier Placement',
+      compId: 'comp_lit_hs_observatory_fog', compLabel: 'Observatory Fog (HS Literary)', includeReflect: true,
+      mazeId: 'g9_12_coral_bleaching', mazeLabel: 'Coral Bleaching',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t3_w3', track: 'advanced', week: 3,
+      title: 'Advanced Week 3: Assimilated Prefixes, Parallelism & AI Royalties',
+      packetTitle: 'Reading Practice: Advanced Week 3',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.8',
+      summary: 'Assimilated Latin prefixes (in-/im-/il-/ir-, con-/com-/col-), parallel structure in lists and comparisons, paired HS debate on AI creative royalties, and Supply & Demand Maze.',
+      morphSet: 'morph_z3_assimilated', morphLabel: 'Assimilated Prefixes',
+      gramUnit: 'gram_z3_parallel', gramLabel: 'Parallel Structure',
+      compId: 'comp_arg_hs_ai_royalties', compLabel: 'AI Royalties (HS Paired Views)', includeReflect: true,
+      mazeId: 'g9_12_supply_demand', mazeLabel: 'Supply & Demand',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t3_w4', track: 'advanced', week: 4,
+      title: 'Advanced Week 4: Multi-Morpheme Synthesis, Semicolons & Antibiotics',
+      packetTitle: 'Reading Practice: Advanced Week 4',
+      standards: 'CCSS L.9-12.2 · L.9-12.4 · RI.9-12.1-6',
+      summary: '4+ morpheme academic synthesis words, semicolons, colons, and active vs. passive voice, Antibiotic Resistance scientific text analysis, and HS Maze.',
+      morphSet: 'morph_z3_synthesis', morphLabel: 'Multi-Morpheme Synthesis',
+      gramUnit: 'gram_z3_punct_voice', gramLabel: 'Semicolons, Colons & Voice',
+      compId: 'comp_hs_antibiotic_resistance', compLabel: 'Antibiotic Resistance (HS Info)', includeReflect: true,
+      mazeId: 'g9_12_antibiotic_resistance', mazeLabel: 'Antibiotic Resistance',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t3_w5', track: 'advanced', week: 5,
+      title: 'Advanced Week 5: Root Transfer, Parallelism & The Bridge Detour',
+      packetTitle: 'Reading Practice: Advanced Week 5',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RL.9-12.1-6',
+      summary: 'Academic root transfer and parallel argument craft paired with a literary perspective piece (The Bridge Detour) and Wind Turbines Maze.',
+      morphSet: 'morph_z3_science_roots', morphLabel: 'Academic Root Transfer',
+      gramUnit: 'gram_z3_parallel', gramLabel: 'Parallel Craft Spiral',
+      compId: 'comp_lit_hs_bridge_detour', compLabel: 'The Bridge Detour (HS Literary)', includeReflect: true,
+      mazeId: 'g9_12_wind_turbines', mazeLabel: 'Wind Turbines',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t3_w6', track: 'advanced', week: 6,
+      title: 'Advanced Week 6: Synthesis Capstone, Voice & Urban Tree Policy',
+      packetTitle: 'Reading Practice: Advanced Week 6',
+      standards: 'CCSS L.9-12.2 · L.9-12.4 · RI.9-12.8',
+      summary: 'Final Advanced week combining multi-morpheme synthesis, rhetorical punctuation and voice, paired HS policy arguments on urban tree equity, and Persuasive Ads Maze.',
+      morphSet: 'morph_z3_synthesis', morphLabel: 'Synthesis Capstone',
+      gramUnit: 'gram_z3_punct_voice', gramLabel: 'Rhetorical Syntax Capstone',
+      compId: 'comp_arg_hs_urban_trees', compLabel: 'Urban Tree Policy (HS Paired Views)', includeReflect: true,
+      mazeId: 'g9_12_persuasive_ads', mazeLabel: 'Persuasive Ads',
+    }),
+
+    // Track 1: Foundational Bridge — Semester 2 (Weeks 7-12)
+    makeHsWeeklyPack({
+      id: 'oer_hs_t1_w7', track: 'bridge', week: 7, semester: 2,
+      title: 'Bridge Week 7: VCCCV Blends, Irregular Verbs & Skate Park Build',
+      packetTitle: 'Reading Practice: Bridge Week 7',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.1-2',
+      summary: 'Three-consonant VCCCV syllable division, irregular verbs & question agreement with paragraph editing and clause tagging, Skate Park Build with graphic organizer, and Barber School Maze.',
+      morphSet: 'morph_s2_z1_vcccv', morphLabel: 'VCCCV Blends & Division',
+      gramUnit: 'gram_s2_z1_irreg_questions', gramLabel: 'Irregular Verbs & Questions',
+      compId: 'comp_hilo_skate_park', compLabel: 'Skate Park Build (Informational)', includeReflect: false,
+      mazeId: 'hilo_barber_school', mazeLabel: 'Barber School',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t1_w8', track: 'bridge', week: 8, semester: 2,
+      title: 'Bridge Week 8: Silent-e Syllables, Pronoun Case & Phone Battery',
+      packetTitle: 'Reading Practice: Bridge Week 8',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.1-3',
+      summary: 'Silent-e (VCe) multisyllabic words, pronoun-antecedent agreement & case with paragraph editing, Phone Battery comprehension + organizer, and First Paycheck Maze.',
+      morphSet: 'morph_s2_z1_vce', morphLabel: 'Silent-e Multisyllabic Words',
+      gramUnit: 'gram_s2_z1_pronoun_case', gramLabel: 'Pronoun Agreement & Case',
+      compId: 'comp_hilo_phone_battery', compLabel: 'Phone Battery Care (Informational)', includeReflect: false,
+      mazeId: 'hilo_first_paycheck', mazeLabel: 'First Paycheck',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t1_w9', track: 'bridge', week: 9, semester: 2,
+      title: 'Bridge Week 9: V/V Compounds, Apostrophes & EMT Call',
+      packetTitle: 'Reading Practice: Bridge Week 9',
+      standards: 'CCSS L.9-12.2 · L.9-12.4 · RI.9-12.1-4',
+      summary: 'Vowel-vowel (V/V) & compound word division, possessives, contractions & compound hyphens with visual clause tagging, EMT Emergency Call comprehension, and Basketball Practice Maze.',
+      morphSet: 'morph_s2_z1_vv_compound', morphLabel: 'V/V & Compound Division',
+      gramUnit: 'gram_s2_z1_apostrophe_hyphen', gramLabel: 'Possessives & Compound Hyphens',
+      compId: 'comp_hilo_emt_call', compLabel: 'EMT Emergency Call (Informational)', includeReflect: true,
+      mazeId: 'hilo_basketball_practice', mazeLabel: 'Basketball Practice',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t1_w10', track: 'bridge', week: 10, semester: 2,
+      title: 'Bridge Week 10: Academic Endings, Clause Mapping & Game Testing',
+      packetTitle: 'Reading Practice: Bridge Week 10',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.2-4',
+      summary: 'Common academic endings (-tion, -ture, -tive), mapping subjects, predicates, clauses & phrases with paragraph editing, Game Level Testing + organizer, and Making a Beat Maze.',
+      morphSet: 'morph_s2_z1_endings', morphLabel: 'Academic Endings (-tion/-ture)',
+      gramUnit: 'gram_s2_z1_clause_foundations', gramLabel: 'Mapping Clauses & Phrases',
+      compId: 'comp_hilo_game_testing', compLabel: 'Game Level Testing (Informational)', includeReflect: false,
+      mazeId: 'hilo_making_a_beat', mazeLabel: 'Making a Beat',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t1_w11', track: 'bridge', week: 11, semester: 2,
+      title: 'Bridge Week 11: VCCCV Spiral, Pronouns & Greenhouse Frost',
+      packetTitle: 'Reading Practice: Bridge Week 11',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RL.9-12.1-3',
+      summary: 'Spiral VCCCV decoding and pronoun case editing paired with Greenhouse Frost literary analysis + plot organizer and Family Meal Maze.',
+      morphSet: 'morph_s2_z1_vcccv', morphLabel: 'VCCCV Transfer Spiral',
+      gramUnit: 'gram_s2_z1_pronoun_case', gramLabel: 'Pronoun Clarity Spiral',
+      compId: 'comp_lit_hilo_greenhouse_frost', compLabel: 'Greenhouse Frost (Literary)', includeReflect: true,
+      mazeId: 'hilo_family_meal', mazeLabel: 'Family Meal',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t1_w12', track: 'bridge', week: 12, semester: 2,
+      title: 'Bridge Week 12: Semester 2 Capstone, Clauses & Youth Transit',
+      packetTitle: 'Reading Practice: Bridge Week 12',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.8',
+      summary: 'Semester 2 Bridge capstone pairing academic endings, clause mapping & paragraph editing, paired viewpoints on free youth transit + organizer, and Animal Shelter Maze.',
+      morphSet: 'morph_s2_z1_endings', morphLabel: 'Academic Endings Capstone',
+      gramUnit: 'gram_s2_z1_clause_foundations', gramLabel: 'Clause Foundations Capstone',
+      compId: 'comp_arg_hilo_youth_transit', compLabel: 'Youth Transit (Paired Views)', includeReflect: true,
+      mazeId: 'hilo_animal_shelter', mazeLabel: 'Animal Shelter',
+    }),
+
+    // Track 2: Intermediate Builder — Semester 2 (Weeks 7-12)
+    makeHsWeeklyPack({
+      id: 'oer_hs_t2_w7', track: 'builder', week: 7, semester: 2,
+      title: 'Builder Week 7: Directional Prefixes, Compound-Complex & Goalkeeper',
+      packetTitle: 'Reading Practice: Builder Week 7',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.1-4',
+      summary: 'Directional prefixes (de-, ex-, pro-, re-), compound-complex sentence balance with clause tagging & paragraph editing, Reading the Game comprehension, and Memory & Forgetting Maze.',
+      morphSet: 'morph_s2_z2_dir_prefixes', morphLabel: 'Directional Prefixes',
+      gramUnit: 'gram_s2_z2_compound_complex', gramLabel: 'Compound-Complex Sentences',
+      compId: 'comp_hilo_goalkeeper', compLabel: 'Goalkeeper Vision (Informational)', includeReflect: false,
+      mazeId: 'g9_12_memory_forgetting', mazeLabel: 'Memory & Forgetting',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t2_w8', track: 'builder', week: 8, semester: 2,
+      title: 'Builder Week 8: Number & Scale Prefixes, Colons/Dashes & Learning to Drive',
+      packetTitle: 'Reading Practice: Builder Week 8',
+      standards: 'CCSS L.9-12.2 · L.9-12.4 · RI.9-12.1-4',
+      summary: 'Number and scope prefixes (uni-, bi-, multi-, over-, under-), colons, em dashes & parentheticals with paragraph editing, Learning to Drive + organizer, and Inflation Maze.',
+      morphSet: 'morph_s2_z2_num_scale', morphLabel: 'Number & Scope Prefixes',
+      gramUnit: 'gram_s2_z2_colon_dash', gramLabel: 'Colons, Dashes & Parentheticals',
+      compId: 'comp_hilo_learning_to_drive', compLabel: 'Learning to Drive (Informational)', includeReflect: true,
+      mazeId: 'g9_12_inflation', mazeLabel: 'Inflation & Prices',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t2_w9', track: 'builder', week: 9, semester: 2,
+      title: 'Builder Week 9: Verb/Noun Suffixes, Participles & Desalination Synthesis',
+      packetTitle: 'Reading Practice: Builder Week 9',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.8-9',
+      summary: 'Verb- and noun-forming suffixes (-ize, -ify, -ate, -ist, -ism), participial phrases & appositives with clause tagging, two-passage paired synthesis on coastal water supply, and Groundwater Maze.',
+      morphSet: 'morph_s2_z2_verb_noun_suf', morphLabel: 'Verb & Noun Suffixes',
+      gramUnit: 'gram_s2_z2_participial', gramLabel: 'Participial Phrases & Appositives',
+      compId: 'comp_pair_hs_desalination_conservation', compLabel: 'Desalination vs. Recycling (Paired Texts)', includeReflect: true,
+      mazeId: 'g9_12_groundwater', mazeLabel: 'Groundwater Reserves',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t2_w10', track: 'builder', week: 10, semester: 2,
+      title: 'Builder Week 10: Adjective Shifts, Concise Voice & Microplastics',
+      packetTitle: 'Reading Practice: Builder Week 10',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.1-6',
+      summary: 'Adjective suffixes & base-word shifts (-ous, -al, -ic, -ary), active voice & concise revision with paragraph editing, High School informational reading on microplastics, and Microplastics Maze.',
+      morphSet: 'morph_s2_z2_adj_shifts', morphLabel: 'Adjective Suffixes & Shifts',
+      gramUnit: 'gram_s2_z2_active_concise', gramLabel: 'Active Voice & Concise Revision',
+      compId: 'comp_hs_microplastics', compLabel: 'Microplastics (HS Info)', includeReflect: true,
+      mazeId: 'g9_12_microplastics', mazeLabel: 'Microplastics',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t2_w11', track: 'builder', week: 11, semester: 2,
+      title: 'Builder Week 11: Directional Spiral, Complex Clauses & Amber Safelight',
+      packetTitle: 'Reading Practice: Builder Week 11',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RL.9-12.1-6',
+      summary: 'Directional prefix spiral and compound-complex clause editing paired with High School literary narrative (Under the Amber Safelight) + plot organizer and Checking Sources Maze.',
+      morphSet: 'morph_s2_z2_dir_prefixes', morphLabel: 'Directional Prefix Spiral',
+      gramUnit: 'gram_s2_z2_compound_complex', gramLabel: 'Compound-Complex Spiral',
+      compId: 'comp_lit_hs_darkroom_print', compLabel: 'Under the Amber Safelight (HS Literary)', includeReflect: true,
+      mazeId: 'g9_12_checking_sources', mazeLabel: 'Checking Online Sources',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t2_w12', track: 'builder', week: 12, semester: 2,
+      title: 'Builder Week 12: Semester 2 Capstone, Voice & Automated Transit Synthesis',
+      packetTitle: 'Reading Practice: Builder Week 12',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.8-9',
+      summary: 'Semester 2 Builder capstone combining adjective suffix shifts, concise active paragraph editing, two-passage paired synthesis on automated shuttles vs. rapid transit, and Public Transit Maze.',
+      morphSet: 'morph_s2_z2_adj_shifts', morphLabel: 'Suffix Shift Capstone',
+      gramUnit: 'gram_s2_z2_active_concise', gramLabel: 'Concise Revision Capstone',
+      compId: 'comp_pair_hs_automated_transit', compLabel: 'Automated Transit (Paired Texts)', includeReflect: true,
+      mazeId: 'g9_12_public_transit', mazeLabel: 'City Public Transit',
+    }),
+
+    // Track 3: Advanced Secondary Reader — Semester 2 (Weeks 7-12)
+    makeHsWeeklyPack({
+      id: 'oer_hs_t3_w7', track: 'advanced', week: 7, semester: 2,
+      title: 'Advanced Week 7: Latin Action Roots, Logical Comparisons & Microplastics',
+      packetTitle: 'Reading Practice: Advanced Week 7',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.1-6',
+      summary: 'Latin action roots (tract, ject, rupt, struct, script), elliptical & logical comparisons with paragraph editing and clause tagging, Microplastics analysis + organizer, and Ocean Acidification Maze.',
+      morphSet: 'morph_s2_z3_latin_actions', morphLabel: 'Latin Action Roots',
+      gramUnit: 'gram_s2_z3_elliptical', gramLabel: 'Elliptical & Logical Comparisons',
+      compId: 'comp_hs_microplastics', compLabel: 'The Problem with Microplastics (HS Info)', includeReflect: true,
+      mazeId: 'g9_12_ocean_acidification', mazeLabel: 'Ocean Acidification',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t3_w8', track: 'advanced', week: 8, semester: 2,
+      title: 'Advanced Week 8: Latin Motion Roots, Register & Water Supply Synthesis',
+      packetTitle: 'Reading Practice: Advanced Week 8',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.8-9',
+      summary: 'Latin motion & vision roots (port, duct, spect, vis, vent), academic tone & register editing, two-passage paired synthesis on coastal desalination vs. water recycling, and Soil Carbon Maze.',
+      morphSet: 'morph_s2_z3_latin_motion', morphLabel: 'Latin Motion & Vision Roots',
+      gramUnit: 'gram_s2_z3_register_tone', gramLabel: 'Academic Tone & Register',
+      compId: 'comp_pair_hs_desalination_conservation', compLabel: 'Desalination vs. Recycling (Paired Texts)', includeReflect: true,
+      mazeId: 'g9_12_soil_carbon', mazeLabel: 'Soil Carbon Storage',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t3_w9', track: 'advanced', week: 9, semester: 2,
+      title: 'Advanced Week 9: Greek Humanities Roots, Coherence & Grid Batteries',
+      packetTitle: 'Reading Practice: Advanced Week 9',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.1-6',
+      summary: 'Greek roots in media, language & society, multi-sentence coherence & transitional flow with paragraph editing, Storing Energy for the Power Grid + organizer, and Grid Batteries Maze.',
+      morphSet: 'morph_s2_z3_greek_humanities', morphLabel: 'Greek Humanities Roots',
+      gramUnit: 'gram_s2_z3_coherence', gramLabel: 'Coherence & Transitional Flow',
+      compId: 'comp_hs_grid_batteries', compLabel: 'Power Grid Batteries (HS Info)', includeReflect: true,
+      mazeId: 'g9_12_grid_batteries', mazeLabel: 'Grid Batteries',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t3_w10', track: 'advanced', week: 10, semester: 2,
+      title: 'Advanced Week 10: Multi-Affix Synthesis, Rhetorical Editing & Darkroom Print',
+      packetTitle: 'Reading Practice: Advanced Week 10',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RL.9-12.1-6',
+      summary: 'Multi-affix academic synthesis & tone words, integrated paragraph editing & rhetorical syntax with clause tagging, literary craft analysis (Under the Amber Safelight), and Language Change Maze.',
+      morphSet: 'morph_s2_z3_multi_affix', morphLabel: 'Multi-Affix Academic Synthesis',
+      gramUnit: 'gram_s2_z3_rhetorical_editing', gramLabel: 'Integrated Rhetorical Editing',
+      compId: 'comp_lit_hs_darkroom_print', compLabel: 'Under the Amber Safelight (HS Literary)', includeReflect: true,
+      mazeId: 'g9_12_language_change', mazeLabel: 'How Languages Change',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t3_w11', track: 'advanced', week: 11, semester: 2,
+      title: 'Advanced Week 11: Action Root Transfer, Coherence & Automated Transit',
+      packetTitle: 'Reading Practice: Advanced Week 11',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.8-9',
+      summary: 'Latin action-root transfer and multi-sentence coherence paired with two-passage paired synthesis on autonomous micro-shuttles vs. bus rapid transit and Volcanoes & Climate Maze.',
+      morphSet: 'morph_s2_z3_latin_actions', morphLabel: 'Latin Action Root Transfer',
+      gramUnit: 'gram_s2_z3_coherence', gramLabel: 'Transitional Flow Spiral',
+      compId: 'comp_pair_hs_automated_transit', compLabel: 'Automated Transit (Paired Texts)', includeReflect: true,
+      mazeId: 'g9_12_volcanoes_climate', mazeLabel: 'Volcanoes & Climate',
+    }),
+    makeHsWeeklyPack({
+      id: 'oer_hs_t3_w12', track: 'advanced', week: 12, semester: 2,
+      title: 'Advanced Week 12: Semester 2 Capstone, Rhetorical Editing & Open Science',
+      packetTitle: 'Reading Practice: Advanced Week 12',
+      standards: 'CCSS L.9-12.1 · L.9-12.4 · RI.9-12.8-9',
+      summary: 'Final Semester 2 capstone pairing multi-affix synthesis, rhetorical paragraph editing & clause tagging, two-passage paired synthesis on open-access preprints vs. peer review, and Gene Editing Maze.',
+      morphSet: 'morph_s2_z3_multi_affix', morphLabel: 'Multi-Affix Capstone',
+      gramUnit: 'gram_s2_z3_rhetorical_editing', gramLabel: 'Rhetorical Editing Capstone',
+      compId: 'comp_pair_hs_open_source_science', compLabel: 'Open Science Preprints (Paired Texts)', includeReflect: true,
+      mazeId: 'g9_12_gene_editing', mazeLabel: 'Gene Editing',
+    }),
+  ];
+
+  var HS_READING_PACKS = [HS_READING_PLACEMENT].concat(HS_READING_UNITS);
+
+  // Self-Paced Middle School Reading Pathway (Grades 6-8): shared Placement Check + 36 Weekly Unit Playlists (3 tracks x 12 weeks across Semesters 1 & 2).
+  // Kept in MS_READING_PACKS so PACKS stays at exact length 67 while packById / buildPackFile / buildMsTrackZip serve all 37 files seamlessly.
+  var MS_READING_TRACKS = [
+    {
+      id: 'ms_bridge',
+      trackNum: 1,
+      label: 'Track 1: Foundational Bridge (Grades 6\u20138)',
+      shortLabel: 'Foundational Bridge',
+      summary: 'Semesters 1 & 2 (Weeks 1-12): Zone 1 syllable division (VCCV, VCV, VCCCV, VCe, V/V, academic endings), core sentence parts, agreement, pronoun case & paragraph editing, high-interest low-barrier passages with graphic organizers, and Grades 6-8 Maze fluency.',
+      sem1PackIds: ['oer_ms_t1_w1', 'oer_ms_t1_w2', 'oer_ms_t1_w3', 'oer_ms_t1_w4', 'oer_ms_t1_w5', 'oer_ms_t1_w6'],
+      sem2PackIds: ['oer_ms_t1_w7', 'oer_ms_t1_w8', 'oer_ms_t1_w9', 'oer_ms_t1_w10', 'oer_ms_t1_w11', 'oer_ms_t1_w12'],
+      packIds: [
+        'oer_ms_t1_w1', 'oer_ms_t1_w2', 'oer_ms_t1_w3', 'oer_ms_t1_w4', 'oer_ms_t1_w5', 'oer_ms_t1_w6',
+        'oer_ms_t1_w7', 'oer_ms_t1_w8', 'oer_ms_t1_w9', 'oer_ms_t1_w10', 'oer_ms_t1_w11', 'oer_ms_t1_w12',
+      ],
+    },
+    {
+      id: 'ms_builder',
+      trackNum: 2,
+      label: 'Track 2: Middle School Builder (Grades 6\u20138)',
+      shortLabel: 'Middle School Builder',
+      summary: 'Semesters 1 & 2 (Weeks 1-12): Zone 2 academic prefixes, derivational suffixes & base shifts, subordination, compound-complex sentences, colons/dashes, clause tagging & paragraph editing, Middle School multi-genre & paired-text synthesis with organizers, and Grades 6-8 Maze fluency.',
+      sem1PackIds: ['oer_ms_t2_w1', 'oer_ms_t2_w2', 'oer_ms_t2_w3', 'oer_ms_t2_w4', 'oer_ms_t2_w5', 'oer_ms_t2_w6'],
+      sem2PackIds: ['oer_ms_t2_w7', 'oer_ms_t2_w8', 'oer_ms_t2_w9', 'oer_ms_t2_w10', 'oer_ms_t2_w11', 'oer_ms_t2_w12'],
+      packIds: [
+        'oer_ms_t2_w1', 'oer_ms_t2_w2', 'oer_ms_t2_w3', 'oer_ms_t2_w4', 'oer_ms_t2_w5', 'oer_ms_t2_w6',
+        'oer_ms_t2_w7', 'oer_ms_t2_w8', 'oer_ms_t2_w9', 'oer_ms_t2_w10', 'oer_ms_t2_w11', 'oer_ms_t2_w12',
+      ],
+    },
+    {
+      id: 'ms_advanced',
+      trackNum: 3,
+      label: 'Track 3: Advanced Middle School Reader (Grades 6\u20138)',
+      shortLabel: 'Advanced Middle School Reader',
+      summary: 'Semesters 1 & 2 (Weeks 1-12): Zone 2 academic affix families & suffix contrasts, complex clause subordination, participial phrases, active concise revision & paragraph editing, Middle School multi-genre & two-passage paired-text synthesis with reflection, and Grades 6-8 Maze fluency.',
+      sem1PackIds: ['oer_ms_t3_w1', 'oer_ms_t3_w2', 'oer_ms_t3_w3', 'oer_ms_t3_w4', 'oer_ms_t3_w5', 'oer_ms_t3_w6'],
+      sem2PackIds: ['oer_ms_t3_w7', 'oer_ms_t3_w8', 'oer_ms_t3_w9', 'oer_ms_t3_w10', 'oer_ms_t3_w11', 'oer_ms_t3_w12'],
+      packIds: [
+        'oer_ms_t3_w1', 'oer_ms_t3_w2', 'oer_ms_t3_w3', 'oer_ms_t3_w4', 'oer_ms_t3_w5', 'oer_ms_t3_w6',
+        'oer_ms_t3_w7', 'oer_ms_t3_w8', 'oer_ms_t3_w9', 'oer_ms_t3_w10', 'oer_ms_t3_w11', 'oer_ms_t3_w12',
+      ],
+    },
+  ];
+
+  function makeMsWeeklyPack(cfg) {
+    var sem = cfg.semester || (cfg.week >= 7 ? 2 : 1);
+    var gramCount = cfg.gramMaxItems || (sem === 2 ? 8 : 6);
+    return {
+      id: cfg.id,
+      title: cfg.title,
+      subject: 'Unit Playlist',
+      gradeBand: '6-8',
+      msTrack: cfg.track,
+      msWeek: cfg.week,
+      semester: sem,
+      standards: cfg.standards,
+      features: ['Practice', 'Print-Ready'],
+      summary: cfg.summary,
+      makerName: 'Unit Playlists',
+      makerHref: 'packets-playlist.html',
+      directDownload: true,
+      buildKind: 'playlist',
+      buildConfig: {
+        title: cfg.packetTitle,
+        adaptiveScaffold: true,
+        stages: [
+          { activity: 'morph_peel', starterId: cfg.morphSet, label: 'Word Study: ' + cfg.morphLabel, wordCount: 6, maxItems: 3 },
+          { activity: 'gram_spot', starterId: cfg.gramUnit, label: 'Grammar: ' + cfg.gramLabel, maxItems: gramCount },
+          { activity: 'comp_passage_item', starterId: cfg.compId, label: 'Reading: ' + cfg.compLabel, includeReflect: !!cfg.includeReflect, includeOrganizer: true, maxItems: 5 },
+          { activity: 'maze_reading', starterId: cfg.mazeId, label: 'Fluency Maze: ' + cfg.mazeLabel, maxItems: 8 },
+        ],
+      },
+    };
+  }
+
+  var MS_READING_UNITS = [
+    // MS Track 1: Foundational Bridge (Weeks 1-6)
+    makeMsWeeklyPack({
+      id: 'oer_ms_t1_w1', track: 'ms_bridge', week: 1,
+      title: 'MS Bridge Week 1: Syllable Splits, Parts of Speech & Skate Park',
+      packetTitle: 'Reading Practice: Bridge Week 1',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.1',
+      summary: 'VCCV closed-syllable splits, word function in context, accessible informational reading (Skate Park), and Roller Coasters Maze fluency.',
+      morphSet: 'morph_z1_vccv', morphLabel: 'VCCV Closed Syllables',
+      gramUnit: 'gram_z1_pos', gramLabel: 'Parts of Speech in Action',
+      compId: 'comp_hilo_skate_park', compLabel: 'Skate Park Build (Informational)', includeReflect: false,
+      mazeId: 'g6_8_roller_coasters', mazeLabel: 'Roller Coasters',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t1_w2', track: 'ms_bridge', week: 2,
+      title: 'MS Bridge Week 2: Open Syllables, Sentences & Elm Street Amp',
+      packetTitle: 'Reading Practice: Bridge Week 2',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RL.6-8.1-3',
+      summary: 'VCV syllable flexibility, fixing fragments and run-ons, accessible literary reading (Feedback on Elm Street), and Cave Ecosystems Maze.',
+      morphSet: 'morph_z1_vcv', morphLabel: 'VCV Open & Closed Splits',
+      gramUnit: 'gram_z1_complete', gramLabel: 'Complete Sentences vs. Fragments',
+      compId: 'comp_lit_hilo_garage_amp', compLabel: 'Feedback on Elm Street (Literary)', includeReflect: false,
+      mazeId: 'g6_8_cave_ecosystems', mazeLabel: 'Cave Ecosystems',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t1_w3', track: 'ms_bridge', week: 3,
+      title: 'MS Bridge Week 3: Vowel Teams, Agreement & Phone Pouches',
+      packetTitle: 'Reading Practice: Bridge Week 3',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.8',
+      summary: 'Vowel-team and r-controlled syllables, subject-verb agreement across phrases, paired viewpoints on classroom phones, and Moving Glaciers Maze.',
+      morphSet: 'morph_z1_vteam_r', morphLabel: 'Vowel Teams & R-Controlled',
+      gramUnit: 'gram_z1_sva', gramLabel: 'Subject-Verb Agreement',
+      compId: 'comp_arg_hilo_phone_pouches', compLabel: 'Phone-Free Classrooms (Paired Views)', includeReflect: true,
+      mazeId: 'g6_8_moving_glaciers', mazeLabel: 'Moving Glaciers',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t1_w4', track: 'ms_bridge', week: 4,
+      title: 'MS Bridge Week 4: Consonant-le, Verb Tense & Game Testing',
+      packetTitle: 'Reading Practice: Bridge Week 4',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.2',
+      summary: 'Consonant-le and schwa endings, consistent verb tense across sentences, informational reading (Game Level Testing), and Tardigrades Maze.',
+      morphSet: 'morph_z1_cle_schwa', morphLabel: 'Consonant-le & Schwa',
+      gramUnit: 'gram_z1_tense', gramLabel: 'Consistent Verb Tense',
+      compId: 'comp_hilo_game_testing', compLabel: 'Testing a New Level (Informational)', includeReflect: false,
+      mazeId: 'g6_8_tardigrades', mazeLabel: 'Tardigrades',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t1_w5', track: 'ms_bridge', week: 5,
+      title: 'MS Bridge Week 5: Closed Syllable Spiral, Clauses & First Freeze',
+      packetTitle: 'Reading Practice: Bridge Week 5',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RL.6-8.2',
+      summary: 'Spiral closed-syllable decoding and sentence-boundary editing paired with Before the First Freeze literary analysis and Ocean Currents Maze.',
+      morphSet: 'morph_z1_vccv', morphLabel: 'Syllable Split Spiral',
+      gramUnit: 'gram_z1_complete', gramLabel: 'Sentence Boundary Spiral',
+      compId: 'comp_lit_hilo_greenhouse_frost', compLabel: 'Before the First Freeze (Literary)', includeReflect: true,
+      mazeId: 'g6_8_ocean_currents', mazeLabel: 'Ocean Currents',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t1_w6', track: 'ms_bridge', week: 6,
+      title: 'MS Bridge Week 6: Word Attack Capstone, Agreement & Youth Transit',
+      packetTitle: 'Reading Practice: Bridge Week 6',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.8',
+      summary: 'Capstone Bridge week pairing final-syllable decoding, agreement in longer phrases, paired arguments on free youth transit, and Earthquakes Maze.',
+      morphSet: 'morph_z1_cle_schwa', morphLabel: 'Final Syllable Capstone',
+      gramUnit: 'gram_z1_sva', gramLabel: 'Agreement Capstone',
+      compId: 'comp_arg_hilo_youth_transit', compLabel: 'Free Student Buses (Paired Views)', includeReflect: true,
+      mazeId: 'g6_8_measuring_quakes', mazeLabel: 'Measuring Earthquakes',
+    }),
+
+    // MS Track 2: Middle School Builder (Weeks 1-6)
+    makeMsWeeklyPack({
+      id: 'oer_ms_t2_w1', track: 'ms_builder', week: 1,
+      title: 'MS Builder Week 1: Academic Prefixes, Because/But/So & Tidal Clocks',
+      packetTitle: 'Reading Practice: Builder Week 1',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.1-4',
+      summary: 'High-utility prefixes (re-, un-, dis-, pre-, mis-, inter-), because/but/so clauses, Living by the Rhythm of the Tides, and Tidal Clocks Maze.',
+      morphSet: 'morph_z2_prefixes', morphLabel: 'Academic Prefixes',
+      gramUnit: 'gram_z2_bbs', gramLabel: 'Because, But, So Clauses',
+      compId: 'comp_ms_tidal_clocks', compLabel: 'Rhythm of the Tides (Informational)', includeReflect: false,
+      mazeId: 'g6_8_tidal_clocks', mazeLabel: 'Tidal Clocks',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t2_w2', track: 'ms_builder', week: 2,
+      title: 'MS Builder Week 2: Derivational Suffixes, Subordination & Mirror Creek',
+      packetTitle: 'Reading Practice: Builder Week 2',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RL.6-8.1-4',
+      summary: 'Derivational suffixes (-tion, -ment, -ous, -ity), subordinating conjunctions, literary excerpt (Drift on Mirror Creek), and Salmon Runs Maze.',
+      morphSet: 'morph_z2_suffixes', morphLabel: 'Derivational Suffixes',
+      gramUnit: 'gram_z2_subord', gramLabel: 'Subordinating Clauses',
+      compId: 'comp_lit_ms_solar_boat', compLabel: 'Drift on Mirror Creek (Literary)', includeReflect: true,
+      mazeId: 'g6_8_salmon_runs', mazeLabel: 'Salmon Runs',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t2_w3', track: 'ms_builder', week: 3,
+      title: 'MS Builder Week 3: Spelling Shifts, Pronouns & Homework Policy',
+      packetTitle: 'Reading Practice: Builder Week 3',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.8',
+      summary: 'Drop-e, doubling, and y-to-i suffix shifts, clear pronoun reference, paired viewpoints on nightly homework caps, and Teen Sleep Maze.',
+      morphSet: 'morph_z2_shifts', morphLabel: 'Suffix Spelling Shifts',
+      gramUnit: 'gram_z2_pronouns', gramLabel: 'Clear Pronoun Reference',
+      compId: 'comp_arg_ms_homework_policy', compLabel: 'Homework Cap Debate (Paired Views)', includeReflect: true,
+      mazeId: 'g6_8_teen_sleep', mazeLabel: 'Teen Sleep',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t2_w4', track: 'ms_builder', week: 4,
+      title: 'MS Builder Week 4: -able/-ible & -ance/-ence, Commas & Bridge Trusses',
+      packetTitle: 'Reading Practice: Builder Week 4',
+      standards: 'CCSS L.6-8.2 · L.6-8.4 · RI.6-8.1-4',
+      summary: 'Academic suffixes (-able/-ible, -ance/-ence), commas after openers and appositives, Triangular Bridge Trusses comprehension, and Bridge Trusses Maze.',
+      morphSet: 'morph_z2_able_ance', morphLabel: '-able/-ible & -ance/-ence',
+      gramUnit: 'gram_z2_commas', gramLabel: 'Commas & Clauses',
+      compId: 'comp_ms_bridge_trusses', compLabel: 'Triangular Trusses (Informational)', includeReflect: true,
+      mazeId: 'g6_8_bridge_trusses', mazeLabel: 'Bridge Trusses',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t2_w5', track: 'ms_builder', week: 5,
+      title: 'MS Builder Week 5: Prefix Spiral, Complex Clauses & Map Drawer',
+      packetTitle: 'Reading Practice: Builder Week 5',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RL.6-8.1-6',
+      summary: 'Prefix meaning spiral and subordinating clauses paired with The Basement Map Drawer literary excerpt and Mapmaking Maze.',
+      morphSet: 'morph_z2_prefixes', morphLabel: 'Prefix Meaning Spiral',
+      gramUnit: 'gram_z2_subord', gramLabel: 'Complex Clause Spiral',
+      compId: 'comp_lit_ms_library_archive', compLabel: 'The Basement Map Drawer (Literary)', includeReflect: true,
+      mazeId: 'g6_8_mapmaking', mazeLabel: 'Mapmaking',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t2_w6', track: 'ms_builder', week: 6,
+      title: 'MS Builder Week 6: Academic Suffixes, Commas & Body Defenses',
+      packetTitle: 'Reading Practice: Builder Week 6',
+      standards: 'CCSS L.6-8.2 · L.6-8.4 · RI.6-8.1-6',
+      summary: 'Capstone Builder week combining academic suffix mastery, clause punctuation, How the Body Defends Against Germs, and Body Defenses Maze.',
+      morphSet: 'morph_z2_able_ance', morphLabel: 'Academic Suffix Capstone',
+      gramUnit: 'gram_z2_commas', gramLabel: 'Clause Punctuation Capstone',
+      compId: 'comp_ms_body_defenses', compLabel: 'Body Defenses (Informational)', includeReflect: true,
+      mazeId: 'g6_8_body_defenses', mazeLabel: 'Body Defenses',
+    }),
+
+    // MS Track 3: Advanced Middle School Reader (Weeks 1-6)
+    makeMsWeeklyPack({
+      id: 'oer_ms_t3_w1', track: 'ms_advanced', week: 1,
+      title: 'MS Advanced Week 1: Prefixes, Logical Clauses & Solar Panels',
+      packetTitle: 'Reading Practice: Advanced Week 1',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.1-6',
+      summary: 'Academic prefixes in science texts, precision because/but/so logic, How Solar Panels Turn Sunlight Into Electricity with reflection, and Solar Panels Maze.',
+      morphSet: 'morph_z2_prefixes', morphLabel: 'Science & Academic Prefixes',
+      gramUnit: 'gram_z2_bbs', gramLabel: 'Logical Conjunctions',
+      compId: 'comp_ms_solar_panels', compLabel: 'Solar Panels (Informational)', includeReflect: true,
+      mazeId: 'g6_8_solar_panels', mazeLabel: 'Solar Panels',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t3_w2', track: 'ms_advanced', week: 2,
+      title: 'MS Advanced Week 2: Word Families, Subordination & School Gardens',
+      packetTitle: 'Reading Practice: Advanced Week 2',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.8',
+      summary: 'Derivational suffix families, complex subordinating clauses, paired arguments on courtyard gardens vs. open turf, and Composting Maze.',
+      morphSet: 'morph_z2_suffixes', morphLabel: 'Derivational Word Families',
+      gramUnit: 'gram_z2_subord', gramLabel: 'Subordinating Clauses',
+      compId: 'comp_arg_ms_school_gardens', compLabel: 'Gardens vs. Turf (Paired Views)', includeReflect: true,
+      mazeId: 'g6_8_composting', mazeLabel: 'Composting',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t3_w3', track: 'ms_advanced', week: 3,
+      title: 'MS Advanced Week 3: Spelling Shifts, Pronouns & Printing Press',
+      packetTitle: 'Reading Practice: Advanced Week 3',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.1-6',
+      summary: 'Multisyllabic suffix spelling shifts, precise pronoun reference, How Printing Changed Reading with synthesis reflection, and Printing Press Maze.',
+      morphSet: 'morph_z2_shifts', morphLabel: 'Suffix Spelling Shifts',
+      gramUnit: 'gram_z2_pronouns', gramLabel: 'Pronoun Precision',
+      compId: 'comp_ms_printing_press', compLabel: 'How Printing Changed Reading (Info)', includeReflect: true,
+      mazeId: 'g6_8_printing_press', mazeLabel: 'Printing Press',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t3_w4', track: 'ms_advanced', week: 4,
+      title: 'MS Advanced Week 4: Suffix Contrasts, Commas & Cue Seventeen',
+      packetTitle: 'Reading Practice: Advanced Week 4',
+      standards: 'CCSS L.6-8.2 · L.6-8.4 · RL.6-8.1-6',
+      summary: 'Contrasting -able/-ible and -ance/-ence words, introductory and appositive commas, literary craft analysis (Cue Seventeen), and 3D Printing Maze.',
+      morphSet: 'morph_z2_able_ance', morphLabel: '-able/-ible & -ance/-ence',
+      gramUnit: 'gram_z2_commas', gramLabel: 'Commas & Appositives',
+      compId: 'comp_lit_ms_stage_cue', compLabel: 'Cue Seventeen (Literary)', includeReflect: true,
+      mazeId: 'g6_8_3d_printing', mazeLabel: 'Three-Dimensional Printers',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t3_w5', track: 'ms_advanced', week: 5,
+      title: 'MS Advanced Week 5: Suffix Transfer, Pronouns & Brain Habits',
+      packetTitle: 'Reading Practice: Advanced Week 5',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.1-6',
+      summary: 'Spelling-shift transfer and pronoun-antecedent precision paired with How the Brain Builds Habits and Brain Habits Maze.',
+      morphSet: 'morph_z2_shifts', morphLabel: 'Affix Transfer Review',
+      gramUnit: 'gram_z2_pronouns', gramLabel: 'Pronoun Reference Review',
+      compId: 'comp_ms_brain_habits', compLabel: 'How the Brain Builds Habits (Info)', includeReflect: true,
+      mazeId: 'g6_8_brain_habits', mazeLabel: 'Brain Habits',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t3_w6', track: 'ms_advanced', week: 6,
+      title: 'MS Advanced Week 6: Affix Capstone, Punctuation & Esports Debate',
+      packetTitle: 'Reading Practice: Advanced Week 6',
+      standards: 'CCSS L.6-8.2 · L.6-8.4 · RI.6-8.8',
+      summary: 'Capstone Middle School week combining academic suffixes, clause punctuation, paired viewpoints on school esports clubs, and GPS Satellites Maze.',
+      morphSet: 'morph_z2_able_ance', morphLabel: 'Academic Affix Capstone',
+      gramUnit: 'gram_z2_commas', gramLabel: 'Punctuation Capstone',
+      compId: 'comp_arg_ms_esports_club', compLabel: 'School Esports Clubs (Paired Views)', includeReflect: true,
+      mazeId: 'g6_8_gps_satellites', mazeLabel: 'GPS Satellites',
+    }),
+
+    // MS Track 1: Foundational Bridge — Semester 2 (Weeks 7-12)
+    makeMsWeeklyPack({
+      id: 'oer_ms_t1_w7', track: 'ms_bridge', week: 7, semester: 2,
+      title: 'MS Bridge Week 7: VCCCV Blends, Irregular Verbs & First Shift',
+      packetTitle: 'Reading Practice: Bridge Week 7',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.1-2',
+      summary: 'Zone 1 VCCCV consonant-blend division, irregular verbs & question agreement with paragraph editing and clause tagging, First Shift + organizer, and Early Farming Maze.',
+      morphSet: 'morph_s2_z1_vcccv', morphLabel: 'VCCCV Blends & Division',
+      gramUnit: 'gram_s2_z1_irreg_questions', gramLabel: 'Irregular Verbs & Questions',
+      compId: 'comp_hilo_first_shift', compLabel: 'First Shift (Informational)', includeReflect: false,
+      mazeId: 'g6_8_first_farmers', mazeLabel: 'Early Farming',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t1_w8', track: 'ms_bridge', week: 8, semester: 2,
+      title: 'MS Bridge Week 8: Silent-e Syllables, Pronouns & The Night Bus',
+      packetTitle: 'Reading Practice: Bridge Week 8',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RL.6-8.1-3',
+      summary: 'Zone 1 silent-e multisyllabic words, pronoun-antecedent agreement & case with paragraph editing, The Last Bus Home literary analysis + organizer, and Fresh Water Maze.',
+      morphSet: 'morph_s2_z1_vce', morphLabel: 'Silent-e Multisyllabic Words',
+      gramUnit: 'gram_s2_z1_pronoun_case', gramLabel: 'Pronoun Agreement & Case',
+      compId: 'comp_lit_hilo_night_bus', compLabel: 'The Last Bus Home (Literary)', includeReflect: false,
+      mazeId: 'g6_8_fresh_water', mazeLabel: 'Fresh Water',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t1_w9', track: 'ms_bridge', week: 9, semester: 2,
+      title: 'MS Bridge Week 9: V/V Compounds, Apostrophes & Later Start Times',
+      packetTitle: 'Reading Practice: Bridge Week 9',
+      standards: 'CCSS L.6-8.2 · L.6-8.4 · RI.6-8.8',
+      summary: 'Zone 1 V/V & academic compound division, possessives, contractions & hyphens with clause tagging, paired viewpoints on school start times, and Invasive Species Maze.',
+      morphSet: 'morph_s2_z1_vv_compound', morphLabel: 'V/V & Compound Division',
+      gramUnit: 'gram_s2_z1_apostrophe_hyphen', gramLabel: 'Possessives & Compound Hyphens',
+      compId: 'comp_arg_hilo_later_start', compLabel: 'Later School Start (Paired Views)', includeReflect: true,
+      mazeId: 'g6_8_invasive_species', mazeLabel: 'Invasive Species',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t1_w10', track: 'ms_bridge', week: 10, semester: 2,
+      title: 'MS Bridge Week 10: Academic Endings, Clause Mapping & Food Truck',
+      packetTitle: 'Reading Practice: Bridge Week 10',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.2-4',
+      summary: 'Zone 1 common academic endings (-tion, -ture, -tive), mapping subjects, predicates, clauses & phrases with paragraph editing, Food Truck Shift + organizer, and Paper Making Maze.',
+      morphSet: 'morph_s2_z1_endings', morphLabel: 'Academic Endings (-tion/-ture)',
+      gramUnit: 'gram_s2_z1_clause_foundations', gramLabel: 'Mapping Clauses & Phrases',
+      compId: 'comp_hilo_food_truck', compLabel: 'Food Truck Shift (Informational)', includeReflect: false,
+      mazeId: 'g6_8_paper_making', mazeLabel: 'How Paper Is Made',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t1_w11', track: 'ms_bridge', week: 11, semester: 2,
+      title: 'MS Bridge Week 11: VCCCV Spiral, Pronouns & EMT Emergency Call',
+      packetTitle: 'Reading Practice: Bridge Week 11',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.1-4',
+      summary: 'Zone 1 VCCCV decoding spiral and pronoun clarity editing paired with EMT Emergency Call comprehension + organizer and Airplane Flight Maze.',
+      morphSet: 'morph_s2_z1_vcccv', morphLabel: 'VCCCV Transfer Spiral',
+      gramUnit: 'gram_s2_z1_pronoun_case', gramLabel: 'Pronoun Clarity Spiral',
+      compId: 'comp_hilo_emt_call', compLabel: 'EMT Emergency Call (Informational)', includeReflect: true,
+      mazeId: 'g6_8_airplane_flight', mazeLabel: 'Airplane Flight',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t1_w12', track: 'ms_bridge', week: 12, semester: 2,
+      title: 'MS Bridge Week 12: Semester 2 Capstone, Clauses & First Race',
+      packetTitle: 'Reading Practice: Bridge Week 12',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.1-4',
+      summary: 'Semester 2 Middle School Bridge capstone combining academic endings, clause foundations & paragraph editing, Training for a First Race + organizer, and Fermentation Maze.',
+      morphSet: 'morph_s2_z1_endings', morphLabel: 'Academic Endings Capstone',
+      gramUnit: 'gram_s2_z1_clause_foundations', gramLabel: 'Clause Foundations Capstone',
+      compId: 'comp_hilo_first_race', compLabel: 'First Race (Informational)', includeReflect: true,
+      mazeId: 'g6_8_fermentation', mazeLabel: 'Fermentation Helpers',
+    }),
+
+    // MS Track 2: Middle School Builder — Semester 2 (Weeks 7-12)
+    makeMsWeeklyPack({
+      id: 'oer_ms_t2_w7', track: 'ms_builder', week: 7, semester: 2,
+      title: 'MS Builder Week 7: Directional Prefixes, Compound-Complex & Teen Sleep',
+      packetTitle: 'Reading Practice: Builder Week 7',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.1-4',
+      summary: 'Zone 2 directional prefixes (de-, ex-, pro-, re-), compound-complex sentence balance with clause tagging & paragraph editing, Why Teenagers Need More Sleep + organizer, and Muscles & Bones Maze.',
+      morphSet: 'morph_s2_z2_dir_prefixes', morphLabel: 'Directional Prefixes',
+      gramUnit: 'gram_s2_z2_compound_complex', gramLabel: 'Compound-Complex Sentences',
+      compId: 'comp_ms_teen_sleep', compLabel: 'Why Teenagers Need More Sleep (Info)', includeReflect: false,
+      mazeId: 'g6_8_muscles_bones', mazeLabel: 'Muscles & Bones',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t2_w8', track: 'ms_builder', week: 8, semester: 2,
+      title: 'MS Builder Week 8: Number Prefixes, Colons/Dashes & Vertical Farms',
+      packetTitle: 'Reading Practice: Builder Week 8',
+      standards: 'CCSS L.6-8.2 · L.6-8.4 · RI.6-8.8-9',
+      summary: 'Zone 2 number & scope prefixes (uni-, bi-, multi-, over-, under-), colons, em dashes & parentheticals with paragraph editing, two-passage paired synthesis on indoor vertical farms vs. sunlit soil, and River Canyons Maze.',
+      morphSet: 'morph_s2_z2_num_scale', morphLabel: 'Number & Scope Prefixes',
+      gramUnit: 'gram_s2_z2_colon_dash', gramLabel: 'Colons, Dashes & Parentheticals',
+      compId: 'comp_pair_ms_vertical_farms', compLabel: 'Vertical Farms vs. Soil (Paired Texts)', includeReflect: true,
+      mazeId: 'g6_8_river_canyons', mazeLabel: 'River Canyons',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t2_w9', track: 'ms_builder', week: 9, semester: 2,
+      title: 'MS Builder Week 9: Verb/Noun Suffixes, Participles & Earthquakes',
+      packetTitle: 'Reading Practice: Builder Week 9',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.1-4',
+      summary: 'Zone 2 verb- and noun-forming suffixes (-ize, -ify, -ate, -ist, -ism), participial phrases & appositives with clause tagging, How Scientists Measure Earthquakes + organizer, and Electric Motors Maze.',
+      morphSet: 'morph_s2_z2_verb_noun_suf', morphLabel: 'Verb & Noun Suffixes',
+      gramUnit: 'gram_s2_z2_participial', gramLabel: 'Participial Phrases & Appositives',
+      compId: 'comp_ms_measuring_quakes', compLabel: 'Measuring Earthquakes (Info)', includeReflect: true,
+      mazeId: 'g6_8_electric_motors', mazeLabel: 'Electric Motors',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t2_w10', track: 'ms_builder', week: 10, semester: 2,
+      title: 'MS Builder Week 10: Adjective Shifts, Active Voice & Payload Seven',
+      packetTitle: 'Reading Practice: Builder Week 10',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RL.6-8.1-6',
+      summary: 'Zone 2 adjective suffixes & base shifts (-ous, -al, -ic, -ary), active voice & concise revision with paragraph editing, Payload Seven literary analysis + plot organizer, and Weather Forecasts Maze.',
+      morphSet: 'morph_s2_z2_adj_shifts', morphLabel: 'Adjective Suffixes & Shifts',
+      gramUnit: 'gram_s2_z2_active_concise', gramLabel: 'Active Voice & Concise Revision',
+      compId: 'comp_lit_ms_weather_balloon', compLabel: 'Payload Seven (Literary)', includeReflect: true,
+      mazeId: 'g6_8_weather_forecasts', mazeLabel: 'Weather Forecasts',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t2_w11', track: 'ms_builder', week: 11, semester: 2,
+      title: 'MS Builder Week 11: Directional Spiral, Clauses & Urban Wilderness',
+      packetTitle: 'Reading Practice: Builder Week 11',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.8-9',
+      summary: 'Zone 2 directional prefix spiral and compound-complex editing paired with two-passage paired synthesis on wildlife corridors vs. forest reserves and Fire & Forest Maze.',
+      morphSet: 'morph_s2_z2_dir_prefixes', morphLabel: 'Directional Prefix Spiral',
+      gramUnit: 'gram_s2_z2_compound_complex', gramLabel: 'Compound-Complex Spiral',
+      compId: 'comp_pair_ms_urban_wilderness', compLabel: 'Wildlife Corridors (Paired Texts)', includeReflect: true,
+      mazeId: 'g6_8_forest_fire', mazeLabel: 'Fire and the Forest',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t2_w12', track: 'ms_builder', week: 12, semester: 2,
+      title: 'MS Builder Week 12: Semester 2 Capstone, Voice & School Libraries',
+      packetTitle: 'Reading Practice: Builder Week 12',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.8-9',
+      summary: 'Semester 2 Builder capstone combining adjective suffix shifts, concise active paragraph editing, two-passage paired synthesis on print vs. digital school libraries, and Camouflage Maze.',
+      morphSet: 'morph_s2_z2_adj_shifts', morphLabel: 'Suffix Shift Capstone',
+      gramUnit: 'gram_s2_z2_active_concise', gramLabel: 'Concise Revision Capstone',
+      compId: 'comp_pair_ms_school_libraries', compLabel: 'Print vs. Digital Libraries (Paired Texts)', includeReflect: true,
+      mazeId: 'g6_8_camouflage', mazeLabel: 'Hiding in Plain Sight',
+    }),
+
+    // MS Track 3: Advanced Middle School Reader — Semester 2 (Weeks 7-12)
+    makeMsWeeklyPack({
+      id: 'oer_ms_t3_w7', track: 'ms_advanced', week: 7, semester: 2,
+      title: 'MS Advanced Week 7: Scale Prefixes, Compound-Complex & Vertical Farms',
+      packetTitle: 'Reading Practice: Advanced Week 7',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.8-9',
+      summary: 'Zone 2 number & scale prefixes, compound-complex syntax with visual clause tagging & paragraph editing, two-passage paired synthesis on vertical farming with reflection, and Fresh Water Maze.',
+      morphSet: 'morph_s2_z2_num_scale', morphLabel: 'Number & Scale Prefixes',
+      gramUnit: 'gram_s2_z2_compound_complex', gramLabel: 'Compound-Complex Balance',
+      compId: 'comp_pair_ms_vertical_farms', compLabel: 'Vertical Farms vs. Soil (Paired Texts)', includeReflect: true,
+      mazeId: 'g6_8_fresh_water', mazeLabel: 'Fresh Water',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t3_w8', track: 'ms_advanced', week: 8, semester: 2,
+      title: 'MS Advanced Week 8: Verb/Noun Suffixes, Colons/Dashes & Teen Sleep',
+      packetTitle: 'Reading Practice: Advanced Week 8',
+      standards: 'CCSS L.6-8.2 · L.6-8.4 · RI.6-8.1-6',
+      summary: 'Zone 2 verb- and noun-forming suffixes, colons, em dashes & parenthetical punctuation with paragraph editing, Why Teenagers Need More Sleep with reflection, and Muscles & Bones Maze.',
+      morphSet: 'morph_s2_z2_verb_noun_suf', morphLabel: 'Verb & Noun Suffixes',
+      gramUnit: 'gram_s2_z2_colon_dash', gramLabel: 'Colons, Dashes & Parentheticals',
+      compId: 'comp_ms_teen_sleep', compLabel: 'Why Teenagers Need More Sleep (Info)', includeReflect: true,
+      mazeId: 'g6_8_muscles_bones', mazeLabel: 'Muscles & Bones',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t3_w9', track: 'ms_advanced', week: 9, semester: 2,
+      title: 'MS Advanced Week 9: Adjective Shifts, Participles & Urban Wilderness',
+      packetTitle: 'Reading Practice: Advanced Week 9',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.8-9',
+      summary: 'Zone 2 adjective base shifts, participial phrases & appositives with clause tagging, two-passage paired synthesis on wildlife corridors vs. forest reserves, and Invasive Species Maze.',
+      morphSet: 'morph_s2_z2_adj_shifts', morphLabel: 'Adjective Suffixes & Shifts',
+      gramUnit: 'gram_s2_z2_participial', gramLabel: 'Participial Phrases & Appositives',
+      compId: 'comp_pair_ms_urban_wilderness', compLabel: 'Wildlife Corridors (Paired Texts)', includeReflect: true,
+      mazeId: 'g6_8_invasive_species', mazeLabel: 'Invasive Species',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t3_w10', track: 'ms_advanced', week: 10, semester: 2,
+      title: 'MS Advanced Week 10: Directional Prefixes, Active Voice & Earthquakes',
+      packetTitle: 'Reading Practice: Advanced Week 10',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.1-6',
+      summary: 'Zone 2 directional prefixes, active voice & concise revision with paragraph editing, How Scientists Measure Earthquakes with synthesis reflection, and River Canyons Maze.',
+      morphSet: 'morph_s2_z2_dir_prefixes', morphLabel: 'Directional Prefixes',
+      gramUnit: 'gram_s2_z2_active_concise', gramLabel: 'Active Voice & Concise Revision',
+      compId: 'comp_ms_measuring_quakes', compLabel: 'Measuring Earthquakes (Info)', includeReflect: true,
+      mazeId: 'g6_8_river_canyons', mazeLabel: 'River Canyons',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t3_w11', track: 'ms_advanced', week: 11, semester: 2,
+      title: 'MS Advanced Week 11: Suffix Transfer, Colons/Dashes & Payload Seven',
+      packetTitle: 'Reading Practice: Advanced Week 11',
+      standards: 'CCSS L.6-8.2 · L.6-8.4 · RL.6-8.1-6',
+      summary: 'Zone 2 verb/noun suffix transfer and rhetorical dashes paired with Payload Seven literary narrative + plot organizer and Weather Forecasts Maze.',
+      morphSet: 'morph_s2_z2_verb_noun_suf', morphLabel: 'Suffix Family Transfer',
+      gramUnit: 'gram_s2_z2_colon_dash', gramLabel: 'Rhetorical Punctuation Spiral',
+      compId: 'comp_lit_ms_weather_balloon', compLabel: 'Payload Seven (Literary)', includeReflect: true,
+      mazeId: 'g6_8_weather_forecasts', mazeLabel: 'Weather Forecasts',
+    }),
+    makeMsWeeklyPack({
+      id: 'oer_ms_t3_w12', track: 'ms_advanced', week: 12, semester: 2,
+      title: 'MS Advanced Week 12: Semester 2 Capstone, Concise Editing & Libraries',
+      packetTitle: 'Reading Practice: Advanced Week 12',
+      standards: 'CCSS L.6-8.1 · L.6-8.4 · RI.6-8.8-9',
+      summary: 'Semester 2 Middle School capstone combining Zone 2 adjective shifts, concise active paragraph editing & clause tagging, two-passage paired synthesis on school libraries, and Paper Making Maze.',
+      morphSet: 'morph_s2_z2_adj_shifts', morphLabel: 'Academic Affix Capstone',
+      gramUnit: 'gram_s2_z2_active_concise', gramLabel: 'Concise Revision Capstone',
+      compId: 'comp_pair_ms_school_libraries', compLabel: 'Print vs. Digital Libraries (Paired Texts)', includeReflect: true,
+      mazeId: 'g6_8_paper_making', mazeLabel: 'How Paper Is Made',
+    }),
+  ];
+
+  var MS_READING_PACKS = [HS_READING_PLACEMENT].concat(MS_READING_UNITS);
 
   function clone(v) {
     return JSON.parse(JSON.stringify(v));
@@ -1879,6 +2908,12 @@
   function packById(id) {
     for (var i = 0; i < PACKS.length; i++) {
       if (PACKS[i].id === id) return PACKS[i];
+    }
+    for (var j = 0; j < HS_READING_PACKS.length; j++) {
+      if (HS_READING_PACKS[j].id === id) return HS_READING_PACKS[j];
+    }
+    for (var k = 0; k < MS_READING_PACKS.length; k++) {
+      if (MS_READING_PACKS[k].id === id) return MS_READING_PACKS[k];
     }
     return null;
   }
@@ -2011,6 +3046,10 @@
       lifeSkills: g.lifeSkills || root.AlloPacketLifeSkills || null,
       aac: g.aac || root.AlloPacketAac || null,
       sel: g.sel || root.AlloPacketSel || null,
+      morphology: g.morphology || root.AlloPacketMorphology || null,
+      comprehension: g.comprehension || root.AlloPacketComprehension || null,
+      grammar: g.grammar || root.AlloPacketGrammar || null,
+      hsPlacement: g.hsPlacement || root.AlloPacketHsPlacement || null,
       playlist: g.playlist || root.AlloPacketPlaylist || null,
     };
   }
@@ -2255,6 +3294,14 @@
         loader: deps.loader,
         stationBilingual: deps.stationBilingual,
       }));
+    } else if (kind === 'hs_placement') {
+      if (!deps.hsPlacement || typeof deps.hsPlacement.buildHtml !== 'function') {
+        throw new Error('HS Reading Placement Check builder is not loaded.');
+      }
+      res = deps.hsPlacement.buildHtml(Object.assign({}, cfg, {
+        loader: deps.loader,
+        stationBilingual: deps.stationBilingual,
+      }));
     } else if (kind === 'playlist') {
       if (!deps.playlist) throw new Error('Unit Playlist builder is not loaded.');
       res = deps.playlist.buildPlaylistPacket(Object.assign({}, cfg, {
@@ -2267,6 +3314,9 @@
           stemLab: deps.stemLab,
           lifeSkills: deps.lifeSkills,
           sel: deps.sel,
+          morphology: deps.morphology,
+          comprehension: deps.comprehension,
+          grammar: deps.grammar,
         },
         stationBilingual: deps.stationBilingual,
       }));
@@ -2286,17 +3336,244 @@
     };
   }
 
+  function hsTrackById(trackId) {
+    var key = String(trackId || '').trim().toLowerCase();
+    for (var i = 0; i < HS_READING_TRACKS.length; i++) {
+      if (HS_READING_TRACKS[i].id === key) return HS_READING_TRACKS[i];
+    }
+    return null;
+  }
+
+  function buildHsTrackStartHere(track, fileList, semester) {
+    var sem = Number(semester) === 2 ? 2 : 1;
+    var wkRange = sem === 2 ? '07 through 12' : '01 through 06';
+    var semLabel = sem === 2 ? 'Semester 2 (Weeks 7-12)' : 'Semester 1 (Weeks 1-6)';
+    var lines = [
+      'AlloFlow Packets - Self-Paced High School Reading Routine (' + semLabel + ')',
+      '=========================================================================',
+      '',
+      'Selected Track: ' + track.label + ' - ' + semLabel,
+      track.summary,
+      '',
+      'IMPORTANT NOTE (Informal Practice):',
+      '- These files are free, offline practice and informal progress checks.',
+      '- They are NOT a standardized test, diagnostic tool, or school-grade placement exam.',
+      '- Zero AI, zero accounts, zero cookies, and zero internet connections inside every file.',
+      '',
+      'HOW TO RUN YOUR WEEKLY ROUTINE (3 to 4 sessions per week, 15-20 minutes each):',
+      '1. Start with 00-HS-Reading-Placement-Check.html (about 10-15 minutes).',
+      '   At the end, read your independent track suggestion for each of the 3 strands:',
+      '   - Word Study (multisyllabic decoding & morphology)',
+      '   - Grammar & Academic Syntax',
+      '   - Guided Reading Comprehension',
+      '   Note: If the summary card recommends a quick decoding check, visit packets-cat.html',
+      '   (Word Reading Check) or ask a teacher/tutor to check foundational phonics patterns first.',
+      '2. Work through one Weekly Packet per week (' + wkRange + ' below).',
+      '   Each weekly HTML file contains 4 stages in one offline player:',
+      '   Stage 1: Word Study & Morphology (peel word parts, build meanings, sort syllables)',
+      '   Stage 2: Grammar & Academic Syntax (spot clauses, build sentences, paragraph editing & clause tagging)',
+      '   Stage 3: Guided Reading Comprehension (numbered paragraphs, click-a-sentence evidence, graphic organizers)',
+      '   Stage 4: Maze Reading Fluency Practice (context meaning checks)',
+      '3. Save your results file (.csv) at the end of each week using "Save my work".',
+      '   Drop your saved CSV files on packets-my-progress.html ("My Reading Progress")',
+      '   to view your own 3-strand progress bars, weekly goal ring, and next steps locally, or on',
+      '   packets-results.html ("Add up results") to share progress with a teacher or family.',
+      '4. When to move up a track:',
+      '   - 85%+ first-try accuracy with few hints -> ready to advance to the next week or track.',
+      '   - 65%-84% or frequent look-back/rule hints -> build extra parallel practice in',
+      '     packets-morphology.html, packets-grammar.html, or packets-comprehension.html.',
+      '   - Under 65% -> slow down, use Read Aloud and the rule/look-back hints, and pair',
+      '     with a teacher or study partner on live lessons when available.',
+      '',
+      'FILES INCLUDED IN THIS 6-WEEK BUNDLE (' + semLabel + '):',
+    ];
+    (fileList || []).forEach(function (entry, idx) {
+      lines.push((idx + 1) + '. ' + entry.fileName + ' - ' + entry.title);
+    });
+    lines.push('');
+    lines.push('Tip: Open any .html file directly in Chrome, Edge, Safari, or Firefox (no Wi-Fi needed).');
+    lines.push('On a phone or tablet, load the file using packets-open.html.');
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function buildHsTrackZip(trackId, zipApi, depsInput, opts) {
+    var track = hsTrackById(trackId);
+    if (!track) throw new Error('Unknown High School Reading track: ' + trackId);
+    var zApi = zipApi || root.AlloPacketZip || null;
+    if (!zApi || typeof zApi.create !== 'function') {
+      throw new Error('ZIP bundler (AlloPacketZip) is not loaded.');
+    }
+    var sem = (opts && Number(opts.semester) === 2) ? 2 : 1;
+    var unitIds = sem === 2
+      ? (Array.isArray(track.sem2PackIds) ? track.sem2PackIds : track.packIds.slice(6, 12))
+      : (Array.isArray(track.sem1PackIds) ? track.sem1PackIds : track.packIds.slice(0, 6));
+    var weekOffset = sem === 2 ? 7 : 1;
+
+    var zip = zApi.create();
+    var fileList = [];
+
+    var placeBuilt = buildPackFile(HS_READING_PLACEMENT, depsInput);
+    var placeName = '00-HS-Reading-Placement-Check.html';
+    zip.add(placeName, placeBuilt.html);
+    fileList.push({ fileName: placeName, packId: HS_READING_PLACEMENT.id, title: HS_READING_PLACEMENT.title });
+
+    unitIds.forEach(function (pid, idx) {
+      var pack = packById(pid);
+      if (!pack) throw new Error('Missing HS Reading unit pack: ' + pid);
+      var built = buildPackFile(pack, depsInput);
+      var num = idx + weekOffset;
+      var prefix = (num < 10 ? '0' : '') + num + '-Week-' + num + '-';
+      var slug = pack.id.replace(/^oer_hs_/, '').replace(/_/g, '-');
+      var fileName = prefix + slug + '.html';
+      zip.add(fileName, built.html);
+      fileList.push({ fileName: fileName, packId: pack.id, title: pack.title });
+    });
+
+    var startHere = buildHsTrackStartHere(track, fileList, sem);
+    zip.add('START_HERE.txt', startHere);
+    var parts = zip.finish();
+    var zipSuffix = sem === 2 ? '-sem2-weeks-7-12.zip' : '-6-weeks.zip';
+    return {
+      track: track,
+      semester: sem,
+      zipName: 'alloflow-hs-reading-track-' + track.trackNum + '-' + track.id + zipSuffix,
+      parts: parts,
+      bytes: zip.bytes,
+      files: fileList,
+      startHere: startHere,
+    };
+  }
+
+  function msTrackById(trackId) {
+    var key = String(trackId || '').trim().toLowerCase();
+    for (var i = 0; i < MS_READING_TRACKS.length; i++) {
+      if (MS_READING_TRACKS[i].id === key) return MS_READING_TRACKS[i];
+    }
+    return null;
+  }
+
+  function buildMsTrackStartHere(track, fileList, semester) {
+    var sem = Number(semester) === 2 ? 2 : 1;
+    var wkRange = sem === 2 ? '07 through 12' : '01 through 06';
+    var semLabel = sem === 2 ? 'Semester 2 (Weeks 7-12)' : 'Semester 1 (Weeks 1-6)';
+    var lines = [
+      'AlloFlow Packets - Self-Paced Middle School Reading Routine (Grades 6-8, ' + semLabel + ')',
+      '==========================================================================================',
+      '',
+      'Selected Track: ' + track.label + ' - ' + semLabel,
+      track.summary,
+      '',
+      'IMPORTANT NOTE (Informal Practice):',
+      '- These files are free, offline practice and informal progress checks.',
+      '- They are NOT a standardized test, diagnostic tool, or school-grade placement exam.',
+      '- Zero AI, zero accounts, zero cookies, and zero internet connections inside every file.',
+      '',
+      'HOW TO RUN YOUR WEEKLY ROUTINE (3 to 4 sessions per week, 15-20 minutes each):',
+      '1. Start with 00-Reading-Placement-Check.html (about 10-15 minutes).',
+      '   At the end, read your independent track suggestion for each of the 3 strands:',
+      '   - Word Study (multisyllabic decoding & morphology)',
+      '   - Grammar & Academic Syntax',
+      '   - Guided Reading Comprehension',
+      '   Note: If the summary card recommends a quick decoding check, visit packets-cat.html',
+      '   (Word Reading Check) or ask a teacher/tutor to check foundational phonics patterns first.',
+      '2. Work through one Weekly Packet per week (' + wkRange + ' below).',
+      '   Each weekly HTML file contains 4 stages in one offline player:',
+      '   Stage 1: Word Study & Morphology (peel word parts, build meanings, sort syllables)',
+      '   Stage 2: Grammar & Academic Syntax (spot clauses, build sentences, paragraph editing & clause tagging)',
+      '   Stage 3: Guided Reading Comprehension (numbered paragraphs, click-a-sentence evidence, graphic organizers)',
+      '   Stage 4: Maze Reading Fluency Practice (context meaning checks)',
+      '3. Save your results file (.csv) at the end of each week using "Save my work".',
+      '   Drop your saved CSV files on packets-my-progress.html ("My Reading Progress")',
+      '   to view your own 3-strand progress bars, weekly goal ring, and next steps locally, or on',
+      '   packets-results.html ("Add up results") to share progress with a teacher or family.',
+      '4. When to move up a track:',
+      '   - 85%+ first-try accuracy with few hints -> ready to advance to the next week or track.',
+      '   - 65%-84% or frequent look-back/rule hints -> build extra parallel practice in',
+      '     packets-morphology.html, packets-grammar.html, or packets-comprehension.html.',
+      '   - Under 65% -> slow down, use Read Aloud and the rule/look-back hints, and pair',
+      '     with a teacher or study partner on live lessons when available.',
+      '',
+      'FILES INCLUDED IN THIS 6-WEEK BUNDLE (' + semLabel + '):',
+    ];
+    (fileList || []).forEach(function (entry, idx) {
+      lines.push((idx + 1) + '. ' + entry.fileName + ' - ' + entry.title);
+    });
+    lines.push('');
+    lines.push('Tip: Open any .html file directly in Chrome, Edge, Safari, or Firefox (no Wi-Fi needed).');
+    lines.push('On a phone or tablet, load the file using packets-open.html.');
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function buildMsTrackZip(trackId, zipApi, depsInput, opts) {
+    var track = msTrackById(trackId);
+    if (!track) throw new Error('Unknown Middle School Reading track: ' + trackId);
+    var zApi = zipApi || root.AlloPacketZip || null;
+    if (!zApi || typeof zApi.create !== 'function') {
+      throw new Error('ZIP bundler (AlloPacketZip) is not loaded.');
+    }
+    var sem = (opts && Number(opts.semester) === 2) ? 2 : 1;
+    var unitIds = sem === 2
+      ? (Array.isArray(track.sem2PackIds) ? track.sem2PackIds : track.packIds.slice(6, 12))
+      : (Array.isArray(track.sem1PackIds) ? track.sem1PackIds : track.packIds.slice(0, 6));
+    var weekOffset = sem === 2 ? 7 : 1;
+
+    var zip = zApi.create();
+    var fileList = [];
+
+    var placeBuilt = buildPackFile(HS_READING_PLACEMENT, depsInput);
+    var placeName = '00-Reading-Placement-Check.html';
+    zip.add(placeName, placeBuilt.html);
+    fileList.push({ fileName: placeName, packId: HS_READING_PLACEMENT.id, title: HS_READING_PLACEMENT.title });
+
+    unitIds.forEach(function (pid, idx) {
+      var pack = packById(pid);
+      if (!pack) throw new Error('Missing MS Reading unit pack: ' + pid);
+      var built = buildPackFile(pack, depsInput);
+      var num = idx + weekOffset;
+      var prefix = (num < 10 ? '0' : '') + num + '-Week-' + num + '-';
+      var slug = pack.id.replace(/^oer_ms_/, '').replace(/_/g, '-');
+      var fileName = prefix + slug + '.html';
+      zip.add(fileName, built.html);
+      fileList.push({ fileName: fileName, packId: pack.id, title: pack.title });
+    });
+
+    var startHere = buildMsTrackStartHere(track, fileList, sem);
+    zip.add('START_HERE.txt', startHere);
+    var parts = zip.finish();
+    var zipSuffix = sem === 2 ? '-sem2-weeks-7-12.zip' : '-6-weeks.zip';
+    return {
+      track: track,
+      semester: sem,
+      zipName: 'alloflow-ms-reading-track-' + track.trackNum + '-' + track.id.replace(/^ms_/, '') + zipSuffix,
+      parts: parts,
+      bytes: zip.bytes,
+      files: fileList,
+      startHere: startHere,
+    };
+  }
+
   var api = {
     VERSION: VERSION,
     SUBJECTS: SUBJECTS,
     GRADE_BANDS: GRADE_BANDS,
     FEATURES: FEATURES,
     PACKS: PACKS,
+    HS_READING_TRACKS: HS_READING_TRACKS,
+    HS_READING_PLACEMENT: HS_READING_PLACEMENT,
+    HS_READING_UNITS: HS_READING_UNITS,
+    HS_READING_PACKS: HS_READING_PACKS,
+    MS_READING_TRACKS: MS_READING_TRACKS,
+    MS_READING_UNITS: MS_READING_UNITS,
+    MS_READING_PACKS: MS_READING_PACKS,
     SCOPE_PATHWAYS: SCOPE_PATHWAYS,
     packById: packById,
+    hsTrackById: hsTrackById,
+    msTrackById: msTrackById,
     filterPacks: filterPacks,
     resolvePackGlossary: resolvePackGlossary,
     buildPackFile: buildPackFile,
+    buildHsTrackZip: buildHsTrackZip,
+    buildMsTrackZip: buildMsTrackZip,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

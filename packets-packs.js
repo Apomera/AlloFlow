@@ -11,6 +11,7 @@
   var activePreviewSession = null;
   var activePreviewUrl = '';
   var highlightedPackId = '';
+  var activeReadingBand = '9-12';
   // 2026-12-10: which packs have More options open. It survives a change of filter, "Show all details" fills it,
   // and a pack reached by its own link starts in it.
   var openPackIds = Object.create(null);
@@ -566,6 +567,37 @@
     }));
   }
 
+  function ensureHsReadingBuilders() {
+    var ua = (typeof navigator !== 'undefined' && navigator && navigator.userAgent) ? String(navigator.userAgent) : '';
+    if (/jsdom/i.test(ua)) return null;
+    var readyAll = !!(window.AlloPacketMorphology && window.AlloPacketComprehension && window.AlloPacketGrammar && window.AlloPacketHsPlacement);
+    if (readyAll) return null;
+    var loadSeq = function (bankSrc, bankAttr, bankCheck, builderSrc, builderAttr, builderCheck) {
+      return loadLocalScript(bankSrc, bankAttr, bankCheck).then(function () {
+        return loadLocalScript(builderSrc, builderAttr, builderCheck);
+      });
+    };
+    return Promise.all([
+      loadSeq('packets_morphology_bank.js', 'data-allo-morph-bank', function () { return !!window.AlloMorphologyBank; },
+        'packet_morphology_builder.js', 'data-allo-morph-builder', function () { return !!window.AlloPacketMorphology; }),
+      loadSeq('packets_comp_passages.js', 'data-allo-comp-bank', function () { return !!window.AlloCompPassages; },
+        'packet_comprehension_builder.js', 'data-allo-comp-builder', function () { return !!window.AlloPacketComprehension; }),
+      loadSeq('packets_grammar_bank.js', 'data-allo-gram-bank', function () { return !!window.AlloGrammarBank; },
+        'packet_grammar_builder.js', 'data-allo-gram-builder', function () { return !!window.AlloPacketGrammar; }),
+      loadLocalScript('packet_hs_placement_builder.js', 'data-allo-hs-place', function () { return !!window.AlloPacketHsPlacement; }),
+    ]);
+  }
+
+  function packNeedsHsBuilders(pack) {
+    if (!pack) return false;
+    if (pack.buildKind === 'hs_placement' || pack.hsTrack || pack.msTrack) return true;
+    var stages = pack.buildConfig && Array.isArray(pack.buildConfig.stages) ? pack.buildConfig.stages : [];
+    return stages.some(function (st) {
+      var a = String((st && st.activity) || '');
+      return /^(morph_|comp_|gram_)/.test(a);
+    });
+  }
+
   function ensureDocxTools() {
     var hasZip = function () {
       return !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
@@ -637,6 +669,10 @@
     return catalog.buildPackFile(packCopy, {
       loader: wrappedLoader,
       stationBilingual: window.AlloPacketStationBilingual || null,
+      morphology: window.AlloPacketMorphology || null,
+      comprehension: window.AlloPacketComprehension || null,
+      grammar: window.AlloPacketGrammar || null,
+      hsPlacement: window.AlloPacketHsPlacement || null,
     });
   }
 
@@ -2057,6 +2093,10 @@
         if ($('f-subject')) $('f-subject').value = 'All';
         if ($('f-grade')) $('f-grade').value = pw.gradeBand;
         if ($('f-search')) $('f-search').value = '';
+        if (pw.isMsReadingPathway || pw.isHsReadingPathway) {
+          activeReadingBand = pw.isMsReadingPathway ? '6-8' : '9-12';
+          drawHsReadingPathway();
+        }
         drawFeaturePills();
         drawGrid();
         showStatus('Filtered starter library to suggested ' + pw.label + ' pathway (student files stay grade-label free).');
@@ -2085,6 +2125,224 @@
       card.appendChild(row);
       grid.appendChild(card);
     });
+    drawHsReadingPathway();
+  }
+
+  function downloadHsTrackZip(trackId, semester) {
+    var sem = Number(semester) === 2 ? 2 : 1;
+    var wkText = sem === 2 ? 'Weeks 7 to 12' : 'Weeks 1 to 6';
+    var run = function () {
+      try {
+        if (!catalog || typeof catalog.buildHsTrackZip !== 'function') {
+          showStatus('High School Reading track bundler is not loaded.');
+          return;
+        }
+        var zipApi = window.AlloPacketZip;
+        if (!zipApi || typeof zipApi.create !== 'function') {
+          showStatus('ZIP bundler did not load. Download individual weekly files below.');
+          return;
+        }
+        var res = catalog.buildHsTrackZip(trackId, zipApi, {
+          loader: window.AlloWordSoundsTakeHome || null,
+          stationBilingual: window.AlloPacketStationBilingual || null,
+          morphology: window.AlloPacketMorphology || null,
+          comprehension: window.AlloPacketComprehension || null,
+          grammar: window.AlloPacketGrammar || null,
+          hsPlacement: window.AlloPacketHsPlacement || null,
+        }, { semester: sem });
+        downloadBlob(new Blob(res.parts, { type: 'application/zip' }), res.zipName);
+        showStatus('Saved ' + res.zipName + ' (' + fileSize(res.bytes) + ') with the 3-Strand Placement Check, ' + wkText + ', and START_HERE.txt.');
+      } catch (err) {
+        showStatus((err && err.message) || 'Could not build that 6-week reading bundle.');
+      }
+    };
+    var wait = ensureHsReadingBuilders();
+    if (wait) { showStatus('Loading High School Reading builders for your Semester ' + sem + ' bundle...'); wait.then(run); }
+    else run();
+  }
+
+  function downloadMsTrackZip(trackId, semester) {
+    var sem = Number(semester) === 2 ? 2 : 1;
+    var wkText = sem === 2 ? 'Weeks 7 to 12' : 'Weeks 1 to 6';
+    var run = function () {
+      try {
+        if (!catalog || typeof catalog.buildMsTrackZip !== 'function') {
+          showStatus('Middle School Reading track bundler is not loaded.');
+          return;
+        }
+        var zipApi = window.AlloPacketZip;
+        if (!zipApi || typeof zipApi.create !== 'function') {
+          showStatus('ZIP bundler did not load. Download individual weekly files below.');
+          return;
+        }
+        var res = catalog.buildMsTrackZip(trackId, zipApi, {
+          loader: window.AlloWordSoundsTakeHome || null,
+          stationBilingual: window.AlloPacketStationBilingual || null,
+          morphology: window.AlloPacketMorphology || null,
+          comprehension: window.AlloPacketComprehension || null,
+          grammar: window.AlloPacketGrammar || null,
+          hsPlacement: window.AlloPacketHsPlacement || null,
+        }, { semester: sem });
+        downloadBlob(new Blob(res.parts, { type: 'application/zip' }), res.zipName);
+        showStatus('Saved ' + res.zipName + ' (' + fileSize(res.bytes) + ') with the 3-Strand Placement Check, ' + wkText + ', and START_HERE.txt.');
+      } catch (err) {
+        showStatus((err && err.message) || 'Could not build that 6-week reading bundle.');
+      }
+    };
+    var wait = ensureHsReadingBuilders();
+    if (wait) { showStatus('Loading Middle School Reading builders for your Semester ' + sem + ' bundle...'); wait.then(run); }
+    else run();
+  }
+
+  function drawHsReadingPathway() {
+    var body = document.querySelector('#scope-pathways .scope-panel-body');
+    if (!body || !catalog || !Array.isArray(catalog.HS_READING_TRACKS) || !catalog.HS_READING_PLACEMENT) return;
+    var existing = $('hs-reading-pathway');
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+
+    var hasMs = Array.isArray(catalog.MS_READING_TRACKS) && catalog.MS_READING_TRACKS.length > 0;
+    var isMs = hasMs && activeReadingBand === '6-8';
+    var tracks = isMs ? catalog.MS_READING_TRACKS : catalog.HS_READING_TRACKS;
+
+    var panel = el('section', 'hs-reading-panel');
+    panel.id = 'hs-reading-pathway';
+    panel.setAttribute('aria-labelledby', 'hs-reading-title');
+    panel.setAttribute('data-reading-band-active', isMs ? '6-8' : '9-12');
+
+    var head = el('div', 'hs-reading-head');
+    var headingText = isMs
+      ? 'Self-Paced Middle School Reading Pathway (Grades 6\u20138, 3 Tracks \u00d7 12 Weeks)'
+      : 'Self-Paced High School Reading Pathway (Grades 9\u201312, 3 Tracks \u00d7 12 Weeks)';
+    var title = el('h3', 'hs-reading-title', headingText);
+    title.id = 'hs-reading-title';
+    head.appendChild(title);
+    head.appendChild(el('p', 'hs-reading-note', 'Informal practice and starting check \u2014 not a standardized test. Every file runs offline with zero AI and no accounts. Student screens stay grade-label free.'));
+
+    if (hasMs) {
+      var switcher = el('div', 'hs-band-switch');
+      switcher.setAttribute('role', 'group');
+      switcher.setAttribute('aria-label', 'Choose reading pathway grade band');
+      [
+        { band: '6-8', label: 'Middle School (Grades 6\u20138)' },
+        { band: '9-12', label: 'High School (Grades 9\u201312)' },
+      ].forEach(function (opt) {
+        var bBtn = el('button', 'hs-band-btn', opt.label);
+        bBtn.type = 'button';
+        bBtn.setAttribute('data-reading-band', opt.band);
+        bBtn.setAttribute('aria-pressed', (isMs ? '6-8' : '9-12') === opt.band ? 'true' : 'false');
+        bBtn.addEventListener('click', function () {
+          if (activeReadingBand === opt.band) return;
+          activeReadingBand = opt.band;
+          drawHsReadingPathway();
+          var targetBtn = document.querySelector('#hs-reading-pathway [data-reading-band="' + opt.band + '"]');
+          if (targetBtn && typeof targetBtn.focus === 'function') {
+            try { targetBtn.focus(); } catch (_) {}
+          }
+          showStatus(opt.band === '6-8'
+            ? 'Switched to Self-Paced Middle School Reading Pathway (Grades 6-8).'
+            : 'Switched to Self-Paced High School Reading Pathway (Grades 9-12).');
+        });
+        switcher.appendChild(bBtn);
+      });
+      head.appendChild(switcher);
+    }
+    panel.appendChild(head);
+
+    var step1 = el('div', 'hs-reading-step');
+    step1.appendChild(el('p', 'hs-step-title', 'Step 1: Take the 3-Strand Reading Placement Check (~10\u201315 min)'));
+    step1.appendChild(el('p', 'hs-step-desc', 'Samples Word Study (8), Grammar & Syntax (8), and Guided Comprehension (8) to suggest an independent starting track for each strand.'));
+    var s1Row = el('div', 'pathway-actions');
+    var placePack = catalog.HS_READING_PLACEMENT;
+    var placeDl = el('button', 'btn btn-primary btn-small', 'Download Placement Check (.html)');
+    placeDl.type = 'button';
+    placeDl.setAttribute('data-hs-placement-download', placePack.id);
+    placeDl.addEventListener('click', function () { downloadPack(placePack); });
+    s1Row.appendChild(placeDl);
+    var placeTry = el('button', 'btn btn-small', 'Try Placement Check');
+    placeTry.type = 'button';
+    placeTry.setAttribute('data-hs-placement-try', placePack.id);
+    placeTry.addEventListener('click', function () { previewPack(placePack); });
+    s1Row.appendChild(placeTry);
+    var catLink = el('a', 'btn btn-small', 'Word Reading Check (decoding screen)');
+    catLink.href = 'packets-cat.html';
+    s1Row.appendChild(catLink);
+    var progressLink = el('a', 'btn btn-small', 'Track My Reading Progress');
+    progressLink.href = 'packets-my-progress.html';
+    s1Row.appendChild(progressLink);
+    step1.appendChild(s1Row);
+    panel.appendChild(step1);
+
+    var tracksWrap = el('div', 'hs-tracks-grid');
+    tracks.forEach(function (track) {
+      var tCard = el('article', 'hs-track-card');
+      tCard.setAttribute(isMs ? 'data-ms-track' : 'data-hs-track', track.id);
+      tCard.appendChild(el('h4', 'hs-track-title', track.label));
+      tCard.appendChild(el('p', 'hs-track-summary', track.summary));
+
+      var tActions = el('div', 'pathway-actions hs-track-zips');
+      var zipBtn = el('button', 'btn btn-primary btn-small', 'Semester 1 Bundle (Weeks 1\u20136 .zip)');
+      zipBtn.type = 'button';
+      zipBtn.setAttribute(isMs ? 'data-ms-track-zip' : 'data-hs-track-zip', track.id);
+      zipBtn.addEventListener('click', function () {
+        if (isMs) downloadMsTrackZip(track.id, 1);
+        else downloadHsTrackZip(track.id, 1);
+      });
+      tActions.appendChild(zipBtn);
+
+      var sem2Ids = Array.isArray(track.sem2PackIds) ? track.sem2PackIds : [];
+      if (sem2Ids.length) {
+        var zipBtn2 = el('button', 'btn btn-small', 'Semester 2 Bundle (Weeks 7\u201312 .zip)');
+        zipBtn2.type = 'button';
+        zipBtn2.setAttribute(isMs ? 'data-ms-track-zip-s2' : 'data-hs-track-zip-s2', track.id);
+        zipBtn2.addEventListener('click', function () {
+          if (isMs) downloadMsTrackZip(track.id, 2);
+          else downloadHsTrackZip(track.id, 2);
+        });
+        tActions.appendChild(zipBtn2);
+      }
+      tCard.appendChild(tActions);
+
+      var renderWeekFold = function (summaryText, ids, semNum) {
+        if (!Array.isArray(ids) || !ids.length) return;
+        var weeksFold = el('details', 'hs-weeks-fold');
+        weeksFold.setAttribute('data-semester-fold', String(semNum));
+        weeksFold.appendChild(el('summary', '', summaryText));
+        var ul = el('ul', 'hs-weeks-list');
+        ids.forEach(function (pid) {
+          var unit = catalog.packById(pid);
+          if (!unit) return;
+          var li = el('li', 'hs-week-item');
+          li.appendChild(el('span', 'hs-week-name', unit.title));
+          var wBtns = el('span', 'hs-week-actions');
+          var dlW = el('button', 'btn btn-small', 'Download');
+          dlW.type = 'button';
+          dlW.setAttribute('aria-label', 'Download ' + unit.title);
+          dlW.setAttribute(isMs ? 'data-ms-unit-download' : 'data-hs-unit-download', unit.id);
+          dlW.setAttribute('data-unit-semester', String(semNum));
+          dlW.addEventListener('click', function () { downloadPack(unit); });
+          var tryW = el('button', 'btn btn-text btn-small', 'Try');
+          tryW.type = 'button';
+          tryW.setAttribute('aria-label', 'Try ' + unit.title);
+          tryW.setAttribute(isMs ? 'data-ms-unit-try' : 'data-hs-unit-try', unit.id);
+          tryW.addEventListener('click', function () { previewPack(unit); });
+          wBtns.appendChild(dlW);
+          wBtns.appendChild(tryW);
+          li.appendChild(wBtns);
+          ul.appendChild(li);
+        });
+        weeksFold.appendChild(ul);
+        tCard.appendChild(weeksFold);
+      };
+
+      var sem1Ids = Array.isArray(track.sem1PackIds) ? track.sem1PackIds : track.packIds;
+      renderWeekFold('Semester 1 weekly files (Weeks 1\u20136)', sem1Ids, 1);
+      if (sem2Ids.length) {
+        renderWeekFold('Semester 2 weekly files (Weeks 7\u201312)', sem2Ids, 2);
+      }
+      tracksWrap.appendChild(tCard);
+    });
+    panel.appendChild(tracksWrap);
+    body.appendChild(panel);
   }
 
   var QUICK_GOALS = [
@@ -2245,6 +2503,7 @@
     var nextFeatures = [];
     var nextQuery = '';
     var nextPack = '';
+    var nextPath = '';
     raw.split('&').forEach(function (pair) {
       var eq = pair.indexOf('=');
       if (eq <= 0) return;
@@ -2252,8 +2511,11 @@
       var val = '';
       try { val = decodeURIComponent(pair.slice(eq + 1).replace(/\+/g, ' ')).trim(); } catch (_) { val = ''; }
       if (!val) return;
-      if (key === 'pack') {
-        var found = catalog.PACKS.filter(function (p) { return p.id === val; })[0];
+      if (key === 'path' || key === 'pathway') {
+        var matchedPw = (catalog.SCOPE_PATHWAYS || []).filter(function (pw) { return pw.id === val; })[0];
+        if (matchedPw) { nextPath = matchedPw.id; applied = true; }
+      } else if (key === 'pack') {
+        var found = catalog.packById ? catalog.packById(val) : catalog.PACKS.filter(function (p) { return p.id === val; })[0];
         if (found) { nextPack = found.id; applied = true; }
       } else if (key === 'subject' && catalog.SUBJECTS.indexOf(val) >= 0) { nextSubject = val; applied = true; }
       else if (key === 'grade' && catalog.GRADE_BANDS.indexOf(val) >= 0) { nextGrade = val; applied = true; }
@@ -2286,6 +2548,32 @@
     if ($('f-subject')) $('f-subject').value = nextSubject;
     if ($('f-grade')) $('f-grade').value = nextGrade;
     if ($('f-search')) $('f-search').value = nextQuery;
+    if (nextPath) {
+      var scopeDetails = $('scope-pathways');
+      if (scopeDetails) scopeDetails.open = true;
+      var matched = (catalog.SCOPE_PATHWAYS || []).filter(function (pw) { return pw.id === nextPath; })[0];
+      if (matched && (matched.id === 'path_912_reading' || matched.id === 'path_68_reading')) {
+        var isMsPath = matched.id === 'path_68_reading';
+        activeReadingBand = isMsPath ? '6-8' : '9-12';
+        filters.gradeBand = activeReadingBand;
+        if ($('f-grade')) $('f-grade').value = activeReadingBand;
+        showStatus(isMsPath
+          ? 'Opened Self-Paced Middle School Reading Pathway (Grades 6-8). Start with the 3-Strand Placement Check, then download your 6-week track bundle.'
+          : 'Opened Self-Paced High School Reading Pathway. Start with the 3-Strand Placement Check, then download your 6-week track bundle.');
+        if (typeof window.setTimeout === 'function') {
+          window.setTimeout(function () {
+            var hsNode = $('hs-reading-pathway');
+            if (hsNode && typeof hsNode.scrollIntoView === 'function') {
+              try { hsNode.scrollIntoView({ block: 'start' }); } catch (_) {}
+            }
+          }, 0);
+        }
+      } else if (matched && matched.gradeBand) {
+        filters.gradeBand = matched.gradeBand;
+        if ($('f-grade')) $('f-grade').value = matched.gradeBand;
+        showStatus('Opened ' + matched.label + ' pathway.');
+      }
+    }
     return true;
   }
 
@@ -2350,8 +2638,8 @@
         showStatus((err && err.message) || 'Could not build that starter packet.');
       }
     };
-    var wait = ensureReadAloudClipsForKinds(pack && pack.buildKind);
-    if (wait) { showStatus('Loading pre-recorded Read aloud clips for "' + pack.title + '"...'); wait.then(run); }
+    var wait = packNeedsHsBuilders(pack) ? ensureHsReadingBuilders() : ensureReadAloudClipsForKinds(pack && pack.buildKind);
+    if (wait) { showStatus('Loading builders for "' + pack.title + '"...'); wait.then(run); }
     else run();
   }
 
@@ -2641,8 +2929,8 @@
         showStatus((err && err.message) || 'Could not open preview.');
       }
     };
-    var wait = ensureReadAloudClipsForKinds(pack && pack.buildKind);
-    if (wait) { showStatus('Loading pre-recorded Read aloud clips for "' + pack.title + '"...'); wait.then(run); }
+    var wait = packNeedsHsBuilders(pack) ? ensureHsReadingBuilders() : ensureReadAloudClipsForKinds(pack && pack.buildKind);
+    if (wait) { showStatus('Loading builders for "' + pack.title + '"...'); wait.then(run); }
     else run();
   }
 
@@ -3201,6 +3489,7 @@
     if (detailsBtn) detailsBtn.addEventListener('click', toggleAllDetails);
     window.addEventListener('hashchange', function () {
       if (applyHashFilters()) {
+        drawHsReadingPathway();
         drawFeaturePills();
         drawGrid();
       }
@@ -3225,6 +3514,8 @@
     packLitTeachAction: packLitTeachAction,
     packLessonBlockHref: packLessonBlockHref,
     packOfflineQuizHref: packOfflineQuizHref,
+    downloadHsTrackZip: downloadHsTrackZip,
+    downloadMsTrackZip: downloadMsTrackZip,
   };
   window.AlloPacketPacks = publicApi;
 
