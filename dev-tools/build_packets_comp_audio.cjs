@@ -244,13 +244,19 @@ async function recordShards(planned, opts) {
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await (await browser.newContext()).newPage();
+    page.on('pageerror', (e) => console.log('page error: ' + String(e && e.message || e).slice(0, 200)));
     await page.goto(base + 'packets-voice.html', { waitUntil: 'load' });
     await page.evaluate(pageRecorderHelpers);
     console.log('Loading Kokoro-82M voice runtime (about 88 MB from Hugging Face on first run)...');
-    const started = await page.evaluate(() => window.AlloPacketVoiceEngine.get()
-      .then(() => window.AlloPacketVoiceEngine.getMp3())
-      .then((mp3) => ({ ok: true, mp3: !!mp3 }), (e) => ({ ok: false, why: String(e && e.message || e) })));
-    if (!started.ok || !started.mp3) throw new Error('Kokoro voice runtime or MP3 encoder unavailable: ' + (started.why || 'missing mp3'));
+    let started = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      started = await page.evaluate(() => window.AlloPacketVoiceEngine.get()
+        .then(() => window.AlloPacketVoiceEngine.getMp3())
+        .then((mp3) => ({ ok: true, mp3: !!mp3 }), (e) => ({ ok: false, why: String(e && e.message || e) })));
+      if (started.ok && started.mp3) break;
+      console.log('  startup try ' + attempt + '/3 failed: ' + (started.why || 'missing mp3'));
+    }
+    if (!started || !started.ok || !started.mp3) throw new Error('Kokoro voice runtime or MP3 encoder unavailable: ' + ((started && started.why) || 'missing mp3'));
 
     const indexPath = path.join(ROOT, SHARD_DIR, 'index.json');
     let indexObj = { format: FORMAT, voice: VOICE, rate: RATE, kbps: KBPS, passages: {} };
@@ -258,7 +264,9 @@ async function recordShards(planned, opts) {
       try { indexObj = Object.assign(indexObj, JSON.parse(fs.readFileSync(indexPath, 'utf8'))); } catch (_) {}
     }
 
+    let pIdx = 0;
     for (const p of planned.passages) {
+      pIdx++;
       const shardRel = path.posix.join(SHARD_DIR, p.id + '.json');
       const shardAbs = path.join(ROOT, shardRel);
       let existing = null;
@@ -267,7 +275,9 @@ async function recordShards(planned, opts) {
       }
       const clips = {};
       const texts = {};
+      let cIdx = 0;
       for (const c of p.clips) {
+        cIdx++;
         if (existing && existing.clips && isAudioUri(existing.clips[c.key]) && existing.texts && existing.texts[c.key] === c.text) {
           clips[c.key] = existing.clips[c.key];
           texts[c.key] = c.text;
@@ -280,6 +290,9 @@ async function recordShards(planned, opts) {
         if (!isAudioUri(made.uri)) throw new Error('Invalid MP3 URI for ' + p.id + '/' + c.key);
         clips[c.key] = made.uri;
         texts[c.key] = c.text;
+        if (cIdx === 1 || cIdx % 5 === 0 || cIdx === p.clips.length) {
+          console.log('  [' + pIdx + '/' + planned.passages.length + ' ' + p.id + '] clip ' + cIdx + '/' + p.clips.length + ' (' + Math.round(made.bytes / 1024) + ' KB)');
+        }
       }
       const payload = JSON.stringify({
         format: FORMAT,
@@ -297,9 +310,10 @@ async function recordShards(planned, opts) {
         sentences: p.clips.length,
         bytes: Buffer.byteLength(payload),
       };
+      // Checkpoint index.json after each passage so long batch runs are cleanly resumable.
+      mirrorShardFile(path.posix.join(SHARD_DIR, 'index.json'), JSON.stringify(indexObj, null, 2));
       console.log('Wrote ' + shardRel + ' (' + p.clips.length + ' clips, ' + Math.round(Buffer.byteLength(payload) / 1024) + ' KB)');
     }
-    mirrorShardFile(path.posix.join(SHARD_DIR, 'index.json'), JSON.stringify(indexObj, null, 2));
     console.log('Updated ' + SHARD_DIR + '/index.json (' + Object.keys(indexObj.passages).length + ' passages).');
   } finally {
     await browser.close();
