@@ -374,6 +374,42 @@
     return list.length === 1 ? list[0] : '';
   }
 
+  var _gramShardPromises = Object.create(null);
+
+  function unitZoneOf(unitId) {
+    if (!bank || !Array.isArray(bank.UNITS)) return '';
+    for (var i = 0; i < bank.UNITS.length; i++) {
+      if (bank.UNITS[i] && bank.UNITS[i].id === unitId) return String(bank.UNITS[i].zone || '').toLowerCase();
+    }
+    return '';
+  }
+
+  function hasGramZoneAudio(zone) {
+    if (!zone) return true;
+    var store = window.AlloGramModelAudio;
+    if (!store || !store.units) return false;
+    if (store.loadedZones && store.loadedZones[zone]) return true;
+    if (store.items && Object.keys(store.units).length >= 24) return true;
+    return false;
+  }
+
+  function ensureGramZoneAudio(zone) {
+    var z = String(zone || '').toLowerCase();
+    if (!z || !/^(bridge|builder|advanced)$/.test(z) || hasGramZoneAudio(z)) {
+      return Promise.resolve(true);
+    }
+    if (_gramShardPromises[z]) return _gramShardPromises[z];
+    _gramShardPromises[z] = new Promise(function (resolve) {
+      var s = doc.createElement('script');
+      s.src = 'packets_gram_audio_shards/' + z + '.js';
+      s.async = true;
+      s.onload = function () { resolve(true); };
+      s.onerror = function () { resolve(false); };
+      (doc.head || doc.documentElement).appendChild(s);
+    });
+    return _gramShardPromises[z];
+  }
+
   function currentBuildOptions(overrideLearner) {
     var teacherCode = ($('f-teacher-code') && $('f-teacher-code').value || '').trim();
     return {
@@ -393,6 +429,9 @@
       paraAudio: (!usingCustom() && state.mode !== 'probe' && state.readAloud !== false && window.AlloGramModelAudio && window.AlloGramModelAudio.paragraphs)
         ? window.AlloGramModelAudio.paragraphs
         : null,
+      itemAudio: (!usingCustom() && state.mode !== 'probe' && state.readAloud !== false && window.AlloGramModelAudio && window.AlloGramModelAudio.items)
+        ? window.AlloGramModelAudio.items
+        : null,
       homeLanguages: state.homeLanguages.length ? state.homeLanguages.slice() : undefined,
       stationMode: state.stationMode,
       qrPublicKey: state.qrPublicKey.trim() || undefined,
@@ -407,6 +446,17 @@
     show('summary', false);
     show('save', false);
     show('try', false);
+    if (!usingCustom() && state.mode !== 'probe' && state.readAloud !== false) {
+      var needZone = unitZoneOf(state.unitId);
+      if (needZone && !hasGramZoneAudio(needZone)) {
+        ensureGramZoneAudio(needZone).then(function () { buildPacketNow(); });
+        return;
+      }
+    }
+    buildPacketNow();
+  }
+
+  function buildPacketNow() {
     try {
       var res = builder.buildHtml(currentBuildOptions());
       built = { html: res.html, fileName: res.fileName, itemCount: res.itemCount };
