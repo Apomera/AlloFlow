@@ -1,0 +1,796 @@
+// AlloFlow District Progress Hub — Self-Hosted SQLite Storage & Consolidated Analytics Engine.
+// Runs entirely on district infrastructure using Node's built-in node:sqlite (Node >= 22.5, zero npm runtime deps).
+// Supports:
+//   - Schools, classes, and students (optional pseudonymous-only mode; real student names never required)
+//   - Idempotent ingestion of standard alloflow-take-home-result (schemaVersion 3) sessions
+//   - Cross-device student Guided Reading Pathway backpacks + pending teacher overrides
+//   - Classroom dashboard: weekly active minutes vs target + skill-grouped "Needs 5-Min DI" clusters
+//   - School & District consolidated rollups + local RTI export rows
+//   - Immutable audit log + hard student deletion for district retention compliance
+'use strict';
+
+const { DatabaseSync } = require('node:sqlite');
+
+const DI_STUDIOS_BY_STEP = {
+  1: { href: 'packets-make.html#teach=1', label: 'Sound Skills DI Script' },
+  2: { href: 'packets-make.html#teach=1', label: 'Sound Blending DI Script' },
+  3: { href: 'packets-chain-teach.html', label: 'Word Chaining DI Script' },
+  4: { href: 'packets-chain-teach.html', label: 'Digraph Chaining DI Script' },
+  5: { href: 'packets-chain-teach.html', label: 'Blend Chaining DI Script' },
+  6: { href: 'packets-chain-teach.html', label: 'Silent-e Contrast DI Script' },
+  7: { href: 'packets-spelling-teach.html', label: 'Vowel Team Spelling DI Script' },
+  8: { href: 'packets-spelling-teach.html', label: 'Complex Patterns DI Script' },
+  9: { href: 'packets-morphology-teach.html', label: 'Syllable Split DI Script' },
+  10: { href: 'packets-morphology-teach.html', label: 'Morphology Peel DI Script' },
+};
+
+function cleanText(value, maxLen) {
+  return String(value == null ? '' : value)
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen || 120);
+}
+
+function cleanCode(value) {
+  return String(value == null ? '' : value)
+    .replace(/[^\w.-]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 48);
+}
+
+function isoNow(now) {
+  const d = now instanceof Date ? now : new Date();
+  return d.toISOString();
+}
+
+function parseStepFromSession(sessionObj) {
+  let maxStep = 0;
+  const items = Array.isArray(sessionObj && sessionObj.items) ? sessionObj.items : [];
+  for (const it of items) {
+    const raw = String(it.target || it.itemId || it.sound || it.missed_sound || it.missedSound || '');
+    const m = /step[_\s-]?(\d+)/i.exec(raw);
+    if (m) maxStep = Math.max(maxStep, Math.min(10, Number(m[1]) || 0));
+  }
+  if (sessionObj && sessionObj.score && sessionObj.score.measure === 'guided_pathway') {
+    maxStep = Math.max(maxStep, Math.min(10, Math.round(Number(sessionObj.score.value) || 0)));
+  }
+  const titleM = /step\s+(\d+)/i.exec(String((sessionObj && (sessionObj.lessonTitle || sessionObj.title)) || ''));
+  if (titleM) maxStep = Math.max(maxStep, Math.min(10, Number(titleM[1]) || 0));
+  return maxStep;
+}
+
+function extractNeedsTeacher(sessionObj) {
+  const out = [];
+  const seen = new Set();
+  const items = Array.isArray(sessionObj && sessionObj.items) ? sessionObj.items : [];
+  for (const it of items) {
+    const act = String(it.activity || '').toLowerCase();
+    const tk = String(it.teach_kind || it.teachKind || '').toLowerCase();
+    if (act !== 'pathway_needs_teacher' && tk !== 'needs_teacher') continue;
+    const raw = String(it.missed_sound || it.missedSound || it.target || it.itemId || it.sound || '');
+    const m = /step[_\s-]?(\d+)/i.exec(raw);
+    const step = m ? Math.max(1, Math.min(10, Number(m[1]) || 1)) : 1;
+    const skillCode = raw.replace(/^step[_\s-]?\d+[:_]?/i, '') || cleanCode(it.word || 'pattern');
+    const key = 'step' + step + ':' + skillCode;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      id: key,
+      step,
+      skillCode,
+      skillName: skillCode.replace(/_/g, ' '),
+      word: cleanText(it.word, 40),
+      l1Note: cleanText(it.l1_transfer || it.l1TransferNote || '', 180),
+    });
+  }
+  return out;
+}
+
+function diLinkForGroup(step, words) {
+  const s = Math.max(1, Math.min(10, Number(step) || 1));
+  const info = DI_STUDIOS_BY_STEP[s] || DI_STUDIOS_BY_STEP[3];
+  const uniqueWords = [...new Set((words || []).filter(Boolean))].slice(0, 10);
+  if (s > 2 && uniqueWords.length) {
+    return {
+      href: info.href + '#words=' + encodeURIComponent(uniqueWords.join(',')),
+      label: info.label,
+    };
+  }
+  return { href: info.href, label: info.label };
+}
+
+class DistrictHubStore {
+  constructor(dbPath, options = {}) {
+    this.dbPath = dbPath || ':memory:';
+    this.pseudonymousOnly = Boolean(options.pseudonymousOnly);
+    this.db = new DatabaseSync(this.dbPath);
+    this._initSchema();
+  }
+
+  _initSchema() {
+    this.db.exec(`
+      PRAGMA journal_mode = WAL;
+      PRAGMA foreign_keys = ON;
+
+      CREATE TABLE IF NOT EXISTS schools (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS classes (
+        id TEXT PRIMARY KEY,
+        school_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        teacher_id TEXT NOT NULL DEFAULT '',
+        grade_band TEXT NOT NULL DEFAULT 'K-5',
+        created_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS students (
+        code TEXT PRIMARY KEY,
+        school_id TEXT NOT NULL,
+        class_id TEXT NOT NULL,
+        display_alias TEXT NOT NULL DEFAULT '',
+        weekly_goal_min INTEGER NOT NULL DEFAULT 45,
+        initial_step INTEGER NOT NULL DEFAULT 1,
+        current_step INTEGER NOT NULL DEFAULT 1,
+        secondary_track TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS backpacks (
+        student_code TEXT PRIMARY KEY,
+        backpack_json TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS sessions (
+        session_id TEXT PRIMARY KEY,
+        student_code TEXT NOT NULL,
+        school_id TEXT NOT NULL DEFAULT '',
+        class_id TEXT NOT NULL DEFAULT '',
+        measure TEXT NOT NULL DEFAULT '',
+        title TEXT NOT NULL DEFAULT '',
+        started_local TEXT NOT NULL DEFAULT '',
+        finished_local TEXT NOT NULL DEFAULT '',
+        active_ms INTEGER NOT NULL DEFAULT 0,
+        items_total INTEGER NOT NULL DEFAULT 0,
+        items_first_try INTEGER NOT NULL DEFAULT 0,
+        items_correct INTEGER NOT NULL DEFAULT 0,
+        highest_step INTEGER NOT NULL DEFAULT 0,
+        needs_teacher_json TEXT NOT NULL DEFAULT '[]',
+        payload_json TEXT NOT NULL,
+        received_at TEXT NOT NULL
+      );
+
+      CREATE TABLE IF NOT EXISTS teacher_overrides (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        student_code TEXT NOT NULL,
+        actor_id TEXT NOT NULL,
+        action TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        applied_at TEXT NOT NULL DEFAULT ''
+      );
+
+      CREATE TABLE IF NOT EXISTS audit_log (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        actor_id TEXT NOT NULL,
+        role TEXT NOT NULL,
+        action TEXT NOT NULL,
+        target TEXT NOT NULL,
+        details_json TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_students_class ON students(class_id);
+      CREATE INDEX IF NOT EXISTS idx_students_school ON students(school_id);
+      CREATE INDEX IF NOT EXISTS idx_sessions_student ON sessions(student_code);
+      CREATE INDEX IF NOT EXISTS idx_sessions_class ON sessions(class_id);
+    `);
+  }
+
+  close() {
+    this.db.close();
+  }
+
+  logAudit(actorId, role, action, target, details = {}) {
+    this.db.prepare(
+      'INSERT INTO audit_log (actor_id, role, action, target, details_json, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+    ).run(
+      cleanText(actorId || 'system', 80),
+      cleanText(role || 'system', 32),
+      cleanText(action, 64),
+      cleanText(target, 80),
+      JSON.stringify(details || {}),
+      isoNow()
+    );
+  }
+
+  getAuditLog(limit = 50) {
+    const cap = Math.max(1, Math.min(500, Number(limit) || 50));
+    return this.db.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT ?').all(cap);
+  }
+
+  importRoster(roster, actor = { id: 'admin', role: 'district_admin' }) {
+    const now = isoNow();
+    const schools = Array.isArray(roster && roster.schools) ? roster.schools : [];
+    const classes = Array.isArray(roster && roster.classes) ? roster.classes : [];
+    const students = Array.isArray(roster && roster.students) ? roster.students : [];
+
+    const upSchool = this.db.prepare(
+      'INSERT INTO schools (id, name, created_at) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name'
+    );
+    const upClass = this.db.prepare(
+      'INSERT INTO classes (id, school_id, name, teacher_id, grade_band, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET school_id = excluded.school_id, name = excluded.name, teacher_id = excluded.teacher_id, grade_band = excluded.grade_band'
+    );
+    const upStudent = this.db.prepare(
+      'INSERT INTO students (code, school_id, class_id, display_alias, weekly_goal_min, initial_step, current_step, secondary_track, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(code) DO UPDATE SET school_id = excluded.school_id, class_id = excluded.class_id, display_alias = excluded.display_alias, weekly_goal_min = excluded.weekly_goal_min, updated_at = excluded.updated_at'
+    );
+
+    let sCount = 0;
+    let cCount = 0;
+    let stCount = 0;
+
+    for (const s of schools) {
+      const id = cleanCode(s.id);
+      if (!id) continue;
+      upSchool.run(id, cleanText(s.name || id, 120), now);
+      sCount += 1;
+    }
+    for (const c of classes) {
+      const id = cleanCode(c.id);
+      const schoolId = cleanCode(c.schoolId || c.school_id || 'default_school');
+      if (!id) continue;
+      upSchool.run(schoolId, cleanText(c.schoolName || schoolId, 120), now);
+      upClass.run(id, schoolId, cleanText(c.name || id, 120), cleanText(c.teacherId || c.teacher_id || '', 80), cleanText(c.gradeBand || c.grade_band || 'K-5', 24), now);
+      cCount += 1;
+    }
+    for (const st of students) {
+      const code = cleanCode(st.code || st.learnerCode || st.studentCode);
+      if (!code) continue;
+      const schoolId = cleanCode(st.schoolId || st.school_id || 'default_school');
+      const classId = cleanCode(st.classId || st.class_id || 'default_class');
+      const alias = this.pseudonymousOnly ? code : cleanText(st.displayAlias || st.alias || code, 80);
+      const goalMin = Math.max(15, Math.min(120, Math.round(Number(st.weeklyGoalMin || st.weekly_goal_min) || 45)));
+      const step = Math.max(1, Math.min(10, Math.round(Number(st.currentStep || st.current_step) || 1)));
+      const initStep = Math.max(1, Math.min(10, Math.round(Number(st.initialStep || st.initial_step) || step)));
+      const track = cleanText(st.secondaryTrack || st.secondary_track || '', 24);
+      upStudent.run(code, schoolId, classId, alias, goalMin, initStep, step, track, now, now);
+      stCount += 1;
+    }
+
+    this.logAudit(actor.id, actor.role, 'roster_import', 'district', { schools: sCount, classes: cCount, students: stCount, pseudonymousOnly: this.pseudonymousOnly });
+    return { schools: sCount, classes: cCount, students: stCount };
+  }
+
+  listClasses(scope = {}) {
+    if (scope.schoolId) {
+      return this.db.prepare('SELECT * FROM classes WHERE school_id = ? ORDER BY name').all(cleanCode(scope.schoolId));
+    }
+    if (scope.teacherId) {
+      return this.db.prepare('SELECT * FROM classes WHERE teacher_id = ? ORDER BY name').all(cleanText(scope.teacherId, 80));
+    }
+    return this.db.prepare('SELECT * FROM classes ORDER BY school_id, name').all();
+  }
+
+  getClassById(classId) {
+    return this.db.prepare('SELECT * FROM classes WHERE id = ?').get(cleanCode(classId)) || null;
+  }
+
+  getStudent(code) {
+    return this.db.prepare('SELECT * FROM students WHERE code = ?').get(cleanCode(code)) || null;
+  }
+
+  upsertSession(sessionObj, meta = {}, actor = { id: 'student', role: 'student' }) {
+    if (!sessionObj || typeof sessionObj !== 'object') {
+      throw new Error('Session payload must be a JSON object.');
+    }
+    const learnerCode = cleanCode(sessionObj.learner || sessionObj.learnerName || meta.studentCode);
+    if (!learnerCode) throw new Error('Session payload must include a learner code.');
+    const sessionId = cleanCode(sessionObj.sessionId || (learnerCode + '_' + (sessionObj.finishedLocal || Date.now())));
+    const now = isoNow();
+
+    // Ensure student record exists (auto-enrolls cleanly into specified/default class if new)
+    let student = this.getStudent(learnerCode);
+    const schoolId = cleanCode((student && student.school_id) || meta.schoolId || 'default_school');
+    const classId = cleanCode((student && student.class_id) || meta.classId || 'default_class');
+    if (!student) {
+      this.importRoster({
+        schools: [{ id: schoolId, name: schoolId }],
+        classes: [{ id: classId, schoolId, name: classId }],
+        students: [{ code: learnerCode, schoolId, classId }],
+      }, actor);
+      student = this.getStudent(learnerCode);
+    }
+
+    const items = Array.isArray(sessionObj.items) ? sessionObj.items : [];
+    const itemsTotal = items.length;
+    let itemsCorrect = 0;
+    let itemsFirstTry = 0;
+    for (const it of items) {
+      const ok = it.correct === true || it.correct === 1 || String(it.correct).toLowerCase() === 'true';
+      if (ok) itemsCorrect += 1;
+      const tries = Number(it.attempts || it.tries || it.steps_seen || 1);
+      if (ok && tries <= 1) itemsFirstTry += 1;
+    }
+    const highestStep = parseStepFromSession(sessionObj);
+    const alerts = extractNeedsTeacher(sessionObj);
+    const activeMs = Math.max(0, Math.round(Number(sessionObj.activeMs || sessionObj.durationMs) || 0));
+    const measure = cleanText((sessionObj.packet && sessionObj.packet.measure) || sessionObj.measure || '', 48);
+    const title = cleanText(sessionObj.lessonTitle || sessionObj.title || 'Reading session', 140);
+
+    // Idempotent insert/update on session_id so offline sync retries never double-count!
+    const existing = this.db.prepare('SELECT session_id FROM sessions WHERE session_id = ?').get(sessionId);
+    this.db.prepare(`
+      INSERT INTO sessions (
+        session_id, student_code, school_id, class_id, measure, title,
+        started_local, finished_local, active_ms, items_total, items_first_try,
+        items_correct, highest_step, needs_teacher_json, payload_json, received_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(session_id) DO UPDATE SET
+        active_ms = excluded.active_ms,
+        items_total = excluded.items_total,
+        items_first_try = excluded.items_first_try,
+        items_correct = excluded.items_correct,
+        highest_step = excluded.highest_step,
+        needs_teacher_json = excluded.needs_teacher_json,
+        payload_json = excluded.payload_json,
+        received_at = excluded.received_at
+    `).run(
+      sessionId, learnerCode, schoolId, classId, measure, title,
+      cleanText(sessionObj.startedLocal || now, 40),
+      cleanText(sessionObj.finishedLocal || now, 40),
+      activeMs, itemsTotal, itemsFirstTry, itemsCorrect, highestStep,
+      JSON.stringify(alerts), JSON.stringify(sessionObj), now
+    );
+
+    if (highestStep > 0 && highestStep > Number(student.current_step || 1)) {
+      this.db.prepare('UPDATE students SET current_step = ?, updated_at = ? WHERE code = ?')
+        .run(highestStep, now, learnerCode);
+    }
+
+    if (meta.backpack && typeof meta.backpack === 'object') {
+      this.saveBackpack(learnerCode, meta.backpack, actor);
+    }
+
+    this.logAudit(actor.id, actor.role, existing ? 'session_dedup_update' : 'session_ingest', learnerCode, {
+      sessionId, measure, itemsTotal, alertsCount: alerts.length,
+    });
+    return {
+      ok: true,
+      sessionId,
+      deduplicated: Boolean(existing),
+      studentCode: learnerCode,
+      alertsFound: alerts.length,
+    };
+  }
+
+  saveBackpack(studentCode, backpackObj, actor = { id: 'student', role: 'student' }) {
+    const code = cleanCode(studentCode);
+    if (!code) throw new Error('Student code required.');
+    const now = isoNow();
+    const json = typeof backpackObj === 'string' ? backpackObj : JSON.stringify(backpackObj || {});
+    this.db.prepare(
+      'INSERT INTO backpacks (student_code, backpack_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(student_code) DO UPDATE SET backpack_json = excluded.backpack_json, updated_at = excluded.updated_at'
+    ).run(code, json, now);
+
+    // Sync current step / secondary track onto student summary row if present
+    try {
+      const parsed = typeof backpackObj === 'string' ? JSON.parse(backpackObj) : backpackObj;
+      if (parsed && parsed.currentStep) {
+        const st = Math.max(1, Math.min(10, Math.round(Number(parsed.currentStep) || 1)));
+        const sec = parsed.secondaryHandoff && parsed.secondaryHandoff.track ? cleanText(parsed.secondaryHandoff.track, 24) : '';
+        const goal = parsed.weeklyGoalMin ? Math.max(15, Math.min(120, Math.round(Number(parsed.weeklyGoalMin)))) : null;
+        if (goal) {
+          this.db.prepare('UPDATE students SET current_step = ?, secondary_track = ?, weekly_goal_min = ?, updated_at = ? WHERE code = ?')
+            .run(st, sec, goal, now, code);
+        } else {
+          this.db.prepare('UPDATE students SET current_step = ?, secondary_track = ?, updated_at = ? WHERE code = ?')
+            .run(st, sec, now, code);
+        }
+      }
+    } catch (_) {}
+
+    this.logAudit(actor.id, actor.role, 'backpack_save', code, {});
+    return { ok: true, studentCode: code, updatedAt: now };
+  }
+
+  getBackpack(studentCode) {
+    const code = cleanCode(studentCode);
+    const row = this.db.prepare('SELECT backpack_json, updated_at FROM backpacks WHERE student_code = ?').get(code);
+    const overrides = this.db.prepare(
+      "SELECT id, action, payload_json, created_at FROM teacher_overrides WHERE student_code = ? AND applied_at = '' ORDER BY id ASC"
+    ).all(code).map((r) => ({
+      id: r.id,
+      action: r.action,
+      payload: JSON.parse(r.payload_json || '{}'),
+      createdAt: r.created_at,
+    }));
+    let backpack = null;
+    if (row && row.backpack_json) {
+      try { backpack = JSON.parse(row.backpack_json); } catch (_) {}
+    }
+    return {
+      studentCode: code,
+      backpack,
+      updatedAt: row ? row.updated_at : null,
+      pendingOverrides: overrides,
+    };
+  }
+
+  applyOverride(studentCode, override, actor = { id: 'teacher', role: 'teacher' }) {
+    const code = cleanCode(studentCode);
+    const student = this.getStudent(code);
+    if (!student) throw new Error('Student not found: ' + code);
+    const now = isoNow();
+    const action = cleanText(override && override.action, 40);
+    if (!['set_step', 'set_weekly_goal', 'mark_retaught'].includes(action)) {
+      throw new Error('Unsupported override action: ' + action);
+    }
+
+    if (action === 'set_step') {
+      const nextStep = Math.max(1, Math.min(10, Math.round(Number(override.step) || 1)));
+      this.db.prepare('UPDATE students SET current_step = ?, updated_at = ? WHERE code = ?').run(nextStep, now, code);
+    } else if (action === 'set_weekly_goal') {
+      const nextGoal = Math.max(15, Math.min(120, Math.round(Number(override.weeklyGoalMin) || 45)));
+      this.db.prepare('UPDATE students SET weekly_goal_min = ?, updated_at = ? WHERE code = ?').run(nextGoal, now, code);
+    } else if (action === 'mark_retaught') {
+      // Remove matching alert from stored session alert caches for this student so teacher queue clears cleanly
+      const alertId = cleanText(override.alertId || '', 80);
+      const rows = this.db.prepare('SELECT session_id, needs_teacher_json FROM sessions WHERE student_code = ?').all(code);
+      const upd = this.db.prepare('UPDATE sessions SET needs_teacher_json = ? WHERE session_id = ?');
+      for (const r of rows) {
+        let arr = [];
+        try { arr = JSON.parse(r.needs_teacher_json || '[]'); } catch (_) {}
+        const filtered = arr.filter((a) => a.id !== alertId);
+        if (filtered.length !== arr.length) upd.run(JSON.stringify(filtered), r.session_id);
+      }
+    }
+
+    this.db.prepare(
+      'INSERT INTO teacher_overrides (student_code, actor_id, action, payload_json, created_at) VALUES (?, ?, ?, ?, ?)'
+    ).run(code, cleanText(actor.id, 80), action, JSON.stringify(override), now);
+
+    this.logAudit(actor.id, actor.role, 'teacher_override_' + action, code, override);
+    return { ok: true, studentCode: code, action, appliedAt: now };
+  }
+
+  deleteStudent(studentCode, actor = { id: 'admin', role: 'district_admin' }) {
+    const code = cleanCode(studentCode);
+    const s1 = this.db.prepare('DELETE FROM sessions WHERE student_code = ?').run(code);
+    this.db.prepare('DELETE FROM backpacks WHERE student_code = ?').run(code);
+    this.db.prepare('DELETE FROM teacher_overrides WHERE student_code = ?').run(code);
+    const s2 = this.db.prepare('DELETE FROM students WHERE code = ?').run(code);
+    this.logAudit(actor.id, actor.role, 'student_hard_delete', code, {
+      sessionsRemoved: s1.changes,
+      studentRemoved: s2.changes,
+    });
+    return { ok: true, studentCode: code, deleted: s2.changes > 0, sessionsRemoved: s1.changes };
+  }
+
+  // ==================== CONSOLIDATED ANALYTICS (CLASS / SCHOOL / DISTRICT) ====================
+
+  _buildStudentSummary(st, sessions, cutoffMs) {
+    let weeklyMs = 0;
+    let totalMs = 0;
+    let itemsTotal = 0;
+    let itemsFirstTry = 0;
+    let latestFinished = '';
+    const activeAlertsMap = new Map();
+
+    for (const s of sessions) {
+      totalMs += Number(s.active_ms || 0);
+      itemsTotal += Number(s.items_total || 0);
+      itemsFirstTry += Number(s.items_first_try || 0);
+      const ts = Date.parse(s.finished_local || s.received_at || '') || Date.parse(s.received_at || '') || 0;
+      if (ts >= cutoffMs) weeklyMs += Number(s.active_ms || 0);
+      if ((s.finished_local || s.received_at) > latestFinished) latestFinished = s.finished_local || s.received_at;
+
+      let alerts = [];
+      try { alerts = JSON.parse(s.needs_teacher_json || '[]'); } catch (_) {}
+      for (const a of alerts) {
+        if (!activeAlertsMap.has(a.id)) activeAlertsMap.set(a.id, a);
+      }
+    }
+
+    const weeklyMinutes = Math.round(weeklyMs / 60000);
+    const goalMin = Number(st.weekly_goal_min || 45);
+    const usagePct = goalMin > 0 ? Math.min(100, Math.round((weeklyMinutes / goalMin) * 100)) : 0;
+    const usageStatus = usagePct >= 100 ? 'met' : (usagePct >= 50 ? 'on_track' : 'needs_minutes');
+    const firstTryPct = itemsTotal > 0 ? Math.round((itemsFirstTry / itemsTotal) * 100) : null;
+
+    return {
+      code: st.code,
+      displayAlias: this.pseudonymousOnly ? st.code : (st.display_alias || st.code),
+      schoolId: st.school_id,
+      classId: st.class_id,
+      initialStep: Number(st.initial_step || 1),
+      currentStep: Number(st.current_step || 1),
+      stepsGained: Math.max(0, Number(st.current_step || 1) - Number(st.initial_step || 1)),
+      secondaryTrack: st.secondary_track || '',
+      weeklyMinutes,
+      weeklyGoalMin: goalMin,
+      usagePct,
+      usageStatus,
+      supportGroup: activeAlertsMap.size >= 2
+        ? 'specialist_checkin'
+        : (activeAlertsMap.size === 1
+          ? 'targeted_5min_di'
+          : (usageStatus === 'needs_minutes' ? 'boost_minutes' : 'on_pace')),
+      totalMinutes: Math.round(totalMs / 60000),
+      sessionCount: sessions.length,
+      itemsTotal,
+      firstTryPct,
+      latestFinished,
+      needsTeacherAlerts: [...activeAlertsMap.values()],
+    };
+  }
+
+  getStudentDetail(studentCode, now = new Date()) {
+    const code = cleanCode(studentCode);
+    const st = this.getStudent(code);
+    if (!st) return null;
+    const nowMs = now instanceof Date ? now.getTime() : Date.now();
+    const cutoffMs = nowMs - 7 * 86400000;
+    const sessions = this.db.prepare('SELECT * FROM sessions WHERE student_code = ? ORDER BY received_at DESC LIMIT 40').all(code);
+    const summary = this._buildStudentSummary(st, sessions, cutoffMs);
+
+    // 4-week rolling active minutes array [3w ago, 2w ago, last week, this week]
+    const weeklySeries = [0, 0, 0, 0];
+    for (const s of sessions) {
+      const ts = Date.parse(s.finished_local || s.received_at || '') || Date.parse(s.received_at || '') || 0;
+      const ageDays = Math.floor((nowMs - ts) / 86400000);
+      if (ageDays >= 0 && ageDays < 28) {
+        const bucket = 3 - Math.floor(ageDays / 7);
+        weeklySeries[bucket] += Math.round(Number(s.active_ms || 0) / 60000);
+      }
+    }
+
+    const bp = this.getBackpack(code);
+    const recentSessions = sessions.slice(0, 10).map((s) => ({
+      sessionId: s.session_id,
+      title: s.title,
+      measure: s.measure,
+      finishedLocal: s.finished_local,
+      activeMinutes: Math.round(Number(s.active_ms || 0) / 60000),
+      itemsTotal: s.items_total,
+      itemsFirstTry: s.items_first_try,
+      highestStep: s.highest_step,
+    }));
+
+    return {
+      student: summary,
+      weeklySeries,
+      recentSessions,
+      pendingOverrides: bp.pendingOverrides || [],
+      hasBackpack: Boolean(bp.backpack),
+    };
+  }
+
+  getGrowthDashboard(scope = {}, now = new Date()) {
+    const nowMs = now instanceof Date ? now.getTime() : Date.now();
+    const cutoffMs = nowMs - 7 * 86400000;
+    let students;
+    let sessions;
+    if (scope.schoolId) {
+      const sid = cleanCode(scope.schoolId);
+      students = this.db.prepare('SELECT * FROM students WHERE school_id = ? ORDER BY code').all(sid);
+      sessions = this.db.prepare('SELECT * FROM sessions WHERE school_id = ?').all(sid);
+    } else if (scope.classId) {
+      const cid = cleanCode(scope.classId);
+      students = this.db.prepare('SELECT * FROM students WHERE class_id = ? ORDER BY code').all(cid);
+      sessions = this.db.prepare('SELECT * FROM sessions WHERE class_id = ?').all(cid);
+    } else {
+      students = this.db.prepare('SELECT * FROM students ORDER BY school_id, class_id, code').all();
+      sessions = this.db.prepare('SELECT * FROM sessions').all();
+    }
+
+    const byStudent = new Map();
+    for (const s of sessions) {
+      if (!byStudent.has(s.student_code)) byStudent.set(s.student_code, []);
+      byStudent.get(s.student_code).push(s);
+    }
+    const rows = students.map((st) => this._buildStudentSummary(st, byStudent.get(st.code) || [], cutoffMs));
+    const supportCounts = { on_pace: 0, boost_minutes: 0, targeted_5min_di: 0, specialist_checkin: 0 };
+    let totalStepsGained = 0;
+    for (const r of rows) {
+      supportCounts[r.supportGroup] = (supportCounts[r.supportGroup] || 0) + 1;
+      totalStepsGained += r.stepsGained;
+    }
+
+    const month = (now instanceof Date ? now : new Date()).getMonth() + 1;
+    const benchmarkWindow = month >= 8 && month <= 11 ? 'Fall' : (month >= 3 && month <= 7 ? 'Spring' : 'Winter');
+
+    return {
+      benchmarkWindow,
+      studentCount: rows.length,
+      totalStepsGained,
+      avgStepsGained: rows.length ? Number((totalStepsGained / rows.length).toFixed(2)) : 0,
+      supportCounts,
+      students: rows,
+      disclaimer: 'Criterion-referenced instructional support grouping — not a standardized norm or formal diagnosis.',
+    };
+  }
+
+  exportRtiCsv(scope = {}, now = new Date()) {
+    const board = this.getGrowthDashboard(scope, now);
+    const header = ['learner_code', 'school_id', 'class_id', 'benchmark_window', 'initial_step', 'current_step', 'steps_gained', 'weekly_minutes', 'weekly_goal_min', 'first_try_pct', 'active_alerts', 'support_group'];
+    const esc = (v) => {
+      const s = String(v == null ? '' : v);
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const lines = [header.join(',')];
+    for (const r of board.students) {
+      lines.push([
+        r.code, r.schoolId, r.classId, board.benchmarkWindow,
+        r.initialStep, r.currentStep, r.stepsGained,
+        r.weeklyMinutes, r.weeklyGoalMin,
+        r.firstTryPct == null ? '' : r.firstTryPct,
+        r.needsTeacherAlerts.length, r.supportGroup,
+      ].map(esc).join(','));
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  _groupSkillAlerts(studentSummaries) {
+    const groups = new Map();
+    for (const st of studentSummaries) {
+      for (const al of st.needsTeacherAlerts) {
+        if (!groups.has(al.id)) {
+          groups.set(al.id, {
+            id: al.id,
+            step: al.step,
+            skillCode: al.skillCode,
+            skillName: al.skillName,
+            students: [],
+            words: [],
+            l1Notes: [],
+          });
+        }
+        const g = groups.get(al.id);
+        if (!g.students.some((x) => x.code === st.code)) {
+          g.students.push({ code: st.code, displayAlias: st.displayAlias });
+        }
+        if (al.word && !g.words.includes(al.word)) g.words.push(al.word);
+        if (al.l1Note && !g.l1Notes.includes(al.l1Note)) g.l1Notes.push(al.l1Note);
+      }
+    }
+    return [...groups.values()]
+      .sort((a, b) => b.students.length - a.students.length || a.step - b.step)
+      .map((g) => {
+        const di = diLinkForGroup(g.step, g.words);
+        const learnerCodes = g.students.map((x) => x.code).join(',');
+        return {
+          ...g,
+          diStudioHref: di.href,
+          diStudioLabel: di.label,
+          skillBuilderHref: 'packets-pathway.html#step=' + g.step + '&builder=1',
+          weekPlannerHref: 'packets-week-planner.html#learners=' + encodeURIComponent(learnerCodes),
+          oralCheckHref: 'packets-literacy-cbm.html',
+        };
+      });
+  }
+
+  getClassDashboard(classId, now = new Date()) {
+    const cls = this.getClassById(classId);
+    if (!cls) return null;
+    const cutoffMs = (now instanceof Date ? now.getTime() : Date.now()) - 7 * 86400000;
+    const students = this.db.prepare('SELECT * FROM students WHERE class_id = ? ORDER BY code').all(cls.id);
+    const sessions = this.db.prepare('SELECT * FROM sessions WHERE class_id = ?').all(cls.id);
+    const byStudent = new Map();
+    for (const s of sessions) {
+      if (!byStudent.has(s.student_code)) byStudent.set(s.student_code, []);
+      byStudent.get(s.student_code).push(s);
+    }
+
+    const rows = students.map((st) => this._buildStudentSummary(st, byStudent.get(st.code) || [], cutoffMs));
+    const skillGroups = this._groupSkillAlerts(rows);
+    const metCount = rows.filter((r) => r.usageStatus === 'met').length;
+    const onTrackCount = rows.filter((r) => r.usageStatus === 'on_track').length;
+    const needsMinCount = rows.filter((r) => r.usageStatus === 'needs_minutes').length;
+
+    return {
+      scope: 'class',
+      classInfo: cls,
+      studentCount: rows.length,
+      usageSummary: {
+        met: metCount,
+        onTrack: onTrackCount,
+        needsMinutes: needsMinCount,
+        metPct: rows.length ? Math.round((metCount / rows.length) * 100) : 0,
+      },
+      skillGroups,
+      students: rows,
+      disclaimer: 'District-hosted instructional monitoring — criterion-referenced practice progress, not a standardized test or school grade.',
+    };
+  }
+
+  getSchoolDashboard(schoolId, now = new Date()) {
+    const sid = cleanCode(schoolId);
+    const school = this.db.prepare('SELECT * FROM schools WHERE id = ?').get(sid);
+    if (!school) return null;
+    const cutoffMs = (now instanceof Date ? now.getTime() : Date.now()) - 7 * 86400000;
+    const classes = this.db.prepare('SELECT * FROM classes WHERE school_id = ? ORDER BY name').all(sid);
+    const students = this.db.prepare('SELECT * FROM students WHERE school_id = ? ORDER BY code').all(sid);
+    const sessions = this.db.prepare('SELECT * FROM sessions WHERE school_id = ?').all(sid);
+    const byStudent = new Map();
+    for (const s of sessions) {
+      if (!byStudent.has(s.student_code)) byStudent.set(s.student_code, []);
+      byStudent.get(s.student_code).push(s);
+    }
+
+    const rows = students.map((st) => this._buildStudentSummary(st, byStudent.get(st.code) || [], cutoffMs));
+    const stepDistribution = {};
+    for (let i = 1; i <= 10; i += 1) stepDistribution[i] = 0;
+    rows.forEach((r) => { stepDistribution[r.currentStep] = (stepDistribution[r.currentStep] || 0) + 1; });
+
+    const metCount = rows.filter((r) => r.usageStatus === 'met').length;
+    const activeAlerts = rows.reduce((acc, r) => acc + r.needsTeacherAlerts.length, 0);
+
+    return {
+      scope: 'school',
+      school,
+      classCount: classes.length,
+      studentCount: rows.length,
+      usageMetPct: rows.length ? Math.round((metCount / rows.length) * 100) : 0,
+      activeAlerts,
+      stepDistribution,
+      topSkillGroups: this._groupSkillAlerts(rows).slice(0, 8),
+      classes: classes.map((c) => {
+        const cRows = rows.filter((r) => r.classId === c.id);
+        const cMet = cRows.filter((r) => r.usageStatus === 'met').length;
+        return {
+          id: c.id,
+          name: c.name,
+          teacherId: c.teacher_id,
+          gradeBand: c.grade_band,
+          studentCount: cRows.length,
+          usageMetPct: cRows.length ? Math.round((cMet / cRows.length) * 100) : 0,
+          activeAlerts: cRows.reduce((acc, r) => acc + r.needsTeacherAlerts.length, 0),
+        };
+      }),
+      disclaimer: 'District-hosted instructional monitoring — criterion-referenced practice progress, not a standardized test or school grade.',
+    };
+  }
+
+  getDistrictDashboard(now = new Date()) {
+    const schools = this.db.prepare('SELECT * FROM schools ORDER BY name').all();
+    const schoolBoards = schools.map((s) => this.getSchoolDashboard(s.id, now)).filter(Boolean);
+    const totalStudents = schoolBoards.reduce((a, b) => a + b.studentCount, 0);
+    const totalMet = schoolBoards.reduce((a, b) => a + Math.round((b.usageMetPct / 100) * b.studentCount), 0);
+    const totalAlerts = schoolBoards.reduce((a, b) => a + b.activeAlerts, 0);
+    const stepDistribution = {};
+    for (let i = 1; i <= 10; i += 1) {
+      stepDistribution[i] = schoolBoards.reduce((a, b) => a + (b.stepDistribution[i] || 0), 0);
+    }
+
+    return {
+      scope: 'district',
+      schoolCount: schoolBoards.length,
+      studentCount: totalStudents,
+      usageMetPct: totalStudents ? Math.round((totalMet / totalStudents) * 100) : 0,
+      activeAlerts: totalAlerts,
+      stepDistribution,
+      schools: schoolBoards.map((b) => ({
+        id: b.school.id,
+        name: b.school.name,
+        classCount: b.classCount,
+        studentCount: b.studentCount,
+        usageMetPct: b.usageMetPct,
+        activeAlerts: b.activeAlerts,
+      })),
+      disclaimer: 'District-hosted instructional monitoring — criterion-referenced practice progress, not a standardized test or school grade.',
+    };
+  }
+}
+
+module.exports = {
+  DistrictHubStore,
+  DI_STUDIOS_BY_STEP,
+  parseStepFromSession,
+  extractNeedsTeacher,
+};

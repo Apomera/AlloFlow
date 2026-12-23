@@ -117,6 +117,30 @@
       }
     }
 
+    var hubMode = f.progressHubMode === 'apps_script' || f.progressHubMode === 'self_hosted' ? f.progressHubMode : 'none';
+    var hubUrlRaw = String(f.progressHubUrl || '').trim();
+    if (hubMode !== 'none' && hubUrlRaw) {
+      if (SECRET_LEAK_RE.test(hubUrlRaw)) {
+        errors.push('Never include secret tokens inside the District Progress Hub URL.');
+      } else {
+        try {
+          var hu = new URL(hubUrlRaw);
+          var isLocalHub = hu.protocol === 'http:' && (hu.hostname === 'localhost' || hu.hostname === '127.0.0.1');
+          if (hu.protocol !== 'https:' && !isLocalHub) {
+            errors.push('District Progress Hub URL must use https:// (or http://localhost for local testing).');
+          } else {
+            config.progressHub = {
+              mode: hubMode,
+              endpointUrl: hubUrlRaw.replace(/\/+$/, ''),
+              pseudonymousOnly: f.progressHubPseudonymous !== false
+            };
+          }
+        } catch (_) {
+          errors.push('Enter a valid https:// URL for your District Progress Hub.');
+        }
+      }
+    }
+
     var serialized = JSON.stringify(config, null, 2) + '\n';
     if (SECRET_LEAK_RE.test(serialized)) {
       errors.push('Refusing to emit config: detected secret key material.');

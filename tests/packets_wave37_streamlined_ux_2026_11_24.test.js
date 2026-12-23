@@ -39,7 +39,8 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
     expect(menuPages).toContain('packets-grammar.html');
     expect(menuPages).toContain('packets-my-progress.html');
     expect(menuPages).toContain('packets-pathway.html');
-    expect(menuPages.length).toBe(49);
+    expect(menuPages).toContain('packets-district-console.html');
+    expect(menuPages.length).toBe(50);
     // The front door's subject folds carry the same names (Reading & sounds has no fold: all of its tools are goals in the picker;
     // Results is the front door's own Results section).
     const door = new JSDOM(fs.readFileSync(path.join(ROOT, 'packets.html'), 'utf8')).window.document;
@@ -82,7 +83,7 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
     }
     // 2026-12-18: 44 with the 17 teacher/DI pages (26 -> 43) plus Wordwright's Cottage (43 -> 44).
     // 2026-12-22: +3 High School Reading student makers (44 -> 47); +1 student My Reading Progress tracker (packets-my-progress.html: 47 -> 48); +1 Guided Reading Pathway (packets-pathway.html: 48 -> 49).
-    expect(pages).toBe(49);
+    expect(pages).toBe(50);
     // What a visitor gets once the page has run: all six groups, built the same way, with the page's own link marked.
     const dom = new JSDOM(fs.readFileSync(path.join(ROOT, 'packets-vocab.html'), 'utf8'), { runScripts: 'outside-only', url: 'https://packets.test/site/packets-vocab.html' });
     dom.window.eval(fs.readFileSync(path.join(ROOT, 'packets-page.js'), 'utf8'));
@@ -92,10 +93,10 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
     // 2026-12-14: the 12-13 releases added 17 links (311a3ff572: 25 -> 35, 47369aed58: 35 -> 42): the fourteen teaching
     // studios, Lesson block, Week planner and Offline Quiz & Paper Exit Ticket. Each one leads to a page that exists.
     // 2026-12-18 / 2026-12-20: +1 Wordwright's Cottage (Story Trail) (42 -> 43), +1 Visual Math Lessons (packets-math-routines.html, 43 -> 44).
-    // 2026-12-22: +3 High School Reading student makers (44 -> 47); +1 student My Reading Progress tracker (packets-my-progress.html: 47 -> 48); +1 Guided Reading Pathway (packets-pathway.html: 48 -> 49).
+    // 2026-12-22: +3 High School Reading student makers (44 -> 47); +1 student My Reading Progress tracker (packets-my-progress.html: 47 -> 48); +1 Guided Reading Pathway (packets-pathway.html: 48 -> 49); +1 District Progress Console (packets-district-console.html: 49 -> 50).
     const builtLinks = [...dom.window.document.querySelectorAll('details.top-menu nav a[href]')].map((a) => a.getAttribute('href'));
-    expect(builtLinks).toHaveLength(49);
-    expect(new Set(builtLinks).size).toBe(49);
+    expect(builtLinks).toHaveLength(50);
+    expect(new Set(builtLinks).size).toBe(50);
     for (const href of builtLinks) expect(fs.existsSync(path.join(ROOT, href)), href).toBe(true);
     expect(builtLinks.filter((href) => /-teach\.html$/.test(href))).toHaveLength(14);
     for (const href of ['packets-lesson-block.html', 'packets-week-planner.html', 'packets-quiz-export.html']) expect(builtLinks).toContain(href);

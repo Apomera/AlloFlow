@@ -54,15 +54,42 @@
     return out;
   }
 
+  function getDeepBanks() {
+    if (root && root.AlloReadingPathwayDeepBanks) return root.AlloReadingPathwayDeepBanks;
+    if (typeof require === 'function') {
+      try { return require('./packets_pathway_deep_banks.js'); } catch (_) {}
+    }
+    return null;
+  }
+
+  function getGenerators() {
+    if (root && root.AlloReadingPathwayGenerators) return root.AlloReadingPathwayGenerators;
+    if (typeof require === 'function') {
+      try { return require('./packets_pathway_generators.js'); } catch (_) {}
+    }
+    return null;
+  }
+
   function buildPayload(options) {
     var opts = options || {};
     var bank = getBank();
     if (!bank) throw new Error('AlloReadingPathwayBank is required.');
+    var deep = getDeepBanks();
+    var gen = getGenerators();
     var steps = computeWindowSteps(opts.currentStep || 1, opts.radius == null ? 1 : opts.radius, bank.MILESTONES.length);
     var milestones = steps.map(function (s) { return bank.getMilestone(s); });
     var items = [];
+    var capstones = [];
     steps.forEach(function (s) {
       bank.getItemsForStep(s).forEach(function (it) { items.push(it); });
+      if (deep) {
+        (deep.FLUENCY_ITEMS || []).filter(function (it) { return it.step === s; }).slice(0, 4).forEach(function (it) { items.push(it); });
+        (deep.VOCAB_ITEMS || []).filter(function (it) { return it.step === s; }).slice(0, 4).forEach(function (it) { items.push(it); });
+      }
+      if (gen && typeof gen.getCapstoneForStep === 'function') {
+        var cap = gen.getCapstoneForStep(s, 0);
+        if (cap) capstones.push(cap);
+      }
     });
     return {
       format: 'alloflow-pathway-window/1',
@@ -73,6 +100,7 @@
       milestones: milestones,
       strands: bank.STRANDS,
       items: items,
+      capstones: capstones,
       maxMicroLessonCycles: 2,
       disclaimer: 'Informal reading practice file — not a standardized test or school grade. Works completely offline with no account.',
     };

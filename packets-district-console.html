@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>District Progress Console</title>
+<meta name="description" content="Consolidated classroom, school, and district reading progress monitoring controlled entirely by the district. Works locally with dropped student files, a sample school demo, or your own self-hosted District Hub or Google Workspace Apps Script endpoint. Runs without AI.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-district-console.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_results_reader.js" defer></script>
+<script src="packets_district_sync.js" defer></script>
+<script src="packets-district-console.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools">
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+          <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-pathway.html">Guided Reading Pathway</a>
+          <a href="packets-make.html">Phonics &amp; Sounds</a>
+          <a href="packets-sound-check.html">Sound Skills Check</a>
+          <a href="packets-cat.html">Word Reading Check</a>
+          <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+          <a href="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+          <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+          <a href="packets-vocab.html">Vocabulary</a>
+          <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+          <a href="packets-comprehension.html">Guided Comprehension</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+          <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <a href="packets-math-practice.html">Math Fact Practice</a>
+          <a href="packets-check.html">Math Check</a>
+          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+          <a href="packets-stem-lab.html">STEM Quick Checks</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+          <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+          <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+          <a href="packets-aac.html">AAC Boards</a>
+          <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+          <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+          <a href="packets-packs.html">Starter Pack Library</a>
+          <a href="packets-playlist.html">Unit Playlists</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+          <span class="top-menu-label" id="top-menu-g6">Results</span>
+          <a href="packets-results.html">Add up results</a>
+          <a href="packets-my-progress.html">My Reading Progress</a>
+          <a href="packets-district-console.html" aria-current="page">District Progress Console</a>
+          <a href="packets-rti.html">RTI studies and local norms</a>
+          <a href="packets-qr.html">Collect results by QR code</a>
+        </div>
+      </nav>
+    </details>
+    <a class="top-link" href="packets-district-setup.html">District Setup</a>
+  </div>
+<details class="proof">
+  <summary class="wrap">
+    <span class="proof-line">This page runs without AI. No central vendor server. Connects only if you point it at your own district hub.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap proof-body">
+    <ul>
+      <li>By default, nothing leaves this browser tab. You can drop saved student CSV or JSON files locally or open the built-in sample school demo with zero network activity.</li>
+      <li>When your district deploys its own self-hosted District Hub (<code>district-hub/</code>) or Google Workspace Apps Script Hub (<code>apps_script/district_progress_hub/</code>), entering that endpoint connects strictly to your district&#39;s server.</li>
+      <li>This page loads <span id="file-count">eight</span> files from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-district-console.css</code>), four scripts (<code>packets-page.js</code>, <code>packets_results_reader.js</code>, <code>packets_district_sync.js</code>, <code>packets-district-console.js</code>) and the tab icon.</li>
+      <li>There are no cookies, no trackers, and no vendor accounts.</li>
+    </ul>
+    <p>The rule this page gives your browser:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="wrap">
+    <nav class="sec-ribbon dc-no-print" aria-label="District monitoring workspace">
+      <span class="sec-ribbon-label">Consolidated monitoring</span>
+      <a href="packets-district-console.html" aria-current="page">District Console</a>
+      <a href="packets-district-setup.html">5-Min District Setup</a>
+      <a href="packets-pathway.html">Guided Reading Pathway</a>
+      <a href="packets-results.html">Add up results</a>
+      <a href="packets-rti.html">RTI &amp; Local Norms</a>
+    </nav>
+
+    <section class="dc-hero dc-no-print" aria-labelledby="dc-title">
+      <h1 id="dc-title">District Progress Console</h1>
+      <p>Consolidated classroom, building, and district reading progress monitoring controlled entirely by your school district. View weekly active reading minutes, milestone progression (Steps 1 to 10 and secondary tracks), and skill-grouped 5-minute Direct Instruction queues.</p>
+      <p class="dc-disclaimer" id="dc-disclaimer">Criterion-referenced instructional monitoring — not a standardized test or school grade. All records stay on this device or inside your district&#39;s own hosted hub.</p>
+    </section>
+
+    <details id="dc-source-fold" class="dc-source-fold dc-no-print" open>
+      <summary id="dc-source-summary">Data source &amp; District Hub connection (click to expand or hide)</summary>
+      <section class="dc-connect-grid" aria-label="Choose a data source">
+      <div class="dc-card">
+        <h2>1. Connect to your District Hub</h2>
+        <p class="hint">Point to your self-hosted Docker Hub (<code>district-hub/</code>) or district Google Apps Script Web App URL.</p>
+        <div class="dc-form-grid">
+          <div>
+            <label for="dc-hub-mode">Deployment tier</label>
+            <select id="dc-hub-mode">
+              <option value="self_hosted">Self-Hosted District Hub (Docker / Node + SQLite)</option>
+              <option value="apps_script">Google Workspace District Edition (Apps Script + Sheets)</option>
+            </select>
+          </div>
+          <div>
+            <label for="dc-hub-url">District Hub URL</label>
+            <input type="url" id="dc-hub-url" placeholder="https://reading.mydistrict.org or http://localhost:8787" autocomplete="off">
+          </div>
+          <div>
+            <label for="dc-hub-token">District RBAC token (teacher, principal, or admin)</label>
+            <input type="password" id="dc-hub-token" placeholder="Issued by your district IT admin" autocomplete="off">
+          </div>
+        </div>
+        <div class="dc-actions">
+          <button type="button" class="dc-btn dc-btn-primary" id="dc-connect-btn">Connect &amp; Load Live Hub</button>
+          <button type="button" class="dc-btn" id="dc-disconnect-btn">Disconnect</button>
+        </div>
+        <p class="hint" id="dc-connect-status" role="status"></p>
+      </div>
+
+      <div class="dc-card">
+        <h2>2. Or inspect locally (zero server)</h2>
+        <p class="hint">Drop saved student CSV/JSON results files from a class or building, or open a realistic sample school demo to explore the console right now.</p>
+        <div class="dc-actions">
+          <button type="button" class="dc-btn dc-btn-primary" id="dc-load-demo">Load Sample School Demo</button>
+          <label class="dc-drop-label" for="dc-drop-files">Drop saved CSV / JSON files</label>
+          <input class="dc-sr-input" type="file" id="dc-drop-files" multiple accept=".csv,.json,text/csv,application/json">
+        </div>
+        <p class="hint" id="dc-local-status" role="status"></p>
+      </div>
+    </section>
+    </details>
+
+    <section id="dc-dashboard" class="dc-dashboard" hidden aria-label="Consolidated monitoring views">
+      <div class="dc-view-bar dc-no-print">
+        <div class="dc-tabs" role="tablist" aria-label="Monitoring view level">
+          <button type="button" class="dc-tab" role="tab" id="dc-tab-class" aria-selected="true">Classroom View</button>
+          <button type="button" class="dc-tab" role="tab" id="dc-tab-school" aria-selected="false">School Rollup</button>
+          <button type="button" class="dc-tab" role="tab" id="dc-tab-district" aria-selected="false">District Rollup</button>
+          <button type="button" class="dc-tab" role="tab" id="dc-tab-growth" aria-selected="false">Growth &amp; RTI Export</button>
+        </div>
+        <div class="dc-filter-row">
+          <label for="dc-class-select">Class</label>
+          <select id="dc-class-select"></select>
+          <button type="button" class="dc-btn" id="dc-export-csv">Export Consolidated CSV</button>
+          <button type="button" class="dc-btn" id="dc-print-badges">Print K-2 Student Code Cards</button>
+        </div>
+      </div>
+
+      <div id="dc-kpi-row" class="dc-kpi-row"></div>
+
+      <section id="dc-panel-class" class="dc-panel" role="tabpanel" aria-labelledby="dc-tab-class">
+        <div class="dc-card">
+          <h2>Skill-Grouped 5-Minute Direct Instruction Queue</h2>
+          <p class="hint">Students flagged by the Guided Reading Pathway anti-frustration rule (2 missed mini-lesson cycles) are automatically grouped by shared skill for targeted 5-minute small-group instruction.</p>
+          <div id="dc-skill-groups"></div>
+        </div>
+
+        <div class="dc-card">
+          <h2>Classroom Usage &amp; Milestone Roster</h2>
+          <p class="hint">Weekly active minutes (idle-paused), current milestone step (1 to 10), first-try rate, and quick teacher overrides.</p>
+          <div class="dc-table-wrap">
+            <table class="dc-table" id="dc-student-table">
+              <thead>
+                <tr>
+                  <th scope="col">Learner Code</th>
+                  <th scope="col">Current Step</th>
+                  <th scope="col">Weekly Active Time</th>
+                  <th scope="col">Usage Status</th>
+                  <th scope="col">First-Try</th>
+                  <th scope="col">Needs 5-Min DI</th>
+                  <th scope="col" class="dc-no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="dc-student-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="dc-panel-school" class="dc-panel" role="tabpanel" aria-labelledby="dc-tab-school" hidden>
+        <div class="dc-card">
+          <h2>Building-Wide Milestone Distribution (Steps 1 to 10)</h2>
+          <div id="dc-step-chart" class="dc-chart-host" aria-label="Milestone distribution bar chart"></div>
+          <div id="dc-step-dist" class="dc-step-dist"></div>
+        </div>
+        <div class="dc-card">
+          <h2>Classes in This Building</h2>
+          <div class="dc-table-wrap">
+            <table class="dc-table">
+              <thead>
+                <tr>
+                  <th scope="col">Class</th>
+                  <th scope="col">Band</th>
+                  <th scope="col">Students</th>
+                  <th scope="col">Meeting Weekly Goal</th>
+                  <th scope="col">Active 5-Min DI Alerts</th>
+                </tr>
+              </thead>
+              <tbody id="dc-school-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="dc-panel-district" class="dc-panel" role="tabpanel" aria-labelledby="dc-tab-district" hidden>
+        <div class="dc-card">
+          <h2>District-Wide School Rollup</h2>
+          <p class="hint">Consolidated building metrics hosted inside your district environment, ready for MTSS review and local RTI norms.</p>
+          <div class="dc-table-wrap">
+            <table class="dc-table">
+              <thead>
+                <tr>
+                  <th scope="col">School</th>
+                  <th scope="col">Classes</th>
+                  <th scope="col">Students</th>
+                  <th scope="col">Meeting Weekly Goal</th>
+                  <th scope="col">Active 5-Min DI Alerts</th>
+                </tr>
+              </thead>
+              <tbody id="dc-district-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="dc-card dc-no-print">
+          <h2>OneRoster 1.1 CSV Importer (PowerSchool / Infinite Campus / Clever)</h2>
+          <p class="hint">Import standard OneRoster CSV exports directly into your live District Hub. In pseudonymous mode, student sourcedIds are converted to friendly code names and a local-only Teacher Binder Lookup CSV is generated for offline reference.</p>
+          <div class="dc-form-grid">
+            <div><label for="dc-or-orgs">orgs.csv</label><input type="file" id="dc-or-orgs" accept=".csv,text/csv"></div>
+            <div><label for="dc-or-classes">classes.csv</label><input type="file" id="dc-or-classes" accept=".csv,text/csv"></div>
+            <div><label for="dc-or-users">users.csv</label><input type="file" id="dc-or-users" accept=".csv,text/csv"></div>
+            <div><label for="dc-or-enr">enrollments.csv</label><input type="file" id="dc-or-enr" accept=".csv,text/csv"></div>
+          </div>
+          <div class="dc-actions">
+            <button type="button" class="dc-btn dc-btn-primary" id="dc-or-import-btn">Import OneRoster CSVs to Hub</button>
+          </div>
+          <p class="hint" id="dc-or-status" role="status"></p>
+        </div>
+      </section>
+
+      <section id="dc-panel-growth" class="dc-panel" role="tabpanel" aria-labelledby="dc-tab-growth" hidden>
+        <div class="dc-card">
+          <h2>Instructional Support Grouping &amp; Benchmark Growth</h2>
+          <p class="hint">Criterion-referenced instructional grouping across Fall, Winter, and Spring windows. Not a standardized norm or formal diagnosis.</p>
+          <div id="dc-growth-summary" class="dc-kpi-row"></div>
+          <div class="dc-actions dc-no-print">
+            <button type="button" class="dc-btn dc-btn-primary" id="dc-export-rti">Export RTI CSV (for packets-rti.html)</button>
+            <a class="dc-btn" href="packets-rti.html">Open RTI &amp; Local Norms Tool</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="dc-student-drawer" class="dc-card dc-drawer dc-no-print" hidden aria-label="Student Deep-Dive and Teacher Overrides"></section>
+
+      <section id="dc-badges-sheet" class="dc-card dc-badges-sheet" hidden aria-label="Printable student code cards"></section>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-verify.html">Look inside a file</a> <a href="packets-feedback.html#from-packets-district-console">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

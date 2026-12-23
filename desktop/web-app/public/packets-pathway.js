@@ -89,10 +89,15 @@
     }
 
     var state = {
-      mode: 'practice',           // 'practice' | 'placement'
+      mode: 'practice',           // 'practice' | 'placement' | 'capstone'
       placementSession: null,
+      capstoneState: null,
       activeItem: null,
       branchState: null,
+      tactileDraft: null,
+      extraItems: [],
+      loadedCatPoolNum: 0,
+      lastActivityTs: Date.now(),
       feedbackText: hash.from === 'cat'
         ? ('Placed at Step ' + profile.currentStep + ' from Word Reading Check. Ready for calm guided practice.')
         : '',
@@ -101,6 +106,219 @@
       autoRead: false,
       slowPace: false,
     };
+
+    var generators = root.AlloReadingPathwayGenerators || null;
+    var deepBanks = root.AlloReadingPathwayDeepBanks || null;
+    var expandedModes = root.AlloReadingPathwayExpandedModes || null;
+    var wordlistApi = (root.AlloModules && root.AlloModules.WordSoundsWordlist) || null;
+    var morphBank = root.AlloPacketsMorphologyBank || null;
+    var grammarBank = root.AlloGrammarBank || null;
+    var compBank = root.AlloCompPassages || null;
+    var bilingual = root.AlloPacketStationBilingual || null;
+    var l1Phonology = root.AlloPacketL1Phonology || null;
+    var syncClient = (root.AlloDistrictSync && typeof root.AlloDistrictSync.createSyncClient === 'function')
+      ? root.AlloDistrictSync.createSyncClient()
+      : null;
+    var capstoneFormCounter = {};
+    var cachedWlBuckets = null;
+
+    function rebuildExtraItems(catPoolJson) {
+      var list = [];
+      if (!cachedWlBuckets && expandedModes && wordlistApi && typeof expandedModes.classifyWordlistByStep === 'function') {
+        cachedWlBuckets = expandedModes.classifyWordlistByStep(wordlistApi);
+      }
+      for (var s = 1; s <= bank.MILESTONES.length; s += 1) {
+        if (generators) {
+          generators.getTactileItemsForStep(s).forEach(function (it) { list.push(it); });
+          if (catPoolJson && s >= 3) {
+            generators.generateFromCatPool(catPoolJson, s, { seed: profile.learnerCode + ':' + (catPoolJson.poolId || 'p1') })
+              .forEach(function (it) { list.push(it); });
+          }
+          if (morphBank && (s === 9 || s === 10)) {
+            generators.generateFromMorphologyBank(morphBank, s, { seed: profile.learnerCode, limit: 24 })
+              .forEach(function (it) { list.push(it); });
+          }
+        }
+        if (deepBanks && typeof deepBanks.getDeepItemsForStep === 'function') {
+          deepBanks.getDeepItemsForStep(s, {
+            seed: profile.learnerCode,
+            grammarBank: grammarBank,
+            compBank: compBank,
+            grammarLimit: 18,
+            compLimit: 12,
+          }).forEach(function (it) { list.push(it); });
+        }
+        if (expandedModes && wordlistApi && s >= 3 && s <= 8) {
+          expandedModes.generateFromWordlist(wordlistApi, s, {
+            seed: profile.learnerCode,
+            limit: 36,
+            _cachedBuckets: cachedWlBuckets,
+          }).forEach(function (it) { list.push(it); });
+        }
+      }
+      state.extraItems = list;
+    }
+
+    rebuildExtraItems(null);
+
+    function markUserActive() {
+      state.lastActivityTs = Date.now();
+    }
+
+    function updateUsageStrip() {
+      var textEl = $('pw-usage-text');
+      if (!textEl || typeof engine.getWeeklyUsage !== 'function') return;
+      var u = engine.getWeeklyUsage(profile);
+      var statusNote = u.met ? 'Weekly goal met!' : (u.remainingMinutes + ' min left this week');
+      textEl.textContent = 'Weekly active time: ' + u.weeklyMinutes + ' of ' + u.goalMin + ' min (' + statusNote + ' · pauses when idle)';
+    }
+
+    function renderBilingualNote() {
+      var note = $('pw-bilingual-note');
+      if (!note) return;
+      var lang = profile.homeLanguage || 'en';
+      if (lang === 'en' || !bilingual || !bilingual.CHECK_INTROS || !bilingual.CHECK_INTROS[lang]) {
+        note.hidden = true;
+        note.textContent = '';
+        return;
+      }
+      note.hidden = false;
+      note.textContent = bilingual.CHECK_INTROS[lang];
+    }
+
+    function populateLanguageSelect() {
+      var sel = $('pw-home-lang');
+      if (!sel || !bilingual) return;
+      clear(sel);
+      sel.appendChild(el('option', '', 'English')).value = 'en';
+      var langs = Array.isArray(bilingual.SUPPORTED_LANGUAGES) ? bilingual.SUPPORTED_LANGUAGES : [];
+      var labels = bilingual.LANGUAGES || {};
+      langs.forEach(function (code) {
+        var meta = labels[code];
+        var label = meta && (meta.nativeName || meta.name) ? ((meta.name || code) + (meta.nativeName ? (' (' + meta.nativeName + ')') : '')) : code.toUpperCase();
+        var opt = el('option', '', label);
+        opt.value = code;
+        if (profile.homeLanguage === code) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    var catPoolIndexCache = null;
+
+    function loadNextCatPool() {
+      var btn = $('pw-load-cat-pool');
+      if (typeof fetch !== 'function' || (window.location && window.location.protocol === 'file:')) {
+        setFeedback('CAT word pools load automatically when hosted over HTTP/HTTPS; built-in items and tactile activities remain active offline.', '');
+        return;
+      }
+      var idxPromise = catPoolIndexCache
+        ? Promise.resolve(catPoolIndexCache)
+        : fetch('packets_cat_pools/index.json')
+            .then(function (r) { return r && r.ok ? r.json() : null; })
+            .then(function (j) { catPoolIndexCache = j; return j; })
+            .catch(function () { return null; });
+      idxPromise.then(function (idxJson) {
+        var totalPools = (idxJson && Array.isArray(idxJson.pools) && idxJson.pools.length) ? idxJson.pools.length : 10;
+        var nextNum = (state.loadedCatPoolNum % totalPools) + 1;
+        var pad = nextNum < 10 ? ('0' + nextNum) : String(nextNum);
+        var relPath = (idxJson && Array.isArray(idxJson.pools) && idxJson.pools[nextNum - 1] && idxJson.pools[nextNum - 1].file)
+          ? ('packets_cat_pools/' + idxJson.pools[nextNum - 1].file)
+          : ('packets_cat_pools/pool-' + pad + '.json');
+        return fetch(relPath).then(function (resp) { return resp && resp.ok ? resp.json() : null; }).then(function (poolJson) {
+          if (!poolJson) {
+            setFeedback('Could not load CAT pool ' + nextNum + ' right now.', '');
+            return;
+          }
+          state.loadedCatPoolNum = nextNum;
+          rebuildExtraItems(poolJson);
+          if (btn) btn.textContent = 'Load 96 fresh words (Pool ' + ((nextNum % totalPools) + 1) + ')';
+          setFeedback('Loaded 96 fresh pre-recorded words from Pool ' + nextNum + ' across Steps 3 to 10.', 'good');
+          loadNextPracticeItem({ step: profile.currentStep });
+        });
+      }).catch(function () {
+        setFeedback('Could not load CAT pool offline.', '');
+      });
+    }
+
+    function startCapstone(stepNum) {
+      if (!generators) return;
+      var s = Number(stepNum || profile.currentStep || 1);
+      var formIdx = Number(capstoneFormCounter[s] || 0);
+      var cap = generators.getCapstoneForStep(s, formIdx);
+      capstoneFormCounter[s] = formIdx + 1;
+      if (!cap) {
+        setFeedback('No Story Check found for this step.', '');
+        return;
+      }
+      state.mode = 'capstone';
+      state.capstoneState = { capstone: cap, index: 0, right: 0 };
+      setFeedback('Connected-Reading Story Check for Step ' + cap.step + (cap.audioFirst ? ' (Listening Story — tap Listen to hear it!)' : ': read calmly, then answer 2 questions.'), '');
+      renderAll();
+    }
+
+    // Lazy phoneme & letter audio banks (audio_bank/phonemes.json & audio_bank/letters.json)
+    var phonemeBankPromise = null;
+    var letterBankPromise = null;
+    function loadPhonemeBank() {
+      if (phonemeBankPromise) return phonemeBankPromise;
+      if (typeof fetch !== 'function' || (window.location && window.location.protocol === 'file:')) {
+        phonemeBankPromise = Promise.resolve(null);
+        return phonemeBankPromise;
+      }
+      phonemeBankPromise = fetch('audio_bank/phonemes.json')
+        .then(function (r) { return r && r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+      return phonemeBankPromise;
+    }
+    function loadLetterBank() {
+      if (letterBankPromise) return letterBankPromise;
+      if (typeof fetch !== 'function' || (window.location && window.location.protocol === 'file:')) {
+        letterBankPromise = Promise.resolve(null);
+        return letterBankPromise;
+      }
+      letterBankPromise = fetch('audio_bank/letters.json')
+        .then(function (r) { return r && r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+      return letterBankPromise;
+    }
+    function playPhonemeClip(key, fallbackWord) {
+      var k = String(key || '').toLowerCase().trim();
+      if (!k) return Promise.resolve(false);
+      stopAudio();
+      return loadPhonemeBank().then(function (bankObj) {
+        var uri = bankObj && bankObj[k];
+        if (uri && typeof Audio === 'function') {
+          try {
+            var a = new Audio(uri);
+            a.playbackRate = state.slowPace ? 0.85 : 1.0;
+            activeAudioEl = a;
+            var p = a.play();
+            if (p && typeof p.catch === 'function') p.catch(function () { speakText(fallbackWord || k); });
+            return true;
+          } catch (_) {}
+        }
+        return speakText(fallbackWord || k);
+      });
+    }
+    function playLetterClip(key) {
+      var k = String(key || '').toLowerCase().trim();
+      if (!k) return Promise.resolve(false);
+      stopAudio();
+      return loadLetterBank().then(function (bankObj) {
+        var uri = bankObj && bankObj[k];
+        if (uri && typeof Audio === 'function') {
+          try {
+            var a = new Audio(uri);
+            a.playbackRate = state.slowPace ? 0.85 : 1.0;
+            activeAudioEl = a;
+            var p = a.play();
+            if (p && typeof p.catch === 'function') p.catch(function () { speakText('letter ' + k); });
+            return true;
+          } catch (_) {}
+        }
+        return speakText('letter ' + k);
+      });
+    }
 
     // Layered local spoken read-aloud:
     // 1. Pre-recorded local word clips from word_audio_shards/index.json ('self' only, lazy cached).
@@ -160,10 +378,20 @@
       return audioIndexPromise;
     }
 
-    function playWordClip(word) {
+    function playWordClip(word, directUri) {
       var clean = String(word || '').toLowerCase().replace(/[^a-z'-]/g, '').trim();
-      if (!clean) return Promise.resolve(false);
+      if (!clean && !directUri) return Promise.resolve(false);
       stopAudio();
+      if (directUri && typeof Audio === 'function') {
+        try {
+          var directAudio = new Audio(directUri);
+          directAudio.playbackRate = state.slowPace ? 0.85 : 1.0;
+          activeAudioEl = directAudio;
+          var dp = directAudio.play();
+          if (dp && typeof dp.catch === 'function') dp.catch(function () { speakText(clean); });
+          return Promise.resolve(true);
+        } catch (_) {}
+      }
       return loadAudioIndex().then(function (idx) {
         var shardId = idx && idx.words ? idx.words[clean] : '';
         if (!shardId) {
@@ -206,18 +434,36 @@
       });
       row.appendChild(listenBtn);
 
+      if (config.phonemeKey) {
+        var phBtn = el('button', 'pw-btn pw-btn-primary pw-btn-listen', 'Hear sound /' + config.phonemeKey + '/');
+        phBtn.type = 'button';
+        phBtn.setAttribute('data-pw-listen', 'phoneme');
+        phBtn.addEventListener('click', function () {
+          playPhonemeClip(config.phonemeKey, config.singleWord || config.phonemeKey);
+        });
+        row.appendChild(phBtn);
+      }
+      if (config.letterKey) {
+        var ltBtn = el('button', 'pw-btn pw-btn-quiet pw-btn-listen', 'Hear letter name');
+        ltBtn.type = 'button';
+        ltBtn.setAttribute('data-pw-listen', 'letter');
+        ltBtn.addEventListener('click', function () {
+          playLetterClip(config.letterKey);
+        });
+        row.appendChild(ltBtn);
+      }
       if (config.singleWord) {
         var wordBtn = el('button', 'pw-btn pw-btn-quiet pw-btn-listen', 'Hear word: ' + config.singleWord);
         wordBtn.type = 'button';
         wordBtn.setAttribute('data-pw-listen', 'word');
         wordBtn.addEventListener('click', function () {
-          playWordClip(config.singleWord);
+          playWordClip(config.singleWord, config.audioDataUri || '');
         });
         row.appendChild(wordBtn);
       }
 
       if (Array.isArray(config.choices) && config.choices.length) {
-        var chBtn = el('button', 'pw-btn pw-btn-quiet', 'Hear choices');
+        var chBtn = el('button', 'pw-btn pw-btn-quiet pw-btn-listen', 'Hear choices');
         chBtn.type = 'button';
         chBtn.setAttribute('data-pw-listen', 'choices');
         chBtn.addEventListener('click', function () {
@@ -293,11 +539,35 @@
       });
     }
 
+    function resetTactileDraft(item) {
+      if (!item || !item.itemType || item.itemType === 'mc') {
+        state.tactileDraft = null;
+        return;
+      }
+      if (item.itemType === 'sound_box_map') {
+        state.tactileDraft = { tiles: [] };
+      } else if (item.itemType === 'syllable_tap_split') {
+        state.tactileDraft = { splits: [] };
+      } else if (item.itemType === 'pattern_sort_2bin') {
+        state.tactileDraft = { cardIdx: 0, right: 0 };
+      } else if (item.itemType === 'word_chain_swap') {
+        state.tactileDraft = { rungIdx: 0, right: 0, completedWords: [item.chain && item.chain[0] ? item.chain[0].word : ''] };
+      } else if (item.itemType === 'fluency_phrase_scoop') {
+        state.tactileDraft = { breaks: [] };
+      } else {
+        state.tactileDraft = null;
+      }
+    }
+
     function loadNextPracticeItem(options) {
       state.mode = 'practice';
       state.placementSession = null;
-      var item = engine.selectNextItem(profile, options || {});
+      state.capstoneState = null;
+      state.itemShownAtTs = Date.now();
+      var selectOpts = Object.assign({ balanceStrands: true }, options || {}, { extraItems: state.extraItems });
+      var item = engine.selectNextItem(profile, selectOpts);
       state.activeItem = item;
+      resetTactileDraft(item);
       if (item) {
         var key = 'step' + item.step + ':' + item.skillCode;
         state.branchState = engine.createBranchState(item, profile.skillCycles[key] || 0);
@@ -365,6 +635,22 @@
       });
     }
 
+    function renderStepUnits() {
+      var host = $('pw-step-units');
+      if (!host || typeof engine.getStepStrandChecklist !== 'function') return;
+      clear(host);
+      var units = engine.getStepStrandChecklist(profile, profile.currentStep);
+      units.forEach(function (u) {
+        var txt = u.label + ': ' + Math.min(u.completed, u.target) + '/' + u.target + (u.done ? ' ✓' : '');
+        var pill = el('span', 'pw-unit-pill' + (u.done ? ' is-done' : ''), txt);
+        pill.setAttribute('data-step-unit', u.strand);
+        host.appendChild(pill);
+      });
+      if (state.activeItem && state.activeItem._isSpacedReview) {
+        host.appendChild(el('span', 'pw-unit-pill is-review', 'Spaced Retention Check'));
+      }
+    }
+
     function renderStrands() {
       var host = $('pw-strands-grid');
       if (!host) return;
@@ -395,6 +681,77 @@
       var heading = $('pw-stage-heading');
       if (!host) return;
       clear(host);
+
+      if (state.mode === 'capstone' && state.capstoneState) {
+        var cs = state.capstoneState;
+        var cap = cs.capstone;
+        if (heading) heading.textContent = 'Step ' + cap.step + ' Story Check — ' + cap.title;
+        if (pill) { pill.textContent = 'Connected Reading · Question ' + (cs.index + 1) + ' of ' + cap.questions.length; pill.className = 'pw-pill'; }
+        var capWrap = el('div');
+        capWrap.setAttribute('data-capstone-step', String(cap.step));
+        capWrap.appendChild(buildAudioRow({
+          promptLabel: 'Listen to story',
+          promptSpeech: cap.title + '. ' + cap.passage,
+        }));
+        var q = cap.questions[cs.index];
+        if (q && q.kind === 'evidence_click' && Array.isArray(cap.sentences)) {
+          var evBox = el('div', 'pw-capstone-passage');
+          evBox.setAttribute('role', 'group');
+          evBox.setAttribute('aria-label', 'Click the sentence that proves the answer');
+          cap.sentences.forEach(function (sent, sIdx) {
+            var sBtn = el('button', 'pw-evidence-sentence', sent);
+            sBtn.type = 'button';
+            sBtn.setAttribute('data-evidence-sentence', String(sIdx));
+            sBtn.addEventListener('click', function () {
+              markUserActive();
+              var gotRight = sIdx === q.evidenceIndex;
+              if (gotRight) cs.right += 1;
+              if (cs.index + 1 < cap.questions.length) {
+                cs.index += 1;
+                setFeedback(gotRight ? 'Exact text evidence! Next question.' : 'Good try — let us finish the Story Check.', gotRight ? 'good' : '');
+                renderAll();
+              } else {
+                var passedEv = engine.recordCapstoneComplete(profile, cap.step, cs.right, cap.questions.length);
+                persistIfEnabled();
+                setFeedback('Story Check finished: ' + cs.right + ' of ' + cap.questions.length + ' right.' + (passedEv ? ' Step ' + cap.step + ' Story badge earned!' : ' You can re-read and try again anytime.'), passedEv ? 'good' : '');
+                loadNextPracticeItem({ step: profile.currentStep });
+              }
+            });
+            evBox.appendChild(sBtn);
+          });
+          capWrap.appendChild(evBox);
+          capWrap.appendChild(el('h3', '', q.prompt));
+          capWrap.appendChild(el('p', 'hint', 'Tap the sentence directly inside the story above that proves your answer.'));
+        } else {
+          capWrap.appendChild(el('div', 'pw-capstone-passage', cap.passage));
+          if (q) {
+            capWrap.appendChild(el('h3', '', q.prompt));
+            var qGrid = el('div', 'pw-choices-grid');
+            q.choices.forEach(function (ch, idx) {
+              var qb = el('button', 'pw-choice-btn', ch);
+              qb.type = 'button';
+              qb.addEventListener('click', function () {
+                markUserActive();
+                if (idx === q.answer) cs.right += 1;
+                if (cs.index + 1 < cap.questions.length) {
+                  cs.index += 1;
+                  setFeedback(idx === q.answer ? 'Nice reading! One more question.' : 'Good try — check the next question.', idx === q.answer ? 'good' : '');
+                  renderAll();
+                } else {
+                  var passed = engine.recordCapstoneComplete(profile, cap.step, cs.right, cap.questions.length);
+                  persistIfEnabled();
+                  setFeedback('Story Check finished: ' + cs.right + ' of ' + cap.questions.length + ' right.' + (passed ? ' Step ' + cap.step + ' Story badge earned!' : ' You can re-read and try again anytime.'), passed ? 'good' : '');
+                  loadNextPracticeItem({ step: profile.currentStep });
+                }
+              });
+              qGrid.appendChild(qb);
+            });
+            capWrap.appendChild(qGrid);
+          }
+        }
+        host.appendChild(capWrap);
+        return;
+      }
 
       if (state.mode === 'placement' && state.placementSession) {
         var sess = state.placementSession;
@@ -498,35 +855,352 @@
       }
 
       var isGuided = br.phase === 'guided';
+      var iType = it.itemType || 'mc';
       if (pill) {
-        pill.textContent = 'Step ' + it.step + (isGuided ? ' · Guided Clue (2 choices)' : ' · Standard');
+        var typeTag = iType === 'sound_box_map' ? 'Sound Boxes'
+          : (iType === 'syllable_tap_split' ? 'Syllable Split'
+            : (iType === 'pattern_sort_2bin' ? 'Pattern Sort'
+              : (iType === 'word_chain_swap' ? 'Word Chain'
+                : (iType === 'sentence_cloze' ? 'Sentence Cloze'
+                  : (iType === 'picture_sound_match' ? 'Picture Sound Match'
+                    : (iType === 'fluency_phrase_scoop' ? 'Phrase Scoop Fluency'
+                      : (it.strand === 'fluency' ? (profile.untimedMode ? 'Heart Word (Untimed)' : 'Fluency Automaticity') : 'Practice')))))));
+        pill.textContent = 'Step ' + it.step + ' · ' + typeTag + (isGuided ? ' · Guided Clue' : '');
         pill.className = 'pw-pill' + (isGuided ? ' pw-pill-guided' : '');
       }
       var wrap = el('div');
       wrap.setAttribute('data-branch-phase', br.phase);
+      wrap.setAttribute('data-item-type', iType);
       wrap.appendChild(el('h3', '', it.prompt));
       var list = isGuided ? it.guidedChoices : it.choices;
       var singleTarget = /^[a-zA-Z]{2,18}$/.test(String(it.targetWord || '').trim()) ? String(it.targetWord).trim() : '';
       wrap.appendChild(buildAudioRow({
         promptLabel: 'Listen to question',
         promptSpeech: it.prompt + '. ' + it.stimulus,
+        phonemeKey: it.phonemeKey || '',
+        letterKey: it.letterKey || '',
         singleWord: singleTarget,
-        choices: list,
+        audioDataUri: it.audioDataUri || '',
+        choices: (iType === 'mc' || iType === 'sentence_cloze') ? list : null,
         extraLabel: isGuided ? 'Listen to tip' : '',
         extraSpeech: isGuided ? ('Visual clue: ' + it.visualCue + '. Strategy tip: ' + it.guidedHint) : '',
       }));
-      wrap.appendChild(el('div', 'pw-stimulus', it.stimulus));
       if (isGuided) {
         var scaf = el('div', 'pw-scaffold-box');
         scaf.appendChild(el('p', 'pw-cue-line', 'Visual clue: ' + it.visualCue));
         scaf.appendChild(el('p', '', 'Strategy tip: ' + it.guidedHint));
+        var l1Clue = typeof engine.evaluateL1Transfer === 'function' ? engine.evaluateL1Transfer(profile.homeLanguage, it, l1Phonology) : null;
+        if (l1Clue) {
+          var l1Box = el('div', 'pw-l1-box');
+          l1Box.setAttribute('data-l1-clue', l1Clue.patternId || l1Clue.languageCode);
+          l1Box.appendChild(el('strong', '', l1Clue.studentTip));
+          l1Box.appendChild(el('p', 'hint', l1Clue.note));
+          scaf.appendChild(l1Box);
+        }
         wrap.appendChild(scaf);
       }
+
+      // Tactile Renderer 1: Elkonin Sound-Box Map
+      if (iType === 'sound_box_map') {
+        if (!state.tactileDraft || !Array.isArray(state.tactileDraft.tiles)) state.tactileDraft = { tiles: [] };
+        var boxCount = (it.boxes || []).length;
+        var boxesRow = el('div', 'pw-boxes-row');
+        boxesRow.setAttribute('role', 'group');
+        boxesRow.setAttribute('aria-label', 'Sound boxes');
+        for (var bi = 0; bi < boxCount; bi += 1) {
+          var filledVal = state.tactileDraft.tiles[bi] || '';
+          var boxBtn = el('button', 'pw-sound-box' + (filledVal ? ' is-filled' : ''), filledVal || String(bi + 1));
+          boxBtn.type = 'button';
+          boxBtn.setAttribute('aria-label', 'Sound box ' + (bi + 1) + (filledVal ? (': ' + filledVal + ', click to remove') : ': empty'));
+          (function (idxToRemove) {
+            boxBtn.addEventListener('click', function () {
+              markUserActive();
+              if (state.tactileDraft.tiles[idxToRemove] != null) {
+                state.tactileDraft.tiles.splice(idxToRemove, 1);
+                renderStage();
+              }
+            });
+          }(bi));
+          boxesRow.appendChild(boxBtn);
+        }
+        wrap.appendChild(boxesRow);
+
+        var tray = el('div', 'pw-tile-tray');
+        var trayTiles = isGuided && Array.isArray(it.guidedTiles) ? it.guidedTiles : (it.tileTray || []);
+        trayTiles.forEach(function (tile) {
+          var tb = el('button', 'pw-tile-btn', tile);
+          tb.type = 'button';
+          tb.addEventListener('click', function () {
+            markUserActive();
+            if (state.tactileDraft.tiles.length < boxCount) {
+              state.tactileDraft.tiles.push(tile);
+              renderStage();
+            }
+          });
+          tray.appendChild(tb);
+        });
+        wrap.appendChild(tray);
+
+        var actRow = el('div', 'pw-alert-actions');
+        var chkBtn = el('button', 'pw-btn pw-btn-primary', 'Check sound boxes');
+        chkBtn.type = 'button';
+        chkBtn.disabled = state.tactileDraft.tiles.length < boxCount;
+        chkBtn.addEventListener('click', function () {
+          var vals = state.tactileDraft.tiles.slice();
+          state.tactileDraft = { tiles: [] };
+          handlePracticeChoice({ tileValues: vals });
+        });
+        var clrBtn = el('button', 'pw-btn pw-btn-quiet', 'Clear boxes');
+        clrBtn.type = 'button';
+        clrBtn.addEventListener('click', function () { state.tactileDraft.tiles = []; renderStage(); });
+        actRow.appendChild(chkBtn);
+        actRow.appendChild(clrBtn);
+        wrap.appendChild(actRow);
+        host.appendChild(wrap);
+        return;
+      }
+
+      // Tactile Renderer 2: Tap-to-Split Syllables / Morphemes
+      if (iType === 'syllable_tap_split') {
+        if (!state.tactileDraft || !Array.isArray(state.tactileDraft.splits)) state.tactileDraft = { splits: [] };
+        var wordStr = String(it.word || it.stimulus || '');
+        var splitRow = el('div', 'pw-split-word');
+        splitRow.setAttribute('role', 'group');
+        splitRow.setAttribute('aria-label', 'Tap between letters to split ' + wordStr);
+        for (var li = 0; li < wordStr.length; li += 1) {
+          splitRow.appendChild(el('span', 'pw-split-letter', wordStr.charAt(li)));
+          if (li < wordStr.length - 1) {
+            var cutPos = li + 1;
+            var isCut = state.tactileDraft.splits.indexOf(cutPos) >= 0;
+            var slotBtn = el('button', 'pw-split-slot' + (isCut ? ' is-cut' : ''), isCut ? '|' : '·');
+            slotBtn.type = 'button';
+            slotBtn.setAttribute('data-split-pos', String(cutPos));
+            slotBtn.setAttribute('aria-pressed', isCut ? 'true' : 'false');
+            slotBtn.setAttribute('aria-label', 'Split between ' + wordStr.charAt(li) + ' and ' + wordStr.charAt(li + 1));
+            (function (pos) {
+              slotBtn.addEventListener('click', function () {
+                markUserActive();
+                var cur = state.tactileDraft.splits.indexOf(pos);
+                if (cur >= 0) state.tactileDraft.splits.splice(cur, 1);
+                else state.tactileDraft.splits.push(pos);
+                renderStage();
+              });
+            }(cutPos));
+            splitRow.appendChild(slotBtn);
+          }
+        }
+        wrap.appendChild(splitRow);
+
+        var spRow = el('div', 'pw-alert-actions');
+        var spCheck = el('button', 'pw-btn pw-btn-primary', 'Check syllable split');
+        spCheck.type = 'button';
+        spCheck.disabled = state.tactileDraft.splits.length === 0;
+        spCheck.addEventListener('click', function () {
+          var cuts = state.tactileDraft.splits.slice();
+          state.tactileDraft = { splits: [] };
+          handlePracticeChoice({ splitIndices: cuts });
+        });
+        var spClr = el('button', 'pw-btn pw-btn-quiet', 'Reset splits');
+        spClr.type = 'button';
+        spClr.addEventListener('click', function () { state.tactileDraft.splits = []; renderStage(); });
+        spRow.appendChild(spCheck);
+        spRow.appendChild(spClr);
+        wrap.appendChild(spRow);
+        host.appendChild(wrap);
+        return;
+      }
+
+      // Tactile Renderer 3: 2-Bucket Pattern Sort
+      if (iType === 'pattern_sort_2bin') {
+        if (!state.tactileDraft || typeof state.tactileDraft.cardIdx !== 'number') state.tactileDraft = { cardIdx: 0, right: 0 };
+        var cards = Array.isArray(it.sortCards) ? it.sortCards : [];
+        var curCard = cards[state.tactileDraft.cardIdx];
+        if (curCard) {
+          wrap.appendChild(el('p', 'hint', 'Word ' + (state.tactileDraft.cardIdx + 1) + ' of ' + cards.length + ' — click a bucket or press 1 / 2'));
+          wrap.appendChild(el('div', 'pw-sort-card', curCard.word));
+          var binsRow = el('div', 'pw-sort-bins');
+          (it.bins || []).forEach(function (binLabel, binIdx) {
+            var bb = el('button', 'pw-choice-btn', (binIdx + 1) + '. ' + binLabel);
+            bb.type = 'button';
+            bb.setAttribute('data-sort-bin', String(binIdx));
+            bb.addEventListener('click', function () {
+              markUserActive();
+              if (binIdx === curCard.bin) state.tactileDraft.right += 1;
+              if (state.tactileDraft.cardIdx + 1 < cards.length) {
+                state.tactileDraft.cardIdx += 1;
+                renderStage();
+              } else {
+                var gotRight = state.tactileDraft.right;
+                state.tactileDraft = { cardIdx: 0, right: 0 };
+                handlePracticeChoice({ sortCorrectCount: gotRight, sortTotal: cards.length });
+              }
+            });
+            binsRow.appendChild(bb);
+          });
+          wrap.appendChild(binsRow);
+        }
+        host.appendChild(wrap);
+        return;
+      }
+
+      // Tactile Renderer 4: Word Chaining Ladder (word_chain_swap)
+      if (iType === 'word_chain_swap') {
+        var chain = Array.isArray(it.chain) ? it.chain : [];
+        if (!state.tactileDraft || typeof state.tactileDraft.rungIdx !== 'number') {
+          state.tactileDraft = { rungIdx: 0, right: 0, completedWords: [chain[0] ? chain[0].word : ''] };
+        }
+        var curRung = chain[state.tactileDraft.rungIdx];
+        var chainBox = el('div', 'pw-chain-box');
+        var rungsRow = el('div', 'pw-chain-rungs');
+        (state.tactileDraft.completedWords || []).forEach(function (w, idx) {
+          if (idx > 0) rungsRow.appendChild(el('span', 'hint', '→'));
+          rungsRow.appendChild(el('span', 'pw-chain-rung is-done', w));
+        });
+        chainBox.appendChild(rungsRow);
+        if (curRung) {
+          chainBox.appendChild(el('p', '', 'Rung ' + (state.tactileDraft.rungIdx + 1) + ' of ' + chain.length + ': ' + curRung.clue));
+          var rungGrid = el('div', 'pw-choices-grid');
+          var rungOpts = isGuided ? [curRung.targetWord, (curRung.options || []).find(function (o) { return o !== curRung.targetWord; }) || 'other'] : (curRung.options || []);
+          rungOpts.forEach(function (optWord) {
+            var rb = el('button', 'pw-choice-btn', optWord);
+            rb.type = 'button';
+            rb.addEventListener('click', function () {
+              markUserActive();
+              if (optWord === curRung.targetWord) state.tactileDraft.right += 1;
+              state.tactileDraft.completedWords.push(curRung.targetWord);
+              if (state.tactileDraft.rungIdx + 1 < chain.length) {
+                state.tactileDraft.rungIdx += 1;
+                renderStage();
+              } else {
+                var got = state.tactileDraft.right;
+                state.tactileDraft = null;
+                handlePracticeChoice({ chainCorrectCount: got, chainTotal: chain.length });
+              }
+            });
+            rungGrid.appendChild(rb);
+          });
+          chainBox.appendChild(rungGrid);
+        }
+        wrap.appendChild(chainBox);
+        host.appendChild(wrap);
+        return;
+      }
+
+      // Tactile Renderer 5: Sentence Cloze Builder (sentence_cloze)
+      if (iType === 'sentence_cloze') {
+        var sentBox = el('div', 'pw-cloze-sentence');
+        sentBox.appendChild(document.createTextNode(it.sentenceBefore || ''));
+        sentBox.appendChild(el('span', 'pw-cloze-blank', '______'));
+        sentBox.appendChild(document.createTextNode(it.sentenceAfter || ''));
+        wrap.appendChild(sentBox);
+        var clGrid = el('div', 'pw-choices-grid');
+        list.forEach(function (ch, idx) {
+          var cb = el('button', 'pw-choice-btn', ch);
+          cb.type = 'button';
+          cb.addEventListener('click', function () { markUserActive(); handlePracticeChoice({ choiceIndex: idx }); });
+          clGrid.appendChild(cb);
+        });
+        wrap.appendChild(clGrid);
+        host.appendChild(wrap);
+        return;
+      }
+
+      // Tactile Renderer 6: Zero-Reading Audio-Picture Sound Match (picture_sound_match)
+      if (iType === 'picture_sound_match') {
+        var picList = isGuided ? (it.guidedPictureChoices || list) : (it.pictureChoices || list);
+        var picSpecs = (expandedModes && expandedModes.PICTURE_SPECS) || {};
+        var picGrid = el('div', 'pw-pic-grid');
+        picList.forEach(function (wordKey, idx) {
+          var spec = picSpecs[wordKey];
+          var cardBtn = el('button', 'pw-pic-card');
+          cardBtn.type = 'button';
+          cardBtn.setAttribute('data-picture-word', wordKey);
+          cardBtn.setAttribute('aria-label', wordKey);
+          if (spec && typeof document.createElementNS === 'function') {
+            var ns = 'http://www.w3.org/2000/svg';
+            var svg = document.createElementNS(ns, 'svg');
+            svg.setAttribute('viewBox', '0 0 64 64');
+            svg.setAttribute('class', 'pw-pic-svg');
+            svg.setAttribute('aria-hidden', 'true');
+            var bgRect = document.createElementNS(ns, 'rect');
+            bgRect.setAttribute('width', '64');
+            bgRect.setAttribute('height', '64');
+            bgRect.setAttribute('rx', '12');
+            bgRect.setAttribute('fill', spec.bg || '#f8fafc');
+            svg.appendChild(bgRect);
+            (spec.shapes || []).forEach(function (sh) {
+              var shapeEl = document.createElementNS(ns, sh[0]);
+              var attrs = sh[1] || {};
+              Object.keys(attrs).forEach(function (k) { shapeEl.setAttribute(k, String(attrs[k])); });
+              svg.appendChild(shapeEl);
+            });
+            cardBtn.appendChild(svg);
+          }
+          cardBtn.appendChild(el('span', '', wordKey));
+          cardBtn.addEventListener('focus', function () { playWordClip(wordKey); });
+          cardBtn.addEventListener('click', function () { markUserActive(); handlePracticeChoice(idx); });
+          picGrid.appendChild(cardBtn);
+        });
+        wrap.appendChild(picGrid);
+        host.appendChild(wrap);
+        return;
+      }
+
+      // Tactile Renderer 7: Fluency Phrase-Scoop Prosody (fluency_phrase_scoop)
+      if (iType === 'fluency_phrase_scoop') {
+        if (!state.tactileDraft || !Array.isArray(state.tactileDraft.breaks)) state.tactileDraft = { breaks: [] };
+        var pWords = Array.isArray(it.phraseWords) ? it.phraseWords : [];
+        var scoopRow = el('div', 'pw-scoop-row');
+        scoopRow.setAttribute('role', 'group');
+        scoopRow.setAttribute('aria-label', 'Tap between words to scoop smooth reading phrases');
+        pWords.forEach(function (w, wIdx) {
+          scoopRow.appendChild(el('span', 'pw-scoop-word', w));
+          if (wIdx < pWords.length - 1) {
+            var hasBreak = state.tactileDraft.breaks.indexOf(wIdx) >= 0;
+            var sBtn = el('button', 'pw-split-slot' + (hasBreak ? ' is-cut' : ''), hasBreak ? '/' : '·');
+            sBtn.type = 'button';
+            sBtn.setAttribute('data-scoop-after', String(wIdx));
+            sBtn.setAttribute('aria-pressed', hasBreak ? 'true' : 'false');
+            sBtn.setAttribute('aria-label', 'Pause after ' + w);
+            (function (idxBreak) {
+              sBtn.addEventListener('click', function () {
+                markUserActive();
+                var cur = state.tactileDraft.breaks.indexOf(idxBreak);
+                if (cur >= 0) state.tactileDraft.breaks.splice(cur, 1);
+                else state.tactileDraft.breaks.push(idxBreak);
+                renderStage();
+              });
+            }(wIdx));
+            scoopRow.appendChild(sBtn);
+          }
+        });
+        wrap.appendChild(scoopRow);
+        var scActions = el('div', 'pw-alert-actions');
+        var scChk = el('button', 'pw-btn pw-btn-primary', 'Check smooth phrasing');
+        scChk.type = 'button';
+        scChk.disabled = state.tactileDraft.breaks.length === 0;
+        scChk.addEventListener('click', function () {
+          var brks = state.tactileDraft.breaks.slice();
+          state.tactileDraft = { breaks: [] };
+          handlePracticeChoice({ breakIndices: brks });
+        });
+        var scClr = el('button', 'pw-btn pw-btn-quiet', 'Reset scoops');
+        scClr.type = 'button';
+        scClr.addEventListener('click', function () { state.tactileDraft.breaks = []; renderStage(); });
+        scActions.appendChild(scChk);
+        scActions.appendChild(scClr);
+        wrap.appendChild(scActions);
+        host.appendChild(wrap);
+        return;
+      }
+
+      // Default Renderer: Multiple Choice
+      wrap.appendChild(el('div', 'pw-stimulus', it.stimulus));
       var grid = el('div', 'pw-choices-grid');
       list.forEach(function (ch, idx) {
         var b = el('button', 'pw-choice-btn', ch);
         b.type = 'button';
-        b.addEventListener('click', function () { handlePracticeChoice(idx); });
+        b.addEventListener('click', function () { markUserActive(); handlePracticeChoice(idx); });
         grid.appendChild(b);
       });
       wrap.appendChild(grid);
@@ -544,8 +1218,14 @@
         return;
       }
       profile.activeMinutes = Number((profile.activeMinutes + 0.75).toFixed(2));
-      var progress = engine.recordOutcome(profile, it, res);
+      var responseMs = state.itemShownAtTs ? Math.max(0, Date.now() - state.itemShownAtTs) : 0;
+      var progress = engine.recordOutcome(profile, it, res, { responseMs: responseMs, l1Module: l1Phonology });
       persistIfEnabled();
+      // Opt-in district sync: completely dormant unless district IT configured a hub endpoint
+      if (syncClient && syncClient.isConfigured() && (progress.advanced || res.outcome === 'needs_teacher_pivot' || profile.attemptHistory.length % 5 === 0)) {
+        syncClient.enqueueSession(engine.buildTakeHomeResult(profile), profile);
+        syncClient.flushQueue();
+      }
 
       var feedbackKind = res.correct ? 'good' : (res.outcome === 'needs_teacher_pivot' ? 'pivot' : '');
       var msg = res.message;
@@ -653,6 +1333,11 @@
         var wordText = al.missedWords && al.missedWords.length ? ('Target words: ' + al.missedWords.join(', ') + '. ') : '';
         card.appendChild(el('p', '', wordText + 'Paused after ' + al.microLessonCycles + ' mini-lesson cycles so the learner stayed confident.'));
         if (al.diCue) card.appendChild(el('p', 'hint', 'Quick script: ' + al.diCue));
+        if (al.l1TransferNote) {
+          var l1b = el('p', 'pw-l1-badge', 'L1 Phonological Transfer Note: ' + al.l1TransferNote);
+          l1b.setAttribute('data-l1-alert-note', al.l1Language || 'l1');
+          card.appendChild(l1b);
+        }
 
         var actions = el('div', 'pw-alert-actions');
         var diLink = el('a', 'pw-btn pw-btn-primary', al.diStudioLabel || 'Launch 5-min Live DI Script');
@@ -754,13 +1439,142 @@
       fileReader.readAsText(file);
     }
 
+    function renderDiagnostics() {
+      var host = $('pw-diagnostics-host');
+      if (!host || typeof engine.analyzeErrorPatterns !== 'function') return;
+      clear(host);
+      var diag = engine.analyzeErrorPatterns(profile);
+      if (!diag || !diag.patterns.length) return;
+      host.appendChild(el('h3', '', 'Diagnostic Error-Pattern Insights'));
+      diag.patterns.forEach(function (pat) {
+        var card = el('div', 'pw-diag-card');
+        card.setAttribute('data-diag-code', pat.code);
+        card.appendChild(el('strong', '', pat.label + ' (' + pat.count + ')'));
+        card.appendChild(el('p', '', pat.prescription));
+        var a = el('a', 'pw-btn pw-btn-quiet', 'Open Matched Practice / DI Studio');
+        a.href = pat.diHref || 'packets-chain-teach.html';
+        card.appendChild(a);
+        host.appendChild(card);
+      });
+    }
+
+    function renderPrintableCertificate(cert) {
+      var host = $('pw-builder-sheet');
+      if (!host || !cert) return;
+      clear(host);
+      host.hidden = false;
+      var frame = el('div', 'pw-cert-frame');
+      frame.setAttribute('data-print-kind', 'certificate');
+      frame.appendChild(el('h2', '', cert.headline));
+      frame.appendChild(el('h3', '', cert.learnerCode));
+      frame.appendChild(el('p', '', cert.statement));
+      frame.appendChild(el('p', 'hint', 'Strands practiced: ' + (cert.strandsSummary || []).join(' · ')));
+      frame.appendChild(el('p', 'hint', 'Issued: ' + cert.issuedDate + ' · ' + cert.disclaimer));
+      host.appendChild(frame);
+      var actions = el('div', 'pw-alert-actions pw-no-print');
+      var pr = el('button', 'pw-btn pw-btn-primary', 'Print Certificate');
+      pr.type = 'button';
+      pr.addEventListener('click', function () { window.print(); });
+      var hd = el('button', 'pw-btn pw-btn-quiet', 'Hide preview');
+      hd.type = 'button';
+      hd.addEventListener('click', function () { host.hidden = true; });
+      actions.appendChild(pr);
+      actions.appendChild(hd);
+      host.appendChild(actions);
+    }
+
+    function renderPrintableFamilyNote(note) {
+      var host = $('pw-builder-sheet');
+      if (!host || !note) return;
+      clear(host);
+      host.hidden = false;
+      var box = el('div');
+      box.setAttribute('data-print-kind', 'family_note');
+      box.appendChild(el('h2', '', note.title));
+      box.appendChild(el('p', '', (note.readerLabel || 'Reader') + ': ' + note.learnerCode + ' · ' + note.workingOnLabel + ': Step ' + note.step + ' (' + note.milestoneName + ')'));
+      box.appendChild(el('p', '', (note.weeklyLabel || 'Weekly reading practice') + ': ' + note.weeklyMinutes + ' / ' + note.weeklyGoalMin + ' min'));
+      if (note.sampleWords && note.sampleWords.length) {
+        box.appendChild(el('p', '', (note.wordsLabel || 'Words to notice together') + ': ' + note.sampleWords.join(', ')));
+      }
+      box.appendChild(el('h3', '', note.gamesTitle));
+      var ol = el('ol');
+      (note.homeGames || []).forEach(function (g) { ol.appendChild(el('li', '', g)); });
+      box.appendChild(ol);
+      box.appendChild(el('p', '', note.closing));
+      box.appendChild(el('p', 'hint', note.disclaimer));
+      host.appendChild(box);
+      var actions = el('div', 'pw-alert-actions pw-no-print');
+      var pr = el('button', 'pw-btn pw-btn-primary', 'Print Family Note');
+      pr.type = 'button';
+      pr.addEventListener('click', function () { window.print(); });
+      var hd = el('button', 'pw-btn pw-btn-quiet', 'Hide preview');
+      hd.type = 'button';
+      hd.addEventListener('click', function () { host.hidden = true; });
+      actions.appendChild(pr);
+      actions.appendChild(hd);
+      host.appendChild(actions);
+    }
+
+    function renderHeatmap() {
+      var host = $('pw-heatmap-grid');
+      if (!host || typeof engine.getStepStrandChecklist !== 'function') return;
+      clear(host);
+      bank.MILESTONES.forEach(function (ms) {
+        var mState = profile.milestones[ms.step] || {};
+        var units = engine.getStepStrandChecklist(profile, ms.step);
+        var doneUnits = units.filter(function (u) { return u.done; }).length;
+        var hasAlert = (profile.needsTeacherQueue || []).some(function (a) { return a.step === ms.step; });
+        var hasCap = Array.isArray(profile.capstoneCompletedSteps) && profile.capstoneCompletedSteps.indexOf(ms.step) >= 0;
+        var cls = 'pw-hm-cell' + (mState.mastered ? ' is-mastered' : (hasAlert ? ' is-flagged' : ''));
+        var cell = el('div', cls);
+        cell.setAttribute('data-hm-step', String(ms.step));
+        cell.appendChild(el('strong', '', 'Step ' + ms.step + ' · ' + ms.name));
+        cell.appendChild(el('div', 'hint', 'Units: ' + doneUnits + '/' + units.length + (hasCap ? ' · Story ✓' : '') + (hasAlert ? ' · 5-min DI' : '')));
+        host.appendChild(cell);
+      });
+    }
+
+    function applyPendingHubOverrides() {
+      if (!syncClient || !syncClient.isConfigured()) return;
+      syncClient.pullBackpack(profile.learnerCode).then(function (resp) {
+        if (!resp || !Array.isArray(resp.pendingOverrides) || !resp.pendingOverrides.length) return;
+        var changed = false;
+        resp.pendingOverrides.forEach(function (ov) {
+          if (!ov || !ov.action) return;
+          if (ov.action === 'set_step' && ov.payload && ov.payload.step) {
+            var nextS = Math.max(1, Math.min(bank.MILESTONES.length, Number(ov.payload.step) || 1));
+            profile.currentStep = nextS;
+            if (profile.milestones[nextS]) profile.milestones[nextS].unlocked = true;
+            changed = true;
+          } else if (ov.action === 'set_weekly_goal' && ov.payload && ov.payload.weeklyGoalMin) {
+            profile.weeklyGoalMin = Math.max(15, Math.min(120, Number(ov.payload.weeklyGoalMin) || 45));
+            changed = true;
+          } else if (ov.action === 'mark_retaught' && ov.payload && ov.payload.alertId) {
+            engine.resolveTeacherAlert(profile, ov.payload.alertId);
+            changed = true;
+          }
+        });
+        if (changed) {
+          persistIfEnabled();
+          populateStepSelect();
+          setFeedback('Applied updated teacher settings from your district hub.', 'good');
+          loadNextPracticeItem({ step: profile.currentStep });
+        }
+      }).catch(function () {});
+    }
+
     function renderAll() {
       renderSkinControls();
+      renderStepUnits();
+      renderBilingualNote();
+      updateUsageStrip();
       renderMap();
       renderStrands();
+      renderHeatmap();
       renderStage();
       renderSecondaryHandoff();
       renderTeacherAlerts();
+      renderDiagnostics();
       if (state.autoRead) speakCurrentActivePrompt();
     }
 
@@ -813,14 +1627,68 @@
       });
     }
     document.addEventListener('keydown', function (e) {
+      markUserActive();
       if (!e || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
       if (e.key === 'r' || e.key === 'R') {
         e.preventDefault();
         speakCurrentActivePrompt();
+        return;
+      }
+      if ((e.key === '1' || e.key === '2') && state.activeItem && state.activeItem.itemType === 'pattern_sort_2bin' && state.branchState && state.branchState.phase !== 'micro_lesson') {
+        var btn = document.querySelector('#pw-stage-host [data-sort-bin="' + (Number(e.key) - 1) + '"]');
+        if (btn) { e.preventDefault(); btn.click(); }
       }
     });
+    document.addEventListener('pointerdown', markUserActive);
+    if ($('pw-home-lang')) {
+      populateLanguageSelect();
+      $('pw-home-lang').addEventListener('change', function (e) {
+        profile.homeLanguage = String(e.target.value || 'en');
+        persistIfEnabled();
+        renderBilingualNote();
+      });
+    }
+    if ($('pw-weekly-goal')) {
+      $('pw-weekly-goal').value = String(profile.weeklyGoalMin || 45);
+      $('pw-weekly-goal').addEventListener('change', function (e) {
+        profile.weeklyGoalMin = Math.max(15, Math.min(120, Number(e.target.value) || 45));
+        persistIfEnabled();
+        updateUsageStrip();
+      });
+    }
+    if ($('pw-toggle-untimed')) {
+      $('pw-toggle-untimed').setAttribute('aria-pressed', profile.untimedMode ? 'true' : 'false');
+      $('pw-toggle-untimed').addEventListener('click', function () {
+        profile.untimedMode = !profile.untimedMode;
+        $('pw-toggle-untimed').setAttribute('aria-pressed', profile.untimedMode ? 'true' : 'false');
+        persistIfEnabled();
+        renderStage();
+      });
+    }
+    if ($('pw-load-cat-pool')) $('pw-load-cat-pool').addEventListener('click', loadNextCatPool);
+    if ($('pw-open-capstone')) $('pw-open-capstone').addEventListener('click', function () { startCapstone(profile.currentStep); });
+    if ($('pw-print-cert')) {
+      $('pw-print-cert').addEventListener('click', function () {
+        renderPrintableCertificate(engine.buildMilestoneCertificate(profile, profile.currentStep));
+      });
+    }
+    if ($('pw-print-family')) {
+      $('pw-print-family').addEventListener('click', function () {
+        renderPrintableFamilyNote(engine.buildFamilyProgressNote(profile, profile.homeLanguage));
+      });
+    }
+
+    // Idle-aware weekly active timer (ticks every 5s; pauses automatically after 45s idle or hidden tab)
+    if (typeof window.setInterval === 'function' && typeof engine.recordActiveSeconds === 'function') {
+      window.setInterval(function () {
+        if (document.hidden) return;
+        if (Date.now() - state.lastActivityTs > 45000) return;
+        engine.recordActiveSeconds(profile, 5);
+        updateUsageStrip();
+      }, 5000);
+    }
     if ($('pw-start-placement')) $('pw-start-placement').addEventListener('click', startPlacement);
     if ($('pw-jump-step')) {
       $('pw-jump-step').addEventListener('click', function () {
@@ -925,6 +1793,7 @@
 
     populateStepSelect();
     loadNextPracticeItem({ step: profile.currentStep });
+    applyPendingHubOverrides();
     if (hash.builder === '1') {
       renderSkillBuilderSheet(engine.buildSkillBuilderSheet(profile.currentStep));
     }

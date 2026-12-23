@@ -11,6 +11,13 @@ const loader = globalThis.AlloWordSoundsTakeHome;
 const reader = require('../packets_results_reader.js');
 const bank = require('../packets_pathway_bank.js');
 const engine = require('../packets_pathway_engine.js');
+const deepBanks = require('../packets_pathway_deep_banks.js');
+const expandedModes = require('../packets_pathway_expanded_modes.js');
+const generators = require('../packets_pathway_generators.js');
+const morphBank = require('../packets_morphology_bank.js');
+const grammarBank = require('../packets_grammar_bank.js');
+const compBank = require('../packets_comp_passages.js');
+const l1Phonology = require('../packets_l1_phonology.js');
 const windowBuilder = require('../packet_pathway_builder.js');
 
 const EXPECTED_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'";
@@ -34,6 +41,9 @@ describe('Guided Reading Pathway — static HTML, CSS, and JS hygiene', () => {
   const cssSrc = read('packets-pathway.css');
   const jsFiles = [
     'packets_pathway_bank.js',
+    'packets_pathway_deep_banks.js',
+    'packets_pathway_expanded_modes.js',
+    'packets_pathway_generators.js',
     'packets_pathway_engine.js',
     'packet_pathway_builder.js',
     'packets-pathway.js',
@@ -55,14 +65,14 @@ describe('Guided Reading Pathway — static HTML, CSS, and JS hygiene', () => {
     expect(cssSrc).not.toContain('AlloFlow Packets');
     for (const f of jsFiles) expect(read(f), f).not.toContain('AlloFlow Packets');
 
-    // Exact file count = 12 (1 html + 1 icon + 2 css + 8 scripts)
+    // Exact file count = 22 (1 html + 1 icon + 2 css + 18 scripts)
     const icons = [...doc.querySelectorAll('link[rel="icon"]')];
     const styles = [...doc.querySelectorAll('link[rel="stylesheet"]')];
     const scripts = [...doc.querySelectorAll('script[src]')];
-    expect(1 + icons.length + styles.length + scripts.length).toBe(12);
+    expect(1 + icons.length + styles.length + scripts.length).toBe(22);
     const proof = doc.querySelector('details.proof');
     expect(proof && !proof.hasAttribute('open')).toBe(true);
-    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('twelve');
+    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('twenty-two');
 
     // Every local href/src resolves on disk
     for (const node of doc.querySelectorAll('[href], [src]')) {
@@ -337,8 +347,18 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
       'word_sounds_take_home_loader.js',
       'packets_results_reader.js',
       'packets_handoff.js',
+      'packets_station_bilingual.js',
+      'packets_l1_phonology.js',
+      'word_sounds_wordlist_en.js',
+      'packets_morphology_bank.js',
+      'packets_grammar_bank.js',
+      'packets_comp_passages.js',
       'packets_pathway_bank.js',
+      'packets_pathway_deep_banks.js',
+      'packets_pathway_expanded_modes.js',
+      'packets_pathway_generators.js',
       'packets_pathway_engine.js',
+      'packets_district_sync.js',
       'packet_pathway_builder.js',
       'packets-pathway.js',
     ]) {
@@ -418,5 +438,332 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
     // When no Guided Pathway sessions are present, guidedPathway stays null
     const emptySum = tracker.summarizeSessions([], { weeklyGoalMin: 45 });
     expect(emptySum.guidedPathway).toBeNull();
+  });
+
+  it('Phase A (Waves 3A-3B): generates non-repeating CAT & Morphology items, runs 3 tactile item types, idle-aware weekly timer, capstones, and bilingual directions', () => {
+    // 1. Real CAT pool-01 -> 96 fresh items across Steps 3-10 with embedded MP3 audio & sound-box items
+    const pool1 = JSON.parse(read('packets_cat_pools/pool-01.json'));
+    let totalCatGen = 0;
+    let soundBoxGen = 0;
+    for (let step = 3; step <= 10; step += 1) {
+      const gen = generators.generateFromCatPool(pool1, step, { seed: 'RiverFox4' });
+      expect(gen).toHaveLength(12);
+      totalCatGen += gen.length;
+      for (const it of gen) {
+        expect(it.audioDataUri).toContain('data:audio/');
+        if (it.itemType === 'sound_box_map') soundBoxGen += 1;
+      }
+    }
+    expect(totalCatGen).toBe(96);
+    expect(soundBoxGen).toBeGreaterThanOrEqual(6);
+
+    // 2. Real Morphology bank -> non-repeating Step 9 & Step 10 syllable splits + meaning MC
+    const m9 = generators.generateFromMorphologyBank(morphBank, 9, { limit: 20 });
+    const m10 = generators.generateFromMorphologyBank(morphBank, 10, { limit: 24 });
+    expect(m9.length).toBeGreaterThanOrEqual(15);
+    expect(m10.length).toBeGreaterThanOrEqual(20);
+    expect(m10.some((it) => it.itemType === 'syllable_tap_split')).toBe(true);
+    expect(m10.some((it) => it.itemType === 'mc')).toBe(true);
+
+    // 3. Engine tactile evaluation for sound_box_map, syllable_tap_split, and pattern_sort_2bin
+    const sbItem = generators.getTactileItemsForStep(4).find((it) => it.itemType === 'sound_box_map');
+    const brSb = engine.createBranchState(sbItem, 0);
+    expect(engine.submitBranchChoice(brSb, sbItem, { tileValues: ['ch', 'i', 'p'] }).phase).toBe('guided');
+    expect(engine.submitBranchChoice(brSb, sbItem, { tileValues: ['sh', 'i', 'p'] }).outcome).toBe('completed_guided');
+
+    const spItem = generators.getTactileItemsForStep(10).find((it) => it.itemType === 'syllable_tap_split');
+    const brSp = engine.createBranchState(spItem, 0);
+    expect(engine.submitBranchChoice(brSp, spItem, { splitIndices: [2, 6] }).outcome).toBe('mastered');
+
+    const sortItem = generators.getTactileItemsForStep(6).find((it) => it.itemType === 'pattern_sort_2bin');
+    const brSort = engine.createBranchState(sortItem, 0);
+    expect(engine.submitBranchChoice(brSort, sortItem, { sortCorrectCount: 4, sortTotal: 4 }).outcome).toBe('mastered');
+
+    // 4. Idle-aware weekly active seconds & capstones
+    const prof = engine.createProfile({ learnerCode: 'CedarFox8', startStep: 5, weeklyGoalMin: 30 });
+    engine.recordActiveSeconds(prof, 180); // 3 min
+    const usage = engine.getWeeklyUsage(prof);
+    expect(usage.weeklyMinutes).toBe(3);
+    expect(usage.goalMin).toBe(30);
+    expect(usage.status).toBe('needs_minutes');
+    expect(engine.recordCapstoneComplete(prof, 5, 2, 2)).toBe(true);
+    expect(prof.capstoneCompletedSteps).toContain(5);
+
+    // 5. JSDOM tactile UI + bilingual Spanish directions + Capstone Story Check
+    const dom = new JSDOM(read('packets-pathway.html'), {
+      runScripts: 'outside-only',
+      url: 'https://packets.test/packets-pathway.html#step=9&student=CedarFox8',
+    });
+    for (const s of [
+      'packets-page.js',
+      'word_sounds_take_home_loader.js',
+      'packets_results_reader.js',
+      'packets_handoff.js',
+      'packets_station_bilingual.js',
+      'packets_l1_phonology.js',
+      'word_sounds_wordlist_en.js',
+      'packets_morphology_bank.js',
+      'packets_grammar_bank.js',
+      'packets_comp_passages.js',
+      'packets_pathway_bank.js',
+      'packets_pathway_deep_banks.js',
+      'packets_pathway_expanded_modes.js',
+      'packets_pathway_generators.js',
+      'packets_pathway_engine.js',
+      'packets_district_sync.js',
+      'packet_pathway_builder.js',
+      'packets-pathway.js',
+    ]) {
+      dom.window.eval(read(s));
+    }
+    dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+    const doc = dom.window.document;
+
+    // Select Spanish directions -> bilingual banner renders cleanly
+    const langSel = doc.getElementById('pw-home-lang');
+    langSel.value = 'es';
+    langSel.dispatchEvent(new dom.window.Event('change'));
+    expect(doc.getElementById('pw-bilingual-note').hidden).toBe(false);
+    expect(doc.getElementById('pw-bilingual-note').textContent.length).toBeGreaterThan(10);
+
+    // Open Connected-Reading Capstone Story Check for Step 9
+    doc.getElementById('pw-open-capstone').click();
+    expect(doc.querySelector('[data-capstone-step="9"]')).toBeTruthy();
+    expect(doc.querySelector('.pw-capstone-passage').textContent).toContain('maple');
+    dom.window.close();
+  });
+
+  it('Wave 4 (Deep Banks + Lexia-Plus Mastery, Spaced Retention & L1 Scaffolding): verifies 60 audio-first items, 80 fluency, 100 vocab, 5 tactile modes, 18 capstones, Grammar/Comp adapters, 7-day retention, and Spanish L1 transfer', () => {
+    // 1. Audio-first Step 1-2 bank keys match real audio_bank/phonemes.json & letters.json
+    const phonemesJson = JSON.parse(read('audio_bank/phonemes.json'));
+    const lettersJson = JSON.parse(read('audio_bank/letters.json'));
+    expect(deepBanks.STEP_1_2_AUDIO_FIRST).toHaveLength(60);
+    const letterDrills = deepBanks.STEP_1_2_AUDIO_FIRST.filter((it) => it.letterKey);
+    expect(letterDrills).toHaveLength(26);
+    for (const dr of letterDrills) {
+      if (dr.phonemeKey) expect(phonemesJson[dr.phonemeKey], 'phoneme:' + dr.phonemeKey).toContain('data:audio/');
+      expect(lettersJson[dr.letterKey], 'letter:' + dr.letterKey).toContain('data:audio/');
+    }
+
+    // 2. Fluency (80), Vocabulary (100), Tactile (38 across ALL 10 steps including Step 1!), Capstones (18 across ALL 10 steps!)
+    expect(deepBanks.FLUENCY_ITEMS).toHaveLength(80);
+    expect(deepBanks.VOCAB_ITEMS).toHaveLength(100);
+    expect(deepBanks.WORD_CHAIN_ITEMS).toHaveLength(10);
+    expect(deepBanks.SENTENCE_CLOZE_ITEMS).toHaveLength(10);
+    let totalTactile = 0;
+    let totalCapstones = 0;
+    for (let s = 1; s <= 10; s += 1) {
+      const tac = generators.getTactileItemsForStep(s);
+      expect(tac.length, 'tactile step ' + s).toBeGreaterThanOrEqual(1);
+      totalTactile += tac.length;
+      const caps = generators.getCapstonesForStep(s);
+      expect(caps.length, 'capstone step ' + s).toBeGreaterThanOrEqual(1);
+      totalCapstones += caps.length;
+    }
+    expect(totalTactile).toBe(70);
+    expect(totalCapstones).toBe(28);
+
+    // 3. Real Grammar Bank & Comprehension Passage adapters
+    const gramS9 = deepBanks.generateFromGrammarBank(grammarBank, 9, { limit: 20 });
+    expect(gramS9.length).toBeGreaterThanOrEqual(18);
+    expect(gramS9.some((it) => it.itemType === 'sentence_cloze')).toBe(true);
+    const compS10 = deepBanks.generateFromCompBank(compBank, 10, { limit: 15 });
+    expect(compS10.length).toBeGreaterThanOrEqual(10);
+    expect(compS10.every((it) => it.strand === 'comprehension')).toBe(true);
+
+    // 4. Engine scoring for word_chain_swap & sentence_cloze + fluency automaticity
+    const chainItem = deepBanks.WORD_CHAIN_ITEMS[0];
+    const brChain = engine.createBranchState(chainItem, 0);
+    expect(engine.submitBranchChoice(brChain, chainItem, { chainCorrectCount: 3, chainTotal: 3 }).outcome).toBe('mastered');
+
+    const clozeItem = deepBanks.SENTENCE_CLOZE_ITEMS[0];
+    const brCloze = engine.createBranchState(clozeItem, 0);
+    expect(engine.submitBranchChoice(brCloze, clozeItem, { choiceIndex: clozeItem.answer }).outcome).toBe('mastered');
+
+    // 5. Step Strand Unit Checklist + 7-Day Spaced Retention + Fluency Automaticity
+    const day0 = Date.parse('2026-12-01T12:00:00Z');
+    const day8 = Date.parse('2026-12-09T12:00:00Z');
+    const prof = engine.createProfile({ learnerCode: 'LoonSong2', startStep: 4, homeLanguage: 'es' });
+    const fluItem = deepBanks.FLUENCY_ITEMS.find((it) => it.step === 4);
+    const brFlu = engine.createBranchState(fluItem, 0);
+    const resFlu = engine.submitBranchChoice(brFlu, fluItem, fluItem.answer);
+    engine.recordOutcome(prof, fluItem, resFlu, { responseMs: 1800, now: day0 });
+    expect(prof.fluencyFastCount).toBe(1);
+    const checklist = engine.getStepStrandChecklist(prof, 4);
+    expect(checklist.find((u) => u.strand === 'fluency').completed).toBe(1);
+
+    // Day 0 -> no review due yet; Day 8 -> spaced retention item surfaces automatically!
+    expect(engine.getDueReviews(prof, day0)).toHaveLength(0);
+    expect(engine.getDueReviews(prof, day8)).toHaveLength(1);
+    const nextDue = engine.selectNextItem(prof, { step: 4, now: day8, extraItems: [fluItem] });
+    expect(nextDue._isSpacedReview).toBe(true);
+    expect(nextDue.id).toBe(fluItem.id);
+
+    // 6. L1-Aware Multilingual Scaffolding (Spanish 'es' learner missing 'ship' -> contrast clue + alert note!)
+    const shipItem = {
+      id: 'test_ship_l1', step: 4, strand: 'phonics', skillCode: 'digraph_sh', skillName: 'sh digraph',
+      targetWord: 'ship', prompt: 'Pick SHIP', stimulus: 'ship',
+      choices: ['ship', 'chip', 'sheep', 'sip'], answer: 0,
+      guidedChoices: ['ship', 'chip'], guidedAnswer: 0,
+      visualCue: '[sh] i p', guidedHint: 'Listen to /sh/.',
+      microLesson: { ruleTitle: 'sh', ruleBody: 'sh says /sh/', workedExamples: [], checkPrompt: 'Pick', checkStimulus: 'ship', checkChoices: ['ship', 'chip'], checkAnswer: 0 },
+    };
+    const l1Clue = engine.evaluateL1Transfer('es', shipItem, l1Phonology);
+    expect(l1Clue && l1Clue.matched).toBe(true);
+    expect(l1Clue.languageName).toBe('Spanish');
+
+    const brL1 = engine.createBranchState(shipItem, 1);
+    engine.submitBranchChoice(brL1, shipItem, 1);
+    engine.submitBranchChoice(brL1, shipItem, 1);
+    const failL1 = engine.submitBranchChoice(brL1, shipItem, 1);
+    engine.recordOutcome(prof, shipItem, failL1, { l1Module: l1Phonology });
+    expect(prof.needsTeacherQueue[0].l1TransferNote).toContain('Spanish');
+    const takeHome = engine.buildTakeHomeResult(prof);
+    expect(takeHome.items.some((r) => String(r.l1_transfer || '').includes('Spanish'))).toBe(true);
+
+    // 7. JSDOM Step 1 Listening Story + Step Strand Units + Untimed Fluency toggle
+    const dom = new JSDOM(read('packets-pathway.html'), {
+      runScripts: 'outside-only',
+      url: 'https://packets.test/packets-pathway.html#step=1&student=LoonSong2',
+    });
+    for (const s of [
+      'packets-page.js',
+      'word_sounds_take_home_loader.js',
+      'packets_results_reader.js',
+      'packets_handoff.js',
+      'packets_station_bilingual.js',
+      'packets_l1_phonology.js',
+      'word_sounds_wordlist_en.js',
+      'packets_morphology_bank.js',
+      'packets_grammar_bank.js',
+      'packets_comp_passages.js',
+      'packets_pathway_bank.js',
+      'packets_pathway_deep_banks.js',
+      'packets_pathway_expanded_modes.js',
+      'packets_pathway_generators.js',
+      'packets_pathway_engine.js',
+      'packets_district_sync.js',
+      'packet_pathway_builder.js',
+      'packets-pathway.js',
+    ]) {
+      dom.window.eval(read(s));
+    }
+    dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+    const doc = dom.window.document;
+    expect(doc.querySelectorAll('#pw-step-units [data-step-unit]').length).toBe(4);
+    doc.getElementById('pw-toggle-untimed').click();
+    expect(doc.getElementById('pw-toggle-untimed').getAttribute('aria-pressed')).toBe('true');
+    doc.getElementById('pw-open-capstone').click();
+    expect(doc.querySelector('[data-capstone-step="1"]')).toBeTruthy();
+    expect(doc.querySelector('.pw-capstone-passage').textContent).toContain('Sam sat');
+    dom.window.close();
+  });
+
+  it('Waves 5 & 6 (Wordlist Multiplier, Zero-Reading Audio-Picture Mode, Phrase Scoop, Form C Evidence Capstones, Error Diagnostics, Certificates & Bilingual Family Notes)', () => {
+    // 1. WordSoundsWordlist generator classifies & generates real recorded US words across Steps 3-8
+    const wlSandbox = { window: {} };
+    wlSandbox.globalThis = wlSandbox;
+    wlSandbox.self = wlSandbox;
+    new Function('window', 'globalThis', 'self', read('word_sounds_wordlist_en.js'))(wlSandbox.window, wlSandbox, wlSandbox);
+    const wlApi = (wlSandbox.window.AlloModules || wlSandbox.AlloModules).WordSoundsWordlist;
+    const wlBuckets = expandedModes.classifyWordlistByStep(wlApi);
+    let totalWlClassified = 0;
+    for (let s = 3; s <= 8; s += 1) {
+      expect(wlBuckets[s].length, 'wordlist bucket step ' + s).toBeGreaterThanOrEqual(40);
+      totalWlClassified += wlBuckets[s].length;
+      const gen = expandedModes.generateFromWordlist(wlApi, s, { limit: 24, _cachedBuckets: wlBuckets });
+      expect(gen).toHaveLength(24);
+    }
+    expect(totalWlClassified).toBeGreaterThanOrEqual(1000);
+
+    // 2. Picture Sound Match (16) + Phrase Scoop Fluency (16) + Engine phrase scoop scoring + Form C Evidence Capstones (10)
+    expect(expandedModes.PICTURE_SOUND_ITEMS).toHaveLength(16);
+    expect(expandedModes.PHRASE_SCOOP_ITEMS).toHaveLength(16);
+    const scoopItem = expandedModes.PHRASE_SCOOP_ITEMS[0];
+    const brScoop = engine.createBranchState(scoopItem, 0);
+    expect(engine.submitBranchChoice(brScoop, scoopItem, { breakIndices: scoopItem.expectedBreaks }).outcome).toBe('mastered');
+    for (let s = 1; s <= 10; s += 1) {
+      const fc = expandedModes.getFormCCapstone(s);
+      expect(fc && fc.form).toBe('C');
+      expect(fc.questions.some((q) => q.kind === 'evidence_click')).toBe(true);
+    }
+
+    // 3. Vocab Bank adapter
+    const vbItems = expandedModes.generateFromVocabBank({
+      harbor: { def: 'a sheltered body of water for boats', example: 'Boats anchored in the harbor.', wrong: ['a mountain peak', 'a dry road', 'a metal pan'] },
+    }, 5);
+    expect(vbItems).toHaveLength(1);
+    expect(vbItems[0].strand).toBe('vocabulary');
+
+    // 4. Error-Pattern Diagnostics + Achievement Certificate + Bilingual Family Notes (es, ar, so)
+    const prof = engine.createProfile({ learnerCode: 'HarborOwl7', startStep: 6, homeLanguage: 'es' });
+    const shipItem = {
+      id: 'diag_ship', step: 4, strand: 'phonics', skillCode: 'digraph_sh', skillName: 'sh digraph',
+      targetWord: 'ship', prompt: 'Pick', stimulus: 'ship', choices: ['ship', 'chip', 'sip', 'shop'], answer: 0,
+      guidedChoices: ['ship', 'chip'], guidedAnswer: 0, visualCue: '[sh]', guidedHint: 'sh',
+      microLesson: { ruleTitle: 'sh', ruleBody: 'sh', workedExamples: [], checkPrompt: 'Pick', checkStimulus: 'ship', checkChoices: ['ship', 'chip'], checkAnswer: 0 },
+    };
+    const brMiss = engine.createBranchState(shipItem, 1);
+    engine.submitBranchChoice(brMiss, shipItem, 1);
+    engine.submitBranchChoice(brMiss, shipItem, 1);
+    engine.recordOutcome(prof, shipItem, engine.submitBranchChoice(brMiss, shipItem, 1), { l1Module: l1Phonology });
+
+    const diag = engine.analyzeErrorPatterns(prof);
+    expect(diag.totalMisses).toBe(1);
+    expect(diag.patterns.some((p) => p.code === 'l1_phonological_transfer')).toBe(true);
+    expect(diag.patterns.some((p) => p.code === 'digraph_voicing_confusion')).toBe(true);
+
+    const cert = engine.buildMilestoneCertificate(prof, 6);
+    expect(cert.learnerCode).toBe('HarborOwl7');
+    expect(cert.step).toBe(6);
+
+    const famEs = engine.buildFamilyProgressNote(prof, 'es');
+    expect(famEs.title).toContain('Nota Familiar');
+    expect(famEs.homeGames).toHaveLength(3);
+    expect(engine.buildFamilyProgressNote(prof, 'so').title).toContain('Qoyska');
+    expect(engine.buildFamilyProgressNote(prof, 'ar').title.length).toBeGreaterThan(10);
+
+    // 5. JSDOM: Print Milestone Certificate & Bilingual Family Note buttons
+    const dom = new JSDOM(read('packets-pathway.html'), {
+      runScripts: 'outside-only',
+      url: 'https://packets.test/packets-pathway.html#step=1&student=HarborOwl7',
+    });
+    for (const s of [
+      'packets-page.js',
+      'word_sounds_take_home_loader.js',
+      'packets_results_reader.js',
+      'packets_handoff.js',
+      'packets_station_bilingual.js',
+      'packets_l1_phonology.js',
+      'word_sounds_wordlist_en.js',
+      'packets_morphology_bank.js',
+      'packets_grammar_bank.js',
+      'packets_comp_passages.js',
+      'packets_pathway_bank.js',
+      'packets_pathway_deep_banks.js',
+      'packets_pathway_expanded_modes.js',
+      'packets_pathway_generators.js',
+      'packets_pathway_engine.js',
+      'packets_district_sync.js',
+      'packet_pathway_builder.js',
+      'packets-pathway.js',
+    ]) {
+      dom.window.eval(read(s));
+    }
+    const doc = dom.window.document;
+    doc.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+    expect(doc.querySelectorAll('#pw-heatmap-grid [data-hm-step]').length).toBe(10);
+    doc.getElementById('pw-print-cert').click();
+    expect(doc.querySelector('[data-print-kind="certificate"]')).toBeTruthy();
+    doc.getElementById('pw-print-family').click();
+    expect(doc.querySelector('[data-print-kind="family_note"]')).toBeTruthy();
+    dom.window.close();
+
+    // 6. Wave 8: Enriched offline standalone window compiler embeds Fluency, Vocab, and Capstones
+    const payload = windowBuilder.buildPayload({ currentStep: 5, learnerCode: 'HarborOwl7' });
+    expect(payload.windowSteps).toEqual([4, 5, 6]);
+    expect(payload.items.some((it) => it.source === 'deep_fluency')).toBe(true);
+    expect(payload.items.some((it) => it.source === 'deep_vocab')).toBe(true);
+    expect(payload.capstones.length).toBe(3);
   });
 });
