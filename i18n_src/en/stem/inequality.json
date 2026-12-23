@@ -1,13 +1,5 @@
 {
   "inequality": {
-    "study_2d": "2D plane",
-    "study_3d": "3D feasible slab",
-    "study_compare": "Compare",
-    "study_views": "Inequality plane views",
-    "study_leg_region": "Solution region",
-    "study_leg_bound": "Boundary line",
-    "study_leg_ok": "True test point",
-    "study_leg_no": "False test point",
     "presets_summary": "Quick Examples",
     "presets_expand": "Browse presets ▾",
     "shortcuts_summary": "Keyboard Shortcuts ▾",
@@ -438,6 +430,14 @@
     "solve_coach_aria": "Open step-by-step offline coach for this solver inequality",
     "solve_coach_btn": "Coach steps",
     "solve_translator_btn": "Word Problems (12)",
-    "snapshot_saved_toast": "Snapshot saved!"
+    "snapshot_saved_toast": "Snapshot saved!",
+    "study_2d": "2D plane",
+    "study_3d": "3D feasible slab",
+    "study_compare": "Compare",
+    "study_views": "Inequality plane views",
+    "study_leg_region": "Solution region",
+    "study_leg_bound": "Boundary line",
+    "study_leg_ok": "True test point",
+    "study_leg_no": "False test point"
   }
 }

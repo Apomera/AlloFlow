@@ -421,6 +421,19 @@ async function openPage({ encoder = true, table = false, url = 'https://packets.
           return /mute/.test(text) ? null : 'blob:voice/' + page.spoken.length;
         },
       };
+      if (src === 'kokoro_fast_tts_loader.js') {
+        const fastLoaded = new Set();
+        w._kokoroFastTTS = {
+          ready: true,
+          isVoiceReady: (vid) => fastLoaded.has(vid || 'af_heart_fast'),
+          init: async (onProgress, vid) => { fastLoaded.add(vid || 'af_heart_fast'); onProgress({ stage: 'Loading Heart Fast (~2.3 MB)', pct: 0.5 }); return true; },
+          speak: async (text, voice, speed, options) => {
+            page.spoken.push({ text, voice, speed, word: !!options.wordRecipe, force: options.force });
+            if (options.signal && options.signal.aborted) { const stop = new Error('stopped'); stop.name = 'AbortError'; throw stop; }
+            return /mute/.test(text) ? null : 'blob:voice/' + page.spoken.length;
+          },
+        };
+      }
       // The app's real MP3 encoder, or its absence.
       if (src === 'lame.min.js') { if (!encoder) { setTimeout(() => node.onerror && node.onerror(), 0); return node; } w.eval(read('lame.min.js')); }
       setTimeout(() => node.onload && node.onload(), 0);
@@ -517,13 +530,18 @@ describe('the read-along page, run with a stand-in voice', () => {
 
       page.$('get-voice').click();
       await page.until(() => /The voice is ready/.test(page.$('voice-said').textContent), 'the voice');
-      expect(page.added).toEqual(['packets_audio_kit.js', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js', 'kokoro_tts_loader.js', 'lame.min.js']);
+      expect(page.added).toEqual(['packets_audio_kit.js', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js', 'kokoro_fast_tts_loader.js', 'lame.min.js']);
       expect(page.asked).toEqual(['engine_runtime_integrity.json']);
       expect(page.$('get-voice').textContent).toBe('The voice is ready');
       expect(page.$('make-all').textContent).toBe('Make the recordings for all 7 sentences');
       expect(page.$('make-said').textContent).toBe('The voice is ready. Press the button to make the 7 recordings.');
 
       page.$('f-voice').value = 'am_adam';
+      page.$('f-voice').dispatchEvent(new page.w.Event('change', { bubbles: true }));
+      expect(page.$('get-voice').textContent).toBe('Get the voice (about 88 MB)');
+      page.$('get-voice').click();
+      await page.until(() => page.$('get-voice').textContent === 'The voice is ready', 'kokoro full pack');
+      expect(page.added).toContain('kokoro_tts_loader.js');
       page.$('make-all').click();
       await page.until(() => /7 recordings made/.test(page.$('make-said').textContent), 'the recordings');
       // Each sentence is said whole, as a sentence (not by the one-word recipe), in the voice chosen, a new recording each time.

@@ -446,6 +446,7 @@
     "toast_copied_clipboard": "Copied to clipboard!",
     "read_letter_aloud_aria": "Read barrier notice letter aloud",
     "badges_repair_mastery": "🛠️ Repair Studio Mastery: {done}/{total} WCAG missions repaired",
-    "badges_open_repair_studio": "Open Repair Studio"
+    "badges_open_repair_studio": "Open Repair Studio",
+    "wcag22_expand": "Expand guide ▾"
   }
 }

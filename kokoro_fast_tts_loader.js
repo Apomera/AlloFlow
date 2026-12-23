@@ -1,20 +1,22 @@
 /**
- * kokoro_fast_tts_loader.js — AlloFlow Fast On-Device English TTS Provider (Heart Fast)
+ * kokoro_fast_tts_loader.js — AlloFlow Fast On-Device English TTS Provider (10 Voices)
  *
- * Runs distilled Kokoro Heart (mesm-tts v2g_noint8.onnx, ~2.29 MB, Apache-2.0)
+ * Runs 10 Apache-2.0 distilled ONNX voices (Heart Fast ~2.3 MB from Kokoro-82M / Paradee-8M,
+ * plus 9 Phonon-distilled US/UK voices ~5.3–6.5 MB each loaded lazily on demand)
  * on AlloFlow's existing verified onnxruntime-web 1.21.0 WASM graph (`ort121`)
  * with the pure-JS PLX2 + misaki-lite English G2P frontend (no eSpeak GPL,
  * no closed WASM binaries, zero new runtime engine).
  *
  * Upstream Apache-2.0 attributions (see runtime_assets/tts/NOTICE.txt):
- *   - mesm-tts by mesmer.tools (Apache-2.0): Heart v2g_noint8.onnx, PLX2, misaki-lite
+ *   - mesm-tts by mesmer.tools (Apache-2.0): Heart v2g_noint8.onnx, 9 Phonon voices, PLX2, misaki-lite
  *   - Paradee-8M v1.1 by Sahil Mahendrakar (Apache-2.0): Heart distillation architecture
  *   - Kokoro-82M & misaki by hexgrad (Apache-2.0): af_heart teacher & English G2P lexicon
+ *   - Gradium phonon-31m-en & Kyutai Pocket TTS (Apache-2.0): 9 Phonon teacher voices
  *
- * Exposes: window._kokoroFastTTS = { init(onProgress), speak(text, voice, speed, options),
- *   speakStreaming(text, voice, speed, options), stop(), dispose(), ownsUrl(url),
- *   invalidateUrl(url), play(url, speed, volume), resolveVoice(v), supportsLanguage(lang),
- *   normalizeText(text), voices, ready, loading, progress }
+ * Exposes: window._kokoroFastTTS = { init(onProgress, voiceId), isVoiceReady(voiceId),
+ *   speak(text, voice, speed, options), speakStreaming(text, voice, speed, options),
+ *   stop(), dispose(), ownsUrl(url), invalidateUrl(url), play(url, speed, volume),
+ *   resolveVoice(v), supportsLanguage(lang), normalizeText(text), voices, ready, loading, progress }
  */
 (function () {
     'use strict';
@@ -22,36 +24,235 @@
     if (typeof window === 'undefined') return;
     if (window._kokoroFastTTS) return;
 
-    const FAST_VOICE_ID = 'af_heart_fast';
-    const FAST_VOICE_LIST = [
-        { id: FAST_VOICE_ID, label: '⚡ Heart Fast — Recommended (Instant, ~2.3 MB, English US)', lang: 'en' },
-    ];
+    const DEFAULT_FAST_VOICE_ID = 'af_heart_fast';
+    const FAST_VOICE_LIST = Object.freeze([
+        {
+                "id": "af_heart_fast",
+                "name": "Heart Fast",
+                "label": "⚡ Heart Fast — Recommended (Warm female, US · ~2.3 MB)",
+                "sizeLabel": "~2.3 MB",
+                "lang": "en"
+        },
+        {
+                "id": "af_hadley_fast",
+                "name": "Hadley Fast",
+                "label": "⚡ Hadley Fast — Calm female (US · ~5.3 MB)",
+                "sizeLabel": "~5.3 MB",
+                "lang": "en"
+        },
+        {
+                "id": "af_everly_fast",
+                "name": "Everly Fast",
+                "label": "⚡ Everly Fast — Soft female (US · ~5.3 MB)",
+                "sizeLabel": "~5.3 MB",
+                "lang": "en"
+        },
+        {
+                "id": "af_wren_fast",
+                "name": "Wren Fast",
+                "label": "⚡ Wren Fast — Clear female (US · ~5.3 MB)",
+                "sizeLabel": "~5.3 MB",
+                "lang": "en"
+        },
+        {
+                "id": "am_trevor_fast",
+                "name": "Trevor Fast",
+                "label": "⚡ Trevor Fast — Lively male (US · ~5.3 MB)",
+                "sizeLabel": "~5.3 MB",
+                "lang": "en"
+        },
+        {
+                "id": "am_miles_fast",
+                "name": "Miles Fast",
+                "label": "⚡ Miles Fast — Resonant male (US · ~5.3 MB)",
+                "sizeLabel": "~5.3 MB",
+                "lang": "en"
+        },
+        {
+                "id": "bf_bryony_fast",
+                "name": "Bryony Fast",
+                "label": "⚡ Bryony Fast — Warm female (UK · ~5.3 MB)",
+                "sizeLabel": "~5.3 MB",
+                "lang": "en"
+        },
+        {
+                "id": "bf_maeve_fast",
+                "name": "Maeve Fast",
+                "label": "⚡ Maeve Fast — Bright female (UK · ~5.3 MB)",
+                "sizeLabel": "~5.3 MB",
+                "lang": "en"
+        },
+        {
+                "id": "bm_hugh_fast",
+                "name": "Hugh Fast",
+                "label": "⚡ Hugh Fast — Gentle male (UK · ~5.3 MB)",
+                "sizeLabel": "~5.3 MB",
+                "lang": "en"
+        },
+        {
+                "id": "bm_edwin_fast",
+                "name": "Edwin Fast",
+                "label": "⚡ Edwin Fast — Crisp male (UK · ~6.5 MB)",
+                "sizeLabel": "~6.5 MB",
+                "lang": "en"
+        }
+].map((v) => Object.freeze(v)));
+    const ASSETS = Object.freeze({
+        "model": {
+                "id": "af_heart_fast",
+                "name": "Heart Fast",
+                "sizeLabel": "~2.3 MB",
+                "gainDb": 2.4,
+                "optLevel": "all",
+                "path": "runtime_assets/tts/heart_v2g_noint8.onnx",
+                "bytes": 2292607,
+                "sha256": "067ba764ad9a35e05c6f11e70fca793d58edce221776a8a61dc18a3fd0723006",
+                "contentType": "application/octet-stream"
+        },
+        "lexicon": {
+                "path": "runtime_assets/tts/us.plx2",
+                "bytes": 487707,
+                "sha256": "a3e44ebb3d2c72cd6ac8cbd5b41382bfab169346486e1a44fc782718adee25ab",
+                "contentType": "application/octet-stream"
+        },
+        "tokenizer": {
+                "path": "runtime_assets/tts/tokenizer.json",
+                "bytes": 3497,
+                "sha256": "77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34",
+                "contentType": "application/json"
+        },
+        "voices": {
+                "af_heart_fast": {
+                        "id": "af_heart_fast",
+                        "name": "Heart Fast",
+                        "sizeLabel": "~2.3 MB",
+                        "gainDb": 2.4,
+                        "optLevel": "all",
+                        "path": "runtime_assets/tts/heart_v2g_noint8.onnx",
+                        "bytes": 2292607,
+                        "sha256": "067ba764ad9a35e05c6f11e70fca793d58edce221776a8a61dc18a3fd0723006",
+                        "contentType": "application/octet-stream"
+                },
+                "af_hadley_fast": {
+                        "id": "af_hadley_fast",
+                        "name": "Hadley Fast",
+                        "sizeLabel": "~5.3 MB",
+                        "gainDb": 2.2,
+                        "optLevel": "basic",
+                        "path": "runtime_assets/tts/hadley.onnx",
+                        "bytes": 5340541,
+                        "sha256": "045069a58980ad74e141f6f61eb2a0611841dbba5a45a1fa7aac8eed17a4b2dc",
+                        "contentType": "application/octet-stream"
+                },
+                "af_everly_fast": {
+                        "id": "af_everly_fast",
+                        "name": "Everly Fast",
+                        "sizeLabel": "~5.3 MB",
+                        "gainDb": 1.7,
+                        "optLevel": "basic",
+                        "path": "runtime_assets/tts/everly.onnx",
+                        "bytes": 5340541,
+                        "sha256": "5f3240766efd56333f4be0c3a52bddc8e9c3438d37707abf96ed5c8e770875ca",
+                        "contentType": "application/octet-stream"
+                },
+                "af_wren_fast": {
+                        "id": "af_wren_fast",
+                        "name": "Wren Fast",
+                        "sizeLabel": "~5.3 MB",
+                        "gainDb": 1.4,
+                        "optLevel": "basic",
+                        "path": "runtime_assets/tts/wren.onnx",
+                        "bytes": 5340533,
+                        "sha256": "3b9485e8d546b437ede4c1b31d04879d0378e2167585647775e146ebf0522e93",
+                        "contentType": "application/octet-stream"
+                },
+                "am_trevor_fast": {
+                        "id": "am_trevor_fast",
+                        "name": "Trevor Fast",
+                        "sizeLabel": "~5.3 MB",
+                        "gainDb": 1.2,
+                        "optLevel": "basic",
+                        "path": "runtime_assets/tts/trevor.onnx",
+                        "bytes": 5340541,
+                        "sha256": "ff8f8fba5fc1f2436e37d54c3cc7fe40499d35c5e3373dfe55e25168573cba1f",
+                        "contentType": "application/octet-stream"
+                },
+                "am_miles_fast": {
+                        "id": "am_miles_fast",
+                        "name": "Miles Fast",
+                        "sizeLabel": "~5.3 MB",
+                        "gainDb": 2.8,
+                        "optLevel": "basic",
+                        "path": "runtime_assets/tts/miles.onnx",
+                        "bytes": 5340540,
+                        "sha256": "ef9d59b43885b8806b100773fae52c086abc2d5afb59c4fcf3e93644856f22b6",
+                        "contentType": "application/octet-stream"
+                },
+                "bf_bryony_fast": {
+                        "id": "bf_bryony_fast",
+                        "name": "Bryony Fast",
+                        "sizeLabel": "~5.3 MB",
+                        "gainDb": 0.1,
+                        "optLevel": "basic",
+                        "path": "runtime_assets/tts/bryony.onnx",
+                        "bytes": 5340541,
+                        "sha256": "80c0f9e939e64220806622bf9c86d35330fde1dd72bbdb8e535094d94f57d1ab",
+                        "contentType": "application/octet-stream"
+                },
+                "bf_maeve_fast": {
+                        "id": "bf_maeve_fast",
+                        "name": "Maeve Fast",
+                        "sizeLabel": "~5.3 MB",
+                        "gainDb": 1.4,
+                        "optLevel": "basic",
+                        "path": "runtime_assets/tts/maeve.onnx",
+                        "bytes": 5340540,
+                        "sha256": "c690e522715d142f37f99bec07e1dbe8b7a2f2197b15a55514ee66910f2eeeb1",
+                        "contentType": "application/octet-stream"
+                },
+                "bm_hugh_fast": {
+                        "id": "bm_hugh_fast",
+                        "name": "Hugh Fast",
+                        "sizeLabel": "~5.3 MB",
+                        "gainDb": -1.8,
+                        "optLevel": "basic",
+                        "path": "runtime_assets/tts/hugh.onnx",
+                        "bytes": 5340539,
+                        "sha256": "36db3b18dcdfe1e5bf7e0bd4828a0d2e7cd80556e2b8cdd03ca3026434457232",
+                        "contentType": "application/octet-stream"
+                },
+                "bm_edwin_fast": {
+                        "id": "bm_edwin_fast",
+                        "name": "Edwin Fast",
+                        "sizeLabel": "~6.5 MB",
+                        "gainDb": -1.8,
+                        "optLevel": "basic",
+                        "path": "runtime_assets/tts/edwin.onnx",
+                        "bytes": 6503216,
+                        "sha256": "4a6953592d78f0b23dda16c96a7f343d919bfc6cf84baa1cccf661b9bf25e234",
+                        "contentType": "application/octet-stream"
+                }
+        }
+});
+    const VOICE_BY_ID = ASSETS.voices;
+    const SHORT_NAME_TO_ID = Object.freeze({
+        heart: 'af_heart_fast', hadley: 'af_hadley_fast', everly: 'af_everly_fast', wren: 'af_wren_fast',
+        trevor: 'am_trevor_fast', miles: 'am_miles_fast', bryony: 'bf_bryony_fast', maeve: 'bf_maeve_fast',
+        hugh: 'bm_hugh_fast', edwin: 'bm_edwin_fast',
+    });
+
     const SUPPORTED_LANGS = new Set(['en']);
     const CHUNK_THRESHOLD = 360;
     const INIT_STALL_TIMEOUT_MS = 35000;
     const MAX_CACHE_ENTRIES = 120;
     const CDN_ORIGIN = 'https://alloflow-cdn.pages.dev';
 
-    const ASSETS = Object.freeze({
-        model: Object.freeze({
-            path: 'runtime_assets/tts/heart_v2g_noint8.onnx',
-            bytes: 2292607,
-            sha256: '067ba764ad9a35e05c6f11e70fca793d58edce221776a8a61dc18a3fd0723006',
-            contentType: 'application/octet-stream',
-        }),
-        lexicon: Object.freeze({
-            path: 'runtime_assets/tts/us.plx2',
-            bytes: 487707,
-            sha256: 'a3e44ebb3d2c72cd6ac8cbd5b41382bfab169346486e1a44fc782718adee25ab',
-            contentType: 'application/octet-stream',
-        }),
-        tokenizer: Object.freeze({
-            path: 'runtime_assets/tts/tokenizer.json',
-            bytes: 3497,
-            sha256: '77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34',
-            contentType: 'application/json',
-        }),
-    });
+    function resolveVoice(voice) {
+        const raw = String(voice || '').trim().toLowerCase();
+        if (raw && Object.prototype.hasOwnProperty.call(VOICE_BY_ID, raw)) return raw;
+        if (raw && Object.prototype.hasOwnProperty.call(SHORT_NAME_TO_ID, raw)) return SHORT_NAME_TO_ID[raw];
+        return DEFAULT_FAST_VOICE_ID;
+    }
 
     function isIosCanvasRuntime() {
         try {
@@ -126,9 +327,7 @@
     function normalizeK12SpeechText(rawText) {
         let s = String(rawText || '');
         if (!s) return '';
-        // Normalize smart dashes/spaces lightly while keeping ellipses and quotes intact
         s = s.replace(/\u00A0/g, ' ');
-        // Common K-12 / SPED / UDL acronyms that neural OOV G2P otherwise reads as words
         const acronyms = [
             [/\bIEPs\b/g, 'I E Ps'],
             [/\bIEP\b/g, 'I E P'],
@@ -151,7 +350,6 @@
         ];
         for (const [re, rep] of acronyms) s = s.replace(re, rep);
 
-        // Common titles & scholarly abbreviations left unexpanded by misaki_lite
         const abbrevs = [
             [/\bJr\.(?=\s+[A-Z]|$)/g, 'Junior.'],
             [/\bJr\.(?=\s|[,;:!?])/g, 'Junior'],
@@ -177,12 +375,9 @@
         ];
         for (const [re, rep] of abbrevs) s = s.replace(re, rep);
 
-        // 4-digit year ranges (e.g. 1939-1945 -> 1939 to 1945)
         s = s.replace(/\b((?:1\d|20)\d{2})\s*[-\u2013\u2014]\s*((?:1\d|20)\d{2})\b/g, '$1 to $2');
-        // Page/grade/chapter/question number ranges (e.g. pages 12-14 -> pages 12 to 14)
         s = s.replace(/\b(pages?|chapters?|lines?|grades?|questions?|problems?|items?|steps?)\s+(\d+)\s*[-\u2013\u2014]\s*(\d+)\b/gi, '$1 $2 to $3');
 
-        // Common classroom fractions (avoid dates like 12/22/2026 via lookaround)
         const FRAC_NUM = {
             1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five',
             6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven',
@@ -204,7 +399,6 @@
             return FRAC_NUM[num] + ' ' + (num === 1 ? FRAC_DEN[den][0] : FRAC_DEN[den][1]);
         });
 
-        // Math operators in equations/expressions
         s = s.replace(/\s*≠\s*/g, ' does not equal ');
         s = s.replace(/\s*≤\s*/g, ' is less than or equal to ');
         s = s.replace(/\s*≥\s*/g, ' is greater than or equal to ');
@@ -504,14 +698,15 @@
 
     const WORKER_SOURCE = `
         const ASSETS = ${JSON.stringify(ASSETS)};
+        const DEFAULT_VOICE_ID = 'af_heart_fast';
         const CHUNK_THRESHOLD = ${CHUNK_THRESHOLD};
-        const HEART_GAIN_DB = 2.4;
         const SR = 24000;
         const MAX_IDS = 512;
+        const MAX_LIVE_SESSIONS = 2;
 
         // ── Pure-JS PLX2 lexicon & OOV G2P (Apache-2.0, mesm-tts) ──
         const { parsePlx2 } = (() => {
-        // Compact binary lexicon and built-in out-of-vocabulary English G2P runtime (PLX2 format).
+// Compact binary lexicon and built-in out-of-vocabulary English G2P runtime (PLX2 format).
 // Lossless lookup for the complete US lexicon with low memory usage and optional WebAssembly acceleration.
 
 const US_TAUS = new Set("AIOWYiuæɑəɛɪɹʊʌ");
@@ -967,13 +1162,12 @@ function parsePlx2(bytes, opts = {}) {
   return new Plx2Lex({ N, alpha, plens, ksufs, modes, pres, sufs, mids, bkoff, bmoff, bpoff, headK, headLo }, jsons, new CompactG2P(D, blocks, chars, phons, w, dilMode, opts.wasmBytes || null), loCap);
 }
 
-
         return { parsePlx2 };
         })();
 
         // ── Pure-JS misaki-lite US-English G2P (Apache-2.0, mesm-tts / hexgrad misaki) ──
         const { useFullLexicon, g2p } = (() => {
-        // misaki-lite (runtime agent, prototype): misaki 0.9's American-English G2P (misaki/en.py) without spaCy, so it runs in a browser.
+// misaki-lite (runtime agent, prototype): misaki 0.9's American-English G2P (misaki/en.py) without spaCy, so it runs in a browser.
 // Ported: misaki's us_gold + us_silver lexicon (grown as misaki does), special cases, -s / -ed / -ing stemming, stress rules,
 // right-to-left future-vowel context, sub-token groups (longest suffix match, prespace, stress demotion), numbers (num2words
 // cardinal / year / ordinal / decimal, currency) and punctuation. Replaced: spaCy's tokenizer by a small prefix / suffix /
@@ -1341,13 +1535,12 @@ async function g2pOnce(text) {
   return toks.map((t) => (t.ps ?? "") + t.ws).join("").trim().replaceAll("ɾ", "T").replaceAll("ʔ", "t");
 }
 
-
         return { useFullLexicon, g2p };
         })();
 
         // ── Phoneme tokenizer (Apache-2.0, mesm-tts) ──
         const { loadTokenizer, tokenize } = (() => {
-        // Phonemes -> Paradee token ids (the model's tokenizer.json: drop characters outside its set, one id per character, '$' (0) at
+// Phonemes -> Paradee token ids (the model's tokenizer.json: drop characters outside its set, one id per character, '$' (0) at
 // both ends). No transformers.js needed: the tokenizer is a character map. Inputs over 512 ids must be split by the caller
 // (paradee.mjs splits long sentences at punctuation / word boundaries first).
 let tok = null;
@@ -1361,7 +1554,6 @@ function tokenize(ps) {
   ids.push(0); return Int32Array.from(ids.slice(0, 512));
 }
 
-
         return { loadTokenizer, tokenize };
         })();
 
@@ -1372,7 +1564,7 @@ function tokenize(ps) {
         ${kokoroWordRecipe.toString()}
         const _wordRecipe = kokoroWordRecipe();
 
-        // ── Durable model cache relay (same protocol as kokoro_tts_loader.js) ──
+        // ── Durable model cache relay ──
         let _cacheSeq = 0;
         const _cachePending = new Map();
         self.addEventListener('message', (ev) => {
@@ -1409,24 +1601,18 @@ function tokenize(ps) {
 
         async function _fetchVerifiedAsset(spec, candidates, offlineOnly) {
             const cacheKey = (candidates && candidates[candidates.length - 1]) || ('https://alloflow-cdn.pages.dev/' + spec.path);
-            // 1. Try durable storage first (works offline & across Canvas sessions)
             for (const url of candidates) {
                 try {
                     const hit = await _askMain({ op: 'get', url });
-                    if (hit && hit.ok && hit.buffer && await _verifyAssetBytes(hit.buffer, spec)) {
-                        return hit.buffer;
-                    }
+                    if (hit && hit.ok && hit.buffer && await _verifyAssetBytes(hit.buffer, spec)) return hit.buffer;
                 } catch (_) {}
             }
             if (cacheKey && candidates.indexOf(cacheKey) === -1) {
                 try {
                     const hit = await _askMain({ op: 'get', url: cacheKey });
-                    if (hit && hit.ok && hit.buffer && await _verifyAssetBytes(hit.buffer, spec)) {
-                        return hit.buffer;
-                    }
+                    if (hit && hit.ok && hit.buffer && await _verifyAssetBytes(hit.buffer, spec)) return hit.buffer;
                 } catch (_) {}
             }
-            // 2. Network fetch from approved candidates
             let lastErr = null;
             for (const url of candidates) {
                 const isRemoteHttps = /^https:\/\//i.test(url);
@@ -1444,7 +1630,6 @@ function tokenize(ps) {
                         lastErr = new Error('Integrity check failed for ' + spec.path);
                         continue;
                     }
-                    // Best-effort durable cache store
                     try {
                         const copy = buf.slice(0);
                         await _askMain({ op: 'put', url, buffer: copy, contentType: spec.contentType }, [copy]);
@@ -1496,8 +1681,8 @@ function tokenize(ps) {
             return out;
         }
 
-        function applyHeartLevel(samples, gainDb = HEART_GAIN_DB) {
-            const g = Math.pow(10, gainDb / 20);
+        function applyVoiceLevel(samples, gainDb) {
+            const g = Math.pow(10, (Number.isFinite(Number(gainDb)) ? Number(gainDb) : 0) / 20);
             const out = new Float32Array(samples.length);
             for (let i = 0; i < samples.length; i++) {
                 const v = samples[i] * g;
@@ -1577,12 +1762,93 @@ function tokenize(ps) {
         }
 
         let _ort = null;
-        let _session = null;
-        let _ready = false;
+        let _frontendReady = false;
+        let _offlineOnly = false;
+        const _sessions = new Map(); // voiceId -> { session, spec }
+        const _voiceCandidates = new Map();
 
-        async function synthFloat32(text, speed = 1.0, skipNormalize = false) {
+        async function _ensureCore(lexCandidates, tokCandidates, offlineOnly) {
+            _offlineOnly = !!offlineOnly;
+            if (_frontendReady && _ort) return;
+            self.postMessage({ type: 'progress', stage: 'Loading ONNX runtime', pct: 0.1 });
+            const ortMod = await __alloRuntimeImport('ort121.module');
+            if (typeof ortMod.__alloflowConfigureRuntime === 'function') {
+                await ortMod.__alloflowConfigureRuntime(__alloRuntimeAssets);
+            }
+            _ort = ortMod.default || ortMod;
+            if (_ort.env && _ort.env.wasm) {
+                _ort.env.wasm.numThreads = 1;
+                _ort.env.wasm.proxy = false;
+            }
+            self.postMessage({ type: 'progress', stage: 'Loading English lexicon', pct: 0.3 });
+            const [lexBuf, tokBuf] = await Promise.all([
+                _fetchVerifiedAsset(ASSETS.lexicon, lexCandidates, _offlineOnly),
+                _fetchVerifiedAsset(ASSETS.tokenizer, tokCandidates, _offlineOnly),
+            ]);
+            const tokJson = JSON.parse(new TextDecoder('utf-8').decode(tokBuf));
+            await loadTokenizer(tokJson);
+            const lex = parsePlx2(new Uint8Array(lexBuf), { wasmBytes: null });
+            useFullLexicon(lex, { get: () => undefined, has: () => false, raw: () => undefined });
+            _frontendReady = true;
+        }
+
+        async function _ensureVoiceSession(voiceId, modelCandidates) {
+            const vid = Object.prototype.hasOwnProperty.call(ASSETS.voices, voiceId) ? voiceId : DEFAULT_VOICE_ID;
+            if (_sessions.has(vid)) {
+                // Bump LRU order
+                const entry = _sessions.get(vid);
+                _sessions.delete(vid);
+                _sessions.set(vid, entry);
+                return entry;
+            }
+            const spec = ASSETS.voices[vid];
+            const cands = modelCandidates || _voiceCandidates.get(vid) || ['https://alloflow-cdn.pages.dev/' + spec.path];
+            _voiceCandidates.set(vid, cands);
+
+            // Evict oldest session if at LRU cap to keep browser RAM bounded
+            while (_sessions.size >= MAX_LIVE_SESSIONS) {
+                const oldestId = _sessions.keys().next().value;
+                const oldest = _sessions.get(oldestId);
+                _sessions.delete(oldestId);
+                try { if (oldest && oldest.session && typeof oldest.session.release === 'function') await oldest.session.release(); } catch (_) {}
+            }
+
+            self.postMessage({ type: 'progress', stage: 'Loading ' + spec.name + ' (' + spec.sizeLabel + ')', pct: 0.55 });
+            const modelBuf = await _fetchVerifiedAsset(spec, cands, _offlineOnly);
+            self.postMessage({ type: 'progress', stage: 'Preparing ' + spec.name + ' voice model', pct: 0.85 });
+            // Phonon ONNX models trigger an ORT-1.21 GatherSliceToSplitFusion duplicate-name
+            // bug under graphOptimizationLevel:'all'; Heart v2g runs cleanly on 'all'.
+            const preferredOpt = spec.optLevel || 'basic';
+            let session;
+            try {
+                session = await _ort.InferenceSession.create(new Uint8Array(modelBuf), {
+                    executionProviders: ['wasm'],
+                    graphOptimizationLevel: preferredOpt,
+                });
+            } catch (err) {
+                if (preferredOpt === 'basic') throw err;
+                session = await _ort.InferenceSession.create(new Uint8Array(modelBuf), {
+                    executionProviders: ['wasm'],
+                    graphOptimizationLevel: 'basic',
+                });
+            }
+            try {
+                const wIds = BigInt64Array.from([0n, 50n, 60n, 0n]);
+                await session.run({
+                    input_ids: new _ort.Tensor('int64', wIds, [1, wIds.length]),
+                    speed: new _ort.Tensor('float32', Float32Array.from([1.0]), [1]),
+                });
+            } catch (_) {}
+
+            const entry = { session, spec };
+            _sessions.set(vid, entry);
+            return entry;
+        }
+
+        async function synthFloat32(text, voiceId, speed = 1.0, skipNormalize = false, modelCandidates = null) {
+            const entry = await _ensureVoiceSession(voiceId, modelCandidates);
             const cleaned = skipNormalize ? String(text || '').trim() : normalizeK12SpeechText(text);
-            if (!cleaned) return { audio: new Float32Array(0), phonemes: '' };
+            if (!cleaned) return { audio: new Float32Array(0), phonemes: '', spec: entry.spec };
             const sentences = splitSentences(cleaned);
             const parts = [];
             const phonParts = [];
@@ -1593,7 +1859,7 @@ function tokenize(ps) {
                 for (const pChunk of splitPhonemes(ps)) {
                     const ids32 = tokenize(pChunk);
                     const ids64 = BigInt64Array.from(Array.from(ids32, (x) => BigInt(x)));
-                    const out = await _session.run({
+                    const out = await entry.session.run({
                         input_ids: new _ort.Tensor('int64', ids64, [1, ids64.length]),
                         speed: new _ort.Tensor('float32', Float32Array.from([clampedSpeed]), [1]),
                     });
@@ -1603,16 +1869,16 @@ function tokenize(ps) {
                     }
                 }
             }
-            return { audio: concatFloat32(parts), phonemes: phonParts.join(' ').trim() };
+            return { audio: concatFloat32(parts), phonemes: phonParts.join(' ').trim(), spec: entry.spec };
         }
 
-        async function generateOne(text, speed) {
-            const res = await synthFloat32(text, speed, false);
+        async function generateOne(text, voiceId, speed, modelCandidates) {
+            const res = await synthFloat32(text, voiceId, speed, false, modelCandidates);
             if (!res.audio || !res.audio.length) return null;
-            return float32ToWav(applyHeartLevel(res.audio), SR);
+            return float32ToWav(applyVoiceLevel(res.audio, res.spec.gainDb), SR);
         }
 
-        async function generateWord(word, speed, recipe) {
+        async function generateWord(word, voiceId, speed, recipe, modelCandidates) {
             const failures = [];
             const timing = { phonemesMs: 0, takeMs: 0, cutMs: 0 };
             const tPh0 = performance.now();
@@ -1626,7 +1892,7 @@ function tokenize(ps) {
             for (const template of carriers) {
                 const carrier = _wordRecipe.carrierText(template, word);
                 const tTake0 = performance.now();
-                const res = await synthFloat32(carrier, speed, true);
+                const res = await synthFloat32(carrier, voiceId, speed, true, modelCandidates);
                 timing.takeMs += performance.now() - tTake0;
                 if (!res.audio || !res.audio.length) { failures.push('empty-take'); continue; }
                 const rawWav = float32ToWav(res.audio, SR);
@@ -1641,10 +1907,9 @@ function tokenize(ps) {
                 }
                 if (Array.isArray(finish.failures)) failures.push(...finish.failures);
             }
-            // Fallback to clean bare word if carrier gate declined
-            const bare = await synthFloat32(word, speed, true);
+            const bare = await synthFloat32(word, voiceId, speed, true, modelCandidates);
             if (!bare.audio || !bare.audio.length) return { buffer: null, form: 'bare', failures, measures: null, sounds, timing };
-            return { buffer: float32ToWav(applyHeartLevel(bare.audio), SR), form: 'bare', failures, measures: null, sounds, timing };
+            return { buffer: float32ToWav(applyVoiceLevel(bare.audio, bare.spec.gainDb), SR), form: 'bare', failures, measures: null, sounds, timing };
         }
 
         self.onmessage = async (event) => {
@@ -1652,66 +1917,30 @@ function tokenize(ps) {
             if (!data || typeof data !== 'object' || data.type === 'allo-model-cache-reply') return;
             try {
                 if (data.type === 'init') {
-                    if (_ready && _session) { self.postMessage({ type: 'ready' }); return; }
-                    const offlineOnly = !!data.offlineOnly;
-                    self.postMessage({ type: 'progress', stage: 'Loading ONNX runtime', pct: 0.1 });
-                    const ortMod = await __alloRuntimeImport('ort121.module');
-                    if (typeof ortMod.__alloflowConfigureRuntime === 'function') {
-                        await ortMod.__alloflowConfigureRuntime(__alloRuntimeAssets);
+                    const vid = Object.prototype.hasOwnProperty.call(ASSETS.voices, data.voice) ? data.voice : DEFAULT_VOICE_ID;
+                    if (data.candidates && data.candidates.voices) {
+                        for (const [k, v] of Object.entries(data.candidates.voices)) _voiceCandidates.set(k, v);
                     }
-                    _ort = ortMod.default || ortMod;
-                    if (_ort.env && _ort.env.wasm) {
-                        _ort.env.wasm.numThreads = 1;
-                        _ort.env.wasm.proxy = false;
-                    }
-
-                    self.postMessage({ type: 'progress', stage: 'Loading Heart Fast voice (~2.3 MB)', pct: 0.25 });
-                    const [modelBuf, lexBuf, tokBuf] = await Promise.all([
-                        _fetchVerifiedAsset(ASSETS.model, data.candidates.model, offlineOnly),
-                        _fetchVerifiedAsset(ASSETS.lexicon, data.candidates.lexicon, offlineOnly),
-                        _fetchVerifiedAsset(ASSETS.tokenizer, data.candidates.tokenizer, offlineOnly),
-                    ]);
-
-                    self.postMessage({ type: 'progress', stage: 'Initializing English lexicon', pct: 0.7 });
-                    const tokJson = JSON.parse(new TextDecoder('utf-8').decode(tokBuf));
-                    await loadTokenizer(tokJson);
-                    const lex = parsePlx2(new Uint8Array(lexBuf), { wasmBytes: null });
-                    useFullLexicon(lex, { get: () => undefined, has: () => false, raw: () => undefined });
-
-                    self.postMessage({ type: 'progress', stage: 'Preparing Heart Fast voice model', pct: 0.85 });
-                    _session = await _ort.InferenceSession.create(new Uint8Array(modelBuf), {
-                        executionProviders: ['wasm'],
-                        graphOptimizationLevel: 'all',
-                    });
-
-                    // Tiny 4-token warmup so first classroom sentence hits steady-state speed
-                    try {
-                        const wIds = BigInt64Array.from([0n, 50n, 60n, 0n]);
-                        await _session.run({
-                            input_ids: new _ort.Tensor('int64', wIds, [1, wIds.length]),
-                            speed: new _ort.Tensor('float32', Float32Array.from([1.0]), [1]),
-                        });
-                    } catch (_) {}
-
-                    _ready = true;
+                    await _ensureCore(data.candidates.lexicon, data.candidates.tokenizer, !!data.offlineOnly);
+                    await _ensureVoiceSession(vid, data.candidates.model);
                     self.postMessage({ type: 'progress', stage: 'Ready', pct: 1.0 });
-                    self.postMessage({ type: 'ready' });
+                    self.postMessage({ type: 'ready', id: data.id || '__init__', voice: vid });
                     return;
                 }
 
                 if (data.type === 'generate') {
-                    if (!_ready || !_session) { self.postMessage({ type: 'error', id: data.id, error: 'Heart Fast model not initialized' }); return; }
+                    if (!_frontendReady) { self.postMessage({ type: 'error', id: data.id, error: 'Fast voice runtime not initialized' }); return; }
                     const t0 = performance.now();
-                    const buf = await generateOne(data.text, data.speed);
+                    const buf = await generateOne(data.text, data.voice, data.speed, data.modelCandidates);
                     if (buf) self.postMessage({ type: 'audio', id: data.id, buffer: buf, elapsed: performance.now() - t0 }, [buf]);
                     else self.postMessage({ type: 'error', id: data.id, error: 'No audio generated' });
                     return;
                 }
 
                 if (data.type === 'generate_word') {
-                    if (!_ready || !_session) { self.postMessage({ type: 'error', id: data.id, error: 'Heart Fast model not initialized' }); return; }
+                    if (!_frontendReady) { self.postMessage({ type: 'error', id: data.id, error: 'Fast voice runtime not initialized' }); return; }
                     const t0 = performance.now();
-                    const word = await generateWord(data.text, data.speed, data.recipe || {});
+                    const word = await generateWord(data.text, data.voice, data.speed, data.recipe || {}, data.modelCandidates);
                     if (!word.buffer) { self.postMessage({ type: 'error', id: data.id, error: 'No audio generated' }); return; }
                     self.postMessage({
                         type: 'audio', id: data.id, buffer: word.buffer, elapsed: performance.now() - t0, chunks: 1, expectedChunks: 1,
@@ -1721,13 +1950,13 @@ function tokenize(ps) {
                 }
 
                 if (data.type === 'generate_batch') {
-                    if (!_ready || !_session) { self.postMessage({ type: 'error', id: data.id, error: 'Heart Fast model not initialized' }); return; }
+                    if (!_frontendReady) { self.postMessage({ type: 'error', id: data.id, error: 'Fast voice runtime not initialized' }); return; }
                     const t0 = performance.now();
                     const text = String(data.text || '');
                     const chunks = text.length > CHUNK_THRESHOLD ? splitSentences(text) : [text];
                     const wavBuffers = [];
                     for (let i = 0; i < chunks.length; i++) {
-                        const buf = await generateOne(chunks[i], data.speed);
+                        const buf = await generateOne(chunks[i], data.voice, data.speed, data.modelCandidates);
                         if (!buf) throw new Error('Incomplete batch: no audio for chunk ' + (i + 1) + ' of ' + chunks.length);
                         wavBuffers.push(buf);
                     }
@@ -1740,14 +1969,14 @@ function tokenize(ps) {
                 }
 
                 if (data.type === 'generate_stream') {
-                    if (!_ready || !_session) { self.postMessage({ type: 'error', id: data.id, error: 'Heart Fast model not initialized' }); return; }
+                    if (!_frontendReady) { self.postMessage({ type: 'error', id: data.id, error: 'Fast voice runtime not initialized' }); return; }
                     const t0 = performance.now();
                     const text = String(data.text || '');
                     const chunks = text.length > CHUNK_THRESHOLD ? splitSentences(text) : [text];
                     const total = chunks.length;
                     let generated = 0;
                     for (let i = 0; i < total; i++) {
-                        const buf = await generateOne(chunks[i], data.speed);
+                        const buf = await generateOne(chunks[i], data.voice, data.speed, data.modelCandidates);
                         if (!buf) throw new Error('Incomplete stream: no audio for chunk ' + (i + 1) + ' of ' + total);
                         generated++;
                         self.postMessage({
@@ -1760,17 +1989,19 @@ function tokenize(ps) {
             } catch (e) {
                 self.postMessage({
                     type: data.type === 'init' ? 'init_error' : 'error',
-                    id: data.id,
+                    id: data.id || '__init__',
                     error: (e && e.message) || String(e),
                 });
             }
         };
     `;
 
-    // ─── Main-Thread Controller (parity with kokoro_tts_loader.js) ──────
+    // ─── Main-Thread Controller ─────────────────────────────────────────
     let _worker = null;
+    let _workerReadyPromise = null;
     let _ready = false;
-    let _initPromise = null;
+    const _readyVoices = new Set();
+    const _voiceInitPromises = new Map();
     let _loadProgress = 0;
     let _onProgress = null;
     let _msgId = 0;
@@ -1780,7 +2011,6 @@ function tokenize(ps) {
     const _pending = new Map();
     const _audioCache = new Map();
     const _ownedUrls = new Map();
-    const STREAM_PRELOAD = 2;
 
     function _abortError(msg) {
         const message = msg || 'Heart Fast TTS operation was cancelled';
@@ -1792,10 +2022,11 @@ function tokenize(ps) {
         if (_stallTimer) { clearTimeout(_stallTimer); _stallTimer = null; }
     }
 
-    function _armStallWatchdog(rejectFn) {
+    function _armStallWatchdog(id, rejectFn) {
         _clearStallWatchdog();
         _stallTimer = setTimeout(() => {
-            const err = new Error('Heart Fast TTS initialization stalled after ' + Math.round(INIT_STALL_TIMEOUT_MS / 1000) + 's');
+            const err = new Error('Fast on-device voice initialization stalled after ' + Math.round(INIT_STALL_TIMEOUT_MS / 1000) + 's');
+            _pending.delete(id);
             _terminateWorker(err);
             rejectFn(err);
         }, INIT_STALL_TIMEOUT_MS);
@@ -1811,10 +2042,12 @@ function tokenize(ps) {
         _clearStallWatchdog();
         const w = _worker;
         _worker = null;
+        _workerReadyPromise = null;
         _ready = false;
-        _initPromise = null;
+        _readyVoices.clear();
+        _voiceInitPromises.clear();
         if (w) { try { w.terminate(); } catch (_) {} }
-        const failure = err || new Error('Heart Fast worker terminated');
+        const failure = err || new Error('Fast voice worker terminated');
         for (const [id, p] of Array.from(_pending.entries())) {
             _pending.delete(id);
             try { p.reject(failure); } catch (_) {}
@@ -1853,142 +2086,162 @@ function tokenize(ps) {
     }
 
     async function _createWorker() {
+        if (_worker) return _worker;
+        if (_workerReadyPromise) return _workerReadyPromise;
         if (typeof window.__alloCreateVerifiedWorker !== 'function') {
             throw new Error('Verified ORT runtime delivery is unavailable');
         }
-        const w = await window.__alloCreateVerifiedWorker('ort121', WORKER_SOURCE, { type: 'module' });
-        w.onmessage = ({ data }) => {
-            if (!data || typeof data !== 'object') return;
-            if (data.type === 'allo-model-cache') {
-                const mc = window.AlloModules && window.AlloModules.AlloCommands && window.AlloModules.AlloCommands.modelCache;
-                const reply = (payload) => { try { w.postMessage(Object.assign({ type: 'allo-model-cache-reply', id: data.id }, payload)); } catch (_) {} };
-                if (!mc || !_isAllowedCacheUrl(data.url)) { reply({ ok: false }); return; }
-                if (data.op === 'get') {
-                    Promise.resolve(mc.match(data.url)).then((res) => {
-                        if (!res) { reply({ ok: false }); return; }
-                        return res.arrayBuffer().then((buf) => {
-                            try { w.postMessage({ type: 'allo-model-cache-reply', id: data.id, ok: true, buffer: buf, contentType: res.headers.get('content-type') || '' }, [buf]); }
-                            catch (_) { reply({ ok: false }); }
-                        });
-                    }).catch(() => reply({ ok: false }));
-                } else if (data.op === 'put') {
-                    Promise.resolve(mc.put(data.url, data.buffer, data.contentType))
-                        .then(() => reply({ ok: true })).catch(() => reply({ ok: false }));
-                } else {
-                    reply({ ok: false });
+        _workerReadyPromise = window.__alloCreateVerifiedWorker('ort121', WORKER_SOURCE, { type: 'module' }).then((w) => {
+            w.onmessage = ({ data }) => {
+                if (!data || typeof data !== 'object') return;
+                if (data.type === 'allo-model-cache') {
+                    const mc = window.AlloModules && window.AlloModules.AlloCommands && window.AlloModules.AlloCommands.modelCache;
+                    const reply = (payload) => { try { w.postMessage(Object.assign({ type: 'allo-model-cache-reply', id: data.id }, payload)); } catch (_) {} };
+                    if (!mc || !_isAllowedCacheUrl(data.url)) { reply({ ok: false }); return; }
+                    if (data.op === 'get') {
+                        Promise.resolve(mc.match(data.url)).then((res) => {
+                            if (!res) { reply({ ok: false }); return; }
+                            return res.arrayBuffer().then((buf) => {
+                                try { w.postMessage({ type: 'allo-model-cache-reply', id: data.id, ok: true, buffer: buf, contentType: res.headers.get('content-type') || '' }, [buf]); }
+                                catch (_) { reply({ ok: false }); }
+                            });
+                        }).catch(() => reply({ ok: false }));
+                    } else if (data.op === 'put') {
+                        Promise.resolve(mc.put(data.url, data.buffer, data.contentType))
+                            .then(() => reply({ ok: true })).catch(() => reply({ ok: false }));
+                    } else {
+                        reply({ ok: false });
+                    }
+                    return;
                 }
-                return;
-            }
-            switch (data.type) {
-                case 'progress': {
-                    const pct = Number.isFinite(Number(data.pct)) ? Number(data.pct) : 0;
-                    _loadProgress = pct;
-                    const initP = _pending.get('__init__');
-                    if (initP && _stallTimer) _armStallWatchdog(initP.reject);
-                    if (_onProgress) { try { _onProgress({ stage: data.stage, pct }); } catch (_) {} }
-                    break;
-                }
-                case 'ready': {
-                    _clearStallWatchdog();
-                    _ready = true;
-                    _loadProgress = 1;
-                    const p = _takePending('__init__');
-                    if (p) p.resolve(true);
-                    break;
-                }
-                case 'init_error': {
-                    _clearStallWatchdog();
-                    const err = new Error(data.error || 'Heart Fast initialization failed');
-                    const p = _takePending('__init__');
-                    if (p) p.reject(err);
-                    _terminateWorker(err);
-                    break;
-                }
-                case 'audio': {
-                    const p = _takePending(data.id);
-                    if (p) p.resolve({ buffer: data.buffer, elapsed: data.elapsed, chunks: data.chunks, expectedChunks: data.expectedChunks, word: data.word || null });
-                    break;
-                }
-                case 'error': {
-                    const err = new Error(data.error || 'Heart Fast generation failed');
-                    const p = _takePending(data.id);
-                    if (p) p.reject(err);
-                    if (_activeStream && data.id === _activeStream.id) _cancelStream(_activeStream, err);
-                    break;
-                }
-                case 'stream_chunk': {
-                    const stream = _activeStream;
-                    if (!stream || stream.cancelled || data.id !== stream.id) break;
-                    if (!data.buffer || !data.buffer.byteLength) {
-                        _cancelStream(stream, new Error('Incomplete stream: empty audio chunk'));
+                switch (data.type) {
+                    case 'progress': {
+                        const pct = Number.isFinite(Number(data.pct)) ? Number(data.pct) : 0;
+                        _loadProgress = pct;
+                        if (_onProgress) { try { _onProgress({ stage: data.stage, pct }); } catch (_) {} }
                         break;
                     }
-                    const chunkUrl = URL.createObjectURL(new Blob([data.buffer], { type: 'audio/wav' }));
-                    _ownedUrls.set(chunkUrl, { kind: 'stream' });
-                    if (!stream.firstSettled) {
-                        stream.firstSettled = true;
-                        stream.firstResolve(chunkUrl);
-                    } else if (stream.waiter) {
-                        const waiter = stream.waiter; stream.waiter = null;
-                        waiter.resolve(chunkUrl);
-                    } else {
-                        stream.queue.push(chunkUrl);
+                    case 'ready': {
+                        _clearStallWatchdog();
+                        _ready = true;
+                        _loadProgress = 1;
+                        if (data.voice) _readyVoices.add(data.voice);
+                        const p = _takePending(data.id || '__init__');
+                        if (p) p.resolve(true);
+                        break;
                     }
-                    break;
-                }
-                case 'stream_done': {
-                    const stream = _activeStream;
-                    if (!stream || stream.cancelled || data.id !== stream.id) break;
-                    stream.done = true;
-                    if (stream.waiter) {
-                        const waiter = stream.waiter; stream.waiter = null;
-                        waiter.resolve(null);
+                    case 'init_error': {
+                        _clearStallWatchdog();
+                        const err = new Error(data.error || 'Fast voice initialization failed');
+                        const p = _takePending(data.id || '__init__');
+                        if (p) p.reject(err);
+                        break;
                     }
-                    break;
+                    case 'audio': {
+                        const p = _takePending(data.id);
+                        if (p) p.resolve({ buffer: data.buffer, elapsed: data.elapsed, chunks: data.chunks, expectedChunks: data.expectedChunks, word: data.word || null });
+                        break;
+                    }
+                    case 'error': {
+                        const err = new Error(data.error || 'Fast voice generation failed');
+                        const p = _takePending(data.id);
+                        if (p) p.reject(err);
+                        if (_activeStream && data.id === _activeStream.id) _cancelStream(_activeStream, err);
+                        break;
+                    }
+                    case 'stream_chunk': {
+                        const stream = _activeStream;
+                        if (!stream || stream.cancelled || data.id !== stream.id) break;
+                        if (!data.buffer || !data.buffer.byteLength) {
+                            _cancelStream(stream, new Error('Incomplete stream: empty audio chunk'));
+                            break;
+                        }
+                        const chunkUrl = URL.createObjectURL(new Blob([data.buffer], { type: 'audio/wav' }));
+                        _ownedUrls.set(chunkUrl, { kind: 'stream' });
+                        if (!stream.firstSettled) {
+                            stream.firstSettled = true;
+                            stream.firstResolve(chunkUrl);
+                        } else if (stream.waiter) {
+                            const waiter = stream.waiter; stream.waiter = null;
+                            waiter.resolve(chunkUrl);
+                        } else {
+                            stream.queue.push(chunkUrl);
+                        }
+                        break;
+                    }
+                    case 'stream_done': {
+                        const stream = _activeStream;
+                        if (!stream || stream.cancelled || data.id !== stream.id) break;
+                        stream.done = true;
+                        if (stream.waiter) {
+                            const waiter = stream.waiter; stream.waiter = null;
+                            waiter.resolve(null);
+                        }
+                        break;
+                    }
                 }
-            }
-        };
-        w.onerror = (ev) => {
-            const err = new Error((ev && ev.message) || 'Heart Fast worker crashed');
-            _terminateWorker(err);
-        };
-        _worker = w;
-        return w;
+            };
+            w.onerror = (ev) => {
+                const err = new Error((ev && ev.message) || 'Fast voice worker crashed');
+                _terminateWorker(err);
+            };
+            _worker = w;
+            return w;
+        });
+        try { return await _workerReadyPromise; }
+        catch (err) { _workerReadyPromise = null; throw err; }
     }
 
-    async function init(onProgress) {
-        if (onProgress) _onProgress = onProgress;
+    function _allVoiceCandidates() {
+        const map = {};
+        for (const [vid, spec] of Object.entries(VOICE_BY_ID)) {
+            map[vid] = _assetCandidates(spec.path);
+        }
+        return map;
+    }
+
+    async function init(onProgress, voiceId) {
+        if (typeof onProgress === 'function') _onProgress = onProgress;
+        else if (typeof onProgress === 'string' && !voiceId) voiceId = onProgress;
         if (isIosCanvasRuntime()) {
-            const reason = 'Heart Fast is paused inside Gemini Canvas on iPhone or iPad to protect memory stability.';
+            const reason = 'Fast on-device voices are paused inside Gemini Canvas on iPhone or iPad to protect memory stability.';
             if (_onProgress) { try { _onProgress({ stage: reason, pct: 0, unsupported: true, reason: 'ios-canvas' }); } catch (_) {} }
             return false;
         }
-        if (_ready && _worker) return true;
-        if (_initPromise) return _initPromise;
+        const vid = resolveVoice(voiceId);
+        if (_ready && _worker && _readyVoices.has(vid)) return true;
+        if (_voiceInitPromises.has(vid)) return _voiceInitPromises.get(vid);
 
-        _initPromise = (async () => {
+        const promise = (async () => {
             const w = await _createWorker();
+            const initId = '__init_' + vid + '_' + (++_msgId);
             return await new Promise((resolve, reject) => {
-                _pending.set('__init__', { resolve, reject });
-                _armStallWatchdog(reject);
+                _pending.set(initId, { resolve, reject });
+                _armStallWatchdog(initId, reject);
                 w.postMessage({
                     type: 'init',
+                    id: initId,
+                    voice: vid,
                     offlineOnly: _isOfflineOnlyPolicy(),
                     candidates: {
-                        model: _assetCandidates(ASSETS.model.path),
+                        model: _assetCandidates(VOICE_BY_ID[vid].path),
                         lexicon: _assetCandidates(ASSETS.lexicon.path),
                         tokenizer: _assetCandidates(ASSETS.tokenizer.path),
+                        voices: _allVoiceCandidates(),
                     },
                 });
             });
         })();
-
+        _voiceInitPromises.set(vid, promise);
         try {
-            return await _initPromise;
-        } catch (err) {
-            _initPromise = null;
-            throw err;
+            return await promise;
+        } finally {
+            _voiceInitPromises.delete(vid);
         }
+    }
+
+    function isVoiceReady(voiceId) {
+        return !!(_ready && _worker && _readyVoices.has(resolveVoice(voiceId)));
     }
 
     async function speak(text, voice, speed, options) {
@@ -1997,14 +2250,15 @@ function tokenize(ps) {
         if (signal && signal.aborted) throw _abortError();
         const raw = String(text || '').trim();
         if (!raw) return null;
+        const vid = resolveVoice(voice);
         const rate = Math.max(0.5, Math.min(2.0, Number(speed) || 1.0));
         const wordRecipe = opts.wordRecipe || null;
-        const cacheKey = [FAST_VOICE_ID, rate.toFixed(2), wordRecipe ? ('w:' + (wordRecipe.id || '1')) : 's', raw].join('|');
+        const cacheKey = [vid, rate.toFixed(2), wordRecipe ? ('w:' + (wordRecipe.id || '1')) : 's', raw].join('|');
         if (!opts.force && _audioCache.has(cacheKey)) {
             return _audioCache.get(cacheKey).url;
         }
-        if (!_ready || !_worker) {
-            const ok = await init();
+        if (!isVoiceReady(vid)) {
+            const ok = await init(null, vid);
             if (!ok || !_worker) return null;
         }
         if (signal && signal.aborted) throw _abortError();
@@ -2012,16 +2266,17 @@ function tokenize(ps) {
         const id = 'hf_' + (++_msgId);
         const type = wordRecipe ? 'generate_word' : (raw.length > CHUNK_THRESHOLD ? 'generate_batch' : 'generate');
         const result = await new Promise((resolve, reject) => {
-            const onAbort = () => {
-                _takePending(id);
-                reject(_abortError());
-            };
+            const onAbort = () => { _takePending(id); reject(_abortError()); };
             if (signal) signal.addEventListener('abort', onAbort, { once: true });
             _pending.set(id, {
                 resolve: (val) => { if (signal) signal.removeEventListener('abort', onAbort); resolve(val); },
                 reject: (err) => { if (signal) signal.removeEventListener('abort', onAbort); reject(err); },
             });
-            _worker.postMessage({ type, id, text: raw, voice: FAST_VOICE_ID, speed: rate, recipe: wordRecipe || undefined });
+            _worker.postMessage({
+                type, id, text: raw, voice: vid, speed: rate,
+                recipe: wordRecipe || undefined,
+                modelCandidates: _assetCandidates(VOICE_BY_ID[vid].path),
+            });
         });
 
         if (!result || !result.buffer || !result.buffer.byteLength) return null;
@@ -2036,8 +2291,9 @@ function tokenize(ps) {
         if (signal && signal.aborted) throw _abortError();
         const raw = String(text || '').trim();
         if (!raw) return null;
-        if (!_ready || !_worker) {
-            const ok = await init();
+        const vid = resolveVoice(voice);
+        if (!isVoiceReady(vid)) {
+            const ok = await init(null, vid);
             if (!ok || !_worker) return null;
         }
         if (_activeStream) _cancelStream(_activeStream, _abortError('Superseded by new stream'));
@@ -2056,7 +2312,10 @@ function tokenize(ps) {
         };
         _activeStream = stream;
         if (signal) signal.addEventListener('abort', () => _cancelStream(stream, _abortError()), { once: true });
-        _worker.postMessage({ type: 'generate_stream', id, text: raw, voice: FAST_VOICE_ID, speed: rate });
+        _worker.postMessage({
+            type: 'generate_stream', id, text: raw, voice: vid, speed: rate,
+            modelCandidates: _assetCandidates(VOICE_BY_ID[vid].path),
+        });
         return await firstPromise;
     }
 
@@ -2070,7 +2329,7 @@ function tokenize(ps) {
 
     function dispose() {
         stop();
-        _terminateWorker(new Error('Heart Fast TTS disposed'));
+        _terminateWorker(new Error('Fast voice TTS disposed'));
         for (const url of Array.from(_ownedUrls.keys())) {
             try { URL.revokeObjectURL(url); } catch (_) {}
         }
@@ -2078,9 +2337,7 @@ function tokenize(ps) {
         _audioCache.clear();
     }
 
-    function ownsUrl(url) {
-        return !!(url && _ownedUrls.has(url));
-    }
+    function ownsUrl(url) { return !!(url && _ownedUrls.has(url)); }
 
     function invalidateUrl(url) {
         if (!url || !_ownedUrls.has(url)) return false;
@@ -2104,6 +2361,7 @@ function tokenize(ps) {
 
     const api = {
         init,
+        isVoiceReady,
         speak,
         speakStreaming,
         stop,
@@ -2111,17 +2369,17 @@ function tokenize(ps) {
         ownsUrl,
         invalidateUrl,
         play,
-        resolveVoice: () => FAST_VOICE_ID,
+        resolveVoice,
         supportsLanguage: (lang) => SUPPORTED_LANGS.has(String(lang || 'en').toLowerCase().split(/[-_]/)[0]),
         normalizeText: normalizeK12SpeechText,
         getNextChunk: () => (_activeStream ? _activeStream.nextChunk() : Promise.resolve(null)),
         voices: FAST_VOICE_LIST,
-        voiceId: FAST_VOICE_ID,
+        voiceId: DEFAULT_FAST_VOICE_ID,
         engineId: 'heart-fast',
         modelSizeLabel: '~2.3 MB',
         assets: ASSETS,
         get ready() { return _ready; },
-        get loading() { return !!_initPromise && !_ready; },
+        get loading() { return _voiceInitPromises.size > 0; },
         get progress() { return _loadProgress; },
     };
 

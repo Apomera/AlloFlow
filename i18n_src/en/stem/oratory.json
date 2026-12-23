@@ -1,12 +1,5 @@
 {
   "oratory": {
-    "study_2d": "2D waveform",
-    "study_3d": "3D prosody wave",
-    "study_compare": "Compare",
-    "study_views": "Prosody waveform views",
-    "study_leg_wave": "Voice prosody",
-    "study_leg_peaks": "Stress peaks",
-    "study_leg_base": "Baseline pitch",
     "sr_microphone_active_speak_now_to_see_your_prosody_v": "Microphone active. Speak now to see your prosody visualized.",
     "sr_microphone_access_denied_please_allow_microphone": "Microphone access denied. Please allow microphone permissions.",
     "sr_microphone_stopped": "Microphone stopped.",
@@ -446,6 +439,14 @@
     "slider_pace": "Pace ×",
     "slider_volume": "Volume gain dB",
     "aria_jump_challenges_from_prosody": "Test your intuition in Prosody and Rhetoric Challenges",
-    "jump_prosody_challenges": "🧠 Test in Prosody Challenges"
+    "jump_prosody_challenges": "🧠 Test in Prosody Challenges",
+    "study_2d": "2D waveform",
+    "study_3d": "3D prosody wave",
+    "study_compare": "Compare",
+    "study_views": "Prosody waveform views",
+    "study_leg_wave": "Voice prosody",
+    "study_leg_peaks": "Stress peaks",
+    "study_leg_base": "Baseline pitch",
+    "slp_privacy_summary": "Tier 1 Classroom & Local Audio Privacy Note ▾"
   }
 }

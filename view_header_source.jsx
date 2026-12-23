@@ -978,16 +978,20 @@ function HeaderBar(props) {
     Promise.resolve(check()).then(saved => { if (live) setKokoroFastSavedOnDevice(!!saved); }, () => { if (live) setKokoroFastSavedOnDevice(null); });
     return () => { live = false; };
   }, [showVoiceSettings, selectedVoice]);
-  const startKokoroFastVoiceDownload = () => {
-    if (!canUseKokoroVoicePicker || !hasEnglishVoiceLanguage || window._kokoroFastTTS?.ready || window.__kokoroFastTTSDownloading || !window.__loadKokoroFastTTS) return;
+  const isFastKokoroVoiceId = (id) => /^(?:af_|am_|bf_|bm_)[a-z0-9_]+_fast$/i.test(String(id || ''));
+  const startKokoroFastVoiceDownload = (voiceId) => {
+    const targetVoice = isFastKokoroVoiceId(voiceId) ? voiceId : (isFastKokoroVoiceId(selectedVoice) ? selectedVoice : 'af_heart_fast');
+    const alreadyReady = !!(window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(targetVoice)));
+    if (!canUseKokoroVoicePicker || !hasEnglishVoiceLanguage || alreadyReady || window.__kokoroFastTTSDownloading || !window.__loadKokoroFastTTS) return;
     window.__kokoroFastTTSDownloading = true;
     setKokoroFastDownloading(true);
+    const sizeHint = targetVoice === 'af_heart_fast' ? '~2.3 MB' : (targetVoice === 'bm_edwin_fast' ? '~6.5 MB' : '~5.3 MB');
     addToast(
-      tr('header.voice_kokoro_fast_downloading', 'Preparing Heart Fast on-device voice (~2.3 MB, instant after load)...'),
+      tr('header.voice_kokoro_fast_downloading', 'Preparing fast on-device voice (' + sizeHint + ', instant after load)...'),
       'info'
     );
-    Promise.resolve().then(() => window.__loadKokoroFastTTS()).then(ok => {
-      if (ok && window._kokoroFastTTS?.ready) addToast(tr('header.voice_kokoro_fast_ready_toast', 'Heart Fast on-device voice ready. Runs locally with no cloud quota.'), 'success');
+    Promise.resolve().then(() => window.__loadKokoroFastTTS(null, targetVoice)).then(ok => {
+      if (ok && window._kokoroFastTTS?.ready) addToast(tr('header.voice_kokoro_fast_ready_toast', 'Fast on-device voice ready. Runs locally with no cloud quota.'), 'success');
       else addToast(tr('header.voice_kokoro_failed_toast', 'The on-device voice could not be prepared. Retry the download or select another spoken-output voice.'), 'error');
     }).catch(() => {
       addToast(tr('header.voice_kokoro_failed_toast', 'The on-device voice could not be prepared. Retry the download or select another spoken-output voice.'), 'error');
@@ -1182,8 +1186,11 @@ function HeaderBar(props) {
     const { signal } = preview.controller;
     if (source === 'piper') return (await loadPiper())?.speak?.(sample, language.code, 1, { signal });
     if (source === 'kokoro-fast') {
-      if (!win._kokoroFastTTS?.ready) await win.__loadKokoroFastTTS?.();
-      return win._kokoroFastTTS?.ready ? win._kokoroFastTTS.speak?.(sample, 'af_heart_fast', 1, { signal }) : null;
+      const targetVoice = isFastKokoroVoiceId(voice) ? voice : 'af_heart_fast';
+      if (!win._kokoroFastTTS?.ready || (typeof win._kokoroFastTTS.isVoiceReady === 'function' && !win._kokoroFastTTS.isVoiceReady(targetVoice))) {
+        await win.__loadKokoroFastTTS?.(null, targetVoice);
+      }
+      return win._kokoroFastTTS?.ready ? win._kokoroFastTTS.speak?.(sample, targetVoice, 1, { signal }) : null;
     }
     if (source === 'kokoro') {
       if (!win._kokoroTTS?.ready && kokoroSavedOnDevice) await win.__loadKokoroTTS?.();
@@ -1292,13 +1299,13 @@ function HeaderBar(props) {
     ? ('piper:' + activePiper.code)
     : (studentOnDeviceKokoro && KOKORO_VOICES.some(v => v.id === selectedVoice) ? selectedVoice : 'browser');
   const renderStudentOnDeviceGroup = () => {
-    const fastVoices = KOKORO_VOICES.filter(v => v.id === 'af_heart_fast');
-    const fullVoices = KOKORO_VOICES.filter(v => v.id !== 'af_heart_fast');
+    const fastVoices = KOKORO_VOICES.filter(v => /_fast$/i.test(v.id));
+    const fullVoices = KOKORO_VOICES.filter(v => !/_fast$/i.test(v.id));
     const fullReady = !!window._kokoroTTS?.ready || kokoroSavedOnDevice === true;
     return (
       <>
         {studentOnDeviceKokoroFast && fastVoices.length > 0 && (
-          <optgroup label={'⚡ ' + (t('header.voice_kokoro_fast_ready_group') || 'Fast on-device English (Heart Fast): ready, works offline')}>
+          <optgroup label={'⚡ ' + (t('header.voice_kokoro_fast_ready_group') || 'Fast on-device English (Recommended): ready, works offline')}>
             {fastVoices.map(v => (
               <option key={v.id} value={v.id}>{v.label}</option>
             ))}
@@ -1325,12 +1332,12 @@ function HeaderBar(props) {
         </optgroup>
       );
     }
-    const fastVoices = KOKORO_VOICES.filter(v => v.id === 'af_heart_fast');
-    const fullVoices = KOKORO_VOICES.filter(v => v.id !== 'af_heart_fast');
+    const fastVoices = KOKORO_VOICES.filter(v => /_fast$/i.test(v.id));
+    const fullVoices = KOKORO_VOICES.filter(v => !/_fast$/i.test(v.id));
     const fastReady = !!window._kokoroFastTTS?.ready || kokoroFastSavedOnDevice === true;
     const fastLabel = fastReady
       ? (t('header.voice_kokoro_fast_ready_group') || 'Fast on-device English (Recommended): ready, saves cloud quota')
-      : (t('header.voice_kokoro_fast_group') || 'Fast on-device English (Recommended): ~2.3 MB, instant, saves cloud quota');
+      : (t('header.voice_kokoro_fast_group') || 'Fast on-device English (Recommended): 2.3–6.5 MB each, instant, saves cloud quota');
     const ready = !!window._kokoroTTS?.ready || kokoroSavedOnDevice === true;
     const label = ready
       ? (t('header.voice_kokoro_ready_group') || 'On-device voice (Kokoro Full Pack): ready, works offline')
@@ -1390,8 +1397,8 @@ function HeaderBar(props) {
     if (activePiper) setPiperOutput(activePiper.code, false);
     setPiperPicker(null);
     setSelectedVoice(voice);
-    if (!studentDeviceVoiceOnly && voice === 'af_heart_fast') {
-      if (typeof startKokoroFastVoiceDownload === 'function') startKokoroFastVoiceDownload();
+    if (!studentDeviceVoiceOnly && /_fast$/i.test(String(voice || ''))) {
+      if (typeof startKokoroFastVoiceDownload === 'function') startKokoroFastVoiceDownload(voice);
     } else if (!studentDeviceVoiceOnly && KOKORO_VOICES.some(v => v.id === voice)) {
       startKokoroVoiceDownload();
     }
@@ -1403,8 +1410,8 @@ function HeaderBar(props) {
     ? { source: 'piper', sourceLabel: 'Piper', label: piperVoiceLabel(activePiper), language: activePiper, voice: activePiper.code, unavailable: !piperIsSaved(activePiper.code) }
     : outputVoice === 'browser'
     ? { source: 'browser', sourceLabel: voiceText('voice_browser_group', 'Browser / device'), language: spokenPreviewLanguage }
-    : kokoroChoice && kokoroChoice.id === 'af_heart_fast'
-      ? { source: 'kokoro-fast', sourceLabel: 'Heart Fast', label: kokoroChoice.label, language: { code: 'en', label: 'English', locale: 'en-US' }, unavailable: !window._kokoroFastTTS?.ready && !kokoroFastSavedOnDevice && typeof window.__loadKokoroFastTTS !== 'function' }
+    : kokoroChoice && /_fast$/i.test(kokoroChoice.id)
+      ? { source: 'kokoro-fast', sourceLabel: 'Fast On-Device', label: kokoroChoice.label, voice: kokoroChoice.id, language: { code: 'en', label: 'English', locale: 'en-US' }, unavailable: !window._kokoroFastTTS?.ready && !kokoroFastSavedOnDevice && typeof window.__loadKokoroFastTTS !== 'function' }
     : kokoroChoice
       ? { source: 'kokoro', sourceLabel: 'Kokoro', label: kokoroChoice.label, language: { code: 'en', label: 'English', locale: 'en-US' }, unavailable: !window._kokoroTTS?.ready && !kokoroSavedOnDevice }
       : edgeChoice && !hardAiBlocked
@@ -1823,8 +1830,8 @@ function HeaderBar(props) {
     })();
     const ttsInfo = readingPiperLabel
       ? { name: 'Piper', mode: 'local', label: 'Piper · ' + readingPiperLabel }
-      : voiceId === 'af_heart_fast'
-      ? { name: t('header.engine_kokoro_fast_name') || 'Heart Fast', mode: 'local', label: kokoroFastDownloading ? (t('header.engine_kokoro_fast_loading') || 'Heart Fast (local, loading…)') : (t('header.engine_kokoro_fast_local') || 'Heart Fast (local · ~2.3 MB)') }
+      : /_fast$/i.test(String(voiceId || ''))
+      ? { name: t('header.engine_kokoro_fast_name') || 'Heart Fast', mode: 'local', label: kokoroFastDownloading ? (t('header.engine_kokoro_fast_loading') || 'Fast Voice (local, loading…)') : (t('header.engine_kokoro_fast_local') || 'Fast Voice (local)') }
       : isKokoro
       ? { name: t('header.engine_kokoro_name') || 'Kokoro', mode: 'local', label: kokoroDownloading ? (t('header.engine_kokoro_loading') || 'Kokoro (local, loading…)') : (t('header.engine_kokoro_local') || 'Kokoro (local)') }
       : geminiTtsUsable
@@ -4138,28 +4145,28 @@ function HeaderBar(props) {
                                                     toggle was retired — the q4 file is really ~291MB (not 43MB),
                                                     sounds worse, and benched no faster on wasm CPU. One honest
                                                     tier now: q8, ~88MB, downloaded once + cached on device. ── */}
-                                                {canUseKokoroVoicePicker && kokoroChoice && kokoroChoice.id === 'af_heart_fast' && (
-                                                    <div className={`mt-2 p-2 rounded-lg border ${_skin.surface}`} data-kokoro-fast-model-status={window._kokoroFastTTS?.ready ? 'ready' : (kokoroFastDownloading || window.__kokoroFastTTSDownloading) ? 'preparing' : kokoroFastSavedOnDevice ? 'saved' : 'missing'}>
+                                                {canUseKokoroVoicePicker && kokoroChoice && /_fast$/i.test(kokoroChoice.id) && (
+                                                    <div className={`mt-2 p-2 rounded-lg border ${_skin.surface}`} data-kokoro-fast-model-status={(window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(kokoroChoice.id))) ? 'ready' : (kokoroFastDownloading || window.__kokoroFastTTSDownloading) ? 'preparing' : kokoroFastSavedOnDevice ? 'saved' : 'missing'}>
                                                         <p className="text-xs m-0">
                                                             <span className="font-bold">{t('header.voice_model_label') || 'Voice model'}:</span>{' '}
-                                                            {window._kokoroFastTTS?.ready
-                                                                ? (t('header.voice_fast_model_ready') || 'Heart Fast (~2.3 MB) — ready on this device. Instant English speech with no cloud quota.')
+                                                            {(window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(kokoroChoice.id)))
+                                                                ? (t('header.voice_fast_model_ready') || 'Fast on-device voice — ready on this device. Instant English speech with no cloud quota.')
                                                                 : (kokoroFastDownloading || window.__kokoroFastTTSDownloading)
-                                                                    ? (t('header.voice_fast_model_preparing') || 'Heart Fast (~2.3 MB) is preparing. It takes just a moment.')
+                                                                    ? (t('header.voice_fast_model_preparing') || 'Fast on-device voice is preparing. It takes just a moment.')
                                                                     : kokoroFastSavedOnDevice
-                                                                        ? (t('header.voice_fast_model_saved') || 'Heart Fast (~2.3 MB) is saved on this device. It starts when reading begins.')
+                                                                        ? (t('header.voice_fast_model_saved') || 'Fast on-device voice is saved on this device. It starts when reading begins.')
                                                                         : hasEnglishVoiceLanguage
-                                                                            ? (t('header.voice_fast_model_missing') || 'Heart Fast (~2.3 MB) runs on this device and saves Gemini quota for other languages.')
-                                                                            : (t('header.kokoro_english_only') || 'Heart Fast voice applies to English content')}
+                                                                            ? (t('header.voice_fast_model_missing') || 'Fast on-device voices (~2.3–6.5 MB each) run locally and save Gemini quota for other languages.')
+                                                                            : (t('header.kokoro_english_only') || 'Fast on-device voice applies to English content')}
                                                         </p>
-                                                        {hasEnglishVoiceLanguage && !window._kokoroFastTTS?.ready && !(kokoroFastDownloading || window.__kokoroFastTTSDownloading) && !kokoroFastSavedOnDevice && window.__loadKokoroFastTTS && (
-                                                            <button type="button" onClick={() => { startKokoroFastVoiceDownload(); setKokoroFastSavedOnDevice(null); }} data-kokoro-fast-get-voice className={`mt-2 min-h-11 rounded-lg border px-3.5 text-xs font-bold ${_skin.ghost}`}>
-                                                                {t('header.voice_fast_model_get') || 'Get Heart Fast (~2.3 MB)'}
+                                                        {hasEnglishVoiceLanguage && !(window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(kokoroChoice.id))) && !(kokoroFastDownloading || window.__kokoroFastTTSDownloading) && window.__loadKokoroFastTTS && (
+                                                            <button type="button" onClick={() => { startKokoroFastVoiceDownload(kokoroChoice.id); setKokoroFastSavedOnDevice(null); }} data-kokoro-fast-get-voice className={`mt-2 min-h-11 rounded-lg border px-3.5 text-xs font-bold ${_skin.ghost}`}>
+                                                                {t('header.voice_fast_model_get') || 'Prepare Fast Voice'}
                                                             </button>
                                                         )}
                                                     </div>
                                                 )}
-                                                {canUseKokoroVoicePicker && kokoroChoice && kokoroChoice.id !== 'af_heart_fast' && (
+                                                {canUseKokoroVoicePicker && kokoroChoice && !/_fast$/i.test(kokoroChoice.id) && (
                                                     <div className={`mt-2 p-2 rounded-lg border ${_skin.surface}`} data-kokoro-model-status={window._kokoroTTS?.ready ? 'ready' : (kokoroDownloading || window.__kokoroTTSDownloading) ? 'preparing' : kokoroSavedOnDevice ? 'saved' : 'missing'}>
                                                         <p className="text-xs m-0">
                                                             <span className="font-bold">{t('header.voice_model_label') || 'Voice model'}:</span>{' '}

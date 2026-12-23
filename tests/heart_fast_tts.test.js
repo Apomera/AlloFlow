@@ -104,9 +104,11 @@ describe('Heart Fast loader K-12 text normalizer & asset integrity', () => {
     );
   });
 
-  it('ships exact pinned Apache-2.0 assets with SHA-256 and desktop mirror parity', () => {
+  it('ships exact pinned Apache-2.0 assets (all 10 voices + lexicon + tokenizer) with SHA-256 and desktop mirror parity', () => {
     const assets = realFastApi.assets;
-    for (const spec of Object.values(assets)) {
+    expect(realFastApi.voices).toHaveLength(10);
+    expect(Object.keys(assets.voices)).toHaveLength(10);
+    for (const spec of [assets.model, assets.lexicon, assets.tokenizer, ...Object.values(assets.voices)]) {
       const rootFile = path.join(ROOT, spec.path);
       const mirrorFile = path.join(ROOT, 'desktop', 'web-app', 'public', spec.path);
       expect(fs.existsSync(rootFile), spec.path).toBe(true);
@@ -123,11 +125,13 @@ describe('Heart Fast loader K-12 text normalizer & asset integrity', () => {
     )).toBe(true);
   });
 
-  it('registers af_heart_fast at the top of the frozen KOKORO_VOICES catalog', () => {
+  it('registers all 10 fast voices at the top of the frozen KOKORO_VOICES catalog', () => {
     if (window.AlloModules) delete window.AlloModules.VoiceConfig;
     loadAlloModule('voice_config_module.js');
     expect(window.AlloModules.VoiceConfig.FAST_KOKORO_VOICE_ID).toBe('af_heart_fast');
+    expect(window.AlloModules.VoiceConfig.FAST_KOKORO_VOICE_IDS).toHaveLength(10);
     expect(window.KOKORO_VOICES[0].id).toBe('af_heart_fast');
+    expect(window.KOKORO_VOICES.filter((v) => /_fast$/i.test(v.id))).toHaveLength(10);
     expect(Object.isFrozen(window.KOKORO_VOICES)).toBe(true);
     expect(Object.isFrozen(window.KOKORO_VOICES[0])).toBe(true);
   });
@@ -289,3 +293,89 @@ describe('KokoroOfferModal Heart Fast upgrade', () => {
     expect(toasts[0][1]).toMatch(/2\.3 MB/);
   });
 });
+
+describe('Packets voice engine, i18n keys & CDN verification polish', () => {
+  it('supports Heart Fast (en-fast / af_heart_fast) in packets_voice_engine.js without breaking Kokoro default', async () => {
+    const vm = require('node:vm');
+    const engineSrc = fs.readFileSync(path.join(ROOT, 'packets_voice_engine.js'), 'utf8');
+    const wavHeader = new Uint8Array(64);
+    wavHeader.set([0x52, 0x49, 0x46, 0x46, 56, 0, 0, 0, 0x57, 0x41, 0x56, 0x45]);
+    const loadedScripts = [];
+    let fastInitCalls = 0;
+    const fastSpeakCalls = [];
+    const fakeWin = {
+      document: {
+        head: {
+          appendChild(el) {
+            loadedScripts.push(el.src);
+            if (el.src === 'packets_audio_kit.js') {
+              fakeWin.AlloPacketAudioKit = { wavInfo: () => ({ size: 20, byteRate: 48000 }) };
+            } else if (el.src === 'runtime_graph_host.js') {
+              fakeWin._alloInstallRuntimeGraphHost = () => {
+                fakeWin.__alloCreateVerifiedWorker = () => {};
+              };
+            } else if (el.src === 'kokoro_fast_tts_loader.js') {
+              fakeWin._kokoroFastTTS = {
+                ready: true,
+                init: async () => { fastInitCalls++; return true; },
+                speak: async (text, voice, speed, opts) => {
+                  fastSpeakCalls.push({ text, voice, speed, opts });
+                  return 'blob:packets-heart-fast-word';
+                },
+              };
+            }
+            queueMicrotask(() => el.onload && el.onload());
+          },
+        },
+        createElement() { return {}; },
+      },
+      fetch: async (url) => {
+        if (url === 'engine_runtime_integrity.json') return { ok: true, json: async () => ({ graphs: { ort121: {} } }) };
+        if (url === 'blob:packets-heart-fast-word') return { ok: true, headers: { get: () => String(wavHeader.byteLength) }, arrayBuffer: async () => wavHeader.buffer };
+        return { ok: false };
+      },
+      setTimeout,
+      clearTimeout,
+    };
+    vm.runInNewContext(engineSrc, { window: fakeWin, setTimeout, clearTimeout, Promise, Uint8Array, Error, Number, String, RegExp, Object, isFinite });
+    const api = fakeWin.AlloPacketVoiceEngine;
+    expect(api.isReady('en-fast')).toBe(false);
+    await api.get(null, 'en-fast');
+    expect(api.isReady('en-fast')).toBe(true);
+    expect(api.isReady('af_heart_fast')).toBe(true);
+    expect(fastInitCalls).toBe(1);
+    expect(loadedScripts).toContain('kokoro_fast_tts_loader.js');
+    expect(loadedScripts).not.toContain('kokoro_tts_loader.js');
+
+    const bytes = await api.speak('backpack', 'af_heart_fast', { word: true });
+    expect(bytes).toBeInstanceOf(Uint8Array);
+    expect(bytes.length).toBe(64);
+    expect(fastSpeakCalls).toHaveLength(1);
+    expect(fastSpeakCalls[0].voice).toBe('af_heart_fast');
+    expect(fastSpeakCalls[0].opts.wordRecipe).toEqual({ id: 'v1' });
+  });
+
+  it('registers all Heart Fast English keys in ui_strings_core.js and CDN release verification', () => {
+    const core = fs.readFileSync(path.join(ROOT, 'ui_strings_core.js'), 'utf8');
+    for (const key of [
+      'kokoro_fast_fact_size',
+      'kokoro_fast_offer_description',
+      'kokoro_fast_preparing',
+      'kokoro_fast_ready',
+      'voice_kokoro_fast_group',
+      'voice_kokoro_fast_ready_group',
+      'voice_fast_model_ready',
+      'voice_fast_model_get',
+      'compact_audio_fast_tip',
+      'compact_audio_use_fast',
+    ]) {
+      expect(core, key).toContain(`"${key}"`);
+    }
+    const cdnVerifier = require(path.join(ROOT, 'dev-tools', 'verify_live_cdn_release.cjs'));
+    expect(cdnVerifier.DEFAULT_MODULES).toContain('kokoro_fast_tts_loader.js');
+    expect(cdnVerifier.DEFAULT_MODULES).toContain('runtime_assets/tts/heart_v2g_noint8.onnx');
+    expect(cdnVerifier.DEFAULT_MODULES).toContain('runtime_assets/tts/us.plx2');
+    expect(cdnVerifier.DEFAULT_MODULES).toContain('runtime_assets/tts/tokenizer.json');
+  });
+});
+

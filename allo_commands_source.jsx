@@ -8716,7 +8716,9 @@ var modelCache = {
   // Kokoro's file set is decided by kokoro-js, not by us, so presence is
   // detected rather than enumerated. A cached voice .bin alone is not the model.
   hasKokoro: function () { return modelCache.hasUrlLike(['kokoro', '.onnx']); },
-  hasKokoroFast: function () { return modelCache.hasUrlLike(['heart_v2g_noint8', '.onnx']); },
+  hasKokoroFast: async function () {
+    return (await modelCache.hasUrlLike(['runtime_assets/tts/', '.onnx'])) || (await modelCache.hasUrlLike(['heart_v2g_noint8', '.onnx']));
+  },
   // Approximate on-device size of the model cache, for the storage manager.
   cachedBytes: async function () {
     try {
@@ -9635,12 +9637,13 @@ function createVoiceLoop(getCtx, opts = {}) {
       // hands-free replies use the browser's locale-aware speech voices.
       const replyLanguage = String(c && c.voiceLang || "en-US").toLowerCase();
       const sel = c && c.selectedVoice;
-      const useFastReply = sel === "af_heart_fast"
+      const isFastSel = typeof sel === "string" && /^(?:af_|am_|bf_|bm_)[a-z0-9_]+_fast$/i.test(sel);
+      const useFastReply = isFastSel
         ? !!(window._kokoroFastTTS && window._kokoroFastTTS.ready && typeof window._kokoroFastTTS.speak === "function")
         : (!(window._kokoroTTS && window._kokoroTTS.ready) && !!(window._kokoroFastTTS && window._kokoroFastTTS.ready && typeof window._kokoroFastTTS.speak === "function"));
       const localReplyEngine = useFastReply ? window._kokoroFastTTS : window._kokoroTTS;
       if (/^en(?:-|$)/.test(replyLanguage) && localReplyEngine && localReplyEngine.ready && typeof localReplyEngine.speak === "function") {
-        const kv = useFastReply ? "af_heart_fast" : (typeof sel === "string" && /^(?:af_|am_|bf_|bm_)/.test(sel) ? sel : "af_heart");
+        const kv = useFastReply ? (isFastSel ? sel : "af_heart_fast") : (typeof sel === "string" && /^(?:af_|am_|bf_|bm_)/.test(sel) ? sel : "af_heart");
         if (replyAudio) { try { replyAudio.pause(); } catch (_) {} replyAudio = null; }
         const kokoroAttempt = ++attemptSerial;
         speaking = true;

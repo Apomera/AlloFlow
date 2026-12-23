@@ -1,13 +1,5 @@
 {
   "bakingscience": {
-    "study_2d": "2D cutaway",
-    "study_3d": "3D oven & loaf",
-    "study_compare": "Compare",
-    "study_views": "Oven cutaway views",
-    "study_leg_crust": "Loaf crust",
-    "study_leg_crumb": "Crumb & air pockets",
-    "study_leg_coil": "Heating coil",
-    "study_leg_yeast": "Yeast cells",
     "sr_stable_emulsion_great_mix": "Stable emulsion. Great mix.",
     "sr_emulsion_broke_adjust_your_ratios": "Emulsion broke. Adjust your ratios.",
     "sr_scenarios_reshuffled": "Scenarios reshuffled.",
@@ -229,6 +221,14 @@
     "qa_read_aria": "Read science Q and A answer aloud",
     "qa_whynot_prefix": "Why not:",
     "region_shortcuts_aria": "Baking Lab. Keyboard shortcuts: 1 through {count} pick an activity, M or Escape returns to menu.",
-    "saucepan_stage_aria": "Saucepan discrete stage: {stage}"
+    "saucepan_stage_aria": "Saucepan discrete stage: {stage}",
+    "study_2d": "2D cutaway",
+    "study_3d": "3D oven & loaf",
+    "study_compare": "Compare",
+    "study_views": "Oven cutaway views",
+    "study_leg_crust": "Loaf crust",
+    "study_leg_crumb": "Crumb & air pockets",
+    "study_leg_coil": "Heating coil",
+    "study_leg_yeast": "Yeast cells"
   }
 }

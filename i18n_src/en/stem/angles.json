@@ -1,13 +1,5 @@
 {
   "angles": {
-    "study_2d": "2D protractor",
-    "study_3d": "3D angle",
-    "study_compare": "Compare",
-    "study_views": "Protractor and angle views",
-    "study_leg_base": "Base ray",
-    "study_leg_ray": "Measured ray",
-    "study_leg_arc": "Angle sector",
-    "study_leg_right": "Right-angle corner",
     "tab_measure_angles": "Measure angles",
     "tab_angle_relationships": "Angle relationships",
     "tab_bisector_calculator": "Bisector & calculator",
@@ -3053,6 +3045,14 @@
     "read_aloud_pair_aria": "Read {name} pair rule aloud",
     "read_aloud_trick_aria": "Read shortcut {name} aloud",
     "read_aloud_gloss_aria": "Read glossary term {term} aloud",
-    "read_aloud_thm_aria": "Read {name} theorem aloud"
+    "read_aloud_thm_aria": "Read {name} theorem aloud",
+    "study_2d": "2D protractor",
+    "study_3d": "3D angle",
+    "study_compare": "Compare",
+    "study_views": "Protractor and angle views",
+    "study_leg_base": "Base ray",
+    "study_leg_ray": "Measured ray",
+    "study_leg_arc": "Angle sector",
+    "study_leg_right": "Right-angle corner"
   }
 }

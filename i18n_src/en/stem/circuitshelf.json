@@ -1,12 +1,5 @@
 {
   "circuitShelf": {
-    "study_2d": "2D schematic",
-    "study_3d": "3D circuit bench",
-    "study_compare": "Compare",
-    "study_views": "Schematic views",
-    "study_leg_wire": "Power & copper traces",
-    "study_leg_active": "Component / probe",
-    "study_leg_meter": "Meter / scope",
     "popup_blocked": "The Circuit Shelf window was blocked. Allow pop-ups for this page, then try again.",
     "opened_sr": "Opened the Circuit Shelf in a new window.",
     "returned_sr": "Returned to Circuit Builder.",
@@ -80,6 +73,13 @@
     "starter_voltage_divider_label": "Voltage Divider",
     "starter_voltage_divider_topic": "Series Tap Node",
     "svg_bench_steps": "1. PREDICT  →  2. WIRE  →  3. MEASURE",
-    "svg_bypass_q": "Bypass ?"
+    "svg_bypass_q": "Bypass ?",
+    "study_2d": "2D schematic",
+    "study_3d": "3D circuit bench",
+    "study_compare": "Compare",
+    "study_views": "Schematic views",
+    "study_leg_wire": "Power & copper traces",
+    "study_leg_active": "Component / probe",
+    "study_leg_meter": "Meter / scope"
   }
 }

@@ -1527,5 +1527,9 @@
     "cutaway_caption": "The front strip shows temperature. Move probes on the diagram below.",
     "open_cutaway": "3D cutaway",
     "view_tank": "View 3D tank"
+  },
+  "heatLab": {
+    "exit_fullscreen": "Exit fullscreen heat visualisation",
+    "enter_fullscreen": "View the heat visualisation fullscreen"
   }
 }

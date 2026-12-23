@@ -1,8 +1,5 @@
 {
   "calculus": {
-    "leg_pos_area": "f(x) ≥ 0 (+)",
-    "leg_neg_area": "f(x) < 0 (−)",
-    "leg_tangent": "Tangent at x₀",
     "tab_fundamental_theorem": "Fundamental theorem",
     "tab_explore_derivatives": "Explore derivatives",
     "sr_explanation_ready": "Explanation ready.",
@@ -1549,6 +1546,9 @@
     "study_about": "About",
     "study_deriv_tip": "Blue tube is f(x); gold beam is the tangent at x0. Back bars show signed slope f′(x): green positive, red negative.",
     "study_deriv_views": "Derivative views",
-    "study_slope_3d": "3D slope"
+    "study_slope_3d": "3D slope",
+    "leg_pos_area": "f(x) ≥ 0 (+)",
+    "leg_neg_area": "f(x) < 0 (−)",
+    "leg_tangent": "Tangent at x₀"
   }
 }

@@ -1,12 +1,5 @@
 {
   "graphcalc": {
-    "study_2d": "2D graph",
-    "study_3d": "3D curve stage",
-    "study_compare": "Compare",
-    "study_views": "Graphing views",
-    "study_leg_curve": "Plotted curves",
-    "study_leg_area": "Area to y = 0",
-    "study_leg_trace": "Trace point",
     "challenge_already_counted": "This challenge is already counted. Try a different one.",
     "support_options": "Graphing support",
     "ai_help": "AI help",
@@ -402,6 +395,13 @@
     "offline_coach_empty": "Ask about zeros, intercepts, vertices, slope, asymptotes, shifts, intersections, or inverses.",
     "offline_coach_placeholder": "Ask about zeros, vertex, shifts...",
     "offline_coach_input_aria": "Ask the offline graph coach",
-    "offline_coach_send_aria": "Send question to offline graph coach"
+    "offline_coach_send_aria": "Send question to offline graph coach",
+    "study_2d": "2D graph",
+    "study_3d": "3D curve stage",
+    "study_compare": "Compare",
+    "study_views": "Graphing views",
+    "study_leg_curve": "Plotted curves",
+    "study_leg_area": "Area to y = 0",
+    "study_leg_trace": "Trace point"
   }
 }

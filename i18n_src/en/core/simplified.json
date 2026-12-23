@@ -816,6 +816,8 @@
     "compare_language_shown": "Language shown",
     "compare_scroll_matched": "Scroll both texts in matched boxes",
     "compare_more_options": "More options",
-    "side_by_side_languages": "{first} + {second} side by side"
+    "side_by_side_languages": "{first} + {second} side by side",
+    "compact_audio_fast_tip": "Want faster English prep without using cloud quota?",
+    "compact_audio_use_fast": "Use Heart Fast (~2.3 MB)"
   }
 }

@@ -1,10 +1,5 @@
 {
   "common": {
-    "study_legend": "Model legend",
-    "study_front": "Front",
-    "study_front_aria": "Front angle",
-    "study_top": "Top",
-    "study_top_aria": "Top angle",
     "u2b50": "⭐ +",
     "explore": "Explore",
     "operation": "Operation",
@@ -26,6 +21,11 @@
     "study_down": "Tilt down",
     "study_minus": "Zoom out",
     "study_plus": "Zoom in",
-    "study_loading": "Loading 3D…"
+    "study_loading": "Loading 3D…",
+    "study_legend": "Model legend",
+    "study_front": "Front",
+    "study_front_aria": "Front angle",
+    "study_top": "Top",
+    "study_top_aria": "Top angle"
   }
 }

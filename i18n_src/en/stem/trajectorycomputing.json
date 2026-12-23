@@ -1,12 +1,5 @@
 {
   "trajectorycomputing": {
-    "study_2d": "2D chart",
-    "study_3d": "3D flight arc",
-    "study_compare": "Compare",
-    "study_views": "Trajectory views",
-    "study_leg_base": "Baseline arc",
-    "study_leg_alt": "Comparison arc",
-    "study_leg_zone": "Target zone",
     "step": "Step",
     "substitution": "Substitution",
     "entered": "Entered",
@@ -594,6 +587,13 @@
     "explanation_speed_v2": "The new angle also gave the capsule a faster launch.",
     "mission_telemetry_aria": "Mission telemetry summary",
     "human_computers_organized_data_used_sh_v2": "NASA history says most of the human computers' work was reading film, running calculations, and plotting data. Their results were checked for accuracy.",
-    "as_electronic_computers_arrived_mathem_v2": "When electronic computers arrived, human computers took on programming work as well."
+    "as_electronic_computers_arrived_mathem_v2": "When electronic computers arrived, human computers took on programming work as well.",
+    "study_2d": "2D chart",
+    "study_3d": "3D flight arc",
+    "study_compare": "Compare",
+    "study_views": "Trajectory views",
+    "study_leg_base": "Baseline arc",
+    "study_leg_alt": "Comparison arc",
+    "study_leg_zone": "Target zone"
   }
 }

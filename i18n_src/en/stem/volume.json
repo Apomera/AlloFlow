@@ -1,5 +1,10 @@
 {
   "volume": {
+    "compare_dim_aria": "{label}: {l} by {w} by {h}, surface area {sa}",
+    "starting_water_valuetext": "{ml} mL starting water",
+    "net_fold_valuetext": "{pct} percent folded",
+    "net_fold_fig_aria": "Net of a {l} by {w} by {h} prism, {pct} percent folded. Front {l} by {h}, top and bottom {l} by {w}, left and right {w} by {h}, back {l} by {h}.",
+    "unfolded_net_svg_aria": "Unfolded net of {l} by {w} by {h} prism. Total surface area: {sa} square units.",
     "tools_summary": "Units, Save/Load & Export PNG",
     "tools_expand": "Expand tools ▾",
     "shortcuts_summary": "Keyboard Shortcuts ▾",

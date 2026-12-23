@@ -7015,7 +7015,12 @@
     "kokoro_offer_note": "This download prepares the voice model. Preparing and saving sentence clips for offline playback are separate steps. Model retention depends on this browser's storage; clearing it may require another download.",
     "kokoro_offer_reason": "Cloud speech did not complete. Check the audio status or technical details for the reported cause.",
     "kokoro_offer_title": "Cloud Voice Unavailable",
-    "kokoro_student_disabled": "Voice model downloads are turned off in Student Mode. Your device voice is ready to use."
+    "kokoro_student_disabled": "Voice model downloads are turned off in Student Mode. Your device voice is ready to use.",
+    "downloading_fast_model": "Loading Heart Fast voice (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Instant",
+    "kokoro_fast_offer_description": "Download Heart Fast (~2.3 MB), a compact distilled Kokoro voice. Once ready on this device, it generates English speech locally in a fraction of a second and saves cloud quota. All 27 Kokoro voices remain available in Voice Settings.",
+    "kokoro_fast_preparing": "Preparing Heart Fast voice model (~2.3 MB)...",
+    "kokoro_fast_ready": "Heart Fast voice model ready. Runs locally with no cloud quota."
   },
   "formatting": {
     "bold": "Bold (**text**)",
@@ -7314,7 +7319,19 @@
     "voice_diagnostics_copy_failed": "Could not copy diagnostics.",
     "voice_diagnostics_copy": "Copy diagnostics",
     "personal_ai_available": "Personal AI available",
-    "ai_tools_off": "AI tools off"
+    "ai_tools_off": "AI tools off",
+    "voice_kokoro_fast_group": "Fast on-device English (Recommended): 2.3–6.5 MB each, instant, saves cloud quota",
+    "voice_kokoro_fast_ready_group": "Fast on-device English (Recommended): ready, saves cloud quota",
+    "voice_kokoro_fast_downloading": "Preparing fast on-device voice (instant after load)...",
+    "voice_kokoro_fast_ready_toast": "Fast on-device voice ready. Runs locally with no cloud quota.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Fast Voice (local, loading…)",
+    "engine_kokoro_fast_local": "Fast Voice (local)",
+    "voice_fast_model_ready": "Fast on-device voice — ready on this device. Instant English speech with no cloud quota.",
+    "voice_fast_model_preparing": "Fast on-device voice is preparing. It takes just a moment.",
+    "voice_fast_model_saved": "Fast on-device voice is saved on this device. It starts when reading begins.",
+    "voice_fast_model_missing": "Fast on-device voices (~2.3–6.5 MB each) run locally and save Gemini quota for other languages.",
+    "voice_fast_model_get": "Prepare Fast Voice"
   },
   "translate": {
     "target_label": "Translate into",
@@ -12180,7 +12197,9 @@
     "compare_language_shown": "Language shown",
     "compare_scroll_matched": "Scroll both texts in matched boxes",
     "compare_more_options": "More options",
-    "side_by_side_languages": "{first} + {second} side by side"
+    "side_by_side_languages": "{first} + {second} side by side",
+    "compact_audio_fast_tip": "Want faster English prep without using cloud quota?",
+    "compact_audio_use_fast": "Use Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "add_reflection": "Add reflection",

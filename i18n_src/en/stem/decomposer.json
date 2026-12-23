@@ -1,13 +1,5 @@
 {
   "decomposer": {
-    "study_leg_atoms": "Element atoms",
-    "study_leg_trace": "Broken bond trace",
-    "study_leg_bond": "Chemical bond",
-    "study_leg_well": "Containment well",
-    "study_2d": "2D schematic",
-    "study_views": "Molecular structure views",
-    "study_3d": "3D molecule",
-    "study_compare": "Compare",
     "element_tile_aria": "{name}, atomic number {num}, {count} atoms",
     "a11y_back_to_tools": "Back to tools",
     "a11y_read_aloud": "Read aloud",
@@ -212,6 +204,14 @@
     "eco_coach_title": "Offline Ecology Coach",
     "eco_coach_subtitle": "Live deterministic diagnosis of C:N balance, moisture, oxygen, and trophic bottlenecks (100% offline).",
     "eco_coach_read_aria": "Read offline ecology diagnosis aloud",
-    "eco_coach_read_btn": "Read diagnosis"
+    "eco_coach_read_btn": "Read diagnosis",
+    "study_leg_atoms": "Element atoms",
+    "study_leg_trace": "Broken bond trace",
+    "study_leg_bond": "Chemical bond",
+    "study_leg_well": "Containment well",
+    "study_2d": "2D schematic",
+    "study_views": "Molecular structure views",
+    "study_3d": "3D molecule",
+    "study_compare": "Compare"
   }
 }
