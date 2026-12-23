@@ -190,6 +190,7 @@
     {
       label: 'Reading & sounds',
       links: [
+        ['packets-pathway.html', 'Guided Reading Pathway'],
         ['packets-make.html', 'Phonics & Sounds'],
         ['packets-sound-check.html', 'Sound Skills Check'],
         ['packets-cat.html', 'Word Reading Check'],

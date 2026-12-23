@@ -7025,6 +7025,50 @@
         add(body, secBox);
       }
     }
+    // 2026-12-22: Guided Reading Pathway closed teacher check-in loop (needs_teacher alerts -> 1-click Live DI + 1-page Skill Builder).
+    (function renderGuidedPathwayAlerts() {
+      var alerts = [];
+      var seenAlert = Object.create(null);
+      (learner.sessions || []).forEach(function (s) {
+        (s.items || []).forEach(function (it) {
+          var act = String(it.activity || '').toLowerCase();
+          var tk = String(it.teachKind || it.teach_kind || '').toLowerCase();
+          if (act !== 'pathway_needs_teacher' && tk !== 'needs_teacher') return;
+          var rawCode = String(it.missedSound || it.missed_sound || it.target || it.itemId || it.sound || '');
+          var m = /step[_\s-]?(\d+)/i.exec(rawCode);
+          var stepNum = m ? Math.max(1, Math.min(10, Number(m[1]) || 1)) : 1;
+          var skillCode = rawCode.replace(/^step[_\s-]?\d+[:_]?/i, '') || String(it.word || 'pattern');
+          var key = 'step' + stepNum + ':' + skillCode;
+          if (!seenAlert[key]) {
+            seenAlert[key] = { step: stepNum, skill: skillCode.replace(/_/g, ' '), words: [] };
+            alerts.push(seenAlert[key]);
+          }
+          var w = String(it.word || '').trim();
+          if (w && seenAlert[key].words.indexOf(w) < 0 && seenAlert[key].words.length < 8) {
+            seenAlert[key].words.push(w);
+          }
+        });
+      });
+      if (!alerts.length) return;
+      var pwBox = el('div', 'sec-lit-summary');
+      pwBox.setAttribute('data-guided-pathway-alerts', '1');
+      add(pwBox, el('h4', 'learner-sub', 'Guided Reading Pathway: Needs a 5-min teacher lesson (' + alerts.length + ')'));
+      alerts.forEach(function (al) {
+        var rowText = 'Step ' + al.step + ' — ' + al.skill + (al.words.length ? (' · Words: ' + al.words.join(', ')) : '') + ' · Paused after 2 mini-lesson cycles.';
+        add(pwBox, el('p', 'hint', rowText));
+        var actions = el('div', 'sec-lit-actions');
+        var studio = al.step <= 2 ? 'packets-make.html#teach=1'
+          : (al.step <= 6 ? 'packets-chain-teach.html'
+            : (al.step <= 8 ? 'packets-spelling-teach.html' : 'packets-morphology-teach.html'));
+        var diHref = studio + (al.words.length && al.step > 2 ? ('#words=' + encodeURIComponent(al.words.join(','))) : '');
+        actions.appendChild(navButton('Launch 5-min Live DI Script (Step ' + al.step + ')', diHref));
+        var learnerParam = learner.label ? ('&student=' + encodeURIComponent(learner.label)) : '';
+        actions.appendChild(navButton('Print 1-Page Skill Builder', 'packets-pathway.html#step=' + al.step + learnerParam + '&builder=1'));
+        actions.appendChild(navButton('Open Guided Pathway at Step ' + al.step, 'packets-pathway.html#step=' + al.step + learnerParam));
+        add(pwBox, actions);
+      });
+      add(body, pwBox);
+    }());
     // The cards are on the page now, so each chart can be drawn at the width it has.
     redraws.forEach(function (redraw) { redraw(); });
     add(body, drawPaperForm(learner, seriesList));
