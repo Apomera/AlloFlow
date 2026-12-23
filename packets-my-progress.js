@@ -1,0 +1,2894 @@
+// Student-facing offline "My Reading Progress" tracker (packets-my-progress.html).
+// Zero AI, zero network, zero accounts. Plain UMD script for browser (window.AlloPacketMyProgress)
+// and Node/Vitest (module.exports).
+// Uses window.AlloPacketResults.read(text, { name }) to read dropped CSV or JSON results files
+// and renders progress cards, snapshot totals, Placement Check guidance, and session history
+// via pure DOM node creation and textContent only.
+(function (root) {
+  'use strict';
+
+  var VERSION = 1;
+  var STORAGE_KEY = 'alloflow-packets-my-progress/1';
+  var MAX_FILES = 100;
+  var MAX_STORED_SESSIONS = 250;
+  var MAX_COMPACT_ITEMS = 250;
+  var DAY_MS = 86400000;
+  var WEEKLY_GOAL_OPTIONS = [15, 30, 45, 60, 90, 120];
+  var DEFAULT_WEEKLY_GOAL_MIN = 45;
+  var CERT_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  var STRAND_ORDER = [
+    'word_study_morphology',
+    'grammar_syntax',
+    'comprehension_strategy',
+    'maze_fluency',
+  ];
+
+  var STRAND_DEFS = {
+    word_study_morphology: {
+      strand: 'word_study_morphology',
+      label: 'Word Study & Morphology',
+      shortLabel: 'Word Study',
+      makerHref: 'packets-morphology.html',
+      makerLabel: 'Build Morphology practice',
+      scaffoldLabel: 'rule cards & hints',
+      reteachDetail: 'Revisit tricky words with Rule Cards and Hear word turned on, or take the 4-minute Word Reading Check to spot earlier decoding patterns.',
+    },
+    grammar_syntax: {
+      strand: 'grammar_syntax',
+      label: 'Grammar & Academic Syntax',
+      shortLabel: 'Grammar & Syntax',
+      makerHref: 'packets-grammar.html',
+      makerLabel: 'Build Grammar practice',
+      scaffoldLabel: 'rule cards & hints',
+      reteachDetail: 'Practice the same sentence structure slowly with Grammar Rule Cards and Hear sentence turned on, or check decoding patterns if reading sentences feels slow.',
+    },
+    comprehension_strategy: {
+      strand: 'comprehension_strategy',
+      label: 'Guided Comprehension',
+      shortLabel: 'Comprehension',
+      makerHref: 'packets-comprehension.html',
+      makerLabel: 'Build Comprehension practice',
+      scaffoldLabel: 'look-back hints',
+      reteachDetail: 'Slow down with Look Back paragraph spotlights and Read passage aloud turned on, or check decoding patterns so passages feel smoother.',
+    },
+    maze_fluency: {
+      strand: 'maze_fluency',
+      label: 'Maze Reading Fluency',
+      shortLabel: 'Maze Fluency',
+      makerHref: 'packets-maze.html',
+      makerLabel: 'Build Maze Reading practice',
+      scaffoldLabel: 'hints',
+      reteachDetail: 'Try an untimed Maze Reading practice passage with Read aloud, or take the 4-minute Word Reading Check to check word decoding patterns.',
+    },
+  };
+
+  var TRACK_LABELS = {
+    bridge: 'Foundational Bridge',
+    builder: 'Intermediate Builder',
+    advanced: 'Advanced Reader',
+  };
+
+  function own(obj, key) {
+    return !!obj && Object.prototype.hasOwnProperty.call(obj, key);
+  }
+
+  function safeJsonParse(raw) {
+    return JSON.parse(raw, function (k, v) {
+      return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+    });
+  }
+
+  function cleanText(value, max) {
+    var s = value == null ? '' : String(value);
+    var out = '';
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      out += (c < 32 || c === 127) ? ' ' : s.charAt(i);
+    }
+    return out.replace(/\s+/g, ' ').trim().slice(0, max || 120);
+  }
+
+  function finiteNum(value) {
+    if (value === null || value === undefined || value === '') return null;
+    var n = Number(value);
+    return isFinite(n) ? n : null;
+  }
+
+  function clampPct(value) {
+    var n = finiteNum(value);
+    if (n === null) return 0;
+    return Math.max(0, Math.min(100, Math.round(n)));
+  }
+
+  function formatDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+    if (!m || !MONTHS[Number(m[2]) - 1]) return 'No date';
+    return MONTHS[Number(m[2]) - 1] + ' ' + Number(m[3]) + ', ' + m[1];
+  }
+
+  function formatMinutes(seconds) {
+    var s = finiteNum(seconds);
+    if (s === null || s <= 0) return '0 min';
+    if (s < 60) return '< 1 min';
+    var mins = Math.round(s / 60);
+    return mins + ' min';
+  }
+
+  function countWord(n, one, many) {
+    return n + ' ' + (n === 1 ? one : (many || one + 's'));
+  }
+
+  function escHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function normalizeGoalMinutes(goalMin) {
+    var n = finiteNum(goalMin);
+    if (n === null || n <= 0) return DEFAULT_WEEKLY_GOAL_MIN;
+    return Math.max(5, Math.min(600, Math.round(n)));
+  }
+
+  function normalizePresetGoal(goalMin) {
+    var n = normalizeGoalMinutes(goalMin);
+    return WEEKLY_GOAL_OPTIONS.indexOf(n) >= 0 ? n : DEFAULT_WEEKLY_GOAL_MIN;
+  }
+
+  function sessionDayUtcMs(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String((s && s.date) || ''));
+    if (m) return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var st = finiteNum(s && s.start);
+    if (st !== null && st > 0) {
+      var dt = new Date(st);
+      if (!isNaN(dt.getTime())) {
+        return Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), dt.getUTCDate());
+      }
+    }
+    return null;
+  }
+
+  function isoFromUtcMs(ms) {
+    var dt = new Date(ms);
+    if (isNaN(dt.getTime())) return '';
+    return dt.toISOString().slice(0, 10);
+  }
+
+  // Parse CSV support string ("rule_card_used:1;hint:2") or object ({ rule_card_used: 1 }).
+  function parseSupportsMap(raw) {
+    var map = Object.create(null);
+    if (!raw) return map;
+    if (typeof raw === 'object' && !Array.isArray(raw)) {
+      Object.keys(raw).forEach(function (k) {
+        var key = cleanText(k, 40).toLowerCase();
+        var n = finiteNum(raw[k]);
+        if (key && !(key in {}) && n !== null && n > 0) map[key] = Math.round(n);
+      });
+      return map;
+    }
+    String(raw).split(';').forEach(function (part) {
+      var idx = part.indexOf(':');
+      if (idx <= 0) return;
+      var key = cleanText(part.slice(0, idx), 40).toLowerCase();
+      var n = finiteNum(part.slice(idx + 1));
+      if (key && !(key in {}) && n !== null && n > 0) map[key] = Math.round(n);
+    });
+    return map;
+  }
+
+  function classifyItemStrand(item, session) {
+    var act = cleanText(item && item.activity, 48).toLowerCase();
+    if (/^morph_/.test(act)) return 'word_study_morphology';
+    if (/^gram_/.test(act)) return 'grammar_syntax';
+    if (act === 'comp_passage_item' || act === 'comp_evidence_click' || act === 'comp_reflect' || act === 'comp_model' || act === 'comp_organizer') {
+      return 'comprehension_strategy';
+    }
+    if (act === 'maze_reading') return 'maze_fluency';
+    if (act === 'hs_placement_item' || act === 'hs_placement_summary') return 'hs_reading_placement';
+    var measure = cleanText(session && session.measure, 48).toLowerCase();
+    if (measure === 'morphology_items') return 'word_study_morphology';
+    if (measure === 'grammar_items') return 'grammar_syntax';
+    if (measure === 'comprehension_items') return 'comprehension_strategy';
+    if (measure === 'maze_correct_3m') return 'maze_fluency';
+    if (measure === 'hs_reading_placement') return 'hs_reading_placement';
+    return '';
+  }
+
+  function sessionActiveSeconds(s) {
+    if (!s || typeof s !== 'object') return 0;
+    var active = finiteNum(s.activeS);
+    if (active !== null && active > 0) return Math.round(active);
+    if (s.mode === 'probe' && s.score && finiteNum(s.score.elapsedS) > 0) {
+      return Math.round(Number(s.score.elapsedS));
+    }
+    var dur = finiteNum(s.durationS);
+    if (dur !== null && dur > 0) return Math.round(dur);
+    var sumMs = 0;
+    (Array.isArray(s.items) ? s.items : []).forEach(function (it) {
+      var ms = finiteNum(it && it.timeMs);
+      if (ms !== null && ms > 0) sumMs += ms;
+    });
+    return sumMs > 0 ? Math.round(sumMs / 1000) : 0;
+  }
+
+  function sessionSortKey(s) {
+    var st = finiteNum(s && s.start);
+    if (st !== null && st > 0) return st;
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String((s && s.date) || ''));
+    if (m) return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return 0;
+  }
+
+  function parsePlacementSummaryTokens(textVal) {
+    var parsed = Object.create(null);
+    String(textVal || '').split(';').forEach(function (part) {
+      var m = /^\s*(word_study|grammar|comprehension)\s*:\s*(bridge|builder|advanced)\s*:\s*(\d+)\s*\/\s*(\d+)\s*$/i.exec(part);
+      if (!m) return;
+      var st = m[1].toLowerCase();
+      var tr = m[2].toLowerCase();
+      var c = Number(m[3]);
+      var t = Number(m[4]);
+      parsed[st] = {
+        strand: st,
+        correct: c,
+        total: t,
+        pct: t > 0 ? Math.round((c / t) * 100) : 0,
+        zone1Pct: t > 0 ? Math.round((c / t) * 100) : 0,
+        zone1Total: 0,
+        track: tr,
+        trackLabel: TRACK_LABELS[tr] || TRACK_LABELS.builder,
+      };
+    });
+    return parsed;
+  }
+
+  function analyzePlacement(sessions) {
+    var list = Array.isArray(sessions) ? sessions : [];
+    var placementSessions = list.filter(function (s) {
+      if (!s || typeof s !== 'object') return false;
+      if (cleanText(s.measure, 40).toLowerCase() === 'hs_reading_placement') return true;
+      var items = Array.isArray(s.items) ? s.items : [];
+      return items.some(function (it) {
+        var act = cleanText(it && it.activity, 40).toLowerCase();
+        return act === 'hs_placement_item' || act === 'hs_placement_summary';
+      });
+    });
+    if (!placementSessions.length) return null;
+
+    var latest = placementSessions[0];
+    var latestTime = sessionSortKey(latest);
+    for (var i = 1; i < placementSessions.length; i++) {
+      var cand = placementSessions[i];
+      var candTime = sessionSortKey(cand);
+      if (candTime >= latestTime) {
+        latest = cand;
+        latestTime = candTime;
+      }
+    }
+
+    var buckets = {
+      word_study: { correct: 0, total: 0, z1Correct: 0, z1Total: 0, z3Correct: 0, z3Total: 0 },
+      grammar: { correct: 0, total: 0, z1Correct: 0, z1Total: 0, z3Correct: 0, z3Total: 0 },
+      comprehension: { correct: 0, total: 0, z1Correct: 0, z1Total: 0, z3Correct: 0, z3Total: 0 },
+    };
+
+    var summaryFallback = null;
+    var items = Array.isArray(latest.items) ? latest.items : [];
+    items.forEach(function (it) {
+      if (!it || typeof it !== 'object') return;
+      var act = cleanText(it.activity, 40).toLowerCase();
+      if (act === 'hs_placement_summary') {
+        var resp = Array.isArray(it.responses) && it.responses.length ? it.responses[it.responses.length - 1] : '';
+        if (resp) summaryFallback = parsePlacementSummaryTokens(resp);
+        return;
+      }
+      if (act !== 'hs_placement_item') return;
+      var idLow = cleanText(it.itemId, 80).toLowerCase();
+      var wLow = cleanText(it.word, 80).toLowerCase();
+      var combo = idLow + ' ' + wLow;
+      var st = 'comprehension';
+      if (/(?:^|[-_ ])ws(?:[-_ ]|$)|word_study|morph/.test(combo) || /^ws/.test(wLow)) {
+        st = 'word_study';
+      } else if (/(?:^|[-_ ])gr(?:[-_ ]|$)|gram/.test(combo) || /^gr/.test(wLow)) {
+        st = 'grammar';
+      }
+      var b = buckets[st];
+      b.total += 1;
+      if (it.correct) b.correct += 1;
+      var isZ1 = /(?:^|[-_ ])z1(?:[-_ ]|$)|_z1\b|bridge/.test(combo);
+      var isZ3 = /(?:^|[-_ ])z3(?:[-_ ]|$)|_z3\b|advanced/.test(combo);
+      if (isZ1) {
+        b.z1Total += 1;
+        if (it.correct) b.z1Correct += 1;
+      } else if (isZ3) {
+        b.z3Total += 1;
+        if (it.correct) b.z3Correct += 1;
+      }
+    });
+
+    var strands = {};
+    var catNudge = false;
+    var ranks = [];
+    var rankMap = { bridge: 1, builder: 2, advanced: 3 };
+    ['word_study', 'grammar', 'comprehension'].forEach(function (st) {
+      var b = buckets[st];
+      if (b.total === 0 && summaryFallback && summaryFallback[st]) {
+        strands[st] = summaryFallback[st];
+        ranks.push(rankMap[strands[st].track] || 2);
+        return;
+      }
+      var pct = b.total > 0 ? Math.round((100 * b.correct) / b.total) : 0;
+      var z1Pct = b.z1Total > 0 ? Math.round((100 * b.z1Correct) / b.z1Total) : pct;
+      var z3Pct = b.z3Total > 0 ? Math.round((100 * b.z3Correct) / b.z3Total) : pct;
+      var track = 'builder';
+      if (b.total > 0) {
+        if (pct < 60 || z1Pct < 60) track = 'bridge';
+        else if (pct >= 80 && z3Pct >= 50) track = 'advanced';
+        else track = 'builder';
+      }
+      if (st === 'word_study' && b.z1Total > 0 && z1Pct < 60) {
+        catNudge = true;
+      }
+      strands[st] = {
+        strand: st,
+        correct: b.correct,
+        total: b.total,
+        pct: pct,
+        zone1Pct: z1Pct,
+        zone1Total: b.z1Total,
+        track: track,
+        trackLabel: TRACK_LABELS[track],
+      };
+      if (b.total > 0) ranks.push(rankMap[track] || 2);
+    });
+
+    var overallTrack = 'builder';
+    if (ranks.length) {
+      var minRank = Math.min.apply(null, ranks);
+      var sumRank = ranks.reduce(function (a, b) { return a + b; }, 0);
+      var avgRank = sumRank / ranks.length;
+      overallTrack = (minRank === 1 && avgRank < 1.8) ? 'bridge' : (avgRank >= 2.5 ? 'advanced' : 'builder');
+    }
+
+    return {
+      sessionId: cleanText(latest.sessionId, 64),
+      date: cleanText(latest.date, 20),
+      dateLabel: formatDate(latest.date),
+      title: cleanText(latest.title, 80) || '3-Strand Reading Placement Check',
+      overallTrack: overallTrack,
+      overallTrackLabel: TRACK_LABELS[overallTrack],
+      catNudge: catNudge,
+      catHref: 'packets-cat.html',
+      strands: strands,
+    };
+  }
+
+  // Pure next-step recommendation engine for any strand.
+  function recommendNextStep(strandStats) {
+    var st = strandStats && typeof strandStats === 'object' ? strandStats : {};
+    var key = own(STRAND_DEFS, st.strand) ? st.strand : 'word_study_morphology';
+    var def = STRAND_DEFS[key];
+    var items = finiteNum(st.items) || 0;
+    var sessions = finiteNum(st.sessions) || 0;
+    var firstTry = finiteNum(st.firstTry);
+    var firstTryPct = finiteNum(st.firstTryPct);
+    if (firstTryPct === null && items > 0 && firstTry !== null) {
+      firstTryPct = Math.round((firstTry / items) * 100);
+    }
+    if (firstTryPct === null) firstTryPct = finiteNum(st.accuracyPct);
+
+    if ((items <= 0 && sessions <= 0) || firstTryPct === null) {
+      return {
+        tier: 'none',
+        badge: 'Not started yet',
+        headline: 'Start a short practice set in this strand',
+        detail: 'Complete one offline practice set or weekly playlist and drop the saved CSV or JSON file here.',
+        links: [
+          { label: def.makerLabel, href: def.makerHref },
+        ],
+      };
+    }
+
+    var pct = clampPct(firstTryPct);
+    var scaffoldItems = finiteNum(st.scaffoldItems) || 0;
+    var scaffoldRatePct = finiteNum(st.scaffoldRatePct);
+    if (scaffoldRatePct === null) {
+      scaffoldRatePct = items > 0 ? Math.round((scaffoldItems / items) * 100) : 0;
+    }
+    scaffoldRatePct = clampPct(scaffoldRatePct);
+    var frequentHints = scaffoldRatePct >= 25;
+
+    if (pct < 65) {
+      return {
+        tier: 'reteach',
+        badge: 'Slow down & reinforce',
+        headline: 'Slow down with Rule Cards & Read Aloud, or check decoding patterns',
+        detail: def.reteachDetail,
+        links: [
+          { label: def.makerLabel, href: def.makerHref },
+          { label: 'Word Reading Check', href: 'packets-cat.html' },
+        ],
+      };
+    }
+
+    if (pct >= 85 && !frequentHints) {
+      return {
+        tier: 'advance',
+        badge: 'Ready to advance',
+        headline: 'Ready for your next week or next track',
+        detail: 'Strong first-try accuracy with light hint use. Download the next weekly bundle or step up a track when you feel ready.',
+        links: [
+          { label: 'High School Reading Pathway', href: 'packets-packs.html#path=path_912_reading' },
+          { label: 'Middle Reading Pathway', href: 'packets-packs.html#path=path_68_reading' },
+        ],
+      };
+    }
+
+    var parallelDetail = frequentHints && pct >= 85
+      ? 'Accuracy is high, and you leaned on hints often (' + scaffoldRatePct + '% of items). One parallel set will help you do this smoothly on your own.'
+      : (st.mazeThreeErrors
+        ? 'You hit 3 misses in a row on your latest Maze check. Build one parallel Maze practice set at a steady pace before moving on.'
+        : 'You are building solid control here. One parallel practice set in this strand will lock it in before stepping up.');
+
+    return {
+      tier: 'parallel',
+      badge: 'Build one parallel set',
+      headline: 'Build one parallel practice set in this strand',
+      detail: parallelDetail,
+      links: [
+        { label: def.makerLabel, href: def.makerHref },
+      ],
+    };
+  }
+
+  function compactSession(s) {
+    if (!s || typeof s !== 'object') return null;
+    var sid = cleanText(s.sessionId, 64);
+    if (!sid) return null;
+    var items = (Array.isArray(s.items) ? s.items : []).slice(0, MAX_COMPACT_ITEMS).map(function (it) {
+      if (!it || typeof it !== 'object') return null;
+      var act = cleanText(it.activity, 48);
+      var supMap = parseSupportsMap(it.supports);
+      var supParts = [];
+      ['rule_card_used', 'rulecard', 'lookback_used', 'lookback', 'hint', 'step_down_rescue', 'guided_rescue_pass', 'rescue_transfer_pass', 'active_highlight', 'vocab_glossary', 'vocab_preview', 'signal_words', 'comp_strategy', 'evidence_filter', 'organizer_tip', 'syllable_strategy', 'affix_key', 'punct_test', 'connector_guide', 'revision_check', 'click_to_cite', 'mentor_example', 'cognate_bridge', 'grammar_ref', 'clause_helper', 'readaloud', 'focus_paragraph', 'model_viewed'].forEach(function (k) {
+        if (supMap[k] > 0) supParts.push(k + ':' + supMap[k]);
+      });
+      var out = {
+        itemId: cleanText(it.itemId, 64),
+        activity: act,
+        word: cleanText(it.word, 48),
+        correct: it.correct === true,
+        firstTry: it.firstTry === true,
+        practice: it.practice === true,
+        attempted: it.attempted !== false,
+        timeMs: Math.max(0, Math.round(finiteNum(it.timeMs) || 0)),
+        supports: supParts.join(';'),
+      };
+      if ((act === 'hs_placement_summary' || act === 'comp_reflect') && Array.isArray(it.responses) && it.responses.length) {
+        out.responses = [cleanText(it.responses[it.responses.length - 1], 260)];
+      }
+      return out;
+    }).filter(Boolean);
+
+    var compact = {
+      sessionId: sid,
+      learner: cleanText(s.learner, 60),
+      title: cleanText(s.title, 80) || cleanText(s.packetId, 80) || 'Reading session',
+      packetId: cleanText(s.packetId, 80),
+      mode: s.mode === 'probe' ? 'probe' : 'practice',
+      measure: cleanText(s.measure, 48),
+      date: cleanText(s.date, 20),
+      start: Math.max(0, Math.round(finiteNum(s.start) || 0)),
+      durationS: finiteNum(s.durationS) !== null ? Math.max(0, Math.round(Number(s.durationS))) : null,
+      activeS: finiteNum(s.activeS) !== null ? Math.max(0, Math.round(Number(s.activeS))) : null,
+      sourceFile: cleanText(s.sourceFile, 120),
+      summary: s.summary && typeof s.summary === 'object' ? {
+        done: Math.max(0, Math.round(finiteNum(s.summary.done) || 0)),
+        given: Math.max(0, Math.round(finiteNum(s.summary.given) || 0)),
+        attempted: Math.max(0, Math.round(finiteNum(s.summary.attempted) || 0)),
+        correct: Math.max(0, Math.round(finiteNum(s.summary.correct) || 0)),
+        firstTry: Math.max(0, Math.round(finiteNum(s.summary.firstTry) || 0)),
+        accuracyPct: finiteNum(s.summary.accuracyPct) !== null ? clampPct(s.summary.accuracyPct) : null,
+        firstTryPct: finiteNum(s.summary.firstTryPct) !== null ? clampPct(s.summary.firstTryPct) : null,
+      } : null,
+      score: s.score && typeof s.score === 'object' ? {
+        measure: cleanText(s.score.measure, 48),
+        score: finiteNum(s.score.score),
+        unit: cleanText(s.score.unit, 40),
+        itemsCorrect: Math.max(0, Math.round(finiteNum(s.score.itemsCorrect) || 0)),
+        itemsAttempted: Math.max(0, Math.round(finiteNum(s.score.itemsAttempted) || 0)),
+        elapsedS: finiteNum(s.score.elapsedS) !== null ? Math.max(0, Math.round(Number(s.score.elapsedS))) : null,
+      } : null,
+      mazeNet: s.mazeNet && typeof s.mazeNet === 'object' ? {
+        correct: Math.max(0, Math.round(finiteNum(s.mazeNet.correct) || 0)),
+        incorrect: Math.max(0, Math.round(finiteNum(s.mazeNet.incorrect) || 0)),
+        net: Math.max(0, Math.round(finiteNum(s.mazeNet.net) || 0)),
+      } : null,
+      mazeCeiling: !!s.mazeCeiling,
+      items: items,
+    };
+    return compact;
+  }
+
+  function computeWeeklyMinutes(rawSessions, goalMin) {
+    var input = Array.isArray(rawSessions) ? rawSessions : [];
+    var goal = normalizeGoalMinutes(goalMin);
+    var byId = Object.create(null);
+    var sessions = [];
+    input.forEach(function (s, idx) {
+      if (!s || typeof s !== 'object') return;
+      var sid = cleanText(s.sessionId, 64) || ('session-' + idx);
+      if (own(byId, sid)) return;
+      byId[sid] = true;
+      sessions.push(s);
+    });
+
+    var totalSeconds = 0;
+    var maxDayMs = null;
+    var records = sessions.map(function (s) {
+      var sec = sessionActiveSeconds(s);
+      totalSeconds += sec;
+      var dayMs = sessionDayUtcMs(s);
+      if (dayMs !== null && (maxDayMs === null || dayMs > maxDayMs)) {
+        maxDayMs = dayMs;
+      }
+      return { sec: sec, dayMs: dayMs };
+    });
+
+    var weeklySeconds = 0;
+    var weeklySessionCount = 0;
+    var windowStartDate = '';
+    var windowEndDate = '';
+    var windowLabel = 'Latest 7-day window';
+
+    if (maxDayMs !== null) {
+      var windowStartMs = maxDayMs - (6 * DAY_MS);
+      windowStartDate = isoFromUtcMs(windowStartMs);
+      windowEndDate = isoFromUtcMs(maxDayMs);
+      windowLabel = formatDate(windowStartDate) + ' \u2013 ' + formatDate(windowEndDate);
+      records.forEach(function (rec) {
+        if (rec.dayMs !== null && rec.dayMs >= windowStartMs && rec.dayMs <= maxDayMs) {
+          weeklySeconds += rec.sec;
+          weeklySessionCount += 1;
+        }
+      });
+    } else if (records.length) {
+      weeklySeconds = totalSeconds;
+      weeklySessionCount = records.length;
+      windowLabel = 'Logged sessions';
+    }
+
+    var weeklyMinutes = weeklySeconds > 0 ? Math.max(1, Math.round(weeklySeconds / 60)) : 0;
+    var totalMinutes = totalSeconds > 0 ? Math.max(1, Math.round(totalSeconds / 60)) : 0;
+    var rawPct = goal > 0 ? Math.round((weeklyMinutes / goal) * 100) : 0;
+    var pct = Math.max(0, Math.min(100, rawPct));
+    var met = goal > 0 && weeklyMinutes >= goal;
+    var remainingMinutes = Math.max(0, goal - weeklyMinutes);
+    var ariaLabel = weeklyMinutes + ' of ' + goal + ' weekly reading minutes completed'
+      + (met ? ' (weekly goal met)' : '');
+
+    return {
+      goalMin: goal,
+      weeklySeconds: weeklySeconds,
+      weeklyMinutes: weeklyMinutes,
+      weeklyMinutesLabel: formatMinutes(weeklySeconds),
+      weeklySessionCount: weeklySessionCount,
+      totalSeconds: totalSeconds,
+      totalMinutes: totalMinutes,
+      totalMinutesLabel: formatMinutes(totalSeconds),
+      pct: pct,
+      rawPct: rawPct,
+      met: met,
+      remainingMinutes: remainingMinutes,
+      windowStartDate: windowStartDate,
+      windowEndDate: windowEndDate,
+      windowLabel: windowLabel,
+      ariaLabel: ariaLabel,
+    };
+  }
+
+  function detectMilestones(summary, weeklyOverride) {
+    var sum = summary && typeof summary === 'object' ? summary : null;
+    var byStrand = (sum && sum.byStrand) || {};
+    var snap = (sum && sum.snapshot) || {};
+    var weekly = weeklyOverride || snap.weekly || null;
+    var earned = [];
+
+    var strandMilestones = [
+      ['word_study_morphology', 'word_study_milestone', 'Word Study Milestone'],
+      ['grammar_syntax', 'grammar_milestone', 'Grammar Milestone'],
+      ['comprehension_strategy', 'comprehension_milestone', 'Comprehension Milestone'],
+      ['maze_fluency', 'maze_milestone', 'Maze Fluency Milestone'],
+    ];
+
+    strandMilestones.forEach(function (entry) {
+      var st = byStrand[entry[0]];
+      if (!st || !(st.sessions >= 1)) return;
+      var strongMastery = st.firstTryPct !== null && st.firstTryPct >= 85;
+      var sixWeeks = st.sessions >= 6;
+      if (!strongMastery && !sixWeeks) return;
+      var detail = strongMastery
+        ? (st.firstTryPct + '% first-try accuracy across ' + countWord(st.sessions, 'session'))
+        : (countWord(st.sessions, 'completed session') + ' in ' + st.shortLabel);
+      earned.push({
+        id: entry[1],
+        label: entry[2],
+        strand: entry[0],
+        detail: detail,
+      });
+    });
+
+    if (weekly && weekly.met) {
+      earned.push({
+        id: 'weekly_goal_met',
+        label: 'Weekly Goal Met',
+        strand: 'weekly_goal',
+        detail: weekly.weeklyMinutes + ' of ' + weekly.goalMin + ' weekly reading minutes completed',
+      });
+    }
+
+    if ((snap.sessionCount || 0) >= 6) {
+      earned.push({
+        id: 'track_six_weeks',
+        label: '6-Week Practice Track',
+        strand: 'track',
+        detail: countWord(snap.sessionCount, 'completed reading session') + ' logged',
+      });
+    }
+
+    if (!earned.length && (snap.sessionCount || 0) >= 1) {
+      earned.push({
+        id: 'reading_routine_started',
+        label: 'Reading Routine Started',
+        strand: 'routine',
+        detail: countWord(snap.sessionCount, 'reading session') + ' logged',
+      });
+    }
+
+    return earned;
+  }
+
+  function buildCertificateHtml(summary, options) {
+    var sum = summary && typeof summary === 'object' ? summary : summarizeSessions([]);
+    var opts = options && typeof options === 'object' ? options : {};
+    var snap = sum.snapshot || {};
+    var weekly = opts.weekly || snap.weekly || computeWeeklyMinutes([], opts.weeklyGoalMin || DEFAULT_WEEKLY_GOAL_MIN);
+    var milestones = Array.isArray(opts.milestones) ? opts.milestones : detectMilestones(sum, weekly);
+    var studentName = cleanText(opts.studentName || opts.learner || snap.learner, 60) || 'Self-Paced Reader';
+    var latestHistoryDate = (Array.isArray(sum.history) && sum.history[0] && sum.history[0].date) || '';
+    var dateLabel = cleanText(opts.dateLabel, 40)
+      || (opts.date ? formatDate(opts.date) : '')
+      || (latestHistoryDate ? formatDate(latestHistoryDate) : formatDate(new Date().toISOString().slice(0, 10)));
+    var trackLine = cleanText(opts.trackLabel, 80)
+      || (snap.placement && snap.placement.overallTrackLabel ? ('Reading Track: ' + snap.placement.overallTrackLabel) : 'Self-Paced Reading Practice');
+
+    var milestoneHtml = milestones.length
+      ? ('<ul class="cert-milestones">' + milestones.map(function (m) {
+        return '<li class="cert-badge"><strong>' + escHtml(m.label) + '</strong><span>' + escHtml(m.detail) + '</span></li>';
+      }).join('') + '</ul>')
+      : '<p class="cert-empty">Add completed reading results files to record earned strand milestones.</p>';
+
+    var activeStrands = (Array.isArray(sum.strandList) ? sum.strandList : []).filter(function (st) {
+      return st && st.items > 0;
+    });
+    var strandsHtml = activeStrands.length
+      ? ('<table class="cert-table" aria-label="Reading strand summary">'
+        + '<thead><tr><th scope="col">Reading Strand</th><th scope="col">Sessions</th><th scope="col">First-Try Accuracy</th></tr></thead>'
+        + '<tbody>'
+        + activeStrands.map(function (st) {
+          return '<tr><td>' + escHtml(st.label) + '</td><td>' + escHtml(String(st.sessions)) + '</td><td>' + escHtml(st.firstTryPct + '% (' + st.firstTry + '/' + st.items + ')') + '</td></tr>';
+        }).join('')
+        + '</tbody></table>')
+      : '';
+
+    var css = [
+      '@page { size: landscape; margin: 0.5in; }',
+      '* { box-sizing: border-box; }',
+      'body { margin: 0; padding: 1.5rem; background: #f4f6f9; color: #162033; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.45; }',
+      '.cert-frame { max-width: 58rem; margin: 0 auto; padding: 2rem 2.25rem; background: #ffffff; border: 4px double #1d3557; border-radius: 10px; }',
+      '.cert-kicker { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #3d5a80; }',
+      '.cert-title { margin: 0.35rem 0 0; font-family: Georgia, "Times New Roman", serif; font-size: 2rem; line-height: 1.2; color: #162033; }',
+      '.cert-track { margin: 0.3rem 0 0; font-size: 0.98rem; color: #475569; }',
+      '.cert-recipient { margin: 1.25rem 0 1rem; padding: 0.9rem 1.15rem; background: #f8fafc; border-left: 4px solid #1d3557; }',
+      '.cert-presented { display: block; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #475569; }',
+      '.cert-name { display: block; margin-top: 0.2rem; font-family: Georgia, "Times New Roman", serif; font-size: 1.75rem; font-weight: 700; color: #162033; }',
+      '.cert-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin: 1rem 0; }',
+      '.cert-stat { padding: 0.7rem 0.85rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; }',
+      '.cert-stat-label { display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }',
+      '.cert-stat-val { display: block; margin-top: 0.15rem; font-size: 1.2rem; font-weight: 700; color: #162033; font-variant-numeric: tabular-nums; }',
+      '.cert-section-title { margin: 1.15rem 0 0.5rem; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #1d3557; }',
+      '.cert-milestones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.55rem; }',
+      '.cert-badge { padding: 0.55rem 0.75rem; border: 1.5px solid #1d3557; border-radius: 6px; background: #f8fafc; }',
+      '.cert-badge strong { display: block; font-size: 0.92rem; color: #162033; }',
+      '.cert-badge span { display: block; margin-top: 0.1rem; font-size: 0.82rem; color: #475569; }',
+      '.cert-empty { margin: 0; color: #475569; font-size: 0.9rem; }',
+      '.cert-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.88rem; }',
+      '.cert-table th, .cert-table td { padding: 0.45rem 0.65rem; border: 1px solid #cbd5e1; text-align: left; }',
+      '.cert-table th { background: #f1f5f9; color: #162033; }',
+      '.cert-meta-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 1.35rem; padding-top: 0.9rem; border-top: 1px solid #cbd5e1; font-size: 0.9rem; color: #334155; }',
+      '.cert-footer { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px dashed #cbd5e1; font-size: 0.8rem; color: #475569; }',
+      '@media (max-width: 40rem) { .cert-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }',
+      '@media print { body { padding: 0; background: #ffffff; } .cert-frame { border-color: #162033; print-color-adjust: exact; -webkit-print-color-adjust: exact; } }',
+      '@media (forced-colors: active) { .cert-frame, .cert-stat, .cert-badge, .cert-table th, .cert-table td { border-color: CanvasText; } }',
+    ].join('\n');
+
+    return [
+      '<!doctype html>',
+      '<html lang="en">',
+      '<head>',
+      '<meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="' + CERT_CSP + '">',
+      '<meta name="referrer" content="no-referrer">',
+      '<title>Reading Progress Certificate \u2014 ' + escHtml(studentName) + '</title>',
+      '<style>',
+      css,
+      '</style>',
+      '</head>',
+      '<body>',
+      '<main class="cert-frame">',
+      '<p class="cert-kicker">Informal Self-Paced Reading Practice Summary</p>',
+      '<h1 class="cert-title">Reading Progress Certificate</h1>',
+      '<p class="cert-track">' + escHtml(trackLine) + '</p>',
+      '<div class="cert-recipient">',
+      '<span class="cert-presented">Prepared for</span>',
+      '<span class="cert-name">' + escHtml(studentName) + '</span>',
+      '</div>',
+      '<section class="cert-stats" aria-label="Reading summary totals">',
+      '<div class="cert-stat"><span class="cert-stat-label">Sessions Completed</span><span class="cert-stat-val">' + escHtml(String(snap.sessionCount || 0)) + '</span></div>',
+      '<div class="cert-stat"><span class="cert-stat-label">Active Reading Time</span><span class="cert-stat-val">' + escHtml(snap.totalMinutesLabel || '0 min') + '</span></div>',
+      '<div class="cert-stat"><span class="cert-stat-label">Practice Days</span><span class="cert-stat-val">' + escHtml(String(snap.distinctDays || 0)) + '</span></div>',
+      '<div class="cert-stat"><span class="cert-stat-label">Weekly Goal</span><span class="cert-stat-val">' + escHtml(weekly.weeklyMinutes + ' / ' + weekly.goalMin + ' min') + '</span></div>',
+      '</section>',
+      '<h2 class="cert-section-title">Completed Skill Milestones</h2>',
+      milestoneHtml,
+      strandsHtml ? ('<h2 class="cert-section-title">Reading Strand Summary</h2>' + strandsHtml) : '',
+      '<div class="cert-meta-row">',
+      '<span>Date: <strong>' + escHtml(dateLabel) + '</strong></span>',
+      '<span>Student / Mentor Initials: ________________________</span>',
+      '</div>',
+      '<footer class="cert-footer">',
+      'Informal Self-Paced Reading Practice Summary \u2014 for personal reading reflection only; not a standardized test, school grade, or official credential. Generated offline in your browser with nothing uploaded.',
+      '</footer>',
+      '</main>',
+      '</body>',
+      '</html>',
+    ].join('\n');
+  }
+
+  function buildNextPracticeDraft(strandKey, summary) {
+    var rawKey = cleanText(strandKey, 48).toLowerCase();
+    var map = {
+      word_study_morphology: {
+        strand: 'word_study_morphology',
+        kind: 'morphology',
+        placeKey: 'word_study',
+        targetHref: 'packets-morphology.html',
+        baseTitle: 'Word Study & Morphology',
+      },
+      morphology: {
+        strand: 'word_study_morphology',
+        kind: 'morphology',
+        placeKey: 'word_study',
+        targetHref: 'packets-morphology.html',
+        baseTitle: 'Word Study & Morphology',
+      },
+      word_study: {
+        strand: 'word_study_morphology',
+        kind: 'morphology',
+        placeKey: 'word_study',
+        targetHref: 'packets-morphology.html',
+        baseTitle: 'Word Study & Morphology',
+      },
+      grammar_syntax: {
+        strand: 'grammar_syntax',
+        kind: 'grammar',
+        placeKey: 'grammar',
+        targetHref: 'packets-grammar.html',
+        baseTitle: 'Grammar & Academic Syntax',
+      },
+      grammar: {
+        strand: 'grammar_syntax',
+        kind: 'grammar',
+        placeKey: 'grammar',
+        targetHref: 'packets-grammar.html',
+        baseTitle: 'Grammar & Academic Syntax',
+      },
+      comprehension_strategy: {
+        strand: 'comprehension_strategy',
+        kind: 'comprehension',
+        placeKey: 'comprehension',
+        targetHref: 'packets-comprehension.html',
+        baseTitle: 'Guided Comprehension',
+      },
+      comprehension: {
+        strand: 'comprehension_strategy',
+        kind: 'comprehension',
+        placeKey: 'comprehension',
+        targetHref: 'packets-comprehension.html',
+        baseTitle: 'Guided Comprehension',
+      },
+    };
+    if (!own(map, rawKey)) return null;
+    var cfg = map[rawKey];
+    var sum = summary && typeof summary === 'object' ? summary : null;
+    var st = (sum && sum.byStrand && sum.byStrand[cfg.strand])
+      || (sum && sum.strand === cfg.strand ? sum : null);
+    var placement = sum && sum.snapshot && sum.snapshot.placement ? sum.snapshot.placement : null;
+    var placeTrack = placement && placement.strands && placement.strands[cfg.placeKey]
+      ? placement.strands[cfg.placeKey].track
+      : '';
+
+    var tier = (st && st.recommendation && st.recommendation.tier) || 'parallel';
+    var band = (tier === 'reteach' || tier === 'parallel' || tier === 'advance') ? tier : 'parallel';
+
+    var zone = 'builder';
+    if (cfg.kind === 'comprehension') {
+      if (band === 'reteach') zone = 'hilo';
+      else if (band === 'advance') zone = 'hs';
+      else if (placeTrack === 'bridge') zone = 'hilo';
+      else if (placeTrack === 'advanced') zone = 'hs';
+      else zone = 'ms';
+    } else {
+      if (band === 'reteach') zone = 'bridge';
+      else if (band === 'advance') zone = 'advanced';
+      else if (placeTrack === 'bridge' || placeTrack === 'builder' || placeTrack === 'advanced') zone = placeTrack;
+      else zone = 'builder';
+    }
+
+    var missed = (st && Array.isArray(st.missedItems) ? st.missedItems : [])
+      .map(function (w) { return cleanText(w, 60); })
+      .filter(Boolean)
+      .slice(0, 12);
+
+    var bandSuffix = band === 'reteach' ? 'Review Practice' : (band === 'advance' ? 'Next-Step Practice' : 'Parallel Practice');
+    var title = cleanText(cfg.baseTitle + ' ' + bandSuffix, 80);
+
+    var fallbackHref = cfg.targetHref + '#zone=' + encodeURIComponent(zone);
+    if (cfg.kind === 'morphology') {
+      if (missed.length) fallbackHref += '&words=' + encodeURIComponent(missed.join('\n'));
+      fallbackHref += '&title=' + encodeURIComponent(title);
+    } else if (cfg.kind === 'grammar') {
+      fallbackHref += '&title=' + encodeURIComponent(title);
+    }
+
+    var out = {
+      kind: cfg.kind,
+      strand: cfg.strand,
+      title: title,
+      recommendationBand: band,
+      zone: zone,
+      missedItems: missed.slice(),
+      targetHref: cfg.targetHref,
+      fallbackHref: fallbackHref,
+    };
+    if (cfg.kind === 'morphology') {
+      out.words = missed.slice();
+    }
+    return out;
+  }
+
+  function summarizeSessions(rawSessions, options) {
+    var opts = options && typeof options === 'object' ? options : {};
+    var input = Array.isArray(rawSessions) ? rawSessions : [];
+    var byId = Object.create(null);
+    var sessions = [];
+    input.forEach(function (s, idx) {
+      if (!s || typeof s !== 'object') return;
+      var sid = cleanText(s.sessionId, 64) || ('session-' + idx);
+      if (own(byId, sid)) return;
+      byId[sid] = true;
+      sessions.push(s);
+    });
+
+    var acc = Object.create(null);
+    STRAND_ORDER.forEach(function (key) {
+      var def = STRAND_DEFS[key];
+      acc[key] = {
+        strand: key,
+        label: def.label,
+        shortLabel: def.shortLabel,
+        makerHref: def.makerHref,
+        makerLabel: def.makerLabel,
+        scaffoldLabel: def.scaffoldLabel,
+        sessions: 0,
+        items: 0,
+        correct: 0,
+        firstTry: 0,
+        scaffoldItems: 0,
+        ruleCardCount: 0,
+        lookbackCount: 0,
+        hintCount: 0,
+        stepDownCount: 0,
+        latestMazeScore: null,
+        latestMazeNet: null,
+        mazeThreeErrors: false,
+        _latestMazeTime: -1,
+        _missMap: Object.create(null),
+        _missList: [],
+        _trendPoints: [],
+      };
+    });
+
+    var TOOL_LABELS = {
+      readaloud: 'Read aloud',
+      wordreplays: 'Word audio replays',
+      vocab_glossary: 'Word-parts glossary',
+      active_highlight: 'Active reading highlights',
+      click_to_cite: 'Click-to-cite quotes',
+      grammar_ref: 'Syntax quick-reference',
+      rule_card_used: 'Rule cards',
+      rulecard: 'Rule cards',
+      lookback_used: 'Look-back hints',
+      lookback: 'Look-back hints',
+      step_down_rescue: 'Step-down rescue cards',
+      guided_rescue_pass: 'Guided mastery checks',
+      rescue_transfer_pass: 'Mastery transfer checks',
+      signal_words: 'Signal-word spotlight',
+      vocab_preview: 'Pre-reading vocab warm-up',
+      comp_strategy: 'Reading strategy tips',
+      evidence_filter: 'Evidence filter check',
+      organizer_tip: 'Graphic organizer tip',
+      syllable_strategy: 'Syllable division strategy',
+      affix_key: 'Affix quick key',
+      punct_test: 'Punctuation & boundary test',
+      connector_guide: 'Connector meaning map',
+      revision_check: '3-point revision check',
+      clause_helper: 'Clause diagnostic helper',
+      mentor_example: 'Mentor response comparisons',
+      cognate_bridge: 'Cognate bridges',
+      model_viewed: 'Pre-lesson worked models',
+    };
+    var toolCounts = Object.create(null);
+    var writtenPortfolio = [];
+    var wordHistoryMap = Object.create(null);
+    var NON_SCORED_ACTS = { morph_model: 1, comp_model: 1, gram_model: 1, comp_reflect: 1, hs_placement_summary: 1 };
+
+    var totalActiveSeconds = 0;
+    var daysMap = Object.create(null);
+    var history = [];
+    var latestLearner = '';
+    var latestLearnerTime = -1;
+
+    sessions.forEach(function (s) {
+      var activeSec = sessionActiveSeconds(s);
+      totalActiveSeconds += activeSec;
+      var dStr = cleanText(s.date, 20);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dStr)) daysMap[dStr] = true;
+      var sLearner = cleanText(s.learner, 60);
+      var sTime = sessionSortKey(s);
+      if (sLearner && sTime >= latestLearnerTime) {
+        latestLearner = sLearner;
+        latestLearnerTime = sTime;
+      }
+
+      var sessionStrands = Object.create(null);
+      var sessionStrandStats = Object.create(null);
+      var hasPlacement = cleanText(s.measure, 40).toLowerCase() === 'hs_reading_placement';
+      var sAttempted = 0;
+      var sFirstTry = 0;
+      var sCorrect = 0;
+
+      var items = Array.isArray(s.items) ? s.items : [];
+      items.forEach(function (it) {
+        if (!it || typeof it !== 'object') return;
+        var actLow = cleanText(it.activity, 40).toLowerCase();
+        var rawSup = parseSupportsMap(it.supports);
+        Object.keys(rawSup).forEach(function (sk) {
+          var nice = own(TOOL_LABELS, sk) ? TOOL_LABELS[sk] : '';
+          if (nice) toolCounts[nice] = (toolCounts[nice] || 0) + rawSup[sk];
+        });
+        if (actLow === 'comp_reflect') {
+          var rArr = Array.isArray(it.responses) ? it.responses : [];
+          var wTxt = cleanText((rArr.length ? rArr[rArr.length - 1] : '') || it.answer || '', 260);
+          if (wTxt && !/^(recorded|traced|read|skipped)$/i.test(wTxt)) {
+            writtenPortfolio.push({
+              date: dStr,
+              dateLabel: formatDate(dStr),
+              sortKey: sTime,
+              title: cleanText(s.title, 80) || 'Guided Comprehension',
+              text: wTxt,
+            });
+          }
+          sessionStrands.comprehension_strategy = true;
+          return;
+        }
+        var st = classifyItemStrand(it, s);
+        if (st === 'hs_reading_placement') {
+          hasPlacement = true;
+          if (!it.practice && it.attempted !== false && actLow === 'hs_placement_item') {
+            sAttempted += 1;
+            if (it.correct) sCorrect += 1;
+            if (it.firstTry) sFirstTry += 1;
+          }
+          return;
+        }
+        if (it.practice || it.attempted === false || own(NON_SCORED_ACTS, actLow)) return;
+        sAttempted += 1;
+        if (it.correct) sCorrect += 1;
+        if (it.firstTry) sFirstTry += 1;
+        if (!st || !own(acc, st)) return;
+
+        sessionStrands[st] = true;
+        if (!sessionStrandStats[st]) sessionStrandStats[st] = { items: 0, firstTry: 0 };
+        sessionStrandStats[st].items += 1;
+        if (it.firstTry) sessionStrandStats[st].firstTry += 1;
+        var bucket = acc[st];
+        bucket.items += 1;
+        if (it.correct) bucket.correct += 1;
+        if (it.firstTry) bucket.firstTry += 1;
+
+        if (st === 'word_study_morphology') {
+          var wWord = cleanText(it.word, 40);
+          var wKey = wWord.toLowerCase();
+          if (wWord && /^[a-z][a-z'-]{2,31}$/i.test(wWord) && !(wKey in {})) {
+            if (!own(wordHistoryMap, wKey)) {
+              wordHistoryMap[wKey] = { word: wWord, misses: 0, lastMissTime: -1, lastFirstTryTime: -1 };
+            }
+            if (!it.firstTry || !it.correct) {
+              wordHistoryMap[wKey].misses += 1;
+              if (sTime >= wordHistoryMap[wKey].lastMissTime) wordHistoryMap[wKey].lastMissTime = sTime;
+            } else if (sTime >= wordHistoryMap[wKey].lastFirstTryTime) {
+              wordHistoryMap[wKey].lastFirstTryTime = sTime;
+            }
+          }
+        }
+        if (!it.firstTry || !it.correct) {
+          var missLabel = cleanText(it.word || it.target || it.itemId, 60);
+          var missKey = missLabel.toLowerCase();
+          if (missLabel && missKey && !(missKey in {})) {
+            if (!own(bucket._missMap, missKey)) {
+              var entry = { key: missKey, label: missLabel, count: 1, order: bucket._missList.length };
+              bucket._missMap[missKey] = entry;
+              bucket._missList.push(entry);
+            } else {
+              bucket._missMap[missKey].count += 1;
+            }
+          }
+        }
+
+        var sup = parseSupportsMap(it.supports);
+        var hasRule = (sup.rule_card_used || 0) > 0 || (sup.rulecard || 0) > 0;
+        var hasLookback = (sup.lookback_used || 0) > 0 || (sup.lookback || 0) > 0;
+        var hasHint = (sup.hint || 0) > 0;
+        var hasStepDown = (sup.step_down_rescue || 0) > 0;
+        if (hasRule) bucket.ruleCardCount += 1;
+        if (hasLookback) bucket.lookbackCount += 1;
+        if (hasHint) bucket.hintCount += 1;
+        if (hasStepDown) bucket.stepDownCount += 1;
+        if (hasRule || hasLookback || hasHint || hasStepDown) bucket.scaffoldItems += 1;
+      });
+
+      Object.keys(sessionStrands).forEach(function (k) {
+        acc[k].sessions += 1;
+        if (sessionStrandStats[k] && sessionStrandStats[k].items > 0) {
+          acc[k]._trendPoints.push({
+            date: dStr,
+            dateLabel: formatDate(dStr),
+            sortKey: sTime,
+            pct: Math.round((sessionStrandStats[k].firstTry / sessionStrandStats[k].items) * 100),
+            title: cleanText(s.title, 60) || acc[k].shortLabel,
+          });
+        }
+      });
+
+      // Capture Maze 3-minute check score metadata when present.
+      if (sessionStrands.maze_fluency || cleanText(s.measure, 40).toLowerCase() === 'maze_correct_3m') {
+        var mTime = sessionSortKey(s);
+        var mBucket = acc.maze_fluency;
+        if (!sessionStrands.maze_fluency) {
+          mBucket.sessions += 1;
+          sessionStrands.maze_fluency = true;
+        }
+        if (mTime >= mBucket._latestMazeTime) {
+          mBucket._latestMazeTime = mTime;
+          if (s.score && finiteNum(s.score.score) !== null) {
+            mBucket.latestMazeScore = Math.round(Number(s.score.score));
+          }
+          if (s.mazeNet && finiteNum(s.mazeNet.net) !== null) {
+            mBucket.latestMazeNet = Math.round(Number(s.mazeNet.net));
+          }
+          mBucket.mazeThreeErrors = !!s.mazeCeiling;
+        }
+      }
+
+      var matchedKeys = STRAND_ORDER.filter(function (k) { return !!sessionStrands[k]; });
+      var strandKey = '';
+      var strandLabel = 'Reading practice';
+      if (hasPlacement && matchedKeys.length === 0) {
+        strandKey = 'hs_reading_placement';
+        strandLabel = '3-Strand Placement Check';
+      } else if (matchedKeys.length === 1) {
+        strandKey = matchedKeys[0];
+        strandLabel = STRAND_DEFS[matchedKeys[0]].label;
+      } else if (matchedKeys.length > 1) {
+        strandKey = 'playlist_multi';
+        strandLabel = 'Multi-strand (' + matchedKeys.map(function (k) { return STRAND_DEFS[k].shortLabel; }).join(' + ') + ')';
+      }
+
+      var sumObj = s.summary && typeof s.summary === 'object' ? s.summary : null;
+      var rowFirstTryPct = sAttempted > 0
+        ? Math.round((sFirstTry / sAttempted) * 100)
+        : (sumObj && finiteNum(sumObj.firstTryPct) !== null ? clampPct(sumObj.firstTryPct) : null);
+      var rowAccPct = sAttempted > 0
+        ? Math.round((sCorrect / sAttempted) * 100)
+        : (sumObj && finiteNum(sumObj.accuracyPct) !== null ? clampPct(sumObj.accuracyPct) : null);
+
+      history.push({
+        sessionId: cleanText(s.sessionId, 64),
+        date: dStr,
+        dateLabel: formatDate(dStr),
+        sortKey: sessionSortKey(s),
+        title: cleanText(s.title, 80) || cleanText(s.packetId, 80) || 'Reading packet',
+        strandKey: strandKey,
+        strandLabel: strandLabel,
+        mode: s.mode === 'probe' ? 'check' : 'practice',
+        firstTryPct: rowFirstTryPct,
+        accuracyPct: rowAccPct,
+        itemsAttempted: sAttempted || (sumObj && finiteNum(sumObj.attempted)) || 0,
+        activeSeconds: activeSec,
+        minutesLabel: formatMinutes(activeSec),
+        sourceFile: cleanText(s.sourceFile, 120),
+      });
+    });
+
+    history.sort(function (a, b) {
+      if (b.sortKey !== a.sortKey) return b.sortKey - a.sortKey;
+      return String(a.title).localeCompare(String(b.title));
+    });
+
+    var byStrand = {};
+    var strandList = STRAND_ORDER.map(function (key) {
+      var b = acc[key];
+      var firstTryPct = b.items > 0 ? Math.round((b.firstTry / b.items) * 100) : null;
+      var accuracyPct = b.items > 0 ? Math.round((b.correct / b.items) * 100) : null;
+      var scaffoldRatePct = b.items > 0 ? Math.round((b.scaffoldItems / b.items) * 100) : 0;
+      var missedItems = b._missList.slice().sort(function (a, c) {
+        if (c.count !== a.count) return c.count - a.count;
+        return a.order - c.order;
+      }).map(function (entry) { return entry.label; }).slice(0, 12);
+      var trend = b._trendPoints.slice().sort(function (a, c) {
+        return a.sortKey - c.sortKey;
+      }).slice(-10);
+      var trendDelta = trend.length >= 2 ? (trend[trend.length - 1].pct - trend[0].pct) : null;
+      var stat = {
+        strand: b.strand,
+        label: b.label,
+        shortLabel: b.shortLabel,
+        makerHref: b.makerHref,
+        makerLabel: b.makerLabel,
+        scaffoldLabel: b.scaffoldLabel,
+        sessions: b.sessions,
+        items: b.items,
+        correct: b.correct,
+        firstTry: b.firstTry,
+        firstTryPct: firstTryPct,
+        accuracyPct: accuracyPct,
+        scaffoldItems: b.scaffoldItems,
+        ruleCardCount: b.ruleCardCount,
+        lookbackCount: b.lookbackCount,
+        hintCount: b.hintCount,
+        stepDownCount: b.stepDownCount,
+        scaffoldRatePct: scaffoldRatePct,
+        latestMazeScore: b.latestMazeScore,
+        latestMazeNet: b.latestMazeNet,
+        mazeThreeErrors: b.mazeThreeErrors,
+        missedItems: missedItems,
+        trend: trend,
+        trendDelta: trendDelta,
+      };
+      stat.recommendation = recommendNextStep(stat);
+      byStrand[key] = stat;
+      return stat;
+    });
+
+    var placement = analyzePlacement(sessions);
+    var distinctDays = Object.keys(daysMap).length;
+    var totalMinutes = totalActiveSeconds > 0 ? Math.max(1, Math.round(totalActiveSeconds / 60)) : 0;
+    var weekly = computeWeeklyMinutes(sessions, opts.weeklyGoalMin || DEFAULT_WEEKLY_GOAL_MIN);
+
+    writtenPortfolio.sort(function (a, b) { return b.sortKey - a.sortKey; });
+    var helpfulTools = Object.keys(toolCounts).map(function (lbl) {
+      return { label: lbl, count: toolCounts[lbl] };
+    }).sort(function (a, b) { return b.count - a.count; });
+    var wordsToOwn = Object.keys(wordHistoryMap).map(function (wk) {
+      var rec = wordHistoryMap[wk];
+      return {
+        word: rec.word,
+        misses: rec.misses,
+        masteredLater: rec.misses > 0 && rec.lastFirstTryTime > rec.lastMissTime,
+      };
+    }).filter(function (w) { return w.misses > 0; }).sort(function (a, b) {
+      if (a.masteredLater !== b.masteredLater) return a.masteredLater ? 1 : -1;
+      if (b.misses !== a.misses) return b.misses - a.misses;
+      return a.word.localeCompare(b.word);
+    }).slice(0, 12);
+
+    var outSummary = {
+      snapshot: {
+        sessionCount: sessions.length,
+        totalActiveSeconds: totalActiveSeconds,
+        totalMinutes: totalMinutes,
+        totalMinutesLabel: formatMinutes(totalActiveSeconds),
+        distinctDays: distinctDays,
+        learner: latestLearner,
+        placement: placement,
+        weekly: weekly,
+      },
+      byStrand: byStrand,
+      strandList: strandList,
+      writtenPortfolio: writtenPortfolio.slice(0, 6),
+      helpfulTools: helpfulTools.slice(0, 8),
+      wordsToOwn: wordsToOwn,
+      history: history,
+    };
+    outSummary.milestones = detectMilestones(outSummary, weekly);
+    outSummary.snapshot.milestones = outSummary.milestones;
+    return outSummary;
+  }
+
+  function buildPlainTextSummary(summary) {
+    var sum = summary || summarizeSessions([]);
+    var snap = sum.snapshot;
+    var lines = [
+      'My Reading Progress Summary',
+      'For self-paced reading practice — not a standardized test or school grade.',
+      '',
+      'Snapshot:',
+      '- Sessions completed: ' + snap.sessionCount,
+      '- Total active reading time: ' + snap.totalMinutesLabel,
+      '- Distinct practice days: ' + snap.distinctDays,
+    ];
+    if (snap.placement) {
+      var p = snap.placement;
+      lines.push(
+        '- Latest Placement Check (' + p.dateLabel + '): ' + p.overallTrackLabel
+          + ' (Word Study: ' + p.strands.word_study.trackLabel
+          + ' | Grammar: ' + p.strands.grammar.trackLabel
+          + ' | Comprehension: ' + p.strands.comprehension.trackLabel + ')'
+      );
+      if (p.catNudge) {
+        lines.push('- Decoding note: Try the 4-minute Word Reading Check (packets-cat.html) to check foundational word patterns.');
+      }
+    }
+    lines.push('', 'Progress by Strand:');
+    sum.strandList.forEach(function (st) {
+      if (st.items > 0) {
+        lines.push(
+          '- ' + st.label + ': ' + st.firstTryPct + '% first-try (' + st.firstTry + '/' + st.items
+            + ' items across ' + countWord(st.sessions, 'session') + '; '
+            + st.scaffoldLabel + ': ' + st.scaffoldRatePct + '%) -> Next step: ' + st.recommendation.headline
+        );
+      } else {
+        lines.push('- ' + st.label + ': No sessions yet.');
+      }
+    });
+    if (sum.history.length) {
+      lines.push('', 'Session History:');
+      sum.history.slice(0, 20).forEach(function (h) {
+        var pctText = h.firstTryPct !== null ? (h.firstTryPct + '% first-try') : 'Completed';
+        lines.push('- ' + h.dateLabel + ' | ' + h.title + ' | ' + h.strandLabel + ' | ' + pctText + ' | ' + h.minutesLabel);
+      });
+    }
+    return lines.join('\n');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Browser UI wiring (pure DOM only)
+  // ---------------------------------------------------------------------------
+  function initPage(doc, win) {
+    if (!doc || !win) return null;
+    var dropZone = doc.getElementById('drop');
+    var fileInput = doc.getElementById('files');
+    var chooseBtn = doc.getElementById('choose');
+    var addMoreBtn = doc.getElementById('add-more');
+    var copyBtn = doc.getElementById('copy-summary');
+    var printBtn = doc.getElementById('print-progress');
+    var rememberBox = doc.getElementById('remember-progress');
+    var eraseBtn = doc.getElementById('erase-progress');
+    var weeklyGoalSelect = doc.getElementById('weekly-goal-select');
+    var certNameInput = doc.getElementById('cert-name');
+    var downloadCertBtn = doc.getElementById('download-certificate');
+    if (!dropZone || !fileInput || !rememberBox || !eraseBtn) return null;
+    if (dropZone.getAttribute('data-my-progress-bound') === '1') {
+      return api._controller || null;
+    }
+    dropZone.setAttribute('data-my-progress-bound', '1');
+
+    var reader = win.AlloPacketResults || (typeof root !== 'undefined' && root.AlloPacketResults) || null;
+    var svgBrand = doc.querySelector('.brand svg');
+    var SVG_NS = (svgBrand && svgBrand.namespaceURI) || ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
+    var state = {
+      sessions: [],
+      byId: Object.create(null),
+      remember: false,
+      busy: false,
+      weeklyGoalMin: DEFAULT_WEEKLY_GOAL_MIN,
+      lastSummary: null,
+    };
+
+    var $ = function (id) { return doc.getElementById(id); };
+    var el = function (tag, className, textVal) {
+      var node = doc.createElement(tag);
+      if (className) node.className = className;
+      if (textVal != null) node.textContent = textVal;
+      return node;
+    };
+    var svgEl = function (tag, attrs, textVal) {
+      var node = doc.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(function (k) {
+          node.setAttribute(k, String(attrs[k]));
+        });
+      }
+      if (textVal != null) node.textContent = textVal;
+      return node;
+    };
+    var say = function (msg) {
+      var live = $('said');
+      if (live) live.textContent = msg;
+    };
+
+    function getStorage() {
+      try { return win.localStorage; } catch (_) { return null; }
+    }
+
+    function eraseStorageOnly() {
+      try {
+        var st = getStorage();
+        if (st) st.removeItem(STORAGE_KEY);
+      } catch (_) {}
+    }
+
+    function persistIfOptedIn() {
+      if (!state.remember) return;
+      var st = getStorage();
+      if (!st) return;
+      try {
+        if (!state.sessions.length) {
+          st.removeItem(STORAGE_KEY);
+          return;
+        }
+        var payload = {
+          version: VERSION,
+          savedAt: new Date().toISOString(),
+          weeklyGoalMin: normalizePresetGoal(state.weeklyGoalMin),
+          sessions: state.sessions.slice(0, MAX_STORED_SESSIONS).map(compactSession).filter(Boolean),
+        };
+        st.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (_) {
+        state.remember = false;
+        rememberBox.checked = false;
+        eraseStorageOnly();
+        var ps = $('privacy-said');
+        if (ps) ps.textContent = 'This browser could not save your progress locally. Your results remain open in this tab.';
+      }
+    }
+
+    function restoreIfSaved() {
+      var st = getStorage();
+      if (!st) return false;
+      var raw = null;
+      try { raw = st.getItem(STORAGE_KEY); } catch (_) { raw = null; }
+      if (!raw) return false;
+      var parsed = null;
+      try { parsed = safeJsonParse(raw); } catch (_) { parsed = null; }
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.sessions) || !parsed.sessions.length) {
+        eraseStorageOnly();
+        return false;
+      }
+      state.sessions = [];
+      state.byId = Object.create(null);
+      parsed.sessions.slice(0, MAX_STORED_SESSIONS).forEach(function (s) {
+        var c = compactSession(s);
+        if (!c || own(state.byId, c.sessionId)) return;
+        state.byId[c.sessionId] = true;
+        state.sessions.push(c);
+      });
+      if (!state.sessions.length) {
+        eraseStorageOnly();
+        return false;
+      }
+      state.weeklyGoalMin = normalizePresetGoal(parsed.weeklyGoalMin);
+      if (weeklyGoalSelect) weeklyGoalSelect.value = String(state.weeklyGoalMin);
+      state.remember = true;
+      rememberBox.checked = true;
+      return true;
+    }
+
+    function readFileText(file) {
+      var maxBytes = (reader && reader.MAX_BYTES) || (2 * 1024 * 1024);
+      if (file && finiteNum(file.size) > maxBytes) {
+        return Promise.reject(new Error('too_big'));
+      }
+      if (file && typeof file.text === 'function') {
+        try {
+          return Promise.resolve(file.text());
+        } catch (_) {}
+      }
+      return new Promise(function (resolve, reject) {
+        try {
+          var fr = new win.FileReader();
+          fr.onload = function () { resolve(String(fr.result == null ? '' : fr.result)); };
+          fr.onerror = function () { reject(new Error('unreadable')); };
+          fr.readAsText(file);
+        } catch (_) {
+          reject(new Error('unreadable'));
+        }
+      });
+    }
+
+    function showNotice(lines) {
+      var host = $('import-notice');
+      if (!host) return;
+      host.textContent = '';
+      if (!lines || !lines.length) {
+        host.hidden = true;
+        return;
+      }
+      lines.forEach(function (line) {
+        host.appendChild(el('p', '', line));
+      });
+      host.hidden = false;
+    }
+
+    function renderSnapshot(snap) {
+      var host = $('snapshot-bar');
+      if (!host) return;
+      host.textContent = '';
+
+      var addStat = function (label, value, noteText, linkObj, isTrack) {
+        var box = el('div', 'snapshot-stat');
+        box.appendChild(el('span', 'snapshot-label', label));
+        box.appendChild(el('strong', isTrack ? 'snapshot-value snapshot-value-track' : 'snapshot-value', String(value)));
+        if (noteText || linkObj) {
+          var note = el('span', 'snapshot-note', noteText || '');
+          if (linkObj) {
+            if (noteText) note.appendChild(doc.createTextNode(' '));
+            var a = el('a', '', linkObj.label);
+            a.setAttribute('href', linkObj.href);
+            note.appendChild(a);
+          }
+          box.appendChild(note);
+        }
+        host.appendChild(box);
+      };
+
+      addStat('Sessions completed', snap.sessionCount, countWord(snap.sessionCount, 'saved results file'));
+      addStat('Active reading time', snap.totalMinutesLabel, snap.totalMinutes + ' min logged');
+      addStat('Practice days', snap.distinctDays, snap.distinctDays ? countWord(snap.distinctDays, 'distinct day') : 'Add dated files');
+
+      if (snap.placement) {
+        var p = snap.placement;
+        addStat(
+          'Placement Check track',
+          p.overallTrackLabel,
+          p.catNudge ? 'Word Study Zone 1 was under 60%:' : ('Latest on ' + p.dateLabel),
+          p.catNudge ? { label: 'Try Word Reading Check', href: 'packets-cat.html' } : null,
+          true
+        );
+      } else {
+        addStat(
+          'Placement Check track',
+          'Not taken yet',
+          'Start with the 3-strand finder:',
+          { label: 'Reading Pathways', href: 'packets-packs.html#path=path_912_reading' },
+          true
+        );
+      }
+    }
+
+    function renderPlacement(placement) {
+      var host = $('placement-banner');
+      if (!host) return;
+      host.textContent = '';
+      if (!placement) {
+        host.hidden = true;
+        return;
+      }
+
+      var head = el('div', 'placement-head');
+      head.appendChild(el('strong', 'placement-title', 'Latest Placement Check Recommendation: ' + placement.overallTrackLabel));
+      head.appendChild(el('span', 'placement-date', placement.dateLabel));
+      host.appendChild(head);
+
+      var tracksRow = el('div', 'placement-tracks');
+      [
+        ['word_study', 'Word Study & Morphology'],
+        ['grammar', 'Grammar & Academic Syntax'],
+        ['comprehension', 'Guided Comprehension'],
+      ].forEach(function (pair) {
+        var st = placement.strands[pair[0]];
+        if (!st) return;
+        var card = el('div', 'placement-strand');
+        card.setAttribute('data-placement-strand', pair[0]);
+        card.appendChild(el('span', 'placement-strand-name', pair[1]));
+        card.appendChild(el('strong', 'placement-strand-track', st.trackLabel));
+        card.appendChild(el('span', 'placement-strand-score', st.total > 0 ? (st.correct + ' of ' + st.total + ' right (' + st.pct + '%)') : 'Not sampled'));
+        tracksRow.appendChild(card);
+      });
+      host.appendChild(tracksRow);
+
+      if (placement.catNudge) {
+        var nudge = el('div', 'cat-nudge');
+        nudge.setAttribute('data-cat-nudge', '1');
+        var copy = el('div', 'cat-nudge-copy');
+        copy.appendChild(el('strong', '', 'Suggested 4-minute decoding check'));
+        copy.appendChild(el('span', '', 'Word Study Zone 1 was below 60% on your latest Placement Check. Try the adaptive Word Reading Check to see which phonics patterns will help most.'));
+        var link = el('a', 'btn btn-small', 'Open Word Reading Check');
+        link.setAttribute('href', 'packets-cat.html');
+        nudge.appendChild(copy);
+        nudge.appendChild(link);
+        host.appendChild(nudge);
+      }
+
+      host.hidden = false;
+    }
+
+    function renderWeeklyGoal(weekly) {
+      var ringHost = $('weekly-goal-ring-host');
+      var metaHost = $('weekly-goal-meta');
+      if (!ringHost || !metaHost || !weekly) return;
+      ringHost.textContent = '';
+      metaHost.textContent = '';
+
+      if (weeklyGoalSelect) {
+        weeklyGoalSelect.value = String(normalizePresetGoal(weekly.goalMin));
+      }
+
+      var radius = 48;
+      var circ = 2 * Math.PI * radius;
+      var dashOffset = circ * (1 - (weekly.pct / 100));
+
+      var svg = svgEl('svg', {
+        'class': 'goal-ring-svg',
+        viewBox: '0 0 120 120',
+        width: '120',
+        height: '120',
+        role: 'img',
+        'aria-label': weekly.ariaLabel,
+        'data-goal-ring': '1',
+        'data-weekly-minutes': String(weekly.weeklyMinutes),
+        'data-goal-minutes': String(weekly.goalMin),
+        'data-goal-pct': String(weekly.pct),
+        'data-goal-met': weekly.met ? '1' : '0',
+      });
+      svg.appendChild(svgEl('circle', {
+        'class': 'goal-ring-track',
+        cx: '60',
+        cy: '60',
+        r: String(radius),
+        fill: 'none',
+        'stroke-width': '10',
+      }));
+      svg.appendChild(svgEl('circle', {
+        'class': 'goal-ring-progress',
+        cx: '60',
+        cy: '60',
+        r: String(radius),
+        fill: 'none',
+        'stroke-width': '10',
+        'stroke-linecap': 'round',
+        'stroke-dasharray': circ.toFixed(2),
+        'stroke-dashoffset': dashOffset.toFixed(2),
+        transform: 'rotate(-90 60 60)',
+      }));
+      svg.appendChild(svgEl('text', {
+        'class': 'goal-ring-value',
+        x: '60',
+        y: '56',
+        'text-anchor': 'middle',
+      }, weekly.weeklyMinutes + ' min'));
+      svg.appendChild(svgEl('text', {
+        'class': 'goal-ring-sub',
+        x: '60',
+        y: '74',
+        'text-anchor': 'middle',
+      }, 'of ' + weekly.goalMin + ' min'));
+      ringHost.appendChild(svg);
+
+      var headline = weekly.met
+        ? ('Weekly reading goal met (' + weekly.weeklyMinutes + ' of ' + weekly.goalMin + ' min)')
+        : (weekly.weeklyMinutes + ' of ' + weekly.goalMin + ' weekly reading minutes completed');
+      metaHost.appendChild(el('p', 'goal-status-headline', headline));
+      metaHost.appendChild(el(
+        'p',
+        'goal-status-line',
+        weekly.met
+          ? ('7-day window (' + weekly.windowLabel + '): ' + countWord(weekly.weeklySessionCount, 'session') + '.')
+          : (countWord(weekly.remainingMinutes, 'minute') + ' left in this 7-day window (' + weekly.windowLabel + ').')
+      ));
+      metaHost.appendChild(el(
+        'p',
+        'goal-status-line',
+        'Total logged across all loaded files: ' + weekly.totalMinutes + ' min.'
+      ));
+    }
+
+    function renderMilestones(milestones) {
+      var listHost = $('milestones-list');
+      if (!listHost) return;
+      listHost.textContent = '';
+      var items = Array.isArray(milestones) ? milestones : [];
+      if (!items.length) {
+        listHost.appendChild(el('p', 'milestone-empty', 'Complete a reading session or reach 85% first-try accuracy in a strand to record a milestone.'));
+        return;
+      }
+      items.forEach(function (m) {
+        var badge = el('span', 'milestone-badge' + (m.id === 'weekly_goal_met' ? ' milestone-badge-goal' : ''));
+        badge.setAttribute('role', 'listitem');
+        badge.setAttribute('data-milestone', m.id);
+        badge.setAttribute('title', m.detail || m.label);
+        var icon = svgEl('svg', {
+          'class': 'milestone-badge-icon',
+          viewBox: '0 0 16 16',
+          fill: 'none',
+          stroke: 'currentColor',
+          'stroke-width': '2',
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          'aria-hidden': 'true',
+          focusable: 'false',
+        });
+        icon.appendChild(svgEl('path', { d: 'M3.5 8.5 6.5 11.5 12.5 4.5' }));
+        badge.appendChild(icon);
+        badge.appendChild(el('span', '', m.label));
+        listHost.appendChild(badge);
+      });
+    }
+
+    function launchNextPractice(strandKey, summary) {
+      var spec = buildNextPracticeDraft(strandKey, summary);
+      if (!spec) return Promise.resolve(false);
+      var draftPayload = {
+        kind: spec.kind,
+        title: spec.title,
+        recommendationBand: spec.recommendationBand,
+        zone: spec.zone,
+        missedItems: spec.missedItems.slice(),
+      };
+      if (spec.kind === 'morphology') {
+        draftPayload.words = (spec.words || spec.missedItems).slice();
+      }
+      var navigateFallback = function () {
+        try {
+          if (win && win.location) win.location.href = spec.fallbackHref;
+        } catch (_) {}
+        return false;
+      };
+      var handoff = win.AlloPacketHandoff || (typeof root !== 'undefined' && root.AlloPacketHandoff) || null;
+      if (handoff && typeof handoff.redirectDraft === 'function') {
+        try {
+          return Promise.resolve(handoff.redirectDraft(draftPayload, spec.targetHref)).then(
+            function () { return true; },
+            function () { return navigateFallback(); }
+          );
+        } catch (_) {
+          return Promise.resolve(navigateFallback());
+        }
+      }
+      return Promise.resolve(navigateFallback());
+    }
+
+    function renderStrandCards(strandList, summary) {
+      var grid = $('strand-grid');
+      if (!grid) return;
+      grid.textContent = '';
+
+      strandList.forEach(function (st) {
+        var rec = st.recommendation;
+        var card = el('article', 'strand-card');
+        card.setAttribute('data-strand-card', st.strand);
+        card.setAttribute('data-tier', rec.tier);
+
+        var head = el('div', 'strand-card-head');
+        head.appendChild(el('h4', '', st.label));
+        head.appendChild(el('span', 'tier-badge tier-' + rec.tier, rec.badge));
+        card.appendChild(head);
+
+        var pctVal = st.firstTryPct !== null ? st.firstTryPct : 0;
+        var meterBlock = el('div', 'meter-block');
+        var meterRow = el('div', 'meter-row');
+        meterRow.appendChild(el('span', 'meter-pct', st.firstTryPct !== null ? (pctVal + '%') : 'No data'));
+        meterRow.appendChild(el(
+          'span',
+          'meter-caption',
+          st.items > 0
+            ? ('First-try accuracy (' + st.firstTry + '/' + st.items + ' items)')
+            : 'Drop a results file to track this strand'
+        ));
+        meterBlock.appendChild(meterRow);
+
+        var track = el('div', 'meter-track');
+        track.setAttribute('role', 'progressbar');
+        track.setAttribute('aria-valuemin', '0');
+        track.setAttribute('aria-valuemax', '100');
+        track.setAttribute('aria-valuenow', String(pctVal));
+        track.setAttribute('aria-label', st.label + ' first-try accuracy: ' + (st.firstTryPct !== null ? (pctVal + ' percent') : 'not started'));
+
+        var fill = el('div', 'meter-fill' + (rec.tier === 'reteach' ? ' meter-fill-reteach' : (rec.tier === 'none' ? ' meter-fill-none' : '')));
+        fill.style.width = (st.firstTryPct !== null ? pctVal : 0) + '%';
+        track.appendChild(fill);
+        meterBlock.appendChild(track);
+        card.appendChild(meterBlock);
+
+        if (Array.isArray(st.trend) && st.trend.length >= 2) {
+          var pts = st.trend;
+          var W = 220;
+          var H = 46;
+          var padX = 10;
+          var padY = 7;
+          var plotW = W - (padX * 2);
+          var plotH = H - (padY * 2);
+          var coords = pts.map(function (pt, idx) {
+            var x = padX + (pts.length === 1 ? plotW / 2 : (idx / (pts.length - 1)) * plotW);
+            var y = padY + plotH - ((Math.max(0, Math.min(100, pt.pct)) / 100) * plotH);
+            return { x: x, y: y, pct: pt.pct };
+          });
+          var deltaTxt = st.trendDelta > 0
+            ? ('+' + st.trendDelta + ' pts across ' + pts.length + ' sessions')
+            : (st.trendDelta < 0 ? (st.trendDelta + ' pts across ' + pts.length + ' sessions') : ('Steady across ' + pts.length + ' sessions'));
+          var sparkWrap = el('div', 'spark-wrap');
+          sparkWrap.setAttribute('data-strand-sparkline', st.strand);
+          var spSvg = svgEl('svg', {
+            'class': 'spark-svg',
+            viewBox: '0 0 ' + W + ' ' + H,
+            width: String(W),
+            height: String(H),
+            role: 'img',
+            'aria-label': st.label + ' accuracy trend: ' + pts[0].pct + '% to ' + pts[pts.length - 1].pct + '% (' + deltaTxt + ')',
+          });
+          spSvg.appendChild(svgEl('line', { 'class': 'spark-axis', x1: String(padX), y1: String(H - padY), x2: String(W - padX), y2: String(H - padY) }));
+          spSvg.appendChild(svgEl('polyline', {
+            'class': 'spark-line',
+            fill: 'none',
+            points: coords.map(function (c) { return c.x.toFixed(1) + ',' + c.y.toFixed(1); }).join(' '),
+          }));
+          coords.forEach(function (c) {
+            spSvg.appendChild(svgEl('circle', { 'class': 'spark-dot', cx: c.x.toFixed(1), cy: c.y.toFixed(1), r: '3.5' }));
+          });
+          sparkWrap.appendChild(spSvg);
+          sparkWrap.appendChild(el('span', 'spark-caption', pts[0].pct + '% \u2192 ' + pts[pts.length - 1].pct + '% (' + deltaTxt + ')'));
+          card.appendChild(sparkWrap);
+        }
+
+        var metrics = el('div', 'strand-metrics');
+        var addMetric = function (label, val) {
+          var span = el('span', '');
+          span.appendChild(doc.createTextNode(label + ': '));
+          span.appendChild(el('strong', '', val));
+          metrics.appendChild(span);
+        };
+        addMetric('Sessions', String(st.sessions));
+        addMetric('Hints (' + st.scaffoldLabel + ')', st.items > 0 ? (st.scaffoldRatePct + '% of items') : '0%');
+        if (st.strand === 'maze_fluency' && st.latestMazeScore !== null) {
+          addMetric('Latest 3-min Maze score', st.latestMazeScore + ' right' + (st.latestMazeNet !== null ? (' (net ' + st.latestMazeNet + ')') : ''));
+        }
+        card.appendChild(metrics);
+
+        var nextBox = el('div', 'next-step' + (rec.tier === 'reteach' ? ' next-step-reteach' : ''));
+        nextBox.appendChild(el('span', 'next-step-label', 'What to do next'));
+        nextBox.appendChild(el('p', 'next-step-title', rec.headline));
+        nextBox.appendChild(el('p', 'next-step-detail', rec.detail));
+
+        var draftSpec = buildNextPracticeDraft(st.strand, summary);
+        if (draftSpec && st.missedItems && st.missedItems.length) {
+          nextBox.appendChild(el(
+            'p',
+            'next-step-focus',
+            'Practice focus from recent sessions: ' + st.missedItems.slice(0, 6).join(', ')
+          ));
+        }
+
+        if (draftSpec || (rec.links && rec.links.length)) {
+          var linkRow = el('div', 'next-step-links no-print');
+          if (draftSpec) {
+            var nextBtn = el('button', 'btn btn-small next-practice-btn', 'Build My Recommended Practice');
+            nextBtn.type = 'button';
+            nextBtn.setAttribute('data-next-practice', st.strand);
+            nextBtn.setAttribute('aria-label', 'Build My Recommended Practice for ' + st.label);
+            nextBtn.addEventListener('click', function () {
+              launchNextPractice(st.strand, summary);
+            });
+            linkRow.appendChild(nextBtn);
+          }
+          (rec.links || []).forEach(function (item) {
+            var a = el('a', 'btn btn-small', item.label);
+            a.setAttribute('href', item.href);
+            linkRow.appendChild(a);
+          });
+          nextBox.appendChild(linkRow);
+        }
+        card.appendChild(nextBox);
+        grid.appendChild(card);
+      });
+    }
+
+    function removeSessionById(sessionId) {
+      var before = state.sessions.length;
+      state.sessions = state.sessions.filter(function (s) { return s.sessionId !== sessionId; });
+      delete state.byId[sessionId];
+      if (state.sessions.length !== before) {
+        persistIfOptedIn();
+        render();
+        say('Removed session from your progress view.');
+      }
+    }
+
+    var activeBand = 'hs';
+
+    function pathwayHref(autoPlacement) {
+      var base = activeBand === 'ms' ? 'packets-packs.html#path=path_68_reading' : 'packets-packs.html#path=path_912_reading';
+      return autoPlacement ? (base + '&auto=placement') : base;
+    }
+
+    function syncBandButtons() {
+      Array.prototype.forEach.call(doc.querySelectorAll('[data-band-pick]'), function (btn) {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-band-pick') === activeBand ? 'true' : 'false');
+      });
+      var startLink = $('btn-start-placement');
+      if (startLink) startLink.setAttribute('href', pathwayHref(true));
+      if (state.lastSummary) renderLaunchpad(state.lastSummary);
+    }
+
+    function renderLaunchpad(summary) {
+      var grid = $('launchpad-grid');
+      if (!grid || !summary || !summary.byStrand) return;
+      grid.textContent = '';
+      var coreStrands = ['word_study_morphology', 'grammar_syntax', 'comprehension_strategy'];
+      var bundleHref = pathwayHref(false);
+      coreStrands.forEach(function (stKey) {
+        var st = summary.byStrand[stKey];
+        if (!st) return;
+        var nextWeek = Math.min(12, Math.max(1, (st.sessions || 0) + 1));
+        var semLabel = nextWeek <= 6 ? 'Semester 1' : 'Semester 2';
+        var tile = el('article', 'launchpad-tile');
+        tile.setAttribute('data-launchpad-tile', stKey);
+
+        var top = el('div', 'launchpad-tile-top');
+        top.appendChild(el('span', 'launchpad-week', 'Week ' + nextWeek + ' \u00b7 ' + semLabel));
+        top.appendChild(el('span', 'tier-badge tier-' + st.recommendation.tier, st.recommendation.badge));
+        tile.appendChild(top);
+
+        tile.appendChild(el('h4', '', st.label));
+        var subLine = st.firstTryPct !== null
+          ? (st.firstTryPct + '% first-try across ' + countWord(st.sessions, 'session'))
+          : 'Ready for your first 10-minute session';
+        tile.appendChild(el('p', 'launchpad-tile-sub', subLine));
+
+        var acts = el('div', 'launchpad-tile-actions');
+        var goBtn = el('button', 'btn btn-small btn-primary', 'Start Practice');
+        goBtn.type = 'button';
+        goBtn.setAttribute('data-launchpad-go', stKey);
+        goBtn.setAttribute('aria-label', 'Start recommended ' + st.label + ' practice');
+        goBtn.addEventListener('click', function () {
+          launchNextPractice(stKey, summary);
+        });
+        acts.appendChild(goBtn);
+
+        var wkLink = el('a', 'btn btn-small', 'Week ' + nextWeek + ' Bundle');
+        wkLink.setAttribute('href', bundleHref + '&auto=week&week=' + nextWeek);
+        acts.appendChild(wkLink);
+
+        tile.appendChild(acts);
+        grid.appendChild(tile);
+      });
+
+      // Lexia-style 12-Week 3-Strand Skill-Zone Map (Foundational W1-4, Intermediate W5-8, Advanced W9-12; zero grade numbers)
+      var sec = $('launchpad-section');
+      if (sec) {
+        var oldMap = $('level-map-box');
+        if (oldMap && oldMap.parentNode) oldMap.parentNode.removeChild(oldMap);
+        var mapBox = el('div', 'level-map-box');
+        mapBox.id = 'level-map-box';
+        mapBox.setAttribute('data-level-map', '1');
+        mapBox.appendChild(el('p', 'level-map-title', '12-Week 3-Strand Journey Map — Click any week to open its bundle (Foundational W1\u20134 \u00b7 Intermediate W5\u20138 \u00b7 Advanced W9\u201312)'));
+        coreStrands.forEach(function (stKey) {
+          var st = summary.byStrand[stKey];
+          if (!st) return;
+          var doneW = Math.min(12, Math.max(0, st.sessions || 0));
+          var curW = Math.min(12, doneW + 1);
+          var row = el('div', 'level-map-row');
+          row.setAttribute('data-level-map-strand', stKey);
+          row.appendChild(el('span', 'level-map-name', st.shortLabel));
+          var nodes = el('div', 'level-map-nodes');
+          nodes.setAttribute('role', 'group');
+          nodes.setAttribute('aria-label', st.label + ' 12-week journey: ' + doneW + ' of 12 weeks completed');
+          for (var wk = 1; wk <= 12; wk++) {
+            var stateCls = wk <= doneW ? 'is-done' : (wk === curW ? 'is-now' : 'is-todo');
+            var sym = wk <= doneW ? '\u2713' : (wk === curW ? '\u2192' : '');
+            var zoneName = wk <= 4 ? 'Foundational' : (wk <= 8 ? 'Intermediate' : 'Advanced');
+            var statusWord = wk <= doneW ? 'Completed' : (wk === curW ? 'Up next' : 'Upcoming');
+            var node = el('a', 'level-map-node ' + stateCls, (sym ? (sym + ' ') : '') + 'W' + wk);
+            node.setAttribute('data-level-week', String(wk));
+            node.setAttribute('href', bundleHref + '&auto=week&week=' + wk);
+            node.setAttribute('aria-label', st.shortLabel + ' Week ' + wk + ' (' + zoneName + ', ' + statusWord + ') \u2014 open Week ' + wk + ' pathway');
+            node.setAttribute('title', st.shortLabel + ' Week ' + wk + ' (' + zoneName + '): ' + statusWord + ' \u2014 click to open');
+            nodes.appendChild(node);
+          }
+          row.appendChild(nodes);
+          mapBox.appendChild(row);
+        });
+        sec.appendChild(mapBox);
+
+        // Today's 15-Minute Focus Plan (picks single highest-leverage strand calmly; zero grade numbers)
+        var oldFocus = $('today-focus-box');
+        if (oldFocus && oldFocus.parentNode) oldFocus.parentNode.removeChild(oldFocus);
+        var pickKey = coreStrands[0];
+        var pickReason = '';
+        var reteachKey = coreStrands.filter(function (k) {
+          var s = summary.byStrand[k];
+          return s && s.recommendation && s.recommendation.tier === 'reteach';
+        })[0];
+        var lowKey = coreStrands.filter(function (k) {
+          var s = summary.byStrand[k];
+          return s && s.firstTryPct !== null && s.firstTryPct < 85;
+        }).sort(function (a, b) {
+          return (summary.byStrand[a].firstTryPct || 0) - (summary.byStrand[b].firstTryPct || 0);
+        })[0];
+        var unstartedKey = coreStrands.filter(function (k) {
+          var s = summary.byStrand[k];
+          return s && !(s.sessions > 0);
+        })[0];
+        if (reteachKey) {
+          pickKey = reteachKey;
+          pickReason = 'gives you the clearest next win right now (' + summary.byStrand[pickKey].firstTryPct + '% first-try)';
+        } else if (lowKey) {
+          pickKey = lowKey;
+          pickReason = 'is close to steady control (' + summary.byStrand[pickKey].firstTryPct + '% first-try)';
+        } else if (unstartedKey) {
+          pickKey = unstartedKey;
+          pickReason = 'is ready for your first 10-minute check-in to balance all three strands';
+        } else {
+          pickKey = coreStrands.slice().sort(function (a, b) {
+            return (summary.byStrand[a].sessions || 0) - (summary.byStrand[b].sessions || 0);
+          })[0];
+          pickReason = 'is ready to step up to the next week';
+        }
+        var pickSt = summary.byStrand[pickKey];
+        if (pickSt) {
+          var pickWeek = Math.min(12, Math.max(1, (pickSt.sessions || 0) + 1));
+          var unmasteredWords = (Array.isArray(summary.wordsToOwn) ? summary.wordsToOwn : []).filter(function (w) { return !w.masteredLater; });
+          var extraStep = unmasteredWords.length
+            ? ('Then spend 5 minutes reviewing ' + countWord(unmasteredWords.length, 'word') + ' in My Words to Own.')
+            : 'Then spend 5 minutes reading one short passage aloud at a steady pace.';
+          var focusBox = el('div', 'today-focus-box');
+          focusBox.id = 'today-focus-box';
+          focusBox.setAttribute('data-today-focus', '1');
+          var focusText = el('div', 'today-focus-copy');
+          focusText.appendChild(el('span', 'today-focus-kicker', 'Today\u2019s 15-Minute Focus Plan'));
+          focusText.appendChild(el('p', 'today-focus-desc', pickSt.label + ' ' + pickReason + '. Spend 10 minutes on Week ' + pickWeek + '. ' + extraStep));
+          var growthWins = collectGrowthWins(summary);
+          if (growthWins.length) {
+            var winsBox = el('div', 'growth-wins-strip');
+            winsBox.setAttribute('data-growth-wins', '1');
+            winsBox.appendChild(el('strong', 'growth-wins-label', 'Recent Reading Wins: '));
+            winsBox.appendChild(doc.createTextNode(growthWins.join(' \u00b7 ')));
+            focusText.appendChild(winsBox);
+          }
+          focusBox.appendChild(focusText);
+          var focusActions = el('div', 'launchpad-tile-actions');
+          var focusGo = el('button', 'btn btn-primary btn-small', 'Start Today\u2019s #1 Focus');
+          focusGo.type = 'button';
+          focusGo.setAttribute('data-today-focus-go', pickKey);
+          focusGo.addEventListener('click', function () {
+            launchNextPractice(pickKey, summary);
+          });
+          focusActions.appendChild(focusGo);
+
+          var planBtn = el('button', 'btn btn-small', 'Download 1-Page Study Plan (.html)');
+          planBtn.type = 'button';
+          planBtn.setAttribute('data-download-study-plan', '1');
+          planBtn.addEventListener('click', function () {
+            downloadStudyPlan(summary, pickSt.label + ' (Week ' + pickWeek + '): ' + pickReason + '. ' + extraStep);
+          });
+          focusActions.appendChild(planBtn);
+
+          var packZipBtn = el('button', 'btn btn-small', 'Download My Next 3-Strand Pack (.zip)');
+          packZipBtn.type = 'button';
+          packZipBtn.setAttribute('data-download-personal-zip', '1');
+          packZipBtn.addEventListener('click', function () {
+            downloadPersonalizedPackZip(summary, pickSt.label + ' (Week ' + pickWeek + '): ' + pickReason + '. ' + extraStep, packZipBtn);
+          });
+          focusActions.appendChild(packZipBtn);
+          focusBox.appendChild(focusActions);
+          sec.appendChild(focusBox);
+        }
+      }
+    }
+
+    function renderPortfolio(summary) {
+      var sec = $('portfolio-section');
+      var toolsHost = $('portfolio-tools');
+      var wordsHost = $('portfolio-words');
+      var writingHost = $('portfolio-writing');
+      if (!sec || !toolsHost || !writingHost) return;
+      toolsHost.textContent = '';
+      writingHost.textContent = '';
+      if (wordsHost) {
+        wordsHost.textContent = '';
+        wordsHost.hidden = true;
+      }
+      var tools = (summary && Array.isArray(summary.helpfulTools)) ? summary.helpfulTools : [];
+      var words = (summary && Array.isArray(summary.wordsToOwn)) ? summary.wordsToOwn : [];
+      var writings = (summary && Array.isArray(summary.writtenPortfolio)) ? summary.writtenPortfolio : [];
+      if (!tools.length && !words.length && !writings.length) {
+        sec.hidden = true;
+        return;
+      }
+      sec.hidden = false;
+      if (tools.length) {
+        toolsHost.appendChild(el('span', 'portfolio-tools-label', 'Reading tools used: '));
+        tools.forEach(function (t) {
+          toolsHost.appendChild(el('span', 'portfolio-chip', t.label + ' (' + t.count + ')'));
+        });
+      }
+      if (wordsHost && words.length) {
+        wordsHost.hidden = false;
+        var masteredCnt = words.filter(function (w) { return w.masteredLater; }).length;
+        var wHead = el('div', 'portfolio-words-head');
+        wHead.appendChild(el('strong', '', 'My Words to Own (' + words.length + (masteredCnt ? (' \u00b7 ' + masteredCnt + ' mastered later') : '') + ')'));
+        var practiceWords = words.filter(function (w) { return !w.masteredLater; }).map(function (w) { return w.word; });
+        if (!practiceWords.length) practiceWords = words.map(function (w) { return w.word; });
+        var wActs = el('div', 'launchpad-tile-actions');
+        var wBtn = el('button', 'btn btn-small', 'Practice My Toughest Words');
+        wBtn.type = 'button';
+        wBtn.setAttribute('data-practice-my-words', '1');
+        wBtn.addEventListener('click', function () {
+          var handoff = win.AlloPacketHandoff || (typeof root !== 'undefined' && root.AlloPacketHandoff) || null;
+          var targetWords = practiceWords.slice(0, 12);
+          var fallbackHref = 'packets-morphology.html#words=' + encodeURIComponent(targetWords.join(','));
+          if (handoff && typeof handoff.redirectDraft === 'function') {
+            Promise.resolve(handoff.redirectDraft({
+              kind: 'morphology',
+              title: 'My Words to Own Practice',
+              zone: 'bridge',
+              words: targetWords,
+            }, 'packets-morphology.html')).catch(function () {
+              try { if (win && win.location) win.location.href = fallbackHref; } catch (_) {}
+            });
+          } else {
+            try { if (win && win.location) win.location.href = fallbackHref; } catch (_) {}
+          }
+        });
+        wActs.appendChild(wBtn);
+
+        var copyWBtn = el('button', 'btn btn-small', 'Copy Word List');
+        copyWBtn.type = 'button';
+        copyWBtn.setAttribute('data-copy-my-words', '1');
+        copyWBtn.addEventListener('click', function () {
+          var listTxt = 'My Words to Own:\n' + words.map(function (w) {
+            return '- ' + w.word + (w.masteredLater ? ' (mastered later)' : (' (review \u00b7 ' + w.misses + 'x)'));
+          }).join('\n');
+          var done = function () {
+            copyWBtn.textContent = 'Copied list';
+            say('Copied My Words to Own list.');
+            win.setTimeout(function () { copyWBtn.textContent = 'Copy Word List'; }, 2000);
+          };
+          try {
+            if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+              win.navigator.clipboard.writeText(listTxt).then(done, function () { say(listTxt); });
+            } else {
+              say(listTxt);
+            }
+          } catch (_) {
+            say(listTxt);
+          }
+        });
+        wActs.appendChild(copyWBtn);
+
+        var cardsBtn = el('button', 'btn btn-small', 'Print Flashcards (.html)');
+        cardsBtn.type = 'button';
+        cardsBtn.setAttribute('data-print-my-words-cards', '1');
+        cardsBtn.addEventListener('click', function () {
+          downloadMyWordsFlashcards(summary);
+        });
+        wActs.appendChild(cardsBtn);
+        wHead.appendChild(wActs);
+        wordsHost.appendChild(wHead);
+        var wList = el('div', 'portfolio-words-list');
+        words.forEach(function (w) {
+          var chip = el('span', 'word-own-chip' + (w.masteredLater ? ' is-mastered' : ''), w.word + (w.masteredLater ? ' (mastered later)' : (' (' + w.misses + 'x)')));
+          chip.setAttribute('data-word-own', w.word);
+          wList.appendChild(chip);
+        });
+        wordsHost.appendChild(wList);
+      }
+      if (writings.length) {
+        writings.forEach(function (w) {
+          var card = el('article', 'portfolio-entry');
+          card.setAttribute('data-portfolio-entry', '1');
+          var head = el('div', 'portfolio-entry-head');
+          head.appendChild(el('strong', '', w.title));
+          head.appendChild(el('span', 'portfolio-entry-date', w.dateLabel));
+          card.appendChild(head);
+          card.appendChild(el('p', 'portfolio-entry-text', '"' + w.text + '"'));
+          writingHost.appendChild(card);
+        });
+      }
+    }
+
+    function renderHistory(history) {
+      var host = $('history-host');
+      if (!host) return;
+      host.textContent = '';
+
+      var table = el('table', 'data data-cards');
+      var thead = el('thead');
+      var headRow = el('tr');
+      ['Date', 'Packet', 'Strand', 'First-try %', 'Minutes', 'Action'].forEach(function (label, idx) {
+        var th = el('th', idx === 5 ? 'no-print' : '', label);
+        th.setAttribute('scope', 'col');
+        headRow.appendChild(th);
+      });
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      var tbody = el('tbody');
+      history.forEach(function (row) {
+        var tr = el('tr');
+        tr.setAttribute('data-session-row', row.sessionId);
+
+        var tdDate = el('td', '', row.dateLabel);
+        tdDate.setAttribute('data-label', 'Date');
+
+        var thTitle = el('th', '', row.title);
+        thTitle.setAttribute('scope', 'row');
+
+        var tdStrand = el('td', '', row.strandLabel);
+        tdStrand.setAttribute('data-label', 'Strand');
+
+        var tdPct = el('td', 'num', row.firstTryPct !== null ? (row.firstTryPct + '%') : 'Completed');
+        tdPct.setAttribute('data-label', 'First-try %');
+
+        var tdMin = el('td', 'num', row.minutesLabel);
+        tdMin.setAttribute('data-label', 'Minutes');
+
+        var tdAct = el('td', 'no-print');
+        var rmBtn = el('button', 'btn btn-small row-remove', 'Remove');
+        rmBtn.type = 'button';
+        rmBtn.setAttribute('aria-label', 'Remove ' + row.title + ' from ' + row.dateLabel);
+        rmBtn.addEventListener('click', function () {
+          removeSessionById(row.sessionId);
+        });
+        tdAct.appendChild(rmBtn);
+
+        tr.appendChild(tdDate);
+        tr.appendChild(thTitle);
+        tr.appendChild(tdStrand);
+        tr.appendChild(tdPct);
+        tr.appendChild(tdMin);
+        tr.appendChild(tdAct);
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      host.appendChild(table);
+    }
+
+    function render() {
+      var hasData = state.sessions.length > 0;
+      var dashboard = $('dashboard');
+      var emptyGuide = $('empty-guide');
+      if (dashboard) dashboard.hidden = !hasData;
+      if (emptyGuide) emptyGuide.hidden = hasData;
+
+      var copyBox = $('copy-box');
+      if (copyBox) {
+        copyBox.hidden = true;
+        copyBox.textContent = '';
+      }
+      var copySaid = $('copy-said');
+      if (copySaid) copySaid.textContent = '';
+
+      if (!hasData) {
+        state.lastSummary = null;
+        return;
+      }
+
+      var summary = summarizeSessions(state.sessions, { weeklyGoalMin: state.weeklyGoalMin });
+      state.lastSummary = summary;
+      var sub = $('dashboard-sub');
+      if (sub) {
+        sub.textContent = countWord(summary.snapshot.sessionCount, 'session')
+          + ' loaded · ' + summary.snapshot.totalMinutesLabel + ' active reading time';
+      }
+      renderSnapshot(summary.snapshot);
+      renderLaunchpad(summary);
+      renderWeeklyGoal(summary.snapshot.weekly);
+      renderMilestones(summary.milestones);
+      renderPlacement(summary.snapshot.placement);
+      renderStrandCards(summary.strandList, summary);
+      renderPortfolio(summary);
+      renderHistory(summary.history);
+    }
+
+    async function handleFiles(fileList) {
+      var files = Array.prototype.slice.call(fileList || []).slice(0, MAX_FILES);
+      if (!files.length || state.busy) return { added: 0, skipped: 0 };
+      if (!reader || typeof reader.read !== 'function') {
+        showNotice(['Results reader did not load. Reload this page and try again.']);
+        return { added: 0, skipped: files.length };
+      }
+
+      state.busy = true;
+      var added = 0;
+      var duplicates = 0;
+      var problems = [];
+      try {
+        for (var i = 0; i < files.length; i++) {
+          var file = files[i];
+          var fileName = cleanText(file && file.name, 120) || ('file-' + (i + 1));
+          var rawText = '';
+          try {
+            rawText = await readFileText(file);
+          } catch (err) {
+            problems.push(fileName + ': ' + (err && err.message === 'too_big' ? 'This file is larger than 2 MB.' : 'Could not read this file.'));
+            continue;
+          }
+          var res = await reader.read(rawText, { name: fileName, lastModified: file && file.lastModified });
+          if (!res || !res.ok) {
+            problems.push(fileName + ': ' + ((res && res.why) || 'Not a reading results file.'));
+            continue;
+          }
+          var incoming = [];
+          if (Array.isArray(res.sessions) && res.sessions.length) {
+            incoming = res.sessions;
+          } else if (res.bundle && Array.isArray(res.bundle.sessions) && res.bundle.sessions.length) {
+            incoming = res.bundle.sessions;
+          }
+          incoming.forEach(function (sess) {
+            var compact = compactSession(sess);
+            if (!compact) return;
+            if (own(state.byId, compact.sessionId)) {
+              duplicates += 1;
+              return;
+            }
+            if (state.sessions.length >= MAX_STORED_SESSIONS) {
+              problems.push(fileName + ': Reached the limit of ' + MAX_STORED_SESSIONS + ' sessions on this page.');
+              return;
+            }
+            state.byId[compact.sessionId] = true;
+            state.sessions.push(compact);
+            added += 1;
+          });
+        }
+      } finally {
+        state.busy = false;
+      }
+
+      if (added > 0) {
+        persistIfOptedIn();
+      }
+
+      var notes = [];
+      if (duplicates > 0) {
+        notes.push(countWord(duplicates, 'already-loaded session') + ' skipped so nothing is double-counted.');
+      }
+      problems.slice(0, 6).forEach(function (p) { notes.push(p); });
+      showNotice(notes);
+
+      render();
+
+      var statusMsg = added > 0
+        ? ('Added ' + countWord(added, 'session') + '. Showing ' + countWord(state.sessions.length, 'session') + ' in your reading dashboard.')
+        : (notes.length ? notes[0] : 'No new sessions were added.');
+      say(statusMsg);
+      return { added: added, duplicates: duplicates, skipped: problems.length };
+    }
+
+    function openPicker() {
+      fileInput.value = '';
+      fileInput.click();
+    }
+
+    if (chooseBtn) chooseBtn.addEventListener('click', openPicker);
+    if (addMoreBtn) addMoreBtn.addEventListener('click', openPicker);
+
+    fileInput.addEventListener('change', function () {
+      if (fileInput.files && fileInput.files.length) {
+        handleFiles(fileInput.files);
+      }
+    });
+
+    // Drag and drop on the page
+    var dragDepth = 0;
+    var hasFiles = function (ev) {
+      var dt = ev && ev.dataTransfer;
+      if (!dt) return false;
+      if (dt.types && typeof dt.types.indexOf === 'function') return dt.types.indexOf('Files') >= 0;
+      if (dt.types && typeof dt.types.contains === 'function') return dt.types.contains('Files');
+      return !!(dt.files && dt.files.length);
+    };
+    var setOver = function (on) {
+      dropZone.classList.toggle('is-over', on);
+      var overlay = $('drop-over');
+      if (overlay) overlay.hidden = !(on && state.sessions.length > 0);
+    };
+    doc.addEventListener('dragenter', function (ev) {
+      if (!hasFiles(ev)) return;
+      ev.preventDefault();
+      dragDepth += 1;
+      setOver(true);
+    });
+    doc.addEventListener('dragover', function (ev) {
+      if (!hasFiles(ev)) return;
+      ev.preventDefault();
+      if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'copy';
+    });
+    doc.addEventListener('dragleave', function (ev) {
+      if (!hasFiles(ev)) return;
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (!dragDepth) setOver(false);
+    });
+    doc.addEventListener('drop', function (ev) {
+      if (!hasFiles(ev)) return;
+      ev.preventDefault();
+      dragDepth = 0;
+      setOver(false);
+      if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length) {
+        handleFiles(ev.dataTransfer.files);
+      }
+    });
+
+    // Opt-in local privacy controls
+    rememberBox.addEventListener('change', function () {
+      state.remember = !!rememberBox.checked;
+      var ps = $('privacy-said');
+      if (state.remember) {
+        persistIfOptedIn();
+        var msg = state.sessions.length
+          ? 'Saved compact progress summaries to this browser on this device only.'
+          : 'Turned on. Compact summaries will be saved in this browser once you add files.';
+        if (ps) ps.textContent = msg;
+        say(msg);
+      } else {
+        eraseStorageOnly();
+        var offMsg = 'Turned off. Removed saved summaries from this device; your results stay open in this tab until you close it.';
+        if (ps) ps.textContent = offMsg;
+        say(offMsg);
+      }
+    });
+
+    eraseBtn.addEventListener('click', function () {
+      eraseStorageOnly();
+      state.remember = false;
+      rememberBox.checked = false;
+      state.weeklyGoalMin = DEFAULT_WEEKLY_GOAL_MIN;
+      if (weeklyGoalSelect) weeklyGoalSelect.value = String(DEFAULT_WEEKLY_GOAL_MIN);
+      if (certNameInput) certNameInput.value = '';
+      var certSaid = $('certificate-said');
+      if (certSaid) certSaid.textContent = '';
+      state.sessions = [];
+      state.byId = Object.create(null);
+      state.lastSummary = null;
+      showNotice([]);
+      render();
+      var msg = 'Saved progress erased from this device and cleared from this tab.';
+      var ps = $('privacy-said');
+      if (ps) ps.textContent = msg;
+      say(msg);
+    });
+
+    if (weeklyGoalSelect) {
+      weeklyGoalSelect.addEventListener('change', function () {
+        state.weeklyGoalMin = normalizePresetGoal(weeklyGoalSelect.value);
+        persistIfOptedIn();
+        render();
+        say('Weekly reading goal updated to ' + state.weeklyGoalMin + ' minutes per week.');
+      });
+    }
+
+    function downloadStudyPlan(summary, focusLine) {
+      if (!summary || !summary.snapshot) return '';
+      var typedName = certNameInput ? cleanText(certNameInput.value, 60) : '';
+      var htmlOut = buildStudyPlanHtml(summary, {
+        studentName: typedName || summary.snapshot.learner || 'Self-Paced Reader',
+        focusLine: focusLine || '',
+      });
+      var dateStamp = (summary.history && summary.history[0] && summary.history[0].date) || new Date().toISOString().slice(0, 10);
+      var fileName = 'my-reading-study-plan-' + dateStamp.replace(/[^0-9-]/g, '') + '.html';
+      try {
+        if (typeof win.Blob === 'function' && win.URL && typeof win.URL.createObjectURL === 'function') {
+          var blob = new win.Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+          var url = win.URL.createObjectURL(blob);
+          var a = doc.createElement('a');
+          a.setAttribute('href', url);
+          a.setAttribute('download', fileName);
+          a.hidden = true;
+          doc.body.appendChild(a);
+          a.click();
+          doc.body.removeChild(a);
+          win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          say('Downloaded 1-page offline reading study plan.');
+        }
+      } catch (_) {}
+      return htmlOut;
+    }
+
+    function downloadMyWordsFlashcards(summary) {
+      if (!summary || !Array.isArray(summary.wordsToOwn) || !summary.wordsToOwn.length) return '';
+      var typedName = certNameInput ? cleanText(certNameInput.value, 60) : '';
+      var htmlOut = buildMyWordsFlashcardsHtml(summary, {
+        studentName: typedName || (summary.snapshot && summary.snapshot.learner) || 'Self-Paced Reader',
+      });
+      var dateStamp = (summary.history && summary.history[0] && summary.history[0].date) || new Date().toISOString().slice(0, 10);
+      var fileName = 'my-words-to-own-flashcards-' + dateStamp.replace(/[^0-9-]/g, '') + '.html';
+      try {
+        if (typeof win.Blob === 'function' && win.URL && typeof win.URL.createObjectURL === 'function') {
+          var blob = new win.Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+          var url = win.URL.createObjectURL(blob);
+          var a = doc.createElement('a');
+          a.setAttribute('href', url);
+          a.setAttribute('download', fileName);
+          a.hidden = true;
+          doc.body.appendChild(a);
+          a.click();
+          doc.body.removeChild(a);
+          win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          say('Downloaded printable My Words to Own flashcards.');
+        }
+      } catch (_) {}
+      return htmlOut;
+    }
+
+    var loadedScriptCache = Object.create(null);
+    function loadPackScriptOnce(src) {
+      if (loadedScriptCache[src]) return loadedScriptCache[src];
+      loadedScriptCache[src] = new Promise(function (resolve, reject) {
+        var existing = doc.querySelector('script[src="' + src + '"]');
+        if (existing) { resolve(); return; }
+        var sc = doc.createElement('script');
+        sc.src = src;
+        sc.async = false;
+        sc.onload = function () { resolve(); };
+        sc.onerror = function () { reject(new Error('Could not load ' + src)); };
+        doc.head.appendChild(sc);
+      });
+      return loadedScriptCache[src];
+    }
+
+    function downloadPersonalizedPackZip(summary, focusLine, triggerBtn) {
+      if (!summary || !summary.snapshot) return Promise.resolve('');
+      if (triggerBtn) triggerBtn.disabled = true;
+      say('Building your personalized 3-strand offline practice pack...');
+      var scripts = [
+        'packets_zip.js',
+        'word_sounds_take_home_loader.js',
+        'packets_morphology_bank.js',
+        'packet_morphology_builder.js',
+        'packets_grammar_bank.js',
+        'packet_grammar_builder.js',
+        'packet_maze_builder.js',
+        'packets_comp_passages.js',
+        'packet_comprehension_builder.js',
+      ];
+      return scripts.reduce(function (p, s) {
+        return p.then(function () { return loadPackScriptOnce(s); });
+      }, Promise.resolve()).then(function () {
+        return Promise.all([
+          loadPackScriptOnce('packets_gram_model_audio.js').catch(function () {}),
+          loadPackScriptOnce('packets_morph_context_audio.js').catch(function () {}),
+        ]);
+      }).then(function () {
+        var zipMod = win.AlloPacketZip;
+        var thLoader = win.AlloWordSoundsTakeHome;
+        var mBank = win.AlloMorphologyBank;
+        var mBuilder = win.AlloPacketMorphology;
+        var gBank = win.AlloGrammarBank;
+        var gBuilder = win.AlloPacketGrammar;
+        var cBank = win.AlloCompPassages;
+        var cBuilder = win.AlloPacketComprehension;
+        if (!zipMod || !thLoader || !mBank || !mBuilder || !gBank || !gBuilder || !cBank || !cBuilder) {
+          throw new Error('Practice builders are not available on this page.');
+        }
+        var plan = selectAdaptivePackTargets(summary, {
+          pathwayTrack: state.pathwayTrack,
+          morphBank: mBank,
+          gramBank: gBank,
+          compBank: cBank,
+        });
+        var typedName = certNameInput ? cleanText(certNameInput.value, 60) : '';
+        var studentLabel = typedName || (summary.snapshot && summary.snapshot.learner) || 'Self-Paced Reader';
+        var zip = zipMod.create();
+        zip.add('00_My_1-Page_Study_Plan.html', buildStudyPlanHtml(summary, { studentName: studentLabel, focusLine: focusLine || '' }));
+
+        var mBuilt = mBuilder.buildHtml({
+          bank: mBank,
+          loader: thLoader,
+          setId: plan.morphSetId,
+          mode: 'practice',
+          learner: studentLabel,
+        });
+        zip.add('01_word-study-practice.html', mBuilt.html);
+
+        var gBuilt = gBuilder.buildHtml({
+          bank: gBank,
+          loader: thLoader,
+          unitId: plan.gramUnitId,
+          mode: 'practice',
+          learner: studentLabel,
+        });
+        zip.add('02_grammar-syntax-practice.html', gBuilt.html);
+
+        var cBuilt = cBuilder.buildHtml({
+          bank: cBank,
+          morphBank: mBank,
+          loader: thLoader,
+          passageId: plan.compPassageId,
+          mode: 'practice',
+          includeReflect: true,
+          learner: studentLabel,
+        });
+        zip.add('03_guided-comprehension-practice.html', cBuilt.html);
+
+        if (Array.isArray(summary.wordsToOwn) && summary.wordsToOwn.length) {
+          zip.add('04_My_Words_Flashcards.html', buildMyWordsFlashcardsHtml(summary, { studentName: studentLabel }));
+        }
+
+        var parts = zip.finish();
+        var dateStamp = (summary.history && summary.history[0] && summary.history[0].date) || new Date().toISOString().slice(0, 10);
+        var fileName = 'my-personalized-3-strand-pack-' + dateStamp.replace(/[^0-9-]/g, '') + '.zip';
+        if (typeof win.Blob === 'function' && win.URL && typeof win.URL.createObjectURL === 'function') {
+          var blob = new win.Blob(parts, { type: 'application/zip' });
+          var url = win.URL.createObjectURL(blob);
+          var a = doc.createElement('a');
+          a.setAttribute('href', url);
+          a.setAttribute('download', fileName);
+          a.hidden = true;
+          doc.body.appendChild(a);
+          a.click();
+          doc.body.removeChild(a);
+          win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+        }
+        say('Downloaded your personalized 3-strand offline practice pack.');
+        return fileName;
+      }).catch(function (err) {
+        say('Could not build personalized pack right now: ' + cleanText(err && err.message, 120));
+        return '';
+      }).then(function (out) {
+        if (triggerBtn) triggerBtn.disabled = false;
+        return out;
+      });
+    }
+
+    function downloadCertificate() {
+      if (!state.sessions.length) return '';
+      var summary = state.lastSummary || summarizeSessions(state.sessions, { weeklyGoalMin: state.weeklyGoalMin });
+      var typedName = certNameInput ? cleanText(certNameInput.value, 60) : '';
+      var certHtml = buildCertificateHtml(summary, {
+        studentName: typedName || summary.snapshot.learner || 'Self-Paced Reader',
+        weeklyGoalMin: state.weeklyGoalMin,
+        weekly: summary.snapshot.weekly,
+      });
+      var dateStamp = (summary.history[0] && summary.history[0].date) || new Date().toISOString().slice(0, 10);
+      var fileName = 'reading-progress-certificate-' + dateStamp.replace(/[^0-9-]/g, '') + '.html';
+      try {
+        if (typeof win.Blob === 'function' && win.URL && typeof win.URL.createObjectURL === 'function') {
+          var blob = new win.Blob([certHtml], { type: 'text/html;charset=utf-8' });
+          var url = win.URL.createObjectURL(blob);
+          var a = doc.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          a.hidden = true;
+          doc.body.appendChild(a);
+          a.click();
+          a.remove();
+          win.setTimeout(function () {
+            try { win.URL.revokeObjectURL(url); } catch (_) {}
+          }, 15000);
+        }
+      } catch (_) {}
+      var certMsg = 'Prepared printable certificate file (' + fileName + '). Open it anytime offline to print or save as PDF.';
+      var certSaid = $('certificate-said');
+      if (certSaid) certSaid.textContent = certMsg;
+      say(certMsg);
+      return certHtml;
+    }
+
+    if (downloadCertBtn) {
+      downloadCertBtn.addEventListener('click', downloadCertificate);
+    }
+
+    // Copy plain-text summary (with read-only textarea fallback)
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        if (!state.sessions.length) return;
+        var textOut = buildPlainTextSummary(summarizeSessions(state.sessions));
+        var copySaid = $('copy-said');
+        var copyBox = $('copy-box');
+        var showFallback = function () {
+          if (!copyBox) return;
+          copyBox.textContent = '';
+          var area = el('textarea', 'copy-summary-box');
+          area.readOnly = true;
+          area.rows = Math.min(14, Math.max(5, textOut.split('\n').length));
+          area.setAttribute('aria-label', 'Plain-text reading progress summary to copy');
+          area.value = textOut;
+          copyBox.appendChild(area);
+          copyBox.hidden = false;
+          var msg = 'Select and copy your plain-text summary below to share with a teacher or parent.';
+          if (copySaid) copySaid.textContent = msg;
+          say(msg);
+          if (area.focus) area.focus();
+          if (area.select) area.select();
+        };
+        if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+          try {
+            win.navigator.clipboard.writeText(textOut).then(
+              function () {
+                var msg = 'Copied your plain-text reading summary to the clipboard.';
+                if (copySaid) copySaid.textContent = msg;
+                say(msg);
+              },
+              showFallback
+            );
+            return;
+          } catch (_) {}
+        }
+        showFallback();
+      });
+    }
+
+    if (printBtn) {
+      printBtn.addEventListener('click', function () {
+        try {
+          if (typeof win.print === 'function') win.print();
+        } catch (_) {}
+      });
+    }
+
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-band-pick]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var nextBand = btn.getAttribute('data-band-pick') === 'ms' ? 'ms' : 'hs';
+        if (activeBand === nextBand) return;
+        activeBand = nextBand;
+        syncBandButtons();
+        say(activeBand === 'ms' ? 'Switched pathway bundles to Middle School Track.' : 'Switched pathway bundles to High School Track.');
+      });
+    });
+
+    restoreIfSaved();
+    render();
+
+    return {
+      handleFiles: handleFiles,
+      render: render,
+      getSessions: function () { return state.sessions.slice(); },
+      isRemembering: function () { return !!state.remember; },
+      getWeeklyGoalMin: function () { return state.weeklyGoalMin; },
+      getLastSummary: function () { return state.lastSummary; },
+      downloadCertificate: downloadCertificate,
+    };
+  }
+
+  function selectAdaptivePackTargets(summary, opts) {
+    var sum = summary && typeof summary === 'object' ? summary : {};
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var bySt = sum.byStrand || {};
+    var isMiddle = o.pathwayTrack === 'path_68_reading';
+
+    var pickTier = function (st) {
+      if (!st || st.items === 0) return 'builder';
+      var kind = st.recommendation && st.recommendation.kind;
+      if (kind === 'reteach' || (st.firstTryPct !== null && st.firstTryPct < 65)) return 'bridge';
+      if (kind === 'advance' || (st.firstTryPct !== null && st.firstTryPct >= 85)) return 'advanced';
+      return 'builder';
+    };
+
+    var wsTier = pickTier(bySt.word_study_morphology);
+    var grTier = pickTier(bySt.grammar_syntax);
+    var cpTier = pickTier(bySt.comprehension_strategy);
+    var wsSess = (bySt.word_study_morphology && bySt.word_study_morphology.sessions) || 0;
+    var grSess = (bySt.grammar_syntax && bySt.grammar_syntax.sessions) || 0;
+    var cpSess = (bySt.comprehension_strategy && bySt.comprehension_strategy.sessions) || 0;
+
+    var morphSets = (o.morphBank && Array.isArray(o.morphBank.WORD_SETS)) ? o.morphBank.WORD_SETS : [];
+    var morphPool = morphSets.filter(function (s) { return String(s.zone || '').toLowerCase() === wsTier; });
+    if (!morphPool.length) morphPool = morphSets;
+    var morphSet = morphPool.length ? morphPool[wsSess % morphPool.length] : null;
+
+    var gramUnits = (o.gramBank && Array.isArray(o.gramBank.UNITS)) ? o.gramBank.UNITS : [];
+    var gramPool = gramUnits.filter(function (u) { return String(u.zone || '').toLowerCase() === grTier; });
+    if (!gramPool.length) gramPool = gramUnits;
+    var gramUnit = gramPool.length ? gramPool[grSess % gramPool.length] : null;
+
+    var passages = (o.compBank && Array.isArray(o.compBank.PASSAGES)) ? o.compBank.PASSAGES : [];
+    var targetCompZone = cpTier === 'bridge' ? 'hilo' : (isMiddle ? 'ms' : (cpTier === 'advanced' ? 'hs' : 'ms'));
+    var compPool = passages.filter(function (p) { return p.zone === targetCompZone; });
+    if (!compPool.length) compPool = passages;
+    var compPassage = compPool.length ? compPool[cpSess % compPool.length] : null;
+
+    return {
+      morphTier: wsTier,
+      gramTier: grTier,
+      compTier: cpTier,
+      morphSetId: (morphSet && morphSet.id) || (wsTier === 'bridge' ? 'morph_z1_vccv' : (wsTier === 'advanced' ? 'morph_z3_greek_roots' : 'morph_z2_prefixes')),
+      gramUnitId: (gramUnit && gramUnit.id) || 'gram_z1_complete',
+      compPassageId: (compPassage && compPassage.id) || 'comp_hs_urban_canopy',
+    };
+  }
+
+  function collectGrowthWins(summary) {
+    var sum = summary && typeof summary === 'object' ? summary : null;
+    if (!sum) return [];
+    var wins = [];
+    (Array.isArray(sum.strandList) ? sum.strandList : []).forEach(function (st) {
+      var pts = Array.isArray(st && st.trend) ? st.trend : [];
+      if (pts.length >= 2 && typeof st.trendDelta === 'number' && st.trendDelta > 0) {
+        wins.push(st.label + ' climbed +' + st.trendDelta + ' pts (' + pts[0].pct + '% \u2192 ' + pts[pts.length - 1].pct + '% across ' + pts.length + ' sessions).');
+      }
+    });
+    var masteredWords = (Array.isArray(sum.wordsToOwn) ? sum.wordsToOwn : []).filter(function (w) { return !!w.masteredLater; });
+    if (masteredWords.length) {
+      wins.push('Mastered ' + countWord(masteredWords.length, 'tricky word') + ' from My Words to Own on later practice.');
+    }
+    var cerList = Array.isArray(sum.writtenPortfolio) ? sum.writtenPortfolio : [];
+    if (cerList.length) {
+      wins.push('Drafted ' + countWord(cerList.length, 'text-cited CER response') + ' in your portfolio.');
+    }
+    return wins.slice(0, 3);
+  }
+
+  function buildStudyPlanHtml(summary, opts) {
+    var sum = summary && typeof summary === 'object' ? summary : null;
+    if (!sum || !sum.snapshot) return '';
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var who = cleanText(o.studentName || sum.snapshot.learner || 'Self-Paced Reader', 60);
+    var esc = function (v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var snap = sum.snapshot;
+    var strandRows = (Array.isArray(sum.strandList) ? sum.strandList : []).map(function (st) {
+      var pct = st.firstTryPct !== null ? Math.max(0, Math.min(100, st.firstTryPct)) : 0;
+      var acc = st.firstTryPct !== null ? (st.firstTryPct + '% (' + st.firstTry + '/' + st.items + ')') : 'Not started yet';
+      var wk = Math.min(12, Math.max(1, (st.sessions || 0) + 1));
+      return '<div class="card">'
+        + '<div class="row"><strong>' + esc(st.label) + '</strong><span>' + esc(acc) + '</span></div>'
+        + '<div class="bar"><div class="fill" style="width:' + pct + '%"></div></div>'
+        + '<p class="meta">Current step: Week ' + wk + ' &middot; ' + esc(st.recommendation ? st.recommendation.badge : '') + '</p>'
+        + '</div>';
+    }).join('');
+    var words = Array.isArray(sum.wordsToOwn) ? sum.wordsToOwn.slice(0, 12) : [];
+    var wordsHtml = words.length
+      ? ('<section class="sec"><h2>My Words to Own (Practice Checklist)</h2><p>'
+        + words.map(function (w) { return '<span class="pill">' + (w.masteredLater ? '[Done] ' : '[ ] ') + esc(w.word) + '</span>'; }).join(' ')
+        + '</p></section>')
+      : '';
+    var tools = Array.isArray(sum.helpfulTools) ? sum.helpfulTools.slice(0, 8) : [];
+    var toolsHtml = tools.length
+      ? ('<section class="sec"><h2>Reading Tools I Used</h2><p>'
+        + tools.map(function (t) { return '<span class="pill">' + esc(t.label + ' (' + t.count + ')') + '</span>'; }).join(' ')
+        + '</p></section>')
+      : '';
+    var writings = Array.isArray(sum.writtenPortfolio) ? sum.writtenPortfolio.slice(-2) : [];
+    var cerHtml = writings.length
+      ? ('<section class="sec"><h2>Recent Written Synthesis Samples</h2>'
+        + writings.map(function (w) { return '<blockquote><strong>' + esc(w.title) + ':</strong> &ldquo;' + esc(w.text) + '&rdquo;</blockquote>'; }).join('')
+        + '</section>')
+      : '';
+    var focusHtml = o.focusLine
+      ? ('<section class="sec focus"><h2>My 15-Minute Focus Plan</h2><p>' + esc(o.focusLine) + '</p></section>')
+      : '';
+    var winsList = collectGrowthWins(sum);
+    var winsHtml = winsList.length
+      ? ('<section class="sec wins"><h2>My Recent Reading Wins</h2><ul>'
+        + winsList.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('')
+        + '</ul></section>')
+      : '';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<meta http-equiv="Content-Security-Policy" content="' + CERT_CSP + '">'
+      + '<title>My 1-Page Reading Study Plan — ' + esc(who) + '</title>'
+      + '<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111827;background:#fff;margin:0;padding:24px;line-height:1.45}'
+      + '.wrap{max-width:760px;margin:0 auto}h1{margin:0 0 4px;font-size:22px}.sub{margin:0 0 14px;color:#4b5563;font-size:14px}'
+      + '.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.card{border:1.5px solid #cbd5e1;border-radius:10px;padding:12px}'
+      + '.row{display:flex;justify-content:space-between;gap:8px;font-size:14px}.bar{height:10px;background:#e5e7eb;border-radius:999px;margin:8px 0;overflow:hidden}'
+      + '.fill{height:100%;background:#1d4ed8}.meta{margin:4px 0 0;font-size:13px;color:#374151}.sec{margin-top:16px;padding-top:12px;border-top:1px solid #e5e7eb}'
+      + '.focus{background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:12px 14px;border-top:1.5px solid #93c5fd}'
+      + '.wins{background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:10px;padding:12px 14px;border-top:1.5px solid #6ee7b7}.wins ul{margin:4px 0 0;padding-left:18px;font-size:13px}'
+      + 'h2{margin:0 0 6px;font-size:15px}.pill{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border:1px solid #94a3b8;border-radius:999px;font-size:12px;font-weight:600}'
+      + 'blockquote{margin:6px 0;padding:8px 12px;border-left:4px solid #1d4ed8;background:#f8fafc;font-size:13px}'
+      + '.foot{margin-top:18px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:12px;color:#4b5563}'
+      + '@media print{body{padding:0}.card,.sec,blockquote{break-inside:avoid}}</style></head><body><div class="wrap">'
+      + '<h1>My Reading Study Plan &mdash; ' + esc(who) + '</h1>'
+      + '<p class="sub">' + esc(countWord(snap.sessionCount, 'session')) + ' &middot; ' + esc(snap.totalMinutesLabel) + ' active reading time &middot; ' + esc(countWord(snap.distinctDays, 'practice day')) + '</p>'
+      + '<div class="grid">' + strandRows + '</div>'
+      + winsHtml + focusHtml + wordsHtml + toolsHtml + cerHtml
+      + '<p class="foot">Informal self-paced practice summary generated locally in your browser (zero accounts, no AI, no uploads).</p>'
+      + '</div></body></html>';
+  }
+
+  function buildMyWordsFlashcardsHtml(summary, opts) {
+    var sum = summary && typeof summary === 'object' ? summary : null;
+    var words = sum && Array.isArray(sum.wordsToOwn) ? sum.wordsToOwn.slice(0, 16) : [];
+    if (!words.length) return '';
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var who = cleanText(o.studentName || (sum.snapshot && sum.snapshot.learner) || 'Self-Paced Reader', 60);
+    var esc = function (v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var cardsHtml = words.map(function (w) {
+      var badge = w.masteredLater ? 'Mastered later' : ('Review focus (' + (w.misses || 1) + 'x)');
+      return '<article class="card">'
+        + '<div class="head"><h2 class="word">' + esc(w.word) + '</h2><span class="tag' + (w.masteredLater ? ' done' : '') + '">' + esc(badge) + '</span></div>'
+        + '<p class="prompt"><strong>Peel the word parts:</strong> [ Prefix: _________ ] + [ Root/Base: _____________ ] + [ Suffix: _________ ]</p>'
+        + '<p class="prompt"><strong>My meaning cue or sentence:</strong></p>'
+        + '<div class="line"></div><div class="line"></div>'
+        + '</article>';
+    }).join('');
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<meta http-equiv="Content-Security-Policy" content="' + CERT_CSP + '">'
+      + '<title>My Words to Own — Printable Study Flashcards (' + esc(who) + ')</title>'
+      + '<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111827;background:#fff;margin:0;padding:22px;line-height:1.4}'
+      + '.wrap{max-width:820px;margin:0 auto}h1{margin:0 0 4px;font-size:20px}.sub{margin:0 0 14px;color:#4b5563;font-size:13px}'
+      + '.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}'
+      + '.card{border:2px dashed #64748b;border-radius:10px;padding:12px 14px;break-inside:avoid}'
+      + '.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}'
+      + '.word{margin:0;font-size:20px;font-weight:800;letter-spacing:.01em}'
+      + '.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#eff6ff;color:#1e3a8a;border:1px solid #93c5fd}'
+      + '.tag.done{background:#ecfdf5;color:#065f46;border-color:#6ee7b7}'
+      + '.prompt{margin:6px 0 4px;font-size:12px;color:#334155}'
+      + '.line{height:22px;border-bottom:1px solid #94a3b8;margin-bottom:4px}'
+      + '.foot{margin-top:16px;font-size:11px;color:#4b5563}'
+      + '@media print{body{padding:0}.grid{grid-template-columns:1fr 1fr}}</style></head><body><div class="wrap">'
+      + '<h1>My Words to Own &mdash; Printable Study Flashcards</h1>'
+      + '<p class="sub">' + esc(who) + ' &middot; Cut along the dashed lines and practice peeling each word into prefix + root + suffix.</p>'
+      + '<div class="grid">' + cardsHtml + '</div>'
+      + '<p class="foot">Offline study sheet generated locally in your browser (zero accounts, no AI, no uploads).</p>'
+      + '</div></body></html>';
+  }
+
+  var api = {
+    VERSION: VERSION,
+    STORAGE_KEY: STORAGE_KEY,
+    WEEKLY_GOAL_OPTIONS: WEEKLY_GOAL_OPTIONS.slice(),
+    DEFAULT_WEEKLY_GOAL_MIN: DEFAULT_WEEKLY_GOAL_MIN,
+    CERT_CSP: CERT_CSP,
+    STRAND_ORDER: STRAND_ORDER.slice(),
+    STRAND_DEFS: STRAND_DEFS,
+    TRACK_LABELS: TRACK_LABELS,
+    parseSupportsMap: parseSupportsMap,
+    classifyItemStrand: classifyItemStrand,
+    analyzePlacement: analyzePlacement,
+    recommendNextStep: recommendNextStep,
+    computeWeeklyMinutes: computeWeeklyMinutes,
+    detectMilestones: detectMilestones,
+    buildCertificateHtml: buildCertificateHtml,
+    selectAdaptivePackTargets: selectAdaptivePackTargets,
+    collectGrowthWins: collectGrowthWins,
+    buildStudyPlanHtml: buildStudyPlanHtml,
+    buildMyWordsFlashcardsHtml: buildMyWordsFlashcardsHtml,
+    buildNextPracticeDraft: buildNextPracticeDraft,
+    summarizeSessions: summarizeSessions,
+    compactSession: compactSession,
+    buildPlainTextSummary: buildPlainTextSummary,
+    formatMinutes: formatMinutes,
+    initPage: initPage,
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root && (typeof root === 'object' || typeof root === 'function')) root.AlloPacketMyProgress = api;
+
+  if (typeof document !== 'undefined' && typeof window !== 'undefined') {
+    var booted = false;
+    var boot = function () {
+      if (booted) return;
+      booted = true;
+      var ctrl = initPage(document, window);
+      if (ctrl) api._controller = ctrl;
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot, { once: true });
+    } else {
+      boot();
+    }
+  }
+})((typeof window === 'object' && window !== null) ? window
+  : ((typeof globalThis === 'object' && globalThis !== null) ? globalThis
+    : ((typeof self === 'object' && self !== null) ? self : null)));

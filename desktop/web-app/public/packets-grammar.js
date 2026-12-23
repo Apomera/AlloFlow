@@ -1,0 +1,671 @@
+// Maker UI for packets-grammar.html (Grammar & Academic Syntax Student Packet Maker).
+// Zero AI, zero accounts, zero network, pure DOM (zero raw markup sinks).
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'alloflow-packets-grammar/1';
+  var TRY_PAGE = 'packets-try.html';
+  var MAX_STUDENTS = 40;
+  var doc = document;
+  var $ = function (id) { return doc.getElementById(id); };
+  var el = function (tag, cls, text) {
+    var n = doc.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  var setText = function (id, text) { var n = $(id); if (n) n.textContent = text; };
+  var show = function (id, on) { var n = $(id); if (n) n.hidden = !on; };
+
+  var bank = window.AlloGrammarBank;
+  var builder = window.AlloPacketGrammar;
+  var loader = window.AlloWordSoundsTakeHome;
+  var bilingualMod = window.AlloPacketStationBilingual || null;
+
+  var FORMAT_BOX_IDS = ['fmt-spot', 'fmt-clause', 'fmt-choice', 'fmt-sort', 'fmt-para', 'fmt-clause-tag'];
+
+  var state = {
+    semesterFilter: 'all',
+    zoneFilter: 'all',
+    unitId: (bank && bank.UNITS[0] && bank.UNITS[0].id) || 'gram_z1_pos',
+    customText: '',
+    mode: 'practice',
+    form: 'Form A',
+    formats: ['gram_spot', 'gram_clause_build', 'gram_choice', 'gram_sort', 'gram_paragraph_edit', 'gram_clause_tag'],
+    itemCount: 12,
+    readAloud: true,
+    homeLanguages: [],
+    stationMode: false,
+    qrPublicKey: '',
+    title: '',
+  };
+
+  var step = 1;
+  var built = null;
+  var previewSession = null;
+  var lastWritingAnalysis = null;
+
+  function safeParse(raw) {
+    try {
+      return JSON.parse(raw, function (k, v) {
+        return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+      });
+    } catch (_) { return null; }
+  }
+
+  function loadSaved() {
+    try {
+      var raw = window.localStorage && window.localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var obj = safeParse(raw);
+      if (!obj || typeof obj !== 'object') return;
+      if (typeof obj.semesterFilter === 'string' && /^(all|1|2)$/.test(obj.semesterFilter)) state.semesterFilter = obj.semesterFilter;
+      if (typeof obj.zoneFilter === 'string' && /^(all|bridge|builder|advanced)$/.test(obj.zoneFilter)) state.zoneFilter = obj.zoneFilter;
+      if (typeof obj.unitId === 'string' && bank && bank.getUnit(obj.unitId)) state.unitId = obj.unitId;
+      if (typeof obj.customText === 'string') state.customText = obj.customText.slice(0, 3000);
+      if (obj.mode === 'probe' || obj.mode === 'practice') state.mode = obj.mode;
+      if (typeof obj.form === 'string' && obj.form.trim()) state.form = obj.form.slice(0, 40);
+      if (Array.isArray(obj.formats) && obj.formats.length) state.formats = obj.formats.slice();
+      if (Number(obj.itemCount) >= 3) state.itemCount = Math.min(15, Math.floor(Number(obj.itemCount)));
+      if (typeof obj.readAloud === 'boolean') state.readAloud = obj.readAloud;
+      if (Array.isArray(obj.homeLanguages)) state.homeLanguages = obj.homeLanguages.slice(0, 8);
+      if (typeof obj.stationMode === 'boolean') state.stationMode = obj.stationMode;
+      if (typeof obj.qrPublicKey === 'string') state.qrPublicKey = obj.qrPublicKey.slice(0, 120);
+      if (typeof obj.title === 'string') state.title = obj.title.slice(0, 80);
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try { if (window.localStorage) window.localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function showHandoffBanner(msg) {
+    var text = String(msg || '').trim();
+    if (!text) return;
+    var step1 = $('step-1');
+    if (step1) {
+      var box = $('handoff-note');
+      if (!box) {
+        box = el('div', 'note');
+        box.id = 'handoff-note';
+        box.setAttribute('role', 'status');
+        box.setAttribute('aria-live', 'polite');
+        box.setAttribute('data-handoff-note', '1');
+        var firstBlock = step1.querySelector('.block');
+        if (firstBlock) step1.insertBefore(box, firstBlock);
+        else step1.appendChild(box);
+      }
+      box.textContent = text;
+      box.hidden = false;
+    }
+  }
+
+  function matchUnitFromMissed(missedItems, zone) {
+    if (!bank || !Array.isArray(missedItems) || !missedItems.length) return null;
+    var needles = missedItems
+      .map(function (m) { return String(m == null ? '' : m).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); })
+      .filter(function (s) { return s.length >= 3; });
+    if (!needles.length) return null;
+    var pools = [bank.getUnitsByZone(zone), bank.UNITS];
+    for (var pi = 0; pi < pools.length; pi++) {
+      var list = pools[pi] || [];
+      for (var ni = 0; ni < needles.length; ni++) {
+        var needle = needles[ni];
+        for (var ui = 0; ui < list.length; ui++) {
+          var u = list[ui];
+          var hay = (String(u.id || '') + ' ' + String(u.title || '') + ' ' + String(u.skillLabel || '') + ' ' + String(u.summary || ''))
+            .toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+          if (hay.indexOf(needle) >= 0) return u;
+        }
+      }
+    }
+    return null;
+  }
+
+  function applyHandoffDraft(draft) {
+    if (!draft || typeof draft !== 'object' || draft.kind !== 'grammar') return false;
+    var band = String(draft.recommendationBand || '').trim().toLowerCase();
+    var targetZone = /^(bridge|builder|advanced)$/.test(String(draft.zone || ''))
+      ? String(draft.zone)
+      : (band === 'reteach' ? 'bridge' : (band === 'advance' ? 'advanced' : 'builder'));
+    state.zoneFilter = targetZone;
+    state.semesterFilter = 'all';
+    state.mode = 'practice';
+    state.customText = '';
+    if ($('f-custom-gram')) $('f-custom-gram').value = '';
+
+    var pickedUnit = null;
+    if (draft.unitId && bank && bank.getUnit(draft.unitId)) {
+      pickedUnit = bank.getUnit(draft.unitId);
+    } else {
+      pickedUnit = matchUnitFromMissed(draft.missedItems, targetZone);
+    }
+    if (!pickedUnit && bank) {
+      var zList = bank.getUnitsByZone(targetZone);
+      if (zList && zList.length) pickedUnit = zList[0];
+    }
+    if (pickedUnit) {
+      state.unitId = pickedUnit.id;
+      if (pickedUnit.zone && state.zoneFilter !== pickedUnit.zone) {
+        state.zoneFilter = pickedUnit.zone;
+      }
+    }
+    if (typeof draft.title === 'string' && draft.title.trim()) {
+      state.title = draft.title.trim().slice(0, 80);
+    }
+    saveState();
+    syncUi();
+    var label = pickedUnit ? pickedUnit.title : targetZone;
+    showHandoffBanner('Loaded recommended grammar practice from My Reading Progress (' + label + ').');
+    return true;
+  }
+
+  function consumeIncomingDraft() {
+    var rawHash = String((window.location && window.location.hash) || '').replace(/^#/, '');
+    if (rawHash !== 'import-draft') return;
+    var handoff = window.AlloPacketHandoff;
+    var readerFn = handoff && typeof handoff.takeDraft === 'function'
+      ? handoff.takeDraft
+      : (handoff && typeof handoff.consumeDraft === 'function' ? handoff.consumeDraft : null);
+    if (!readerFn) return;
+    try {
+      Promise.resolve(readerFn.call(handoff)).then(function (draft) {
+        if (applyHandoffDraft(draft)) {
+          try {
+            if (window.history && typeof window.history.replaceState === 'function') {
+              window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+          } catch (_) {}
+        }
+      }).catch(function () {});
+    } catch (_) {}
+  }
+
+  function applyHash() {
+    var raw = String((window.location && window.location.hash) || '').replace(/^#/, '');
+    if (!raw || raw === 'import-draft') return;
+    if (raw === 'check-mode') { state.mode = 'probe'; return; }
+    if (raw === 'practice-mode') { state.mode = 'practice'; return; }
+    var params = {};
+    raw.split('&').forEach(function (pair) {
+      var eq = pair.indexOf('=');
+      if (eq > 0) params[pair.slice(0, eq)] = decodeURIComponent(pair.slice(eq + 1));
+    });
+    if (params.semester && /^(1|2|all)$/.test(params.semester)) {
+      state.semesterFilter = params.semester;
+    }
+    if (params.unit && bank && bank.getUnit(params.unit)) state.unitId = params.unit;
+    if (params.zone && /^(bridge|builder|advanced)$/.test(params.zone)) {
+      state.zoneFilter = params.zone;
+    }
+    if (!params.unit && bank && typeof bank.filterUnits === 'function' && (params.zone || params.semester)) {
+      var list = bank.filterUnits({ zone: state.zoneFilter, semester: state.semesterFilter });
+      if (list && list.length) state.unitId = list[0].id;
+    }
+    if (params.mode === 'probe' || params.mode === 'check') state.mode = 'probe';
+    if (params.mode === 'practice') state.mode = 'practice';
+    if (params.title) state.title = String(params.title).slice(0, 80);
+  }
+
+  function fileSize(bytes) {
+    return bytes >= 1e6 ? (bytes / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1000)) + ' KB';
+  }
+
+  function usingCustom() {
+    return !!(state.customText.trim() && bank && bank.parseCustomLines(state.customText).length);
+  }
+
+  function syncFilterButtons() {
+    Array.prototype.forEach.call(doc.querySelectorAll('#semester-filters button'), function (b) {
+      b.setAttribute('aria-pressed', (b.getAttribute('data-semester') || 'all') === state.semesterFilter ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(doc.querySelectorAll('#zone-filters button'), function (b) {
+      b.setAttribute('aria-pressed', (b.getAttribute('data-zone') || 'all') === state.zoneFilter ? 'true' : 'false');
+    });
+  }
+
+  function renderUnits() {
+    var host = $('unit-list');
+    if (!host || !bank) return;
+    host.textContent = '';
+    syncFilterButtons();
+    var zoneLabel = { bridge: 'Core Foundations', builder: 'Expanding & Combining', advanced: 'Academic Syntax' };
+    var list = typeof bank.filterUnits === 'function'
+      ? bank.filterUnits({ zone: state.zoneFilter, semester: state.semesterFilter })
+      : bank.getUnitsByZone(state.zoneFilter);
+    list.forEach(function (u) {
+      var card = el('button', 'template-card');
+      card.type = 'button';
+      card.setAttribute('data-unit-id', u.id);
+      card.setAttribute('aria-pressed', u.id === state.unitId && !usingCustom() ? 'true' : 'false');
+      var meta = el('div', 'template-meta');
+      meta.appendChild(el('span', 'template-tag template-tag-sem', 'Semester ' + (u.semester || 1)));
+      meta.appendChild(el('span', 'template-tag', zoneLabel[u.zone] || u.zone));
+      meta.appendChild(el('span', 'template-tag', u.items.length + ' items'));
+      card.appendChild(meta);
+      card.appendChild(el('span', 'template-name', u.title));
+      card.appendChild(el('span', 'template-summary', u.summary || ''));
+      card.addEventListener('click', function () {
+        state.unitId = u.id;
+        state.customText = '';
+        if ($('f-custom-gram')) $('f-custom-gram').value = '';
+        state.title = '';
+        saveState();
+        renderUnits();
+        syncCustomStatus();
+      });
+      host.appendChild(card);
+    });
+  }
+
+  function appendCustomGramLine(line) {
+    var cur = String(state.customText || '').trim();
+    state.customText = (cur ? (cur + '\n' + line) : line).slice(0, 3000);
+    if ($('f-custom-gram')) $('f-custom-gram').value = state.customText;
+    saveState();
+    syncCustomStatus();
+    renderUnits();
+  }
+
+  function syncDraftScaffolder() {
+    var raw = String(($('f-draft-writing') && $('f-draft-writing').value) || '').trim();
+    if (!raw || !builder || typeof builder.analyzeCustomGrammarText !== 'function') {
+      lastWritingAnalysis = null;
+      show('gram-scaffolder', false);
+      return;
+    }
+    var analysis = builder.analyzeCustomGrammarText(raw);
+    lastWritingAnalysis = analysis;
+    show('gram-scaffolder', analysis.sentenceCount > 0);
+    setText('gram-scaffolder-stats',
+      analysis.sentenceCount + ' sentence' + (analysis.sentenceCount === 1 ? '' : 's') +
+      ' \u00b7 ' + analysis.wordCount + ' words \u00b7 ' +
+      analysis.starterLines.length + ' ready revision starter' + (analysis.starterLines.length === 1 ? '' : 's') + '.'
+    );
+    var host = $('gram-scaffolder-chips');
+    if (host) {
+      host.textContent = '';
+      analysis.findings.forEach(function (f) {
+        host.appendChild(el('span', 'scaffolder-chip', f.label));
+      });
+    }
+  }
+
+  function syncCustomStatus() {
+    var parsed = state.customText.trim() && bank ? bank.parseCustomLines(state.customText) : [];
+    setText('custom-now', parsed.length ? (parsed.length + ' custom items') : 'Using curated unit');
+    setText('custom-status', parsed.length ? (parsed.length + ' valid custom revision items ready.') : (state.customText.trim() ? 'Use pipe-separated format: Prompt | Draft | Correct | Wrong 1 | Wrong 2 | Rule tip' : ''));
+  }
+
+  function renderItemPreview() {
+    var host = $('item-preview');
+    if (!host || !bank) return;
+    host.textContent = '';
+    var items = usingCustom()
+      ? bank.parseCustomLines(state.customText)
+      : ((bank.getUnit(state.unitId) && bank.getUnit(state.unitId).items) || []).filter(function (it) {
+        return state.formats.indexOf(it.type) >= 0;
+      }).slice(0, state.itemCount);
+    var typeLabels = {
+      gram_spot: 'Spot & Fix',
+      gram_clause_build: 'Clause Builder',
+      gram_choice: 'Revision Choice',
+      gram_sort: 'Structure Sort',
+      gram_paragraph_edit: 'Paragraph Editing',
+      gram_clause_tag: 'Visual Clause Tagging',
+    };
+    items.forEach(function (it, idx) {
+      var li = el('li', 'item-preview-row');
+      li.appendChild(el('span', 'item-preview-tag', (idx + 1) + '. ' + (typeLabels[it.type] || it.type)));
+      var txt = it.type === 'gram_spot'
+        ? it.segments.join(' ')
+        : it.type === 'gram_paragraph_edit'
+          ? (Array.isArray(it.sentences) && it.sentences.length ? it.sentences.join(' ') : (it.segments || []).join(' '))
+          : it.type === 'gram_clause_tag'
+            ? (it.chunks || []).map(function (c) { return c.text; }).join(' ')
+            : (it.prompt || it.original || '');
+      li.appendChild(el('p', 'item-preview-text', txt));
+      li.appendChild(el('p', 'item-preview-rule', (it.ruleTitle ? it.ruleTitle + ': ' : '') + (it.ruleBody || '')));
+      host.appendChild(li);
+    });
+  }
+
+  function renderBilingual() {
+    var host = $('bilingual-langs');
+    if (!host || !bilingualMod) return;
+    host.textContent = '';
+    var codes = Array.isArray(bilingualMod.ALL_LANGUAGES) ? bilingualMod.ALL_LANGUAGES : ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw'];
+    codes.forEach(function (code) {
+      var pack = typeof bilingualMod.getLanguagePack === 'function' ? bilingualMod.getLanguagePack(code) : null;
+      var label = (pack && (pack.nativeLabel || pack.label)) || code.toUpperCase();
+      var lbl = el('label', 'pill');
+      var inp = doc.createElement('input');
+      inp.type = 'checkbox';
+      inp.value = code;
+      inp.checked = state.homeLanguages.indexOf(code) >= 0;
+      inp.addEventListener('change', function () {
+        if (inp.checked) { if (state.homeLanguages.indexOf(code) < 0) state.homeLanguages.push(code); }
+        else state.homeLanguages = state.homeLanguages.filter(function (c) { return c !== code; });
+        saveState();
+        syncSupportsSummary();
+      });
+      lbl.appendChild(inp);
+      lbl.appendChild(el('span', '', label));
+      host.appendChild(lbl);
+    });
+    syncSupportsSummary();
+  }
+
+  function syncSupportsSummary() {
+    var parts = [];
+    if (state.homeLanguages.length) parts.push(state.homeLanguages.length + ' home language' + (state.homeLanguages.length === 1 ? '' : 's'));
+    if (state.stationMode) parts.push('Station Mode');
+    if (state.qrPublicKey.trim()) parts.push('Sealed QR');
+    setText('supports-now', parts.length ? parts.join(' \u00b7 ') : 'English only');
+  }
+
+  function batchList() {
+    var raw = String(($('f-batch-names') && $('f-batch-names').value) || '');
+    return raw.replace(/\r\n?/g, '\n').split('\n').map(function (s) { return s.trim().slice(0, 40); }).filter(Boolean).slice(0, MAX_STUDENTS);
+  }
+
+  function singleBatchName() {
+    var list = batchList();
+    return list.length === 1 ? list[0] : '';
+  }
+
+  function currentBuildOptions(overrideLearner) {
+    var teacherCode = ($('f-teacher-code') && $('f-teacher-code').value || '').trim();
+    return {
+      bank: bank,
+      loader: loader,
+      unitId: usingCustom() ? '' : state.unitId,
+      customText: state.customText.trim(),
+      formats: state.formats.slice(),
+      itemCount: state.itemCount,
+      mode: state.mode,
+      form: state.form || 'Form A',
+      teacherCode: state.mode === 'probe' ? teacherCode : '',
+      readAloud: state.readAloud,
+      modelAudio: (!usingCustom() && state.mode !== 'probe' && state.readAloud !== false && window.AlloGramModelAudio && window.AlloGramModelAudio.units)
+        ? window.AlloGramModelAudio.units[state.unitId]
+        : null,
+      homeLanguages: state.homeLanguages.length ? state.homeLanguages.slice() : undefined,
+      stationMode: state.stationMode,
+      qrPublicKey: state.qrPublicKey.trim() || undefined,
+      title: state.title.trim() || undefined,
+      learner: overrideLearner != null ? overrideLearner : singleBatchName(),
+    };
+  }
+
+  function buildPacket() {
+    built = null;
+    show('build-problem', false);
+    show('summary', false);
+    show('save', false);
+    show('try', false);
+    try {
+      var res = builder.buildHtml(currentBuildOptions());
+      built = { html: res.html, fileName: res.fileName, itemCount: res.itemCount };
+      if ($('f-title') && !$('f-title').value.trim()) $('f-title').value = res.lesson.title;
+      var bytes = new Blob([res.html], { type: 'text/html' }).size;
+      setText('summary-facts', res.itemCount + ' items \u00b7 ' + (state.mode === 'probe' ? 'Check mode' : 'Practice mode (Rule Cards on)') + ' \u00b7 ' + fileSize(bytes));
+      show('summary', true);
+      show('save', true);
+      show('try', true);
+      var actionsRow = doc.querySelector('.actions-file');
+      if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
+        window.AlloPacketHandoff.mountAddToPlaylistButton(actionsRow, function () {
+          return built ? { name: built.fileName, bytes: built.html } : null;
+        });
+      }
+    } catch (err) {
+      show('build-problem', true);
+      setText('build-problem-text', String((err && err.message) || err || 'Could not build the file.'));
+    }
+  }
+
+  function triggerDownload(name, content, mime) {
+    var blob = content instanceof Blob ? content : new Blob([content], { type: mime || 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = doc.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.hidden = true;
+    doc.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+  }
+
+  function loadScriptOnce(src) {
+    return new Promise(function (resolve, reject) {
+      var existing = doc.querySelector('script[src="' + src + '"]');
+      if (existing && existing.getAttribute('data-loaded') === '1') { resolve(); return; }
+      var s = doc.createElement('script');
+      s.src = src;
+      s.async = false;
+      s.onload = function () { s.setAttribute('data-loaded', '1'); resolve(); };
+      s.onerror = function () { reject(new Error('Could not load ' + src)); };
+      doc.head.appendChild(s);
+    });
+  }
+
+  function goStep(n) {
+    step = n;
+    [1, 2, 3].forEach(function (i) {
+      show('step-' + i, i === n);
+      var tab = doc.querySelector('.step-tab[data-go="' + i + '"]');
+      if (tab) {
+        if (i === n) tab.setAttribute('aria-current', 'step');
+        else tab.removeAttribute('aria-current');
+      }
+    });
+    if (n === 2) renderItemPreview();
+    if (n === 3) buildPacket();
+    var h = $('step-' + n + '-title');
+    if (h && typeof h.focus === 'function') h.focus();
+  }
+
+  function syncUi() {
+    renderUnits();
+    syncCustomStatus();
+    if ($('f-custom-gram')) $('f-custom-gram').value = state.customText;
+    Array.prototype.forEach.call(doc.querySelectorAll('input[name="mode"]'), function (r) { r.checked = r.value === state.mode; });
+    show('check-extra', state.mode === 'probe');
+    if ($('f-form')) $('f-form').value = state.form;
+    if ($('f-item-count')) $('f-item-count').value = String(state.itemCount);
+    if ($('f-read-aloud')) $('f-read-aloud').checked = state.readAloud;
+    if ($('f-station-mode')) $('f-station-mode').checked = state.stationMode;
+    if ($('f-qr-key')) $('f-qr-key').value = state.qrPublicKey;
+    if ($('f-title')) $('f-title').value = state.title;
+    FORMAT_BOX_IDS.forEach(function (id) {
+      var box = $(id);
+      if (box) box.checked = state.formats.indexOf(box.value) >= 0;
+    });
+    renderBilingual();
+    renderItemPreview();
+  }
+
+  function bindEvents() {
+    Array.prototype.forEach.call(doc.querySelectorAll('#semester-filters button'), function (btn) {
+      btn.addEventListener('click', function () {
+        state.semesterFilter = btn.getAttribute('data-semester') || 'all';
+        saveState();
+        renderUnits();
+      });
+    });
+
+    Array.prototype.forEach.call(doc.querySelectorAll('#zone-filters button'), function (btn) {
+      btn.addEventListener('click', function () {
+        state.zoneFilter = btn.getAttribute('data-zone') || 'all';
+        saveState();
+        renderUnits();
+      });
+    });
+
+    if ($('f-custom-gram')) $('f-custom-gram').addEventListener('input', function () { state.customText = $('f-custom-gram').value.slice(0, 3000); saveState(); syncCustomStatus(); renderUnits(); });
+    if ($('f-draft-writing')) $('f-draft-writing').addEventListener('input', syncDraftScaffolder);
+    if ($('btn-sample-gram')) $('btn-sample-gram').addEventListener('click', function () {
+      var sampleDraft = 'The river flooded quickly, however the bridge stayed open. Because the storm drain clogged near the highway. The stack of water samples were stored in the lab. The lab team measured pH levels. They recorded temperature shifts.';
+      if ($('f-draft-writing')) {
+        $('f-draft-writing').value = sampleDraft;
+        syncDraftScaffolder();
+        try { $('f-draft-writing').focus(); } catch (_) {}
+      }
+    });
+    if ($('btn-gram-draft')) $('btn-gram-draft').addEventListener('click', function () {
+      if (!lastWritingAnalysis || !lastWritingAnalysis.starterLines.length) return;
+      appendCustomGramLine(lastWritingAnalysis.starterLines.join('\n'));
+    });
+    if ($('btn-gram-splice')) $('btn-gram-splice').addEventListener('click', function () {
+      appendCustomGramLine('Fix the comma splice with clean punctuation. | The data looked steady, however the sensor drifted overnight. | The data looked steady; however, the sensor drifted overnight. | The data looked steady, however the sensor drifted overnight. | The data looked steady however, the sensor drifted overnight. | Use a semicolon (or period) before "however," followed by a comma.');
+    });
+    if ($('btn-gram-combine')) $('btn-gram-combine').addEventListener('click', function () {
+      appendCustomGramLine('Combine these two choppy sentences using a clear subordinator. | The lab cooled down. The reaction slowed quickly. | Because the lab cooled down, the reaction slowed quickly. | The lab cooled down, the reaction slowed quickly. | Because the lab cooled down. The reaction slowed quickly. | Join cause-and-effect clauses with "because" and place a comma after an introductory dependent clause.');
+    });
+
+    Array.prototype.forEach.call(doc.querySelectorAll('input[name="mode"]'), function (r) {
+      r.addEventListener('change', function () {
+        if (!r.checked) return;
+        state.mode = r.value;
+        show('check-extra', state.mode === 'probe');
+        saveState();
+      });
+    });
+
+    if ($('f-form')) $('f-form').addEventListener('input', function () { state.form = $('f-form').value.slice(0, 40); saveState(); });
+    if ($('f-item-count')) $('f-item-count').addEventListener('change', function () { state.itemCount = Number($('f-item-count').value) || 12; saveState(); renderItemPreview(); });
+    if ($('f-read-aloud')) $('f-read-aloud').addEventListener('change', function () { state.readAloud = $('f-read-aloud').checked; saveState(); });
+    if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () { state.stationMode = $('f-station-mode').checked; saveState(); syncSupportsSummary(); });
+    if ($('f-qr-key')) $('f-qr-key').addEventListener('input', function () { state.qrPublicKey = $('f-qr-key').value.slice(0, 120); saveState(); syncSupportsSummary(); });
+    if ($('f-title')) $('f-title').addEventListener('change', function () { state.title = $('f-title').value.slice(0, 80); saveState(); if (step === 3) buildPacket(); });
+
+    FORMAT_BOX_IDS.forEach(function (id) {
+      var box = $(id);
+      if (!box) return;
+      box.addEventListener('change', function () {
+        state.formats = FORMAT_BOX_IDS.map(function (x) { return $(x); }).filter(function (x) { return x && x.checked; }).map(function (x) { return x.value; });
+        saveState();
+        renderItemPreview();
+      });
+    });
+
+    Array.prototype.forEach.call(doc.querySelectorAll('.step-tab'), function (tab) {
+      tab.addEventListener('click', function () {
+        var target = Number(tab.getAttribute('data-go')) || 1;
+        if (target === 3 && !state.formats.length && !usingCustom()) { setText('step-2-problem', 'Select at least one interactive format.'); return; }
+        setText('step-2-problem', '');
+        goStep(target);
+      });
+    });
+
+    if ($('next-1')) $('next-1').addEventListener('click', function () { goStep(2); });
+    if ($('back-2')) $('back-2').addEventListener('click', function () { goStep(1); });
+    if ($('next-2')) $('next-2').addEventListener('click', function () {
+      if (!state.formats.length && !usingCustom()) { setText('step-2-problem', 'Select at least one interactive format.'); return; }
+      setText('step-2-problem', '');
+      goStep(3);
+    });
+    if ($('back-3')) $('back-3').addEventListener('click', function () { goStep(2); });
+    if ($('retry')) $('retry').addEventListener('click', function () { buildPacket(); });
+
+    if ($('save')) $('save').addEventListener('click', function () {
+      if (!built) return;
+      triggerDownload(built.fileName, built.html, 'text/html;charset=utf-8');
+      show('after-save', true);
+      var after = $('after-save');
+      if (after && typeof after.focus === 'function') after.focus();
+    });
+
+    if ($('try')) $('try').addEventListener('click', function (ev) {
+      if (!built) { ev.preventDefault(); return; }
+      if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.startPreview === 'function') {
+        ev.preventDefault();
+        if (previewSession) { try { previewSession.stop(); } catch (_) {} }
+        previewSession = window.AlloPacketHandoff.startPreview({ name: built.fileName, html: built.html }, TRY_PAGE);
+      }
+    });
+
+    if ($('f-batch-names')) $('f-batch-names').addEventListener('input', function () {
+      var list = batchList();
+      show('batch-make', list.length >= 2);
+      setText('batch-said', list.length === 0 ? ''
+        : list.length === 1 ? ('Code name "' + list[0] + '" will be embedded in the file above.')
+          : (list.length + ' code names ready for .zip export.'));
+      if (step === 3 && list.length <= 1) buildPacket();
+    });
+
+    if ($('batch-make')) $('batch-make').addEventListener('click', function () {
+      var names = batchList();
+      if (names.length < 2 || !window.AlloPacketZip) return;
+      try {
+        var zip = window.AlloPacketZip.create();
+        names.forEach(function (learner) {
+          var res = builder.buildHtml(currentBuildOptions(learner));
+          zip.add(res.fileName, res.html);
+        });
+        triggerDownload('grammar-class-' + names.length + '.zip', new Blob(zip.finish(), { type: 'application/zip' }), 'application/zip');
+        setText('batch-problem', '');
+      } catch (err) {
+        setText('batch-problem', String((err && err.message) || err));
+      }
+    });
+
+    if ($('download-docx')) $('download-docx').addEventListener('click', function () {
+      loadScriptOnce('packets_docx.js').then(function () {
+        if (!window.AlloPacketDocx || typeof window.AlloPacketDocx.buildGeneralHandoutDocx !== 'function') return;
+        var model = builder.buildDocxModel(currentBuildOptions());
+        var res = window.AlloPacketDocx.buildGeneralHandoutDocx({
+          title: model.title,
+          subtitle: model.subtitle,
+          sections: model.sections,
+          includeAnswerKey: true,
+        });
+        window.AlloPacketDocx.downloadDocx(res, window, doc);
+      }).catch(function (err) {
+        setText('build-problem-text', String((err && err.message) || err));
+        show('build-problem', true);
+      });
+    });
+
+    show('reopen', true);
+    if ($('reopen-choose') && $('reopen-file')) {
+      $('reopen-choose').addEventListener('click', function () { $('reopen-file').click(); });
+      $('reopen-file').addEventListener('change', function () {
+        var f = $('reopen-file').files && $('reopen-file').files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var got = builder.reopenFromHtml(String(reader.result || ''));
+          show('reopen-note', true);
+          if (!got) { setText('reopen-line', 'That file is not a Grammar packet made on this page.'); return; }
+          if (got.unitId && bank.getUnit(got.unitId)) state.unitId = got.unitId;
+          state.mode = got.mode || 'practice';
+          state.formats = got.formats.length ? got.formats : state.formats;
+          state.itemCount = got.itemCount || 12;
+          state.customText = got.customText || '';
+          state.title = got.title || '';
+          state.form = got.form || 'Form A';
+          saveState();
+          syncUi();
+          setText('reopen-line', 'Loaded "' + (got.title || f.name) + '".');
+        };
+        reader.readAsText(f);
+      });
+    }
+    if ($('reopen-close')) $('reopen-close').addEventListener('click', function () { show('reopen-note', false); });
+    if ($('forget')) $('forget').addEventListener('click', function () {
+      try { if (window.localStorage) window.localStorage.removeItem(STORE_KEY); } catch (_) {}
+      setText('forget-said', 'Saved choices cleared.');
+    });
+  }
+
+  if (bank && builder && loader) {
+    loadSaved();
+    applyHash();
+    syncUi();
+    bindEvents();
+    consumeIncomingDraft();
+  }
+})();

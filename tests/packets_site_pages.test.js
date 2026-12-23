@@ -360,7 +360,10 @@ describe('the pages as files', () => {
       'packets-math-teach.html', 'packets-morphology-teach.html', 'packets-number-line-teach.html',
       'packets-place-value-teach.html', 'packets-sentence-teach.html', 'packets-spelling-teach.html',
       'packets-time-teach.html', 'packets-vocab-teach.html', 'packets-week-planner.html',
-      'packets-word-problem-teach.html'].sort());
+      'packets-word-problem-teach.html',
+      // 2026-12-22: Middle & High School Reading Pathways, student makers, and offline My Reading Progress tracker.
+      'packets-comprehension.html', 'packets-grammar.html', 'packets-morphology.html',
+      'packets-my-progress.html', 'packets-packs.html#path=path_912_reading'].sort());
     expect(pairs(doc, 'a[href="packets-it.html"]').map((pair, i) => [pair[0], !!doc.querySelectorAll('a[href="packets-it.html"]')[i].closest('#check')])).toEqual([['Guide for school IT', true], ['Guide for school IT', false]]);
     // Results: one box. The QR page is a link inside it, said in plain words.
     const results = doc.querySelector('.door-results');
@@ -409,8 +412,11 @@ describe('the pages as files', () => {
         ['Teach Word Chaining', 'packets-chain-teach.html'],
         ['Teach Spelling & Sound-Box Dictation', 'packets-spelling-teach.html'],
         ['Teach Multisyllabic Words & Morphology', 'packets-morphology-teach.html'],
+        ['Multisyllabic Words & Morphology', 'packets-morphology.html'],
         ['Teach Fluency & Echo Reading', 'packets-fluency-teach.html'],
+        ['Guided Reading Comprehension', 'packets-comprehension.html'],
         ['Teach Sentence Building & Combining', 'packets-sentence-teach.html'],
+        ['Grammar & Academic Syntax', 'packets-grammar.html'],
         ['Choice, Sort & Write', 'packets-choice.html'],
         ['Present & print word cards', 'packets-present-export.html'],
         ['Find a picture', 'packets-pictures.html'],

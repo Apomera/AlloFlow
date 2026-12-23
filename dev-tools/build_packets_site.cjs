@@ -57,8 +57,12 @@ const RUNTIME = [
   { from: 'packets_voice_engine.js', how: 'adds a script / fetch (computer voice)', files: ['packets_audio_kit.js', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js', 'engine_runtime_integrity.json', 'kokoro_tts_loader.js', 'piper_tts_loader.js'] },
   { from: 'packets_handoff.js', how: 'adds a script / stylesheet (one-toggle sealed QR and printable cards)', files: ['packets_qr_crypto.js', 'packets-print-cards.css', 'packets-print-cards.js'] },
   { from: 'packets-cat.js', how: 'fetch / adds a script (CAT audio pool index, Word export)', files: ['packets_cat_pools/index.json', 'packets_docx.js'] },
-  { from: 'packets-packs.js', how: 'adds a script (pre-recorded Read aloud clips and Word export on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'packets_docx.js'] },
-  { from: 'packets-playlist.js', how: 'adds a script (Read aloud clips, Word export, and optional imported-stage helpers on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'word_sounds_core.js', 'packet_aac_builder.js', 'packets_docx.js'] },
+  { from: 'packets-packs.js', how: 'adds a script (pre-recorded Read aloud clips, HS reading builders, grammar & morphology audio, and Word export on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_morph_context_audio.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_gram_model_audio.js', 'packet_hs_placement_builder.js', 'packets_docx.js'] },
+  { from: 'packets-playlist.js', how: 'adds a script (Read aloud clips, HS reading builders, Word export, and optional imported-stage helpers on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'word_sounds_core.js', 'packet_aac_builder.js', 'packets_docx.js'] },
+  { from: 'packets-morphology.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+  { from: 'packets-comprehension.js', how: 'adds scripts on demand (Word worksheet export, Morphology bank, 3-Strand Tier 1 Bundle builders, and optional passage audio shard index)', files: ['packets_docx.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_comp_audio_shards/index.json'] },
+  { from: 'packets-grammar.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+  { from: 'packets-my-progress.js', how: 'adds scripts on demand (personalized 3-strand offline ZIP pack builders and grammar/morphology audio)', files: ['packets_zip.js', 'word_sounds_take_home_loader.js', 'packets_morphology_bank.js', 'packet_morphology_builder.js', 'packets_morph_context_audio.js', 'packets_grammar_bank.js', 'packet_grammar_builder.js', 'packets_gram_model_audio.js', 'packet_maze_builder.js', 'packets_comp_passages.js', 'packet_comprehension_builder.js'] },
   { from: 'packets-aac.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
   { from: 'packets-choice.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
   { from: 'packets-compile.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
@@ -95,6 +99,7 @@ const INDEXES = [
   { from: 'packets_voice_engine.js', list: 'engine_runtime_integrity.json', graph: 'piper', how: 'verified Piper runtime for non-English Read-along recordings', kind: 'runtime-graph' },
   { from: 'packets_voice_engine.js', list: 'engine_runtime_integrity.json', graph: 'kokoro', how: 'the checked voice runtime (graph "kokoro") that kokoro_tts_loader.js starts with __alloCreateVerifiedWorker; fetched from this site first (runtime_graph_delivery_policy.js)', kind: 'runtime-graph' },
   { from: 'packets_di_audio_shards/index.js', how: 'lazy per-studio DI audio shards ("url" in its shard list), loaded on first audio click by packets_di_audio_refresher.js', kind: 'url-list' },
+  { from: 'packets-comprehension.js', list: 'packets_comp_audio_shards/index.json', how: 'optional pre-recorded sentence-synced comprehension passage audio shards', kind: 'comp-audio-index' },
 ];
 // Quoted addresses of files in this repository that a copied script names but the Packets pages never load.
 const NOT_LOADED = {
@@ -216,6 +221,14 @@ function plan(options) {
       const names = index.pools.map((p) => p.file);
       names.forEach((n) => { if (!/^[a-z0-9_][a-z0-9_-]*\.json$/.test(n)) fail(idx.list + ' names an odd file: ' + n); want(dir + '/' + n, idx.list + ' (' + idx.how + ')'); });
       runtime.push({ file: dir + '/<' + names.length + ' files named by index.json>', from: idx.from + ':' + lineOf(text, idx.list), how: idx.how });
+    } else if (idx.kind === 'comp-audio-index') {
+      if (!files.has(idx.list)) continue;
+      const index = JSON.parse(read(idx.list));
+      if (index.format !== 'alloflow-comp-audio-shards/1' || !index.passages) fail(idx.list + ' is not a comprehension audio shard index.');
+      const dir = path.posix.dirname(idx.list);
+      const names = Object.values(index.passages).map((p) => p.file);
+      names.forEach((n) => { if (!/^[a-z0-9_][a-z0-9_-]*\.json$/.test(n)) fail(idx.list + ' names an odd file: ' + n); want(dir + '/' + n, idx.list + ' (' + idx.how + ')'); });
+      runtime.push({ file: dir + '/<' + names.length + ' files named by index.json>', from: idx.from + ':' + lineOf(text, idx.list), how: idx.how });
     } else if (idx.kind === 'url-list') {
       const urls = [...new Set([...text.matchAll(/"url":"([^"]+)"/g)].map((m) => m[1]).filter(isLocal))];
       if (!urls.length) fail(idx.from + ' names no shard files any more: update INDEXES.');
@@ -300,6 +313,8 @@ function headersText(pages) {
     '  Cache-Control: public, max-age=31536000, immutable',
     '/packets_meaning_audio/*',
     '  Cache-Control: public, max-age=31536000, immutable',
+    '/packets_comp_audio_shards/*',
+    '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
     '/vendor/*',
     '  Cache-Control: public, max-age=31536000, immutable',
     '/runtime_assets/*',

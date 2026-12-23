@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>My Reading Progress</title>
+<meta name="description" content="Track your own self-paced reading progress offline. Drop saved CSV or JSON results files to see Word Study, Grammar, Comprehension, and Maze fluency progress bars and clear next steps. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-my-progress.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_results_reader.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets-my-progress.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <details class="top-menu">
+      <summary>All tools</summary>
+      <nav aria-label="Other Packets tools">
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g1">
+          <span class="top-menu-label" id="top-menu-g1">Reading &amp; sounds</span>
+          <a href="packets-make.html">Phonics &amp; Sounds</a>
+          <a href="packets-sound-check.html">Sound Skills Check</a>
+          <a href="packets-cat.html">Word Reading Check</a>
+          <a href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+          <a href="packets-symbol-runner.html">Quick Naming</a>
+          <a href="packets-maze.html">Maze Reading</a>
+          <a href="packets-comprehension.html">Guided Comprehension</a>
+          <a href="packets-read-along.html">Read-Along</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g2">
+          <span class="top-menu-label" id="top-menu-g2">Vocabulary &amp; writing</span>
+          <a href="packets-vocab.html">Vocabulary</a>
+          <a href="packets-morphology.html">Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-grammar.html">Grammar &amp; Academic Syntax</a>
+          <a href="packets-morphology-teach.html">Teach Multisyllabic Words &amp; Morphology</a>
+          <a href="packets-sentence-teach.html">Teach Sentence Building</a>
+          <a href="packets-choice.html">Choice, Sort &amp; Write</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
+          <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <a href="packets-math-practice.html">Math Fact Practice</a>
+          <a href="packets-check.html">Math Check</a>
+          <a href="packets-manipulatives.html">Visual Math Manipulatives</a>
+          <a href="packets-stem-lab.html">STEM Quick Checks</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g4">
+          <span class="top-menu-label" id="top-menu-g4">Life skills, communication &amp; focus</span>
+          <a href="packets-life-skills.html">Life Skills &amp; Transition</a>
+          <a href="packets-aac.html">AAC Boards</a>
+          <a href="packets-sel.html">Focus &amp; Calm-Down Tools</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g5">
+          <span class="top-menu-label" id="top-menu-g5">Packs &amp; playlists</span>
+          <a href="packets-packs.html">Starter Pack Library</a>
+          <a href="packets-playlist.html">Unit Playlists</a>
+        </div>
+        <div class="top-menu-group" role="group" aria-labelledby="top-menu-g6">
+          <span class="top-menu-label" id="top-menu-g6">Results</span>
+          <a href="packets-results.html">Add up results</a>
+          <a href="packets-my-progress.html" aria-current="page">My Reading Progress</a>
+          <a href="packets-rti.html">RTI studies and local norms</a>
+          <a href="packets-qr.html">Collect results by QR code</a>
+        </div>
+      </nav>
+    </details>
+    <a class="top-link" href="packets-packs.html">Starter Pack Library</a>
+  </div>
+<details class="proof">
+  <summary class="wrap">
+    <span class="proof-line">This page runs without AI. No account. Your files are read in this browser and are not uploaded.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap proof-body">
+    <ul>
+      <li>Your browser reads the CSV or JSON results files you choose on this device. Nothing is uploaded.</li>
+      <li>Nothing is sent. This page cannot connect to anything: the rule below tells the browser to refuse every connection, and the browser enforces it.</li>
+      <li>This page runs without AI. Progress bars and next-step guidance come from fixed local rules applied to the answers in your files.</li>
+      <li>Nothing is kept on this device unless you turn on <strong>Remember my progress on this device</strong>. When it is on, compact session summaries stay in this browser's local storage on this device only. Pressing <strong>Erase saved progress from this device</strong> deletes them right away. On a shared computer, leave it off.</li>
+      <li>This page loads <span id="file-count">eight</span> files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-my-progress.css</code>), four scripts (<code>packets-page.js</code>, <code>packets_results_reader.js</code>, <code>packets_handoff.js</code>, <code>packets-my-progress.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
+      <li>There are no cookies and nothing to sign in to.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="my-progress">
+  <div class="wrap">
+    <nav class="sec-ribbon no-print" aria-label="Reading workspace">
+      <span class="sec-ribbon-label">Reading workspace</span>
+      <a href="packets-my-progress.html" aria-current="page">My Progress</a>
+      <a href="packets-packs.html#path=path_912_reading">Reading Pathways (72)</a>
+      <a href="packets-morphology.html">Word Study</a>
+      <a href="packets-grammar.html">Grammar &amp; Syntax</a>
+      <a href="packets-comprehension.html">Comprehension</a>
+    </nav>
+    <h1>My Reading Progress</h1>
+    <p class="progress-lead">Drop your saved weekly results files here to track Word Study, Grammar, Comprehension, and Maze fluency at your own pace, and see what to practice next.</p>
+    <p class="progress-disclaimer" id="progress-disclaimer">For self-paced reading practice — not a standardized test or school grade. Everything stays in this browser tab.</p>
+
+    <noscript><p class="note note-problem">This page needs JavaScript to read your results files. Nothing is sent anywhere.</p></noscript>
+    <p id="said" class="sr-only" role="status" aria-live="polite"></p>
+
+    <section id="drop-section" aria-labelledby="drop-title">
+      <div id="drop" class="drop">
+        <svg class="drop-mark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M24 30V8"/><path d="m15 17 9-9 9 9"/><path d="M8 30v8a2 2 0 0 0 2 2h28a2 2 0 0 0 2-2v-8"/></svg>
+        <h2 id="drop-title">Drop your saved results files here</h2>
+        <p class="drop-sub" id="drop-sub">Choose CSV or JSON results files from Morphology, Guided Comprehension, Grammar, Maze Reading, the 3-Strand Placement Check, or Unit Playlists.</p>
+        <p class="drop-go"><button type="button" class="btn btn-primary" id="choose" aria-describedby="drop-sub">Choose results files</button></p>
+        <input type="file" id="files" multiple accept=".csv,.json,text/csv,application/json" aria-label="Saved reading results files (CSV or JSON)" hidden>
+        <details class="drop-tip">
+          <summary>Which files work here?</summary>
+          <p><strong>Weekly results files</strong> — Choose one or many <code>.csv</code> or <code>.json</code> files saved when you pressed <strong>Save my work</strong> at the end of a reading packet or Unit Playlist.</p>
+          <p><strong>Placement Check</strong> — Drop your saved 3-Strand Placement Check file to see your recommended starting track for each strand.</p>
+          <p><strong>Need reading packets first?</strong> — Download a free 6-week offline bundle from the <a href="packets-packs.html#path=path_912_reading">High School Reading Pathway</a> or the <a href="packets-packs.html#path=path_68_reading">Middle Reading Pathway</a>.</p>
+        </details>
+      </div>
+
+      <div id="import-notice" class="note import-notice" role="status" hidden></div>
+
+      <div id="empty-guide" class="empty-guide no-print">
+        <div class="empty-launchpad-head">
+          <div>
+            <p class="empty-guide-title">New here? Start in 2 clicks</p>
+            <p class="empty-guide-text">Choose your pathway track, take the short 3-Strand Reading Check (or jump right into a strand), save your work at the end, and drop the file back here each week.</p>
+          </div>
+          <div class="band-switch" role="group" aria-label="Choose reading pathway track">
+            <button type="button" class="btn btn-small" data-band-pick="ms" aria-pressed="false">Middle School Track</button>
+            <button type="button" class="btn btn-small" data-band-pick="hs" aria-pressed="true">High School Track</button>
+          </div>
+        </div>
+        <div class="empty-guide-primary">
+          <a class="btn btn-primary" id="btn-start-placement" href="packets-packs.html#path=path_912_reading&amp;auto=placement">Start 10-Minute Reading Check &amp; Weekly Bundles</a>
+        </div>
+        <div class="empty-guide-links">
+          <a class="btn btn-small" href="packets-packs.html#path=path_912_reading">High School Reading Pathway</a>
+          <a class="btn btn-small" href="packets-packs.html#path=path_68_reading">Middle Reading Pathway</a>
+          <a class="btn btn-small" href="packets-morphology.html">Morphology</a>
+          <a class="btn btn-small" href="packets-grammar.html">Grammar &amp; Syntax</a>
+          <a class="btn btn-small" href="packets-comprehension.html">Guided Comprehension</a>
+          <a class="btn btn-small" href="packets-maze.html">Maze Reading</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashboard" class="dashboard" aria-labelledby="dashboard-title" hidden>
+      <div class="dashboard-head">
+        <div>
+          <h2 id="dashboard-title" tabindex="-1">Your Reading Dashboard</h2>
+          <p id="dashboard-sub" class="dashboard-sub"></p>
+        </div>
+        <div class="dashboard-tools no-print">
+          <button type="button" class="btn btn-small" id="add-more">Add more files</button>
+          <button type="button" class="btn btn-small" id="copy-summary">Copy plain-text summary</button>
+          <button type="button" class="btn btn-small" id="print-progress">Print summary</button>
+        </div>
+      </div>
+
+      <p id="copy-said" class="copy-said no-print" role="status"></p>
+      <div id="copy-box" class="copy-summary-wrap no-print" hidden></div>
+
+      <div id="snapshot-bar" class="snapshot-bar" role="region" aria-label="Reading snapshot"></div>
+
+      <section id="launchpad-section" class="launchpad-section no-print" aria-labelledby="launchpad-title">
+        <div class="launchpad-head">
+          <div>
+            <h3 id="launchpad-title">Your Next 3 Sessions</h3>
+            <p class="hint">Pick one strand below to build your recommended next session right away, or grab your next weekly bundle.</p>
+          </div>
+          <div class="band-switch" role="group" aria-label="Pathway track for weekly bundles">
+            <button type="button" class="btn btn-small" data-band-pick="ms" aria-pressed="false">Middle School Track</button>
+            <button type="button" class="btn btn-small" data-band-pick="hs" aria-pressed="true">High School Track</button>
+          </div>
+        </div>
+        <div id="launchpad-grid" class="launchpad-grid"></div>
+      </section>
+
+      <div id="goal-milestones-grid" class="goal-milestones-grid">
+        <section id="weekly-goal-panel" class="goal-panel" aria-labelledby="weekly-goal-title">
+          <div class="goal-panel-head">
+            <h3 id="weekly-goal-title">Weekly reading-minutes goal</h3>
+            <div class="goal-target-control no-print">
+              <label for="weekly-goal-select">Weekly target</label>
+              <select id="weekly-goal-select" class="goal-select">
+                <option value="15">15 min / week</option>
+                <option value="30">30 min / week</option>
+                <option value="45" selected>45 min / week</option>
+                <option value="60">60 min / week</option>
+                <option value="90">90 min / week</option>
+                <option value="120">120 min / week</option>
+              </select>
+            </div>
+          </div>
+          <div class="goal-ring-layout">
+            <div id="weekly-goal-ring-host" class="goal-ring-host"></div>
+            <div id="weekly-goal-meta" class="goal-ring-meta"></div>
+          </div>
+        </section>
+
+        <section id="milestones-panel" class="milestones-panel" aria-labelledby="milestones-title">
+          <h3 id="milestones-title">Skill milestones &amp; printable certificate</h3>
+          <p class="hint">Earned from completed self-paced reading sessions and weekly reading targets.</p>
+          <div id="milestones-list" class="milestones-list" role="list" aria-label="Earned reading milestones"></div>
+          <div class="cert-controls no-print">
+            <div class="cert-name-field">
+              <label for="cert-name">Code name or nickname (optional)</label>
+              <input type="text" id="cert-name" class="cert-name-input" maxlength="60" autocomplete="off" placeholder="Uses your file code name if blank">
+            </div>
+            <button type="button" class="btn btn-primary btn-small" id="download-certificate">Download Printable Progress Certificate (.html)</button>
+          </div>
+          <p id="certificate-said" class="cert-said no-print" role="status"></p>
+        </section>
+      </div>
+
+      <div id="placement-banner" class="placement-banner" role="region" aria-label="Latest Placement Check recommendation" hidden></div>
+
+      <section class="strand-section" aria-labelledby="strands-title">
+        <h3 id="strands-title">Progress by reading strand</h3>
+        <p class="hint">First-try accuracy and hint usage guide your next step for each skill strand.</p>
+        <div id="strand-grid" class="strand-grid"></div>
+      </section>
+
+      <section id="portfolio-section" class="portfolio-section" aria-labelledby="portfolio-title" hidden>
+        <h3 id="portfolio-title">My writing &amp; reading strategies portfolio</h3>
+        <p class="hint">Saved Claim–Evidence–Reasoning responses, reading tools you used, and your personal academic word list.</p>
+        <div id="portfolio-tools" class="portfolio-tools" aria-label="Reading tools used"></div>
+        <div id="portfolio-words" class="portfolio-words" hidden></div>
+        <div id="portfolio-writing" class="portfolio-writing"></div>
+      </section>
+
+      <section class="history-section" aria-labelledby="history-title">
+        <h3 id="history-title">Session history</h3>
+        <div id="history-host" class="table-scroll"></div>
+      </section>
+    </section>
+
+    <section id="privacy-section" class="privacy-panel no-print" aria-labelledby="privacy-title">
+      <h2 id="privacy-title">Your privacy on this device</h2>
+      <label class="keep-switch" for="remember-progress">
+        <input type="checkbox" id="remember-progress" aria-describedby="remember-hint">
+        <span>Remember my progress on this device</span>
+      </label>
+      <p class="hint" id="remember-hint">Off by default. When off, nothing is stored and closing this tab clears the page. When on, compact session summaries stay in this browser on this device only. Leave this off on a shared or school computer.</p>
+      <div class="privacy-actions">
+        <button type="button" class="btn btn-small" id="erase-progress">Erase saved progress from this device</button>
+        <span id="privacy-said" class="privacy-said" role="status"></span>
+      </div>
+    </section>
+  </div>
+  <p id="drop-over" class="drop-over" aria-hidden="true" hidden>Drop your results files to add them</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-verify.html">Look inside a file</a> <a href="packets-feedback.html#from-packets-my-progress">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

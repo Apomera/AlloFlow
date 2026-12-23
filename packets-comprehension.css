@@ -1,0 +1,54 @@
+/* Maker styles for packets-comprehension.html. Inherits tokens from packets.css. Zero external URLs. */
+
+.filter-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.55rem; }
+.filter-row .btn { min-height: 44px; }
+.filter-row .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.filter-row .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); font-weight: 700; }
+
+.template-grid { display: grid; grid-template-columns: 1fr; gap: 0.7rem; margin-top: 0.75rem; }
+@media (min-width: 44rem) { .template-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.template-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; width: 100%; min-height: 44px; padding: 0.85rem 1rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.template-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+.template-card[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.template-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.template-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; font-size: 0.8125rem; font-weight: 700; color: var(--muted); }
+.template-tag { padding: 0.08rem 0.48rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--accent); }
+.template-name { font-weight: 700; color: var(--ink); font-size: 1rem; line-height: 1.3; }
+.template-summary { font-size: 0.875rem; color: var(--muted); line-height: 1.4; }
+
+.q-preview-list { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; gap: 0.55rem; }
+.q-preview-row { padding: 0.75rem 0.9rem; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--surface); display: grid; gap: 0.25rem; }
+.q-preview-skill { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+.q-preview-prompt { margin: 0; font-size: 0.96rem; font-weight: 600; color: var(--ink); line-height: 1.4; }
+.q-preview-cue { margin: 0; font-size: 0.86rem; color: var(--muted); line-height: 1.4; }
+
+.check-extra { display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-top: 0.75rem; max-width: 34rem; }
+@media (min-width: 40rem) { .check-extra { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.custom-scaffolder { margin: 0.75rem 0; padding: 0.85rem 1rem; border: 1.5px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft); display: grid; gap: 0.65rem; }
+.scaffolder-head { margin: 0; font-size: 0.94rem; color: var(--ink); }
+.scaffolder-section { display: grid; gap: 0.4rem; }
+.scaffolder-label { margin: 0; font-size: 0.86rem; font-weight: 700; color: var(--ink); }
+.scaffolder-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.scaffolder-chip { display: inline-flex; align-items: center; padding: 0.2rem 0.55rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 0.82rem; font-weight: 700; }
+.scaffolder-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.scaffolder-actions .btn, .scaffolder-ev-row .btn, .scaffolder-ev-row select { min-height: 44px; }
+.scaffolder-ev-row { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+.scaffolder-ev-row select { flex: 1 1 16rem; max-width: 100%; padding: 0.4rem 0.6rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; font-size: 0.88rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .template-card, .filter-row .btn { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .template-card[aria-pressed="true"], .filter-row .btn[aria-pressed="true"] {
+    forced-color-adjust: none; border: 2px solid Highlight; background: Highlight; color: HighlightText;
+  }
+}
+
+@media print {
+  .filter-row, .actions, .reopen { display: none; }
+  .template-card, .q-preview-row { break-inside: avoid; }
+}
