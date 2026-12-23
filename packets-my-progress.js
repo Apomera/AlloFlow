@@ -954,6 +954,17 @@
     var history = [];
     var latestLearner = '';
     var latestLearnerTime = -1;
+    var pathwayStats = {
+      sessions: 0,
+      items: 0,
+      firstTry: 0,
+      correct: 0,
+      highestStep: 0,
+      needsTeacherAlerts: [],
+      _alertKeys: Object.create(null),
+      latestDate: '',
+      latestTime: -1,
+    };
 
     sessions.forEach(function (s) {
       var activeSec = sessionActiveSeconds(s);
@@ -970,6 +981,7 @@
       var sessionStrands = Object.create(null);
       var sessionStrandStats = Object.create(null);
       var hasPlacement = cleanText(s.measure, 40).toLowerCase() === 'hs_reading_placement';
+      var hasPathway = cleanText(s.measure, 40).toLowerCase() === 'guided_pathway';
       var sAttempted = 0;
       var sFirstTry = 0;
       var sCorrect = 0;
@@ -978,6 +990,28 @@
       items.forEach(function (it) {
         if (!it || typeof it !== 'object') return;
         var actLow = cleanText(it.activity, 40).toLowerCase();
+        if (actLow === 'pathway_step' || actLow === 'pathway_needs_teacher') {
+          hasPathway = true;
+          pathwayStats.items += 1;
+          if (it.correct) pathwayStats.correct += 1;
+          if (it.firstTry && it.correct) pathwayStats.firstTry += 1;
+          var rawTag = cleanText(it.target || it.itemId || it.sound || it.missedSound || it.missed_sound, 80);
+          var stepM = /step[_\s-]?(\d+)/i.exec(rawTag);
+          var stNum = stepM ? Math.max(1, Math.min(10, Number(stepM[1]) || 1)) : 0;
+          if (stNum > pathwayStats.highestStep) pathwayStats.highestStep = stNum;
+          if (actLow === 'pathway_needs_teacher' || cleanText(it.teachKind || it.teach_kind, 30).toLowerCase() === 'needs_teacher') {
+            var aKey = 'step' + (stNum || 1) + ':' + rawTag;
+            if (!own(pathwayStats._alertKeys, aKey)) {
+              pathwayStats._alertKeys[aKey] = true;
+              pathwayStats.needsTeacherAlerts.push({
+                step: stNum || 1,
+                word: cleanText(it.word, 40),
+                skill: rawTag.replace(/^step[_\s-]?\d+[:_]?/i, '').replace(/_/g, ' ') || 'pattern',
+              });
+            }
+          }
+          return;
+        }
         var rawSup = parseSupportsMap(it.supports);
         Object.keys(rawSup).forEach(function (sk) {
           var nice = own(TOOL_LABELS, sk) ? TOOL_LABELS[sk] : '';
@@ -1097,10 +1131,24 @@
         }
       }
 
+      if (hasPathway) {
+        pathwayStats.sessions += 1;
+        if (sTime >= pathwayStats.latestTime) {
+          pathwayStats.latestTime = sTime;
+          pathwayStats.latestDate = dStr;
+        }
+        var titleStepM = /step\s+(\d+)/i.exec(cleanText(s.title, 100));
+        var tStep = titleStepM ? Math.max(1, Math.min(10, Number(titleStepM[1]) || 1)) : 0;
+        if (tStep > pathwayStats.highestStep) pathwayStats.highestStep = tStep;
+      }
+
       var matchedKeys = STRAND_ORDER.filter(function (k) { return !!sessionStrands[k]; });
       var strandKey = '';
       var strandLabel = 'Reading practice';
-      if (hasPlacement && matchedKeys.length === 0) {
+      if (hasPathway && matchedKeys.length === 0) {
+        strandKey = 'guided_pathway';
+        strandLabel = 'Guided Reading Pathway';
+      } else if (hasPlacement && matchedKeys.length === 0) {
         strandKey = 'hs_reading_placement';
         strandLabel = '3-Strand Placement Check';
       } else if (matchedKeys.length === 1) {
@@ -1209,6 +1257,17 @@
       return a.word.localeCompare(b.word);
     }).slice(0, 12);
 
+    var guidedPathway = pathwayStats.sessions > 0 ? {
+      sessions: pathwayStats.sessions,
+      items: pathwayStats.items,
+      firstTry: pathwayStats.firstTry,
+      correct: pathwayStats.correct,
+      firstTryPct: pathwayStats.items ? Math.round((pathwayStats.firstTry / pathwayStats.items) * 100) : 0,
+      highestStep: Math.max(1, pathwayStats.highestStep || 1),
+      dateLabel: formatDate(pathwayStats.latestDate),
+      needsTeacherAlerts: pathwayStats.needsTeacherAlerts.slice(0, 8),
+    } : null;
+
     var outSummary = {
       snapshot: {
         sessionCount: sessions.length,
@@ -1218,8 +1277,10 @@
         distinctDays: distinctDays,
         learner: latestLearner,
         placement: placement,
+        guidedPathway: guidedPathway,
         weekly: weekly,
       },
+      guidedPathway: guidedPathway,
       byStrand: byStrand,
       strandList: strandList,
       writtenPortfolio: writtenPortfolio.slice(0, 6),
@@ -1527,6 +1588,45 @@
         host.appendChild(nudge);
       }
 
+      host.hidden = false;
+    }
+
+    function renderGuidedPathway(gp, learnerName) {
+      var host = $('pathway-k5-banner');
+      if (!host) return;
+      host.textContent = '';
+      if (!gp) {
+        host.hidden = true;
+        return;
+      }
+      var head = el('div', 'placement-head');
+      head.appendChild(el('strong', 'placement-title', 'Guided Reading Pathway: Step ' + gp.highestStep + ' of 10'));
+      if (gp.dateLabel) head.appendChild(el('span', 'placement-date', gp.dateLabel));
+      host.appendChild(head);
+
+      host.appendChild(el(
+        'p',
+        'hint',
+        countWord(gp.sessions, 'session') + ' · ' + gp.items + ' practice items (' + gp.firstTryPct + '% first-try).'
+          + (gp.needsTeacherAlerts.length ? (' ' + countWord(gp.needsTeacherAlerts.length, 'skill') + ' flagged for a quick 5-minute teacher check-in.') : '')
+      ));
+
+      var row = el('div', 'cat-nudge');
+      var copy = el('div', 'cat-nudge-copy');
+      copy.appendChild(el('strong', '', 'Keep going on your foundational trail'));
+      copy.appendChild(el('span', '', 'Continue calm three-step practice at Step ' + gp.highestStep + ' or read decodable stories in Wordwright\'s Cottage.'));
+      row.appendChild(copy);
+
+      var contLink = el('a', 'btn btn-primary btn-small', 'Continue Guided Pathway at Step ' + gp.highestStep);
+      contLink.setAttribute('data-pathway-continue', '1');
+      contLink.setAttribute('href', 'packets-pathway.html#step=' + gp.highestStep + (learnerName ? ('&student=' + encodeURIComponent(learnerName)) : ''));
+      row.appendChild(contLink);
+
+      var storyLink = el('a', 'btn btn-small', 'Wordwright\'s Cottage Stories');
+      storyLink.setAttribute('href', 'packets-story-trail.html');
+      row.appendChild(storyLink);
+
+      host.appendChild(row);
       host.hidden = false;
     }
 
@@ -2202,6 +2302,7 @@
       renderWeeklyGoal(summary.snapshot.weekly);
       renderMilestones(summary.milestones);
       renderPlacement(summary.snapshot.placement);
+      renderGuidedPathway(summary.guidedPathway, summary.snapshot.learner);
       renderStrandCards(summary.strandList, summary);
       renderPortfolio(summary);
       renderHistory(summary.history);

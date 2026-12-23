@@ -98,7 +98,165 @@
         : '',
       feedbackKind: hash.from === 'cat' ? 'good' : '',
       activeBuilderSheet: null,
+      autoRead: false,
+      slowPace: false,
     };
+
+    // Layered local spoken read-aloud:
+    // 1. Pre-recorded local word clips from word_audio_shards/index.json ('self' only, lazy cached).
+    // 2. On-device browser speechSynthesis for full prompt sentences, choices, hints, and micro-lessons.
+    var audioIndexPromise = null;
+    var shardCache = Object.create(null);
+    var activeAudioEl = null;
+
+    function cleanForSpeech(text) {
+      return String(text || '')
+        .replace(/\[([^\]]+)\]/g, '$1')
+        .replace(/\s*·\s*/g, ', ')
+        .replace(/\s*->\s*/g, ' becomes ')
+        .replace(/\s*<->\s*/g, ' opposite of ')
+        .replace(/___+/g, 'blank')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function stopAudio() {
+      if (activeAudioEl) {
+        try { activeAudioEl.pause(); activeAudioEl.currentTime = 0; } catch (_) {}
+        activeAudioEl = null;
+      }
+      try {
+        if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_) {}
+    }
+
+    function speakText(text) {
+      var cleaned = cleanForSpeech(text);
+      if (!cleaned) return false;
+      stopAudio();
+      try {
+        if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') return false;
+        var utt = new window.SpeechSynthesisUtterance(cleaned);
+        utt.lang = 'en-US';
+        utt.rate = state.slowPace ? 0.85 : 0.96;
+        window.speechSynthesis.speak(utt);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function loadAudioIndex() {
+      if (audioIndexPromise) return audioIndexPromise;
+      if (typeof fetch !== 'function' || (window.location && window.location.protocol === 'file:')) {
+        audioIndexPromise = Promise.resolve(null);
+        return audioIndexPromise;
+      }
+      audioIndexPromise = fetch('word_audio_shards/index.json')
+        .then(function (resp) { return resp && resp.ok ? resp.json() : null; })
+        .catch(function () { return null; });
+      return audioIndexPromise;
+    }
+
+    function playWordClip(word) {
+      var clean = String(word || '').toLowerCase().replace(/[^a-z'-]/g, '').trim();
+      if (!clean) return Promise.resolve(false);
+      stopAudio();
+      return loadAudioIndex().then(function (idx) {
+        var shardId = idx && idx.words ? idx.words[clean] : '';
+        if (!shardId) {
+          return speakText(clean);
+        }
+        var shardPromise = shardCache[shardId]
+          ? Promise.resolve(shardCache[shardId])
+          : fetch('word_audio_shards/' + shardId + '.json')
+            .then(function (resp) { return resp && resp.ok ? resp.json() : null; })
+            .then(function (data) { shardCache[shardId] = data; return data; })
+            .catch(function () { return null; });
+        return shardPromise.then(function (shard) {
+          var uri = shard && typeof shard[clean] === 'string' ? shard[clean] : '';
+          if (uri && typeof Audio === 'function') {
+            try {
+              var audio = new Audio(uri);
+              audio.playbackRate = state.slowPace ? 0.85 : 1.0;
+              activeAudioEl = audio;
+              var p = audio.play();
+              if (p && typeof p.catch === 'function') {
+                p.catch(function () { speakText(clean); });
+              }
+              return true;
+            } catch (_) {}
+          }
+          return speakText(clean);
+        });
+      }).catch(function () {
+        return speakText(clean);
+      });
+    }
+
+    function buildAudioRow(config) {
+      var row = el('div', 'pw-audio-row');
+      var listenBtn = el('button', 'pw-btn pw-btn-quiet pw-btn-listen', config.promptLabel || 'Listen to question');
+      listenBtn.type = 'button';
+      listenBtn.setAttribute('data-pw-listen', 'prompt');
+      listenBtn.addEventListener('click', function () {
+        speakText(config.promptSpeech);
+      });
+      row.appendChild(listenBtn);
+
+      if (config.singleWord) {
+        var wordBtn = el('button', 'pw-btn pw-btn-quiet pw-btn-listen', 'Hear word: ' + config.singleWord);
+        wordBtn.type = 'button';
+        wordBtn.setAttribute('data-pw-listen', 'word');
+        wordBtn.addEventListener('click', function () {
+          playWordClip(config.singleWord);
+        });
+        row.appendChild(wordBtn);
+      }
+
+      if (Array.isArray(config.choices) && config.choices.length) {
+        var chBtn = el('button', 'pw-btn pw-btn-quiet', 'Hear choices');
+        chBtn.type = 'button';
+        chBtn.setAttribute('data-pw-listen', 'choices');
+        chBtn.addEventListener('click', function () {
+          var spoken = config.choices.map(function (c, i) { return 'Choice ' + (i + 1) + ': ' + c; }).join('. ');
+          speakText(spoken);
+        });
+        row.appendChild(chBtn);
+      }
+
+      if (config.extraLabel && config.extraSpeech) {
+        var exBtn = el('button', 'pw-btn pw-btn-quiet', config.extraLabel);
+        exBtn.type = 'button';
+        exBtn.setAttribute('data-pw-listen', 'extra');
+        exBtn.addEventListener('click', function () {
+          speakText(config.extraSpeech);
+        });
+        row.appendChild(exBtn);
+      }
+      return row;
+    }
+
+    function speakCurrentActivePrompt() {
+      if (state.mode === 'placement' && state.placementSession && !state.placementSession.done) {
+        var pi = engine.getCurrentPlacementItem(state.placementSession);
+        if (pi) speakText(pi.prompt + '. ' + pi.stimulus);
+        return;
+      }
+      var it = state.activeItem;
+      var br = state.branchState;
+      if (!it || !br) return;
+      if (br.phase === 'micro_lesson') {
+        var ml = it.microLesson;
+        speakText('Mini-lesson: ' + ml.ruleTitle + '. ' + ml.ruleBody + '. Try one fresh check: ' + ml.checkPrompt);
+      } else if (br.phase === 'guided') {
+        speakText(it.prompt + '. Tip: ' + it.guidedHint);
+      } else {
+        speakText(it.prompt + '. ' + it.stimulus);
+      }
+    }
 
     function persistIfEnabled() {
       if (!rememberOn) return;
@@ -266,6 +424,12 @@
         if (heading) heading.textContent = 'Quick Placement Check (Item ' + (sess.responses.length + 1) + ')';
         if (pill) { pill.textContent = 'Checking Step ' + pItem.step; pill.className = 'pw-pill'; }
         host.appendChild(el('h3', '', pItem.prompt));
+        host.appendChild(buildAudioRow({
+          promptLabel: 'Listen to question',
+          promptSpeech: pItem.prompt + '. ' + pItem.stimulus,
+          singleWord: /^[a-zA-Z]{2,18}$/.test(String(pItem.stimulus || '').trim()) ? String(pItem.stimulus).trim() : '',
+          choices: pItem.choices,
+        }));
         host.appendChild(el('div', 'pw-stimulus', pItem.stimulus));
         var pGrid = el('div', 'pw-choices-grid');
         pItem.choices.forEach(function (ch, idx) {
@@ -302,6 +466,14 @@
         var box = el('div', 'pw-lesson-box');
         box.setAttribute('data-branch-phase', 'micro_lesson');
         box.appendChild(el('h3', '', 'Mini-Lesson: ' + ml.ruleTitle));
+        var lessonSpeech = 'Mini-lesson: ' + ml.ruleTitle + '. ' + ml.ruleBody + '. '
+          + ml.workedExamples.map(function (ex) { return ex.word + ': ' + ex.cue; }).join('. ')
+          + '. Try one fresh check: ' + ml.checkPrompt;
+        box.appendChild(buildAudioRow({
+          promptLabel: 'Listen to mini-lesson',
+          promptSpeech: lessonSpeech,
+          choices: ml.checkChoices,
+        }));
         box.appendChild(el('p', '', ml.ruleBody));
         var ul = el('ul', 'pw-example-list');
         ml.workedExamples.forEach(function (ex) {
@@ -333,6 +505,16 @@
       var wrap = el('div');
       wrap.setAttribute('data-branch-phase', br.phase);
       wrap.appendChild(el('h3', '', it.prompt));
+      var list = isGuided ? it.guidedChoices : it.choices;
+      var singleTarget = /^[a-zA-Z]{2,18}$/.test(String(it.targetWord || '').trim()) ? String(it.targetWord).trim() : '';
+      wrap.appendChild(buildAudioRow({
+        promptLabel: 'Listen to question',
+        promptSpeech: it.prompt + '. ' + it.stimulus,
+        singleWord: singleTarget,
+        choices: list,
+        extraLabel: isGuided ? 'Listen to tip' : '',
+        extraSpeech: isGuided ? ('Visual clue: ' + it.visualCue + '. Strategy tip: ' + it.guidedHint) : '',
+      }));
       wrap.appendChild(el('div', 'pw-stimulus', it.stimulus));
       if (isGuided) {
         var scaf = el('div', 'pw-scaffold-box');
@@ -340,7 +522,6 @@
         scaf.appendChild(el('p', '', 'Strategy tip: ' + it.guidedHint));
         wrap.appendChild(scaf);
       }
-      var list = isGuided ? it.guidedChoices : it.choices;
       var grid = el('div', 'pw-choices-grid');
       list.forEach(function (ch, idx) {
         var b = el('button', 'pw-choice-btn', ch);
@@ -580,6 +761,7 @@
       renderStage();
       renderSecondaryHandoff();
       renderTeacherAlerts();
+      if (state.autoRead) speakCurrentActivePrompt();
     }
 
     // Wire controls
@@ -616,6 +798,29 @@
         e.currentTarget.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
     }
+    if ($('pw-toggle-autoread')) {
+      $('pw-toggle-autoread').addEventListener('click', function (e) {
+        state.autoRead = !state.autoRead;
+        e.currentTarget.setAttribute('aria-pressed', state.autoRead ? 'true' : 'false');
+        if (state.autoRead) speakCurrentActivePrompt();
+        else stopAudio();
+      });
+    }
+    if ($('pw-toggle-slow')) {
+      $('pw-toggle-slow').addEventListener('click', function (e) {
+        state.slowPace = !state.slowPace;
+        e.currentTarget.setAttribute('aria-pressed', state.slowPace ? 'true' : 'false');
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (!e || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+      if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        speakCurrentActivePrompt();
+      }
+    });
     if ($('pw-start-placement')) $('pw-start-placement').addEventListener('click', startPlacement);
     if ($('pw-jump-step')) {
       $('pw-jump-step').addEventListener('click', function () {
