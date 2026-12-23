@@ -785,7 +785,7 @@ describe('coaster lab — design validation and recovery', () => {
       'design = normalizeDesign(simpleDesign());',
       'design = normalizeDesign(TEMPLATES[b.dataset.tpl]());',
       'design = normalizeDesign(defaultDesign());',
-      'design = normalizeDesign(JSON.parse(history[idx]));',
+      "design = normalizeDesign(JSON.parse(history[idx], function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }));",
       "const DESIGN_BACKUP_KEY = 'coaster_lab_design_recovery_v1';",
       'localStorage.removeItem(STORE_KEY);',
       'function showDesignRecovery(){',
