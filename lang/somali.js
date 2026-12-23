@@ -7864,7 +7864,19 @@
     "voice_diagnostics_copy_failed": "Lama koobi karin cilad-baarista.",
     "voice_diagnostics_copy": "Koobi cilad-baarista",
     "personal_ai_available": "AI gaar ah ayaa diyaar ah",
-    "ai_tools_off": "Qalabka AI waa dansan yahay"
+    "ai_tools_off": "Qalabka AI waa dansan yahay",
+    "voice_kokoro_fast_group": "Ingiriisiga aaladda oo degdeg ah (Waa lagu taliyay): 2.3–6.5 MB midkiiba, degdeg ah, wuxuu badbaadiyaa kootada daruuraha",
+    "voice_kokoro_fast_ready_group": "Ingiriisiga aaladda oo degdeg ah (Waa lagu taliyay): waa diyaar, wuxuu badbaadiyaa kootada daruuraha",
+    "voice_kokoro_fast_downloading": "Waxaa la diyaarinayaa codka aaladda ee degdegga ah (degdeg ah marka la soo raro ka dib)...",
+    "voice_kokoro_fast_ready_toast": "Codka aaladda ee degdegga ah waa diyaar. Wuxuu ku shaqeeyaa gudaha iyadoo aan kooto daruureed loo baahnayn.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Cod Degdeg ah (gudaha, waa la soo rarayaa…)",
+    "engine_kokoro_fast_local": "Cod Degdeg ah (gudaha)",
+    "voice_fast_model_ready": "Codka aaladda ee degdegga ah — diyaar ku ah aaladdan. Hadal Ingiriisi oo degdeg ah oo aan kooto daruureed lahayn.",
+    "voice_fast_model_preparing": "Codka aaladda ee degdegga ah ayaa la diyaarinayaa. Waxay qaadanaysaa daqiiqad keliya.",
+    "voice_fast_model_saved": "Codka aaladda ee degdegga ah waxaa lagu keydiyay aaladdan. Wuxuu bilaabmayaa marka akhrisku bilaabmo.",
+    "voice_fast_model_missing": "Codadka aaladda ee degdegga ah (~2.3–6.5 MB midkiiba) waxay ku shaqeeyaan gudaha waxayna u badbaadiyaan kootada Gemini luqadaha kale.",
+    "voice_fast_model_get": "Diyaari Codka Degdegga ah"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Salaan! Anigu waxaan ahay AlloBot. Waxaan kula wadaagi doonaa tilmaamo inta aad shaqaynayso.",
@@ -14268,7 +14280,9 @@
     "word_pics_offline_only": "{covered} ka mid ah {total} erayada muhiimka ah waxay mar hore leeyihiin sawirro internet la'aan ah. Ku dar fure AI si aad u soo saarto {remaining} ee haray.",
     "word_pics_ready": "Waxaa la diyaariyay {added} sawirro erayo muhiim ah oo cusub ({covered} mar hore ayay internet la'aan ku jireen). Ardaydu waxay taaban karaan erayada si ay u arkaan iyadoo aan AI toos ah la adeegsan.",
     "word_pics_stop": "Jooji diyaarinta sawirrada erayada muhiimka ah",
-    "word_pics_tip": "Marka hore hubi astaamaha internet la'aanta ah oo hore u soo saar sawirrada erayada muhiimka ah ee aan daboolnayn si ardaydu u arkaan iyadoo aan AI toos ah loo baahnayn"
+    "word_pics_tip": "Marka hore hubi astaamaha internet la'aanta ah oo hore u soo saar sawirrada erayada muhiimka ah ee aan daboolnayn si ardaydu u arkaan iyadoo aan AI toos ah loo baahnayn",
+    "compact_audio_fast_tip": "Ma doonaysaa diyaarinta Ingiriisiga oo ka dhakhso badan adiga oo aan isticmaalin kootada daruuraha?",
+    "compact_audio_use_fast": "Isticmaal Heart Fast (~2.3 MB)"
   },
   "outline": {
     "title": "Habayn Muuqaal",
@@ -38995,7 +39009,12 @@
     "kokoro_offer_note": "Soo dejintani waxay diyaarisaa qaabka codka. Diyaarinta iyo kaydinta qaybaha jumladaha ee dhagaysiga khad-la'aanta ah waa tallaabooyin gooni ah. Haysashada qaabku waxay ku xiran tahay kaydka biraawsarkan; nadiifintiisu waxay u baahan kartaa soo dejin kale.",
     "kokoro_offer_reason": "Hadalka daruurtu ma dhammaystirmin. Hubi xaaladda codka ama faahfaahinta farsamo sababta la soo sheegay.",
     "kokoro_offer_title": "Codka Daruurtu Lama Heli Karo",
-    "kokoro_student_disabled": "Soo dejinta qaababka codku way dansan tahay Habka Ardayga. Codka qalabkaagu waa diyaar in la adeegsado."
+    "kokoro_student_disabled": "Soo dejinta qaababka codku way dansan tahay Habka Ardayga. Codka qalabkaagu waa diyaar in la adeegsado.",
+    "downloading_fast_model": "Waxaa la soo dejinayaa codka Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Degdeg ah",
+    "kokoro_fast_offer_description": "Soo deji Heart Fast (~2.3 MB), oo ah cod Kokoro oo kooban. Marka uu ku diyaargaroobo aaladdan, wuxuu hadalka Ingiriisiga ku soo saaraa gudaha ilbiriqsi gudihiis wuxuuna badbaadiyaa kootada daruuraha. Dhammaan 27-ka cod ee Kokoro waxay weli ku jiraan Dejinta Codka.",
+    "kokoro_fast_preparing": "Waxaa la diyaarinayaa nooca codka Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Nooca codka Heart Fast waa diyaar. Wuxuu ku shaqeeyaa gudaha iyadoo aan kooto daruureed loo baahnayn."
   },
   "voice_control": {
     "listening": "Dhageysanaya; dheh “stop listening” si aad u dhammeyso",

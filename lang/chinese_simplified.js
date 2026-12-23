@@ -7864,7 +7864,19 @@
     "voice_diagnostics_copy_failed": "无法复制诊断信息。",
     "voice_diagnostics_copy": "复制诊断信息",
     "personal_ai_available": "个人 AI 可用",
-    "ai_tools_off": "AI 工具已关闭"
+    "ai_tools_off": "AI 工具已关闭",
+    "voice_kokoro_fast_group": "快速设备端英语（推荐）：每个 2.3–6.5 MB，极速生成，节省云端配额",
+    "voice_kokoro_fast_ready_group": "快速设备端英语（推荐）：已就绪，节省云端配额",
+    "voice_kokoro_fast_downloading": "正在准备快速设备端语音（加载后即可极速生成）...",
+    "voice_kokoro_fast_ready_toast": "快速设备端语音已就绪。在本地运行，不消耗云端配额。",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "快速语音（本地，加载中…）",
+    "engine_kokoro_fast_local": "快速语音（本地）",
+    "voice_fast_model_ready": "快速设备端语音 — 已在本设备就绪。瞬间生成英语语音，不消耗云端配额。",
+    "voice_fast_model_preparing": "快速设备端语音正在准备中，只需片刻。",
+    "voice_fast_model_saved": "快速设备端语音已保存在此设备上，将在开始朗读时启动。",
+    "voice_fast_model_missing": "快速设备端语音（每个约 2.3–6.5 MB）在本地运行，可为其他语言节省 Gemini 配额。",
+    "voice_fast_model_get": "准备快速语音"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "你好！我是 AlloBot。你学习时，我会分享一些小提示。",
@@ -14679,7 +14691,9 @@
     "word_pics_offline_only": "共有 {covered} / {total} 个关键词已有离线配图。添加 AI 密钥即可生成其余 {remaining} 个。",
     "word_pics_ready": "已新准备 {added} 张关键词配图（另有 {covered} 个已由离线图库覆盖）。学生点按词语即可查看，无需实时连接 AI。",
     "word_pics_stop": "停止准备关键词配图",
-    "word_pics_tip": "先检查离线符号库，并为未覆盖的关键词预先生成配图，这样学生无需实时 AI 即可查看"
+    "word_pics_tip": "先检查离线符号库，并为未覆盖的关键词预先生成配图，这样学生无需实时 AI 即可查看",
+    "compact_audio_fast_tip": "想更快准备好英语音频且不消耗云端配额？",
+    "compact_audio_use_fast": "使用 Heart Fast（约 2.3 MB）"
   },
   "outline": {
     "title": "可视化组织器",
@@ -38786,7 +38800,12 @@
     "kokoro_offer_note": "此次下载用于准备语音模型。准备并保存句子音频以供离线播放属于单独步骤。模型保留情况取决于此浏览器的存储空间，清除缓存后可能需要重新下载。",
     "kokoro_offer_reason": "云端语音未能完成。请查看音频状态或技术详情了解报告的原因。",
     "kokoro_offer_title": "云端语音不可用",
-    "kokoro_student_disabled": "学生模式下已关闭语音模型下载。您可以直接使用设备自带语音。"
+    "kokoro_student_disabled": "学生模式下已关闭语音模型下载。您可以直接使用设备自带语音。",
+    "downloading_fast_model": "正在加载 Heart Fast 语音（约 2.3 MB）",
+    "kokoro_fast_fact_size": "约 2.3 MB · 极速",
+    "kokoro_fast_offer_description": "下载精简蒸馏版 Kokoro 语音 Heart Fast（约 2.3 MB）。在此设备上准备就绪后，即可在本地瞬间生成英语语音并节省云端配额。全部 27 种 Kokoro 语音仍可在语音设置中选用。",
+    "kokoro_fast_preparing": "正在准备 Heart Fast 语音模型（约 2.3 MB）...",
+    "kokoro_fast_ready": "Heart Fast 语音模型已就绪。在本地运行，不消耗云端配额。"
   },
   "voice_control": {
     "listening": "正在聆听；说“stop listening”以结束",

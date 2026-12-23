@@ -9069,7 +9069,19 @@
     "piper_fail_engine": "Le moteur vocal n’a pas pu se charger sur cette page.",
     "piper_fail_download": "Le téléchargement s’est arrêté avant la fin.",
     "personal_ai_available": "IA personnelle disponible",
-    "ai_tools_off": "Outils d’IA désactivés"
+    "ai_tools_off": "Outils d’IA désactivés",
+    "voice_kokoro_fast_group": "Anglais rapide sur l'appareil (Recommandé) : 2.3–6.5 MB chacun, instantané, économise le quota cloud",
+    "voice_kokoro_fast_ready_group": "Anglais rapide sur l'appareil (Recommandé) : prêt, économise le quota cloud",
+    "voice_kokoro_fast_downloading": "Préparation de la voix rapide sur l'appareil (instantanée après le chargement)...",
+    "voice_kokoro_fast_ready_toast": "Voix rapide sur l'appareil prête. Fonctionne en local sans consommer de quota cloud.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Voix rapide (locale, chargement…)",
+    "engine_kokoro_fast_local": "Voix rapide (locale)",
+    "voice_fast_model_ready": "Voix rapide sur l'appareil — prête sur cet appareil. Voix anglaise instantanée sans quota cloud.",
+    "voice_fast_model_preparing": "La voix rapide sur l'appareil est en cours de préparation. Cela ne prend qu'un instant.",
+    "voice_fast_model_saved": "La voix rapide sur l'appareil est enregistrée sur cet appareil. Elle se lance dès le début de la lecture.",
+    "voice_fast_model_missing": "Les voix rapides sur l'appareil (~2.3–6.5 MB chacune) fonctionnent en local et préservent le quota Gemini pour d'autres langues.",
+    "voice_fast_model_get": "Préparer la voix rapide"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Salut ! Je suis AlloBot. Je partagerai des astuces pendant que tu travailles.",
@@ -21869,7 +21881,9 @@
     "word_pics_offline_only": "{covered} mots-clés sur {total} ont déjà des images hors ligne. Ajoutez une clé d'IA pour générer les {remaining} restants.",
     "word_pics_ready": "{added} nouvelles images de mots-clés préparées ({covered} déjà couvertes hors ligne). Les élèves peuvent toucher les mots pour les voir sans IA en direct.",
     "word_pics_stop": "Arrêter la préparation des images de mots-clés",
-    "word_pics_tip": "Vérifie d'abord les symboles hors ligne et prégénère des images pour les mots-clés manquants afin que les élèves les voient sans IA en direct"
+    "word_pics_tip": "Vérifie d'abord les symboles hors ligne et prégénère des images pour les mots-clés manquants afin que les élèves les voient sans IA en direct",
+    "compact_audio_fast_tip": "Besoin d'une préparation plus rapide en anglais sans utiliser de quota cloud ?",
+    "compact_audio_use_fast": "Utiliser Heart Fast (~2.3 MB)"
   },
   "pdf_audit": {
     "fidelity_delta": "Fidélité : {before}% → {after}%{detail}",
@@ -38882,7 +38896,12 @@
     "kokoro_offer_note": "Ce téléchargement prépare le modèle vocal. Préparer et enregistrer les extraits de phrases pour une lecture hors ligne sont des étapes distinctes. La conservation du modèle dépend du stockage de ce navigateur ; son effacement peut nécessiter un nouveau téléchargement.",
     "kokoro_offer_reason": "La synthèse vocale dans le cloud n'a pas abouti. Consultez l'état audio ou les détails techniques pour connaître la cause signalée.",
     "kokoro_offer_title": "Voix cloud indisponible",
-    "kokoro_student_disabled": "Les téléchargements de modèles vocaux sont désactivés en Mode élève. La voix de votre appareil est prête à l'emploi."
+    "kokoro_student_disabled": "Les téléchargements de modèles vocaux sont désactivés en Mode élève. La voix de votre appareil est prête à l'emploi.",
+    "downloading_fast_model": "Chargement de la voix Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Instantané",
+    "kokoro_fast_offer_description": "Téléchargez Heart Fast (~2.3 MB), une voix Kokoro compacte et distillée. Une fois prête sur cet appareil, elle génère une voix anglaise en local en une fraction de seconde et économise votre quota cloud. L'ensemble des 27 voix Kokoro reste accessible dans les Paramètres vocaux.",
+    "kokoro_fast_preparing": "Préparation du modèle vocal Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Modèle vocal Heart Fast prêt. Fonctionne en local sans consommer de quota cloud."
   },
   "voice_control": {
     "listening": "Écoute en cours — dites « stop listening » pour terminer",

@@ -12854,7 +12854,19 @@
     "voice_diagnostics_copy_failed": "Hindi ma-copy ang diagnostics.",
     "voice_diagnostics_copy": "I-copy ang diagnostics",
     "personal_ai_available": "Magagamit ang personal na AI",
-    "ai_tools_off": "Nakapatay ang mga AI tool"
+    "ai_tools_off": "Nakapatay ang mga AI tool",
+    "voice_kokoro_fast_group": "Mabilis na Ingles sa device (Inirerekomenda): 2.3–6.5 MB bawat isa, agaran, nagtitipid ng cloud quota",
+    "voice_kokoro_fast_ready_group": "Mabilis na Ingles sa device (Inirerekomenda): handa na, nagtitipid ng cloud quota",
+    "voice_kokoro_fast_downloading": "Inihahanda ang mabilis na boses sa device (agaran pagkatapos ma-load)...",
+    "voice_kokoro_fast_ready_toast": "Handa na ang mabilis na boses sa device. Gumagana nang lokal nang walang cloud quota.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Mabilis na Boses (lokal, inilo-load…)",
+    "engine_kokoro_fast_local": "Mabilis na Boses (lokal)",
+    "voice_fast_model_ready": "Mabilis na boses sa device — handa na sa device na ito. Agarang pagsasalita sa Ingles nang walang cloud quota.",
+    "voice_fast_model_preparing": "Inihahanda ang mabilis na boses sa device. Sandali lang ito.",
+    "voice_fast_model_saved": "Naka-save ang mabilis na boses sa device na ito. Magsisimula ito kapag nagsimula ang pagbabasa.",
+    "voice_fast_model_missing": "Ang mabilis na mga boses sa device (~2.3–6.5 MB bawat isa) ay gumagana nang lokal at nagtitipid ng Gemini quota para sa iba pang wika.",
+    "voice_fast_model_get": "Ihanda ang Mabilis na Boses"
   },
   "translate": {
     "target_label": "Isalin sa",
@@ -17517,7 +17529,9 @@
     "compare_language_shown": "Wikang ipinapakita",
     "compare_scroll_matched": "I-scroll nang sabay ang dalawang teksto sa magkatugmang kahon",
     "compare_more_options": "Higit pang opsyon",
-    "side_by_side_languages": "Magkatabi ang {first} + {second}"
+    "side_by_side_languages": "Magkatabi ang {first} + {second}",
+    "compact_audio_fast_tip": "Gusto mo ba ng mas mabilis na paghahanda sa Ingles nang hindi gumagamit ng cloud quota?",
+    "compact_audio_use_fast": "Gamitin ang Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -39072,7 +39086,12 @@
     "kokoro_offer_note": "Inihahanda ng pag-download na ito ang modelo ng boses. Hiwalay na hakbang ang paghahanda at pag-save ng mga clip ng pangungusap para sa offline na pag-play. Nakadepende ang pananatili ng modelo sa imbakan ng browser na ito; maaaring mangailangan ng bagong pag-download kung buburahin ito.",
     "kokoro_offer_reason": "Hindi natapos ang cloud speech. Suriin ang katayuan ng audio o mga teknikal na detalye para sa naiulat na dahilan.",
     "kokoro_offer_title": "Hindi Magagamit ang Cloud Voice",
-    "kokoro_student_disabled": "Naka-off ang pag-download ng modelo ng boses sa Mode ng Mag-aaral. Handa nang gamitin ang boses ng iyong device."
+    "kokoro_student_disabled": "Naka-off ang pag-download ng modelo ng boses sa Mode ng Mag-aaral. Handa nang gamitin ang boses ng iyong device.",
+    "downloading_fast_model": "Inilo-load ang boses ng Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Agaran",
+    "kokoro_fast_offer_description": "I-download ang Heart Fast (~2.3 MB), isang compact at distilled na boses ng Kokoro. Kapag handa na sa device na ito, lokal itong bumubuo ng pagsasalita sa Ingles sa loob lamang ng ilang saglit at nagtitipid ng cloud quota. Mananatiling available ang lahat ng 27 boses ng Kokoro sa Mga Setting ng Boses.",
+    "kokoro_fast_preparing": "Inihahanda ang modelo ng boses ng Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Handa na ang modelo ng boses ng Heart Fast. Gumagana nang lokal nang walang cloud quota."
   },
   "voice_control": {
     "listening": "Nakikinig; sabihin ang “stop listening” para tapusin",

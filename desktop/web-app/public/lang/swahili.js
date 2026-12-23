@@ -12854,7 +12854,19 @@
     "voice_diagnostics_copy_failed": "Haikuweza kunakili uchunguzi.",
     "voice_diagnostics_copy": "Nakili uchunguzi",
     "personal_ai_available": "AI ya kibinafsi inapatikana",
-    "ai_tools_off": "Zana za AI zimezimwa"
+    "ai_tools_off": "Zana za AI zimezimwa",
+    "voice_kokoro_fast_group": "Kiingereza cha haraka cha kwenye kifaa (Inapendekezwa): MB 2.3–6.5 kila moja, papo hapo, huokoa kiasi cha wingu",
+    "voice_kokoro_fast_ready_group": "Kiingereza cha haraka cha kwenye kifaa (Inapendekezwa): tayari, huokoa kiasi cha wingu",
+    "voice_kokoro_fast_downloading": "Inatayarisha sauti ya haraka ya kwenye kifaa (papo hapo baada ya kupakia)...",
+    "voice_kokoro_fast_ready_toast": "Sauti ya haraka ya kwenye kifaa iko tayari. Hufanya kazi ndani ya kifaa bila kutumia kiasi cha wingu.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Sauti ya Haraka (ndani ya kifaa, inapakia…)",
+    "engine_kokoro_fast_local": "Sauti ya Haraka (ndani ya kifaa)",
+    "voice_fast_model_ready": "Sauti ya haraka ya kwenye kifaa — tayari kwenye kifaa hiki. Usemi wa Kiingereza wa papo hapo bila kutumia kiasi cha wingu.",
+    "voice_fast_model_preparing": "Sauti ya haraka ya kwenye kifaa inatayarishwa. Inachukua muda mfupi tu.",
+    "voice_fast_model_saved": "Sauti ya haraka ya kwenye kifaa imehifadhiwa kwenye kifaa hiki. Huanza wakati usomaji unapoanza.",
+    "voice_fast_model_missing": "Sauti za haraka za kwenye kifaa (~MB 2.3–6.5 kila moja) hufanya kazi ndani ya kifaa na kuokoa kiasi cha Gemini kwa lugha nyinginezo.",
+    "voice_fast_model_get": "Tayarisha Sauti ya Haraka"
   },
   "translate": {
     "target_label": "Tafsiri kwenda",
@@ -17517,7 +17529,9 @@
     "compare_language_shown": "Lugha inayoonyeshwa",
     "compare_scroll_matched": "Sogeza maandishi yote mawili pamoja kwenye visanduku vinavyolingana",
     "compare_more_options": "Chaguo zaidi",
-    "side_by_side_languages": "{first} + {second} bega kwa bega"
+    "side_by_side_languages": "{first} + {second} bega kwa bega",
+    "compact_audio_fast_tip": "Je, unataka maandalizi ya Kiingereza ya haraka zaidi bila kutumia kiasi cha wingu?",
+    "compact_audio_use_fast": "Tumia Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -39073,7 +39087,12 @@
     "kokoro_offer_note": "Upakuaji huu huandaa muundo wa sauti. Kuandaa na kuhifadhi vipande vya sentensi kwa uchezaji nje ya mtandao ni hatua tofauti. Uhifadhi wa muundo hutegemea hifadhi ya kivinjari hiki; kuifuta kunaweza kuhitaji upakuaji mwingine.",
     "kokoro_offer_reason": "Usemi wa wingu haukukamilika. Kagua hali ya sauti au maelezo ya kiufundi kwa sababu iliyoripotiwa.",
     "kokoro_offer_title": "Sauti ya Wingu Haipatikani",
-    "kokoro_student_disabled": "Upakuaji wa miundo ya sauti umezimwa katika Hali ya Mwanafunzi. Sauti ya kifaa chako iko tayari kutumika."
+    "kokoro_student_disabled": "Upakuaji wa miundo ya sauti umezimwa katika Hali ya Mwanafunzi. Sauti ya kifaa chako iko tayari kutumika.",
+    "downloading_fast_model": "Inapakia sauti ya Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Papo hapo",
+    "kokoro_fast_offer_description": "Pakua Heart Fast (~2.3 MB), sauti fupi iliyosafishwa ya Kokoro. Ukishakuwa tayari kwenye kifaa hiki, huzalisha usemi wa Kiingereza ndani ya kifaa kwa sehemu ya sekunde na huokoa kiasi cha matumizi ya wingu. Sauti zote 27 za Kokoro zitaendelea kupatikana katika Mipangilio ya Sauti.",
+    "kokoro_fast_preparing": "Inatayarisha muundo wa sauti wa Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Muundo wa sauti wa Heart Fast uko tayari. Hufanya kazi ndani ya kifaa bila kutumia kiasi cha wingu."
   },
   "voice_control": {
     "listening": "Inasikiliza; sema “stop listening” ili kumaliza",

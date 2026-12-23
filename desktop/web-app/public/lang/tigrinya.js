@@ -12815,7 +12815,19 @@
     "piper_prefer_offline_desc": "እንግሊዝኛ ዘይኮነ ዓው ኢሉ ምንባብ ኣብዚ መሳርሒ የቐምጦ። እንግሊዝኛ ገና ጀሚኒ ወይ ኮኮሮ ይጥቀም።",
     "piper_prefer_offline_label": "ን{lang} ቅድም ካብ መስመር ወጻኢ ድምጺ (ፓይፐር) ተጠቐም",
     "piper_preview_failed_toast": "ካብ መስመር ወጻኢ ድምጺ {lang} ክስማዕ ኣይከኣለን።",
-    "piper_test_btn": "ካብ መስመር ወጻኢ ድምጺ {lang} ፈትን"
+    "piper_test_btn": "ካብ መስመር ወጻኢ ድምጺ {lang} ፈትን",
+    "voice_kokoro_fast_group": "ቅልጡፍ ድምጺ እንግሊዝኛ ኣብ መሳርሒ (ዝምረጽ): ነፍሲ ወከፍ 2.3–6.5 MB፣ ቅጽበታዊ፣ ናይ ደበና ኮታ ይዕቅብ",
+    "voice_kokoro_fast_ready_group": "ቅልጡፍ ድምጺ እንግሊዝኛ ኣብ መሳርሒ (ዝምረጽ): ድሉው፣ ናይ ደበና ኮታ ይዕቅብ",
+    "voice_kokoro_fast_downloading": "ቅልጡፍ ድምጺ ኣብ መሳርሒ ይዳሎ ኣሎ (ምስ ተጻዕነ ቅጽበታዊ ይኸውን)...",
+    "voice_kokoro_fast_ready_toast": "ቅልጡፍ ድምጺ ኣብ መሳርሒ ድሉው ኮይኑ ኣሎ። ብዘይ ናይ ደበና ኮታ ኣብዚ መሳርሒ ይሰርሕ።",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "ቅልጡፍ ድምጺ (ኣብ መሳርሒ፣ ይጽዓን ኣሎ…)",
+    "engine_kokoro_fast_local": "ቅልጡፍ ድምጺ (ኣብ መሳርሒ)",
+    "voice_fast_model_ready": "ቅልጡፍ ድምጺ ኣብ መሳርሒ — ኣብዚ መሳርሒ ድሉው እዩ። ቅጽበታዊ ናይ እንግሊዝኛ ዘረባ ብዘይ ናይ ደበና ኮታ።",
+    "voice_fast_model_preparing": "ቅልጡፍ ድምጺ ኣብ መሳርሒ ይዳሎ ኣሎ። ሒደት ካልኢታት ጥራይ ይወስድ።",
+    "voice_fast_model_saved": "ቅልጡፍ ድምጺ ኣብ መሳርሒ ተዓቂቡ ኣሎ። ንባብ ምስ ጀመረ ይሰርሕ።",
+    "voice_fast_model_missing": "ቅልጡፋት ድምጽታት ኣብ መሳርሒ (ነፍሲ ወከፍ ~2.3–6.5 MB) ኣብዚ መሳርሒ ይሰርሑ እሞ ናይ Gemini ኮታ ንኻልኦት ቋንቋታት ይዕቅቡ።",
+    "voice_fast_model_get": "ቅልጡፍ ድምጺ ኣዳልው"
   },
   "translate": {
     "target_label": "ናብዚ ቋንቋ ተርጉም",
@@ -17460,7 +17472,9 @@
     "adapted_reading": "ዝተመዓራረየ ንባብ",
     "dictionary_source": "መዝገበ-ቃላት",
     "original_reading": "ቀንዲ ንባብ",
-    "turn_off": "ኣጥፍእ"
+    "turn_off": "ኣጥፍእ",
+    "compact_audio_fast_tip": "ብዘይ ናይ ደበና ኮታ ዝቐልጠፈ ናይ እንግሊዝኛ ምድላው ትደሊ ዲኻ?",
+    "compact_audio_use_fast": "ብ Heart Fast ተጠቐም (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -38910,7 +38924,12 @@
     "kokoro_offer_note": "እዚ ምውራድ ንሞዴል ድምጺ የዳልዎ። ብዘይ ኢንተርነት ንምስማዕ ክሊፓት ምሉእ ሓሳብ ምድላውን ምዕቃብን በበይኖም ስጉምትታት እዮም። ምዕቃብ ሞዴል ኣብ መኽዘን እዚ መርበብ መዳህሰሲ ይምርኮስ። እንተደምሲስካዮ ደጊምካ ምውራድ ከድሊ ይኽእል።",
     "kokoro_offer_reason": "ምፍራይ ዘረባ ኣብ ደበና ኣይተዛዘመን። ዝተሓበረ ምኽንያት ንምፍላጥ ኩነታት ድምጺ ወይ ቴክኒካዊ ዝርዝር ርአ።",
     "kokoro_offer_title": "ድምጺ ደበና ኣይርከብን",
-    "kokoro_student_disabled": "ኣብ ኣገባብ ተማሃራይ ሞዴል ድምጺ ምውራድ ተዓጽዩ። ድምጺ መሳርሒኻ ንጥቕሚ ድሉው እዩ።"
+    "kokoro_student_disabled": "ኣብ ኣገባብ ተማሃራይ ሞዴል ድምጺ ምውራድ ተዓጽዩ። ድምጺ መሳርሒኻ ንጥቕሚ ድሉው እዩ።",
+    "downloading_fast_model": "ድምጺ Heart Fast ይጽዓን ኣሎ (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · ቅጽበታዊ",
+    "kokoro_fast_offer_description": "Heart Fast (~2.3 MB) ኣውርድ፣ ዝተጸመቐ ንእሽቶ ሞዴል ድምጺ Kokoro እዩ። ኣብዚ መሳርሒ ምስ ተዳለወ፣ ብቅጽበት ኣብዚ መሳርሒ ናይ እንግሊዝኛ ዘረባ የፍሪ ከምኡ'ውን ናይ ደበና ኮታ ይዕቅብ። ኩሎም 27 ድምጽታት Kokoro ኣብ ቅጥዕታት ድምጺ ድሉዋት ኮይኖም ይጸንሑ።",
+    "kokoro_fast_preparing": "ሞዴል ድምጺ Heart Fast ይዳሎ ኣሎ (~2.3 MB)...",
+    "kokoro_fast_ready": "ሞዴል ድምጺ Heart Fast ድሉው ኮይኑ ኣሎ። ብዘይ ናይ ደበና ኮታ ኣብዚ መሳርሒ ይሰርሕ።"
   },
   "voice_control": {
     "listening": "ይሰምዕ ኣሎ; ንምውዳእ “stop listening” በል",

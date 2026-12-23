@@ -12815,7 +12815,19 @@
     "piper_prefer_offline_desc": "Khaws kev nyeem nrov nrov ntawm lwm hom lus tsis yog lus Askiv rau hauv cuab yeej. Lus Askiv tseem siv Gemini lossis Kokoro.",
     "piper_prefer_offline_label": "Siv suab tsis siv internet (Piper) ua ntej rau {lang}",
     "piper_preview_failed_toast": "Mloog tsis tau suab {lang} tsis siv internet ua ntej.",
-    "piper_test_btn": "Sim suab {lang} tsis siv internet"
+    "piper_test_btn": "Sim suab {lang} tsis siv internet",
+    "voice_kokoro_fast_group": "Suab lus Askiv ceev ntawm lub tshuab (Pom zoo): 2.3–6.5 MB ib qho, ceev tam sim, txuag cloud quota",
+    "voice_kokoro_fast_ready_group": "Suab lus Askiv ceev ntawm lub tshuab (Pom zoo): npaj txhij lawm, txuag cloud quota",
+    "voice_kokoro_fast_downloading": "Tab tom npaj lub suab ceev ntawm lub tshuab (ceev tam sim thaum thauj tag)...",
+    "voice_kokoro_fast_ready_toast": "Suab ceev ntawm lub tshuab npaj txhij lawm. Ua haujlwm ntawm lub cuab yeej yam tsis siv cloud quota.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Suab Ceev (hauv tshuab, tab tom thauj…)",
+    "engine_kokoro_fast_local": "Suab Ceev (hauv tshuab)",
+    "voice_fast_model_ready": "Suab ceev ntawm lub tshuab — npaj txhij hauv lub cuab yeej no. Tsim suab lus Askiv tam sim yam tsis siv cloud quota.",
+    "voice_fast_model_preparing": "Lub suab ceev ntawm lub tshuab tab tom npaj. Yuav siv sijhawm ib pliag xwb.",
+    "voice_fast_model_saved": "Lub suab ceev ntawm lub tshuab tau khaws tseg hauv lub cuab yeej no lawm. Nws pib thaum pib nyeem ntawv.",
+    "voice_fast_model_missing": "Cov suab ceev ntawm lub tshuab (~2.3–6.5 MB ib qho) ua haujlwm hauv tshuab thiab txuag Gemini quota rau lwm hom lus.",
+    "voice_fast_model_get": "Npaj Lub Suab Ceev"
   },
   "translate": {
     "target_label": "Txhais rau",
@@ -17460,7 +17472,9 @@
     "adapted_reading": "Zaj nyeem uas kho kom haum",
     "dictionary_source": "Phau ntawv txhais lus",
     "original_reading": "Ntawv nyeem qub",
-    "turn_off": "Kaw"
+    "turn_off": "Kaw",
+    "compact_audio_fast_tip": "Koj puas xav npaj lus Askiv sai dua yam tsis siv cloud quota?",
+    "compact_audio_use_fast": "Siv Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -39016,7 +39030,12 @@
     "kokoro_offer_note": "Qhov rub los no npaj tus qauv suab. Kev npaj thiab khaws suab rau txhua kab lus kom mloog tau thaum tsis muaj internet yog lwm cov kauj ruam. Tus qauv nyob hauv qhov chaw khaws ntaub ntawv ntawm lub browser no. Yog muab lwv yuav tau rub los dua.",
     "kokoro_offer_reason": "Tsim suab saum huab tsis tiav. Xyuas seb qhov qhia suab lossis cov ntsiab lus kev ua haujlwm qhia tias yog vim li cas.",
     "kokoro_offer_title": "Tsis muaj suab saum huab siv",
-    "kokoro_student_disabled": "Hauv hom tub kawm, rub tus qauv suab los tsis tau. Lub cuab yeej lub suab npaj siv lawm."
+    "kokoro_student_disabled": "Hauv hom tub kawm, rub tus qauv suab los tsis tau. Lub cuab yeej lub suab npaj siv lawm.",
+    "downloading_fast_model": "Thauj lub suab Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Tam sim ntawd",
+    "kokoro_fast_offer_description": "Rub Heart Fast (~2.3 MB), ib lub suab Kokoro me me ceev ceev. Thaum npaj txhij hauv lub cuab yeej no, nws tsim suab lus Askiv ntawm lub tshuab sai heev thiab txuag tau cloud quota. Tag nrho 27 lub suab Kokoro tseem siv tau hauv Chaw Kho Suab.",
+    "kokoro_fast_preparing": "Tab tom npaj tus qauv suab Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Tus qauv suab Heart Fast npaj txhij lawm. Ua haujlwm ntawm lub cuab yeej yam tsis siv cloud quota."
   },
   "voice_control": {
     "listening": "Tab tom mloog; hais “stop listening” los xaus",

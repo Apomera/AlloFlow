@@ -12815,7 +12815,19 @@
     "piper_prefer_offline_desc": "Yana barin karatu da ƙarfi na harsunan da ba Turanci ba a kan na'ura. Turanci har yanzu yana amfani da Gemini ko Kokoro.",
     "piper_prefer_offline_label": "Fara amfani da muryar ba tare da intanet ba (Piper) don {lang}",
     "piper_preview_failed_toast": "Ba a iya sauraron muryar {lang} ta ba tare da intanet ba.",
-    "piper_test_btn": "Gwada muryar {lang} ta ba tare da intanet ba"
+    "piper_test_btn": "Gwada muryar {lang} ta ba tare da intanet ba",
+    "voice_kokoro_fast_group": "Muryar Turanci ta na'ura mai sauri (An ba da shawarar): 2.3–6.5 MB kowannensu, nan take, tana adana adadin amfani da gajimare",
+    "voice_kokoro_fast_ready_group": "Muryar Turanci ta na'ura mai sauri (An ba da shawarar): a shirye, tana adana adadin amfani da gajimare",
+    "voice_kokoro_fast_downloading": "Ana shirya muryar na'ura mai sauri (nan take bayan lodawa)...",
+    "voice_kokoro_fast_ready_toast": "Muryar na'ura mai sauri ta shirya. Yana aiki a na'urar ba tare da adadin amfani da gajimare ba.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Muryar Sauri (ta na'ura, ana lodawa…)",
+    "engine_kokoro_fast_local": "Muryar Sauri (ta na'ura)",
+    "voice_fast_model_ready": "Muryar na'ura mai sauri — a shirye take a wannan na'urar. Maganar Turanci nan take ba tare da adadin amfani da gajimare ba.",
+    "voice_fast_model_preparing": "Ana shirya muryar na'ura mai sauri. Zai ɗauki ɗan lokaci kaɗan kawai.",
+    "voice_fast_model_saved": "An ajiye muryar na'ura mai sauri a wannan na'urar. Yana farawa da zarar an fara karatu.",
+    "voice_fast_model_missing": "Muryoyin na'ura masu sauri (~2.3–6.5 MB kowannensu) suna aiki a na'ura kuma suna adana adadin amfani da Gemini don sauran harsuna.",
+    "voice_fast_model_get": "Shirya Muryar Sauri"
   },
   "translate": {
     "target_label": "Fassara zuwa",
@@ -17460,7 +17472,9 @@
     "adapted_reading": "Karatu mai daidaitawa",
     "dictionary_source": "Ƙamus",
     "original_reading": "Karatun asali",
-    "turn_off": "Kashe"
+    "turn_off": "Kashe",
+    "compact_audio_fast_tip": "Kuna son shirya Turanci cikin sauri ba tare da amfani da adadin gajimare ba?",
+    "compact_audio_use_fast": "Yi amfani da Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -39023,7 +39037,12 @@
     "kokoro_offer_note": "Wannan saukarwa tana shirya samfurin murya. Shirya da adana gutsattsarin sautin jimloli don sauraro ba tare da intanet ba matakai ne dabam. Samfurin yana dogara da ma'ajiyar wannan burauza. Idan ka share ta kana iya buƙatar sake saukewa.",
     "kokoro_offer_reason": "Ba a gama samar da murya ta intanet ba. Duba matsayin sauti ko bayanan fasaha don gano dalilin da aka bayar.",
     "kokoro_offer_title": "Ba a samun murya ta intanet",
-    "kokoro_student_disabled": "An kashe saukar da samfuran murya a yanayin ɗalibi. Muryar na'urarka ta shirya."
+    "kokoro_student_disabled": "An kashe saukar da samfuran murya a yanayin ɗalibi. Muryar na'urarka ta shirya.",
+    "downloading_fast_model": "Ana loda muryar Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Nan take",
+    "kokoro_fast_offer_description": "Sauke Heart Fast (~2.3 MB), ƙaramar muryar Kokoro da aka rage girmanta. Da zarar ta shirya a wannan na'ura, tana ƙirƙirar maganar Turanci a cikin ƙiftawar ido kuma tana adana adadin amfani da gajimare. Dukkan muryoyin Kokoro guda 27 suna nan a Saitunan Murya.",
+    "kokoro_fast_preparing": "Ana shirya samfurin muryar Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Samfurin muryar Heart Fast ya shirya. Yana aiki a na'urar ba tare da adadin amfani da gajimare ba."
   },
   "voice_control": {
     "listening": "Ana saurara; ka ce “stop listening” don ƙarewa",

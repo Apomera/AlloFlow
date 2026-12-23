@@ -7864,7 +7864,19 @@
     "voice_diagnostics_copy_failed": "Não foi possível copiar o diagnóstico.",
     "voice_diagnostics_copy": "Copiar diagnóstico",
     "personal_ai_available": "IA pessoal disponível",
-    "ai_tools_off": "Ferramentas de IA desativadas"
+    "ai_tools_off": "Ferramentas de IA desativadas",
+    "voice_kokoro_fast_group": "Inglês rápido no dispositivo (Recomendado): 2.3–6.5 MB cada, instantâneo, economiza cota da nuvem",
+    "voice_kokoro_fast_ready_group": "Inglês rápido no dispositivo (Recomendado): pronto, economiza cota da nuvem",
+    "voice_kokoro_fast_downloading": "Preparando voz rápida no dispositivo (instantânea após carregar)...",
+    "voice_kokoro_fast_ready_toast": "Voz rápida no dispositivo pronta. Funciona localmente sem gastar cota da nuvem.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Voz rápida (local, carregando…)",
+    "engine_kokoro_fast_local": "Voz rápida (local)",
+    "voice_fast_model_ready": "Voz rápida no dispositivo — pronta neste dispositivo. Fala em inglês instantânea sem gastar cota da nuvem.",
+    "voice_fast_model_preparing": "A voz rápida no dispositivo está sendo preparada. Leva apenas um momento.",
+    "voice_fast_model_saved": "A voz rápida no dispositivo está salva neste dispositivo. Ela é iniciada quando a leitura começa.",
+    "voice_fast_model_missing": "As vozes rápidas no dispositivo (~2.3–6.5 MB cada) funcionam localmente e economizam cota do Gemini para outros idiomas.",
+    "voice_fast_model_get": "Preparar voz rápida"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Olá! Sou o AlloBot. Vou compartilhar dicas enquanto você trabalha.",
@@ -14268,7 +14280,9 @@
     "word_pics_offline_only": "{covered} de {total} palavras-chave já têm imagens offline. Adicione uma chave de IA para gerar as {remaining} restantes.",
     "word_pics_ready": "Foram preparadas {added} novas imagens de palavras-chave ({covered} já cobertas offline). Os estudantes podem tocar nas palavras para vê-las sem IA ao vivo.",
     "word_pics_stop": "Parar de preparar imagens de palavras-chave",
-    "word_pics_tip": "Verifica primeiro símbolos offline e pré-gera imagens para palavras-chave faltantes para que os estudantes as vejam sem IA ao vivo"
+    "word_pics_tip": "Verifica primeiro símbolos offline e pré-gera imagens para palavras-chave faltantes para que os estudantes as vejam sem IA ao vivo",
+    "compact_audio_fast_tip": "Quer uma preparação de inglês mais rápida sem gastar cota da nuvem?",
+    "compact_audio_use_fast": "Usar Heart Fast (~2.3 MB)"
   },
   "outline": {
     "title": "Organizador Visual",
@@ -38786,7 +38800,12 @@
     "kokoro_offer_note": "Este download prepara o modelo de voz. Preparar e salvar trechos de frases para reprodução offline são etapas separadas. A permanência do modelo depende do armazenamento deste navegador; limpá-lo pode exigir um novo download.",
     "kokoro_offer_reason": "A voz na nuvem não foi concluída. Verifique o status do áudio ou os detalhes técnicos para ver a causa informada.",
     "kokoro_offer_title": "Voz na nuvem indisponível",
-    "kokoro_student_disabled": "Os downloads de modelos de voz estão desativados no Modo Estudante. A voz do seu dispositivo está pronta para uso."
+    "kokoro_student_disabled": "Os downloads de modelos de voz estão desativados no Modo Estudante. A voz do seu dispositivo está pronta para uso.",
+    "downloading_fast_model": "Carregando a voz Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Instantâneo",
+    "kokoro_fast_offer_description": "Baixe a Heart Fast (~2.3 MB), uma voz Kokoro compacta e destilada. Quando estiver pronta neste dispositivo, ela gera fala em inglês localmente em uma fração de segundo e economiza a cota da nuvem. Todas as 27 vozes Kokoro continuam disponíveis nas Configurações de Voz.",
+    "kokoro_fast_preparing": "Preparando o modelo de voz Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Modelo de voz Heart Fast pronto. Funciona localmente sem gastar cota da nuvem."
   },
   "voice_control": {
     "listening": "Ouvindo; diga “stop listening” para terminar",

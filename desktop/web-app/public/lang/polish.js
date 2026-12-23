@@ -12853,7 +12853,19 @@
     "voice_diagnostics_copy_failed": "Nie udało się skopiować diagnostyki.",
     "voice_diagnostics_copy": "Kopiuj diagnostykę",
     "personal_ai_available": "Osobista AI dostępna",
-    "ai_tools_off": "Narzędzia AI wył."
+    "ai_tools_off": "Narzędzia AI wył.",
+    "voice_kokoro_fast_group": "Szybki angielski na urządzeniu (Zalecane): 2.3–6.5 MB każdy, błyskawiczny, oszczędza limit w chmurze",
+    "voice_kokoro_fast_ready_group": "Szybki angielski na urządzeniu (Zalecane): gotowy, oszczędza limit w chmurze",
+    "voice_kokoro_fast_downloading": "Przygotowywanie szybkiego głosu na urządzeniu (błyskawiczny po wczytaniu)...",
+    "voice_kokoro_fast_ready_toast": "Szybki głos na urządzeniu jest gotowy. Działa lokalnie bez zużywania limitu w chmurze.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Szybki głos (lokalny, wczytywanie…)",
+    "engine_kokoro_fast_local": "Szybki głos (lokalny)",
+    "voice_fast_model_ready": "Szybki głos na urządzeniu – gotowy na tym urządzeniu. Błyskawiczna mowa angielska bez limitu w chmurze.",
+    "voice_fast_model_preparing": "Trwa przygotowywanie szybkiego głosu na urządzeniu. To zajmie tylko chwilę.",
+    "voice_fast_model_saved": "Szybki głos na urządzeniu jest zapisany na tym urządzeniu. Uruchomi się po rozpoczęciu czytania.",
+    "voice_fast_model_missing": "Szybkie głosy na urządzeniu (~2.3–6.5 MB każdy) działają lokalnie i oszczędzają limit Gemini dla innych języków.",
+    "voice_fast_model_get": "Przygotuj szybki głos"
   },
   "translate": {
     "target_label": "Przetłumacz na",
@@ -17516,7 +17528,9 @@
     "adapted_reading": "Tekst dostosowany",
     "dictionary_source": "Słownik",
     "original_reading": "Tekst oryginalny",
-    "turn_off": "Wyłącz"
+    "turn_off": "Wyłącz",
+    "compact_audio_fast_tip": "Chcesz szybszego przygotowania angielskiego bez zużywania limitu w chmurze?",
+    "compact_audio_use_fast": "Użyj Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -38989,7 +39003,12 @@
     "kokoro_offer_note": "Pobranie przygotowuje model głosu. Przygotowanie i zapisanie nagrań poszczególnych zdań do odtwarzania offline to osobne kroki. Przechowywanie modelu zależy od pamięci przeglądarki. Po jej wyczyszczeniu konieczne może być ponowne pobranie modelu.",
     "kokoro_offer_reason": "Nie udało się dokończyć syntezy mowy w chmurze. Zgłoszoną przyczynę znajdziesz w stanie dźwięku lub szczegółach technicznych.",
     "kokoro_offer_title": "Głos w chmurze niedostępny",
-    "kokoro_student_disabled": "W trybie ucznia pobieranie modeli głosu jest wyłączone. Możesz już korzystać z głosu urządzenia."
+    "kokoro_student_disabled": "W trybie ucznia pobieranie modeli głosu jest wyłączone. Możesz już korzystać z głosu urządzenia.",
+    "downloading_fast_model": "Wczytywanie głosu Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Błyskawicznie",
+    "kokoro_fast_offer_description": "Pobierz Heart Fast (~2.3 MB), kompaktowy, skrócony model głosu Kokoro. Po przygotowaniu na tym urządzeniu generuje mowę w języku angielskim lokalnie w ułamku sekundy i oszczędza limit w chmurze. Wszystkie 27 głosów Kokoro pozostaje dostępnych w Ustawieniach głosu.",
+    "kokoro_fast_preparing": "Przygotowywanie modelu głosu Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Model głosu Heart Fast jest gotowy. Działa lokalnie bez zużywania limitu w chmurze."
   },
   "voice_control": {
     "listening": "Słucham; powiedz „stop listening”, aby zakończyć",

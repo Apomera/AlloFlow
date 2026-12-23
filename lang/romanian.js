@@ -12815,7 +12815,19 @@
     "piper_prefer_offline_desc": "Păstrează citirea cu voce tare pentru limbile altele decât engleza pe dispozitiv. Engleza folosește în continuare Gemini sau Kokoro.",
     "piper_prefer_offline_label": "Folosește mai întâi vocea offline (Piper) pentru {lang}",
     "piper_preview_failed_toast": "Nu s-a putut reda previzualizarea vocii offline pentru {lang}.",
-    "piper_test_btn": "Testează vocea offline pentru {lang}"
+    "piper_test_btn": "Testează vocea offline pentru {lang}",
+    "voice_kokoro_fast_group": "Engleză rapidă pe dispozitiv (Recomandat): 2.3–6.5 MB fiecare, instant, economisește cota cloud",
+    "voice_kokoro_fast_ready_group": "Engleză rapidă pe dispozitiv (Recomandat): gata, economisește cota cloud",
+    "voice_kokoro_fast_downloading": "Se pregătește vocea rapidă pe dispozitiv (instantanee după încărcare)...",
+    "voice_kokoro_fast_ready_toast": "Vocea rapidă pe dispozitiv este gata. Rulează local, fără consum de cotă cloud.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Voce rapidă (locală, se încarcă…)",
+    "engine_kokoro_fast_local": "Voce rapidă (locală)",
+    "voice_fast_model_ready": "Voce rapidă pe dispozitiv — gata pe acest dispozitiv. Vorbire instantanee în engleză, fără cotă cloud.",
+    "voice_fast_model_preparing": "Vocea rapidă pe dispozitiv se pregătește. Durează doar un moment.",
+    "voice_fast_model_saved": "Vocea rapidă pe dispozitiv este salvată pe acest dispozitiv. Pornește când începe citirea.",
+    "voice_fast_model_missing": "Vocile rapide pe dispozitiv (~2.3–6.5 MB fiecare) rulează local și economisesc cota Gemini pentru alte limbi.",
+    "voice_fast_model_get": "Pregătește vocea rapidă"
   },
   "translate": {
     "target_label": "Traduce în",
@@ -17460,7 +17472,9 @@
     "adapted_reading": "Lectură adaptată",
     "dictionary_source": "Dicționar",
     "original_reading": "Text original",
-    "turn_off": "Dezactivează"
+    "turn_off": "Dezactivează",
+    "compact_audio_fast_tip": "Vrei pregătire mai rapidă pentru engleză, fără a consuma din cota cloud?",
+    "compact_audio_use_fast": "Folosește Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -38910,7 +38924,12 @@
     "kokoro_offer_note": "Această descărcare pregătește modelul vocal. Pregătirea și salvarea fragmentelor audio pentru fiecare propoziție sunt pași separați, necesari pentru redarea offline. Păstrarea modelului depinde de spațiul de stocare al browserului. Dacă îl golești, poate fi necesară o nouă descărcare.",
     "kokoro_offer_reason": "Sinteza vocală în cloud nu s-a încheiat. Verifică starea audio sau detaliile tehnice pentru a afla cauza raportată.",
     "kokoro_offer_title": "Vocea din cloud nu este disponibilă",
-    "kokoro_student_disabled": "În modul Elev, descărcarea modelelor vocale este dezactivată. Poți folosi deja vocea dispozitivului."
+    "kokoro_student_disabled": "În modul Elev, descărcarea modelelor vocale este dezactivată. Poți folosi deja vocea dispozitivului.",
+    "downloading_fast_model": "Se încarcă vocea Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Instant",
+    "kokoro_fast_offer_description": "Descarcă Heart Fast (~2.3 MB), o voce Kokoro compactă și distilată. Odată pregătită pe acest dispozitiv, generează vorbire în engleză local într-o fracțiune de secundă și economisește cota de cloud. Toate cele 27 de voci Kokoro rămân disponibile în Setări voce.",
+    "kokoro_fast_preparing": "Se pregătește modelul vocal Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Modelul vocal Heart Fast este gata. Rulează local, fără consum de cotă cloud."
   },
   "voice_control": {
     "listening": "Ascult; spune „stop listening” pentru a termina",

@@ -952,7 +952,19 @@
     "theme_favorites_first_hint": "Na duh bikmi pawl cu hitawk ah hmaisabik in an lang.",
     "theme_favorites_saved_many": "Na duh bikmi {count} hi himi cet ah khawl a si.",
     "theme_favorites_saved_one": "Na duh bikmi 1 hi himi cet ah khawl a si.",
-    "theme_saved_for_scope": "Himi zirlai ih thuhla an thlun aw tikah {scope} hrangah khawl a si."
+    "theme_saved_for_scope": "Himi zirlai ih thuhla an thlun aw tikah {scope} hrangah khawl a si.",
+    "voice_kokoro_fast_group": "Hriamnam sung Mirang aw rang (Thurawn): a zawn pakhat ciar 2.3–6.5 MB, a rang, cloud quota a humhim",
+    "voice_kokoro_fast_ready_group": "Hriamnam sung Mirang aw rang (Thurawn): a timh cang, cloud quota a humhim",
+    "voice_kokoro_fast_downloading": "Hriamnam sung aw rang timtuah rero a si (load hnuah a rang ding)...",
+    "voice_kokoro_fast_ready_toast": "Hriamnam sung aw rang a timh cang. Cloud quota telloin hriamnam parah a tlawng thei.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Aw Rang (hriamnam sung, load rero…)",
+    "engine_kokoro_fast_local": "Aw Rang (hriamnam sung)",
+    "voice_fast_model_ready": "Hriamnam sung aw rang — hi hriamnam parah a timh cang. Cloud quota hmang loin Mirang aw cawpcih in a pe thei.",
+    "voice_fast_model_preparing": "Hriamnam sung aw rang timtuah rero a si. Reilote sung lawng a rei ding.",
+    "voice_fast_model_saved": "Hriamnam sung aw rang cu hi hriamnam parah khawng a si cang. Rel tikah a hman thei nghal ding.",
+    "voice_fast_model_missing": "Hriamnam sung aw rang pawl (~2.3–6.5 MB a zawn pakhat ciar) cu hriamnam parah a tlawng ih holh dang hrangah Gemini quota a humhim sak.",
+    "voice_fast_model_get": "Aw Rang Timtuah Aw"
   },
   "sidebar": {
     "create_tab": "Chuah",
@@ -6621,7 +6633,9 @@
     "teacher_group_prepare": "Zohfel & tlawngta pawl hrangah timtuah",
     "focus_view_active": "Full-page reading is on. Press Esc or Exit full-page any time to bring back the header and sidebar.",
     "focus_view_hint": "Hide the header and sidebar for distraction-free reading.",
-    "follow_audio_help": "Open full-screen Audio Read-Along with highlighted sentences and practice recording."
+    "follow_audio_help": "Open full-screen Audio Read-Along with highlighted sentences and practice recording.",
+    "compact_audio_fast_tip": "Cloud quota hmang loin Mirang aw kau timtuah rang na duh maw?",
+    "compact_audio_use_fast": "Heart Fast (~2.3 MB) hmang aw"
   },
   "bridge": {
     "prompt_header": "Gemini Canvas Prompt",
@@ -19183,7 +19197,12 @@
     "kokoro_offer_note": "Himi laknak hin aw model a timlam. Internet tel lo ih ngai ding catluan aw tawi timlam le khawl cu a hran tein tuah a si. Model a tang le tang lo cu browser ih khawlnak ah a thum. Na hnawt hlo ahcun lak sal a tul thei.",
     "kokoro_offer_reason": "Internet ihsin aw siar a theh lo. A san thei dingin aw dinhmun asilole cet hnatuan thuhla zoh aw.",
     "kokoro_offer_title": "Internet aw hman theih a si lo",
-    "kokoro_student_disabled": "Siangngakchia sinak ah aw model laknak khar a si. Na cet ih aw cu hman theih a si zo."
+    "kokoro_student_disabled": "Siangngakchia sinak ah aw model laknak khar a si. Na cet ih aw cu hman theih a si zo.",
+    "downloading_fast_model": "Heart Fast aw model (~2.3 MB) load rero a si",
+    "kokoro_fast_fact_size": "~2.3 MB · A rang ciamco",
+    "kokoro_fast_offer_description": "A tawi zawngih tuahmi Kokoro aw, Heart Fast (~2.3 MB) la aw. Hi hriamnam parah a timh tikah, cawpcihlak in Mirang aw suah theih a si ih cloud quota a humhim lai. Kokoro aw phun 27 pawl tla Aw Hrilnak ah an um thotho lai.",
+    "kokoro_fast_preparing": "Heart Fast aw model (~2.3 MB) timtuah rero a si...",
+    "kokoro_fast_ready": "Heart Fast aw model a kim cang. Cloud quota hman tul loin hriamnam parah a tlawng thei."
   },
   "voice_control": {
     "listening": "Theih lio; dih awkah “stop listening” ti",

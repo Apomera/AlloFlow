@@ -12857,7 +12857,19 @@
     "voice_diagnostics_copy_failed": "Không thể sao chép thông tin chẩn đoán.",
     "voice_diagnostics_copy": "Sao chép chẩn đoán",
     "personal_ai_available": "Có sẵn AI cá nhân",
-    "ai_tools_off": "Đã tắt công cụ AI"
+    "ai_tools_off": "Đã tắt công cụ AI",
+    "voice_kokoro_fast_group": "Tiếng Anh nhanh trên thiết bị (Khuyên dùng): 2.3–6.5 MB mỗi giọng, tức thì, tiết kiệm dung lượng đám mây",
+    "voice_kokoro_fast_ready_group": "Tiếng Anh nhanh trên thiết bị (Khuyên dùng): đã sẵn sàng, tiết kiệm dung lượng đám mây",
+    "voice_kokoro_fast_downloading": "Đang chuẩn bị giọng đọc nhanh trên thiết bị (phát tức thì sau khi tải)...",
+    "voice_kokoro_fast_ready_toast": "Giọng đọc nhanh trên thiết bị đã sẵn sàng. Chạy cục bộ và không tốn dung lượng đám mây.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Giọng đọc nhanh (cục bộ, đang tải…)",
+    "engine_kokoro_fast_local": "Giọng đọc nhanh (cục bộ)",
+    "voice_fast_model_ready": "Giọng đọc nhanh trên thiết bị — đã sẵn sàng trên thiết bị này. Đọc tiếng Anh tức thì mà không tốn dung lượng đám mây.",
+    "voice_fast_model_preparing": "Đang chuẩn bị giọng đọc nhanh trên thiết bị. Quá trình này chỉ mất một lát.",
+    "voice_fast_model_saved": "Giọng đọc nhanh trên thiết bị đã được lưu trên thiết bị này. Giọng đọc sẽ khởi chạy khi bắt đầu đọc.",
+    "voice_fast_model_missing": "Các giọng đọc nhanh trên thiết bị (~2.3–6.5 MB mỗi giọng) chạy cục bộ và tiết kiệm hạn mức Gemini cho các ngôn ngữ khác.",
+    "voice_fast_model_get": "Chuẩn bị giọng đọc nhanh"
   },
   "translate": {
     "target_label": "Dịch sang",
@@ -17520,7 +17532,9 @@
     "word_pics_offline_only": "{covered} trên {total} từ khóa đã có hình ảnh ngoại tuyến. Hãy thêm khóa AI để tạo {remaining} hình còn lại.",
     "word_pics_ready": "Đã chuẩn bị {added} hình ảnh từ khóa mới ({covered} từ đã có sẵn ngoại tuyến). Học sinh có thể chạm vào từ để xem mà không cần AI trực tuyến.",
     "word_pics_stop": "Dừng chuẩn bị hình ảnh từ khóa",
-    "word_pics_tip": "Kiểm tra biểu tượng ngoại tuyến trước và tạo sẵn hình ảnh cho các từ khóa chưa có để học sinh xem được mà không cần AI trực tuyến"
+    "word_pics_tip": "Kiểm tra biểu tượng ngoại tuyến trước và tạo sẵn hình ảnh cho các từ khóa chưa có để học sinh xem được mà không cần AI trực tuyến",
+    "compact_audio_fast_tip": "Bạn muốn chuẩn bị tiếng Anh nhanh hơn mà không tốn dung lượng đám mây?",
+    "compact_audio_use_fast": "Dùng Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -38789,7 +38803,12 @@
     "kokoro_offer_note": "Lượt tải này chuẩn bị mô hình giọng nói. Việc tạo và lưu các đoạn câu để phát ngoại tuyến là các bước riêng. Việc lưu giữ mô hình phụ thuộc vào bộ nhớ trình duyệt này; nếu xóa bộ nhớ có thể cần tải lại.",
     "kokoro_offer_reason": "Giọng đọc đám mây chưa hoàn tất. Kiểm tra trạng thái âm thanh hoặc chi tiết kỹ thuật để biết nguyên nhân được báo.",
     "kokoro_offer_title": "Giọng đọc Đám mây Không khả dụng",
-    "kokoro_student_disabled": "Tính năng tải mô hình giọng nói đang tắt trong Chế độ Học sinh. Giọng đọc của thiết bị đã sẵn sàng sử dụng."
+    "kokoro_student_disabled": "Tính năng tải mô hình giọng nói đang tắt trong Chế độ Học sinh. Giọng đọc của thiết bị đã sẵn sàng sử dụng.",
+    "downloading_fast_model": "Đang tải giọng đọc Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Tức thì",
+    "kokoro_fast_offer_description": "Tải xuống Heart Fast (~2.3 MB), mô hình giọng nói Kokoro tinh gọn. Khi sẵn sàng trên thiết bị này, mô hình sẽ tạo giọng đọc tiếng Anh cục bộ trong chớp mắt và tiết kiệm dung lượng đám mây. Toàn bộ 27 giọng đọc Kokoro vẫn luôn có sẵn trong Cài đặt giọng nói.",
+    "kokoro_fast_preparing": "Đang chuẩn bị mô hình giọng đọc Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Mô hình giọng đọc Heart Fast đã sẵn sàng. Chạy cục bộ và không tốn dung lượng đám mây."
   },
   "voice_control": {
     "listening": "Đang nghe; nói “stop listening” để kết thúc",

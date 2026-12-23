@@ -1406,7 +1406,19 @@
     "piper_fail_engine": "No se pudo cargar el motor de voz en esta página.",
     "piper_fail_download": "La descarga se detuvo antes de finalizar.",
     "personal_ai_available": "IA personal disponible",
-    "ai_tools_off": "Herramientas de IA desactivadas"
+    "ai_tools_off": "Herramientas de IA desactivadas",
+    "voice_kokoro_fast_group": "Inglés rápido en el dispositivo (Recomendado): 2.3–6.5 MB cada uno, instantáneo, ahorra cuota de la nube",
+    "voice_kokoro_fast_ready_group": "Inglés rápido en el dispositivo (Recomendado): listo, ahorra cuota de la nube",
+    "voice_kokoro_fast_downloading": "Preparando voz rápida en el dispositivo (instantánea tras cargar)...",
+    "voice_kokoro_fast_ready_toast": "Voz rápida en el dispositivo lista. Funciona de forma local sin usar cuota de la nube.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Voz rápida (local, cargando…)",
+    "engine_kokoro_fast_local": "Voz rápida (local)",
+    "voice_fast_model_ready": "Voz rápida en el dispositivo: lista en este dispositivo. Voz instantánea en inglés sin usar cuota de la nube.",
+    "voice_fast_model_preparing": "La voz rápida en el dispositivo se está preparando. Solo tomará un momento.",
+    "voice_fast_model_saved": "La voz rápida en el dispositivo está guardada en este equipo. Se inicia al comenzar la lectura.",
+    "voice_fast_model_missing": "Las voces rápidas en el dispositivo (~2.3–6.5 MB cada una) funcionan de forma local y ahorran cuota de Gemini para otros idiomas.",
+    "voice_fast_model_get": "Preparar voz rápida"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "¡Hola! Soy AlloBot. Te daré consejos mientras trabajas.",
@@ -7839,7 +7851,9 @@
     "word_pics_offline_only": "{covered} de {total} palabras clave ya tienen imágenes sin conexión. Agrega una clave de IA para generar las {remaining} restantes.",
     "word_pics_ready": "Se prepararon {added} nuevas imágenes de palabras clave ({covered} ya cubiertas sin conexión). Los estudiantes pueden tocar las palabras para verlas sin IA en vivo.",
     "word_pics_stop": "Dejar de preparar imágenes de palabras clave",
-    "word_pics_tip": "Comprueba primero los símbolos sin conexión y pregenera imágenes para las palabras clave faltantes para que los estudiantes las vean sin IA en vivo"
+    "word_pics_tip": "Comprueba primero los símbolos sin conexión y pregenera imágenes para las palabras clave faltantes para que los estudiantes las vean sin IA en vivo",
+    "compact_audio_fast_tip": "¿Quieres una preparación más rápida en inglés sin gastar cuota de la nube?",
+    "compact_audio_use_fast": "Usar Heart Fast (~2.3 MB)"
   },
   "outline": {
     "title": "Organizador Visual",
@@ -32881,7 +32895,12 @@
     "kokoro_offer_note": "Esta descarga prepara el modelo de voz. Preparar y guardar clips de oraciones para reproducir sin conexión son pasos separados. Conservar el modelo depende del almacenamiento de este navegador; borrarlo puede requerir otra descarga.",
     "kokoro_offer_reason": "La voz en la nube no se completó. Revisa el estado del audio o los detalles técnicos para conocer la causa reportada.",
     "kokoro_offer_title": "Voz en la nube no disponible",
-    "kokoro_student_disabled": "Las descargas de modelos de voz están desactivadas en el Modo Estudiante. La voz de tu dispositivo está lista para usarse."
+    "kokoro_student_disabled": "Las descargas de modelos de voz están desactivadas en el Modo Estudiante. La voz de tu dispositivo está lista para usarse.",
+    "downloading_fast_model": "Cargando la voz Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Instantáneo",
+    "kokoro_fast_offer_description": "Descarga Heart Fast (~2.3 MB), una voz compacta y destilada de Kokoro. Cuando esté lista en este dispositivo, genera voz en inglés de forma local en una fracción de segundo y ahorra cuota de la nube. Las 27 voces de Kokoro siguen disponibles en Configuración de voz.",
+    "kokoro_fast_preparing": "Preparando el modelo de voz Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Modelo de voz Heart Fast listo. Funciona de forma local sin usar cuota de la nube."
   },
   "voice_control": {
     "listening": "Escuchando; di “stop listening” para terminar",

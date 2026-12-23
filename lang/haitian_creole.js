@@ -7864,7 +7864,19 @@
     "voice_diagnostics_copy_failed": "Pa t ka kopye dyagnostik yo.",
     "voice_diagnostics_copy": "Kopye dyagnostik",
     "personal_ai_available": "IA pèsonèl disponib",
-    "ai_tools_off": "Zouti IA etenn"
+    "ai_tools_off": "Zouti IA etenn",
+    "voice_kokoro_fast_group": "Anglè rapid sou aparèy (Rekòmande): 2.3–6.5 MB chak, enstantane, konsève kota nwaj",
+    "voice_kokoro_fast_ready_group": "Anglè rapid sou aparèy (Rekòmande): pare, konsève kota nwaj",
+    "voice_kokoro_fast_downloading": "N ap prepare vwa rapid sou aparèy la (li enstantane apre li fin chaje)...",
+    "voice_kokoro_fast_ready_toast": "Vwa rapid sou aparèy la pare. Li fonksyone lokalman san kota nwaj.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Vwa Rapid (lokal, ap chaje…)",
+    "engine_kokoro_fast_local": "Vwa Rapid (lokal)",
+    "voice_fast_model_ready": "Vwa rapid sou aparèy — pare sou aparèy sa a. Lapawòl ann anglè enstantane san kota nwaj.",
+    "voice_fast_model_preparing": "Vwa rapid sou aparèy la ap prepare. Sa ap pran jis yon ti moman.",
+    "voice_fast_model_saved": "Vwa rapid sou aparèy la anrejistre sou aparèy sa a. L ap kòmanse lè lekti a kòmanse.",
+    "voice_fast_model_missing": "Vwa rapid sou aparèy yo (~2.3–6.5 MB chak) fonksyone lokalman epi yo konsève kota Gemini pou lòt lang.",
+    "voice_fast_model_get": "Prepare Vwa Rapid la"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Bonjou! Mwen se AlloBot. M ap pataje konsèy pandan w ap travay.",
@@ -14461,7 +14473,9 @@
     "word_pics_offline_only": "{covered} sou {total} mo kle yo deja gen imaj san entènèt. Ajoute yon kle IA pou jenere {remaining} ki rete yo.",
     "word_pics_ready": "Prepare {added} nouvo imaj mo kle ({covered} deja kouvri san entènèt). Elèv yo ka tape mo yo pou wè yo san IA an dirèk.",
     "word_pics_stop": "Kanpe preparasyon imaj mo kle yo",
-    "word_pics_tip": "Verifye senbòl san entènèt yo anvan epi pre-jenere imaj pou mo kle ki pa kouvri yo pou elèv yo wè yo san IA an dirèk"
+    "word_pics_tip": "Verifye senbòl san entènèt yo anvan epi pre-jenere imaj pou mo kle ki pa kouvri yo pou elèv yo wè yo san IA an dirèk",
+    "compact_audio_fast_tip": "Ou vle yon preparasyon anglè pi rapid san w pa itilize kota nwaj?",
+    "compact_audio_use_fast": "Itilize Heart Fast (~2.3 MB)"
   },
   "outline": {
     "title": "Òganizatè Vizyèl",
@@ -38997,7 +39011,12 @@
     "kokoro_offer_note": "Telechajman sa a prepare modèl vwa a. Prepare ak anrejistre ekstrè fraz pou lekti san entènèt se etap separe. Konsèvasyon modèl la depann de depo navigatè sa a; efase li ka mande yon lòt telechajman.",
     "kokoro_offer_reason": "Vwa nan nyaj la pa t fini. Verifye eta odyo a oswa detay teknik yo pou wè kòz yo rapòte a.",
     "kokoro_offer_title": "Vwa nan nyaj la pa disponib",
-    "kokoro_student_disabled": "Telechajman modèl vwa yo dezaktive nan Mòd Elèv. Vwa aparèy ou a pare pou itilize."
+    "kokoro_student_disabled": "Telechajman modèl vwa yo dezaktive nan Mòd Elèv. Vwa aparèy ou a pare pou itilize.",
+    "downloading_fast_model": "Chaje vwa Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Enstantane",
+    "kokoro_fast_offer_description": "Telechaje Heart Fast (~2.3 MB), yon vwa Kokoro distile ki konpak. Yon fwa li pare sou aparèy sa a, li jenere lapawòl ann anglè lokalman nan yon fraksyon segonn epi li konsève kota nwaj. Tout 27 vwa Kokoro yo rete disponib nan Paramèt Vwa.",
+    "kokoro_fast_preparing": "N ap prepare modèl vwa Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Modèl vwa Heart Fast pare. Li fonksyone lokalman san kota nwaj."
   },
   "voice_control": {
     "listening": "Ap koute; di “stop listening” pou fini",

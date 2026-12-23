@@ -12752,7 +12752,19 @@
     "theme_favorites_first_hint": "Oyo olingaka emonanaka liboso na moponi oyo.",
     "theme_favorites_saved_many": "{count} oyo olingaka ebombami na aparɛyi oyo.",
     "theme_favorites_saved_one": "1 oyo olingaka ebombami na aparɛyi oyo.",
-    "theme_saved_for_scope": "Ebombami mpo na {scope} ntango kelasi oyo ya mbala moko eyokanisami."
+    "theme_saved_for_scope": "Ebombami mpo na {scope} ntango kelasi oyo ya mbala moko eyokanisami.",
+    "voice_kokoro_fast_group": "Lingelesi ya noki na aparɛyi (Epesami toli): 2.3–6.5 MB mokomoko, mbala moko, ebatelaka kwoota ya lompende",
+    "voice_kokoro_fast_ready_group": "Lingelesi ya noki na aparɛyi (Epesami toli): ezali pene, ebatelaka kwoota ya lompende",
+    "voice_kokoro_fast_downloading": "Kobongisa mongongo ya noki na aparɛyi (mbala moko nsima ya kozwa)...",
+    "voice_kokoro_fast_ready_toast": "Mongongo ya noki na aparɛyi ezali pene. Esalaka na aparɛyi kozanga kwoota ya lompende.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Mongongo ya noki (na aparɛyi, ezali kokota…)",
+    "engine_kokoro_fast_local": "Mongongo ya noki (na aparɛyi)",
+    "voice_fast_model_ready": "Mongongo ya noki na aparɛyi — ezali pene na esaleli oyo. Bolobi ya Lingelesi ya mbala moko kozanga kwoota ya lompende.",
+    "voice_fast_model_preparing": "Mongongo ya noki na aparɛyi ezali komibongisa. Ezwaka kaka mwa ntango moke.",
+    "voice_fast_model_saved": "Mongongo ya noki na aparɛyi ebombami na esaleli oyo. Ebandaka ntango botangi ebandi.",
+    "voice_fast_model_missing": "Mingongo ya noki na aparɛyi (~2.3–6.5 MB mokomoko) esalaka na aparɛyi mpe ebatelaka kwoota ya Gemini mpo na minoko mosusu.",
+    "voice_fast_model_get": "Bongisá Mongongo ya noki"
   },
   "translate": {
     "target_label": "Bongolá na",
@@ -17397,7 +17409,9 @@
     "word_pics_offline_only": "{covered} kati na {total} ya maloba ya ntina esili kozala na bililingi kozanga internet. Bakisa fungola ya AI mpo na kosala {remaining} oyo etikali.",
     "word_pics_ready": "Bililingi ya sika {added} ya maloba ya ntina ebongisami ({covered} esili kozala kozanga internet). Bana-kelasi bakoki kofina maloba mpo na komona yango kozanga AI ya mbala moko.",
     "word_pics_stop": "Tɛlɛmisa kobongisa bililingi ya maloba ya ntina",
-    "word_pics_tip": "Talá liboso bilembo kozanga internet mpe bongisa bililingi liboso mpo na maloba ya ntina oyo ezangi mpo bana-kelasi bámona yango kozanga AI ya mbala moko"
+    "word_pics_tip": "Talá liboso bilembo kozanga internet mpe bongisa bililingi liboso mpo na maloba ya ntina oyo ezangi mpo bana-kelasi bámona yango kozanga AI ya mbala moko",
+    "compact_audio_fast_tip": "Olingi kobongisa Lingelesi noki koleka kozanga kosalela kwoota ya lompende?",
+    "compact_audio_use_fast": "Salelá Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "title": "Talela",
@@ -38766,7 +38780,12 @@
     "kokoro_offer_note": "Bokitisi oyo ebongisaka modele ya mongongo. Kobongisa mpe kobomba biteni ya bafrazɛ mpo na koyoka libanda ya rezo ezali matambe ya bokabwani. Bobombi ya modele etalaka ebombelo ya navigateur oyo; kopetola yango ekoki kosenga bokitisi mosusu.",
     "kokoro_offer_reason": "Bolobi ya cloud esilaki te. Talá ezalela ya odio to makambo ya tekiniki mpo na ntina oyo eyebisami.",
     "kokoro_offer_title": "Mongongo ya Cloud Ezali Te",
-    "kokoro_student_disabled": "Bokitisi ya bamodele ya mongongo ekangami na Lolenge ya Moyekoli. Mongongo ya aparɛyi na yo ebongi mpo na kosalela."
+    "kokoro_student_disabled": "Bokitisi ya bamodele ya mongongo ekangami na Lolenge ya Moyekoli. Mongongo ya aparɛyi na yo ebongi mpo na kosalela.",
+    "downloading_fast_model": "Kozwa mongongo ya Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Mbala moko",
+    "kokoro_fast_offer_description": "Kitisá Heart Fast (~2.3 MB), modele ya mongongo ya Kokoro ya moke. Soki ebongi na aparɛyi oyo, ebimisaka bolobi ya Lingelesi na aparɛyi na segonde moke mpe ebatelaka kwoota ya lompende. Mingongo nyonso 27 ya Kokoro ezali kaka na Paramɛtrɛ ya mongongo.",
+    "kokoro_fast_preparing": "Kobongisa modele ya mongongo ya Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Modele ya mongongo ya Heart Fast ezali pene. Esalaka na aparɛyi kozanga kwoota ya lompende."
   },
   "voice_control": {
     "listening": "Ezali koyoka; loba “stop listening” mpo na kosukisa",

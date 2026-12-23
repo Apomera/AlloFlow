@@ -7884,7 +7884,19 @@
     "voice_diagnostics_copy_failed": "לא ניתן היה להעתיק את נתוני האבחון.",
     "voice_diagnostics_copy": "העתקת נתוני אבחון",
     "personal_ai_available": "AI אישי זמין",
-    "ai_tools_off": "כלי AI כבויים"
+    "ai_tools_off": "כלי AI כבויים",
+    "voice_kokoro_fast_group": "אנגלית מהירה במכשיר (מומלץ): 2.3–6.5 MB לכל קול, מיידי, חוסך מכסת ענן",
+    "voice_kokoro_fast_ready_group": "אנגלית מהירה במכשיר (מומלץ): מוכן, חוסך מכסת ענן",
+    "voice_kokoro_fast_downloading": "מכין קול מהיר במכשיר (מיידי לאחר הטעינה)...",
+    "voice_kokoro_fast_ready_toast": "קול מהיר במכשיר מוכן. פועל מקומית ללא שימוש במכסת ענן.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "קול מהיר (מקומי, בטעינה…)",
+    "engine_kokoro_fast_local": "קול מהיר (מקומי)",
+    "voice_fast_model_ready": "קול מהיר במכשיר — מוכן במכשיר הזה. דיבור מיידי באנגלית ללא שימוש במכסת ענן.",
+    "voice_fast_model_preparing": "הקול המהיר במכשיר מתכונן כעת. זה ייקח רק רגע.",
+    "voice_fast_model_saved": "הקול המהיר במכשיר נשמר במכשיר זה. הוא יופעל עם תחילת הקריאה.",
+    "voice_fast_model_missing": "קולות מהירים במכשיר (~2.3–6.5 MB כל אחד) פועלים מקומית וחוסכים את מכסת Gemini לשפות אחרות.",
+    "voice_fast_model_get": "הכן קול מהיר"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "שלום! אני AlloBot. אשתף טיפים בזמן שאתה עובד.",
@@ -14288,7 +14300,9 @@
     "adapted_reading": "קריאה מותאמת",
     "dictionary_source": "מילון",
     "original_reading": "קריאה מקורית",
-    "turn_off": "כיבוי"
+    "turn_off": "כיבוי",
+    "compact_audio_fast_tip": "רוצים הכנה מהירה יותר באנגלית ללא שימוש במכסת ענן?",
+    "compact_audio_use_fast": "השתמש ב-Heart Fast (~2.3 MB)"
   },
   "outline": {
     "title": "ארגונן חזותי",
@@ -38989,7 +39003,12 @@
     "kokoro_offer_note": "ההורדה מכינה את מודל הקול. הכנת קטעי השמע של המשפטים ושמירתם להשמעה ללא חיבור הן פעולות נפרדות. המודל נשמר באחסון הדפדפן הזה. אם תמחקו את נתוני האחסון, ייתכן שתצטרכו להוריד אותו שוב.",
     "kokoro_offer_reason": "הפקת הדיבור בענן לא הושלמה. בדקו את מצב השמע או את הפרטים הטכניים כדי לברר מה הסיבה שדווחה.",
     "kokoro_offer_title": "קול הענן אינו זמין",
-    "kokoro_student_disabled": "הורדת מודלים קוליים מושבתת במצב תלמיד. קול המכשיר מוכן לשימוש."
+    "kokoro_student_disabled": "הורדת מודלים קוליים מושבתת במצב תלמיד. קול המכשיר מוכן לשימוש.",
+    "downloading_fast_model": "טוען את הקול Heart Fast (כ־2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · מיידי",
+    "kokoro_fast_offer_description": "הורידו את Heart Fast (כ־2.3 MB), קול Kokoro קומפקטי ומזוקק. כשהוא מוכן במכשיר הזה, הוא מפיק דיבור באנגלית באופן מקומי בשבריר שנייה וחוסך מכסת ענן. כל 27 קולות Kokoro נשארים זמינים בהגדרות הקול.",
+    "kokoro_fast_preparing": "מכין את מודל הקול Heart Fast (כ־2.3 MB)...",
+    "kokoro_fast_ready": "מודל הקול Heart Fast מוכן. פועל מקומית ללא שימוש במכסת ענן."
   },
   "voice_control": {
     "listening": "מקשיב; אמור “stop listening” כדי לסיים",

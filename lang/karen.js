@@ -4061,7 +4061,19 @@
     "theme_favorites_first_hint": "တၢ်လၢနဘၣ်သးတဖၣ်ဖျါဆိဖဲတၢ်ဃုထၢအံၤလီၤ.",
     "theme_favorites_saved_many": "ပာ်ကီၤတၢ်လၢနဘၣ်သး {count} ခါလၢစဲးအံၤပူၤလံ.",
     "theme_favorites_saved_one": "ပာ်ကီၤတၢ်လၢနဘၣ်သး 1 ခါလၢစဲးအံၤပူၤလံ.",
-    "theme_saved_for_scope": "ပာ်ကီၤလၢ {scope} အဂီၢ်ဖဲတၢ်မၤဘၣ်လိာ်ကၠိဒၢးလိၤလိၤအံၤအတၢ်ဂ့ၢ်အခါ."
+    "theme_saved_for_scope": "ပာ်ကီၤလၢ {scope} အဂီၢ်ဖဲတၢ်မၤဘၣ်လိာ်ကၠိဒၢးလိၤလိၤအံၤအတၢ်ဂ့ၢ်အခါ.",
+    "voice_kokoro_fast_group": "အဲကလံးကလုၢ်ချ့လၢစဲးပူၤ (ဟ့ၣ်ကူၣ်): တခါ ၂.၃–၆.၅ MB, တဘျီဃီ, မၤစှၤလီၤ cloud quota တၢ်သူ",
+    "voice_kokoro_fast_ready_group": "အဲကလံးကလုၢ်ချ့လၢစဲးပူၤ (ဟ့ၣ်ကူၣ်): ကတဲာ်ကတီၤဝံၤ, မၤစှၤလီၤ cloud quota တၢ်သူ",
+    "voice_kokoro_fast_downloading": "ကတဲာ်ကတီၤဒံး ကလုၢ်ချ့လၢစဲးပူၤ (ပာ်လီၤဝံၤဒီး ဖးန့ၢ်တဘျီဃီ)...",
+    "voice_kokoro_fast_ready_toast": "ကလုၢ်ချ့လၢစဲးပူၤ ကတဲာ်ကတီၤဝံၤလံ. မၤတၢ်လၢစဲးပူၤ ဒီးတလိၣ်သူ cloud quota ဘၣ်.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "ကလုၢ်ချ့ (လၢစဲးပူၤ, ပာ်လီၤဒံး…)",
+    "engine_kokoro_fast_local": "ကလုၢ်ချ့ (လၢစဲးပူၤ)",
+    "voice_fast_model_ready": "ကလုၢ်ချ့လၢစဲးပူၤ — ကတဲာ်ကတီၤဝံၤလၢစဲးအံၤပူၤ. ဖးအဲကလံးကျိာ်တဘျီဃီ ဒီးတလိၣ်သူ cloud quota ဘၣ်.",
+    "voice_fast_model_preparing": "ကလုၢ်ချ့လၢစဲးပူၤ ကတဲာ်ကတီၤအသးဒံးလီၤ. အခါကယံာ်ထဲတစိၢ်ဖိလီၤ.",
+    "voice_fast_model_saved": "ကလုၢ်ချ့လၢစဲးပူၤ ပာ်ကဲာ်အသးလၢစဲးအံၤပူၤလံ. စးထီၣ်ဖးတၢ်ဒီး ကမၤတၢ်တဘျီဃီလီၤ.",
+    "voice_fast_model_missing": "ကလုၢ်ချ့လၢစဲးပူၤ (~၂.၃–၆.၅ MB တခါ) မၤတၢ်လၢစဲးပူၤ ဒီးဒီသဒၢန့ၢ် Gemini quota လၢကျိာ်အဂၤတဖၣ်အဂီၢ်လီၤ.",
+    "voice_fast_model_get": "ကတဲာ်ကတီၤ ကလုၢ်ချ့"
   },
   "translate": {
     "target_label": "Translate into",
@@ -7164,7 +7176,9 @@
     "teacher_group_prepare": "ကွၢ်ကဒါက့ၤ & ကတဲာ်ကတီၤလၢကၠိဖိအဂီၢ်",
     "focus_view_active": "Full-page reading is on. Press Esc or Exit full-page any time to bring back the header and sidebar.",
     "focus_view_hint": "Hide the header and sidebar for distraction-free reading.",
-    "follow_audio_help": "Open full-screen Audio Read-Along with highlighted sentences and practice recording."
+    "follow_audio_help": "Open full-screen Audio Read-Along with highlighted sentences and practice recording.",
+    "compact_audio_fast_tip": "အဲၣ်ဒိးကတဲာ်ကတီၤ အဲကလံးကျိာ်ချ့ဒိၣ်န့ၣ်အဆၢ ဒီးတသူ cloud quota န့ၣ်ဧါ?",
+    "compact_audio_use_fast": "သူ Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "title": "စံၣ်ညီၣ်",
@@ -19107,7 +19121,12 @@
     "kokoro_offer_note": "တၢ်ဒိးန့ၢ်လီၤအံၤကတဲာ်ကတီၤကလုၢ်အဒိလီၤ. တၢ်ကတဲာ်ကတီၤဒီးပာ်ကီၤလံာ်ကျိၤအကလုၢ်ဖုၣ်တဖၣ်လၢကဒိကနၣ်ဖဲအ့ထၢၣ်နဲးတအိၣ်ဘၣ်အခါ မ့ၢ်တၢ်ပတီၢ်လီၤဆီတဖၣ်လီၤ. ကလုၢ်အဒိအိၣ်လၢဘရီၤစၢၣ်အံၤအတၢ်ပာ်ကီၤပူၤ. မ့ၢ်ထူးသံကွံာ်တၢ်ပာ်ကီၤန့ၣ် ဘၣ်သ့ၣ်သ့ၣ်ကလိၣ်ဒိးန့ၢ်လီၤကဒီးလီၤ.",
     "kokoro_offer_reason": "တၢ်တ့ကလုၢ်လၢကလီးပူၤတဝံၤဘၣ်. ကွၢ်တၢ်သီၣ်အတၢ်အိၣ်သး မ့တမ့ၢ် စဲးအတၢ်ဂ့ၢ်လီၤတံၢ်လၢကသ့ၣ်ညါတၢ်ဂ့ၢ်တက့ၢ်.",
     "kokoro_offer_title": "သူကလီးအကလုၢ်တသ့ဘၣ်",
-    "kokoro_student_disabled": "တၢ်ပံးဃာ်တၢ်ဒိးန့ၢ်လီၤကလုၢ်အဒိဖဲကၠိဖိအကျဲပူၤလီၤ. နစဲးအကလုၢ်အိၣ်ကတဲာ်ကတီၤလၢကသူလံ."
+    "kokoro_student_disabled": "တၢ်ပံးဃာ်တၢ်ဒိးန့ၢ်လီၤကလုၢ်အဒိဖဲကၠိဖိအကျဲပူၤလီၤ. နစဲးအကလုၢ်အိၣ်ကတဲာ်ကတီၤလၢကသူလံ.",
+    "downloading_fast_model": "ပၥ်လီၤန့ၢ် Heart Fast ကလုၢ် (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · တဘျီဃီ",
+    "kokoro_fast_offer_description": "ထုးန့ၢ်လီၤ Heart Fast (~2.3 MB) လၢအမ့ၢ် Kokoro ကလုၢ်ဖုၣ်အဒိတခါတက့ၢ်. မ့ၢ်ကတဲာ်ကတီၤဝံၤလၢစဲးအံၤပူၤန့ၣ်, တ့ထီၣ်အဲကလံးကျိာ်ကလုၢ်လၢစဲးပူၤတဘျီဃီ ဒီးတလိၣ်သူ cloud quota ဘၣ်. Kokoro ကလုၢ်ခဲလၢာ် ၂၇ ခါန့ၣ် အိၣ်ဒံးဝဲလၢ ကလုၢ်တၢ်ပာ်ပနီၣ် ပူၤလီၤ.",
+    "kokoro_fast_preparing": "ကတဲာ်ကတီၤဒံး Heart Fast ကလုၢ်အဒိ (~2.3 MB)...",
+    "kokoro_fast_ready": "Heart Fast ကလုၢ်အဒိ အိၣ်ကတဲာ်ကတီၤဝံၤလံ. မၤတၢ်လၢစဲးပူၤ ဒီးတလိၣ်သူ cloud quota ဘၣ်."
   },
   "voice_control": {
     "listening": "ဒိကနၣ်ဝဲ; ဝံၤအဂီၢ်တဲ “stop listening”",

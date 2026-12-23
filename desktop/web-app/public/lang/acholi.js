@@ -5410,7 +5410,19 @@
     "theme_favorites_first_hint": "Ma imaro ginyute mukwongo i kan me yero.",
     "theme_favorites_saved_many": "Kigwoko ma imaro {count} i nyonyo man.",
     "theme_favorites_saved_one": "Kigwoko ma imaro 1 i nyonyo man.",
-    "theme_saved_for_scope": "Kigwoko pi {scope} ka ngec pa kilaci man orwate i cawa acel."
+    "theme_saved_for_scope": "Kigwoko pi {scope} ka ngec pa kilaci man orwate i cawa acel.",
+    "voice_kokoro_fast_group": "Leb Munu ma oyot i nyonyo (Kimito): 2.3–6.5 MB acel acel, oyotoyot, gwoko kwo me cloud",
+    "voice_kokoro_fast_ready_group": "Leb Munu ma oyot i nyonyo (Kimito): tye atera, gwoko kwo me cloud",
+    "voice_kokoro_fast_downloading": "Yubo dwon ma oyot i nyonyo (tiyo oyotoyot ka ocano)...",
+    "voice_kokoro_fast_ready_toast": "Dwon ma oyot i nyonyo tye atera. Tiyo i nyonyo man labongo tic ki kwo me cloud.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Dwon Ma Oyot (i nyonyo, cano…)",
+    "engine_kokoro_fast_local": "Dwon Ma Oyot (i nyonyo)",
+    "voice_fast_model_ready": "Dwon ma oyot i nyonyo — tye atera i nyonyo man. Cweyo lok me Leb Munu oyotoyot labongo kwo me cloud.",
+    "voice_fast_model_preparing": "Dwon ma oyot i nyonyo tye ka yubbe. Tero kare manok keken.",
+    "voice_fast_model_saved": "Dwon ma oyot i nyonyo kigwoko i nyonyo man. Cako tic ka kwano ocakke.",
+    "voice_fast_model_missing": "Dwan ma oyot i nyonyo (~2.3–6.5 MB acel acel) tiyo i nyonyo man ci gwoko kwo me Gemini pi leb mukene.",
+    "voice_fast_model_get": "Yub Dwon Ma Oyot"
   },
   "translate": {
     "target_label": "Gony i leb",
@@ -9716,7 +9728,9 @@
     "paragraph_spotlight": "Tar me dul coc",
     "paragraph_spotlight_hint": "Highlight one paragraph at a time and dim the rest.",
     "teacher_group_edit": "Yub dok ilok coc",
-    "teacher_group_prepare": "Ngi dok iyub pi lutino kwan"
+    "teacher_group_prepare": "Ngi dok iyub pi lutino kwan",
+    "compact_audio_fast_tip": "Imito yub me Leb Munu ma oyot labongo tic ki kwo me cloud?",
+    "compact_audio_use_fast": "Ti ki Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "title": "Ngi",
@@ -25455,7 +25469,12 @@
     "kokoro_offer_note": "Gamo man yubo puruguram me dwon. Yubo dul dwon pa sentens ki gwokogi me winyo labongo intanet obedo tic aryo ma pat pat. Gwoko puruguram man lubbe ki kabedo gwoko jami pa burauja man. Ka iweyo kabedo man nono, romo mite me gamo puruguram doki.",
     "kokoro_offer_reason": "Kwano ki dwon ki i intanet pe otum. Nen ma tye ka timme ki dwon onyo kwan lok makwako tic pa nyonyo me neno lok ma okelo peko.",
     "kokoro_offer_title": "Dwon ki i intanet pe tye",
-    "kokoro_student_disabled": "Pe kitwero gamo puruguram me dwon ka itye i kit tic pa latin kwan. Dwon pa nyonyo mamegi dong tye atera."
+    "kokoro_student_disabled": "Pe kitwero gamo puruguram me dwon ka itye i kit tic pa latin kwan. Dwon pa nyonyo mamegi dong tye atera.",
+    "downloading_fast_model": "Cano dwon me Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Oyotoyot",
+    "kokoro_fast_offer_description": "Gam Heart Fast (~2.3 MB) piny, dwon me Kokoro ma kiyubo obed matidi. Ka dong tye atera i nyonyo man, cweyo lok me Leb Munu oyotoyot i kany keken ci gwoko kwo me cloud. Dwan me Kokoro ducu ma 27 pud tye i Yub me Dwon.",
+    "kokoro_fast_preparing": "Yubo kodi dwon me Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Kodi dwon me Heart Fast tye atera. Tiye i nyonyo man labongo tic ki kwo me cloud."
   },
   "voice_control": {
     "listening": "Tye ka winyo; wac “stop listening” me tyeko",

@@ -12854,7 +12854,19 @@
     "voice_diagnostics_copy_failed": "진단 정보를 복사하지 못했어요.",
     "voice_diagnostics_copy": "진단 정보 복사",
     "personal_ai_available": "개인 AI 사용 가능",
-    "ai_tools_off": "AI 도구 꺼짐"
+    "ai_tools_off": "AI 도구 꺼짐",
+    "voice_kokoro_fast_group": "빠른 기기 내 영어 음성 (권장): 개당 2.3–6.5 MB, 즉각 생성, 클라우드 사용량 절약",
+    "voice_kokoro_fast_ready_group": "빠른 기기 내 영어 음성 (권장): 준비됨, 클라우드 사용량 절약",
+    "voice_kokoro_fast_downloading": "빠른 기기 내 음성 준비 중 (로드 후 즉시 사용 가능)...",
+    "voice_kokoro_fast_ready_toast": "빠른 기기 내 음성이 준비되었습니다. 클라우드 사용량 없이 로컬에서 실행됩니다.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "빠른 음성 (로컬, 로드 중…)",
+    "engine_kokoro_fast_local": "빠른 음성 (로컬)",
+    "voice_fast_model_ready": "빠른 기기 내 음성 — 이 기기에서 사용할 수 있습니다. 클라우드 사용량 없이 영어 음성을 즉각 생성합니다.",
+    "voice_fast_model_preparing": "빠른 기기 내 음성을 준비하고 있습니다. 잠시만 기다려 주세요.",
+    "voice_fast_model_saved": "빠른 기기 내 음성이 이 기기에 저장되었습니다. 읽기가 시작되면 실행됩니다.",
+    "voice_fast_model_missing": "빠른 기기 내 음성(개당 ~2.3–6.5 MB)은 로컬에서 실행되어 다른 언어를 위한 Gemini 사용량을 절약해 줍니다.",
+    "voice_fast_model_get": "빠른 음성 준비하기"
   },
   "translate": {
     "target_label": "번역 언어",
@@ -17517,7 +17529,9 @@
     "compare_language_shown": "표시된 언어",
     "compare_scroll_matched": "짝지어진 상자에서 두 텍스트 함께 스크롤",
     "compare_more_options": "옵션 더 보기",
-    "side_by_side_languages": "{first} + {second} 나란히 보기"
+    "side_by_side_languages": "{first} + {second} 나란히 보기",
+    "compact_audio_fast_tip": "클라우드 사용량 소진 없이 더 빠르게 영어를 준비하고 싶으신가요?",
+    "compact_audio_use_fast": "Heart Fast 사용하기 (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -38758,7 +38772,12 @@
     "kokoro_offer_note": "이 다운로드는 음성 모델을 준비합니다. 오프라인 재생용 문장 클립을 생성·저장하는 단계는 별도입니다. 모델 유지 여부는 이 브라우저 저장소에 따라 달라지며, 저장소를 지우면 다시 다운로드해야 할 수 있습니다.",
     "kokoro_offer_reason": "클라우드 음성 생성이 완료되지 않았습니다. 보고된 원인은 오디오 상태나 기술 세부 정보에서 확인하세요.",
     "kokoro_offer_title": "클라우드 음성 사용 불가",
-    "kokoro_student_disabled": "학생 모드에서는 음성 모델 다운로드가 꺼져 있습니다. 기기 기본 음성을 바로 사용할 수 있습니다."
+    "kokoro_student_disabled": "학생 모드에서는 음성 모델 다운로드가 꺼져 있습니다. 기기 기본 음성을 바로 사용할 수 있습니다.",
+    "downloading_fast_model": "Heart Fast 음성 로드 중 (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · 즉각 생성",
+    "kokoro_fast_offer_description": "경량화된 Kokoro 음성 모델인 Heart Fast(~2.3 MB)를 다운로드하세요. 이 기기에 준비되면 영어 음성을 기기 내에서 순식간에 생성하며 클라우드 사용량을 절약합니다. 기존 27개 Kokoro 음성도 음성 설정에서 계속 이용할 수 있습니다.",
+    "kokoro_fast_preparing": "Heart Fast 음성 모델 준비 중 (~2.3 MB)...",
+    "kokoro_fast_ready": "Heart Fast 음성 모델이 준비되었습니다. 클라우드 사용량 없이 로컬에서 실행됩니다."
   },
   "voice_control": {
     "listening": "듣는 중; 끝내려면 “stop listening”이라고 말하세요",

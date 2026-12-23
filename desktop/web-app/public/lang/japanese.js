@@ -7868,7 +7868,19 @@
     "voice_diagnostics_copy_failed": "診断情報をコピーできませんでした。",
     "voice_diagnostics_copy": "診断情報をコピー",
     "personal_ai_available": "個人用 AI を利用可能",
-    "ai_tools_off": "AI ツールはオフ"
+    "ai_tools_off": "AI ツールはオフ",
+    "voice_kokoro_fast_group": "高速な端末内英語音声 (おすすめ): 各2.3–6.5 MB、即座に再生、クラウド使用量を節約",
+    "voice_kokoro_fast_ready_group": "高速な端末内英語音声 (おすすめ): 準備完了、クラウド使用量を節約",
+    "voice_kokoro_fast_downloading": "高速な端末内音声を準備中 (読み込み後は即座に再生)...",
+    "voice_kokoro_fast_ready_toast": "高速な端末内音声の準備が完了しました。クラウド枠を消費せずローカルで動作します。",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "高速音声 (ローカル、読み込み中…)",
+    "engine_kokoro_fast_local": "高速音声 (ローカル)",
+    "voice_fast_model_ready": "高速な端末内音声 — この端末で利用できます。クラウド枠を消費せず、即座に英語音声を生成します。",
+    "voice_fast_model_preparing": "高速な端末内音声を準備しています。しばらくお待ちください。",
+    "voice_fast_model_saved": "高速な端末内音声はこの端末に保存されています。読み上げの開始時に起動します。",
+    "voice_fast_model_missing": "高速な端末内音声 (~2.3–6.5 MB/個) はローカルで動作し、他の言語用の Gemini 使用量を節約できます。",
+    "voice_fast_model_get": "高速音声を準備"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "こんにちは！ AlloBot です。作業中にヒントをお伝えします。",
@@ -13677,7 +13689,9 @@
     "word_pics_offline_only": "{total}語中{covered}語の重要語句にはオフライン画像があります。残り{remaining}語を生成するにはAIキーを追加してください。",
     "word_pics_ready": "新しく{added}件の重要語句画像を準備しました（{covered}件はオフラインで用意済み）。生徒はライブAIなしで単語をタップして画像を見られます。",
     "word_pics_stop": "重要語句の画像準備を停止",
-    "word_pics_tip": "まずオフラインのシンボルを確認し、未対応の重要語句の画像を事前生成することで、生徒がライブAIなしで見られるようにします"
+    "word_pics_tip": "まずオフラインのシンボルを確認し、未対応の重要語句の画像を事前生成することで、生徒がライブAIなしで見られるようにします",
+    "compact_audio_fast_tip": "クラウド使用量を節約して、英語の準備をもっと高速化しませんか？",
+    "compact_audio_use_fast": "Heart Fast を使用 (~2.3 MB)"
   },
   "outline": {
     "title": "ビジュアル整理ツール",
@@ -38830,7 +38844,12 @@
     "kokoro_offer_note": "このダウンロードでは音声モデルを準備します。オフライン再生用に文の音声クリップを作成・保存するのは別のステップです。モデルの保持はこのブラウザのストレージに依存し、消去すると再ダウンロードが必要になります。",
     "kokoro_offer_reason": "クラウド音声が完了しませんでした。報告された原因は音声ステータスまたは技術詳細をご確認ください。",
     "kokoro_offer_title": "クラウド音声を利用できません",
-    "kokoro_student_disabled": "生徒モードでは音声モデルのダウンロードがオフになっています。端末内蔵の音声がそのまま使えます。"
+    "kokoro_student_disabled": "生徒モードでは音声モデルのダウンロードがオフになっています。端末内蔵の音声がそのまま使えます。",
+    "downloading_fast_model": "Heart Fast の音声を読み込み中 (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · 即座",
+    "kokoro_fast_offer_description": "コンパクトに蒸留された Kokoro 音声モデル Heart Fast (~2.3 MB) をダウンロードします。この端末に準備できると、瞬時にローカルで英語音声を生成し、クラウド使用量を節約できます。音声設定では27種類すべての Kokoro 音声を引き続き利用できます。",
+    "kokoro_fast_preparing": "Heart Fast 音声モデルを準備中 (~2.3 MB)...",
+    "kokoro_fast_ready": "Heart Fast 音声モデルの準備が完了しました。クラウド枠を消費せずローカルで動作します。"
   },
   "voice_control": {
     "listening": "聞き取り中。終了するには「stop listening」と言ってください",

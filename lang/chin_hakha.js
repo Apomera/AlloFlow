@@ -4157,7 +4157,19 @@
     "theme_favorites_first_hint": "Hitawk i na thim tikah na duh bikmi an lang hmasa.",
     "theme_favorites_saved_many": "Hi seh ah na duh bikmi {count} khawl a si.",
     "theme_favorites_saved_one": "Hi seh ah na duh bikmi 1 khawl a si.",
-    "theme_saved_for_scope": "Hi rualpi cawnnak i thil pawl an i tlukter tikah {scope} caah khawl a si."
+    "theme_saved_for_scope": "Hi rualpi cawnnak i thil pawl an i tlukter tikah {scope} caah khawl a si.",
+    "voice_kokoro_fast_group": "Seh chung Mirang aw rang (Forhmi): 2.3–6.5 MB cio, a rannak in, cloud quota a khangh",
+    "voice_kokoro_fast_ready_group": "Seh chung Mirang aw rang (Forhmi): timh a si cang, cloud quota a khangh",
+    "voice_kokoro_fast_downloading": "Seh chung aw rang timh lio a si (luh hnuah a rannak in a kal lai)...",
+    "voice_kokoro_fast_ready_toast": "Seh chung aw rang a tling cang. Seh chungah a kal i cloud quota a dih lo.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Aw Rang (seh chung, lak lio…)",
+    "engine_kokoro_fast_local": "Aw Rang (seh chung)",
+    "voice_fast_model_ready": "Seh chung aw rang — hi seh ah timh a si cang. Cloud quota dih loin Mirang aw rang a chuak colh.",
+    "voice_fast_model_preparing": "Seh chung aw rang timh lio a si. Tlawmpal lawng a rau lai.",
+    "voice_fast_model_saved": "Seh chung aw rang cu hi seh ah khumh a si cang. Rel thawk tikah a kal lai.",
+    "voice_fast_model_missing": "Seh chung aw rang hna (~2.3–6.5 MB cio) cu seh chungah an kal i holh dang caah Gemini quota an khangh.",
+    "voice_fast_model_get": "Aw Rang Timhnak Tuah"
   },
   "translate": {
     "target_label": "Translate into",
@@ -7260,7 +7272,9 @@
     "teacher_group_prepare": "Zohfel & siangngakchia caah timhtuah",
     "focus_view_active": "Full-page reading is on. Press Esc or Exit full-page any time to bring back the header and sidebar.",
     "focus_view_hint": "Hide the header and sidebar for distraction-free reading.",
-    "follow_audio_help": "Open full-screen Audio Read-Along with highlighted sentences and practice recording."
+    "follow_audio_help": "Open full-screen Audio Read-Along with highlighted sentences and practice recording.",
+    "compact_audio_fast_tip": "Cloud quota dih loin Mirang ca timhtuahnak a rang deuh in na duh maw?",
+    "compact_audio_use_fast": "Heart Fast (~2.3 MB) hmang"
   },
   "quiz": {
     "title": "Cinah",
@@ -19170,7 +19184,12 @@
     "kokoro_offer_note": "Hi na lakmi nih aw model a timh. Internet tel lo in ngaih awk catlang aw tawi timh le chiahnak cu a dang tein tuah a si. Model a um ṭhan le um lo cu browser chiahnak ah a hngat. Na hrawh ahcun lak ṭhan a hau kho.",
     "kokoro_offer_reason": "Internet in relnak aw a dih lo. A ruang na hngal khawh nakhnga aw umtuning asilole seh ṭuanning zoh.",
     "kokoro_offer_title": "Internet aw hman khawh a si lo",
-    "kokoro_student_disabled": "Siangngakchia sinak ahcun aw model lak khawh a si lo. Na seh aw hman a khawh cang."
+    "kokoro_student_disabled": "Siangngakchia sinak ahcun aw model lak khawh a si lo. Na seh aw hman a khawh cang.",
+    "downloading_fast_model": "Heart Fast aw model (~2.3 MB) lak lio a si",
+    "kokoro_fast_fact_size": "~2.3 MB · A rannak in",
+    "kokoro_fast_offer_description": "Heart Fast (~2.3 MB), tawi deuhtein tuahmi Kokoro aw kha la. Hi seh ah a timh cang tikah, Mirang aw cu a rannak in seh chungah a chuahpiak lai i cloud quota a khangh lai. Kokoro aw dang 27 zong Aw Thimnak ah hmuh khawh an si peng rih.",
+    "kokoro_fast_preparing": "Heart Fast aw model (~2.3 MB) timh lio a si...",
+    "kokoro_fast_ready": "Heart Fast aw model a tling cang. Seh chungah a kal i cloud quota a dih lo."
   },
   "voice_control": {
     "listening": "Theih lio; dih awkah “stop listening” ti",

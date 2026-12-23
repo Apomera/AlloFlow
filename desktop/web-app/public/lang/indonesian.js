@@ -12815,7 +12815,19 @@
     "piper_prefer_offline_desc": "Menjaga pembacaan suara non-Inggris tetap di perangkat. Bahasa Inggris tetap menggunakan Gemini atau Kokoro.",
     "piper_prefer_offline_label": "Utamakan suara luring (Piper) untuk {lang}",
     "piper_preview_failed_toast": "Tidak dapat memutar pratinjau suara luring {lang}.",
-    "piper_test_btn": "Uji suara luring {lang}"
+    "piper_test_btn": "Uji suara luring {lang}",
+    "voice_kokoro_fast_group": "Bahasa Inggris cepat di perangkat (Disarankan): 2.3–6.5 MB per suara, instan, hemat kuota cloud",
+    "voice_kokoro_fast_ready_group": "Bahasa Inggris cepat di perangkat (Disarankan): siap, hemat kuota cloud",
+    "voice_kokoro_fast_downloading": "Menyiapkan suara cepat di perangkat (instan setelah dimuat)...",
+    "voice_kokoro_fast_ready_toast": "Suara cepat di perangkat siap. Berjalan secara lokal tanpa kuota cloud.",
+    "engine_kokoro_fast_name": "Heart Fast",
+    "engine_kokoro_fast_loading": "Suara Cepat (lokal, memuat…)",
+    "engine_kokoro_fast_local": "Suara Cepat (lokal)",
+    "voice_fast_model_ready": "Suara cepat di perangkat — siap di perangkat ini. Ucapan bahasa Inggris instan tanpa kuota cloud.",
+    "voice_fast_model_preparing": "Suara cepat di perangkat sedang disiapkan. Hanya perlu waktu sebentar.",
+    "voice_fast_model_saved": "Suara cepat di perangkat tersimpan di perangkat ini. Suara akan dimulai saat membaca dimulai.",
+    "voice_fast_model_missing": "Suara cepat di perangkat (~2.3–6.5 MB per suara) berjalan secara lokal dan menghemat kuota Gemini untuk bahasa lain.",
+    "voice_fast_model_get": "Siapkan Suara Cepat"
   },
   "translate": {
     "target_label": "Terjemahkan ke",
@@ -17460,7 +17472,9 @@
     "adapted_reading": "Bacaan yang diadaptasi",
     "dictionary_source": "Kamus",
     "original_reading": "Bacaan asli",
-    "turn_off": "Matikan"
+    "turn_off": "Matikan",
+    "compact_audio_fast_tip": "Ingin persiapan bahasa Inggris lebih cepat tanpa memakai kuota cloud?",
+    "compact_audio_use_fast": "Gunakan Heart Fast (~2.3 MB)"
   },
   "quiz": {
     "live_student": {
@@ -39023,7 +39037,12 @@
     "kokoro_offer_note": "Unduhan ini menyiapkan model suara. Menyiapkan dan menyimpan klip kalimat untuk diputar secara luring adalah langkah terpisah. Model disimpan di penyimpanan peramban ini. Jika penyimpanan dihapus, Anda mungkin harus mengunduhnya lagi.",
     "kokoro_offer_reason": "Pemrosesan suara di cloud belum selesai. Lihat status audio atau rincian teknis untuk mengetahui penyebab yang dilaporkan.",
     "kokoro_offer_title": "Suara cloud tidak tersedia",
-    "kokoro_student_disabled": "Unduhan model suara dinonaktifkan dalam Mode Siswa. Suara perangkat Anda siap digunakan."
+    "kokoro_student_disabled": "Unduhan model suara dinonaktifkan dalam Mode Siswa. Suara perangkat Anda siap digunakan.",
+    "downloading_fast_model": "Memuat suara Heart Fast (~2.3 MB)",
+    "kokoro_fast_fact_size": "~2.3 MB · Instan",
+    "kokoro_fast_offer_description": "Unduh Heart Fast (~2.3 MB), model suara Kokoro ringkas yang disuling. Setelah siap di perangkat ini, model ini menghasilkan ucapan bahasa Inggris secara lokal dalam sekejap dan menghemat kuota cloud. Ke-27 suara Kokoro tetap tersedia di Pengaturan Suara.",
+    "kokoro_fast_preparing": "Menyiapkan model suara Heart Fast (~2.3 MB)...",
+    "kokoro_fast_ready": "Model suara Heart Fast siap. Berjalan secara lokal tanpa kuota cloud."
   },
   "voice_control": {
     "listening": "Mendengarkan; ucapkan “stop listening” untuk mengakhiri",
