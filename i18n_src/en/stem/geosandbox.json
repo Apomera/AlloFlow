@@ -879,6 +879,7 @@
     "grow_predict_vol": "Volume will be",
     "grow_check": "Check my prediction",
     "grow_pick_both": "Pick both predictions to check",
-    "grow_again": "Predict again"
+    "grow_again": "Predict again",
+    "a11y_close_build_challenge": "Close build challenge"
   }
 }

@@ -559,6 +559,14 @@
     "preset_short": "Very Short Cycle",
     "sliders_for_fuel_accumulation_fire_ret_v2": "Explore an arbitrary classroom index built from fuel accumulation, return interval, and drought severity. It is not a fire-behavior or ecosystem forecast.",
     "regime_presets_aria": "Starter fire regime scenarios",
-    "try_scenario": "Try scenario:"
+    "try_scenario": "Try scenario:",
+    "a11y_forest_trend_aria": "Forest health trend over {steps} modeled steps. Latest year {year}: biodiversity {bio} of 100, fuel {fuel} tons per acre.",
+    "a11y_class_score_aria": "Classroom condition score: {score} out of 100. {verdict}",
+    "a11y_begin_cold_aria": "{label} Begin Cold Season.",
+    "a11y_resolve_year_aria": "{label} Resolve the year.",
+    "a11y_badges_earned_aria": "{earned} of {total} badges earned.",
+    "a11y_badge_detail_aria": "{status} {label}. {desc}",
+    "a11y_badge_earned_prefix": "Earned.",
+    "a11y_badge_unearned_prefix": "Not yet earned."
   }
 }

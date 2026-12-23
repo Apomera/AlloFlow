@@ -365,6 +365,10 @@
     "row_concepts": "concepts",
     "row_plays": "plays",
     "col_shapes": "shapes",
-    "col_coverages": "coverages"
+    "col_coverages": "coverages",
+    "a11y_vs_result_aria": "{r} vs {c}: {m}",
+    "a11y_vs_plain_aria": "{r} vs {c}",
+    "a11y_vs_not_run": "{r} vs {c}: not run yet",
+    "a11y_try_instead_aria": "Try {label} instead"
   }
 }

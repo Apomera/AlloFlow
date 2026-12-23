@@ -1684,6 +1684,23 @@
     "study_rear": "Back",
     "study_front": "Front",
     "study_compare": "Fraction comparisons",
-    "study_start": "Quick start and guide"
+    "study_start": "Quick start and guide",
+    "a11y_visual_model_aria": "Visual model showing {num} of {den} equal parts selected",
+    "a11y_set_num_aria": "Set numerator to {val} out of {den}",
+    "a11y_parts_filled_vt": "{num} of {den} parts filled",
+    "a11y_sign_accuracy_aria": "Sign Detective accuracy: {pct} percent",
+    "a11y_frac_num_signed_aria": "Fraction {label} numerator, signed values allowed",
+    "a11y_frac_num_aria": "Fraction {label} numerator",
+    "a11y_frac_den_aria": "Fraction {label} denominator",
+    "a11y_select_endpoint_aria": "Select {num}/{den}; endpoint after {num} of {den} equal parts",
+    "a11y_increase_total_slices": "Increase total slices",
+    "a11y_decrease_slices_to_serve": "Decrease slices to serve",
+    "a11y_increase_slices_to_serve": "Increase slices to serve",
+    "a11y_fraction_over": "{n} over {d}",
+    "a11y_hidden_card": "Hidden card",
+    "a11y_free_space": "Free space",
+    "a11y_tempo_speed_vt": "{tempo}x speed",
+    "a11y_guests_at_table": "{n} guests at the table",
+    "a11y_drop_disc_column": "Drop disc in column {col}"
   }
 }

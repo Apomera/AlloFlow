@@ -342,6 +342,24 @@
     "starting_water_valuetext": "{ml} mL starting water",
     "net_fold_valuetext": "{pct} percent folded",
     "net_fold_fig_aria": "Net of a {l} by {w} by {h} prism, {pct} percent folded. Front {l} by {h}, top and bottom {l} by {w}, left and right {w} by {h}, back {l} by {h}.",
-    "unfolded_net_svg_aria": "Unfolded net of {l} by {w} by {h} prism. Total surface area: {sa} square units."
+    "unfolded_net_svg_aria": "Unfolded net of {l} by {w} by {h} prism. Total surface area: {sa} square units.",
+    "a11y_layers_of_vt": "{count} of {total} layers",
+    "a11y_cube_remove_aria": "Remove cube at column {col}, row {row}, layer {layer}",
+    "a11y_cube_place_aria": "Place cube at column {col}, row {row}, layer {layer}",
+    "a11y_duplicate_layer_aria": "Duplicate layer {from} to layer {to}",
+    "a11y_label_units_vt": "{label} {value} units",
+    "a11y_unmute_sfx": "Unmute sound effects",
+    "a11y_mute_sfx": "Mute sound effects",
+    "a11y_unmute_title": "Unmute (sounds are off)",
+    "a11y_mute_title": "Mute (sounds are on)",
+    "a11y_displacement_pathway": "Displacement investigation pathway",
+    "a11y_volume_pathway": "Volume reasoning pathway",
+    "a11y_block_grid_layer": "Block placement grid for layer {n}",
+    "a11y_fill_layer": "Fill every square on layer {n}",
+    "a11y_clear_layer": "Clear every block from layer {n}",
+    "a11y_undo_one_step": "Undo (U) - {n} step available",
+    "a11y_undo_many_steps": "Undo (U) - {n} steps available",
+    "a11y_prism_model_controls": "Rectangular prism model and dimension controls",
+    "a11y_3d_volume_workspace": "3D volume model workspace"
   }
 }

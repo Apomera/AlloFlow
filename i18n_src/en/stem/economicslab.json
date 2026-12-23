@@ -1525,6 +1525,20 @@
     "study_leg_dwl": "Deadweight loss",
     "key_concepts_expand": "Definitions ▾",
     "advanced_market_lab": "Advanced Market Lab: Externalities, Revenue & Monopoly",
-    "advanced_expand": "Expand controls ▾"
+    "advanced_expand": "Expand controls ▾",
+    "a11y_no_shift": "no shift",
+    "a11y_shift_right": "shifted right {val}",
+    "a11y_shift_left": "shifted left {val}",
+    "a11y_no_floor": "no price floor",
+    "a11y_price_floor_vt": "${val} price floor",
+    "a11y_no_ceiling": "no price ceiling",
+    "a11y_price_ceiling_vt": "${val} price ceiling",
+    "a11y_no_tax_sub": "no tax or subsidy",
+    "a11y_tax_vt": "${val} per-unit tax",
+    "a11y_subsidy_vt": "${val} per-unit subsidy",
+    "a11y_plus_gdp_vt": "plus {val} percent of GDP",
+    "a11y_gdp_vt": "{val} percent of GDP",
+    "a11y_plus_pct_vt": "plus {val} percent",
+    "a11y_pct_vt": "{val} percent"
   }
 }

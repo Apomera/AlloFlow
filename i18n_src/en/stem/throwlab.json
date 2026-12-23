@@ -395,6 +395,26 @@
     "mode_success_rate_aria": "{mode} success rate: {pct} percent from {attempts} attempts",
     "rel_v0_valuetext": "{v} meters per second",
     "rel_h0_valuetext": "{h} meters above ground",
-    "rel_theta_valuetext": "{deg} degrees, range {range} meters"
+    "rel_theta_valuetext": "{deg} degrees, range {range} meters",
+    "a11y_spin_none_vt": "0 rpm no spin",
+    "a11y_spin_back_vt": "{rpm} rpm backspin lift",
+    "a11y_spin_top_vt": "{rpm} rpm topspin dive",
+    "a11y_load_preset_aria": "Load {label} preset",
+    "a11y_current_trajectory_aria": "Current trajectory: {ref}. Outcome: {outcome}.{shape}",
+    "a11y_pred_locked": "{label} locked in",
+    "a11y_pred_pending": "{label} not yet",
+    "a11y_badge_earned_aria": "{label} (earned): {hint}",
+    "a11y_badge_locked_aria": "{label} (locked): {hint}",
+    "a11y_meters_per_second": "{speed} meters per second",
+    "a11y_degrees_vt": "{deg} degrees",
+    "a11y_skip_replay": "Skip the replay and show the result",
+    "a11y_end_replay": "End the replay",
+    "a11y_throw_another_pattern": "Throw another one: change to air pattern {n}",
+    "a11y_next_trial_check": "Next trial check. {label}. {summary}",
+    "a11y_3d_perspective_view": "3D perspective view. {scene} {target}",
+    "a11y_load_suggested_rep": "Load the suggested one-variable next rep: {label}",
+    "a11y_scrollable_preset_cmp": "Scrollable preset comparison for {label}",
+    "a11y_remove_reference": "Remove reference {n}: {label}",
+    "a11y_coach_voice": "Coach voice: {label}"
   }
 }

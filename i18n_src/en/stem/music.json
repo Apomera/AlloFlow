@@ -681,6 +681,8 @@
     "fm_ratio_valuetext": "{ratio} to 1 ratio",
     "fm_depth_valuetext": "depth {depth}",
     "supersaw_voices_valuetext": "{n} voices",
-    "supersaw_detune_valuetext": "{n} cents"
+    "supersaw_detune_valuetext": "{n} cents",
+    "a11y_interval_button": "{name} interval",
+    "a11y_percent_vt": "{val} percent"
   }
 }

@@ -495,6 +495,14 @@
     "habitat_systems_aria": "Habitat systems: {systems}. {summary}.",
     "status_online": "online",
     "status_planned": "planned",
-    "water_recovery_valuetext": "{pct} percent recovered, {shipped} liters shipped per year"
+    "water_recovery_valuetext": "{pct} percent recovered, {shipped} liters shipped per year",
+    "a11y_toggle_achievements_aria": "Toggle achievements panel. {earned} of {total} achievements earned.",
+    "a11y_toggle_journal_aria": "Toggle science journal. {count} entries.",
+    "a11y_toggle_evidence_aria": "Toggle evidence board. {count} observations.",
+    "a11y_toggle_forge_aria": "Toggle Founder Forge. {count} active generated artifacts.",
+    "a11y_toggle_dossier_aria": "Toggle planetary dossier. {claimed} of {total} findings claimed.",
+    "a11y_toggle_rovers_aria": "Toggle rover panel. {count} rovers available.",
+    "a11y_deselect_rover_aria": "Deselect {name} rover at {x},{y}",
+    "a11y_select_rover_aria": "Select {name} rover at {x},{y}"
   }
 }

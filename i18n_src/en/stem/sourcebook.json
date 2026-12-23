@@ -926,6 +926,8 @@
     "study_leg_pd": "Public Domain (PD)",
     "study_leg_cc0": "CC0",
     "study_leg_ccby": "CC BY",
-    "study_leg_pal": "Palette target"
+    "study_leg_pal": "Palette target",
+    "a11y_rights_ledger_summary": "Rights ledger summary: {pd} public domain, {cc0} CC0, {ccby} CC BY, palette {count} of {target}",
+    "a11y_visual_roles": "{plan} visual roles"
   }
 }

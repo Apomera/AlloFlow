@@ -875,6 +875,7 @@
     "ask_ai_tutor_aria": "Ask AI Tutor",
     "switch_mode_aria": "Switch to {mode} mode",
     "ten_frame_cell_filled_aria": "Cell {n}, filled. Click to remove.",
-    "ten_frame_cell_empty_aria": "Cell {n}, empty. Click to fill."
+    "ten_frame_cell_empty_aria": "Cell {n}, empty. Click to fill.",
+    "a11y_remove_tile": "Remove a {kind} tile"
   }
 }

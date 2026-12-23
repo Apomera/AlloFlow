@@ -1472,6 +1472,18 @@
     "chain_stabilize": "Stabilize",
     "chain_title": "CHAIN OF SURVIVAL",
     "chain_ready": "CORE",
-    "quick_launch_core": "Quick launch core modules"
+    "quick_launch_core": "Quick launch core modules",
+    "a11y_tile_visited": " (visited)",
+    "a11y_tile_core": " - core response step",
+    "a11y_quiz_score_aria": "Score: {score} out of {total}",
+    "a11y_choice_aria": "Choice {num}: {choice}{correct}{wrong}",
+    "a11y_choice_correct": " (correct answer)",
+    "a11y_choice_wrong": " (your choice, incorrect)",
+    "a11y_see_results": "See results",
+    "a11y_next_question": "Next question",
+    "a11y_resume_comp": "Resume compressions now",
+    "a11y_press_comp_aria": "Press and release compression {num} of 30",
+    "a11y_record_comp_aria": "Record compression {num} of 30",
+    "a11y_give_breath_aria": "Give simulated breath {num} of 2"
   }
 }

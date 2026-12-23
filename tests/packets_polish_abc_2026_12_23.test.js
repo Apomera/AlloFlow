@@ -80,8 +80,8 @@ describe('Packets Polish Batch A — IT verifier, Change-this-file routing, docs
   });
 });
 
-describe('Packets Polish Batch B — Unified 48-link navigation & packets.html dynamic search/filter bar', () => {
-  it('syncs all 48 top-menu pages to 48 canonical links including the Grades 6-12 pages', () => {
+describe('Packets Polish Batch B — Unified 49-link navigation & packets.html dynamic search/filter bar', () => {
+  it('syncs all 49 top-menu pages to 49 canonical links including Guided Reading Pathway and Grades 6-12 pages', () => {
     const htmlPages = fs.readdirSync(ROOT).filter((f) => /^packets.*\.html$/.test(f)).sort();
     let withNav = 0;
     for (const f of htmlPages) {
@@ -90,13 +90,14 @@ describe('Packets Polish Batch B — Unified 48-link navigation & packets.html d
       if (!m) continue;
       withNav++;
       const links = m[0].match(/<a\b/g) || [];
-      expect(links.length, f + ' nav link count').toBe(48);
+      expect(links.length, f + ' nav link count').toBe(49);
+      expect(m[0], f + ' includes pathway').toContain('packets-pathway.html');
       expect(m[0], f + ' includes comprehension').toContain('packets-comprehension.html');
       expect(m[0], f + ' includes morphology').toContain('packets-morphology.html');
       expect(m[0], f + ' includes grammar').toContain('packets-grammar.html');
       expect(m[0], f + ' includes my-progress').toContain('packets-my-progress.html');
     }
-    expect(withNav).toBe(48);
+    expect(withNav).toBe(49);
   });
 
   it('injects the client-side search and grade/role filter bar into packets.html at runtime and filters tools accurately', () => {

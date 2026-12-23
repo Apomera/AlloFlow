@@ -466,6 +466,7 @@
     "study_2d": "2D curves",
     "study_views": "SIR epidemic curve views",
     "study_3d": "3D SIR landscape",
-    "study_compare": "Compare"
+    "study_compare": "Compare",
+    "a11y_clinical_map_trajectories": "Clinical map trajectories through day {day}, including a dashed no-additional-response infectious baseline"
   }
 }

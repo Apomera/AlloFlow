@@ -365,6 +365,14 @@
     "svg_stage_sectioned": "Sectioned Multi-Agent Mode",
     "svg_stage_single": "Direct Single-Pass Mode",
     "svg_pipeline_aria": "Diagram of active AI build pipeline stages from prompt to live app",
-    "svg_inquiry_aria": "Modeled prompt reliability and brittleness meter bars"
+    "svg_inquiry_aria": "Modeled prompt reliability and brittleness meter bars",
+    "a11y_move_earlier_aria": "Move {name} earlier in the pipeline",
+    "a11y_move_later_aria": "Move {name} later in the pipeline",
+    "a11y_disable_agent_aria": "Disable {name}",
+    "a11y_enable_agent_aria": "Enable {name}",
+    "a11y_generating_aria": "Generating app: {step}",
+    "a11y_generate_app": "Generate app",
+    "a11y_interactive_app_preview": "Interactive app preview: {prompt}",
+    "a11y_generated_app": "generated app"
   }
 }

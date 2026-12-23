@@ -195,6 +195,21 @@
     "explain_how_sma_eccentricity_and_drag_aria": "Explain how SMA, eccentricity, and drag jointly determine orbital fate",
     "open_tech_shop_aria": "Open tech shop. {pts} science points available. {rem} upgrades remaining.",
     "dest_card_locked_aria": "{name}. {diff} difficulty, {level} of 5. {turns} turns. Locked. Complete {unlock} missions to unlock.",
-    "dest_card_open_aria": "{name}. {diff} difficulty, {level} of 5. {turns} turns. {desc} Start mission."
+    "dest_card_open_aria": "{name}. {diff} difficulty, {level} of 5. {turns} turns. {desc} Start mission.",
+    "a11y_difficulty_aria": "Difficulty {diff} of 5",
+    "a11y_tech_unlock_aria": "Unlock {name} for {cost} science points.",
+    "a11y_tech_locked_aria": "Cannot unlock {name}. Requires {cost} science points; {avail} available.",
+    "a11y_view_dest_aria": "View of {name} from approach trajectory",
+    "a11y_decrease_sys_aria": "Decrease {label}. Currently {val} pips.",
+    "a11y_sys_pips_aria": "{label}: {val} of {pool} pips",
+    "a11y_increase_sys_aria": "Increase {label}. Currently {val} pips; {rem} unallocated.",
+    "a11y_approaching_aria": "Approaching {dest}. Turn {turn} of {maxTurns}. {resources}. {phase}",
+    "a11y_phase_arrival": "Arrival phase.",
+    "a11y_phase_explore": "Exploration phase.",
+    "a11y_phase_depart": "Departure phase.",
+    "a11y_choice_aria": "{prefix}{label}{effects}{locked}",
+    "a11y_specialist_opt": "Specialist option: ",
+    "a11y_numbered_opt": "Option {num}: ",
+    "a11y_spectral_locked": ". Complete spectral analysis first."
   }
 }

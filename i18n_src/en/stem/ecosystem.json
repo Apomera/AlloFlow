@@ -564,6 +564,15 @@
     "resource_light_svg_aria": "{producer} resource-health and surface-light indices over {n} live samples.",
     "resource_day_svg_aria": "{producer} resource-health and day-phase indices over {n} live samples.",
     "sim_canvas_aria": "{name} animated teaching simulation. Initial {prey} (prey): {prey0}; initial {pred} (predators): {pred0}. {state}",
-    "sandbox_canvas_aria": "{name} ecosystem sandbox. Place {prey} as prey, {pred} as predators, or {producer} as resource context. {state}"
+    "sandbox_canvas_aria": "{name} ecosystem sandbox. Place {prey} as prey, {pred} as predators, or {producer} as resource context. {state}",
+    "a11y_ckpt_views_aria": "Checkpoint {num} alternate views",
+    "a11y_ethogram_code_aria": "Ethogram sample {num} code",
+    "a11y_pin_ckpt_aria": "Pin {name} checkpoint",
+    "a11y_ev_source_aria": "Evidence statement {num} source",
+    "a11y_pool_history_plot": "{pool} history from time 0 to 24; baseline dashed, experiment solid",
+    "a11y_carrying_capacity_vt": "{n} carrying capacity",
+    "a11y_starting_prey_vt": "{n} starting prey",
+    "a11y_starting_predators_vt": "{n} starting predators",
+    "a11y_mapped_percent_vt": "{mapped} ({pct} percent)"
   }
 }

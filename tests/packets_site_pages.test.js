@@ -361,8 +361,8 @@ describe('the pages as files', () => {
       'packets-place-value-teach.html', 'packets-sentence-teach.html', 'packets-spelling-teach.html',
       'packets-time-teach.html', 'packets-vocab-teach.html', 'packets-week-planner.html',
       'packets-word-problem-teach.html',
-      // 2026-12-22: Middle & High School Reading Pathways, student makers, and offline My Reading Progress tracker.
-      'packets-comprehension.html', 'packets-grammar.html', 'packets-morphology.html',
+      // 2026-12-22: Middle & High School Reading Pathways, student makers, Guided Reading Pathway, and offline My Reading Progress tracker.
+      'packets-comprehension.html', 'packets-grammar.html', 'packets-morphology.html', 'packets-pathway.html',
       'packets-my-progress.html', 'packets-packs.html#path=path_912_reading',
       // 2026-12-23: 5-Minute District Setup linked from Check it yourself IT row.
       'packets-district-setup.html'].sort());

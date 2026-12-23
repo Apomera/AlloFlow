@@ -390,6 +390,11 @@
     "study_leg_obs": "Observed score",
     "study_leg_ci": "95% CI band",
     "study_leg_avg": "Average band (85–115)",
-    "back_to_overview": "Back to overview"
+    "back_to_overview": "Back to overview",
+    "a11y_back_to_aria": "Back to {label}",
+    "a11y_back_prev": "previous",
+    "a11y_net_graph_aria": "Network graph centered on {root} with {direct} direct neighbors and {twoHops} 2-hop neighbors",
+    "a11y_node_root_aria": "{title} (root — open detail)",
+    "a11y_node_reroot_aria": "{title} (select to re-root the network here)"
   }
 }

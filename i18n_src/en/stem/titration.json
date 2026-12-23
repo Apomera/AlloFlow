@@ -1271,6 +1271,23 @@
     "quick_safety_reference_aria": "Quick safety reference",
     "jump_bench": "View apparatus",
     "change_setup": "Change setup",
-    "guide": "Guide"
+    "guide": "Guide",
+    "a11y_remove_item_aria": "Remove {label}",
+    "a11y_equip_item_aria": "Equip {label}",
+    "a11y_switch_tab_aria": "Switch to {label} tab",
+    "a11y_add_titrant_aria": "Add {amount} milliliters of titrant",
+    "a11y_include_trial_aria": "Include trial {num} in the reported mean",
+    "a11y_exclude_trial_aria": "Exclude trial {num} in the reported mean",
+    "a11y_go_station_complete": "Go to {label} station, {progress}, complete",
+    "a11y_go_station": "Go to {label} station, {progress}",
+    "a11y_seconds_remaining": "{sec} seconds remaining",
+    "a11y_select_response": "Select response: {label}",
+    "a11y_motion_reduced_restore": "Motion reduced. Restore lab motion",
+    "a11y_reduce_lab_motion": "Reduce nonessential lab motion",
+    "a11y_select_preset": "Select titration preset: {label}",
+    "a11y_select_indicator": "Select indicator: {label}",
+    "a11y_ml_axis_status": "{vol} milliliters, {axis}, {status}",
+    "a11y_drop_by_drop": "Drop-by-drop (precise)",
+    "a11y_stream_fast": "Stream (fast)"
   }
 }
