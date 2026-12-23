@@ -35,11 +35,11 @@ const name = (el) => el.getAttribute('data-help-key') || el.getAttribute('aria-l
 const visibleNames = (view) => new Set(controls(view.section).filter(shown).map(name));
 
 describe('compact glossary toolbar', () => {
-  it('puts search, sort and the Tools toggle in one row, in reading order', () => {
+  it('puts search, sort, Edit, Tools, and Present & Export in one row, in reading order', () => {
     const view = mount();
     const row = view.section.querySelector('[data-glossary-compact-toolbar]');
     const items = [...row.children];
-    expect(items.map((el) => el.getAttribute('data-help-key') || el.getAttribute('role') || (el.hasAttribute('data-glossary-sort') ? 'sort' : el.hasAttribute('data-glossary-tools-toggle') ? 'tools' : el.hasAttribute('data-glossary-export-toggle') ? 'exports' : el.tagName))).toEqual(['glossary_search', 'sort', 'tools', 'exports']);
+    expect(items.map((el) => el.getAttribute('data-help-key') || el.getAttribute('role') || (el.hasAttribute('data-glossary-sort') ? 'sort' : el.hasAttribute('data-glossary-tools-toggle') ? 'tools' : el.hasAttribute('data-glossary-export-toggle') ? 'exports' : el.tagName))).toEqual(['glossary_search', 'sort', 'glossary_edit', 'tools', 'exports']);
     for (const el of controls(row).filter(shown)) expect(el.className.includes('min-h-11'), name(el) + ' is 44 px tall').toBe(true);
   });
 
@@ -156,10 +156,11 @@ describe('Tools disclosure', () => {
     click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(shown(region(view))).toBe(true);
-    for (const selector of ['#glossary-study-tools-title', '[data-help-key="glossary_standard_flashcards"]', '[data-help-key="glossary_language_flashcards"]', '[aria-controls="glossary-games-tools"]', '[data-help-key="glossary_edit"]', '[aria-controls="glossary-teacher-tools"]', '[data-glossary-udl-goal]']) {
+    for (const selector of ['#glossary-study-tools-title', '[data-help-key="glossary_standard_flashcards"]', '[data-help-key="glossary_language_flashcards"]', '[aria-controls="glossary-games-tools"]', '[aria-controls="glossary-teacher-tools"]', '[data-glossary-udl-goal]']) {
       const el = region(view).querySelector(selector);
       expect(el && shown(el), selector).toBe(true);
     }
+    expect(shown(view.section.querySelector('[data-help-key="glossary_edit"]'))).toBe(true);
   });
 
   it('closing it also closes the game and teacher panels', () => {

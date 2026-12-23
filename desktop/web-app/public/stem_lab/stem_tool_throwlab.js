@@ -9264,12 +9264,12 @@ window.StemLab = window.StemLab || {
             }
           },
             h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: '1 1 240px', flexWrap: 'wrap' } },
-              ArrowLeft && h('button', { type: 'button',
+              ArrowLeft && (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button',
                 onClick: function() { setStemLabTool && setStemLabTool(null); },
                 'data-tl-focusable': 'true',
                 'aria-label': __alloT('stem.throwlab.back_to_stem_lab', 'Back to STEAM Lab'),
                 style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #475569)', color: 'var(--allo-stem-text, #f1f5f9)', padding: '6px 12px', borderRadius: 10, cursor: 'pointer', fontWeight: 700 }
-              }, __alloT('stem.throwlab.back', '← Back')),
+              }, __alloT('stem.throwlab.back', '← Back'))) : null),
               throwEmblem,
               h('div', { style: { minWidth: 0, flex: '1 1 160px' } },
                 h('div', { className: 'throwlab-hero-extra', style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 3 } },

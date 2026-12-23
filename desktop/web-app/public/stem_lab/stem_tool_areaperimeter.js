@@ -5534,12 +5534,12 @@
             }
           }, [
             h('div', { key: 'titleWrap', style: { display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0, flex: '1 1 200px' } }, [
-              typeof ctx.setStemLabTool === 'function' ? h('button', {
+              typeof ctx.setStemLabTool === 'function' ? (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                 key: 'back', type: 'button', onClick: function() { ctx.setStemLabTool(null); },
                 'aria-label': t('stem.areaperimeter.back_to_stem_tools', "Back to STEM tools"), title: t('stem.areaperimeter.back_to_stem_tools', "Back to STEM tools"),
                 className: 'rounded-xl border focus:outline-none focus:ring-2 focus:ring-teal-500',
                 style: { width: '44px', height: '44px', display: 'grid', placeItems: 'center', borderColor: isContrast ? '#fbbf24' : 'rgba(204,251,241,0.38)', background: isContrast ? '#000000' : 'rgba(15,23,42,0.44)', color: isContrast ? '#fbbf24' : '#ffffff', cursor: 'pointer', flex: '0 0 auto' }
-              }, ArrowLeft ? h(ArrowLeft, { size: 20, 'aria-hidden': true }) : '←') : null,
+              }, ArrowLeft ? h(ArrowLeft, { size: 20, 'aria-hidden': true }) : '←')) : null) : null,
               apEmblem,
               h('div', { key: 'titles', style: { minWidth: 0 } }, [
                 h('div', { key: 'badges', style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '3px' } }, [

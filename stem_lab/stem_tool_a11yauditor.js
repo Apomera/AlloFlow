@@ -2963,14 +2963,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
         // Civic Tech Workbench Hero Header
         h('div', { className: 'al-hero al-panel rounded-2xl border-2 p-3.5 md:p-4 ' + (isContrast ? 'bg-black border-yellow-300' : 'bg-gradient-to-r from-teal-50 via-white to-cyan-50 border-teal-200') },
           h('div', { className: 'flex flex-wrap items-center gap-3' },
-            !isEmbedded && h('button', Object.assign({
+            !isEmbedded && (!(ctx && ctx.hostOwnsBack) ? (h('button', Object.assign({
               type: 'button',
               className: 'p-2 rounded-full hover:bg-teal-100 text-teal-800 border border-teal-300 bg-white transition-colors shrink-0',
               'aria-label': t('stem.a11yauditor.back_to_stem_tools', 'Back to STEM tools'),
               title: t('stem.a11yauditor.back', 'Back')
             }, a11yClick(function() { ctx.setStemLabTool(null); })),
               h(ArrowLeft, { size: 18 })
-            ),
+            )) : null),
             // Bespoke SVG Optical Accessibility Reticle & Sculpted Shield Emblem
             h('div', { className: 'w-11 h-11 rounded-xl flex items-center justify-center shadow-sm shrink-0 ' + (isContrast ? 'bg-black border-2 border-yellow-300' : 'bg-teal-800'), 'aria-hidden': 'true' },
               h('svg', { viewBox: '0 0 40 40', width: 34, height: 34, focusable: 'false' },

@@ -3799,7 +3799,7 @@
 
       return h('main', { className: 'cal-shell', 'data-cell-atlas-tool': 'true' },
         h('header', { className: 'cal-top' },
-          h('button', { type: 'button', className: 'cal-back', onClick: function () { if (typeof setStemLabTool === 'function') setStemLabTool(null); announce(__alloT('stem.cellatlas.sr_returned_to_steam_lab_tools', 'Returned to STEAM Lab tools.')); }, 'aria-label': __alloT('stem.cellatlas.a11y_back_to_steam_lab_tools', 'Back to STEAM Lab tools') }, '\u2190'),
+          (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', className: 'cal-back', onClick: function () { if (typeof setStemLabTool === 'function') setStemLabTool(null); announce(__alloT('stem.cellatlas.sr_returned_to_steam_lab_tools', 'Returned to STEAM Lab tools.')); }, 'aria-label': __alloT('stem.cellatlas.a11y_back_to_steam_lab_tools', 'Back to STEAM Lab tools') }, '\u2190')) : null),
           h('svg', { width: 42, height: 42, viewBox: '0 0 42 42', 'aria-hidden': 'true', style: { flexShrink: 0 } },
             h('defs', null,
               h('radialGradient', { id: 'cal-emblem-bg', cx: '36%', cy: '28%', r: '76%' },

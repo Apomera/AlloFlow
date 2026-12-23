@@ -6453,7 +6453,7 @@
                 ? { backgroundColor: '#000000', border: '2px solid #ffff00', color: '#ffff00' }
                 : { backgroundColor: '#312e81', background: 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 52%, #4c1d95 100%)', border: '1px solid rgba(165,180,252,0.35)' }
             },
-              !(ctx && ctx.embedded) && React.createElement("button", { type: 'button', onClick: function () { setStemLabTool(null); }, className: "p-1.5 hover:bg-white/20 rounded-lg transition-all", 'aria-label': t('stem.coding.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 20, className: "text-white" })),
+              !(ctx && ctx.embedded) && (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', onClick: function () { setStemLabTool(null); }, className: "p-1.5 hover:bg-white/20 rounded-lg transition-all", 'aria-label': t('stem.coding.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 20, className: "text-white" }))) : null),
               // Bespoke Coding Studio Emblem SVG (< /> + vector node)
               React.createElement("div", { 'aria-hidden': 'true', style: { width: '42px', height: '42px', borderRadius: '11px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: isHostContrast ? '#000000' : 'rgba(15,23,42,0.45)', border: isHostContrast ? '2px solid #ffff00' : '1px solid rgba(199,210,254,0.38)' } },
                 React.createElement("svg", { viewBox: "0 0 40 40", width: 32, height: 32, 'aria-hidden': 'true' },

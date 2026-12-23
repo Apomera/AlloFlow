@@ -36422,13 +36422,13 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
 
             React.createElement("div", { className: "mt-6 text-center" },
 
-              React.createElement("button", { type: 'button', "aria-label": __alloT('stem.platetectonics.back_to_tools', "Back to Tools"),
+              (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', "aria-label": __alloT('stem.platetectonics.back_to_tools', "Back to Tools"),
 
                 onClick: function() { ptSaveForceBeforeExit(); setStemLabTool(null); },
 
                 className: "px-6 py-2.5 text-sm font-bold transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none " + (isDark ? "text-red-400 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-xl" : "text-red-800 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl")
 
-              }, __alloT('stem.platetectonics.back_to_tools_2', "\u2190 Back to Tools"))
+              }, __alloT('stem.platetectonics.back_to_tools_2', "\u2190 Back to Tools"))) : null)
 
             ),
 

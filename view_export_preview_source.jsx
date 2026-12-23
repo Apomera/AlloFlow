@@ -10940,6 +10940,7 @@ function ExportPreviewView(props) {
   // button and the Export menu item both read these.
   const exportActionLabel = exportPreviewMode === 'html' ? (t('export_preview.action_download_html') || 'Download HTML')
     : exportPreviewMode === 'slides' ? (pptxLoaded ? (t('export_preview.action_export_slides') || 'Export Slides') : 'Loading...')
+    : exportPreviewMode === 'worksheet' ? ((t('export_preview.action_print_pdf') || 'Print / Save as PDF') + ' (' + builderText('export_preview.ui.format_worksheet', 'Worksheet') + ')')
     : (t('export_preview.action_print_pdf') || 'Print / Save as PDF');
   const exportActionDisabled = exportActionBusy || !!altExportBusy || (exportPreviewMode === 'slides' && !pptxLoaded);
 

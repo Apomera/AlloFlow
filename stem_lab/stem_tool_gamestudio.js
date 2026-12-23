@@ -3882,10 +3882,10 @@ window.StemLab = window.StemLab || {
 
           // ---- BACK BUTTON ----
           h('div', { className: 'mt-6 text-center' },
-            h('button', { type: 'button', 'aria-label': __alloT('stem.gamestudio.back_to_tools', 'Back to Tools'),
+            (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', 'aria-label': __alloT('stem.gamestudio.back_to_tools', 'Back to Tools'),
               onClick: function() { setStemLabTool(null); },
               className: 'px-6 py-2.5 text-sm font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-600 rounded-xl transition-all motion-reduce:transition-none'
-            }, __alloT('stem.gamestudio.back_to_tools_2', '\u2190 Back to Tools'))
+            }, __alloT('stem.gamestudio.back_to_tools_2', '\u2190 Back to Tools'))) : null)
           )
         );
       })();

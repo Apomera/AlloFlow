@@ -9319,7 +9319,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
 
               React.createElement("div", { className: "uni-brand-row relative flex flex-wrap items-center gap-3" },
 
-                React.createElement("button", { type: "button", onClick: function () { if (window._universeCleanupAll) window._universeCleanupAll(); setStemLabTool(null); }, className: "uni-back-button transition-colors motion-reduce:transition-none p-1.5 rounded-lg", style: { background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(226,232,240,0.16)' }, 'aria-label': __alloT('stem.universe.a11y_back_to_tools', 'Back to tools') }, universeIcon("back",20)),
+                (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: "button", onClick: function () { if (window._universeCleanupAll) window._universeCleanupAll(); setStemLabTool(null); }, className: "uni-back-button transition-colors motion-reduce:transition-none p-1.5 rounded-lg", style: { background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(226,232,240,0.16)' }, 'aria-label': __alloT('stem.universe.a11y_back_to_tools', 'Back to tools') }, universeIcon("back",20))) : null),
 
                 h("div",{className:"uni-brand-mark","aria-hidden":"true"},
                   h("svg",{width:32,height:32,viewBox:"0 0 44 44","aria-hidden":"true"},

@@ -44860,13 +44860,13 @@ var i = 0;
             style: isContrast ? { backgroundColor: '#000000', backgroundImage: 'none', border: '2px solid #ffff00', color: '#ffffff' } : undefined
           },
             h('div', { className: 'bee-hero-heading flex items-center gap-3 min-w-0' },
-              h('button', {
+              (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                 type: 'button',
                 onClick: function() { if (typeof setStemLabTool === 'function') setStemLabTool(null); },
                 className: 'grid min-h-[44px] min-w-[44px] shrink-0 place-items-center rounded-xl border transition-colors motion-reduce:transition-none ' + (dk ? 'border-slate-700 hover:bg-slate-700' : 'border-slate-200 hover:bg-slate-100'),
                 style: isContrast ? { backgroundColor: '#000000', borderColor: '#ffff00', color: '#ffff00' } : undefined,
                 'aria-label': __alloT('stem.beehive.back', 'Back')
-              }, ArrowLeft ? h(ArrowLeft, { size: 18, className: dk ? 'text-slate-200' : 'text-slate-600' }) : '\u2190'),
+              }, ArrowLeft ? h(ArrowLeft, { size: 18, className: dk ? 'text-slate-200' : 'text-slate-600' }) : '\u2190')) : null),
               // Bespoke inline SVG Honeycomb + Worker Bee Emblem
               h('svg', { width: 46, height: 46, viewBox: '0 0 48 48', 'aria-hidden': 'true', focusable: 'false', style: { flexShrink: 0 } },
                 h('rect', { x: 2, y: 2, width: 44, height: 44, rx: 12, fill: isContrast ? '#000000' : (dk ? '#1c1406' : '#fef3c7'), stroke: isContrast ? '#ffff00' : '#d97706', strokeWidth: 1.6 }),

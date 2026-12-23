@@ -20041,7 +20041,7 @@ var CLASSIFY_CASES = [
       }
       var tabNavigation = el('nav', { className: 'dinolab-navigation', 'aria-label': __alloT('stem.dinolab.a11y_dino_lab_section_navigation', 'Dino Lab section navigation'), style: { background: T.deeper } },
         el('div', { className: 'dinolab-section-cue', style: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, padding: '7px 12px 0', color: T.soft, fontSize: 11.5 } },
-          showNavBack ? el('button', { type: 'button', className: 'dinolab-back-btn', 'aria-label': t('stem.dinolab.back_to_lab', 'Back to STEAM Lab'), onClick: function () { try { ctx.setStemLabTool(null); } catch (_) {} }, style: { minHeight: 40, padding: '6px 11px', borderRadius: 8, border: '1px solid ' + T.border, background: T.panel, color: T.text, fontSize: 12, fontWeight: 700, cursor: 'pointer', flexShrink: 0 } }, '← ' + t('stem.dinolab.back', 'Back')) : null,
+          showNavBack ? (!(ctx && ctx.hostOwnsBack) ? (el('button', { type: 'button', className: 'dinolab-back-btn', 'aria-label': t('stem.dinolab.back_to_lab', 'Back to STEAM Lab'), onClick: function () { try { ctx.setStemLabTool(null); } catch (_) {} }, style: { minHeight: 40, padding: '6px 11px', borderRadius: 8, border: '1px solid ' + T.border, background: T.panel, color: T.text, fontSize: 12, fontWeight: 700, cursor: 'pointer', flexShrink: 0 } }, '← ' + t('stem.dinolab.back', 'Back'))) : null) : null,
           el('div', { className: 'dinolab-wordmark' },
             el('span', { 'aria-hidden': 'true', className: 'dinolab-wordmark-symbol' },
               el('svg', { width: 24, height: 24, viewBox: '0 0 28 28', 'aria-hidden': 'true', focusable: 'false' },

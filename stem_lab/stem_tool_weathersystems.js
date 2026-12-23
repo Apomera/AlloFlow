@@ -10805,7 +10805,7 @@ var geographyGroup = new THREE.Group();
               : { backgroundColor: '#0c2340', backgroundImage: 'linear-gradient(125deg, #020617 0%, #0c2d48 54%, #1e3a5f 100%)', color: '#ffffff', borderBottom: '1px solid rgba(125,211,252,0.28)' }
           },
             h('div', { className: 'flex flex-wrap items-center gap-2 sm:gap-3' },
-              h('button', {
+              (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                 type: 'button',
                 onClick: function () { setStemLabTool(null); },
                 className: 'min-h-11 rounded-xl border px-2.5 py-1.5 text-xs font-black transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-yellow-300 focus-visible:outline-none sm:px-3 sm:py-2',
@@ -10813,7 +10813,7 @@ var geographyGroup = new THREE.Group();
                   ? { backgroundColor: '#000000', color: '#ffff00', borderColor: '#ffff00' }
                   : { backgroundColor: 'rgba(255,255,255,0.12)', color: '#ffffff', borderColor: 'rgba(186,230,253,0.35)' },
                 'aria-label': __alloT('stem.weathersystems.a11y_back_to_stem_tools', 'Back to STEM tools')
-              }, '\u2190 Back'),
+              }, '\u2190 Back')) : null),
               h('svg', { width: 40, height: 40, viewBox: '0 0 48 48', 'aria-hidden': 'true', className: 'hidden sm:block', style: { flexShrink: 0 } },
                 h('rect', { x: 2, y: 2, width: 44, height: 44, rx: 12, fill: contrast ? '#000000' : '#0b1c33', stroke: contrast ? '#ffff00' : '#56b4e9', strokeWidth: 1.5 }),
                 h('circle', { cx: 24, cy: 24, r: 15, fill: 'none', stroke: contrast ? '#ffffff' : 'rgba(125,211,252,0.4)', strokeWidth: 1.2, strokeDasharray: '3 2' }),

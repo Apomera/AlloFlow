@@ -262,6 +262,7 @@ function HeaderBar(props) {
   const Palette = win && win.Palette || noop;
   const RefreshCw = win && win.RefreshCw || noop;
   const School = win && win.School || noop;
+  const Search = win && win.Search || noop;
   const Send = win && win.Send || noop;
   const Share2 = win && win.Share2 || noop;
   const Smile = win && win.Smile || noop;
@@ -939,6 +940,17 @@ function HeaderBar(props) {
     }
     setShowSetupPathMenu(false);
     setShowWizard(true);
+  };
+  const openCommandPaletteFromHeader = () => {
+    if (typeof window === "undefined") return;
+    try {
+      if (typeof window.__alloPromoteModule === "function") window.__alloPromoteModule("AlloCommands");
+    } catch (_) {
+    }
+    try {
+      window.dispatchEvent(new window.CustomEvent("alloflow:open-command-palette"));
+    } catch (_) {
+    }
   };
   const canUseTeacherGuidedMode = isTeacherMode && !isParentMode && !isIndependentMode && !isSpecialistMode;
   const _guidedHasProgress = typeof guidedStep === "number" && guidedStep > 0 || Array.isArray(guidedSelectedIds) || Array.isArray(guidedCompletedIds) && guidedCompletedIds.length > 0;
@@ -2837,7 +2849,21 @@ function HeaderBar(props) {
     },
     /* @__PURE__ */ React.createElement(Sparkles, { size: 16, "aria-hidden": "true" }),
     /* @__PURE__ */ React.createElement("span", { className: "allo-compact-label max-w-[10rem] truncate" }, t("toolbar.start_setup") || "Start & setup")
-  ), /* @__PURE__ */ React.createElement("div", { className: "flex max-w-full flex-wrap md:flex-nowrap items-center justify-end gap-1.5 sm:gap-2" }, headerCollapsed && /* @__PURE__ */ React.createElement("div", { className: "allo-compact-secondary relative shrink-0" }, /* @__PURE__ */ React.createElement(
+  ), /* @__PURE__ */ React.createElement("div", { className: "flex max-w-full flex-wrap md:flex-nowrap items-center justify-end gap-1.5 sm:gap-2" }, headerCollapsed && isTeacherMode && /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      onClick: openCommandPaletteFromHeader,
+      "data-help-key": "header_command_palette",
+      "data-header-command-palette": "",
+      "aria-keyshortcuts": "Control+K Meta+K",
+      title: t("about.start_palette_desc") || "Search commands (Ctrl+K)",
+      "aria-label": t("palette.input_aria") || "Search commands",
+      className: "allo-compact-secondary relative inline-flex h-full min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-2.5 text-white hover:bg-white/20 transition-colors motion-reduce:transition-none"
+    },
+    /* @__PURE__ */ React.createElement(Search, { size: 16, "aria-hidden": "true" }),
+    /* @__PURE__ */ React.createElement("span", { className: "allo-compact-help-label text-xs font-bold" }, t("common.search") || "Search")
+  ), headerCollapsed && /* @__PURE__ */ React.createElement("div", { className: "allo-compact-secondary relative shrink-0" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -2975,8 +3001,8 @@ function HeaderBar(props) {
         },
         "data-help-key": "header_settings_text",
         className: `flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-colors motion-reduce:transition-none ${theme === "contrast" ? showTextSettings ? "bg-yellow-400 border-2 border-yellow-400 text-black font-bold" : "bg-black border-2 border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black font-bold" : showTextSettings ? "allo-expanded-soft-btn ring-2 ring-indigo-300 !bg-indigo-600 !text-white shadow-sm" : "allo-expanded-soft-btn"}`,
-        title: t("immersive.settings_label"),
-        "aria-label": t("immersive.settings_label"),
+        title: t("settings.reading_settings") || t("immersive.settings_label"),
+        "aria-label": t("settings.reading_settings") || t("immersive.settings_label"),
         "aria-haspopup": "dialog",
         "aria-expanded": showTextSettings
       },
@@ -3065,6 +3091,20 @@ function HeaderBar(props) {
       },
       /* @__PURE__ */ React.createElement(Sparkles, { size: 17, "aria-hidden": "true" }),
       /* @__PURE__ */ React.createElement("span", { className: "hidden xl:inline text-xs font-semibold whitespace-nowrap" }, t("student.actions") || "Student actions")
+    ), isTeacherMode && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        onClick: openCommandPaletteFromHeader,
+        "data-help-key": "header_command_palette",
+        "data-header-command-palette": "",
+        "aria-keyshortcuts": "Control+K Meta+K",
+        className: "px-2.5 py-1.5 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 allo-expanded-soft-btn",
+        title: t("about.start_palette_desc") || "Search commands (Ctrl+K)",
+        "aria-label": t("palette.input_aria") || "Search commands"
+      },
+      /* @__PURE__ */ React.createElement(Search, { size: 17, "aria-hidden": "true" }),
+      /* @__PURE__ */ React.createElement("span", { className: "allo-more-label" }, t("palette.input_aria") || "Search commands")
     ), latestLessonPlan && /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -3465,7 +3505,7 @@ function HeaderBar(props) {
           },
           /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 text-sm font-black" }, /* @__PURE__ */ React.createElement(Layout, { size: 16 }), t("toolbar.back_to_start") || "Back to Start"),
           /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-sky-100 mt-1 leading-relaxed" }, t("toolbar.back_to_start_desc") || "Choose another pathway from the Start page. Your current workspace stays saved.")
-        ), /* @__PURE__ */ React.createElement(
+        ), !isParentMode && !isIndependentMode && /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",

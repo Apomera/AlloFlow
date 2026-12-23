@@ -42158,11 +42158,11 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
 
             React.createElement("div", { className: "wc-explorer-header wc-studio-deck mb-3" },
               React.createElement("div", { className: "wc-studio-toprow" },
-                React.createElement("button", { type: 'button', 
+                (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', 
                   onClick: () => setStemLabTool(null), 
                   className: "wc-watercycle-back min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg transition-all motion-reduce:transition-none focus:ring-2 focus:ring-yellow-500 focus:outline-none active:scale-[0.97]" + (isHeaderSurfaceDark ? " is-contrast" : ""),
                   'aria-label': t('stem.watercycle.back_to_tools', 'Back to tools') 
-                }, React.createElement(ArrowLeft, { size: 18 })),
+                }, React.createElement(ArrowLeft, { size: 18 }))) : null),
 
                 React.createElement("div", { className: "wc-studio-emblem", "aria-hidden": "true" },
                   React.createElement("svg", { width: 32, height: 32, viewBox: "0 0 44 44", "aria-hidden": "true" },

@@ -7622,7 +7622,7 @@ type: 'button',
             }
           },
             React.createElement('div',{className:'flex flex-wrap items-center gap-3'},
-              !ctx.embedded && React.createElement('button',{
+              !ctx.embedded && (!(ctx && ctx.hostOwnsBack) ? (React.createElement('button',{
                 type: 'button',
                 onClick:()=>{ if (typeof setStemLabTool==='function') setStemLabTool(null); },
                 className:'p-2 rounded-xl transition-colors',
@@ -7633,7 +7633,7 @@ type: 'button',
                   minWidth:36, minHeight:36
                 },
                 'aria-label':__alloT('stem.geo.a11y_back', 'Back')
-              },React.createElement(ArrowLeft,{size:18,style:{color:isContrast?'#ffff00':'#ffffff'}})),
+              },React.createElement(ArrowLeft,{size:18,style:{color:isContrast?'#ffff00':'#ffffff'}}))) : null),
               /* Bespoke Euclidean Right-Triangle & Protractor SVG Emblem */
               React.createElement('svg',{
                 width:44, height:44, viewBox:'0 0 44 44',

@@ -18416,9 +18416,9 @@ return plaza;
           }
         },
           h('div', { style: { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' } },
-            typeof setStemLabTool === 'function' && h('button', { onClick: function () { setStemLabTool(null); say(S('returned_sr', 'Returned to the STEAM Lab tools.')); }, type: 'button', style: btn },
+            typeof setStemLabTool === 'function' && (!(ctx && ctx.hostOwnsBack) ? (h('button', { onClick: function () { setStemLabTool(null); say(S('returned_sr', 'Returned to the STEAM Lab tools.')); }, type: 'button', style: btn },
               ArrowLeft ? h(ArrowLeft, { size: 14, style: { display: 'inline', verticalAlign: '-2px', marginRight: 4 } }) : null,
-              S('back_to_tools', 'Back to STEAM Lab tools')),
+              S('back_to_tools', 'Back to STEAM Lab tools'))) : null),
             h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, flex: '1 1 260px', minWidth: 0 } },
               h('svg', {
                 viewBox: '0 0 44 44', width: 44, height: 44, 'aria-hidden': 'true', focusable: 'false',

@@ -7007,13 +7007,13 @@ window.StemLab = window.StemLab || {
 
             !isEmbedded && React.createElement("div", { className: "mt-6 text-center" },
 
-              React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.back_to_tools', "Back to Tools"),
+              (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', "aria-label": t('stem.logiclab.back_to_tools', "Back to Tools"),
 
                 onClick: function() { setStemLabTool(null); },
 
                 className: "px-6 py-2.5 text-sm font-bold text-violet-600 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-xl transition-all"
 
-              }, t('stem.logiclab.back_to_tools_2', "\u2190 Back to Tools"))
+              }, t('stem.logiclab.back_to_tools_2', "\u2190 Back to Tools"))) : null)
 
             ),
 

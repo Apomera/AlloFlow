@@ -15035,14 +15035,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // ══════════════════════════════════════════
 
       // Back button
-      var backButton = h('button', { type: 'button',
+      var backButton = (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button',
         className: 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-700 hover:bg-slate-600 text-slate-200',
         'aria-label': t('stem.migration.back_to_stem_lab_tool_list', 'Back to STEAM Lab tool list'),
         onClick: function() { if (setStemLabTool) setStemLabTool(null); }
       },
         ArrowLeft && h(ArrowLeft, { size: 14, 'aria-hidden': 'true' }),
         t('stem.migration.back', 'Back')
-      );
+      )) : null);
 
       // Horizontal tabs move focus synchronously within their committed instance.
       // No delayed callback may pull focus back after the learner has moved on.

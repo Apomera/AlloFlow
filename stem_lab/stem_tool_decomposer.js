@@ -3799,7 +3799,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             }
           },
             h('div', { className: 'flex flex-wrap items-center gap-3' },
-              !ctx.embedded && h('button', { type: 'button',
+              !ctx.embedded && (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button',
                 onClick: function() { setStemLabTool(null); },
                 className: 'transition-colors p-2 rounded-xl active:scale-[0.97]',
                 style: {
@@ -3809,7 +3809,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   minWidth: 36, minHeight: 36
                 },
                 'aria-label': __alloT('stem.decomposer.a11y_back_to_tools', 'Back to tools')
-              }, h(ArrowLeft, { size: 18, style: { color: isContrast ? '#ffff00' : '#ffffff' } })),
+              }, h(ArrowLeft, { size: 18, style: { color: isContrast ? '#ffff00' : '#ffffff' } }))) : null),
               /* Bespoke Orbital & Molecular Lattice SVG Emblem */
               h('svg', {
                 width: 44, height: 44, viewBox: '0 0 44 44',

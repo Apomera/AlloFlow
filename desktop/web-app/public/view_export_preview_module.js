@@ -11009,7 +11009,7 @@ ${_builderEditorZoomCss(zoom)}`;
       if (mountedRef.current) setExportActionBusy(false);
     }
   }, [executeExportFromPreview, exportPreviewRef, runBuilderPreflight, exportPreviewMode, refreshTrackedChanges, refreshReviewComments, refreshDocumentStats, addToast, onExportSuccess]);
-  const exportActionLabel = exportPreviewMode === "html" ? t("export_preview.action_download_html") || "Download HTML" : exportPreviewMode === "slides" ? pptxLoaded ? t("export_preview.action_export_slides") || "Export Slides" : "Loading..." : t("export_preview.action_print_pdf") || "Print / Save as PDF";
+  const exportActionLabel = exportPreviewMode === "html" ? t("export_preview.action_download_html") || "Download HTML" : exportPreviewMode === "slides" ? pptxLoaded ? t("export_preview.action_export_slides") || "Export Slides" : "Loading..." : exportPreviewMode === "worksheet" ? (t("export_preview.action_print_pdf") || "Print / Save as PDF") + " (" + builderText("export_preview.ui.format_worksheet", "Worksheet") + ")" : t("export_preview.action_print_pdf") || "Print / Save as PDF";
   const exportActionDisabled = exportActionBusy || !!altExportBusy || exportPreviewMode === "slides" && !pptxLoaded;
   const handleRadioGroupKeyDown = React.useCallback((e) => {
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;

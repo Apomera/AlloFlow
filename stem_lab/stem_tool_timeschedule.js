@@ -1883,10 +1883,10 @@
         },
           h('div', { className: 'p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4' },
             h('div', { className: 'flex items-center gap-3 min-w-0 flex-1' },
-              h('button', { type: 'button', 'aria-label': t('stem.timeschedule.back_to_stem_tools', "Back to STEM tools"),
+              (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', 'aria-label': t('stem.timeschedule.back_to_stem_tools', "Back to STEM tools"),
                 onClick: function () { if (typeof ctx.setStemLabTool === 'function') ctx.setStemLabTool(null); },
                 className: "shrink-0 rounded-xl border border-white/30 bg-white/10 p-2.5 hover:bg-white/20 focus:ring-2 focus:ring-white" },
-                ArrowLeft ? h(ArrowLeft, { size: 19 }) : '←'),
+                ArrowLeft ? h(ArrowLeft, { size: 19 }) : '←')) : null),
               // Bespoke Horology Chronometer Emblem synced to live clock hands
               (function () {
                 var emMin = (clock % 60) * 6 * Math.PI / 180;

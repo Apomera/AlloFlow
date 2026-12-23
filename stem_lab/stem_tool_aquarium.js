@@ -23702,11 +23702,11 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
 
                 React.createElement("div", { className: "flex flex-wrap items-start gap-3" },
 
-                  React.createElement("button", {
+                  (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", {
                     type: "button",
                     onClick: function () { stopAquariumRuntime(true); updMulti({ simRunning: false }); setStemLabTool(null); },
                     className: "aq-studio-back", 'aria-label': __alloT('stem.aquarium.back_to_tools', 'Back to tools')
-                  }, React.createElement(ArrowLeft, { size: 18 })),
+                  }, React.createElement(ArrowLeft, { size: 18 }))) : null),
 
                   React.createElement("div", { className: "aq-studio-emblem", "aria-hidden": "true" },
                     React.createElement("svg", { viewBox: "0 0 46 46", width: 36, height: 36, fill: "none" },

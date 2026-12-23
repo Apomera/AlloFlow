@@ -6636,10 +6636,10 @@ window.StemLab = window.StemLab || {
               onClick: doExportSTL,
               title: t('stem.geosandbox.export_stl_e', 'Export STL [E]'),
               className: 'px-3 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-emerald-700 to-green-700 rounded-full hover:from-emerald-800 hover:to-green-800 shadow-md hover:shadow-lg transition-all motion-reduce:transition-none flex items-center gap-1'
-            }, t('stem.geosandbox.stl', '\uD83D\uDCE6 STL')))),h('button', { type: 'button', 'aria-label': t('stem.geosandbox.back', 'Back'),
+            }, t('stem.geosandbox.stl', '\uD83D\uDCE6 STL')))),(!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', 'aria-label': t('stem.geosandbox.back', 'Back'),
               onClick: function() { cleanupScene(); setStemLabTool(null); },
               className: 'px-3 py-1.5 text-xs font-bold text-slate-300 bg-slate-700/60 rounded-full hover:bg-slate-600 transition-all motion-reduce:transition-none'
-            }, t('stem.geosandbox.back_2', '\u2190 Back')))),
+            }, t('stem.geosandbox.back_2', '\u2190 Back'))) : null))),
 
         // ── Spatial Workbench Telemetry & Dimensional Escalation Deck ──
         (function() {

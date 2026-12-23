@@ -7339,7 +7339,7 @@ window.StemLab = window.StemLab || {
               return React.createElement("header", { className: "wav-hero-deck" },
                 React.createElement("div", { className: "flex flex-wrap items-start justify-between gap-3" },
                   React.createElement("div", { className: "flex items-start gap-3 min-w-0 flex-1" },
-                    React.createElement("button", { type: 'button', onClick: () => setStemLabTool(null), className: "wav-hero-back", 'aria-label': __alloT('stem.wave.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18 })),
+                    (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button', onClick: () => setStemLabTool(null), className: "wav-hero-back", 'aria-label': __alloT('stem.wave.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18 }))) : null),
                     wavEmblemSvg,
                     React.createElement("div", { className: "min-w-0" },
                       React.createElement("h3", { className: "text-xl font-black tracking-tight mt-1" }, "\uD83C\uDF0A " + __alloT('stem.wave.title', 'Wave Simulator'))

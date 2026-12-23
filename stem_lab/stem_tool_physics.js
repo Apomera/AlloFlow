@@ -7810,7 +7810,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                 React.createElement("div", { className: "phys-command-top" },
                   React.createElement("div", { className: "min-w-0" },
                     React.createElement("div", { className: "phys-command-title" },
-                      React.createElement("button", { type: "button", onClick: () => setStemLabTool(null), className: "min-h-[44px] min-w-[44px] inline-flex items-center justify-center shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-cyan-300", 'aria-label': __alloT('stem.physics.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, 'aria-hidden': 'true' })),
+                      (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: "button", onClick: () => setStemLabTool(null), className: "min-h-[44px] min-w-[44px] inline-flex items-center justify-center shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-cyan-300", 'aria-label': __alloT('stem.physics.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, 'aria-hidden': 'true' }))) : null),
                       (function() {
                         var angRad = (((typeof d.angle === 'number' && isFinite(d.angle)) ? d.angle : 45) * Math.PI) / 180;
                         var vx = +(12 + 20 * Math.cos(angRad)).toFixed(1);

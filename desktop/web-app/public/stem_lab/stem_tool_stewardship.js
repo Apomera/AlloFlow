@@ -3182,7 +3182,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('stewardshipHub
         h('header', { className: 'stewardship-command' },
           h('div', { className: 'stewardship-command-top' },
             h('div', { className: 'stewardship-command-title' },
-              (!ctx.embedded && ArrowLeft) ? h('button', { type: 'button', className: 'stewardship-back', onClick: function() { setStemLabTool(null); }, 'aria-label': __alloT('stem.stewardship.back_4', 'Back') + ': ' + __alloT('stem.stewardship.steam_lab_destination', 'STEAM Lab') }, __alloT('stem.stewardship.back_4', 'Back')) : null,
+              (!ctx.embedded && ArrowLeft) ? (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', className: 'stewardship-back', onClick: function() { setStemLabTool(null); }, 'aria-label': __alloT('stem.stewardship.back_4', 'Back') + ': ' + __alloT('stem.stewardship.steam_lab_destination', 'STEAM Lab') }, __alloT('stem.stewardship.back_4', 'Back'))) : null) : null,
               renderStewardshipEmblem(),
               h('div', { style: { minWidth: 0 } },
                 h('div', { className: 'stewardship-hero-badge' }, __alloT('stem.stewardship.subject_badge', 'Environmental Science · Systems Stewardship Studio') + ' · ' + pairedFamilies.length + '/5 ' + __alloT('stem.stewardship.families_paired', 'Families Paired')),

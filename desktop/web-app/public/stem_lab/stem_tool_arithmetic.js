@@ -6890,7 +6890,7 @@
         },
           h('div', { className: 'flex flex-wrap items-center justify-between gap-3', style: { minWidth: 0 } },
             h('div', { className: 'flex items-center gap-3', style: { minWidth: 0, flex: '1 1 200px' } },
-              ctx.icons && ctx.icons.ArrowLeft && h('button', { type: 'button', onClick: function () { if (typeof ctx.setStemLabTool === 'function') ctx.setStemLabTool(null); }, className: 'rounded-xl p-2', style: { minWidth: 44, minHeight: 44, background: isContrast ? '#000000' : 'rgba(15,23,42,0.45)', border: isContrast ? '1px solid #fbbf24' : '1px solid rgba(255,255,255,0.28)', color: isContrast ? '#fbbf24' : '#ffffff' }, 'aria-label': t('stem.arithmetic.back_to_stem_tools', 'Back to STEM tools') }, h(ctx.icons.ArrowLeft, { size: 18 })),
+              ctx.icons && ctx.icons.ArrowLeft && (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', onClick: function () { if (typeof ctx.setStemLabTool === 'function') ctx.setStemLabTool(null); }, className: 'rounded-xl p-2', style: { minWidth: 44, minHeight: 44, background: isContrast ? '#000000' : 'rgba(15,23,42,0.45)', border: isContrast ? '1px solid #fbbf24' : '1px solid rgba(255,255,255,0.28)', color: isContrast ? '#fbbf24' : '#ffffff' }, 'aria-label': t('stem.arithmetic.back_to_stem_tools', 'Back to STEM tools') }, h(ctx.icons.ArrowLeft, { size: 18 }))) : null),
               arithEmblem,
               h('div', { style: { minWidth: 0 } },
                 h('div', { className: 'flex flex-wrap items-center gap-1.5 mb-0.5' },
