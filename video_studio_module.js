@@ -3951,7 +3951,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
   var VS_GEMINI_TO_KOKORO = { puck: 'am_adam', charon: 'am_michael', kore: 'af_heart', fenrir: 'am_michael', aoede: 'af_nova', leda: 'af_bella', orus: 'am_adam', zephyr: 'af_sky', achelous: 'bm_george' };
   function vsKokoroVoiceFor(voice) {
     var v = String(voice || '').trim();
-    if (/^(af_|am_|bf_|bm_)[a-z]+$/i.test(v)) return v.toLowerCase();
+    if (/^(af_|am_|bf_|bm_)[a-z0-9_]+$/i.test(v)) return v.toLowerCase();
     return VS_GEMINI_TO_KOKORO[v.toLowerCase()] || 'af_heart';
   }
   // Kokoro returns a blob: URL of a 16-bit mono WAV; the studio popup wants raw PCM.

@@ -230,7 +230,8 @@ function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast 
     };
   }, []);
   const studentAiOff = typeof window !== 'undefined' && window.__alloStudentAiDisabled === true;
-  const alreadyDownloading = typeof window !== 'undefined' && window.__kokoroTTSDownloading === true;
+  const useFastVoice = typeof window !== 'undefined' && typeof window.__loadKokoroFastTTS === 'function';
+  const alreadyDownloading = typeof window !== 'undefined' && (window.__kokoroTTSDownloading === true || (useFastVoice && window.__kokoroFastTTSDownloading === true));
   return (
     <div data-kokoro-offer-modal="true" className="fixed inset-0 z-[9998] bg-black/60 flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none" role="presentation" onClick={() => setShowKokoroOfferModal(false)}>
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="kokoro-offer-title" aria-describedby="kokoro-offer-reason kokoro-offer-description kokoro-offer-note" data-help-key="kokoro_offer_modal" tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto animate-in zoom-in-95 duration-200 motion-reduce:animate-none" onClick={(e) => e.stopPropagation()}>
@@ -243,7 +244,7 @@ function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast 
         </div>
         <div data-testid="kokoro-offer-facts" className="flex flex-wrap gap-1.5 mb-3">
           <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-900">
-            {tr('voice_engine.kokoro_fact_size', '~88 MB one-time')}
+            {useFastVoice ? tr('voice_engine.kokoro_fast_fact_size', '~2.3 MB · Instant') : tr('voice_engine.kokoro_fact_size', '~88 MB one-time')}
           </span>
           <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-900">
             {tr('voice_engine.kokoro_fact_local', 'Runs on this device')}
@@ -253,7 +254,9 @@ function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast 
           </span>
         </div>
         <p id="kokoro-offer-description" className="text-sm text-slate-600 mb-4">
-          {tr('voice_engine.kokoro_offer_description', 'Download Kokoro, a free voice model (~88MB). Once ready on this device, it generates English speech locally. The first clip may still take time to generate.')}
+          {useFastVoice
+            ? tr('voice_engine.kokoro_fast_offer_description', 'Download Heart Fast (~2.3 MB), a compact distilled Kokoro voice. Once ready on this device, it generates English speech locally in a fraction of a second and saves cloud quota. All 27 Kokoro voices remain available in Voice Settings.')
+            : tr('voice_engine.kokoro_offer_description', 'Download Kokoro, a free voice model (~88MB). Once ready on this device, it generates English speech locally. The first clip may still take time to generate.')}
         </p>
         <p id="kokoro-offer-note" className="text-xs text-slate-600 mb-4">
           {tr('voice_engine.kokoro_offer_note', "This download prepares the voice model. Preparing and saving sentence clips for offline playback are separate steps. Model retention depends on this browser's storage; clearing it may require another download.")}
@@ -276,6 +279,23 @@ function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast 
             setShowKokoroOfferModal(false);
             if (typeof window !== 'undefined' && window.__alloStudentAiDisabled === true) {
               if (typeof addToast === 'function') addToast(tr('voice_engine.kokoro_student_disabled', 'Voice model downloads are turned off in Student Mode. Your device voice is ready to use.'), 'info');
+              return;
+            }
+            if (useFastVoice) {
+              if (window.__kokoroFastTTSDownloading) {
+                addToast(tr('voice_engine.kokoro_prep_running', 'Voice model preparation is already running. Check audio status for progress.'), 'info');
+                return;
+              }
+              window.__kokoroFastTTSDownloading = true;
+              addToast(tr('voice_engine.kokoro_fast_preparing', 'Preparing Heart Fast voice model (~2.3 MB)...'), 'info');
+              Promise.resolve(window.__loadKokoroFastTTS()).then(ok => {
+                window.__kokoroFastTTSDownloading = false;
+                if (ok && window._kokoroFastTTS?.ready) { addToast(tr('voice_engine.kokoro_fast_ready', 'Heart Fast voice model ready. Runs locally with no cloud quota.'), 'success'); if (typeof setSelectedVoice === 'function') setSelectedVoice('af_heart_fast'); }
+                else addToast(tr('voice_engine.kokoro_prep_failed', 'Voice model preparation did not finish. Check network access or browser storage, then try again.'), 'error');
+              }).catch(() => {
+                window.__kokoroFastTTSDownloading = false;
+                addToast(tr('voice_engine.kokoro_prep_failed', 'Voice model preparation did not finish. Check network access or browser storage, then try again.'), 'error');
+              });
               return;
             }
             if (window.__kokoroTTSDownloading) {

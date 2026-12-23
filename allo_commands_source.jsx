@@ -8716,6 +8716,7 @@ var modelCache = {
   // Kokoro's file set is decided by kokoro-js, not by us, so presence is
   // detected rather than enumerated. A cached voice .bin alone is not the model.
   hasKokoro: function () { return modelCache.hasUrlLike(['kokoro', '.onnx']); },
+  hasKokoroFast: function () { return modelCache.hasUrlLike(['heart_v2g_noint8', '.onnx']); },
   // Approximate on-device size of the model cache, for the storage manager.
   cachedBytes: async function () {
     try {
@@ -9633,9 +9634,13 @@ function createVoiceLoop(getCtx, opts = {}) {
       // The bundled Kokoro checkpoint is English-only. For multilingual
       // hands-free replies use the browser's locale-aware speech voices.
       const replyLanguage = String(c && c.voiceLang || "en-US").toLowerCase();
-      if (/^en(?:-|$)/.test(replyLanguage) && window._kokoroTTS && window._kokoroTTS.ready && typeof window._kokoroTTS.speak === "function") {
-        const sel = c && c.selectedVoice;
-        const kv = typeof sel === "string" && /^(?:af_|am_|bf_|bm_)/.test(sel) ? sel : "af_heart";
+      const sel = c && c.selectedVoice;
+      const useFastReply = sel === "af_heart_fast"
+        ? !!(window._kokoroFastTTS && window._kokoroFastTTS.ready && typeof window._kokoroFastTTS.speak === "function")
+        : (!(window._kokoroTTS && window._kokoroTTS.ready) && !!(window._kokoroFastTTS && window._kokoroFastTTS.ready && typeof window._kokoroFastTTS.speak === "function"));
+      const localReplyEngine = useFastReply ? window._kokoroFastTTS : window._kokoroTTS;
+      if (/^en(?:-|$)/.test(replyLanguage) && localReplyEngine && localReplyEngine.ready && typeof localReplyEngine.speak === "function") {
+        const kv = useFastReply ? "af_heart_fast" : (typeof sel === "string" && /^(?:af_|am_|bf_|bm_)/.test(sel) ? sel : "af_heart");
         if (replyAudio) { try { replyAudio.pause(); } catch (_) {} replyAudio = null; }
         const kokoroAttempt = ++attemptSerial;
         speaking = true;
@@ -9657,7 +9662,7 @@ function createVoiceLoop(getCtx, opts = {}) {
           }
           return speakWithBrowser();
         };
-        Promise.resolve(window._kokoroTTS.speak(text, kv, voiceRate)).then((url) => {
+        Promise.resolve(localReplyEngine.speak(text, kv, voiceRate)).then((url) => {
           kokoroFinished = true;
           if (speakSerial !== my) return; // superseded while synthesizing
           if (kokoroAttempt !== attemptSerial) return;
