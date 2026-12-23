@@ -1550,4 +1550,97 @@ describe('Grades 6-12 Deep Enhancements', () => {
     const compJs = readFileSync('packets-comprehension.js', 'utf8');
     expect(compJs).toContain('TIER1_DEMO_PRESETS');
   });
+
+  it('Wave 20: ships 3-beat interactive rescue steppers across all 3 strands and embeds 48 Grammar Paragraph Editing Vertex TTS clips', () => {
+    // 1. All 24 Grammar Paragraph Editing items have draft + repaired Vertex Gemini 3.8 Flash TTS clips
+    const gramAudio = require('../packets_gram_model_audio.js');
+    expect(gramAudio.paragraphCount).toBe(24);
+    expect(Object.keys(gramAudio.paragraphs || {}).length).toBe(24);
+    const peLesson = gramBuilder.buildLesson({
+      bank: gramBank,
+      unitId: 'gram_s2_z1_irreg_questions',
+      mode: 'practice',
+      formats: ['gram_paragraph_edit'],
+      includeModel: false,
+      paraAudio: gramAudio.paragraphs,
+    });
+    const peItem = peLesson.blocks.find((b) => b.activity === 'gram_paragraph_edit').items[0];
+    expect(peItem.paraAudioKeys && peItem.paraAudioKeys.draft).toMatch(/^gram_pe_draft_/);
+    expect(peItem.paraAudioKeys && peItem.paraAudioKeys.repaired).toMatch(/^gram_pe_repaired_/);
+    expect(peLesson.audio[peItem.paraAudioKeys.draft]).toMatch(/^data:audio\/mpeg;base64,/);
+    expect(peLesson.audio[peItem.paraAudioKeys.repaired]).toMatch(/^data:audio\/mpeg;base64,/);
+
+    // Strictly omitted in Check mode
+    const peChk = gramBuilder.buildLesson({
+      bank: gramBank,
+      unitId: 'gram_s2_z1_irreg_questions',
+      mode: 'probe',
+      formats: ['gram_paragraph_edit'],
+      paraAudio: gramAudio.paragraphs,
+    });
+    expect(peChk.audio).toBeUndefined();
+
+    // JSDOM playback for Draft paragraph audio + 3-beat rescue steppers across Grammar, Morphology, Comprehension
+    const dom = new JSDOM('<!doctype html><html><body></body></html>');
+    const played = [];
+    const ctxPe = makeMockCtx(dom);
+    ctxPe.play = (key) => { played.push(key); return true; };
+    gramBuilder.ADAPTERS.gram_paragraph_edit.render(peItem, ctxPe);
+    const hearParaBtn = ctxPe.root.querySelector('[data-gram-hear-para]');
+    expect(hearParaBtn).toBeTruthy();
+    hearParaBtn.click();
+    expect(played).toEqual([peItem.paraAudioKeys.draft]);
+
+    // Trigger Grammar Bridge Rescue (2 consecutive misses on gram_spot) and test 3-beat stepper
+    const gsLesson = gramBuilder.buildLesson({ bank: gramBank, unitId: 'gram_z1_sva', mode: 'practice', formats: ['gram_spot'], includeModel: false });
+    const gsItem = gsLesson.blocks.find((b) => b.activity === 'gram_spot').items[0];
+    const ctxGr = makeMockCtx(dom);
+    ctxGr.sessionCache = { gramMissStreak: 1 };
+    gramBuilder.ADAPTERS.gram_spot.render(gsItem, ctxGr);
+    const wrongTok = Array.from(ctxGr.root.querySelectorAll('[data-gram-tok]')).find((b) => Number(b.getAttribute('data-gram-tok')) !== gsItem.errorIndex);
+    const anyFix = ctxGr.root.querySelector('[data-gram-fix="0"]');
+    const checkBtn = ctxGr.root.querySelector('[data-gram-submit]');
+    wrongTok.click();
+    anyFix.click();
+    checkBtn.click();
+    checkBtn.click();
+    const grStepper = ctxGr.root.querySelector('[data-gram-rescue] [data-rescue-stepper="1"]');
+    expect(grStepper).toBeTruthy();
+    expect(grStepper.querySelectorAll('[data-rescue-beat]').length).toBe(3);
+    const beatBtn = ctxGr.root.querySelector('[data-gram-rescue-beat-btn="1"]');
+    expect(beatBtn).toBeTruthy();
+    beatBtn.click();
+    expect(grStepper.querySelector('[data-rescue-beat="2"]').className).toContain('is-active');
+
+    // Morphology 3-beat rescue stepper (morph_meaning)
+    const mLesson = morphBuilder.buildLesson({ bank: morphBank, setId: morphBank.WORD_SETS[0].id, mode: 'practice', activities: ['morph_meaning'], includeModel: false });
+    const mItem = mLesson.blocks.find((b) => b.activity === 'morph_meaning').items[0];
+    const ctxMp = makeMockCtx(dom);
+    ctxMp.sessionCache = { morphMissStreak: 1 };
+    morphBuilder.ADAPTERS.morph_meaning.render(mItem, ctxMp);
+    const wrongMorphs = Array.from(ctxMp.root.querySelectorAll('.mp-choices button.mp-choice')).filter((b) => !b.textContent.toLowerCase().includes(String(mItem.target || '').toLowerCase()));
+    wrongMorphs[0].click();
+    wrongMorphs[1].click();
+    const mpStepper = ctxMp.root.querySelector('[data-morph-rescue] [data-rescue-stepper="1"]');
+    expect(mpStepper).toBeTruthy();
+    expect(mpStepper.querySelectorAll('[data-rescue-beat]').length).toBe(3);
+    ctxMp.root.querySelector('[data-morph-rescue-peel]').click();
+    expect(mpStepper.querySelector('[data-rescue-beat="3"]').className).toContain('is-active');
+
+    // Comprehension 3-beat rescue stepper (comp_passage_item)
+    const cpLesson = compBuilder.buildLesson({ bank: compBank, morphBank, passageId: 'comp_hs_urban_canopy', mode: 'practice', includeModel: false });
+    const cpItem = cpLesson.blocks.find((b) => b.activity === 'comp_passage_item').items[0];
+    const ctxCp = makeMockCtx(dom);
+    ctxCp.sessionCache = { compMissStreak: 1 };
+    compBuilder.ADAPTERS.comp_passage_item.render(cpItem, ctxCp);
+    const wrongCps = Array.from(ctxCp.root.querySelectorAll('.cp-choices button.cp-choice')).filter((b) => !b.textContent.toLowerCase().includes(String(cpItem.target || '').toLowerCase()));
+    wrongCps[0].click();
+    wrongCps[1].click();
+    const cpStepper = ctxCp.root.querySelector('[data-comp-rescue] [data-rescue-stepper="1"]');
+    expect(cpStepper).toBeTruthy();
+    expect(cpStepper.querySelectorAll('[data-rescue-beat]').length).toBe(3);
+    ctxCp.root.querySelector('[data-rescue-jump]').click();
+    expect(cpStepper.querySelector('[data-rescue-beat="1"]').className).toContain('is-done');
+    dom.window.close();
+  });
 });

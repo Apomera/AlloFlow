@@ -390,6 +390,9 @@
       modelAudio: (!usingCustom() && state.mode !== 'probe' && state.readAloud !== false && window.AlloGramModelAudio && window.AlloGramModelAudio.units)
         ? window.AlloGramModelAudio.units[state.unitId]
         : null,
+      paraAudio: (!usingCustom() && state.mode !== 'probe' && state.readAloud !== false && window.AlloGramModelAudio && window.AlloGramModelAudio.paragraphs)
+        ? window.AlloGramModelAudio.paragraphs
+        : null,
       homeLanguages: state.homeLanguages.length ? state.homeLanguages.slice() : undefined,
       stationMode: state.stationMode,
       qrPublicKey: state.qrPublicKey.trim() || undefined,

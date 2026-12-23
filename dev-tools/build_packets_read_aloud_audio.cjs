@@ -29,11 +29,17 @@
 // Clips whose words are unchanged are kept byte for byte. A machine voice does not say a line the same way twice, so
 // --check compares words, never sound.
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
+const { execFileSync } = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..');
 const MIRRORS = ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'];
 const VOICE = 'af_heart';
+const VERTEX_MODEL = 'gemini-3.8-flash-tts';
+const VERTEX_VOICE = 'Kore';
+const VERTEX_STYLE = 'Read in a warm, clear, natural K-12 classroom teacher voice with crisp pronunciation and calm pacing.';
+const DEFAULT_TTS_CACHE_DIR = path.join(os.homedir(), '.alloflow', 'tts-cache');
 const RATE = 24000;
 const KBPS = 32;
 const PEAK_MAX = 0.891; // -1 dBFS
@@ -396,11 +402,134 @@ async function record(todo, target) {
   }
 }
 
-function write(id, entries, target) {
+function resolveVertexPipelinePath() {
+  const candidates = [
+    process.env.ALLOFLOW_VERTEX_TTS_ROOT ? path.join(process.env.ALLOFLOW_VERTEX_TTS_ROOT, 'dev-tools', 'run_gemini_tts_pipeline.cjs') : '',
+    path.join(ROOT, 'dev-tools', 'run_gemini_tts_pipeline.cjs'),
+    path.join(os.homedir(), 'OneDrive', 'Desktop', 'UDL-Tool-Updated', 'dev-tools', 'run_gemini_tts_pipeline.cjs'),
+    path.join(os.homedir(), 'Desktop', 'UDL-Tool-Updated', 'dev-tools', 'run_gemini_tts_pipeline.cjs'),
+  ].filter(Boolean);
+  for (const c of candidates) if (fs.existsSync(c)) return c;
+  throw new Error('Could not locate dev-tools/run_gemini_tts_pipeline.cjs.');
+}
+
+function measureWavMs(wavBuf) {
+  if (wavBuf.length > 44 && wavBuf.toString('ascii', 0, 4) === 'RIFF') {
+    const sr = wavBuf.readUInt32LE(24) || RATE;
+    const ch = wavBuf.readUInt16LE(22) || 1;
+    const bps = wavBuf.readUInt16LE(34) || 16;
+    let off = 12;
+    while (off + 8 <= wavBuf.length) {
+      const id = wavBuf.toString('ascii', off, off + 4);
+      const sz = wavBuf.readUInt32LE(off + 4);
+      if (id === 'data') return Math.max(200, Math.round((sz / (sr * ch * (bps / 8))) * 1000));
+      off += 8 + sz + (sz % 2);
+    }
+  }
+  return 1200;
+}
+
+function encodeVertexWavToMp3(wavBuf, tmpDir, tag) {
+  const wavPath = path.join(tmpDir, tag + '.wav');
+  const mp3Path = path.join(tmpDir, tag + '.mp3');
+  fs.writeFileSync(wavPath, wavBuf);
+  try {
+    execFileSync('ffmpeg', [
+      '-y', '-loglevel', 'error',
+      '-i', wavPath,
+      '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11',
+      '-ar', String(RATE),
+      '-ac', '1',
+      '-c:a', 'libmp3lame',
+      '-b:a', String(KBPS) + 'k',
+      mp3Path,
+    ], { stdio: 'pipe' });
+    return { mp3: fs.readFileSync(mp3Path), ms: measureWavMs(wavBuf) };
+  } finally {
+    try { fs.unlinkSync(wavPath); } catch (_) {}
+    try { fs.unlinkSync(mp3Path); } catch (_) {}
+  }
+}
+
+async function recordVertex(todo, opts) {
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const model = String(o.model || VERTEX_MODEL).trim();
+  const voice = String(o.voice || VERTEX_VOICE).trim();
+  const concurrency = Math.max(1, Math.min(6, Math.floor(Number(o.concurrency) || 3)));
+  const stateDir = String(o.cacheDir || DEFAULT_TTS_CACHE_DIR);
+  const pipeline = require(resolveVertexPipelinePath());
+  if (!pipeline || typeof pipeline.ensureSentenceClip !== 'function') {
+    throw new Error('run_gemini_tts_pipeline.cjs did not export ensureSentenceClip.');
+  }
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-ra-vtts-'));
+  const clips = {};
+  let cursor = 0;
+  let done = 0;
+  let cacheHits = 0;
+
+  async function synthRetry(text, tag) {
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      try {
+        return await pipeline.ensureSentenceClip({
+          text,
+          language: 'en',
+          structural: false,
+          model,
+          voice,
+          style: VERTEX_STYLE,
+          stateDir,
+          provider: 'vertex',
+          tmpDir,
+        });
+      } catch (err) {
+        lastErr = err;
+        const msg = String((err && err.message) || err || '');
+        const retryable = /terminated|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket|fetch failed|429|500|502|503|504|aborted/i.test(msg);
+        if (!retryable || attempt >= 5) throw err;
+        const waitMs = Math.min(30000, Math.round(1500 * Math.pow(2, attempt - 1) + Math.random() * 800));
+        console.warn('  [' + tag + '] transient error (attempt ' + attempt + '/5): ' + msg + ' — retrying in ' + waitMs + 'ms');
+        await new Promise((r) => setTimeout(r, waitMs));
+      }
+    }
+    throw lastErr;
+  }
+
+  try {
+    console.log('Vertex AI Gemini TTS Read-Aloud Recording (Public non-FERPA curriculum prompts only)');
+    console.log('Model: ' + model + ' | Voice: ' + voice + ' | Concurrency: ' + concurrency + ' | Pieces: ' + todo.length);
+    async function worker() {
+      while (cursor < todo.length) {
+        const idx = cursor++;
+        const t = todo[idx];
+        const tag = t.maker + '_' + idx;
+        const res = await synthRetry(t.spoken, tag);
+        if (res.cached) cacheHits++;
+        const enc = encodeVertexWavToMp3(res.buf, tmpDir, tag + '_' + Date.now());
+        const uri = 'data:audio/mpeg;base64,' + enc.mp3.toString('base64');
+        if (!isUri(uri)) throw new Error('No MP3 for ' + t.key);
+        clips[t.maker + '|' + t.key] = { uri, ms: enc.ms };
+        done++;
+        if (done === 1 || done % 20 === 0 || done === todo.length) {
+          console.log('  [' + done + '/' + todo.length + '] ' + t.maker + ' (' + Math.round(enc.mp3.length / 1024) + ' KB, cache hits: ' + cacheHits + ')');
+        }
+      }
+    }
+    const workers = [];
+    for (let w = 0; w < Math.min(concurrency, Math.max(1, todo.length)); w++) workers.push(worker());
+    await Promise.all(workers);
+    return clips;
+  } finally {
+    try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
+  }
+}
+
+function write(id, entries, target, voiceLabel) {
   const day = new Date();
   const made = day.getFullYear() + '-' + String(day.getMonth() + 1).padStart(2, '0') + '-' + String(day.getDate()).padStart(2, '0');
+  const vDesc = voiceLabel || ('Kokoro-82M text-to-speech (voice ' + VOICE + '), a machine voice');
   const data = {
-    voice: 'Kokoro-82M text-to-speech (voice ' + VOICE + '), a machine voice', made: made, humanReviewed: false,
+    voice: vDesc, made: made, humanReviewed: false,
     kbps: KBPS, loudnessRms: Math.round(target * 1e5) / 1e5, gaps: GAP_NOTE,
     // Words the reader adds to the file's own words ("Sign: ...", "Location: ...", "(needed)"): see pickReadAloudClips.
     glue: ['Sign', 'Location', 'needed'],
@@ -462,26 +591,35 @@ if (require.main === module) (async () => {
     return;
   }
   const all = process.argv.includes('--all');
+  const useVertex = process.argv.includes('--record-vertex');
+  const concArg = process.argv.find((a) => a.startsWith('--concurrency='));
+  const voiceArg = process.argv.find((a) => a.startsWith('--voice='));
+  const vVoice = voiceArg ? voiceArg.slice('--voice='.length).trim() : VERTEX_VOICE;
   const stores = {}, kept = {}, todo = [];
   let target = 0;
   Object.keys(planned).forEach((id) => {
     stores[id] = all ? null : readStore(id);
     if (stores[id] && stores[id].loudnessRms > 0) target = stores[id].loudnessRms;
+    const isAlreadyVertex = !!(stores[id] && typeof stores[id].voice === 'string' && stores[id].voice.includes(VERTEX_MODEL) && stores[id].voice.includes(vVoice));
     planned[id].forEach((e) => {
       const h = stores[id];
-      if (h && isUri(h.clips[e.key]) && (h.spoken[e.key] || e.key) === e.spoken && h.ms[e.key] > 0) kept[id + '|' + e.key] = { uri: h.clips[e.key], ms: h.ms[e.key] };
+      const canKeep = h && isUri(h.clips[e.key]) && (h.spoken[e.key] || e.key) === e.spoken && h.ms[e.key] > 0 && (!useVertex || isAlreadyVertex);
+      if (canKeep) kept[id + '|' + e.key] = { uri: h.clips[e.key], ms: h.ms[e.key] };
       else todo.push({ maker: id, key: e.key, spoken: e.spoken });
     });
   });
   if (!target) target = soundCheckLoudness();
   if (!todo.length) { console.log('Every piece already has a recording. Nothing to record; --all records them again.'); return; }
   console.log('Recording ' + todo.length + ' piece(s); keeping ' + Object.keys(kept).length + '. Loudness ' + target + ' RMS, ' + KBPS + ' kbps.');
-  const made = await record(todo, target);
+  const made = useVertex
+    ? await recordVertex(todo, { concurrency: concArg ? Number(concArg.slice('--concurrency='.length)) : 3, voice: vVoice })
+    : await record(todo, target);
+  const voiceLabel = useVertex ? ('Vertex AI ' + VERTEX_MODEL + ' (voice ' + vVoice + '), a machine voice') : undefined;
   Object.keys(planned).forEach((id) => {
     const entries = planned[id].map((e) => Object.assign({}, e, kept[id + '|' + e.key] || made[id + '|' + e.key]));
     const missing = entries.filter((e) => !isUri(e.uri));
     if (missing.length) throw new Error('Not written: no clip for ' + missing.map((e) => e.key).join(', '));
-    const res = write(id, entries, target);
+    const res = write(id, entries, target, voiceLabel);
     console.log('Wrote ' + res.written.join(', ') + ' (' + res.kb + ' KB, ' + entries.length + ' pieces).');
   });
 })().catch((e) => { console.error(String(e && e.stack || e)); process.exitCode = 1; });

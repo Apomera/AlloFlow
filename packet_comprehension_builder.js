@@ -258,6 +258,11 @@
     '.cp-mentor-head{margin:0;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}',
     '.cp-rescue-check{display:grid;gap:6px;margin-top:6px;padding:8px 10px;border-radius:10px;border:1.5px dashed var(--accent);background:var(--card)}',
     '.cp-rescue-check-q{margin:0;font-size:.88rem;font-weight:700;color:var(--ink)}',
+    '.cp-beat-bar{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}',
+    '@media (max-width:520px){.cp-beat-bar{grid-template-columns:1fr}}',
+    '.cp-beat{padding:6px 9px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:.78rem;font-weight:700;line-height:1.3;transition:background-color .2s ease,border-color .2s ease}',
+    '.cp-beat.is-active{border-color:#1d4ed8;background:#eff6ff;color:#1e3a8a;font-weight:800;box-shadow:0 0 0 2px rgba(29,78,216,.14)}',
+    '.cp-beat.is-done{border-color:#065f46;background:#ecfdf5;color:#065f46}',
     '.cp-sig-word{transition:background-color .12s ease}',
     '.cp-strat-btn{min-height:44px;padding:4px 12px;border:1.5px solid var(--accent);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}',
     '.cp-strat-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}',
@@ -1280,6 +1285,24 @@
       rescueSlot.textContent = '';
       rescueSlot.hidden = false;
       var stepDone = [false, false, false];
+      var cpBeatLabels = ['1. Spotlight paragraph', '2. Scan 3 strategy steps', '3. Verify spot'];
+      var cpBeatNodes = cpBeatLabels.map(function (lbl, bi) {
+        return el('li', { class: 'cp-beat' + (bi === 0 ? ' is-active' : ''), 'data-rescue-beat': String(bi + 1), text: lbl });
+      });
+      var cpSpotDone = false;
+      var cpCheckDone = false;
+      var syncCpBeat = function () {
+        var stepsAll = stepDone.every(Boolean);
+        var states = [cpSpotDone || stepDone.some(Boolean) || cpCheckDone, stepsAll || cpCheckDone, cpCheckDone || stepsAll];
+        var activeIdx = !states[0] ? 0 : (!states[1] ? 1 : (!states[2] ? 2 : -1));
+        cpBeatNodes.forEach(function (bn, bi) {
+          var done = states[bi];
+          var active = bi === activeIdx;
+          bn.className = 'cp-beat' + (done ? ' is-done' : (active ? ' is-active' : ''));
+          bn.textContent = (done ? '\u2713 ' : '') + cpBeatLabels[bi];
+        });
+      };
+      var cpBeatBar = el('ol', { class: 'cp-beat-bar', 'data-rescue-stepper': '1', 'aria-label': '3-step look-back rescue walkthrough' }, cpBeatNodes);
       var rescueStatus = el('p', { class: 'cp-rescue-body', 'data-rescue-status': '', role: 'status', text: 'Check off all 3 steps to reset your reading strategy.' });
       var stepTexts = [
         '1. Read ' + pLbl + ' closely from start to finish.',
@@ -1299,6 +1322,7 @@
               stepDone[si] = !stepDone[si];
               sb.setAttribute('aria-pressed', stepDone[si] ? 'true' : 'false');
               var doneCount = stepDone.filter(Boolean).length;
+              syncCpBeat();
               if (doneCount === 3) {
                 rescueStatus.textContent = 'All 3 strategy steps checked. Ready to continue with confidence.';
                 if (cache) cache.compMissStreak = 0;
@@ -1318,6 +1342,8 @@
         text: 'Highlight ' + pLbl,
         on: {
           click: function () {
+            cpSpotDone = true;
+            syncCpBeat();
             if (paraNodes[targetP]) {
               paraNodes[targetP].classList.add('is-spotlight');
               try { if (typeof paraNodes[targetP].scrollIntoView === 'function') paraNodes[targetP].scrollIntoView({ block: 'nearest' }); } catch (_) {}
@@ -1327,6 +1353,7 @@
       });
       var rescueBox = el('div', { class: 'cp-rescue', 'data-comp-rescue': '', role: 'region', 'aria-label': 'Look-Back Strategy Rescue Card' }, [
         el('p', { class: 'cp-rescue-title', text: 'Look-Back Strategy Rescue Card' }),
+        cpBeatBar,
         el('p', { class: 'cp-rescue-body', text: 'Pause and use this 3-step guide with ' + pLbl + ' highlighted in the passage:' }),
         stepList,
         jumpBtn,
@@ -1349,6 +1376,8 @@
                 if (gcDone) return;
                 if (oi === 0) {
                   gcDone = true;
+                  cpCheckDone = true;
+                  syncCpBeat();
                   gcBtns.forEach(function (bEl, bi) { bEl.disabled = true; if (bi === 0) bEl.className = 'cp-choice is-right'; });
                   if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
                   if (cache) cache.compTransferPending = true;
@@ -1892,6 +1921,24 @@
       rescueSlot.textContent = '';
       rescueSlot.hidden = false;
       var stepDone = [false, false, false];
+      var cpBeatLabels = ['1. Spotlight paragraph', '2. Scan 3 strategy steps', '3. Verify spot'];
+      var cpBeatNodes = cpBeatLabels.map(function (lbl, bi) {
+        return el('li', { class: 'cp-beat' + (bi === 0 ? ' is-active' : ''), 'data-rescue-beat': String(bi + 1), text: lbl });
+      });
+      var cpSpotDone = false;
+      var cpCheckDone = false;
+      var syncCpBeat = function () {
+        var stepsAll = stepDone.every(Boolean);
+        var states = [cpSpotDone || stepDone.some(Boolean) || cpCheckDone, stepsAll || cpCheckDone, cpCheckDone || stepsAll];
+        var activeIdx = !states[0] ? 0 : (!states[1] ? 1 : (!states[2] ? 2 : -1));
+        cpBeatNodes.forEach(function (bn, bi) {
+          var done = states[bi];
+          var active = bi === activeIdx;
+          bn.className = 'cp-beat' + (done ? ' is-done' : (active ? ' is-active' : ''));
+          bn.textContent = (done ? '\u2713 ' : '') + cpBeatLabels[bi];
+        });
+      };
+      var cpBeatBar = el('ol', { class: 'cp-beat-bar', 'data-rescue-stepper': '1', 'aria-label': '3-step look-back rescue walkthrough' }, cpBeatNodes);
       var rescueStatus = el('p', { class: 'cp-rescue-body', 'data-rescue-status': '', role: 'status', text: 'Check off all 3 steps to reset your evidence strategy.' });
       var stepTexts = [
         '1. Read ' + pLbl + ' closely from start to finish.',
@@ -1911,6 +1958,7 @@
               stepDone[si] = !stepDone[si];
               sb.setAttribute('aria-pressed', stepDone[si] ? 'true' : 'false');
               var doneCount = stepDone.filter(Boolean).length;
+              syncCpBeat();
               if (doneCount === 3) {
                 rescueStatus.textContent = 'All 3 strategy steps checked. Ready to continue with confidence.';
                 if (cache) cache.compMissStreak = 0;
@@ -1930,6 +1978,8 @@
         text: 'Highlight ' + pLbl,
         on: {
           click: function () {
+            cpSpotDone = true;
+            syncCpBeat();
             if (paraNodes[targetP]) {
               paraNodes[targetP].classList.add('is-spotlight');
               try { if (typeof paraNodes[targetP].scrollIntoView === 'function') paraNodes[targetP].scrollIntoView({ block: 'nearest' }); } catch (_) {}
@@ -1939,6 +1989,7 @@
       });
       rescueSlot.appendChild(el('div', { class: 'cp-rescue', 'data-comp-rescue': '', role: 'region', 'aria-label': 'Look-Back Strategy Rescue Card' }, [
         el('p', { class: 'cp-rescue-title', text: 'Look-Back Strategy Rescue Card' }),
+        cpBeatBar,
         el('p', { class: 'cp-rescue-body', text: 'Pause and walk through these 3 steps using ' + pLbl + ':' }),
         stepList,
         jumpBtn,
@@ -2532,6 +2583,24 @@
       rescueSlot.textContent = '';
       rescueSlot.hidden = false;
       var stepDone = [false, false, false];
+      var cpBeatLabels = ['1. Spotlight paragraph', '2. Scan 3 strategy steps', '3. Verify spot'];
+      var cpBeatNodes = cpBeatLabels.map(function (lbl, bi) {
+        return el('li', { class: 'cp-beat' + (bi === 0 ? ' is-active' : ''), 'data-rescue-beat': String(bi + 1), text: lbl });
+      });
+      var cpSpotDone = false;
+      var cpCheckDone = false;
+      var syncCpBeat = function () {
+        var stepsAll = stepDone.every(Boolean);
+        var states = [cpSpotDone || stepDone.some(Boolean) || cpCheckDone, stepsAll || cpCheckDone, cpCheckDone || stepsAll];
+        var activeIdx = !states[0] ? 0 : (!states[1] ? 1 : (!states[2] ? 2 : -1));
+        cpBeatNodes.forEach(function (bn, bi) {
+          var done = states[bi];
+          var active = bi === activeIdx;
+          bn.className = 'cp-beat' + (done ? ' is-done' : (active ? ' is-active' : ''));
+          bn.textContent = (done ? '\u2713 ' : '') + cpBeatLabels[bi];
+        });
+      };
+      var cpBeatBar = el('ol', { class: 'cp-beat-bar', 'data-rescue-stepper': '1', 'aria-label': '3-step look-back rescue walkthrough' }, cpBeatNodes);
       var rescueStatus = el('p', { class: 'cp-rescue-body', 'data-rescue-status': '', role: 'status', text: 'Check off all 3 steps to rebuild your organizer map.' });
       var stepList = el('div', { class: 'cp-rescue-steps', role: 'group', 'aria-label': 'Look-Back Strategy Rescue Checklist' });
       [
@@ -2550,6 +2619,7 @@
               stepDone[si] = !stepDone[si];
               sb.setAttribute('aria-pressed', stepDone[si] ? 'true' : 'false');
               var doneCount = stepDone.filter(Boolean).length;
+              syncCpBeat();
               if (doneCount === 3) {
                 rescueStatus.textContent = 'All 3 strategy steps checked. Ready to continue with confidence.';
                 if (cache) cache.compMissStreak = 0;
@@ -2569,6 +2639,8 @@
         text: 'Highlight Paragraph 1',
         on: {
           click: function () {
+            cpSpotDone = true;
+            syncCpBeat();
             if (paraNodes[0]) {
               paraNodes[0].classList.add('is-spotlight');
               try { if (typeof paraNodes[0].scrollIntoView === 'function') paraNodes[0].scrollIntoView({ block: 'nearest' }); } catch (_) {}
@@ -2578,6 +2650,7 @@
       });
       rescueSlot.appendChild(el('div', { class: 'cp-rescue', 'data-comp-rescue': '', role: 'region', 'aria-label': 'Look-Back Strategy Rescue Card' }, [
         el('p', { class: 'cp-rescue-title', text: 'Look-Back Strategy Rescue Card' }),
+        cpBeatBar,
         el('p', { class: 'cp-rescue-body', text: 'Pause and use these 3 look-back steps before revising the organizer:' }),
         stepList,
         jumpBtn,
