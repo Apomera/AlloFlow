@@ -1555,6 +1555,7 @@ const PLUGIN_FILES = [
     'psychometric_math_probes.json',
     'psychometric_literacy_probes.json',
     'kokoro_tts_loader.js',
+    'kokoro_fast_tts_loader.js',
     'piper_tts_loader.js',
     'liblouis_braille_loader.js',
     'sre_loader.js',

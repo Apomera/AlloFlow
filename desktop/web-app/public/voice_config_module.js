@@ -52,7 +52,9 @@ const GEMINI_VOICES = [
   { id: "Sadaltager", label: "Sadaltager" },
   { id: "Sulafat",    label: "Sulafat" },
 ];
+const FAST_KOKORO_VOICE_ID = 'af_heart_fast';
 const KOKORO_VOICES = [
+  { id: 'af_heart_fast', label: '⚡ Heart Fast — Recommended (Instant, ~2.3 MB, English US)' },
   { id: 'af_heart',     label: '❤️ Heart — Warm female (English US)' },
   { id: 'af_nova',      label: '⭐ Nova — Clear female (English US)' },
   { id: 'af_sky',       label: '🌤️ Sky — Bright female (English US)' },
@@ -152,6 +154,7 @@ const FROZEN_EDGE_TTS_VOICES = freezeCatalog(EDGE_TTS_VOICES);
   window.AlloModules.VoiceConfig = Object.freeze({
     GEMINI_VOICES: FROZEN_GEMINI_VOICES,
     KOKORO_VOICES: FROZEN_KOKORO_VOICES,
+    FAST_KOKORO_VOICE_ID: FAST_KOKORO_VOICE_ID,
     EDGE_TTS_VOICES: FROZEN_EDGE_TTS_VOICES,
     AVAILABLE_VOICES: AVAILABLE_VOICES
   });
