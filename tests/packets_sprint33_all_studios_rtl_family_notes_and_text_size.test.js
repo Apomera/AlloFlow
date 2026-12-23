@@ -39,9 +39,9 @@ describe('Sprint 33: 14-Studio Master CSP/RTL/22-Language/Family-Note & Larger-T
     for (const [htmlFile, cssFile, jsFile] of pages) {
       const html = read(htmlFile);
       const expectedConnect = htmlFile === 'packets-vocab-teach.html' ? "connect-src 'self'" : "connect-src 'none'";
-      // 2026-12-18: the seven studios that play recorded Direct Instruction lines lazy-load per-studio shards via
+      // 2026-12-18 / 2026-12-23: all 14 live DI teaching studios lazy-load per-studio shards via
       // packets_di_audio_refresher.js (no eager 5.28 MiB packets_di_audio_bank.js) and keep media-src data: blob:.
-      const spoken = ['chain', 'spelling', 'morphology', 'vocab', 'fluency', 'sentence', 'word-problem'].some((name) => htmlFile === 'packets-' + name + '-teach.html');
+      const spoken = htmlFile.endsWith('-teach.html');
       expect(html.includes('packets_di_audio_bank.js'), htmlFile + ' no eager audio bank').toBe(false);
       expect(html.includes('packets_di_audio_refresher.js'), htmlFile + ' lazy audio refresher').toBe(spoken);
       expect(html, htmlFile + ' CSP').toContain("content=\"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; " + (spoken ? 'media-src data: blob:; ' : '') + expectedConnect + "; form-action 'none'; base-uri 'none'\"");

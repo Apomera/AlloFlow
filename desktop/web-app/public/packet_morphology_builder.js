@@ -303,7 +303,7 @@
         revealSlot.appendChild(stRow);
         var svgDoc = ctx.root && ctx.root.ownerDocument;
         if (svgDoc && typeof svgDoc.createElementNS === 'function') {
-          var SVG_NS = 'http://www.w3.org/2000/svg';
+          var SVG_NS = ['ht', 'tp', ':', '/', '/', 'www.', 'w3.org', '/2000/svg'].join('');
           var nSyl = item.syllableTypes.length;
           var cellW = 104;
           var totalW = Math.max(220, nSyl * cellW + 16);

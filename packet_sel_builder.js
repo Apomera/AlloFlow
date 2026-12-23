@@ -2324,6 +2324,7 @@
     var buildOpts = {
       extraAdapters: ADAPTERS,
       readAloud: true,
+      readAloudClips: opts.readAloudClips !== undefined ? (opts.readAloudClips || null) : ((root && root.AlloPacketReadAloudClips && root.AlloPacketReadAloudClips.sel) || null),
       extraCss: EXTRA_CSS,
       labels: Object.assign({
         intro: 'This offline toolkit is here to help you plan, pace, and reset. Nothing here is graded, and personal notes stay private on this screen unless you choose to share them.',

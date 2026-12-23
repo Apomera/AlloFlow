@@ -1328,7 +1328,8 @@
     if (introNoVoice) htmlLabels.intro_no_voice = introNoVoice;
     if (lang !== 'en') htmlLabels.lang = lang;
     if (isRtlLang(lang)) htmlLabels.dir = 'rtl';
-    var buildOpts = { core: NO_ANSWERS, labels: htmlLabels, attributions: credits };
+    var PRINT_CSS = '@media print{button,[data-tools-open],.tools-bar,.ra-controls,.ra-audio-bar,.actions{display:none!important}body{background:#fff!important;color:#000!important}}';
+    var buildOpts = { core: NO_ANSWERS, labels: htmlLabels, attributions: credits, extraCss: PRINT_CSS };
     if (o.stationMode === true) buildOpts.stationMode = true;
     if (Array.isArray(o.homeLanguages) && o.homeLanguages.length) buildOpts.homeLanguages = o.homeLanguages.slice();
     var isCheckReadAlong = lesson.mode === 'probe' || lesson.mode === 'check' || !!(lesson.helpPlan && lesson.helpPlan.mode === 'check');

@@ -2643,7 +2643,34 @@
     rows.parentNode.insertBefore(wrap, rows.nextSibling);
   }
 
+  var readAloudLoadTried = false;
+  function ensureReadAloudClips() {
+    var hasClips = function () {
+      return !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.choice);
+    };
+    if (hasClips()) return Promise.resolve(true);
+    if (typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || ''))) {
+      return Promise.resolve(false);
+    }
+    return loadLocalScript('packets_read_aloud_choice.js', 'data-allo-ra-choice', hasClips);
+  }
+
   function buildNow() {
+    if (!readAloudLoadTried
+      && !(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.choice)
+      && !(typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || '')))) {
+      readAloudLoadTried = true;
+      resetPreview();
+      $('build-problem').hidden = true;
+      $('summary').hidden = true;
+      $('save').hidden = true;
+      $('try').hidden = true;
+      $('after-save').hidden = true;
+      $('making').hidden = false;
+      setText('making-line', 'Loading Read aloud voice clips...');
+      ensureReadAloudClips().then(function () { buildNow(); }, function () { buildNow(); });
+      return;
+    }
     resetPreview();
     built = null;
     builtCfg = null;

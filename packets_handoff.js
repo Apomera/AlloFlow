@@ -1067,6 +1067,10 @@
     read: { href: 'packets-read-along.html', name: 'Make a read-along', hash: HASH },
     choice: { href: 'packets-choice.html', name: 'Choice, Sort & Write', hash: HASH },
     maze: { href: 'packets-maze.html', name: 'CBM-Maze Reading', hash: HASH },
+    comprehension: { href: 'packets-comprehension.html', name: 'Grades 6–12 Comprehension', hash: HASH },
+    grammar: { href: 'packets-grammar.html', name: 'Grades 6–12 Grammar & Sentences', hash: HASH },
+    morphology: { href: 'packets-morphology.html', name: 'Grades 6–12 Word Study & Morphology', hash: HASH },
+    hs_placement: { href: 'packets-packs.html', name: 'Starter Pack Library (6–12 Placement)', hash: '' },
     manipulatives: { href: 'packets-manipulatives.html', name: 'Visual Math Manipulatives', hash: HASH },
     stem: { href: 'packets-stem-lab.html', name: 'STEM Labs', hash: HASH },
     life: { href: 'packets-life-skills.html', name: 'Life Skills & Transition', hash: HASH },
@@ -1113,6 +1117,10 @@
       : every(/^symbol_runner$/) ? 'symbol'
       : every(/^read_along$/) ? 'read'
       : every(/^maze_reading$/) ? 'maze'
+      : every(/^comp_/) ? 'comprehension'
+      : every(/^gram_/) ? 'grammar'
+      : every(/^morph_/) ? 'morphology'
+      : every(/^hs_placement_/) ? 'hs_placement'
       : every(/^(?:choice_board|concept_sort|sequence_order|tiered_writing)$/) ? 'choice'
       : every(/^manip_/) ? 'manipulatives'
       : every(/^stem_/) ? 'stem'

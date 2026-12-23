@@ -58,7 +58,7 @@ describe('the recordings (packets_check_directions.js)', () => {
       expect(bytes.length / (D.ms[line] / 1000) / 1024, line).toBeGreaterThan(6);
       expect(bytes.length / (D.ms[line] / 1000) / 1024, line).toBeLessThan(10);
     }
-    expect(D.voice).toBe('Kokoro-82M text-to-speech (voice af_heart), a machine voice');
+    expect(D.voice).toBe('Vertex AI gemini-3.8-flash-tts (voice Kore), a machine voice');
     expect(D.humanReviewed).toBe(false);
     expect(D.made).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
@@ -93,8 +93,8 @@ describe('the builder', () => {
       expect(Object.keys(lesson.audio)).toHaveLength(3);
       // What the file says about itself.
       expect(made.manifest.speech).toEqual({ engine: 'none', note: 'The file plays recordings of its directions, only when Hear the directions is pressed. It does not use the voice of the device and makes no speech.',
-        recordings: { directions: 3, made: 'ahead of time, with Kokoro-82M text-to-speech (voice af_heart), a machine voice', humanReviewed: false } });
-      expect(made.manifest.attributions).toContain('Recordings of the directions: made ahead of time with Kokoro-82M text-to-speech (voice af_heart), a machine voice. No person has listened to each one.');
+        recordings: { directions: 3, made: 'ahead of time, with Vertex AI gemini-3.8-flash-tts (voice Kore), a machine voice', humanReviewed: false } });
+      expect(made.manifest.attributions).toContain('Recordings of the directions: made ahead of time with Vertex AI gemini-3.8-flash-tts (voice Kore), a machine voice. No person has listened to each one.');
       expect(made.html).toContain('The voice that reads the directions is a set of recordings made ahead of time with a computer voice; this file makes no speech itself.');
       // Still a file that can reach nothing: no address, no request, no speech engine.
       const script = [...new JSDOM(made.html).window.document.querySelectorAll('script')].find((node) => !node.type).textContent;

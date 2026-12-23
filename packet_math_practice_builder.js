@@ -496,7 +496,8 @@
         ? 'Type the answer to each math fact from memory. If an answer is wrong, look at the fact, type it, and try again from memory.'
         : (labels[activity + '_intro'] || adapterLabels[activity + '_intro']);
     }
-    var buildOpts = { core: WHOLE_NUMBER_ANSWERS, labels: labels };
+    var PRINT_CSS = '@media print{button,[data-tools-open],.tools-bar,.actions{display:none!important}body{background:#fff!important;color:#000!important}}';
+    var buildOpts = { core: WHOLE_NUMBER_ANSWERS, labels: labels, extraCss: PRINT_CSS };
     if (o.stationMode === true) buildOpts.stationMode = true;
     if (Array.isArray(o.homeLanguages) && o.homeLanguages.length) buildOpts.homeLanguages = o.homeLanguages.slice();
     if (lesson.mode !== 'probe' && o.bilingualGlossary && typeof o.bilingualGlossary === 'object') buildOpts.bilingualGlossary = o.bilingualGlossary;

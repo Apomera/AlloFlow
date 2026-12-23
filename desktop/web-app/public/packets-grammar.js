@@ -632,6 +632,69 @@
       });
     });
 
+    function applyReopenedHtml(htmlText, label) {
+      var got = builder.reopenFromHtml(String(htmlText || ''));
+      show('reopen-note', true);
+      if (!got) { setText('reopen-line', 'That file is not a Grammar packet made on this page.'); return false; }
+      if (got.unitId && bank.getUnit(got.unitId)) state.unitId = got.unitId;
+      state.mode = got.mode || 'practice';
+      state.formats = got.formats.length ? got.formats : state.formats;
+      state.itemCount = got.itemCount || 12;
+      state.customText = got.customText || '';
+      state.title = got.title || '';
+      state.form = got.form || 'Form A';
+      saveState();
+      syncUi();
+      setText('reopen-line', 'Loaded "' + (got.title || label || 'packet') + '".');
+      return true;
+    }
+
+    if ($('add-playlist')) $('add-playlist').addEventListener('click', function () {
+      if (!built || !window.AlloPacketHandoff || typeof window.AlloPacketHandoff.sendToPlaylist !== 'function') return;
+      window.AlloPacketHandoff.sendToPlaylist({ name: built.fileName, bytes: built.html }).catch(function (err) {
+        setText('build-problem-text', String((err && err.message) || err));
+        show('build-problem', true);
+      });
+    });
+
+    if ($('print-di-script')) $('print-di-script').addEventListener('click', function () {
+      var ho = window.AlloPacketHandoff;
+      if (!ho || typeof ho.buildCompileDiScriptHtml !== 'function') return;
+      var curU = bank.getUnit(state.unitId);
+      var rawItems = curU && Array.isArray(curU.items)
+        ? curU.items.slice(0, state.itemCount || 12).map(function (it) { return { prompt: String(it.prompt || it.sentence || it.draft || ''), answer: String(it.answer || it.correct || '') }; })
+        : [{ prompt: 'Model the target grammar rule with Before/After ear-test comparison.' }];
+      var htmlDoc = ho.buildCompileDiScriptHtml({
+        title: (state.title || (curU && curU.title) || 'Grades 6\u201312 Grammar & Sentences').trim(),
+        kind: 'Grades 6\u201312 Grammar & Sentences (' + (state.mode === 'probe' ? 'Check' : 'Practice') + ')',
+        mode: state.mode === 'probe' ? 'check' : 'practice',
+        items: rawItems,
+        steps: {
+          iDo: 'Read the Before sentence aloud, name the exact clause boundary or agreement signal, then read the After revision aloud so students hear the fix.',
+          weDo: 'Guide students to spot the error boundary in 2 sample sentences and explain which connector or punctuation mark repairs it.',
+          youDo: 'Students complete independent Spot & Fix, Clause Builder, and Paragraph Editing items; mark + for crisp accuracy or \u2212 for guided reteach.',
+          fix: 'On a miss: isolate the two clauses orally, apply the 3-beat rescue rule, and have the student reread the repaired sentence aloud.',
+        },
+        homeLanguages: state.homeLanguages,
+      });
+      var blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var w = window.open(url, '_blank', 'noopener');
+      if (!w) triggerDownload('grammar-di-script.html', blob, 'text/html;charset=utf-8');
+      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
+    });
+
+    if ($('extra-exports') && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountSendToDriveButton === 'function') {
+      window.AlloPacketHandoff.mountSendToDriveButton($('extra-exports'), function () {
+        return built ? { name: built.fileName, bytes: built.html } : null;
+      }, {
+        onError: function (err) {
+          setText('build-problem-text', String((err && err.message) || err));
+          show('build-problem', true);
+        },
+      });
+    }
+
     show('reopen', true);
     if ($('reopen-choose') && $('reopen-file')) {
       $('reopen-choose').addEventListener('click', function () { $('reopen-file').click(); });
@@ -639,21 +702,7 @@
         var f = $('reopen-file').files && $('reopen-file').files[0];
         if (!f) return;
         var reader = new FileReader();
-        reader.onload = function () {
-          var got = builder.reopenFromHtml(String(reader.result || ''));
-          show('reopen-note', true);
-          if (!got) { setText('reopen-line', 'That file is not a Grammar packet made on this page.'); return; }
-          if (got.unitId && bank.getUnit(got.unitId)) state.unitId = got.unitId;
-          state.mode = got.mode || 'practice';
-          state.formats = got.formats.length ? got.formats : state.formats;
-          state.itemCount = got.itemCount || 12;
-          state.customText = got.customText || '';
-          state.title = got.title || '';
-          state.form = got.form || 'Form A';
-          saveState();
-          syncUi();
-          setText('reopen-line', 'Loaded "' + (got.title || f.name) + '".');
-        };
+        reader.onload = function () { applyReopenedHtml(String(reader.result || ''), f.name); };
         reader.readAsText(f);
       });
     }
@@ -662,6 +711,15 @@
       try { if (window.localStorage) window.localStorage.removeItem(STORE_KEY); } catch (_) {}
       setText('forget-said', 'Saved choices cleared.');
     });
+
+    if (String((window.location && window.location.hash) || '') === '#open-file'
+      && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.take === 'function') {
+      window.AlloPacketHandoff.take().then(function (file) {
+        if (!file || !file.bytes) return;
+        var text = typeof TextDecoder === 'function' ? new TextDecoder('utf-8').decode(new Uint8Array(file.bytes)) : '';
+        if (text) applyReopenedHtml(text, file.name);
+      }).catch(function () {});
+    }
   }
 
   if (bank && builder && loader) {
