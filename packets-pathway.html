@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Guided Reading Pathway</title>
@@ -92,7 +92,7 @@
   <div class="wrap proof-body">
     <ul>
       <li>This page runs without AI. Placement, three-step adaptive hints, mini-lessons, and teacher alerts use deterministic local rules in this tab.</li>
-      <li>Nothing is sent. The rule below tells the browser to refuse every network connection, and the browser enforces it.</li>
+      <li>Nothing leaves your school network or device. Clicking <strong>Listen</strong> plays local word recordings from this site (<code>word_audio_shards/index.json</code>) or uses your device&#39;s built-in speech voice, and the rule below blocks every outside host.</li>
       <li>Nothing is kept on this device unless you turn on <strong>Remember my progress on this device</strong>. On a shared computer, leave it off and save a portable backpack file instead.</li>
       <li>This page loads <span id="file-count">twelve</span> files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-pathway.css</code>), eight scripts (<code>packets-page.js</code>, <code>word_sounds_take_home_loader.js</code>, <code>packets_results_reader.js</code>, <code>packets_handoff.js</code>, <code>packets_pathway_bank.js</code>, <code>packets_pathway_engine.js</code>, <code>packet_pathway_builder.js</code>, <code>packets-pathway.js</code>) and the tab icon.</li>
       <li>There are no cookies and nothing to sign in to.</li>
@@ -135,6 +135,8 @@
         </div>
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-large" aria-pressed="false">Larger text</button>
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-hc" aria-pressed="false">High contrast</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-autoread" aria-pressed="false">Auto-read prompts</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-slow" aria-pressed="false">Calm pace (0.85x)</button>
       </div>
     </section>
 

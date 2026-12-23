@@ -332,6 +332,26 @@
   margin-bottom: 0.75rem;
 }
 
+.pw-audio-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-block: 0.5rem 0.75rem;
+}
+
+.pw-btn-listen {
+  background: #f0fdfa;
+  border-color: var(--accent, #0f766e);
+  color: #0f5132;
+}
+
+body.pw-high-contrast .pw-btn-listen {
+  background: #000000;
+  color: #ffff00;
+  border-color: #ffff00;
+}
+
 .pw-pill {
   display: inline-flex;
   align-items: center;

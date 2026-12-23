@@ -13,7 +13,7 @@ const bank = require('../packets_pathway_bank.js');
 const engine = require('../packets_pathway_engine.js');
 const windowBuilder = require('../packet_pathway_builder.js');
 
-const EXPECTED_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'";
+const EXPECTED_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'";
 const BRITISH = /practis|standardis|licence|colour|\bmarking\b|\bmarked\b|\btick(?:ed|s)?\b|USB stick|\bwhilst\b|\bmaths\b|favour|behaviour|\bcentre\b/i;
 const PROMISES = /\b(?:safe|safely|safety|safer|unsafe|secure|securely|security|insecure|guarantee[ds]?|certifi(?:ed|cation)|compliant|compliance|tamper-?proof|trusted|bulletproof)\b/i;
 const JUDGING = /at grade level|at[- ]risk|\bnormal\b|below benchmark|\bnorms?\b|\bnormed\b|\bnational(?:ly)?\b|percentile|\bproficien|\bdeficit|\bfailing\b/i;
@@ -369,6 +369,54 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
     // Click wrong answer on Guided -> transitions to 30-second Mini-Lesson
     buttons2[(step5Item.guidedAnswer + 1) % 2].click();
     expect(doc.querySelector('#pw-stage-host [data-branch-phase="micro_lesson"]')).toBeTruthy();
+
+    // Wave 2D: verify spoken read-aloud controls on Mini-Lesson, Guided, and top bar
+    expect(doc.getElementById('pw-toggle-autoread')).toBeTruthy();
+    expect(doc.getElementById('pw-toggle-slow')).toBeTruthy();
+    expect(doc.querySelector('#pw-stage-host [data-pw-listen="prompt"]')?.textContent).toContain('Listen to mini-lesson');
+    expect(doc.querySelector('#pw-stage-host [data-pw-listen="choices"]')).toBeTruthy();
+
+    // Verify auto-read and slow pace toggles flip aria-pressed cleanly
+    doc.getElementById('pw-toggle-slow').click();
+    expect(doc.getElementById('pw-toggle-slow').getAttribute('aria-pressed')).toBe('true');
     dom.window.close();
+  });
+
+  it('Wave 2D: integrates K-5 Guided Reading Pathway into My Reading Progress (unified K-12 view) and includes Listen in offline windows', async () => {
+    const tracker = require('../packets-my-progress.js');
+
+    // Offline window includes calm Listen button
+    const offlineHtml = windowBuilder.buildOfflineWindowHtml({ learnerCode: 'LoonSong2', currentStep: 2, radius: 1 });
+    expect(offlineHtml).toContain('id="pw-listen"');
+
+    // Build a real sealed Guided Pathway CSV and parse it through packets_results_reader.js
+    const profile = engine.createProfile({ learnerCode: 'LoonSong2', startStep: 6 });
+    const items6 = bank.getItemsForStep(6);
+    const brOk = engine.createBranchState(items6[0], 0);
+    engine.recordOutcome(profile, items6[0], engine.submitBranchChoice(brOk, items6[0], items6[0].answer));
+    const brFlag = engine.createBranchState(items6[1], 1);
+    engine.submitBranchChoice(brFlag, items6[1], (items6[1].answer + 1) % 4);
+    engine.submitBranchChoice(brFlag, items6[1], (items6[1].guidedAnswer + 1) % 2);
+    engine.recordOutcome(profile, items6[1], engine.submitBranchChoice(brFlag, items6[1], (items6[1].microLesson.checkAnswer + 1) % 2));
+
+    const resObj = engine.buildTakeHomeResult(profile);
+    const tbl = loader.resultsCsv(resObj);
+    const csv = tbl.text({ method: 'sha256', value: loader.sha256(tbl.basis).hex });
+    const parsed = await reader.read(csv, { name: 'pathway-loonsong2.csv' });
+    expect(parsed.ok).toBe(true);
+
+    // summarizeSessions captures guidedPathway cleanly while keeping 4 secondary strands intact
+    const sum = tracker.summarizeSessions(parsed.sessions, { weeklyGoalMin: 45 });
+    expect(sum.guidedPathway).toBeTruthy();
+    expect(sum.guidedPathway.highestStep).toBe(6);
+    expect(sum.guidedPathway.sessions).toBe(1);
+    expect(sum.guidedPathway.items).toBe(2);
+    expect(sum.guidedPathway.needsTeacherAlerts).toHaveLength(1);
+    expect(sum.history[0].strandLabel).toBe('Guided Reading Pathway');
+    expect(sum.strandList).toHaveLength(4);
+
+    // When no Guided Pathway sessions are present, guidedPathway stays null
+    const emptySum = tracker.summarizeSessions([], { weeklyGoalMin: 45 });
+    expect(emptySum.guidedPathway).toBeNull();
   });
 });
