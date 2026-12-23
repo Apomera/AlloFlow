@@ -898,6 +898,13 @@
       if (link) link.href = 'packets-make.html#' + rehearsePrefix + 'activities=' + encodeURIComponent(info.activities.join(',')) + ';from=cat' + catL1Param;
       if (scriptLink) scriptLink.href = 'packets-make.html#' + rehearsePrefix + 'activities=' + encodeURIComponent(info.activities.join(',')) + catL1Param + '&script=1';
       if (teachLink) teachLink.href = 'packets-make.html#' + rehearsePrefix + 'activities=' + encodeURIComponent(info.activities.join(',')) + catL1Param + (missedRehearseWords.length ? '&teach=words' : '&teach=1');
+      var catPathStep = Math.max(3, Math.min(10, Number(info.tier || 1) + 2));
+      var catPathWrap = el('p', 'actions');
+      var catPathLink = el('a', 'btn btn-small', 'Start Guided Reading Pathway at Step ' + catPathStep);
+      catPathLink.setAttribute('data-cat-guided-pathway', '1');
+      catPathLink.href = 'packets-pathway.html#from=cat&step=' + catPathStep + (codeName ? ('&student=' + encodeURIComponent(codeName)) : '');
+      catPathWrap.appendChild(catPathLink);
+      nextBox.appendChild(catPathWrap);
     } else {
       nextBox.appendChild(el('h3', '', 'All checked decoding steps were solid and quick'));
       nextBox.appendChild(el('p', '', 'No lower decoding pattern was missed in this check. Continue with vocabulary, multisyllabic reading, or Maze reading practice.'));

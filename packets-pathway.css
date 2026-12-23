@@ -1,0 +1,563 @@
+/* Guided Reading Pathway (packets-pathway.html) — Calm-UX K-12 continuous loop styles.
+   Uses packets.css custom properties; zero external fonts or images; prefers-reduced-motion clean. */
+
+.pw-hero {
+  padding-block: 1.5rem 1.25rem;
+}
+
+.pw-hero-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.pw-hero-copy {
+  flex: 1 1 24rem;
+  max-width: 44rem;
+}
+
+.pw-disclaimer {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--muted, #475569);
+}
+
+.pw-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.85rem;
+}
+
+.pw-learner-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--line, #cbd5e1);
+  background: var(--paper, #ffffff);
+}
+
+.pw-learner-box label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pw-learner-box input {
+  width: 9rem;
+  min-height: 36px;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line, #cbd5e1);
+  border-radius: 6px;
+  font: inherit;
+  background: transparent;
+  color: inherit;
+}
+
+.pw-skin-switch {
+  display: inline-flex;
+  border: 1px solid var(--line, #cbd5e1);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--paper, #ffffff);
+}
+
+.pw-skin-btn {
+  min-height: 44px;
+  padding: 0.45rem 0.85rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pw-skin-btn[aria-pressed="true"] {
+  background: var(--accent, #0f766e);
+  color: #ffffff;
+}
+
+.pw-btn {
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 10px;
+  border: 2px solid var(--line, #cbd5e1);
+  background: var(--paper, #ffffff);
+  color: var(--ink, #1e293b);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-decoration: none;
+}
+
+.pw-btn:hover {
+  border-color: var(--accent, #0f766e);
+}
+
+.pw-btn:focus-visible,
+.pw-choice-btn:focus-visible,
+.pw-milestone-btn:focus-visible,
+.pw-skin-btn:focus-visible {
+  outline: 3px solid var(--accent, #0f766e);
+  outline-offset: 2px;
+}
+
+.pw-btn-primary {
+  background: var(--accent, #0f766e);
+  color: #ffffff;
+  border-color: var(--accent, #0f766e);
+}
+
+.pw-btn-primary:hover {
+  opacity: 0.94;
+}
+
+.pw-btn-quiet {
+  font-size: 0.92rem;
+}
+
+.pw-btn[aria-pressed="true"] {
+  background: var(--accent, #0f766e);
+  color: #ffffff;
+  border-color: var(--accent, #0f766e);
+}
+
+.pw-start-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.9rem;
+  margin-block: 1rem;
+}
+
+.pw-card {
+  background: var(--paper, #ffffff);
+  border: 1px solid var(--line, #cbd5e1);
+  border-radius: 14px;
+  padding: 1.15rem 1.25rem;
+  margin-block: 1rem;
+}
+
+.pw-card h2,
+.pw-card h3 {
+  margin-top: 0;
+}
+
+.pw-step-select-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.65rem;
+}
+
+.pw-step-select-row select {
+  min-height: 44px;
+  padding: 0.4rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--line, #cbd5e1);
+  font: inherit;
+  background: var(--paper, #ffffff);
+  color: inherit;
+  flex: 1 1 12rem;
+}
+
+.pw-drop-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 10px;
+  border: 2px dashed var(--accent, #0f766e);
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0.5rem;
+}
+
+.pw-sr-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ==================== MILESTONE MAP (DUAL SKINS) ==================== */
+
+.pw-map-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+
+.pw-milestone-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-height: 5.2rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  border: 2px solid var(--line, #cbd5e1);
+  background: var(--paper, #ffffff);
+  color: var(--ink, #1e293b);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pw-milestone-btn.is-current {
+  border-color: var(--accent, #0f766e);
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.16);
+}
+
+.pw-milestone-btn.is-mastered {
+  background: #f0fdf4;
+  border-color: #15803d;
+}
+
+.pw-milestone-btn.has-alert {
+  border-color: #b45309;
+}
+
+.pw-ms-top {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted, #475569);
+}
+
+.pw-ms-title {
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+
+.pw-ms-sub {
+  font-size: 0.82rem;
+  color: var(--muted, #475569);
+}
+
+.pw-map-cottage {
+  background: linear-gradient(180deg, #faf6ec 0%, #f5efe1 100%);
+  border: 2px solid #d6c7a9;
+}
+
+.pw-map-cottage .pw-milestone-btn {
+  border-radius: 16px;
+  border-color: #cbb994;
+}
+
+.pw-map-cottage .pw-milestone-btn.is-current {
+  border-color: #0f766e;
+  background: #ffffff;
+}
+
+.pw-cottage-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--line, #cbd5e1);
+}
+
+/* ==================== 6-STRAND PROGRESS BAR ==================== */
+
+.pw-strands-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.pw-strand-card {
+  border: 1px solid var(--line, #cbd5e1);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  background: var(--paper, #ffffff);
+}
+
+.pw-strand-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.pw-strand-stat {
+  font-size: 0.82rem;
+  color: var(--muted, #475569);
+  margin-top: 0.2rem;
+}
+
+.pw-bar-track {
+  height: 8px;
+  border-radius: 99px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin-top: 0.45rem;
+}
+
+.pw-bar-fill {
+  height: 100%;
+  background: var(--accent, #0f766e);
+  border-radius: 99px;
+  width: 0%;
+}
+
+/* ==================== PRACTICE & 3-STEP BRANCH STAGE ==================== */
+
+.pw-stage-card {
+  border: 2px solid var(--accent, #0f766e);
+}
+
+.pw-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.pw-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 99px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: #e6f4f1;
+  color: #0f5132;
+}
+
+.pw-pill-guided {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.pw-pill-lesson {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.pw-pill-alert {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.pw-stimulus {
+  font-size: 1.45rem;
+  font-weight: 700;
+  padding: 1rem 1.15rem;
+  border-radius: 12px;
+  background: #f5f3ee;
+  border: 1px solid var(--line, #cbd5e1);
+  text-align: center;
+  margin-block: 0.85rem;
+}
+
+.pw-choices-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.pw-choice-btn {
+  min-height: 52px;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 2px solid var(--line, #cbd5e1);
+  background: var(--paper, #ffffff);
+  color: var(--ink, #1e293b);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pw-choice-btn:hover {
+  border-color: var(--accent, #0f766e);
+  background: #f0fdfa;
+}
+
+.pw-scaffold-box {
+  background: #fffbeb;
+  border-left: 4px solid #b45309;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  margin-block: 0.75rem;
+}
+
+.pw-cue-line {
+  font-weight: 700;
+  font-size: 1.08rem;
+  margin: 0 0 0.25rem;
+}
+
+.pw-lesson-box {
+  background: #eef7f5;
+  border: 2px solid #0f766e;
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  margin-block: 0.75rem;
+}
+
+.pw-example-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.65rem 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.pw-example-list li {
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+}
+
+.pw-feedback {
+  padding: 0.7rem 0.95rem;
+  border-radius: 10px;
+  background: #f1f5f9;
+  font-weight: 600;
+  margin-bottom: 0.85rem;
+}
+
+.pw-feedback.is-good {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.pw-feedback.is-pivot {
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+/* ==================== TEACHER ALERT LOOP & SECONDARY HANDOFF ==================== */
+
+.pw-alert-card {
+  border: 2px solid #b45309;
+  background: #fffbeb;
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  margin-block: 0.65rem;
+}
+
+.pw-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+
+.pw-secondary-card {
+  border: 2px solid #1d4ed8;
+  background: #eff6ff;
+}
+
+.pw-builder-sheet {
+  border: 2px solid var(--ink, #1e293b);
+  border-radius: 12px;
+  padding: 1.25rem;
+  background: #ffffff;
+  margin-top: 1rem;
+}
+
+.pw-word-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+
+.pw-word-cell {
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.pw-write-line {
+  border-bottom: 1px solid #64748b;
+  height: 1.85rem;
+  margin-block: 0.45rem;
+}
+
+/* ==================== UDL DISPLAY MODES ==================== */
+
+body.pw-large-text {
+  font-size: 1.2rem;
+}
+
+body.pw-large-text .pw-stimulus {
+  font-size: 1.75rem;
+}
+
+body.pw-high-contrast,
+body.pw-high-contrast .pw-card,
+body.pw-high-contrast .pw-map-cottage,
+body.pw-high-contrast .pw-milestone-btn,
+body.pw-high-contrast .pw-choice-btn,
+body.pw-high-contrast .pw-btn,
+body.pw-high-contrast .pw-strand-card,
+body.pw-high-contrast .pw-lesson-box,
+body.pw-high-contrast .pw-scaffold-box,
+body.pw-high-contrast .pw-alert-card,
+body.pw-high-contrast .pw-stimulus {
+  background: #000000;
+  color: #ffffff;
+  border-color: #ffff00;
+}
+
+body.pw-high-contrast .pw-btn-primary,
+body.pw-high-contrast .pw-skin-btn[aria-pressed="true"] {
+  background: #ffff00;
+  color: #000000;
+  border-color: #ffff00;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  header.top,
+  footer,
+  .pw-no-print,
+  #pw-start-section,
+  #pw-map-section,
+  #pw-stage-section,
+  #pw-strands-section,
+  #pw-secondary-section,
+  #pw-teacher-tools {
+    display: none !important;
+  }
+  .pw-builder-sheet {
+    display: block !important;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+}

@@ -116,6 +116,7 @@
     ['comprehension_strategy', 'Guided comprehension'],
     ['grammar_syntax', 'Grammar & academic syntax'],
     ['hs_reading_placement', 'HS reading placement'],
+    ['guided_pathway', 'Guided Reading Pathway'],
     ['compiled_activities', 'Compiled activities'],
   ];
   var EXTENDED_ACTIVITIES = {
@@ -184,6 +185,8 @@
     gram_clause_tag: ['Visual Clause Tagging', 'grammar_syntax'],
     hs_placement_item: ['Reading Placement Item', 'hs_reading_placement'],
     hs_placement_summary: ['Reading Track Summary', 'hs_reading_placement'],
+    pathway_step: ['Guided Reading Pathway', 'guided_pathway'],
+    pathway_needs_teacher: ['Needs 5-Min Teacher Lesson', 'guided_pathway'],
   };
   var EXTENDED_MEASURES = {
     maze_correct_3m: 'CBM-Maze (3 min)',
@@ -222,6 +225,7 @@
     comprehension_items: 'Guided Comprehension check',
     grammar_items: 'Grammar & Academic Syntax check',
     hs_reading_placement: 'HS Reading 3-Strand Placement Check',
+    guided_pathway: 'Guided Reading Pathway',
   };
   var EXTENDED_MEASURE_UNITS = {
     maze_correct_3m: 'items_correct',
@@ -243,6 +247,7 @@
     comprehension_items: 'items_correct',
     grammar_items: 'items_correct',
     hs_reading_placement: 'items_correct',
+    guided_pathway: 'milestone_1_to_10',
   };
   var EXTENDED_UNITS = {
     wcpm: 'words correct per minute',
@@ -251,6 +256,7 @@
     seconds: 'seconds',
     items_per_min: 'items named correctly per minute',
     tier_1_to_8: 'decoding step (1–8)',
+    milestone_1_to_10: 'milestone step (1–10)',
     levels_solid: 'sound items right',
   };
   var LITERACY_CBM_MEASURES = { nwf: true, nwf_cls: true, lnf: true, ran: true, orf: true, cbm_nwf_cls: true, cbm_lnf_lpm: true, cbm_ran_sec: true, cbm_ran_ipm: true, cbm_orf_wcpm: true };
