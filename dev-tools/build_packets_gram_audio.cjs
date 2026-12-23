@@ -61,8 +61,11 @@ function loadGrammarModules() {
 function planUnits(filterUnitId) {
   const { bank, builder } = loadGrammarModules();
   const units = [];
+  const paragraphs = [];
   let totalClips = 0;
   let totalChars = 0;
+  let totalParaClips = 0;
+  let totalParaChars = 0;
   for (const u of bank.UNITS) {
     if (filterUnitId && u.id !== filterUnitId) continue;
     const lesson = builder.buildLesson({ bank, unitId: u.id, mode: 'practice', modelAudio: null });
@@ -84,8 +87,32 @@ function planUnits(filterUnitId) {
       title: u.title,
       clips,
     });
+
+    const peLesson = builder.buildLesson({ bank, unitId: u.id, mode: 'practice', formats: ['gram_paragraph_edit'], includeModel: false, modelAudio: null });
+    const peBlk = peLesson.blocks.find((b) => b && b.activity === 'gram_paragraph_edit');
+    if (peBlk && Array.isArray(peBlk.items)) {
+      for (const pe of peBlk.items) {
+        const segs = Array.isArray(pe.segments) ? pe.segments : [];
+        const draftSpoken = (Array.isArray(pe.sentences) && pe.sentences.length ? pe.sentences.join(' ') : segs.join(' ')).replace(/\s+/g, ' ').replace(/\s+([,.;:?!])/g, '$1').trim();
+        const repSegs = segs.slice();
+        for (const er of (pe.errors || [])) {
+          if (er && Number.isInteger(er.index) && er.index >= 0 && er.index < repSegs.length && typeof er.targetFix === 'string') {
+            repSegs[er.index] = er.targetFix;
+          }
+        }
+        const repairedSpoken = repSegs.join(' ').replace(/\s+/g, ' ').replace(/\s+([,.;:?!])/g, '$1').trim();
+        if (!draftSpoken || !repairedSpoken) continue;
+        const pClips = [
+          { key: 'draft', text: draftSpoken, hash: sha256Text(draftSpoken) },
+          { key: 'repaired', text: repairedSpoken, hash: sha256Text(repairedSpoken) },
+        ];
+        totalParaClips += pClips.length;
+        totalParaChars += draftSpoken.length + repairedSpoken.length;
+        paragraphs.push({ id: pe.id, unitId: u.id, clips: pClips });
+      }
+    }
   }
-  return { unitCount: units.length, totalClips, totalChars, units };
+  return { unitCount: units.length, totalClips, totalChars, units, paragraphCount: paragraphs.length, totalParaClips, totalParaChars, paragraphs };
 }
 
 function resolveVertexPipelinePath() {
@@ -162,6 +189,7 @@ async function recordVertex(planned, opts) {
 
   const prev = !forceAll ? loadExistingModule() : null;
   const unitsOut = (prev && prev.units && typeof prev.units === 'object') ? Object.assign({}, prev.units) : {};
+  const parasOut = (prev && prev.paragraphs && typeof prev.paragraphs === 'object') ? Object.assign({}, prev.paragraphs) : {};
   const queue = [];
 
   for (const u of planned.units) {
@@ -178,8 +206,22 @@ async function recordVertex(planned, opts) {
     unitsOut[u.id] = entry;
   }
 
-  console.log('Vertex AI Gemini TTS Grammar Worked Model Recording (Public non-FERPA sentences only)');
-  console.log('Model: ' + model + ' | Voice: ' + voice + ' | Concurrency: ' + concurrency + ' | Tasks: ' + queue.length + '/' + planned.totalClips);
+  for (const p of (planned.paragraphs || [])) {
+    const existing = (!forceAll && prev && prev.provider === 'vertex-gemini' && prev.voice === voice && parasOut[p.id]) ? parasOut[p.id] : null;
+    const entry = Object.assign({}, existing || {});
+    for (const c of p.clips) {
+      const hashKey = c.key + 'Hash';
+      const textKey = c.key + 'Text';
+      if (existing && isAudioUri(existing[c.key]) && existing[hashKey] === c.hash && existing[textKey] === c.text) {
+        continue;
+      }
+      queue.push({ unitId: 'pe_' + p.id, clip: c, entry });
+    }
+    parasOut[p.id] = entry;
+  }
+
+  console.log('Vertex AI Gemini TTS Grammar Model & Paragraph Recording (Public non-FERPA sentences only)');
+  console.log('Model: ' + model + ' | Voice: ' + voice + ' | Concurrency: ' + concurrency + ' | Tasks: ' + queue.length + '/' + (planned.totalClips + (planned.totalParaClips || 0)));
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-gram-vtts-'));
   let done = 0;
@@ -253,6 +295,22 @@ async function recordVertex(planned, opts) {
     for (const k of Object.keys(unitsOut)) {
       if (!orderedUnits[k]) orderedUnits[k] = unitsOut[k];
     }
+    const orderedParas = {};
+    for (const p of (planned.paragraphs || [])) {
+      const e = parasOut[p.id];
+      orderedParas[p.id] = {
+        unitId: p.unitId,
+        draft: e.draft,
+        repaired: e.repaired,
+        draftText: e.draftText,
+        repairedText: e.repairedText,
+        draftHash: e.draftHash,
+        repairedHash: e.repairedHash,
+      };
+    }
+    for (const k of Object.keys(parasOut)) {
+      if (!orderedParas[k]) orderedParas[k] = parasOut[k];
+    }
 
     const payload = {
       format: FORMAT,
@@ -262,13 +320,15 @@ async function recordVertex(planned, opts) {
       rate: RATE,
       kbps: KBPS,
       unitCount: Object.keys(orderedUnits).length,
-      clipCount: Object.keys(orderedUnits).length * 2,
+      paragraphCount: Object.keys(orderedParas).length,
+      clipCount: (Object.keys(orderedUnits).length + Object.keys(orderedParas).length) * 2,
       units: orderedUnits,
+      paragraphs: orderedParas,
     };
     const src = formatModuleSource(payload);
     fs.writeFileSync(path.join(ROOT, OUT_REL), src, 'utf8');
     execFileSync(process.execPath, [path.join(ROOT, 'dev-tools', 'mirror_deliverables.cjs'), OUT_REL], { cwd: ROOT, stdio: 'inherit' });
-    console.log('Wrote ' + OUT_REL + ' (' + payload.unitCount + ' units, ' + payload.clipCount + ' clips, ' + Math.round(Buffer.byteLength(src) / 1024) + ' KB)');
+    console.log('Wrote ' + OUT_REL + ' (' + payload.unitCount + ' units, ' + payload.paragraphCount + ' paragraphs, ' + payload.clipCount + ' clips, ' + Math.round(Buffer.byteLength(src) / 1024) + ' KB)');
   } finally {
     try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
   }
@@ -298,6 +358,23 @@ function checkModule(planned) {
       }
     }
   }
+  for (const p of (planned.paragraphs || [])) {
+    const entry = mod.paragraphs && mod.paragraphs[p.id];
+    if (!entry) {
+      console.error('Missing paragraph in ' + OUT_REL + ': ' + p.id);
+      bad++;
+      continue;
+    }
+    for (const c of p.clips) {
+      if (!isAudioUri(entry[c.key])) {
+        console.error('paragraph ' + p.id + ': invalid audio URI for ' + c.key);
+        bad++;
+      } else if (entry[c.key + 'Hash'] !== c.hash || entry[c.key + 'Text'] !== c.text) {
+        console.error('paragraph ' + p.id + ': stale paragraph text for ' + c.key);
+        bad++;
+      }
+    }
+  }
   const rootBuf = fs.readFileSync(path.join(ROOT, OUT_REL));
   const pubPath = path.join(ROOT, 'desktop', 'web-app', 'public', OUT_REL);
   if (!fs.existsSync(pubPath) || !fs.readFileSync(pubPath).equals(rootBuf)) {
@@ -317,16 +394,13 @@ if (require.main === module) {
     const planned = planUnits(filterUnit);
 
     if (args.includes('--plan')) {
-      console.log('Grammar Worked Model Audio Plan: ' + planned.unitCount + ' units, ' + planned.totalClips + ' clips, ' + planned.totalChars + ' chars');
-      for (const u of planned.units) {
-        console.log('  ' + u.id + ': ' + u.clips[0].text + ' || ' + u.clips[1].text);
-      }
+      console.log('Grammar Audio Plan: ' + planned.unitCount + ' units (' + planned.totalClips + ' model clips, ' + planned.totalChars + ' chars) + ' + planned.paragraphCount + ' paragraphs (' + planned.totalParaClips + ' clips, ' + planned.totalParaChars + ' chars)');
       return;
     }
     if (args.includes('--check')) {
       const res = checkModule(planned);
       if (!res.ok) { process.exitCode = 1; return; }
-      console.log('All Grammar Worked Model audio clips verified (' + planned.unitCount + ' units, ' + planned.totalClips + ' clips).');
+      console.log('All Grammar audio clips verified (' + planned.unitCount + ' units, ' + planned.paragraphCount + ' paragraphs, ' + (planned.totalClips + planned.totalParaClips) + ' clips).');
       return;
     }
     if (args.includes('--record-vertex')) {

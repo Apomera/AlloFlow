@@ -35,7 +35,7 @@
     includeOrganizer: true,
     includeReflect: true,
     readAloud: true,
-    useAudioShards: false,
+    useAudioShards: true,
     homeLanguages: [],
     stationMode: false,
     qrPublicKey: '',
@@ -47,6 +47,7 @@
   var previewSession = null;
   var shardIndexCache = null;
   var shardClipsByPassage = Object.create(null);
+  var shardVoiceByPassage = Object.create(null);
   var loadedAudioClips = null;
   var lastCustomAnalysis = null;
   var morphBankRequested = false;
@@ -75,6 +76,7 @@
       if (typeof obj.includeOrganizer === 'boolean') state.includeOrganizer = obj.includeOrganizer;
       if (typeof obj.includeReflect === 'boolean') state.includeReflect = obj.includeReflect;
       if (typeof obj.readAloud === 'boolean') state.readAloud = obj.readAloud;
+      if (typeof obj.useAudioShards === 'boolean') state.useAudioShards = obj.useAudioShards;
       if (Array.isArray(obj.homeLanguages)) state.homeLanguages = obj.homeLanguages.slice(0, 8);
       if (typeof obj.stationMode === 'boolean') state.stationMode = obj.stationMode;
       if (typeof obj.qrPublicKey === 'string') state.qrPublicKey = obj.qrPublicKey.slice(0, 120);
@@ -392,7 +394,9 @@
     if (shardClipsByPassage[pid]) {
       loadedAudioClips = shardClipsByPassage[pid];
       var cachedCount = Object.keys(loadedAudioClips).length;
-      setText('audio-shards-status', 'Pre-recorded audio shard ready (' + cachedCount + ' sentence clips).');
+      var cachedVoice = shardVoiceByPassage[pid] ? (' \u00b7 ' + shardVoiceByPassage[pid]) : '';
+      setText('audio-shards-status', 'Pre-recorded audio shard ready (' + cachedCount + ' sentence clips' + cachedVoice + ').');
+      if (step === 3) buildPacket();
       return Promise.resolve(loadedAudioClips);
     }
     if (typeof window.fetch !== 'function') {
@@ -433,6 +437,7 @@
           return null;
         }
         shardClipsByPassage[pid] = clips;
+        if (shard && shard.voice) shardVoiceByPassage[pid] = String(shard.voice);
         if (state.passageId === pid && state.useAudioShards) {
           loadedAudioClips = clips;
           var voiceMeta = shard && shard.voice ? (' \u00b7 ' + shard.voice) : '';
@@ -531,7 +536,8 @@
       built = { html: res.html, fileName: res.fileName, itemCount: res.itemCount };
       if ($('f-title') && !$('f-title').value.trim()) $('f-title').value = res.lesson.title;
       var bytes = new Blob([res.html], { type: 'text/html' }).size;
-      setText('summary-facts', res.itemCount + ' items \u00b7 ' + (state.mode === 'probe' ? 'Check mode' : 'Practice mode (Look Back on)') + ' \u00b7 ' + fileSize(bytes));
+      var clipCount = (state.useAudioShards && loadedAudioClips) ? Object.keys(loadedAudioClips).length : 0;
+      setText('summary-facts', res.itemCount + ' items \u00b7 ' + (state.mode === 'probe' ? 'Check mode' : 'Practice mode (Look Back on)') + (clipCount ? (' \u00b7 ' + clipCount + ' recorded clips') : '') + ' \u00b7 ' + fileSize(bytes));
       show('summary', true);
       show('save', true);
       show('try', true);
@@ -583,8 +589,16 @@
         else tab.removeAttribute('aria-current');
       }
     });
-    if (n === 2) renderQuestionPreview();
-    if (n === 3) buildPacket();
+    if (n === 2) {
+      renderQuestionPreview();
+      if (state.useAudioShards) loadAudioShardForCurrentPassage();
+    }
+    if (n === 3) {
+      if (state.useAudioShards && !usingCustom() && !shardClipsByPassage[state.passageId]) {
+        loadAudioShardForCurrentPassage();
+      }
+      buildPacket();
+    }
     var h = $('step-' + n + '-title');
     if (h && typeof h.focus === 'function') h.focus();
   }
@@ -882,6 +896,7 @@
     if ($('f-read-aloud')) $('f-read-aloud').addEventListener('change', function () { state.readAloud = $('f-read-aloud').checked; saveState(); });
     if ($('f-use-audio-shards')) $('f-use-audio-shards').addEventListener('change', function () {
       state.useAudioShards = $('f-use-audio-shards').checked;
+      saveState();
       loadAudioShardForCurrentPassage();
     });
     if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () { state.stationMode = $('f-station-mode').checked; saveState(); syncSupportsSummary(); });
@@ -1015,5 +1030,6 @@
     if (hashBanner) showHandoffBanner(hashBanner);
     bindEvents();
     consumeIncomingHandoff();
+    if (state.useAudioShards && !usingCustom()) loadAudioShardForCurrentPassage();
   }
 })();

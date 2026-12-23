@@ -176,6 +176,11 @@
     '.mp-rescue-btn:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
     '.mp-rescue-btn[disabled]{opacity:.55;cursor:not-allowed}',
     '.mp-rescue-status{margin:0;font-size:.92rem;font-weight:700;color:#065f46}',
+    '.mp-beat-bar{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}',
+    '@media (max-width:520px){.mp-beat-bar{grid-template-columns:1fr}}',
+    '.mp-beat{padding:6px 9px;border-radius:10px;border:1.5px solid #99f6e4;background:#ffffff;color:#115e59;font-size:.8rem;font-weight:700;line-height:1.3;transition:background-color .2s ease,border-color .2s ease}',
+    '.mp-beat.is-active{border-color:#1d4ed8;background:#eff6ff;color:#1e3a8a;font-weight:800;box-shadow:0 0 0 2px rgba(29,78,216,.14)}',
+    '.mp-beat.is-done{border-color:#065f46;background:#ecfdf5;color:#065f46}',
     '.mp-family{margin-top:6px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);display:grid;gap:8px}',
     '.mp-family-head{margin:0;font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}',
     '.mp-family-pills{display:flex;flex-wrap:wrap;gap:6px}',
@@ -759,6 +764,20 @@
       card.appendChild(el('div', { class: 'mp-head-row' }, [
         el('span', { class: 'mp-rescue-badge', text: 'Bridge Step-Down Rescue \u00b7 Syllable & Morpheme Reset' }),
       ]));
+      var mpBeatLabels = ['1. Spot anchor word', '2. Peel word parts', '3. Guided check'];
+      var mpBeatNodes = mpBeatLabels.map(function (lbl, bi) {
+        return el('li', { class: 'mp-beat' + (bi === 0 ? ' is-active' : ''), 'data-rescue-beat': String(bi + 1), text: lbl });
+      });
+      var setMpBeat = function (stage) {
+        mpBeatNodes.forEach(function (bn, bi) {
+          var n = bi + 1;
+          var done = n < stage || stage >= 4;
+          var active = n === stage && stage < 4;
+          bn.className = 'mp-beat' + (done ? ' is-done' : (active ? ' is-active' : ''));
+          bn.textContent = (done ? '\u2713 ' : '') + mpBeatLabels[bi];
+        });
+      };
+      card.appendChild(el('ol', { class: 'mp-beat-bar', 'data-rescue-stepper': '1', 'aria-label': '3-step rescue walkthrough' }, mpBeatNodes));
       card.appendChild(el('p', { class: 'mp-sub', text: 'Let us reset with one Zone 1 Bridge anchor word before moving on:' }));
       card.appendChild(el('div', { class: 'mp-word-hero' }, [
         el('span', { class: 'mp-sub', text: 'Bridge anchor:' }),
@@ -780,6 +799,7 @@
             peelBtn.disabled = true;
             resumeBtn.disabled = true;
             card.setAttribute('data-rescue-done', 'true');
+            setMpBeat(4);
             statusEl.textContent = 'Bridge anchor reset complete. Continue to the next word.';
             if (typeof ctx.announce === 'function') ctx.announce(statusEl.textContent);
           },
@@ -794,6 +814,7 @@
           click: function () {
             if (resumed) return;
             peeled = true;
+            setMpBeat(3);
             revealBox.textContent = '';
             revealBox.hidden = false;
             if (rSyls.length) revealBox.appendChild(el('p', { class: 'mp-rescue-syl', text: 'Syllables: ' + rSyls.join(' \u00b7 ') }));
@@ -829,6 +850,7 @@
                         gcDone = true;
                         gcBtns.forEach(function (btnEl, bi) { btnEl.disabled = true; if (bi === oi) btnEl.className = 'mp-choice is-right'; });
                         if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
+                        setMpBeat(4);
                         statusEl.textContent = 'Guided check mastered! Press Resume practice to try a fresh word.';
                         if (sc) sc.morphTransferPending = true;
                       } else {
@@ -1179,6 +1201,20 @@
       card.appendChild(el('div', { class: 'mp-head-row' }, [
         el('span', { class: 'mp-rescue-badge', text: 'Bridge Step-Down Rescue \u00b7 Syllable & Morpheme Reset' }),
       ]));
+      var mpBeatLabels = ['1. Spot anchor word', '2. Peel word parts', '3. Guided check'];
+      var mpBeatNodes = mpBeatLabels.map(function (lbl, bi) {
+        return el('li', { class: 'mp-beat' + (bi === 0 ? ' is-active' : ''), 'data-rescue-beat': String(bi + 1), text: lbl });
+      });
+      var setMpBeat = function (stage) {
+        mpBeatNodes.forEach(function (bn, bi) {
+          var n = bi + 1;
+          var done = n < stage || stage >= 4;
+          var active = n === stage && stage < 4;
+          bn.className = 'mp-beat' + (done ? ' is-done' : (active ? ' is-active' : ''));
+          bn.textContent = (done ? '\u2713 ' : '') + mpBeatLabels[bi];
+        });
+      };
+      card.appendChild(el('ol', { class: 'mp-beat-bar', 'data-rescue-stepper': '1', 'aria-label': '3-step rescue walkthrough' }, mpBeatNodes));
       card.appendChild(el('p', { class: 'mp-sub', text: 'Let us reset with one Zone 1 Bridge anchor word before moving on:' }));
       card.appendChild(el('div', { class: 'mp-word-hero' }, [
         el('span', { class: 'mp-sub', text: 'Bridge anchor:' }),
@@ -1200,6 +1236,7 @@
             peelBtn.disabled = true;
             resumeBtn.disabled = true;
             card.setAttribute('data-rescue-done', 'true');
+            setMpBeat(4);
             statusEl.textContent = 'Bridge anchor reset complete. Continue to the next word.';
             if (typeof ctx.announce === 'function') ctx.announce(statusEl.textContent);
           },
@@ -1214,6 +1251,7 @@
           click: function () {
             if (resumed) return;
             peeled = true;
+            setMpBeat(3);
             revealBox.textContent = '';
             revealBox.hidden = false;
             if (rSyls.length) revealBox.appendChild(el('p', { class: 'mp-rescue-syl', text: 'Syllables: ' + rSyls.join(' \u00b7 ') }));
@@ -1249,6 +1287,7 @@
                         gcDone = true;
                         gcBtns.forEach(function (btnEl, bi) { btnEl.disabled = true; if (bi === oi) btnEl.className = 'mp-choice is-right'; });
                         if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
+                        setMpBeat(4);
                         statusEl.textContent = 'Guided check mastered! Press Resume practice to try a fresh word.';
                         if (sc) sc.morphTransferPending = true;
                       } else {
@@ -1583,6 +1622,20 @@
       card.appendChild(el('div', { class: 'mp-head-row' }, [
         el('span', { class: 'mp-rescue-badge', text: 'Bridge Step-Down Rescue \u00b7 Syllable & Morpheme Reset' }),
       ]));
+      var mpBeatLabels = ['1. Spot anchor word', '2. Peel word parts', '3. Guided check'];
+      var mpBeatNodes = mpBeatLabels.map(function (lbl, bi) {
+        return el('li', { class: 'mp-beat' + (bi === 0 ? ' is-active' : ''), 'data-rescue-beat': String(bi + 1), text: lbl });
+      });
+      var setMpBeat = function (stage) {
+        mpBeatNodes.forEach(function (bn, bi) {
+          var n = bi + 1;
+          var done = n < stage || stage >= 4;
+          var active = n === stage && stage < 4;
+          bn.className = 'mp-beat' + (done ? ' is-done' : (active ? ' is-active' : ''));
+          bn.textContent = (done ? '\u2713 ' : '') + mpBeatLabels[bi];
+        });
+      };
+      card.appendChild(el('ol', { class: 'mp-beat-bar', 'data-rescue-stepper': '1', 'aria-label': '3-step rescue walkthrough' }, mpBeatNodes));
       card.appendChild(el('p', { class: 'mp-sub', text: 'Let us reset with one Zone 1 Bridge anchor word before moving on:' }));
       card.appendChild(el('div', { class: 'mp-word-hero' }, [
         el('span', { class: 'mp-sub', text: 'Bridge anchor:' }),
@@ -1604,6 +1657,7 @@
             peelBtn.disabled = true;
             resumeBtn.disabled = true;
             card.setAttribute('data-rescue-done', 'true');
+            setMpBeat(4);
             statusEl.textContent = 'Bridge anchor reset complete. Continue to the next word.';
             if (typeof ctx.announce === 'function') ctx.announce(statusEl.textContent);
           },
@@ -1618,6 +1672,7 @@
           click: function () {
             if (resumed) return;
             peeled = true;
+            setMpBeat(3);
             revealBox.textContent = '';
             revealBox.hidden = false;
             if (rSyls.length) revealBox.appendChild(el('p', { class: 'mp-rescue-syl', text: 'Syllables: ' + rSyls.join(' \u00b7 ') }));
@@ -1653,6 +1708,7 @@
                         gcDone = true;
                         gcBtns.forEach(function (btnEl, bi) { btnEl.disabled = true; if (bi === oi) btnEl.className = 'mp-choice is-right'; });
                         if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
+                        setMpBeat(4);
                         statusEl.textContent = 'Guided check mastered! Press Resume practice to try a fresh word.';
                         if (sc) sc.morphTransferPending = true;
                       } else {
@@ -1910,6 +1966,20 @@
       card.appendChild(el('div', { class: 'mp-head-row' }, [
         el('span', { class: 'mp-rescue-badge', text: 'Bridge Step-Down Rescue \u00b7 Syllable & Morpheme Reset' }),
       ]));
+      var mpBeatLabels = ['1. Spot anchor word', '2. Peel word parts', '3. Guided check'];
+      var mpBeatNodes = mpBeatLabels.map(function (lbl, bi) {
+        return el('li', { class: 'mp-beat' + (bi === 0 ? ' is-active' : ''), 'data-rescue-beat': String(bi + 1), text: lbl });
+      });
+      var setMpBeat = function (stage) {
+        mpBeatNodes.forEach(function (bn, bi) {
+          var n = bi + 1;
+          var done = n < stage || stage >= 4;
+          var active = n === stage && stage < 4;
+          bn.className = 'mp-beat' + (done ? ' is-done' : (active ? ' is-active' : ''));
+          bn.textContent = (done ? '\u2713 ' : '') + mpBeatLabels[bi];
+        });
+      };
+      card.appendChild(el('ol', { class: 'mp-beat-bar', 'data-rescue-stepper': '1', 'aria-label': '3-step rescue walkthrough' }, mpBeatNodes));
       card.appendChild(el('p', { class: 'mp-sub', text: 'Let us reset with one Zone 1 Bridge anchor word before moving on:' }));
       card.appendChild(el('div', { class: 'mp-word-hero' }, [
         el('span', { class: 'mp-sub', text: 'Bridge anchor:' }),
@@ -1931,6 +2001,7 @@
             peelBtn.disabled = true;
             resumeBtn.disabled = true;
             card.setAttribute('data-rescue-done', 'true');
+            setMpBeat(4);
             statusEl.textContent = 'Bridge anchor reset complete. Continue to the next word.';
             if (typeof ctx.announce === 'function') ctx.announce(statusEl.textContent);
           },
@@ -1945,6 +2016,7 @@
           click: function () {
             if (resumed) return;
             peeled = true;
+            setMpBeat(3);
             revealBox.textContent = '';
             revealBox.hidden = false;
             if (rSyls.length) revealBox.appendChild(el('p', { class: 'mp-rescue-syl', text: 'Syllables: ' + rSyls.join(' \u00b7 ') }));
@@ -1980,6 +2052,7 @@
                         gcDone = true;
                         gcBtns.forEach(function (btnEl, bi) { btnEl.disabled = true; if (bi === oi) btnEl.className = 'mp-choice is-right'; });
                         if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
+                        setMpBeat(4);
                         statusEl.textContent = 'Guided check mastered! Press Resume practice to try a fresh word.';
                         if (sc) sc.morphTransferPending = true;
                       } else {
@@ -2267,6 +2340,20 @@
       card.appendChild(el('div', { class: 'mp-head-row' }, [
         el('span', { class: 'mp-rescue-badge', text: 'Bridge Step-Down Rescue \u00b7 Syllable & Morpheme Reset' }),
       ]));
+      var mpBeatLabels = ['1. Spot anchor word', '2. Peel word parts', '3. Guided check'];
+      var mpBeatNodes = mpBeatLabels.map(function (lbl, bi) {
+        return el('li', { class: 'mp-beat' + (bi === 0 ? ' is-active' : ''), 'data-rescue-beat': String(bi + 1), text: lbl });
+      });
+      var setMpBeat = function (stage) {
+        mpBeatNodes.forEach(function (bn, bi) {
+          var n = bi + 1;
+          var done = n < stage || stage >= 4;
+          var active = n === stage && stage < 4;
+          bn.className = 'mp-beat' + (done ? ' is-done' : (active ? ' is-active' : ''));
+          bn.textContent = (done ? '\u2713 ' : '') + mpBeatLabels[bi];
+        });
+      };
+      card.appendChild(el('ol', { class: 'mp-beat-bar', 'data-rescue-stepper': '1', 'aria-label': '3-step rescue walkthrough' }, mpBeatNodes));
       card.appendChild(el('p', { class: 'mp-sub', text: 'Let us reset with one Zone 1 Bridge anchor word before moving on:' }));
       card.appendChild(el('div', { class: 'mp-word-hero' }, [
         el('span', { class: 'mp-sub', text: 'Bridge anchor:' }),
@@ -2288,6 +2375,7 @@
             peelBtn.disabled = true;
             resumeBtn.disabled = true;
             card.setAttribute('data-rescue-done', 'true');
+            setMpBeat(4);
             statusEl.textContent = 'Bridge anchor reset complete. Continue to the next word.';
             if (typeof ctx.announce === 'function') ctx.announce(statusEl.textContent);
           },
@@ -2302,6 +2390,7 @@
           click: function () {
             if (resumed) return;
             peeled = true;
+            setMpBeat(3);
             revealBox.textContent = '';
             revealBox.hidden = false;
             if (rSyls.length) revealBox.appendChild(el('p', { class: 'mp-rescue-syl', text: 'Syllables: ' + rSyls.join(' \u00b7 ') }));
@@ -2337,6 +2426,7 @@
                         gcDone = true;
                         gcBtns.forEach(function (btnEl, bi) { btnEl.disabled = true; if (bi === oi) btnEl.className = 'mp-choice is-right'; });
                         if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
+                        setMpBeat(4);
                         statusEl.textContent = 'Guided check mastered! Press Resume practice to try a fresh word.';
                         if (sc) sc.morphTransferPending = true;
                       } else {

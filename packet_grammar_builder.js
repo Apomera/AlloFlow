@@ -200,6 +200,14 @@
     '.gr-rescue-cue{margin:0;font-size:.92rem;line-height:1.45}',
     '.gr-rescue-opts{display:grid;gap:8px}',
     '.gr-rescue-status{margin:0;font-size:.92rem;font-weight:700;color:#065f46}',
+    '.gr-beat-bar{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}',
+    '@media (max-width:520px){.gr-beat-bar{grid-template-columns:1fr}}',
+    '.gr-beat{padding:6px 9px;border-radius:10px;border:1.5px solid #99f6e4;background:#ffffff;color:#115e59;font-size:.8rem;font-weight:700;line-height:1.3;transition:background-color .2s ease,border-color .2s ease}',
+    '.gr-beat.is-active{border-color:#1d4ed8;background:#eff6ff;color:#1e3a8a;font-weight:800;box-shadow:0 0 0 2px rgba(29,78,216,.14)}',
+    '.gr-beat.is-done{border-color:#065f46;background:#ecfdf5;color:#065f46}',
+    '.gr-beat-focus{box-shadow:0 0 0 2px #1d4ed8;border-radius:10px}',
+    '.gr-beat-btn{justify-self:start;min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid #0f766e;background:#ffffff;color:#115e59;font:inherit;font-size:.86rem;font-weight:800;cursor:pointer}',
+    '.gr-beat-btn:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
     '.gr-ref-btn{min-height:44px;padding:6px 12px;border:1.5px solid var(--accent);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}',
     '.gr-ref-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}',
     '.gr-ref-btn:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
@@ -612,12 +620,52 @@
       card.appendChild(el('div', { class: 'gr-rescue-head' }, [
         el('span', { class: 'gr-rescue-badge', text: 'Bridge Step-Down Rescue \u00b7 Not Scored' }),
       ]));
+      var grBeatStage = 1;
+      var grBeatLabels = ['1. Compare Draft \u2192 Fixed', '2. Apply Rule Clue', '3. Quick Sanity Check'];
+      var grBeatNodes = grBeatLabels.map(function (lbl, bi) {
+        return el('li', { class: 'gr-beat' + (bi === 0 ? ' is-active' : ''), 'data-rescue-beat': String(bi + 1), text: lbl });
+      });
+      card.appendChild(el('ol', { class: 'gr-beat-bar', 'data-rescue-stepper': '1', 'aria-label': '3-step grammar rescue walkthrough' }, grBeatNodes));
       card.appendChild(el('p', { class: 'gr-rescue-title', text: rb.title || 'Bridge Reset \u00b7 Core Sentence Check' }));
-      card.appendChild(el('p', { class: 'gr-rescue-ex', text: rb.beforeAfter || '' }));
-      if (rb.cue) card.appendChild(el('p', { class: 'gr-rescue-cue', text: rb.cue }));
-      card.appendChild(el('p', { class: 'gr-rescue-cue', text: rb.checkPrompt || 'Quick 2-choice check before resuming:' }));
+      var exBox = el('p', { class: 'gr-rescue-ex gr-beat-focus', text: rb.beforeAfter || '' });
+      card.appendChild(exBox);
+      var cueBox = rb.cue ? el('p', { class: 'gr-rescue-cue', text: rb.cue }) : null;
+      if (cueBox) card.appendChild(cueBox);
+      var promptBox = el('p', { class: 'gr-rescue-cue', text: rb.checkPrompt || 'Quick 2-choice check before resuming:' });
+      var beatBtn = el('button', {
+        type: 'button',
+        class: 'gr-beat-btn',
+        'data-gram-rescue-beat-btn': '1',
+        text: 'Next beat: See syntax clue \u2192',
+        on: {
+          click: function () {
+            if (rescueDone) return;
+            grBeatStage = grBeatStage < 3 ? (grBeatStage + 1) : 1;
+            syncGrBeat();
+          },
+        },
+      });
+      card.appendChild(beatBtn);
+      card.appendChild(promptBox);
       var statusEl = el('p', { class: 'gr-rescue-status', role: 'status', 'aria-live': 'polite', text: '' });
       var optsWrap = el('div', { class: 'gr-rescue-opts', role: 'group', 'aria-label': 'Quick Bridge sanity check' });
+      var syncGrBeat = function () {
+        grBeatNodes.forEach(function (bn, bi) {
+          var n = bi + 1;
+          var done = rescueDone || n < grBeatStage;
+          var active = !rescueDone && n === grBeatStage;
+          bn.className = 'gr-beat' + (done ? ' is-done' : (active ? ' is-active' : ''));
+          bn.textContent = (done ? '\u2713 ' : '') + grBeatLabels[bi];
+        });
+        exBox.className = 'gr-rescue-ex' + (!rescueDone && grBeatStage === 1 ? ' gr-beat-focus' : '');
+        if (cueBox) cueBox.className = 'gr-rescue-cue' + (!rescueDone && grBeatStage === 2 ? ' gr-beat-focus' : '');
+        optsWrap.className = 'gr-rescue-opts' + (!rescueDone && grBeatStage === 3 ? ' gr-beat-focus' : '');
+        if (rescueDone) {
+          beatBtn.hidden = true;
+        } else {
+          beatBtn.textContent = grBeatStage === 1 ? 'Next beat: See syntax clue \u2192' : (grBeatStage === 2 ? 'Next beat: Try sanity check \u2192' : 'Replay from Beat 1');
+        }
+      };
       var rBtns = [];
       rChoices.forEach(function (ch, ci) {
         var b = el('button', {
@@ -636,6 +684,7 @@
                   if (rbi === ci) rbBtn.className = 'gr-choice gr-rescue-opt is-right';
                 });
                 card.setAttribute('data-rescue-done', 'true');
+                if (typeof syncGrBeat === 'function') syncGrBeat();
                 statusEl.textContent = 'Bridge check complete. You are ready to resume practice.';
                 if (typeof ctx.announce === 'function') ctx.announce(statusEl.textContent);
               } else {
@@ -1023,12 +1072,43 @@
       card.appendChild(el('div', { class: 'gr-rescue-head' }, [
         el('span', { class: 'gr-rescue-badge', text: 'Bridge Step-Down Rescue \u00b7 Not Scored' }),
       ]));
+      var grBeatStage = 1;
+      var grBeatLabels = ['1. Compare Draft \u2192 Fixed', '2. Apply Rule Clue', '3. Quick Sanity Check'];
+      var grBeatNodes = grBeatLabels.map(function (lbl, bi) {
+        return el('li', { class: 'gr-beat' + (bi === 0 ? ' is-active' : ''), 'data-rescue-beat': String(bi + 1), text: lbl });
+      });
+      card.appendChild(el('ol', { class: 'gr-beat-bar', 'data-rescue-stepper': '1', 'aria-label': '3-step grammar rescue walkthrough' }, grBeatNodes));
       card.appendChild(el('p', { class: 'gr-rescue-title', text: rb.title || 'Bridge Reset \u00b7 Complete Clause Check' }));
-      card.appendChild(el('p', { class: 'gr-rescue-ex', text: rb.beforeAfter || '' }));
-      if (rb.cue) card.appendChild(el('p', { class: 'gr-rescue-cue', text: rb.cue }));
-      card.appendChild(el('p', { class: 'gr-rescue-cue', text: rb.checkPrompt || 'Quick 2-choice check before resuming:' }));
+      var exBox = el('p', { class: 'gr-rescue-ex gr-beat-focus', text: rb.beforeAfter || '' });
+      card.appendChild(exBox);
+      var cueBox = rb.cue ? el('p', { class: 'gr-rescue-cue', text: rb.cue }) : null;
+      if (cueBox) card.appendChild(cueBox);
+      var promptBox = el('p', { class: 'gr-rescue-cue', text: rb.checkPrompt || 'Quick 2-choice check before resuming:' });
+      var beatBtn = el('button', {
+        type: 'button',
+        class: 'gr-beat-btn',
+        'data-gram-rescue-beat-btn': '1',
+        text: 'Next beat: See syntax clue \u2192',
+        on: { click: function () { if (rescueDone) return; grBeatStage = grBeatStage < 3 ? (grBeatStage + 1) : 1; syncGrBeat(); } },
+      });
+      card.appendChild(beatBtn);
+      card.appendChild(promptBox);
       var statusEl = el('p', { class: 'gr-rescue-status', role: 'status', 'aria-live': 'polite', text: '' });
       var optsWrap = el('div', { class: 'gr-rescue-opts', role: 'group', 'aria-label': 'Quick Bridge sanity check' });
+      var syncGrBeat = function () {
+        grBeatNodes.forEach(function (bn, bi) {
+          var n = bi + 1;
+          var done = rescueDone || n < grBeatStage;
+          var active = !rescueDone && n === grBeatStage;
+          bn.className = 'gr-beat' + (done ? ' is-done' : (active ? ' is-active' : ''));
+          bn.textContent = (done ? '\u2713 ' : '') + grBeatLabels[bi];
+        });
+        exBox.className = 'gr-rescue-ex' + (!rescueDone && grBeatStage === 1 ? ' gr-beat-focus' : '');
+        if (cueBox) cueBox.className = 'gr-rescue-cue' + (!rescueDone && grBeatStage === 2 ? ' gr-beat-focus' : '');
+        optsWrap.className = 'gr-rescue-opts' + (!rescueDone && grBeatStage === 3 ? ' gr-beat-focus' : '');
+        if (rescueDone) beatBtn.hidden = true;
+        else beatBtn.textContent = grBeatStage === 1 ? 'Next beat: See syntax clue \u2192' : (grBeatStage === 2 ? 'Next beat: Try sanity check \u2192' : 'Replay from Beat 1');
+      };
       var rBtns = [];
       rChoices.forEach(function (ch, ci) {
         var b = el('button', {
@@ -1047,6 +1127,7 @@
                   if (rbi === ci) rbBtn.className = 'gr-choice gr-rescue-opt is-right';
                 });
                 card.setAttribute('data-rescue-done', 'true');
+                if (typeof syncGrBeat === 'function') syncGrBeat();
                 statusEl.textContent = 'Bridge check complete. You are ready to resume practice.';
                 if (typeof ctx.announce === 'function') ctx.announce(statusEl.textContent);
               } else {
@@ -1308,12 +1389,43 @@
       card.appendChild(el('div', { class: 'gr-rescue-head' }, [
         el('span', { class: 'gr-rescue-badge', text: 'Bridge Step-Down Rescue \u00b7 Not Scored' }),
       ]));
+      var grBeatStage = 1;
+      var grBeatLabels = ['1. Compare Draft \u2192 Fixed', '2. Apply Rule Clue', '3. Quick Sanity Check'];
+      var grBeatNodes = grBeatLabels.map(function (lbl, bi) {
+        return el('li', { class: 'gr-beat' + (bi === 0 ? ' is-active' : ''), 'data-rescue-beat': String(bi + 1), text: lbl });
+      });
+      card.appendChild(el('ol', { class: 'gr-beat-bar', 'data-rescue-stepper': '1', 'aria-label': '3-step grammar rescue walkthrough' }, grBeatNodes));
       card.appendChild(el('p', { class: 'gr-rescue-title', text: rb.title || 'Bridge Reset \u00b7 Adverb & Verb Check' }));
-      card.appendChild(el('p', { class: 'gr-rescue-ex', text: rb.beforeAfter || '' }));
-      if (rb.cue) card.appendChild(el('p', { class: 'gr-rescue-cue', text: rb.cue }));
-      card.appendChild(el('p', { class: 'gr-rescue-cue', text: rb.checkPrompt || 'Quick 2-choice check before resuming:' }));
+      var exBox = el('p', { class: 'gr-rescue-ex gr-beat-focus', text: rb.beforeAfter || '' });
+      card.appendChild(exBox);
+      var cueBox = rb.cue ? el('p', { class: 'gr-rescue-cue', text: rb.cue }) : null;
+      if (cueBox) card.appendChild(cueBox);
+      var promptBox = el('p', { class: 'gr-rescue-cue', text: rb.checkPrompt || 'Quick 2-choice check before resuming:' });
+      var beatBtn = el('button', {
+        type: 'button',
+        class: 'gr-beat-btn',
+        'data-gram-rescue-beat-btn': '1',
+        text: 'Next beat: See syntax clue \u2192',
+        on: { click: function () { if (rescueDone) return; grBeatStage = grBeatStage < 3 ? (grBeatStage + 1) : 1; syncGrBeat(); } },
+      });
+      card.appendChild(beatBtn);
+      card.appendChild(promptBox);
       var statusEl = el('p', { class: 'gr-rescue-status', role: 'status', 'aria-live': 'polite', text: '' });
       var optsWrap = el('div', { class: 'gr-rescue-opts', role: 'group', 'aria-label': 'Quick Bridge sanity check' });
+      var syncGrBeat = function () {
+        grBeatNodes.forEach(function (bn, bi) {
+          var n = bi + 1;
+          var done = rescueDone || n < grBeatStage;
+          var active = !rescueDone && n === grBeatStage;
+          bn.className = 'gr-beat' + (done ? ' is-done' : (active ? ' is-active' : ''));
+          bn.textContent = (done ? '\u2713 ' : '') + grBeatLabels[bi];
+        });
+        exBox.className = 'gr-rescue-ex' + (!rescueDone && grBeatStage === 1 ? ' gr-beat-focus' : '');
+        if (cueBox) cueBox.className = 'gr-rescue-cue' + (!rescueDone && grBeatStage === 2 ? ' gr-beat-focus' : '');
+        optsWrap.className = 'gr-rescue-opts' + (!rescueDone && grBeatStage === 3 ? ' gr-beat-focus' : '');
+        if (rescueDone) beatBtn.hidden = true;
+        else beatBtn.textContent = grBeatStage === 1 ? 'Next beat: See syntax clue \u2192' : (grBeatStage === 2 ? 'Next beat: Try sanity check \u2192' : 'Replay from Beat 1');
+      };
       var rBtns = [];
       rChoices.forEach(function (chOpt, ci) {
         var b = el('button', {
@@ -1332,6 +1444,7 @@
                   if (rbi === ci) rbBtn.className = 'gr-choice gr-rescue-opt is-right';
                 });
                 card.setAttribute('data-rescue-done', 'true');
+                if (typeof syncGrBeat === 'function') syncGrBeat();
                 statusEl.textContent = 'Bridge check complete. You are ready to resume practice.';
                 if (typeof ctx.announce === 'function') ctx.announce(statusEl.textContent);
               } else {
@@ -1555,12 +1668,43 @@
       card.appendChild(el('div', { class: 'gr-rescue-head' }, [
         el('span', { class: 'gr-rescue-badge', text: 'Bridge Step-Down Rescue \u00b7 Not Scored' }),
       ]));
+      var grBeatStage = 1;
+      var grBeatLabels = ['1. Compare Draft \u2192 Fixed', '2. Apply Rule Clue', '3. Quick Sanity Check'];
+      var grBeatNodes = grBeatLabels.map(function (lbl, bi) {
+        return el('li', { class: 'gr-beat' + (bi === 0 ? ' is-active' : ''), 'data-rescue-beat': String(bi + 1), text: lbl });
+      });
+      card.appendChild(el('ol', { class: 'gr-beat-bar', 'data-rescue-stepper': '1', 'aria-label': '3-step grammar rescue walkthrough' }, grBeatNodes));
       card.appendChild(el('p', { class: 'gr-rescue-title', text: rb.title || 'Bridge Reset \u00b7 Consistent Verb Tense' }));
-      card.appendChild(el('p', { class: 'gr-rescue-ex', text: rb.beforeAfter || '' }));
-      if (rb.cue) card.appendChild(el('p', { class: 'gr-rescue-cue', text: rb.cue }));
-      card.appendChild(el('p', { class: 'gr-rescue-cue', text: rb.checkPrompt || 'Quick 2-choice check before resuming:' }));
+      var exBox = el('p', { class: 'gr-rescue-ex gr-beat-focus', text: rb.beforeAfter || '' });
+      card.appendChild(exBox);
+      var cueBox = rb.cue ? el('p', { class: 'gr-rescue-cue', text: rb.cue }) : null;
+      if (cueBox) card.appendChild(cueBox);
+      var promptBox = el('p', { class: 'gr-rescue-cue', text: rb.checkPrompt || 'Quick 2-choice check before resuming:' });
+      var beatBtn = el('button', {
+        type: 'button',
+        class: 'gr-beat-btn',
+        'data-gram-rescue-beat-btn': '1',
+        text: 'Next beat: See syntax clue \u2192',
+        on: { click: function () { if (rescueDone) return; grBeatStage = grBeatStage < 3 ? (grBeatStage + 1) : 1; syncGrBeat(); } },
+      });
+      card.appendChild(beatBtn);
+      card.appendChild(promptBox);
       var statusEl = el('p', { class: 'gr-rescue-status', role: 'status', 'aria-live': 'polite', text: '' });
       var optsWrap = el('div', { class: 'gr-rescue-opts', role: 'group', 'aria-label': 'Quick Bridge sanity check' });
+      var syncGrBeat = function () {
+        grBeatNodes.forEach(function (bn, bi) {
+          var n = bi + 1;
+          var done = rescueDone || n < grBeatStage;
+          var active = !rescueDone && n === grBeatStage;
+          bn.className = 'gr-beat' + (done ? ' is-done' : (active ? ' is-active' : ''));
+          bn.textContent = (done ? '\u2713 ' : '') + grBeatLabels[bi];
+        });
+        exBox.className = 'gr-rescue-ex' + (!rescueDone && grBeatStage === 1 ? ' gr-beat-focus' : '');
+        if (cueBox) cueBox.className = 'gr-rescue-cue' + (!rescueDone && grBeatStage === 2 ? ' gr-beat-focus' : '');
+        optsWrap.className = 'gr-rescue-opts' + (!rescueDone && grBeatStage === 3 ? ' gr-beat-focus' : '');
+        if (rescueDone) beatBtn.hidden = true;
+        else beatBtn.textContent = grBeatStage === 1 ? 'Next beat: See syntax clue \u2192' : (grBeatStage === 2 ? 'Next beat: Try sanity check \u2192' : 'Replay from Beat 1');
+      };
       var rBtns = [];
       rChoices.forEach(function (chOpt, ci) {
         var b = el('button', {
@@ -1579,6 +1723,7 @@
                   if (rbi === ci) rbBtn.className = 'gr-choice gr-rescue-opt is-right';
                 });
                 card.setAttribute('data-rescue-done', 'true');
+                if (typeof syncGrBeat === 'function') syncGrBeat();
                 statusEl.textContent = 'Bridge check complete. You are ready to resume practice.';
                 if (typeof ctx.announce === 'function') ctx.announce(statusEl.textContent);
               } else {
@@ -1725,17 +1870,30 @@
       head.appendChild(punctBtn);
       wrap._punctTestDrawer = punctDrawer;
     }
-    if (typeof ctx.deviceVoice === 'function' && !isCheck) {
+    var paraKeys = (item.paraAudioKeys && typeof item.paraAudioKeys === 'object') ? item.paraAudioKeys : null;
+    var hasParaDraft = !!(!isCheck && paraKeys && paraKeys.draft && typeof ctx.play === 'function');
+    if ((hasParaDraft || typeof ctx.deviceVoice === 'function') && !isCheck) {
+      var speakDraftFallback = function () {
+        if (typeof ctx.deviceVoice !== 'function') return;
+        var v = ctx.deviceVoice('en-US');
+        var spoken = Array.isArray(item.sentences) && item.sentences.length ? item.sentences.join(' ') : segs.join(' ');
+        if (v && typeof v.speak === 'function') v.speak(spoken);
+      };
       head.appendChild(el('button', {
         type: 'button',
         class: 'gr-hear',
+        'data-gram-hear-para': '',
         text: '\u25B6 Hear paragraph',
         on: {
           click: function () {
             ctx.support('readAloud');
-            var v = ctx.deviceVoice('en-US');
-            var spoken = Array.isArray(item.sentences) && item.sentences.length ? item.sentences.join(' ') : segs.join(' ');
-            if (v && typeof v.speak === 'function') v.speak(spoken);
+            if (hasParaDraft) {
+              Promise.resolve(ctx.play(paraKeys.draft)).then(function (ok) {
+                if (!ok) speakDraftFallback();
+              }).catch(function () { speakDraftFallback(); });
+              return;
+            }
+            speakDraftFallback();
           },
         },
       }));
@@ -1796,7 +1954,8 @@
     if (!isCheck) {
       livePreviewBody = el('p', { class: 'gr-rule-body', 'data-gram-para-preview-text': '' });
       var liveHeadKids = [el('span', { class: 'gr-live-title', text: 'Live Repaired Paragraph Preview (Practice Only)' })];
-      if (typeof ctx.deviceVoice === 'function') {
+      var hasParaRepaired = !!(paraKeys && paraKeys.repaired && typeof ctx.play === 'function');
+      if (hasParaRepaired || typeof ctx.deviceVoice === 'function') {
         liveHeadKids.push(el('button', {
           type: 'button',
           class: 'gr-ref-btn',
@@ -1805,8 +1964,20 @@
           on: {
             click: function () {
               if (typeof ctx.support === 'function') ctx.support('readAloud');
-              var v = ctx.deviceVoice('en-US');
-              if (v && typeof v.speak === 'function') v.speak(liveRepairedText || segs.join(' '));
+              var normText = function (t) { return String(t || '').replace(/\s+/g, ' ').replace(/\s+([,.;:?!])/g, '$1').trim(); };
+              var curRep = normText(liveRepairedText || segs.join(' '));
+              var speakRepFallback = function () {
+                if (typeof ctx.deviceVoice !== 'function') return;
+                var v = ctx.deviceVoice('en-US');
+                if (v && typeof v.speak === 'function') v.speak(curRep);
+              };
+              if (hasParaRepaired && paraKeys.repairedText && curRep === normText(paraKeys.repairedText)) {
+                Promise.resolve(ctx.play(paraKeys.repaired)).then(function (ok) {
+                  if (!ok) speakRepFallback();
+                }).catch(function () { speakRepFallback(); });
+                return;
+              }
+              speakRepFallback();
             },
           },
         }));
@@ -1969,12 +2140,43 @@
       card.appendChild(el('div', { class: 'gr-rescue-head' }, [
         el('span', { class: 'gr-rescue-badge', text: 'Bridge Step-Down Rescue \u00b7 Not Scored' }),
       ]));
+      var grBeatStage = 1;
+      var grBeatLabels = ['1. Compare Draft \u2192 Fixed', '2. Apply Rule Clue', '3. Quick Sanity Check'];
+      var grBeatNodes = grBeatLabels.map(function (lbl, bi) {
+        return el('li', { class: 'gr-beat' + (bi === 0 ? ' is-active' : ''), 'data-rescue-beat': String(bi + 1), text: lbl });
+      });
+      card.appendChild(el('ol', { class: 'gr-beat-bar', 'data-rescue-stepper': '1', 'aria-label': '3-step grammar rescue walkthrough' }, grBeatNodes));
       card.appendChild(el('p', { class: 'gr-rescue-title', text: rb.title || 'Bridge Reset \u00b7 Sentence Boundary Check' }));
-      card.appendChild(el('p', { class: 'gr-rescue-ex', text: rb.beforeAfter || '' }));
-      if (rb.cue) card.appendChild(el('p', { class: 'gr-rescue-cue', text: rb.cue }));
-      card.appendChild(el('p', { class: 'gr-rescue-cue', text: rb.checkPrompt || 'Quick 2-choice check before resuming:' }));
+      var exBox = el('p', { class: 'gr-rescue-ex gr-beat-focus', text: rb.beforeAfter || '' });
+      card.appendChild(exBox);
+      var cueBox = rb.cue ? el('p', { class: 'gr-rescue-cue', text: rb.cue }) : null;
+      if (cueBox) card.appendChild(cueBox);
+      var promptBox = el('p', { class: 'gr-rescue-cue', text: rb.checkPrompt || 'Quick 2-choice check before resuming:' });
+      var beatBtn = el('button', {
+        type: 'button',
+        class: 'gr-beat-btn',
+        'data-gram-rescue-beat-btn': '1',
+        text: 'Next beat: See syntax clue \u2192',
+        on: { click: function () { if (rescueDone) return; grBeatStage = grBeatStage < 3 ? (grBeatStage + 1) : 1; syncGrBeat(); } },
+      });
+      card.appendChild(beatBtn);
+      card.appendChild(promptBox);
       var statusEl = el('p', { class: 'gr-rescue-status', role: 'status', 'aria-live': 'polite', text: '' });
       var optsWrap = el('div', { class: 'gr-rescue-opts', role: 'group', 'aria-label': 'Quick Bridge sanity check' });
+      var syncGrBeat = function () {
+        grBeatNodes.forEach(function (bn, bi) {
+          var n = bi + 1;
+          var done = rescueDone || n < grBeatStage;
+          var active = !rescueDone && n === grBeatStage;
+          bn.className = 'gr-beat' + (done ? ' is-done' : (active ? ' is-active' : ''));
+          bn.textContent = (done ? '\u2713 ' : '') + grBeatLabels[bi];
+        });
+        exBox.className = 'gr-rescue-ex' + (!rescueDone && grBeatStage === 1 ? ' gr-beat-focus' : '');
+        if (cueBox) cueBox.className = 'gr-rescue-cue' + (!rescueDone && grBeatStage === 2 ? ' gr-beat-focus' : '');
+        optsWrap.className = 'gr-rescue-opts' + (!rescueDone && grBeatStage === 3 ? ' gr-beat-focus' : '');
+        if (rescueDone) beatBtn.hidden = true;
+        else beatBtn.textContent = grBeatStage === 1 ? 'Next beat: See syntax clue \u2192' : (grBeatStage === 2 ? 'Next beat: Try sanity check \u2192' : 'Replay from Beat 1');
+      };
       var rBtns = [];
       rChoices.forEach(function (chOpt, ci) {
         var b = el('button', {
@@ -1993,6 +2195,7 @@
                   if (rbi === ci) rbBtn.className = 'gr-choice gr-rescue-opt is-right';
                 });
                 card.setAttribute('data-rescue-done', 'true');
+                if (typeof syncGrBeat === 'function') syncGrBeat();
                 statusEl.textContent = 'Bridge check complete. You are ready to resume practice.';
                 if (typeof ctx.announce === 'function') ctx.announce(statusEl.textContent);
               } else {
@@ -2386,12 +2589,43 @@
       card.appendChild(el('div', { class: 'gr-rescue-head' }, [
         el('span', { class: 'gr-rescue-badge', text: 'Bridge Step-Down Rescue \u00b7 Not Scored' }),
       ]));
+      var grBeatStage = 1;
+      var grBeatLabels = ['1. Compare Draft \u2192 Fixed', '2. Apply Rule Clue', '3. Quick Sanity Check'];
+      var grBeatNodes = grBeatLabels.map(function (lbl, bi) {
+        return el('li', { class: 'gr-beat' + (bi === 0 ? ' is-active' : ''), 'data-rescue-beat': String(bi + 1), text: lbl });
+      });
+      card.appendChild(el('ol', { class: 'gr-beat-bar', 'data-rescue-stepper': '1', 'aria-label': '3-step grammar rescue walkthrough' }, grBeatNodes));
       card.appendChild(el('p', { class: 'gr-rescue-title', text: rb.title || 'Bridge Reset \u00b7 Subject vs. Dependent Clause' }));
-      card.appendChild(el('p', { class: 'gr-rescue-ex', text: rb.beforeAfter || '' }));
-      if (rb.cue) card.appendChild(el('p', { class: 'gr-rescue-cue', text: rb.cue }));
-      card.appendChild(el('p', { class: 'gr-rescue-cue', text: rb.checkPrompt || 'Quick 2-choice check before resuming:' }));
+      var exBox = el('p', { class: 'gr-rescue-ex gr-beat-focus', text: rb.beforeAfter || '' });
+      card.appendChild(exBox);
+      var cueBox = rb.cue ? el('p', { class: 'gr-rescue-cue', text: rb.cue }) : null;
+      if (cueBox) card.appendChild(cueBox);
+      var promptBox = el('p', { class: 'gr-rescue-cue', text: rb.checkPrompt || 'Quick 2-choice check before resuming:' });
+      var beatBtn = el('button', {
+        type: 'button',
+        class: 'gr-beat-btn',
+        'data-gram-rescue-beat-btn': '1',
+        text: 'Next beat: See syntax clue \u2192',
+        on: { click: function () { if (rescueDone) return; grBeatStage = grBeatStage < 3 ? (grBeatStage + 1) : 1; syncGrBeat(); } },
+      });
+      card.appendChild(beatBtn);
+      card.appendChild(promptBox);
       var statusEl = el('p', { class: 'gr-rescue-status', role: 'status', 'aria-live': 'polite', text: '' });
       var optsWrap = el('div', { class: 'gr-rescue-opts', role: 'group', 'aria-label': 'Quick Bridge sanity check' });
+      var syncGrBeat = function () {
+        grBeatNodes.forEach(function (bn, bi) {
+          var n = bi + 1;
+          var done = rescueDone || n < grBeatStage;
+          var active = !rescueDone && n === grBeatStage;
+          bn.className = 'gr-beat' + (done ? ' is-done' : (active ? ' is-active' : ''));
+          bn.textContent = (done ? '\u2713 ' : '') + grBeatLabels[bi];
+        });
+        exBox.className = 'gr-rescue-ex' + (!rescueDone && grBeatStage === 1 ? ' gr-beat-focus' : '');
+        if (cueBox) cueBox.className = 'gr-rescue-cue' + (!rescueDone && grBeatStage === 2 ? ' gr-beat-focus' : '');
+        optsWrap.className = 'gr-rescue-opts' + (!rescueDone && grBeatStage === 3 ? ' gr-beat-focus' : '');
+        if (rescueDone) beatBtn.hidden = true;
+        else beatBtn.textContent = grBeatStage === 1 ? 'Next beat: See syntax clue \u2192' : (grBeatStage === 2 ? 'Next beat: Try sanity check \u2192' : 'Replay from Beat 1');
+      };
       var rBtns = [];
       rChoices.forEach(function (chOpt, ci) {
         var b = el('button', {
@@ -2410,6 +2644,7 @@
                   if (rbi === ci) rbBtn.className = 'gr-choice gr-rescue-opt is-right';
                 });
                 card.setAttribute('data-rescue-done', 'true');
+                if (typeof syncGrBeat === 'function') syncGrBeat();
                 statusEl.textContent = 'Bridge check complete. You are ready to resume practice.';
                 if (typeof ctx.announce === 'function') ctx.announce(statusEl.textContent);
               } else {
@@ -2910,8 +3145,34 @@
         items: [modelItem],
       });
     }
+    var rawParaAudio = null;
+    if (!isCheck && opts.readAloud !== false && opts.paraAudio !== null && opts.paraAudio !== false && opts.modelAudio !== null && opts.modelAudio !== false) {
+      if (opts.paraAudio && typeof opts.paraAudio === 'object') rawParaAudio = opts.paraAudio;
+      else if (root && root.AlloGramModelAudio && root.AlloGramModelAudio.paragraphs && !opts.customText) rawParaAudio = root.AlloGramModelAudio.paragraphs;
+    }
+    var peUriRe = /^data:audio\/(mpeg|mp3|ogg|wav|webm);base64,[A-Za-z0-9+/=]{40,}$/;
     chosen.forEach(function (it, idx) {
       var builtItem = compileItem(it, unit.skillLabel || unit.title, unit.id, idx, wantStepDown);
+      if (rawParaAudio && builtItem.activity === 'gram_paragraph_edit' && builtItem.item && builtItem.item.id) {
+        var peRec = rawParaAudio[builtItem.item.id];
+        if (peRec && typeof peRec === 'object') {
+          var pKeys = {};
+          if (typeof peRec.draft === 'string' && peUriRe.test(peRec.draft)) {
+            if (!modelAudioMap) modelAudioMap = {};
+            var dk = 'gram_pe_draft_' + builtItem.item.id;
+            modelAudioMap[dk] = peRec.draft;
+            pKeys.draft = dk;
+          }
+          if (typeof peRec.repaired === 'string' && peUriRe.test(peRec.repaired)) {
+            if (!modelAudioMap) modelAudioMap = {};
+            var rk = 'gram_pe_repaired_' + builtItem.item.id;
+            modelAudioMap[rk] = peRec.repaired;
+            pKeys.repaired = rk;
+            if (typeof peRec.repairedText === 'string') pKeys.repairedText = peRec.repairedText;
+          }
+          if (pKeys.draft || pKeys.repaired) builtItem.item.paraAudioKeys = pKeys;
+        }
+      }
       var prev = blocks[blocks.length - 1];
       if (prev && prev.activity === builtItem.activity) {
         prev.items.push(builtItem.item);
