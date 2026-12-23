@@ -168,7 +168,7 @@ describe('role-first launch pathways', () => {
   it.each([
     ['guided', 'off', 'Teacher - Guided Mode'],
     ['guided', 'on', 'Teacher - Lesson Map'],
-    ['full', 'on', 'Teacher - Full AlloFlow'],
+    ['full', 'on', 'Teacher - Full Workspace'],
   ])('names the resume workspace %s with the Lesson Map %s as "%s"', (workspace, lessonMap, label) => {
     localStorage.setItem('alloflow_lesson_map_mode', lessonMap);
     const b = mount({ resumeWorkspace: { role: 'teacher', workspace }, onResumeWorkspace: vi.fn() });

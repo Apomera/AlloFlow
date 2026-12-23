@@ -7108,7 +7108,7 @@
           }
         },
           h('div', { className: 'flex items-start gap-3', style: { minWidth: 0, flex: '1 1 200px' } },
-            h('button', {
+            (!(ctx && ctx.hostOwnsBack) ? (h('button', {
               type: 'button',
               onClick: function() {
                 // Only the tool closes: the Lab has one tab ('explore'), and 'tools' blanked it.
@@ -7119,7 +7119,7 @@
                 ? { background: '#000000', color: '#ffff00', border: '1px solid #ffff00', minHeight: 44 }
                 : { background: 'rgba(15,23,42,0.46)', color: '#ffffff', border: '1px solid rgba(199,210,254,0.38)', minHeight: 44 },
               'aria-label': t('stem.ratios.back_to_stem_tools', "Back to STEM tools")
-            }, t('stem.ratios.back', "← Back")),
+            }, t('stem.ratios.back', "← Back"))) : null),
             ratioEmblem,
             h('div', { style: { minWidth: 0 } },
               h('div', { className: 'flex flex-wrap items-center gap-1.5 mb-1' },

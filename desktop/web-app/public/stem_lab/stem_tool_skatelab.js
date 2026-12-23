@@ -13756,12 +13756,12 @@ window.StemLab = window.StemLab || {
       },
         h('header', { className: 'sk-header' },
           h('div', { className: 'sk-heading' },
-            h('button', {
+            (!(ctx && ctx.hostOwnsBack) ? (h('button', {
               type: 'button',
               className: 'sk-back',
               onClick: function() { if (typeof setStemLabTool === 'function') setStemLabTool(null); },
               'aria-label': __alloT('stem.skatelab.back_to_stem_lab', 'Back to STEAM Lab')
-            }, '←'),
+            }, '←')) : null),
             skEmblemSvg,
             h('div', { style: { minWidth: 0 } },
               h('span', { className: 'sk-hero-badge' }, __alloT('stem.skatelab.hero_badge', 'Physics · Energy, Forces & Motion Workbench')),

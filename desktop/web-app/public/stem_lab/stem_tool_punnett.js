@@ -4771,12 +4771,12 @@ window.StemLab = window.StemLab || {
             h('div', { 'data-punnett-content': 'true' },
             // ── Compact lab header ──
             h('header', { className: 'punnett-topbar', 'data-punnett-command': 'true', 'data-punnett-shell': 'header' },
-              h('button', {
+              (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                 type: 'button',
                 onClick: function() { setStemLabTool(null); },
                 className: 'punnett-control border border-slate-200 bg-white text-slate-700',
                 'aria-label': __alloT('stem.punnett.a11y_back_to_stem_tools', 'Back to STEM tools')
-              }, h(ArrowLeft, { size: 18, 'aria-hidden': 'true' })),
+              }, h(ArrowLeft, { size: 18, 'aria-hidden': 'true' }))) : null),
               h('div', { className: 'flex items-center gap-2.5 min-w-0' },
                 // Bespoke Molecular Genetics DNA Double-Helix Emblem SVG
                 h('svg', {

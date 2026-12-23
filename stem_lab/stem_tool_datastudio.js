@@ -2836,12 +2836,12 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
             if (_plotter && typeof _plotter.render === 'function') {
               return React.createElement("div", { className: "p-4" },
                 React.createElement("div", { className: "flex items-center gap-2 flex-wrap mb-3" },
-                  !isEmbedded && React.createElement("button", {
+                  !isEmbedded && (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", {
                     type: "button",
                     onClick: function () { setStemLabTool(null); },
                     className: "px-3 py-1.5 rounded-lg text-xs font-bold border bg-white text-slate-700 border-slate-300 hover:bg-slate-50",
                     "aria-label": t('stem.datastudio.back', 'Back')
-                  }, t('stem.datastudio.back_2', '← Back')),
+                  }, t('stem.datastudio.back_2', '← Back'))) : null),
                   makeModeSwitcher(false)
                 ),
                 particleHandoffBanner,
@@ -3420,13 +3420,13 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                     })
                   ),
 
-                  !isEmbedded && React.createElement("button", {
+                  !isEmbedded && (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", {
                     type: "button",
                     "aria-label": t('stem.datastudio.back', "Back"),
                     onClick: function () { setStemLabTool(null); },
                     className: "px-3 py-2 rounded-xl text-xs font-bold",
                     style: { minHeight: 44, background: isContrast ? '#000000' : 'rgba(255,255,255,0.14)', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(255,255,255,0.34)'), color: isContrast ? '#ffff00' : '#ffffff' }
-                  }, t('stem.datastudio.back_2', "← Back"))
+                  }, t('stem.datastudio.back_2', "← Back"))) : null)
 
                 )
 

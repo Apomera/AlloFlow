@@ -9061,7 +9061,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
           // Acoustic & Rhetoric Studio Hero Header
           h('div', { className: 'oratory-hero rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap' },
             h('div', { className: 'flex items-center gap-3 min-w-0 flex-1' },
-              !isEmbedded && h('button', {
+              !isEmbedded && (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                 type: 'button',
                 className: 'px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1 focus:outline-none focus:ring-2 focus:ring-violet-300',
                 style: { background: 'rgba(15,23,42,0.55)', borderColor: 'rgba(196,181,253,0.45)', color: '#f8fafc' },
@@ -9072,7 +9072,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
                 'aria-label': t('stem.oratory.go_back_to_stem_lab_tool_list', 'Go back to STEAM Lab tool list')
               },
                 ArrowLeft && h(ArrowLeft, { size: 14 }),
-                t('stem.oratory.back_3', 'Back')),
+                t('stem.oratory.back_3', 'Back'))) : null),
               renderOratoryEmblem(h),
               h('div', { className: 'min-w-0' },
                 h('div', { className: 'flex items-center gap-2 flex-wrap' },

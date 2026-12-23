@@ -6822,13 +6822,13 @@ window.StemLab = window.StemLab || {
         selectSubtool(nextTool.id);
       }
 
-      var backBtn = h('button', Object.assign({
+      var backBtn = (!(ctx && ctx.hostOwnsBack) ? (h('button', Object.assign({
         type: 'button',
         onClick: function() { setStemLabTool(null); if (announceToSR) announceToSR(__alloT('stem.semiconductor.sr_returned_to_steam_lab_tools', 'Returned to STEAM Lab tools')); },
         className: 'semi-action semi-back-inline flex items-center gap-1 rounded-lg border border-slate-600 bg-slate-900/80 px-2.5 py-1.5 text-xs font-bold text-slate-100 hover:border-cyan-400 hover:bg-slate-800 hover:text-white transition-colors'
       }, a11yClick ? a11yClick(function() { setStemLabTool(null); }) : {}),
         h(ArrowLeft, { size: 14 }), t('stem.semiconductor.back_to_stem_lab', ' Back to STEAM Lab')
-      );
+      )) : null);
 
       var semiconductorTabKeyDown = function(e, index) {
         var nextIndex = -1;

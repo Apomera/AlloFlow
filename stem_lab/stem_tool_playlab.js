@@ -5940,12 +5940,12 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
         h('div', { className: 'playlab-hero-deck' + (isSoccer ? ' is-soccer' : ''), 'data-playlab-hero': 'true' },
           h('div', { className: 'playlab-hero-row' },
             h('div', { className: 'playlab-hero-main' },
-              ArrowLeft && h('button', {
+              ArrowLeft && (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                 type: 'button',
                 onClick: function() { setStemLabTool && setStemLabTool(null); },
                 'data-pl-focusable': 'true', 'aria-label': __alloT('stem.playlab.back_to_stem_lab', 'Back to STEAM Lab'),
                 style: playLabSecondaryButtonStyle({ padding: '6px 10px', minHeight: 44 })
-              }, __alloT('stem.playlab.back', '← Back')),
+              }, __alloT('stem.playlab.back', '← Back'))) : null),
               h('svg', { width: 46, height: 46, viewBox: '0 0 64 64', style: { flexShrink: 0 }, 'aria-hidden': 'true', focusable: 'false' },
                 !ctx.isContrast && h('defs', null,
                   h('radialGradient', { id: 'pl-hero-emblem-bg', cx: '35%', cy: '30%', r: '72%' },

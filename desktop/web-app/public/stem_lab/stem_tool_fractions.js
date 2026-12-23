@@ -14939,7 +14939,7 @@ window.StemLab = window.StemLab || {
       h('header', { className: 'frac-hero-deck' },
         h('div', { className: 'flex flex-wrap items-start justify-between gap-3' },
           h('div', { className: 'flex items-start gap-3 min-w-0 flex-1' },
-            h('button', { type: 'button', onClick: function() { if (window._fracKbHandler) { window.removeEventListener('keydown', window._fracKbHandler); window._fracKbHandler = null; } setStemLabTool(null); }, className: 'frac-hero-back', 'aria-label': __alloT('stem.fractions.back', 'Back') }, h(ArrowLeft, { size: 18 })),
+            (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', onClick: function() { if (window._fracKbHandler) { window.removeEventListener('keydown', window._fracKbHandler); window._fracKbHandler = null; } setStemLabTool(null); }, className: 'frac-hero-back', 'aria-label': __alloT('stem.fractions.back', 'Back') }, h(ArrowLeft, { size: 18 }))) : null),
             fracEmblemSvg,
             h('div', { className: 'min-w-0' },
               h('h2', { className: 'text-xl font-black tracking-tight mt-0.5' }, __alloT('stem.fractions.fraction_lab', '\uD83C\uDF55 Fraction Lab'))

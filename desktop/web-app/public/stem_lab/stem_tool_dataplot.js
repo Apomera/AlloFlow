@@ -5286,7 +5286,7 @@ window.StemLab = window.StemLab || {
             : { backgroundColor: '#0f2942', backgroundImage: 'linear-gradient(135deg, #0b192c 0%, #114155 55%, #0f4c5c 100%)', color: '#ffffff', border: '1px solid rgba(94, 234, 212, 0.32)' }
         },
           h('div', { className: 'flex items-center gap-3 flex-wrap' },
-            !embedded && typeof setStemLabTool === 'function' && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'p-2 rounded-lg transition', style: { minHeight: 44, minWidth: 44, backgroundColor: isContrast ? '#000000' : 'rgba(255,255,255,0.12)', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(255,255,255,0.28)'), color: '#ffffff' }, 'aria-label': t('stem.dataplot.back', 'Back') }, ArrowLeft ? h(ArrowLeft, { size: 18 }) : '←'),
+            !embedded && !(ctx && ctx.hostOwnsBack) && typeof setStemLabTool === 'function' && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'p-2 rounded-lg transition', style: { minHeight: 44, minWidth: 44, backgroundColor: isContrast ? '#000000' : 'rgba(255,255,255,0.12)', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(255,255,255,0.28)'), color: '#ffffff' }, 'aria-label': t('stem.dataplot.back', 'Back') }, ArrowLeft ? h(ArrowLeft, { size: 18 }) : '←'),
             h('svg', { width: 42, height: 42, viewBox: '0 0 44 44', 'aria-hidden': 'true', style: { flexShrink: 0 } },
               h('rect', { x: 2, y: 2, width: 40, height: 40, rx: 10, fill: isContrast ? '#000000' : '#0b2538', stroke: isContrast ? '#ffff00' : '#5eead4', strokeWidth: 1.5 }),
               h('line', { x1: 9, y1: 35, x2: 37, y2: 35, stroke: isContrast ? '#ffffff' : '#94a3b8', strokeWidth: 1.5 }),

@@ -35727,7 +35727,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                 ];
                 return React.createElement("div", { className: "cell-hero-banner" },
                   React.createElement("div", { className: "cell-hero-row" },
-                    React.createElement("button", { type: "button", onClick: function () { setStemLabTool(null); }, className: "transition-colors p-2 rounded-lg active:scale-[0.97] bg-white/10 hover:bg-white/20 border border-white/25", 'aria-label': __alloT('stem.cell.a11y_back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-white" })),
+                    (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: "button", onClick: function () { setStemLabTool(null); }, className: "transition-colors p-2 rounded-lg active:scale-[0.97] bg-white/10 hover:bg-white/20 border border-white/25", 'aria-label': __alloT('stem.cell.a11y_back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: "text-white" }))) : null),
                     React.createElement("div", { className: "cell-hero-emblem", "aria-hidden": "true" },
                       React.createElement("svg", { viewBox: "0 0 40 40", width: 32, height: 32, "aria-hidden": "true" },
                         React.createElement("ellipse", { cx: 20, cy: 20, rx: 17, ry: 14.5, fill: "rgba(45,212,191,0.18)", stroke: "#5eead4", strokeWidth: 1.8 }),

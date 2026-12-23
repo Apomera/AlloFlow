@@ -8184,13 +8184,22 @@ function GlossaryView(props) {
       value: "za"
     }, glossaryText('glossary.sort_za', 'Z to A')), isTeacherMode && /*#__PURE__*/React.createElement("option", {
       value: "tier"
-    }, glossaryText('glossary.sort_tier', 'By vocabulary tier')))), /*#__PURE__*/React.createElement("button", {
+    }, glossaryText('glossary.sort_tier', 'By vocabulary tier')))), isTeacherMode && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-help-key": "glossary_edit",
+      onClick: handleToggleIsEditingGlossary,
+      "aria-pressed": isEditingGlossary,
+      className: toolButton + ' shrink-0 ' + (isEditingGlossary ? 'bg-blue-700 text-white border-blue-700 hover:bg-blue-800' : 'bg-white text-blue-800 border-blue-300 hover:bg-blue-50')
+    }, /*#__PURE__*/React.createElement(Pencil, {
+      size: 16,
+      "aria-hidden": "true"
+    }), " ", isEditingGlossary ? t('common.done') : t('common.edit')), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-glossary-tools-toggle": true,
       onClick: toggleGlossaryToolbarTools,
       "aria-expanded": glossaryToolbarToolsOpen,
       "aria-controls": "glossary-toolbar-tools",
-      className: toolButton + ' shrink-0 ' + (glossaryToolbarToolsOpen || isEditingGlossary ? 'bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50')
+      className: toolButton + ' shrink-0 ' + (glossaryToolbarToolsOpen ? 'bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50')
     }, isTeacherMode ? glossaryText('glossary.tools_toggle', 'Tools') : glossaryText('glossary.tools_toggle_student', 'Practice'), " ", /*#__PURE__*/React.createElement(ChevronDown, {
       size: 16,
       "aria-hidden": "true",
@@ -8480,15 +8489,6 @@ function GlossaryView(props) {
       "aria-hidden": "true",
       className: glossaryToolsOpen.games ? 'rotate-180' : ''
     })), isTeacherMode && /*#__PURE__*/React.createElement("button", {
-      type: "button",
-      "data-help-key": "glossary_edit",
-      onClick: handleToggleIsEditingGlossary,
-      "aria-pressed": isEditingGlossary,
-      className: toolButton + (isEditingGlossary ? ' bg-blue-700 text-white border-blue-700' : ' bg-white text-blue-800 border-blue-300 hover:bg-blue-50')
-    }, /*#__PURE__*/React.createElement(Pencil, {
-      size: 16,
-      "aria-hidden": "true"
-    }), " ", isEditingGlossary ? t('common.done') : t('common.edit')), isTeacherMode && /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => toggleGlossaryToolPanel('teacher'),
       "aria-expanded": glossaryToolsOpen.teacher,

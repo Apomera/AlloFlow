@@ -7440,13 +7440,13 @@ if (!safetyChecked) {
       style: { background: safetyStation === 1 ? '#101f33' : _safeOwnGet(stationBGs, String(safetyStation), stationBGs[1]), borderColor: _safeOwnGet(stationBorders, String(safetyStation), stationBorders[1]), transition:'background 0.5s ease, border-color 0.5s ease' }
     },
       React.createElement("div", { className: "titr-safety-intro" },
-        React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.back', "Back"),
+        (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.back', "Back"),
           onClick: function() { setStemLabTool(null); },
           className: "text-xs font-bold transition-colors motion-reduce:transition-none titr-back",
           // Fallback ink for a host without TITRATION_SUBSTRATE_CSS (white ground);
           // the substrate CSS paints the dark ground in every theme and swaps in #22d3ee.
           style: { color: ctx.isContrast ? '#ffffff' : '#0e7490' }
-        }, __alloT('stem.titration.back_2', "\u2190 Back")),
+        }, __alloT('stem.titration.back_2', "\u2190 Back"))) : null),
         React.createElement("div", { className: "titr-emblem", "aria-hidden": "true" },
           React.createElement("svg", { viewBox: "0 0 48 48", width: 42, height: 42, "aria-hidden": "true", focusable: "false" },
             React.createElement("path", { d: "M24 4L40 10V23C40 33.5 33 41 24 44C15 41 8 33.5 8 23V10L24 4Z", fill: "rgba(15,23,42,0.85)", stroke: stationDefs[safetyStation-1].color, strokeWidth: 2 }),
@@ -8145,10 +8145,10 @@ return React.createElement("div", {
     React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-3" },
 
       React.createElement("div", { className: "flex items-center gap-3 min-w-0 flex-1" },
-        React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.back_3', "Back"),
+        (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: "button", "aria-label": __alloT('stem.titration.back_3', "Back"),
           onClick: function () { setStemLabTool(null); },
           className: "min-h-[44px] px-2.5 rounded-xl border border-cyan-500/30 bg-slate-900/50 text-xs font-bold text-cyan-400 hover:text-white transition-colors motion-reduce:transition-none shrink-0 titr-back"
-        }, __alloT('stem.titration.back_4', "\u2190 Back")),
+        }, __alloT('stem.titration.back_4', "\u2190 Back"))) : null),
         // Bespoke inline SVG Burette & Erlenmeyer Flask Emblem
         React.createElement("div", { "aria-hidden": "true", className: "w-11 h-11 rounded-xl border border-cyan-400/45 bg-slate-950/75 flex items-center justify-center shrink-0 shadow-md" },
           React.createElement("svg", { viewBox: "0 0 44 44", width: 38, height: 38, "aria-hidden": "true", focusable: "false" },

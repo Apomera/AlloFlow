@@ -5315,7 +5315,7 @@ window.StemLab = window.StemLab || {
               return React.createElement("header", { className: "mol-hero-deck", "data-molecule-hero-deck": "true" },
                 React.createElement("div", { className: "mol-hero-top" },
                   React.createElement("div", { className: "mol-hero-left" },
-                    React.createElement("button", { type: "button", onClick: () => setStemLabTool(null), className: "mol-back-btn", 'aria-label': __alloT('stem.molecule.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18 })),
+                    (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: "button", onClick: () => setStemLabTool(null), className: "mol-back-btn", 'aria-label': __alloT('stem.molecule.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18 }))) : null),
                     React.createElement("div", { className: "mol-emblem-box", "aria-hidden": "true" },
                       React.createElement("svg", { viewBox: "0 0 44 44", width: 34, height: 34, fill: "none" },
                         React.createElement("ellipse", { cx: 22, cy: 22, rx: 17, ry: 8, transform: "rotate(-28 22 22)", stroke: "#38bdf8", strokeWidth: 1.4, opacity: 0.78 }),

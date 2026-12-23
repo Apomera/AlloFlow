@@ -26851,12 +26851,12 @@ function CircuitActiveLessonLab(props) {
             // ── Electrical Engineering Studio Hero Workbench Header ──
             h('div', { className: 'ckt-hero-deck' },
               h('div', { className: 'flex items-center gap-3 flex-wrap' },
-                h('button', {
+                (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                   type: 'button',
                   onClick: function() { if (typeof setStemLabTool === 'function') setStemLabTool(null); },
                   className: 'min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 hover:bg-slate-800 rounded-lg transition-all active:scale-[0.97]',
                   'aria-label': __alloT('stem.circuit.back_to_tools', 'Back to tools')
-                }, h(ArrowLeft, { size: 18, className: 'text-slate-300', 'aria-hidden': 'true' })),
+                }, h(ArrowLeft, { size: 18, className: 'text-slate-300', 'aria-hidden': 'true' }))) : null),
 
                 h('div', { className: 'ckt-emblem-box', 'aria-hidden': 'true' },
                   h('svg', { width: 34, height: 34, viewBox: '0 0 44 44', 'aria-hidden': true, focusable: false },

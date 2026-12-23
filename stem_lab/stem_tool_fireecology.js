@@ -10393,12 +10393,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('header', { className: 'fireecology-command', 'data-fireecology-mission': 'true' },
             h('div', { className: 'fireecology-command-top' },
               h('div', { className: 'fireecology-command-title' },
-                h('button', {
+                (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                   type: 'button',
                   className: 'fireecology-back',
                   onClick: function() { setStemLabTool(null); },
                   'aria-label': t('stem.fireecology.back_to_stem_lab', 'Back to STEAM Lab')
-                }, h(ArrowLeft, { size: 20 })),
+                }, h(ArrowLeft, { size: 20 }))) : null),
                 h('div', null,
                   h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 } },
                     h('p', { className: 'fireecology-eyebrow', style: { margin: 0 } }, t('stem.fireecology.land_stewardship_lab', 'Land stewardship lab')),

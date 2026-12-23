@@ -593,7 +593,7 @@ function LaunchPadView(props) {
       {lastDoor === door.key && <span className="lp-role-last" id={'launch-pad-' + door.key + '-last'}>{copy('roles.last_time', 'Last time')}</span>}
     </button>;
   }
-  var fullTitle = copy('launch_pad.full_title', 'Full AlloFlow');
+  var fullTitle = copy('launch_pad.full_title', 'Full Workspace');
   var fullDesc = copy('launch_pad.full_desc', 'Use the complete workspace with every tool available.');
   var guidedTitle = copy('launch_pad.guided_title', 'Guided Mode');
   var guidedDesc = copy('launch_pad.guided_desc', 'Follow a recommended path with step-by-step support.');

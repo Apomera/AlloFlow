@@ -311,4 +311,50 @@ describe('expanded header', () => {
       Object.defineProperty(window, 'innerHeight', { value: prevH, configurable: true });
     }
   });
+
+  it('exposes a visible Command Palette trigger for teachers in compact and expanded headers', () => {
+    const opened = vi.fn();
+    const promote = vi.fn();
+    window.__alloPromoteModule = promote;
+    window.addEventListener('alloflow:open-command-palette', opened);
+    try {
+      mount(TEACHER, {}, true);
+      const compactBtn = host.querySelector('[data-header-command-palette]');
+      expect(compactBtn).not.toBeNull();
+      expect(compactBtn.getAttribute('data-help-key')).toBe('header_command_palette');
+      expect(compactBtn.getAttribute('aria-keyshortcuts')).toBe('Control+K Meta+K');
+      act(() => compactBtn.click());
+      expect(promote).toHaveBeenCalledWith('AlloCommands');
+      expect(opened).toHaveBeenCalledTimes(1);
+
+      act(() => root.unmount());
+      host.remove(); root = null; host = null;
+      mount(TEACHER, {}, false);
+      const expandedBtn = host.querySelector('[data-header-command-palette]');
+      expect(expandedBtn).not.toBeNull();
+      act(() => expandedBtn.click());
+      expect(opened).toHaveBeenCalledTimes(2);
+    } finally {
+      window.removeEventListener('alloflow:open-command-palette', opened);
+      delete window.__alloPromoteModule;
+    }
+  });
+
+  it('hides Re-run Setup Wizard from Family and Independent modes inside Start & setup', () => {
+    mount({ isTeacherMode: true, isParentMode: true, isIndependentMode: false }, {}, true);
+    act(() => host.querySelector('[data-help-key="header_rerun_wizard"]').click());
+    expect(document.querySelector('[data-help-key="header_quickstart_setup"]')).toBeNull();
+
+    act(() => root.unmount());
+    host.remove(); root = null; host = null;
+    mount({ isTeacherMode: true, isParentMode: false, isIndependentMode: true }, {}, true);
+    act(() => host.querySelector('[data-help-key="header_rerun_wizard"]').click());
+    expect(document.querySelector('[data-help-key="header_quickstart_setup"]')).toBeNull();
+
+    act(() => root.unmount());
+    host.remove(); root = null; host = null;
+    mount(TEACHER, {}, true);
+    act(() => host.querySelector('[data-help-key="header_rerun_wizard"]').click());
+    expect(document.querySelector('[data-help-key="header_quickstart_setup"]')).not.toBeNull();
+  });
 });

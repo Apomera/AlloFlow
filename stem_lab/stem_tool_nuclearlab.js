@@ -8452,13 +8452,13 @@
 
         h('div', { className: 'relative overflow-hidden rounded-xl border mb-1 px-3 py-1', style: { background: 'linear-gradient(115deg, #1a0f2e 0%, #2e1065 46%, #0b1a2e 100%)', borderColor: 'rgba(167,139,250,0.48)' } },
           h('div', { className: 'flex flex-wrap items-center gap-3' },
-            !ctx.embedded && ArrowLeft ? h('button', {
+            !ctx.embedded && ArrowLeft ? (!(ctx && ctx.hostOwnsBack) ? (h('button', {
               type: 'button',
               onClick: function () { if (typeof setStemLabTool === 'function') setStemLabTool(null); },
               className: 'min-h-11 min-w-11 p-2 rounded-lg transition-colors',
               style: { background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(226,232,240,0.18)' },
               'aria-label': t('stem.common.back_to_tools', 'Back to tools')
-            }, h(ArrowLeft, { size: 18, className: 'text-slate-100' })) : null,
+            }, h(ArrowLeft, { size: 18, className: 'text-slate-100' }))) : null) : null,
             h('svg', { width: 32, height: 32, viewBox: '0 0 64 64', className: 'shrink-0', 'aria-hidden': 'true', focusable: 'false' },
               h('rect', { x: 2, y: 2, width: 60, height: 60, rx: 14, fill: 'rgba(15,23,42,0.68)', stroke: 'rgba(167,139,250,0.55)', strokeWidth: 1.5 }),
               h('ellipse', { cx: 32, cy: 32, rx: 21, ry: 8.5, fill: 'none', stroke: '#c4b5fd', strokeWidth: 1.8, transform: 'rotate(-30 32 32)' }),

@@ -13163,7 +13163,7 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
               React.createElement('div', { className: 'cp-hero-deck' },
                 React.createElement('div', { className: 'flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between' },
                   React.createElement('div', { className: 'flex items-center gap-3 min-w-0' },
-                    React.createElement('button', { type: 'button', onClick: function () { setStemLabTool(null); }, className: 'min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg text-emerald-100 hover:bg-white/10 transition-colors motion-reduce:transition-none focus:ring-2 focus:ring-emerald-300 focus:outline-none', 'aria-label': __alloT('stem.companionplanting.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: 'text-emerald-100' })),
+                    (!(ctx && ctx.hostOwnsBack) ? (React.createElement('button', { type: 'button', onClick: function () { setStemLabTool(null); }, className: 'min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg text-emerald-100 hover:bg-white/10 transition-colors motion-reduce:transition-none focus:ring-2 focus:ring-emerald-300 focus:outline-none', 'aria-label': __alloT('stem.companionplanting.back_to_tools', 'Back to tools') }, React.createElement(ArrowLeft, { size: 18, className: 'text-emerald-100' }))) : null),
                     renderAgroEmblem(),
                     React.createElement('div', { className: 'min-w-0' },
                       React.createElement('div', { className: 'flex flex-wrap items-center gap-2' },
@@ -13394,13 +13394,13 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
                 React.createElement("div", { className: "flex items-center gap-3 min-w-0" },
 
-                  React.createElement("button", { type: 'button',
+                  (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: 'button',
 
                     onClick: function () { setStemLabTool(null); },
 
                     className: "min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-1.5 rounded-lg text-emerald-100 hover:bg-white/10 transition-colors motion-reduce:transition-none focus:ring-2 focus:ring-emerald-300 focus:outline-none", "aria-label": __alloT('stem.companionplanting.back_to_tools_2', "Back to tools")
 
-                  }, React.createElement(ArrowLeft, { size: 18, className: "text-emerald-100" })),
+                  }, React.createElement(ArrowLeft, { size: 18, className: "text-emerald-100" }))) : null),
 
                   renderAgroEmblem(),
 

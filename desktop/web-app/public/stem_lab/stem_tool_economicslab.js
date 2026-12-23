@@ -4716,13 +4716,13 @@ var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToo
                 // Basis 18rem: on a phone the mini chart wraps BELOW the title
                 // instead of squeezing it into a sliver that the chart overlaps.
                 React.createElement('div', { className: 'flex items-start gap-3 min-w-0', style: { flex: '1 1 18rem' } },
-                  React.createElement('button', {
+                  (!(ctx && ctx.hostOwnsBack) ? (React.createElement('button', {
                     type: 'button',
                     "aria-label": t('stem.economicslab.back_to_stem_tools', 'Back to STEM tools'),
                     title: t('stem.economicslab.back', 'Back'),
                     onClick: function () { setStemLabTool(null); },
                     className: 'eco-hero-back'
-                  }, '\u2190'),
+                  }, '\u2190')) : null),
                   ecoEmblemSvg,
                   React.createElement('div', { className: 'min-w-0' },
                     React.createElement('span', { className: 'eco-hero-badge' }, t('stem.economicslab.hero_badge', 'Economics · Markets, Finance & Macro Policy')),

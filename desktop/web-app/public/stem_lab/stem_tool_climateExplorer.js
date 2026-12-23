@@ -4247,7 +4247,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
 
         // ── Header ──
         el('div', { id:'ce-header', style: { padding:'20px 24px 16px',background:quizColors.panel,color:quizColors.text,borderRadius:'16px 16px 0 0',borderBottom:'1px solid '+quizColors.border,display:'flex',alignItems:'center',gap:12,flexWrap:'wrap' } },
-          el('button', { type:'button',onClick: function() { setStemLabTool(null); }, 'aria-label': __alloT('stem.climateExplorer.back_to_stem_lab', 'Back to STEAM Lab'), style: { minWidth:44,minHeight:44,background:quizColors.raised,border:'1px solid '+quizColors.border,borderRadius:8,padding:'6px 10px',cursor:'pointer',color:quizColors.text,fontSize:16 } }, '\u2190'),
+          (!(ctx && ctx.hostOwnsBack) ? (el('button', { type:'button',onClick: function() { setStemLabTool(null); }, 'aria-label': __alloT('stem.climateExplorer.back_to_stem_lab', 'Back to STEAM Lab'), style: { minWidth:44,minHeight:44,background:quizColors.raised,border:'1px solid '+quizColors.border,borderRadius:8,padding:'6px 10px',cursor:'pointer',color:quizColors.text,fontSize:16 } }, '\u2190')) : null),
           el('div', { 'aria-hidden': 'true', style: { width: 54, height: 54, borderRadius: 14, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: quizColors.raised, border: '1.5px solid ' + quizColors.correct } },
             el('svg', { viewBox: '0 0 64 64', width: 44, height: 44, 'aria-hidden': 'true', focusable: 'false', style: { display: 'block' } },
               el('circle', { cx: 32, cy: 32, r: 22, fill: ctx.isContrast ? '#000000' : '#0369a1', stroke: ctx.isContrast ? '#ffff00' : '#38bdf8', strokeWidth: 2 }),

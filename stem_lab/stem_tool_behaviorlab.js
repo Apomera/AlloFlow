@@ -4590,7 +4590,7 @@ dataRef.current = d;
                   borderLeft: '4px solid #fbbf24'
                 }
               },
-                React.createElement("button", { type: "button",
+                (!(ctx && ctx.hostOwnsBack) ? (React.createElement("button", { type: "button",
                   onClick: function () { setStemLabTool(null); },
                   'aria-label': __alloT('stem.behaviorlab.back_to_stem_lab', 'Back to STEAM Lab'),
                   style: {
@@ -4600,7 +4600,7 @@ dataRef.current = d;
                     minWidth: 44, minHeight: 44,
                     cursor: 'pointer', color: 'var(--bl-text)', fontSize: 14, flexShrink: 0
                   }
-                }, '\u2190'),
+                }, '\u2190')) : null),
                 // Bespoke Operant Chamber & Cumulative Record SVG emblem
                 React.createElement("div", { 'aria-hidden': 'true',
                   style: {

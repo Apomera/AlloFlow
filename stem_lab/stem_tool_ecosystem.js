@@ -13188,7 +13188,7 @@ function EcoPairMeasurement(props) {
 
         // ── Header ──
         h('div', { className: 'eco-header flex items-center gap-2 mb-2' },
-          h('button', {
+          (!(ctx && ctx.hostOwnsBack) ? (h('button', {
             type: 'button',
             className: 'transition-colors motion-reduce:transition-none p-2 rounded-lg hover:bg-slate-200 active:scale-[0.97]',
             style: { minWidth: 44, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' },
@@ -13198,7 +13198,7 @@ function EcoPairMeasurement(props) {
               setStemLabTool(null);
             },
             'aria-label': __alloT('stem.ecosystem.back', 'Back')
-          }, h(ArrowLeft, { size: 18, 'aria-hidden': 'true' })),
+          }, h(ArrowLeft, { size: 18, 'aria-hidden': 'true' }))) : null),
           h('span', { className: 'text-lg font-bold tracking-tight' }, activeScenario.emoji + ' ' + __alloT('stem.ecosystem.title', 'Ecosystem Simulator')),
           h('span', { className: 'ml-auto inline-flex items-center gap-1 px-2.5 py-0.5 text-[0.6875rem] font-bold bg-emerald-700 text-white rounded-full' }, h('span', { 'aria-hidden': 'true', className: 'h-1.5 w-1.5 rounded-full bg-white animate-pulse motion-reduce:animate-none' }), tab === 'foodweb' ? 'MODEL' : simPaused ? __alloT('stem.ecosystem.paused_caps', 'PAUSED') : __alloT('stem.ecosystem.live', 'LIVE')),
           h('span', { className: 'text-xs font-bold text-amber-800 ml-1', style: onHostStyle }, '\u2B50 ' + researchPoints + ' RP'),

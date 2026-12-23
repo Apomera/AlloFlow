@@ -5655,7 +5655,7 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between' },
               h('div', { className: 'min-w-0' },
                 h('div', { className: 'flex flex-wrap items-center gap-2' },
-                  !ctx.embedded && h('button', { type: 'button', onClick: function() { stopRunQuietly(); setStemLabTool(null); }, className: 'shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-pink-300', style: { minWidth: 44, minHeight: 44 }, 'aria-label': t('stem.multtable.back_to_tools', 'Back to tools') }, h(ArrowLeft, { size: 18 })),
+                  !ctx.embedded && (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', onClick: function() { stopRunQuietly(); setStemLabTool(null); }, className: 'shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-pink-300', style: { minWidth: 44, minHeight: 44 }, 'aria-label': t('stem.multtable.back_to_tools', 'Back to tools') }, h(ArrowLeft, { size: 18 }))) : null),
                   h('span', { className: 'inline-flex items-center justify-center rounded-xl border border-pink-200/30 bg-white/10 p-1.5 shrink-0', 'aria-hidden': 'true' },
                     h('svg', { viewBox: '0 0 36 36', width: 28, height: 28, 'aria-hidden': 'true', focusable: 'false', style: { display: 'block' } },
                       mtRich && h('defs', null,

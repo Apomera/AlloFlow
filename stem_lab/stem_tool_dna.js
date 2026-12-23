@@ -6687,9 +6687,9 @@ window.StemLab = window.StemLab || {
 
         // ═══ COMMAND HEADER ═══
         h("div", { className: "dna-command-header" },
-          h("button", { type: "button", onClick: function() { setStemLabTool(null); announceToSR(__alloT('stem.dna.sr_returned_to_tool_grid', 'Returned to tool grid')); }, className: "dna-back-button", 'aria-label': t('stem.dna.back_to_tools', 'Back to tools') },
+          (!(ctx && ctx.hostOwnsBack) ? (h("button", { type: "button", onClick: function() { setStemLabTool(null); announceToSR(__alloT('stem.dna.sr_returned_to_tool_grid', 'Returned to tool grid')); }, className: "dna-back-button", 'aria-label': t('stem.dna.back_to_tools', 'Back to tools') },
             h("svg", { width:20, height:20, viewBox:"0 0 20 20", fill:"none", "aria-hidden":true },
-              h("path", {d:"M17 10H3m6-6-6 6 6 6", stroke:"currentColor", strokeWidth:2, strokeLinecap:"round", strokeLinejoin:"round"}))),
+              h("path", {d:"M17 10H3m6-6-6 6 6 6", stroke:"currentColor", strokeWidth:2, strokeLinecap:"round", strokeLinejoin:"round"})))) : null),
           h("div", { className: "dna-brand-lockup" },
             h("div", { className: "dna-brand-mark", "aria-hidden": "true" },
               h("svg", { viewBox: "0 0 40 40", width: 34, height: 34, "aria-hidden": "true", focusable: "false" },

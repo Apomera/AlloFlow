@@ -16619,7 +16619,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             return h('section', { className: 'sing-studio-hero', 'aria-label': __alloT('stem.singing.hero_aria', 'Singing Studio workbench header') },
               h('div', { className: 'sing-hero-top' },
                 h('div', { className: 'sing-hero-identity' },
-                  h('button', {
+                  (!(ctx && ctx.hostOwnsBack) ? (h('button', {
                     type: 'button',
                     className: 'sing-back-btn',
                     onClick: function() {
@@ -16630,7 +16630,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     'aria-label': __alloT('stem.singing.go_back_to_stem_lab_tool_list', 'Go back to STEAM Lab tool list')
                   },
                     ArrowLeft && h(ArrowLeft, { size: 15 }),
-                    __alloT('stem.singing.back', 'Back')),
+                    __alloT('stem.singing.back', 'Back'))) : null),
                   h('div', { className: 'sing-emblem-box', 'aria-hidden': 'true' },
                     h('svg', { width: 32, height: 32, viewBox: '0 0 36 36', fill: 'none' },
                       h('rect', { x: 13, y: 5, width: 10, height: 15, rx: 5, stroke: '#fda4af', strokeWidth: 2, fill: 'rgba(244,63,94,0.22)' }),

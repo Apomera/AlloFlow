@@ -20569,7 +20569,7 @@ test('no a11y violations', async () => {
           }
         },
           h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', minWidth: 0 } },
-            h('button', {
+            (!(ctx && ctx.hostOwnsBack) ? (h('button', {
               type: 'button',
               onClick: function() { if (typeof ctx.setStemLabTool === 'function') ctx.setStemLabTool(null); },
               'aria-label': __alloT('stem.applab.back_to_stem_lab', 'Back to STEAM Lab'),
@@ -20580,7 +20580,7 @@ test('no a11y violations', async () => {
                 border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(199,210,254,0.42)'),
                 fontSize: '12px', fontWeight: 700
               }
-            }, ArrowLeft ? h(ArrowLeft, { size: 15 }) : null, h('span', null, __alloT('stem.applab.back', 'Back'))),
+            }, ArrowLeft ? h(ArrowLeft, { size: 15 }) : null, h('span', null, __alloT('stem.applab.back', 'Back')))) : null),
 
             // Bespoke inline SVG AppLab emblem (wireframe window + code brackets + luminous spark)
             h('svg', { width: 44, height: 44, viewBox: '0 0 48 48', 'aria-hidden': 'true', style: { flexShrink: 0 } },

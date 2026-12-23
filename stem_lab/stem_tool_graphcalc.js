@@ -2989,7 +2989,7 @@
 
           // Precision Math Workbench Hero Header
           h('div', { className: 'graphcalc-header', style: { display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 16px', background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 52%, #312e81 100%)', borderBottom: '1px solid rgba(129,140,248,0.35)', flexWrap: 'wrap' } },
-            ctx.embedded === true ? null : h('button', { type: 'button', 'aria-label': __alloT('stem.graphcalc.back', 'Back'), onClick: function() { setStemLabTool(null); }, style: { background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(199,210,254,0.45)', borderRadius: '8px', padding: '6px 12px', color: '#f8fafc', cursor: 'pointer', fontSize: '12px', fontWeight: 'bold' } }, __alloT('stem.graphcalc.back_2', '\u2190 Back')),
+            ctx.embedded === true ? null : (!(ctx && ctx.hostOwnsBack) ? (h('button', { type: 'button', 'aria-label': __alloT('stem.graphcalc.back', 'Back'), onClick: function() { setStemLabTool(null); }, style: { background: 'rgba(15,23,42,0.55)', border: '1px solid rgba(199,210,254,0.45)', borderRadius: '8px', padding: '6px 12px', color: '#f8fafc', cursor: 'pointer', fontSize: '12px', fontWeight: 'bold' } }, __alloT('stem.graphcalc.back_2', '\u2190 Back'))) : null),
             h('svg', { width: 34, height: 34, viewBox: '0 0 34 34', 'aria-hidden': 'true', style: { flexShrink: 0 } },
               h('rect', { x: 1.5, y: 1.5, width: 31, height: 31, rx: 8, fill: '#1e1b4b', stroke: '#818cf8', strokeWidth: 1.4 }),
               h('line', { x1: 6, y1: 17, x2: 28, y2: 17, stroke: '#64748b', strokeWidth: 1 }),
