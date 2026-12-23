@@ -837,6 +837,7 @@
       adapters: isProbe ? wrappedAdapters : undefined,
       core: isProbe ? { soundAnswerMatches: function () { return false; } } : undefined,
       readAloud: readAloudOn,
+      readAloudClips: opts.readAloudClips !== undefined ? (opts.readAloudClips || null) : ((root && root.AlloPacketReadAloudClips && root.AlloPacketReadAloudClips.choice) || null),
       extraCss: [adaptersMod.EXTRA_CSS, readAloudOn ? READ_ALOUD_CSS : ''].filter(Boolean).join('\n'),
       title: opts.title || lesson.title,
       labels: opts.labels,
