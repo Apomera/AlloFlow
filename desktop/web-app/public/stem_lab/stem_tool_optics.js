@@ -138,7 +138,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       '.op-knob:active { cursor: grabbing; }',
       '.opticslab-focus-panel{position:relative;overflow:hidden;border:1px solid rgba(125,211,252,.28);border-radius:8px;background:linear-gradient(135deg,#082f49,#0f172a);box-shadow:0 16px 38px rgba(2,8,23,.26);padding:16px;margin-bottom:14px;}',
       '.opticslab-focus-panel:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#38bdf8,#22c55e,#f59e0b,#a78bfa);}',
-      '.opticslab-focus-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.85fr);gap:14px;}',
+      '.opticslab-focus-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(min(100%,260px),.85fr);gap:14px;}',
       '.opticslab-topic-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;}',
       '.opticslab-focus-kicker{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:0;color:#7dd3fc;margin:0 0 4px;}',
       '.opticslab-focus-title{font-size:22px;line-height:1.12;font-weight:900;color:#e0f2fe;margin:0;}',
@@ -230,7 +230,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       '.opticslab-focus-toggle{margin-left:auto;border:1px solid var(--op-topic-accent,#38bdf8);border-radius:7px;background:color-mix(in srgb,var(--op-topic-accent,#38bdf8) 14%,transparent);color:var(--allo-stem-text,#f8fafc);padding:6px 10px;font-size:12px;font-weight:850;cursor:pointer;}',
       '.opticslab-focus-mode{max-width:1380px!important;padding-top:12px!important;}',
       '.opticslab-focus-mode>.opticslab-app-header,.opticslab-focus-mode>.opticslab-focus-panel,.opticslab-focus-mode>.opticslab-library-nav,.opticslab-focus-mode>.opticslab-tab-strip{display:none!important;}',
-      '.opticslab-focus-mode .opticslab-topic-grid{grid-template-columns:minmax(0,1.45fr) minmax(300px,.72fr);}',
+      '.opticslab-focus-mode .opticslab-topic-grid{grid-template-columns:minmax(0,1.45fr) minmax(min(100%,300px),.72fr);}',
       '.opticslab-focus-mode .opticslab-topic-hero{position:sticky;top:0;z-index:8;box-shadow:0 8px 20px rgba(2,8,23,.2);}',
       '.opticslab-formula-link{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:6px 8px;border-radius:8px;background:var(--allo-stem-deeper,rgba(2,6,23,.24));color:var(--allo-stem-text-soft,#94a3b8);font-size:12px;line-height:1.4;}',
       '.opticslab-formula-link code{font-size:12px;color:var(--allo-stem-text,#e2e8f0);}',
@@ -391,7 +391,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       '.opticslab-trial-plot{margin:0;padding:7px;min-width:0;}',
       '.opticslab-trial-plot svg{max-height:none;}',
       '.opticslab-trial-point{cursor:pointer;}',
-      '.opticslab-trial-point:focus{outline:none;stroke:#fff;stroke-width:3px;}',
+      '.opticslab-trial-point:focus{outline:none;stroke:var(--allo-stem-text,#fff);stroke-width:3px;}',
       '.opticslab-trial-categorical{display:grid;gap:4px;margin:5px 0 0;padding:0;list-style:none;font-size:12px;color:var(--allo-stem-text-soft,#94a3b8);}',
       '.opticslab-trial-categorical button{width:100%;text-align:left;border:1px dashed var(--allo-stem-border,#475569);border-radius:6px;background:transparent;color:inherit;padding:5px 7px;cursor:pointer;}',
       '.opticslab-history-toggle{justify-self:start;margin-top:6px;}',
@@ -429,11 +429,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         ['#06b6d4', '#155e75'], ['#ef4444', '#b91c1c'], ['#fca5a5', '#b91c1c']].map(function(pair) {
         return ':is(.theme-default,.theme-light) .opticslab-svg-themed-ground text[fill="' + pair[0] + '"]{fill:' + pair[1] + '!important;}';
       }).join(''),
-      ':is(.theme-default,.theme-light,:root:not(.theme-dark):not(.theme-contrast)) .opticslab-tool-shell .opticslab-next-action-copy strong,:is(.theme-default,.theme-light,:root:not(.theme-dark):not(.theme-contrast)) .opticslab-tool-shell .opticslab-mission-copy strong{color:var(--op-topic-ink,#334155)!important;}',
-      ':is(.theme-default,.theme-light,:root:not(.theme-dark):not(.theme-contrast)) .opticslab-tool-shell .opticslab-mission[data-complete="true"] .opticslab-mission-copy strong{color:#166534!important;}',
-      ':is(.theme-default,.theme-light,:root:not(.theme-dark):not(.theme-contrast)) .opticslab-tool-shell .opticslab-variable-hint{color:#334155!important;}',
-      ':is(.theme-default,.theme-light,:root:not(.theme-dark):not(.theme-contrast)) .opticslab-tool-shell [data-op-fresnel-value="reflected"]{color:#b91c1c!important;}',
-      ':is(.theme-default,.theme-light,:root:not(.theme-dark):not(.theme-contrast)) .opticslab-tool-shell [data-op-fresnel-value="transmitted"]{color:#0e7490!important;}',
+      ':is(.theme-default,.theme-light,:root:not(.dark):not(.theme-dark):not(.theme-contrast)) .opticslab-tool-shell .opticslab-next-action-copy strong,:is(.theme-default,.theme-light,:root:not(.dark):not(.theme-dark):not(.theme-contrast)) .opticslab-tool-shell .opticslab-mission-copy strong{color:var(--op-topic-ink,#334155)!important;}',
+      ':is(.theme-default,.theme-light,:root:not(.dark):not(.theme-dark):not(.theme-contrast)) .opticslab-tool-shell .opticslab-mission[data-complete="true"] .opticslab-mission-copy strong{color:#166534!important;}',
+      ':is(.theme-default,.theme-light,:root:not(.dark):not(.theme-dark):not(.theme-contrast)) .opticslab-tool-shell .opticslab-variable-hint{color:#334155!important;}',
+      ':is(.theme-default,.theme-light,:root:not(.dark):not(.theme-dark):not(.theme-contrast)) .opticslab-tool-shell [data-op-fresnel-value="reflected"]{color:#b91c1c!important;}',
+      ':is(.theme-default,.theme-light,:root:not(.dark):not(.theme-dark):not(.theme-contrast)) .opticslab-tool-shell [data-op-fresnel-value="transmitted"]{color:#0e7490!important;}',
       ':is(.theme-default,.theme-light) .opticslab-tool-shell .opticslab-dark-inquiry .opticslab-dark-control{color:#cbd5e1!important;border-color:#64748b!important;}',
       ':is(.theme-default,.theme-light) .opticslab-tool-shell .opticslab-dark-inquiry button[style*="background:#0a0a1a"]{border-color:#64748b!important;}',
       // The 3D readouts and cue chips sit on the dark 3D canvas in every theme,
@@ -459,11 +459,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       // Topic titles use the bright accent, 2.0-3.6:1 on the light card; the topic's
       // darker ink reads 4.8:1 or better. Two more accents drawn as text on light
       // cards get their own inks, matched on the colour property only.
-      ':is(.theme-default,.theme-light,:root:not(.theme-dark):not(.theme-contrast)) .opticslab-tool-shell .opticslab-topic-title{color:var(--op-topic-ink,#0369a1)!important;}',
+      ':is(.theme-default,.theme-light,:root:not(.dark):not(.theme-dark):not(.theme-contrast)) .opticslab-tool-shell .opticslab-topic-title{color:var(--op-topic-ink,#0369a1)!important;}',
+      ':is(.theme-default,.theme-light,:root:not(.dark):not(.theme-dark):not(.theme-contrast)) .opticslab-tool-shell .op-topic-shortcuts-expand{color:#0369a1!important;}',
       // Dark theme: the lens and diffraction accents read 3.9-4.1:1 on the navy
       // card; a lighter tint of each accent keeps the hue and clears 4.5:1.
-      '.theme-dark .opticslab-tool-shell :is(.opticslab-topic-title,.opticslab-next-action-copy strong,.opticslab-mission:not([data-complete="true"]) .opticslab-mission-copy strong){color:color-mix(in srgb,var(--op-topic-accent,#38bdf8) 70%,#fff)!important;}',
-      '.theme-dark .opticslab-tool-shell :is([style^="color: rgb(239, 68, 68)"],[style*="; color: rgb(239, 68, 68)"]),.theme-dark .opticslab-tool-shell [data-op-fresnel-value="reflected"]{color:#f87171!important;}',
+      '.dark .opticslab-tool-shell :is(.opticslab-topic-title,.opticslab-next-action-copy strong,.opticslab-mission:not([data-complete="true"]) .opticslab-mission-copy strong),.theme-dark .opticslab-tool-shell :is(.opticslab-topic-title,.opticslab-next-action-copy strong,.opticslab-mission:not([data-complete="true"]) .opticslab-mission-copy strong){color:color-mix(in srgb,var(--op-topic-accent,#38bdf8) 70%,#fff)!important;}',
+      ':root.dark:not(.theme-contrast) .opticslab-tool-shell{background:#0f172a!important;color:#e2e8f0!important;color-scheme:dark;--allo-stem-canvas:#0f172a;--allo-stem-panel:#1e293b;--allo-stem-deeper:#020617;--allo-stem-text:#e2e8f0;--allo-stem-text-soft:#94a3b8;--allo-stem-border:#334155;--allo-stem-button-bg:#1e293b;--allo-stem-button-text:#e2e8f0;--allo-stem-button-border:#334155;--op-accent-text:#7dd3fc;--op-green-text:#86efac;--op-amber-text:#fbbf24;--op-indigo-text:#a5b4fc;--op-purple-text:#d8b4fe;}',
+      '.dark .opticslab-tool-shell :is([style^="color: rgb(239, 68, 68)"],[style*="; color: rgb(239, 68, 68)"]),.dark .opticslab-tool-shell [data-op-fresnel-value="reflected"],.theme-dark .opticslab-tool-shell :is([style^="color: rgb(239, 68, 68)"],[style*="; color: rgb(239, 68, 68)"]),.theme-dark .opticslab-tool-shell [data-op-fresnel-value="reflected"]{color:#f87171!important;}',
       // Measurement-summary chips darkened the light card under #475569 text (4.4:1).
       ':is(.theme-default,.theme-light) .opticslab-tool-shell .opticslab-measurement-summary span{background:rgba(255,255,255,.75);}',
       [['#a78bfa', '#6d28d9'], ['#ef4444', '#b91c1c'], ['#f59e0b', '#92400e'], ['#22c55e', '#166534'], ['#0ea5e9', '#0369a1']].map(function(pair) {
@@ -11715,7 +11717,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       '.theme-contrast [data-stem-tool-shell="opticsLab"] .op-emblem-box, .theme-contrast [data-stem-tool-shell="opticsLab"] .op-subject-badge, .theme-contrast [data-stem-tool-shell="opticsLab"] .op-telemetry-pill, .theme-contrast [data-stem-tool-shell="opticsLab"] .op-regime-strip { background: #000000 !important; border-color: #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="opticsLab"] .op-starter-label { color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="opticsLab"] .op-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
-      '.theme-contrast [data-stem-tool-shell="opticsLab"] .op-starter-chip[data-active="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }'
+      '.theme-contrast [data-stem-tool-shell="opticsLab"] .op-starter-chip[data-active="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }',
+      '.theme-contrast [data-stem-tool-shell="opticsLab"] .op-starter-chip[data-active="true"] * { color: #000000 !important; -webkit-text-fill-color: #000000 !important; }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -12439,6 +12442,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         // Mode tabs
         h('div', {
           role: 'tablist',
+          tabIndex: 0,
           'aria-label': t('stem.optics.optics_lab_navigation', 'Optics Lab navigation'),
           'aria-orientation': 'horizontal',
           className: 'opticslab-tab-strip',
@@ -12812,7 +12816,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               }, style: { flex: 1, padding: 6, fontSize: 12, fontWeight: 700, borderRadius: 6, border: '1px solid ' + smView.border, background: smView.bg, color: smView.color, cursor: 'pointer' } }, t('stem.optics.log_this_configuration', '📋 Log this configuration')),
               h('button', { type: 'button', className: 'opticslab-dark-control', onClick: function() { setIQ({ n1: 1.0, n2: 1.5, angle: 30, wavelength: 550, hypothesis: '', stuckRevealed: false, understood: false, explanation: '', log: [] }); }, 'data-op-focusable': 'true', style: { padding: '6px 10px', fontSize: 12, borderRadius: 6, border: '1px solid #64748b', background: '#0a0a1a', color: '#cbd5e1', cursor: 'pointer' } }, t('stem.optics.reset', 'Reset'))
             ),
-            iq.log.length > 0 && h('div', { style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 12, fontFamily: 'monospace', lineHeight: 1.4 } },
+            iq.log.length > 0 && h('div', { tabIndex: 0, style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 12, fontFamily: 'monospace', lineHeight: 1.4 } },
               iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, e.t + '  ' + e.state + ' · n₁=' + e.n1 + ' n₂=' + e.n2 + ' θ=' + e.a + ' λ=' + e.l + (e.tir ? ' · TIR' : '')); })
             ),
             h('label', { style: { display: 'block', fontSize: 12, fontWeight: 700, opacity: 0.85, marginBottom: 4 } }, t('stem.optics.your_hypothesis_where_exactly_does_tir', 'Your hypothesis (where exactly does TIR start, and why does diamond TIR more aggressively than glass?)')),
@@ -12966,7 +12970,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           style: { cursor: 'pointer', fontSize: 13, fontWeight: 800, color: 'var(--op-accent-text, #7dd3fc)', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }
         },
           h('span', null, '🎯 Or jump directly to a topic (7 benches)'),
-          h('span', { style: { fontSize: 12, fontWeight: 700 } }, 'Expand ▾')
+          h('span', { className: 'op-topic-shortcuts-expand', style: { fontSize: 12, fontWeight: 700 } }, 'Expand ▾')
         ),
         h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 10, marginTop: 10 } },
           [

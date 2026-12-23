@@ -112,7 +112,7 @@ window.StemLab = window.StemLab || {
     var st = document.createElement('style');
     st.id = 'allo-throwlab-polish-css';
     st.textContent = [
-      '.throwlab-play-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,320px);gap:16px;align-items:start}',
+      '.throwlab-play-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(min(100%,280px),320px);gap:16px;align-items:start}',
       '[data-throwlab-root] button,[data-throwlab-root] summary{min-height:44px}[data-throwlab-root] button{min-width:44px}[data-throwlab-root] input[type=range]{min-height:44px}',
       '[data-throwlab-root] button:focus-visible,[data-throwlab-root] summary:focus-visible,[data-throwlab-root] input:focus-visible,[data-throwlab-root] textarea:focus-visible{outline:3px solid #67e8f9;outline-offset:3px}',
       '.throwlab-mode-tabs{scrollbar-width:thin}.throwlab-mode-tab{scroll-snap-align:start}',
@@ -139,7 +139,7 @@ window.StemLab = window.StemLab || {
       '.throwlab-sim-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}',
       '.throwlab-control-card{background:linear-gradient(180deg,rgba(15,23,42,.98),rgba(30,41,59,.94));border:1px solid rgba(148,163,184,.22);border-radius:14px;padding:12px;box-shadow:0 12px 26px rgba(15,23,42,.22)}',
       '.throwlab-analysis-details>summary{list-style-position:inside}.throwlab-analysis-details[open]>summary{border-bottom:1px solid rgba(192,132,252,.24);margin-bottom:10px}.throwlab-analysis-grid{grid-template-columns:minmax(0,1fr)}',
-      '#throwlab-fs-workspace:fullscreen [data-throwlab-immersive-zone],#throwlab-fs-workspace:-webkit-full-screen [data-throwlab-immersive-zone]{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:10px;align-items:start}',
+      '#throwlab-fs-workspace:fullscreen [data-throwlab-immersive-zone],#throwlab-fs-workspace:-webkit-full-screen [data-throwlab-immersive-zone]{display:grid;grid-template-columns:minmax(0,1fr) minmax(min(100%,300px),380px);gap:10px;align-items:start}',
       '#throwlab-fs-workspace:fullscreen [data-throwlab-immersive-header],#throwlab-fs-workspace:fullscreen [data-throwlab-view-presets],#throwlab-fs-workspace:fullscreen #throwlab-immersive-help,#throwlab-fs-workspace:-webkit-full-screen [data-throwlab-immersive-header],#throwlab-fs-workspace:-webkit-full-screen [data-throwlab-view-presets],#throwlab-fs-workspace:-webkit-full-screen #throwlab-immersive-help{grid-column:1/-1}',
       '#throwlab-fs-workspace:fullscreen [data-throwlab-immersive-canvas],#throwlab-fs-workspace:-webkit-full-screen [data-throwlab-immersive-canvas]{grid-column:1;max-height:52vh;object-fit:contain}',
       '#throwlab-fs-workspace:fullscreen .throwlab-analysis-details,#throwlab-fs-workspace:-webkit-full-screen .throwlab-analysis-details{grid-column:2;grid-row:2/span 6;margin-top:0!important;max-height:calc(100vh - 150px);overflow:auto;position:sticky;top:8px}',

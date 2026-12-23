@@ -675,6 +675,12 @@
     "study_views": "Sound wave views",
     "study_harmonics_3d": "3D harmonics",
     "study_envelope_3d": "3D envelope",
-    "study_compare": "Compare"
+    "study_compare": "Compare",
+    "engine_aria": "{label} engine",
+    "key_out_of_scale_aria": "{note} (out of scale)",
+    "fm_ratio_valuetext": "{ratio} to 1 ratio",
+    "fm_depth_valuetext": "depth {depth}",
+    "supersaw_voices_valuetext": "{n} voices",
+    "supersaw_detune_valuetext": "{n} cents"
   }
 }

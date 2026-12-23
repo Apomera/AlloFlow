@@ -18062,7 +18062,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             )
           ),
           // Volume-estimate drawer — available on demand without consuming play space.
-          showPredictionPanel && el('section', { id: 'gw-prediction-panel', role: 'region', className: 'gw-prediction-bar gw-prediction-panel', 'aria-labelledby': 'gw-prediction-title', 'data-geometry-prediction-cycle': 'commit-before-measure', 'data-geometry-estimation-challenge': 'draft-commit-measure-reflect', 'data-geometry-estimate-locked': volumeEstimateCommitment ? 'true' : 'false', style: { display: 'grid', alignItems: 'center', gap: '6px', background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '10px', padding: '9px' } },
+          showPredictionPanel && el('section', { id: 'gw-prediction-panel', role: 'region', className: 'gw-prediction-bar gw-prediction-panel', 'aria-labelledby': 'gw-prediction-title', 'data-geometry-prediction-cycle': 'commit-before-measure', 'data-geometry-estimation-challenge': 'draft-commit-measure-reflect', 'data-geometry-estimate-locked': volumeEstimateCommitment ? 'true' : 'false', tabIndex: 0, style: { display: 'grid', alignItems: 'center', gap: '6px', background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '10px', padding: '9px' } },
             el('div', { className: 'gw-prediction-heading' },
               el('h3', { id: 'gw-prediction-title', className: 'gw-prediction-title' }, '\uD83D\uDCDD Volume estimate challenge'),
               el('button', { type: 'button', className: 'gw-prediction-close gw-focusable', 'aria-label': __alloT('stem.geometryworld.a11y_close_volume_estimate_drawer', 'Close volume estimate drawer'), onClick: function() { upd('showPredictionPanel', false); focusWorldSurface(); } }, '\u00D7')
@@ -18150,7 +18150,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               el('span', null, predictionScaffold.cue)
             )
           ),
-          measureResult && hudPanel !== 'history' && el('div', { role: 'region', className: 'gw-measure-card', 'data-measurement-compact': 'true', 'data-details-open': measurementDetailsOpen ? 'true' : 'false', 'aria-label': __alloT('stem.geometryworld.a11y_measurement_inspector', 'Measurement inspector'), style: { display: 'flex', flexDirection: 'column', gap: '1px', fontSize: '11px', color: '#67e8f9', background: '#0c4a6e', padding: '4px 10px', borderRadius: '6px', lineHeight: 1.3 } },
+          measureResult && hudPanel !== 'history' && el('div', { role: 'region', className: 'gw-measure-card', 'data-measurement-compact': 'true', 'data-details-open': measurementDetailsOpen ? 'true' : 'false', 'aria-label': __alloT('stem.geometryworld.a11y_measurement_inspector', 'Measurement inspector'), tabIndex: 0, style: { display: 'flex', flexDirection: 'column', gap: '1px', fontSize: '11px', color: '#67e8f9', background: '#0c4a6e', padding: '4px 10px', borderRadius: '6px', lineHeight: 1.3 } },
             el('div', { className: 'gw-measure-heading', style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' } },
               el('div', { role: 'status', 'aria-live': 'polite', style: { fontWeight: 800, color: '#cffafe' } }, '\uD83D\uDCCF ' + (measureResult.isComplete === false ? 'Large structure - incomplete measurement' : measureResult.isSolidPrism ? 'Solid rectangular prism' : 'Composite structure')),
               el('button', { type: 'button', className: 'gw-measure-close', 'aria-label': __alloT('stem.geometryworld.a11y_close_measurement_inspector', 'Close measurement inspector'), title: __alloT('stem.geometryworld.close_measurement_inspector','Close measurement inspector'), onClick: function() { var eng = window[engineKey]; if (eng && eng.clearLayerFocus) eng.clearLayerFocus(); setLayerFocus(0); setMeasurementDetailsOpen(false); upd('measureResult', null); setTimeout(focusWorldSurface, 0); } }, '\u00D7')
@@ -19149,22 +19149,35 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               if (window.ResizeObserver && cv.offsetParent) { stripRO = new window.ResizeObserver(placeStrip); stripRO.observe(cv.offsetParent); }
             } catch (e) { stripRO = null; }
             window.addEventListener('resize', placeStrip);
+            var stripRaf = 0;
+            function onStripVis() {
+              if (document.hidden) {
+                if (stripRaf) { cancelAnimationFrame(stripRaf); stripRaf = 0; }
+              } else if (cv.isConnected && !stripRaf) {
+                stripRaf = requestAnimationFrame(render);
+              }
+            }
+            document.addEventListener('visibilitychange', onStripVis);
             function stopStrip() {
+              if (stripRaf) { cancelAnimationFrame(stripRaf); stripRaf = 0; }
+              document.removeEventListener('visibilitychange', onStripVis);
               try { if (stripRO) stripRO.disconnect(); } catch (e) {}
               window.removeEventListener('resize', placeStrip);
             }
             function render() {
+              stripRaf = 0;
               if (!cv.isConnected) { stopStrip(); return; } // canvas removed — stop loop
-              if (document.hidden || !window.THREE || !engine || !engine.camera || !engine.npcs) {
-                requestAnimationFrame(render);
+              if (document.hidden) return;
+              if (!window.THREE || !engine || !engine.camera || !engine.npcs) {
+                stripRaf = requestAnimationFrame(render);
                 return;
               }
               var trackedGuide = geometryPaintGuideCompass(ctx, W, H, engine, geometryGuideContrast(engine));
               if (trackedGuide) cv.setAttribute('data-tracked-npc', trackedGuide);
               else cv.removeAttribute('data-tracked-npc');
-              requestAnimationFrame(render);
+              stripRaf = requestAnimationFrame(render);
             }
-            requestAnimationFrame(render);
+            if (!document.hidden) stripRaf = requestAnimationFrame(render);
           },
           style: { position: 'absolute', top: '12px', left: '50%', transform: 'translateX(-50%)', zIndex: 5, pointerEvents: 'none', borderRadius: '16px' },
           className: 'gw-guide-compass', role: 'img', 'aria-label': __alloT('stem.geometryworld.npc_compass_strip_showing_relative_dir', 'NPC compass strip showing relative direction to each NPC from camera facing')
@@ -19465,7 +19478,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           )
         ),
         // Objectives panel (left side) — glass style with progress bar
-        objectivesOpen && !hasLessonActivities && el('section', { id: 'gw-objective-panel', className: 'gw-objective-panel', role: 'region', 'aria-labelledby': 'gw-objective-title' },
+        objectivesOpen && !hasLessonActivities && el('section', { id: 'gw-objective-panel', className: 'gw-objective-panel', role: 'region', 'aria-labelledby': 'gw-objective-title', tabIndex: 0 },
           el('div', { className: 'gw-objective-header' },
             el('h2', { id: 'gw-objective-title', className: 'gw-objective-title', tabIndex: -1 }, 'Your learning path'),
             totalQ > 0 && el('div', { className: 'gw-objective-count' }, score + '/' + totalQ),
@@ -19655,14 +19668,26 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             ctx.strokeStyle = 'rgba(100,116,139,0.4)'; ctx.lineWidth = 1;
             ctx.strokeRect(0, 0, w, h);
             }
+            var miniRaf = 0;
+            function onMiniVis() {
+              if (document.hidden) {
+                if (miniRaf) { cancelAnimationFrame(miniRaf); miniRaf = 0; }
+              } else if (canvasNode.isConnected && !miniRaf) {
+                miniRaf = requestAnimationFrame(miniLoop);
+              }
+            }
+            document.addEventListener('visibilitychange', onMiniVis);
             function miniLoop(now) {
+              miniRaf = 0;
+              if (!canvasNode.isConnected) { document.removeEventListener('visibilitychange', onMiniVis); }
               if (!canvasNode.isConnected) { canvasNode._miniStarted = false; return; }
               // A map does not need sixty frames a second, and each draw walks the
               // whole block map; ten a second tracks a walking player perfectly well.
-              if (!document.hidden) { if (now - lastMiniDraw >= 100) { lastMiniDraw = now; try { drawMinimap(); } catch (e) {} } }
-              requestAnimationFrame(miniLoop);
+              if (document.hidden) return;
+              if (now - lastMiniDraw >= 100) { lastMiniDraw = now; try { drawMinimap(); } catch (e) {} }
+              miniRaf = requestAnimationFrame(miniLoop);
             }
-            requestAnimationFrame(miniLoop);
+            if (!document.hidden) miniRaf = requestAnimationFrame(miniLoop);
           },
           width: 100, height: 100,
           style: { overflow: 'hidden' }
@@ -19964,7 +19989,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }, actionFeedback)
         ),
         // Measurement notebook keeps records, comparison, and transfer practice distinct.
-        hudPanel === 'history' && measureHistory.length > 0 && el('section', { id: 'gw-history-panel', className: 'gw-history-panel', role: 'region', 'aria-label': __alloT('stem.geometryworld.a11y_measurement_history', 'Measurement history') },
+        hudPanel === 'history' && measureHistory.length > 0 && el('section', { id: 'gw-history-panel', className: 'gw-history-panel', role: 'region', 'aria-label': __alloT('stem.geometryworld.a11y_measurement_history', 'Measurement history'), tabIndex: 0 },
           el('div', { className: 'gw-notebook-header' },
             el('div', { className: 'gw-history-title gw-hud-panel-heading' }, el('span', null, 'Measurement notebook'), el('button', { type: 'button', className: 'gw-hud-panel-close gw-focusable', 'aria-label': __alloT('stem.geometryworld.a11y_hide_measurement_history', 'Hide measurement history'), onClick: function() { closeHudPanel('Measurements'); } }, '\u00D7')),
             el('div', { role: 'tablist', 'aria-label': 'Measurement notebook views', className: 'gw-notebook-tabs' },
@@ -20112,7 +20137,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           })()
         ),
         sceneMapOpen && worldActive && engine && sceneOverview && el('section', {
-          id: 'gw-scene-map', className: 'gw-scene-map', role: 'region', 'aria-labelledby': 'gw-scene-map-title',
+          id: 'gw-scene-map', className: 'gw-scene-map', role: 'region', 'aria-labelledby': 'gw-scene-map-title', tabIndex: 0,
           style: { position: 'absolute', top: '58px', right: '10px', zIndex: 34, width: 'min(360px, calc(100vw - 20px))', maxHeight: 'min(560px, calc(100% - 90px))', overflow: 'auto', padding: '12px', border: '1px solid rgba(45,212,191,0.34)', borderRadius: 14, background: 'linear-gradient(155deg,rgba(6,78,59,0.96),rgba(15,23,42,0.97))', boxShadow: '0 20px 54px rgba(2,6,23,0.56)', backdropFilter: 'blur(14px)' }
         },
           el('div', { style: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px' } },
@@ -20900,7 +20925,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             callGemini && el('div', { style: { marginTop: '10px', borderTop: '1px solid var(--allo-stem-border, #334155)', paddingTop: '8px' } },
               el('div', { style: { fontSize: '10px', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '4px' } }, '\uD83D\uDCAC Ask ' + data.name + ' anything:'),
               // Chat history for this NPC
-              (npcChatHistory[dialogNpcIdx] || []).length > 0 && el('div', { style: { maxHeight: '100px', overflowY: 'auto', marginBottom: '6px' } },
+              (npcChatHistory[dialogNpcIdx] || []).length > 0 && el('div', { tabIndex: 0, style: { maxHeight: '100px', overflowY: 'auto', marginBottom: '6px' } },
                 (npcChatHistory[dialogNpcIdx] || []).map(function(msg, mi) {
                   return el('div', { key: mi, style: { fontSize: '11px', marginBottom: '3px', color: msg.role === 'user' ? '#e2e8f0' : '#4ade80', paddingLeft: msg.role === 'user' ? '0' : '8px', borderLeft: msg.role === 'user' ? 'none' : '2px solid #4ade80' } },
                     msg.role === 'user' ? '\uD83D\uDDE3\uFE0F ' + msg.text : msg.text
@@ -21185,7 +21210,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         collabMode && Object.keys(collabPlayers).length > 0 && el('div', {
           className: 'gw-collab-roster',
           role: 'region',
-          'aria-label': __alloT('stem.geometryworld.a11y_builders_online', 'Builders online')
+          'aria-label': __alloT('stem.geometryworld.a11y_builders_online', 'Builders online'),
+          tabIndex: 0
         },
           el('div', { className: 'gw-collab-title' }, '\uD83D\uDC65 Builders Online'),
           Object.keys(collabPlayers).map(function(key) {
@@ -21384,7 +21410,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 skewed:     { label: __alloT('stem.geometryworld.skewed_shape_deformed', '🟠 Skewed (shape deformed)'), color: '#fbbf24', bg: 'rgba(251,191,36,0.12)', border: 'rgba(251,191,36,0.4)' },
                 degenerate: { label: __alloT('stem.geometryworld.degenerate_volume_0', '💀 Degenerate (volume → 0)'), color: '#f87171', bg: 'rgba(248,113,113,0.12)', border: 'rgba(248,113,113,0.4)' }
               }[state];
-              return el('section', { id: 'gw-transform-panel', className: 'gw-transform-panel', role: 'region', 'aria-label': __alloT('stem.geometryworld.a11y_transform_discovery', 'Transform discovery') },
+              return el('section', { id: 'gw-transform-panel', className: 'gw-transform-panel', role: 'region', 'aria-label': __alloT('stem.geometryworld.a11y_transform_discovery', 'Transform discovery'), tabIndex: 0 },
                 el('div', { className: 'gw-transform-heading gw-hud-panel-heading' },
                   el('h3', { style: { fontSize: 12, fontWeight: 800, color: '#c4b5fd', margin: 0 } }, '\uD83D\uDCD0 Transform discovery'),
                   el('button', { type: 'button', className: 'gw-hud-panel-close gw-focusable', 'aria-label': __alloT('stem.geometryworld.a11y_hide_transform_discovery', 'Hide transform discovery'), onClick: function() { closeHudPanel('Transform lab'); } }, '\u00D7')

@@ -833,6 +833,13 @@
     "starter_warmup": "Vocal Warm-ups",
     "starter_pitch": "Pitch Match",
     "starter_mirror": "Voice Mirror",
-    "starter_range": "Map Vocal Range"
+    "starter_range": "Map Vocal Range",
+    "study_2d": "2D schematic",
+    "study_3d": "3D vocal chain",
+    "study_compare": "Compare",
+    "study_views": "Vocal acoustic chain views",
+    "study_leg_active": "Active stage",
+    "study_leg_chain": "Acoustic flow",
+    "study_leg_wave": "Pitch / vibrato"
   }
 }

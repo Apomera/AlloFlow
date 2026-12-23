@@ -146,6 +146,13 @@ window.StemLab = window.StemLab || {
     document.head.appendChild(st);
   })();
 
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-lifeskills-fc-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-lifeskills-fc-css';
+    st.textContent = '@media (forced-colors: active) { [data-stem-tool-shell="lifeSkills"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="lifeSkills"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }';
+    document.head.appendChild(st);
+  })();
   // ── Accessibility live region (WCAG 4.1.3) ──
   (function() {
     if (typeof document === 'undefined' || !document.body || document.getElementById('allo-live-lifeskills')) return;
@@ -13583,7 +13590,7 @@ window.StemLab = window.StemLab || {
                     h('span', { className: 'rounded-full px-2.5 py-0.5 text-xs font-black uppercase tracking-wider', style: { backgroundColor: isHC ? '#000000' : '#115e59', color: isHC ? '#ffff00' : '#ccfbf1', border: '1px solid ' + (isHC ? '#ffff00' : 'rgba(94,234,212,0.4)') } }, __alloT('stem.lifeskills.subject_badge', 'Applied STEAM · Life Readiness')),
                     h('span', { className: 'rounded-full px-2 py-0.5 text-xs font-bold', style: { backgroundColor: isHC ? '#000000' : '#0f172a', color: '#ffffff', border: '1px solid ' + (isHC ? '#ffffff' : 'rgba(255,255,255,0.25)') } }, roleBadgeTop + ' \u00B7 ' + supportBadgeTop)
                   ),
-                  h('h3', { className: 'text-lg sm:text-xl font-black tracking-tight flex items-center gap-2', style: { color: '#ffffff' } }, __alloT('stem.lifeskills.life_skills_lab', '\uD83E\uDDED Life Skills Lab')),
+                  h('h2', { className: 'text-lg sm:text-xl font-black tracking-tight flex items-center gap-2', style: { color: '#ffffff' } }, __alloT('stem.lifeskills.life_skills_lab', '\uD83E\uDDED Life Skills Lab')),
                   h('p', { className: 'text-[12px] mt-0.5', style: { color: isHC ? '#ffffff' : '#ccfbf1' } }, roleGradeText(
                     'Learn about money, safety, and how things work!',
                     'Essential knowledge: taxes, data analysis, home science',

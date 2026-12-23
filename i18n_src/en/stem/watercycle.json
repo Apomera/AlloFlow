@@ -2436,6 +2436,8 @@
     "preset_cold_front": "Cold Front Storm",
     "preset_forested": "Forested Watershed",
     "preset_urban": "Urban Runoff",
-    "preset_balanced": "Balanced Baseline"
+    "preset_balanced": "Balanced Baseline",
+    "sw_ev_salmonReturn_desc_v2": "Alewives and a few Atlantic salmon were counted coming up the river. Alewives can return by the millions, but Maine's Atlantic salmon are endangered, with only about 1,200 adults returning in an average year, so each one is news. In this game, support rises more if you already opened fish passage.",
+    "sw_hint_beaverHelpsFloodplain_near_v2": "Floodplain wetlands sit at {v}. Each Beaver Dam Analog adds 11. Get them past 60 and they start cleaning the mainstem for you."
   }
 }

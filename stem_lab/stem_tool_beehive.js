@@ -71,6 +71,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '[data-beehive-root="true"] :is(button, summary) { overflow-wrap:anywhere; }' +
       '[data-beehive-root="true"] :is(button, summary, a[href], input, select, textarea, canvas[tabindex], [role="tab"], [role="radio"], [data-beehive-focus-panel]) { scroll-margin-block:72px; }' +
       '@media (forced-colors:active) { [data-beehive-root="true"] :is(button, summary, a[href], input, select, textarea, canvas[tabindex], [role="tab"], [role="radio"], [data-beehive-focus-panel]):focus-visible { outline:3px solid CanvasText !important; box-shadow:none !important; forced-color-adjust:auto; } [data-beehive-root="true"] :is([aria-selected="true"], [aria-checked="true"], [aria-pressed="true"]) { border:2px solid Highlight !important; } [data-beehive-root="true"] [role="progressbar"] { border:1px solid CanvasText !important; } [data-beehive-root="true"] [role="progressbar"] > * { background:Highlight !important; forced-color-adjust:none; } }';
+    st.textContent += '@media print{.beehive-telemetry-svg text{fill:#0f172a!important}}';
     document.head.appendChild(st);
   })();
 
@@ -79,7 +80,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-beehive-hc-extra-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-beehive-hc-extra-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"beehive\"] .bee-3d-frame-positions>span[data-selected=\"true\"]{color:#000!important}.theme-contrast [data-stem-tool-shell=\"beehive\"] .bee-flight-launch-cta{color:#000!important}.theme-contrast [data-stem-tool-shell=\"beehive\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"beehive\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"beehive\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"beehive\"] .bee-command .bee-command-go{background:#000000!important;background-image:none!important;color:#00ff00!important;-webkit-text-fill-color:#00ff00!important;border-color:#00ff00!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"beehive\"] .bee-3d-frame-positions>span[data-selected=\"true\"]{color:#000!important}.theme-contrast [data-stem-tool-shell=\"beehive\"] .bee-flight-launch-cta{color:#000!important}.theme-contrast [data-stem-tool-shell=\"beehive\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"beehive\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"beehive\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"beehive\"] .bee-command .bee-command-go{background:#000000!important;background-image:none!important;color:#00ff00!important;-webkit-text-fill-color:#00ff00!important;border-color:#00ff00!important}}";
     document.head.appendChild(st);
   })();
   // end contrast theme fixes
@@ -94,7 +95,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       [data-beehive-discovery-shell]::before { display:none; }
       [data-beehive-discovery-shell] [data-beehive-hero] { min-height:0; background:var(--bd-paper) !important; box-shadow:none !important; backdrop-filter:none; border-color:var(--bd-line) !important; }
       [data-beehive-discovery-shell] [data-beehive-hero]::after { display:none; }
-      [data-beehive-discovery-shell] [data-beehive-hero] h3 { font-size:clamp(1.2rem,2.3vw,1.8rem); line-height:1.15; color:var(--bd-ink); letter-spacing:-.035em; }
+      [data-beehive-discovery-shell] [data-beehive-hero] :is(h2,h3) { font-size:clamp(1.2rem,2.3vw,1.8rem); line-height:1.15; color:var(--bd-ink); letter-spacing:-.035em; }
       [data-beehive-discovery-shell] [data-beehive-mode-switcher] { background:transparent !important; border:0 !important; border-radius:0; padding:0; box-shadow:none !important; backdrop-filter:none; }
       [data-beehive-discovery-shell] [data-beehive-mode-tab] { min-height:0; padding:12px 14px; box-shadow:none !important; transform:none !important; }
       [data-beehive-discovery-shell] [data-beehive-mode-tab]::after { left:0; right:0; bottom:0; height:3px; }
@@ -114,7 +115,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       [data-beehive-root] .bee-toolbox-label { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:0 .3em; max-width:100%; }
       @media(forced-colors:active) { [data-beehive-root] .bee-toolbox { border-color:CanvasText; color:CanvasText; } [data-beehive-root] .bee-toolbox-button { background:ButtonFace; color:ButtonText; border-color:ButtonText; } [data-beehive-root] .bee-toolbox-button:is([aria-expanded="true"],[aria-pressed="true"]) { border-color:Highlight; border-bottom:3px double Highlight !important; } }
       .bee-discovery-grid { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:14px; }
-      @container bee-shell (min-width:1050px) { .bee-discovery-grid { grid-template-columns:minmax(0,1fr) minmax(290px,330px); } }
+      @container bee-shell (min-width:1050px) { .bee-discovery-grid { grid-template-columns:minmax(0,1fr) minmax(min(100%,290px),330px); } }
       .bee-discovery-scene { min-width:0; }
       .bee-discovery-scene > * + * { margin-top:12px; }
       .bee-brood-calendar { --bb-paper:var(--bd-paper,#fffef8); --bb-ink:var(--bd-ink,#233d37); --bb-muted:var(--bd-muted,#50655e); --bb-line:var(--bd-line,#d8dfd2); --bb-tint:var(--bd-tint,#eef2e7); --bb-worker:#255444; --bb-drone:#98600f; container-name:bee-brood; container-type:inline-size; min-width:0; padding:16px; border:1px solid var(--bb-line); border-radius:16px; background:var(--bb-paper); color:var(--bb-ink); font-size:.9375rem; line-height:1.55; overflow-wrap:anywhere; }
@@ -42177,17 +42178,17 @@ var i = 0;
               var bar = visuals && visuals.readingBars ? visuals.readingBars[reading.id] : null;
               return h('div', { key: reading.id, 'data-capture-reading': reading.id },
                 h('dt', null, reading.label),
-                h('dd', { 'data-capture-value': 'true' }, reading.value),
-                bar && h('svg', {
-                  viewBox: '0 0 120 6', width: 120, height: 6,
-                  className: 'bee-capture-reading-bar',
-                  'data-capture-reading-bar': reading.id,
-                  'data-capture-bar-pct': String(bar.pct),
-                  'data-capture-bar-tone': bar.tone,
-                  'aria-hidden': 'true', focusable: 'false'
-                },
-                h('rect', { x: 0, y: 1, width: 120, height: 4, rx: 2, className: 'bee-capture-bar-track' }),
-                h('rect', { x: 0, y: 1, width: +((bar.pct / 100) * 120).toFixed(2), height: 4, rx: 2, className: 'bee-capture-bar-fill', 'data-tone': bar.tone })));
+                h('dd', { 'data-capture-value': 'true' }, reading.value,
+                  bar && h('svg', {
+                    viewBox: '0 0 120 6', width: 120, height: 6,
+                    className: 'bee-capture-reading-bar',
+                    'data-capture-reading-bar': reading.id,
+                    'data-capture-bar-pct': String(bar.pct),
+                    'data-capture-bar-tone': bar.tone,
+                    'aria-hidden': 'true', focusable: 'false'
+                  },
+                  h('rect', { x: 0, y: 1, width: 120, height: 4, rx: 2, className: 'bee-capture-bar-track' }),
+                  h('rect', { x: 0, y: 1, width: +((bar.pct / 100) * 120).toFixed(2), height: 4, rx: 2, className: 'bee-capture-bar-fill', 'data-tone': bar.tone }))));
             })),
             capture.frameObservation && h('p', { className: 'bee-evidence-capture-guide', 'data-capture-frame': 'true' }, capture.frameObservation),
             h('p', { className: 'bee-evidence-capture-guide', 'data-capture-guide': 'true' }, capture.guide),
@@ -42683,7 +42684,7 @@ var i = 0;
                 onClick: function() { _bhSignReturnRef.current = sign.id; setBhOpenSign(open && open.id === sign.id ? null : sign.id); } },
                 h('span', { className: 'bee-sign-icon', 'aria-hidden': 'true' }, sign.icon), sign.label);
             })),
-            open && h('section', { id: 'beehive-sign-card', className: 'bee-sign-card', 'data-sign-card': open.id, 'data-tone': open.tone, role: 'region', 'aria-labelledby': 'beehive-sign-card-title',
+            open && h('section', { id: 'beehive-sign-card', className: 'bee-sign-card', 'data-sign-card': open.id, 'data-tone': open.tone, role: 'region', tabIndex: 0, 'aria-labelledby': 'beehive-sign-card-title',
               onKeyDown: function(e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Escape') { e.stopPropagation(); close(true); } } },
               h('h4', { id: 'beehive-sign-card-title', tabIndex: -1 }, h('span', { 'aria-hidden': 'true' }, open.icon + ' '), open.label),
               openMeter && h('div', { className: 'bee-sign-meter', 'data-sign-threshold-meter': open.id, 'aria-hidden': 'true' },
@@ -44888,7 +44889,7 @@ var i = 0;
                     h('span', { className: 'h-2 w-2 shrink-0 rounded-full ' + beeRoleVisual(viewMode).dot, 'aria-hidden': 'true' }),
                     viewMode === 'queen' ? 'Colony network' : viewMode === 'drone' ? 'Drone flight' : 'Apiary view',
                     h('span', { className: 'hidden max-w-[18rem] truncate font-semibold normal-case tracking-normal opacity-90 sm:inline' }, '· ' + simCardStatus(viewMode)))),
-                h('h3', { className: 'text-xl font-black tracking-tight sm:text-2xl ' + (dk ? 'text-slate-100' : 'text-slate-800') }, __alloT('stem.beehive.beehive_colony_simulator', '🐝 Beehive Colony Simulator')),
+                h('h2', { className: 'text-xl font-black tracking-tight sm:text-2xl ' + (dk ? 'text-slate-100' : 'text-slate-800') }, __alloT('stem.beehive.beehive_colony_simulator', '🐝 Beehive Colony Simulator')),
                 h('p', { className: 'mt-0.5 text-xs font-medium sm:text-sm ' + (dk ? 'text-slate-200' : 'text-slate-600') }, (viewMode === 'queen' ? __alloT('stem.beehive.tagline_network', 'A strategy game: balance workers, comb and chemical signals to out-compete a rival colony')
                   : viewMode === 'drone' ? __alloT('stem.beehive.tagline_drone', 'Fly a drone bee to the congregation area and reach a queen before his energy runs out')
                   : d.colonyName ? String(d.colonyName) + (d.queenName ? ' · Queen ' + String(d.queenName) : '') + ' · ' + __alloT('stem.beehive.tagline_named', 'keep your colony alive for a whole year') : __alloT('stem.beehive.tagline_year', 'Keep a honeybee colony alive for a whole year: 10,000 workers and one queen to start'))))),
@@ -44902,7 +44903,7 @@ var i = 0;
             },
               h('svg', {
                 viewBox: '0 0 920 40',
-                className: 'w-full h-auto block',
+                className: 'beehive-telemetry-svg w-full h-auto block',
                 style: { maxHeight: 38, margin: '0 auto' },
                 role: 'img',
                 'aria-label': 'Colony telemetry: ' + (seasonNames[season] || 'Spring') + ' Day ' + day + ', ' + Math.round(workers).toLocaleString() + ' workers, ' + Math.round(honey) + ' pounds food stores, ' + Math.round(colonyHealth) + ' percent colony stability'

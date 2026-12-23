@@ -104,9 +104,9 @@ window.StemLab = window.StemLab || {
       // they were mixed against fixes all 17 at once, and it belongs HERE rather than
       // on a return: two branches render with this same id.
       '#allo-free-forms { color: #f8fafc; background: radial-gradient(1100px 460px at 8% -10%, rgba(124,58,237,0.22), transparent 60%), radial-gradient(900px 420px at 94% 0%, rgba(14,165,233,0.14), transparent 55%), #0b1120; border: 1px solid #334155; border-radius: 16px; box-shadow: 0 18px 40px -22px rgba(2,6,23,0.75); }',
-      '.theme-contrast #allo-free-forms { background: #000000 !important; color: #ffffff !important; border: 2px solid #fbbf24 !important; box-shadow: none !important; }',
-      '.theme-contrast #allo-free-forms .ff-surface, .theme-contrast #allo-free-forms .ff-card, .theme-contrast #allo-free-forms .ff-hero, .theme-contrast #allo-free-forms .ff-sidebar, .theme-contrast #allo-free-forms .ff-stage { background: #000000 !important; border-color: #fbbf24 !important; color: #ffffff !important; }',
-      '.theme-contrast #allo-free-forms .ff-pill { background: #000000 !important; border-color: #fbbf24 !important; color: #ffff00 !important; }',
+      '@media screen{.theme-contrast #allo-free-forms { background: #000000 !important; color: #ffffff !important; border: 2px solid #fbbf24 !important; box-shadow: none !important; }}',
+      '@media screen{.theme-contrast #allo-free-forms .ff-surface, .theme-contrast #allo-free-forms .ff-card, .theme-contrast #allo-free-forms .ff-hero, .theme-contrast #allo-free-forms .ff-sidebar, .theme-contrast #allo-free-forms .ff-stage { background: #000000 !important; border-color: #fbbf24 !important; color: #ffffff !important; }}',
+      '@media screen{.theme-contrast #allo-free-forms .ff-pill { background: #000000 !important; border-color: #fbbf24 !important; color: #ffff00 !important; }}',
       '#allo-free-forms button:focus-visible, #allo-free-forms input:focus-visible, #allo-free-forms select:focus-visible, #allo-free-forms textarea:focus-visible { outline: 3px solid #facc15 !important; outline-offset: 2px !important; box-shadow: 0 0 0 5px rgba(250,204,21,0.28) !important; }',
       '#allo-free-forms input::placeholder, #allo-free-forms textarea::placeholder { color: #cbd5e1 !important; opacity: 1 !important; }',
       '#allo-free-forms .ff-sidebar .text-slate-500, #allo-free-forms .text-slate-500 { color: #cbd5e1 !important; }',
@@ -116,7 +116,7 @@ window.StemLab = window.StemLab || {
       '#allo-free-forms .ff-surface { background: rgba(15,23,42,0.82); border: 1px solid #334155; }',
       '#allo-free-forms .ff-card { width: 100%; height: 100%; display: flex; flex-direction: column; transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease; }',
       '#allo-free-forms .ff-card:hover { transform: translateY(-2px); border-color: #a78bfa !important; box-shadow: 0 12px 24px -14px rgba(139,92,246,0.55); background: rgba(30,41,59,0.95); }',
-      '.theme-contrast #allo-free-forms .ff-card-svg { background: #000000 !important; border-color: #fbbf24 !important; }',
+      '@media screen{.theme-contrast #allo-free-forms .ff-card-svg { background: #000000 !important; border-color: #fbbf24 !important; }}',
       '#allo-free-forms .ff-card-svg { background: linear-gradient(180deg, rgba(11,17,32,0.96), rgba(30,27,75,0.52)); border: 1px solid rgba(139,92,246,0.34); border-radius: 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), inset 0 -6px 14px rgba(2,6,23,0.48); }',
       '#allo-free-forms .ff-stage-bg { background-color: #090e1d; background-image: radial-gradient(rgba(148,163,184,0.16) 1px, transparent 1px); background-size: 22px 22px; }',
       // ── Live-motion SVG studio craft (GPU-composited transform/opacity/stroke-dashoffset) ──
@@ -133,8 +133,8 @@ window.StemLab = window.StemLab || {
       '#allo-free-forms .ff-aura-breathe { animation: ffAuraBreathe 3.4s ease-in-out infinite; }',
       '#allo-free-forms .ff-sheen-sweep { animation: ffSheenSweep 6.8s ease-in-out infinite; pointer-events: none; }',
       '@media (prefers-reduced-motion: reduce) { #allo-free-forms .ff-card { transition: none !important; transform: none !important; } #allo-free-forms .ff-orbit-drift, #allo-free-forms .ff-guide-flow, #allo-free-forms .ff-compass-drift, #allo-free-forms .ff-beacon-pulse, #allo-free-forms .ff-aura-breathe, #allo-free-forms .ff-sheen-sweep { animation: none !important; transform: none !important; } #allo-free-forms .ff-sheen-sweep { opacity: 0 !important; } #allo-free-forms .ff-beacon-pulse { opacity: 0.85 !important; } }',
-      '.theme-contrast #allo-free-forms .ff-deco-glow, .theme-contrast #allo-free-forms .ff-sheen-sweep { display: none !important; }',
-      '.theme-contrast #allo-free-forms .ff-orbit-drift, .theme-contrast #allo-free-forms .ff-guide-flow, .theme-contrast #allo-free-forms .ff-compass-drift, .theme-contrast #allo-free-forms .ff-beacon-pulse, .theme-contrast #allo-free-forms .ff-aura-breathe { animation: none !important; transform: none !important; }',
+      '@media screen{.theme-contrast #allo-free-forms .ff-deco-glow, .theme-contrast #allo-free-forms .ff-sheen-sweep { display: none !important; }}',
+      '@media screen{.theme-contrast #allo-free-forms .ff-orbit-drift, .theme-contrast #allo-free-forms .ff-guide-flow, .theme-contrast #allo-free-forms .ff-compass-drift, .theme-contrast #allo-free-forms .ff-beacon-pulse, .theme-contrast #allo-free-forms .ff-aura-breathe { animation: none !important; transform: none !important; }}',
       '@media (max-width: 900px) { #allo-free-forms .ff-split { flex-direction: column !important; } #allo-free-forms .ff-sidebar { width: 100% !important; max-height: 46vh; } #allo-free-forms .ff-stage { min-height: 380px; } }',
       '@media (forced-colors: active) { #allo-free-forms button, #allo-free-forms input, #allo-free-forms textarea { forced-color-adjust: auto; border: 1px solid CanvasText !important; } #allo-free-forms .ff-deco-glow, #allo-free-forms .ff-sheen-sweep { display: none !important; } #allo-free-forms .ff-orbit-drift, #allo-free-forms .ff-guide-flow, #allo-free-forms .ff-compass-drift, #allo-free-forms .ff-beacon-pulse, #allo-free-forms .ff-aura-breathe { animation: none !important; transform: none !important; } }'
     ].join('\n');

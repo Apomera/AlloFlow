@@ -43,6 +43,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-moonmission-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-moonmission-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"moonMission\"],[data-stem-tool-shell=\"moonMission\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"moonMission\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"moonMission\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"moonMission\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"moonMission\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"moonMission\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"moonMission\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"moonMission\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
 
   // ═══════════════════════════════════════════════════════════════
   // AUDIO SYSTEM — Immersive mission sounds
@@ -12774,7 +12775,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('section', { 'data-landing-recorder': 'true', 'aria-label': t('stem.moonmission.landing_recorder', 'Landing flight recorder'),
           ref: function(el) { if (el) { var cv = el.parentElement.querySelector('[data-descent-canvas]'); if (cv) cv._reviewFrame = index === lastIndex ? null : selected; } },
           style: { padding: '16px', background: '#081322', color: '#e2e8f0', borderTop: '1px solid #334155' } },
-          h('h4', { style: { margin: '0 0 6px', fontSize: '17px', fontWeight: '800' } }, t('stem.moonmission.landing_recorder', 'Landing flight recorder')),
+          h('h3', { style: { margin: '0 0 6px', fontSize: '17px', fontWeight: '800' } }, t('stem.moonmission.landing_recorder', 'Landing flight recorder')),
           h('p', {'data-landing-start-record':true,style:{fontSize:'13px',lineHeight:1.6,color:'#a5f3fc'}}, mmDescentStartText(result.start)),
           h('p', { style: { fontSize: '12px', lineHeight: '1.5', color: '#cbd5e1', margin: '0 0 12px' } }, t('stem.moonmission.recorder_explain', 'Inspect the recorded approach and compare attempts. Click or tap a chart to select the nearest recorded sample, or use the time slider and arrow keys. The scene follows your selection; your landing result stays recorded.')),
           h('p', { 'data-landing-feedback': 'true', style: { padding: '10px', borderLeft: '3px solid ' + (result.crashed ? '#fbbf24' : '#34d399'), background: '#132237', fontSize: '13px', lineHeight: '1.6' } },
@@ -13362,7 +13363,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('div', { className: 'min-w-0' },
               h('span', { className: 'mm-hero-badge' }, t('stem.moonmission.hero_badge', 'Aerospace · Apollo Orbital Mechanics')),
-              h('h3', { className: 'text-lg font-black text-slate-100 flex items-center gap-2 mt-0.5' + onHostInk }, t('stem.moonmission.apollo_moon_mission', '\uD83D\uDE80 Apollo Moon Mission')),
+              h('h2', { className: 'text-lg font-black text-slate-100 flex items-center gap-2 mt-0.5' + onHostInk }, t('stem.moonmission.apollo_moon_mission', '\uD83D\uDE80 Apollo Moon Mission')),
               h('p', { className: 'text-[0.6875rem] text-slate-300 -mt-0.5' + onHostInk }, t('stem.moonmission.full_mission_simulation_launch_to_spla', 'Full mission simulation \u2022 Launch to splashdown'))
             )
           ),
@@ -13421,7 +13422,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'mt-2 flex items-start gap-3' },
                 h('div', { className: 'w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-2xl sm:text-3xl flex-shrink-0' }, activePhase.icon),
                 h('div', { className: 'min-w-0' },
-                  h('h4', { className: 'text-xl sm:text-2xl font-black leading-tight rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300', tabIndex: -1, 'data-moonmission-phase-heading': String(phase) }, activePhase.name),
+                  h('h3', { className: 'text-xl sm:text-2xl font-black leading-tight rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300', tabIndex: -1, 'data-moonmission-phase-heading': String(phase) }, activePhase.name),
                   h('p', { className: 'mt-1 text-[0.75rem] sm:text-sm text-indigo-100/85 leading-relaxed' }, activePhase.desc),
                   // The one line that answers "what am I supposed to do here?".
                   h('p', { className: 'mt-2 text-[0.6875rem] sm:text-xs text-amber-200 font-bold leading-snug', 'data-moonmission-task': 'true' },
@@ -13483,9 +13484,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var craftPt = phaseNum >= 10 ? [52, 42] : (wpCoords[curIdx] || wpCoords[0]);
             return h('div', { className: 'mm-trajectory-ribbon' },
               h('svg', {
-                viewBox: '0 0 560 70', width: '100%', height: 'auto', role: 'img',
+                viewBox: '0 0 560 70', width: '100%', role: 'img',
                 'aria-label': t('stem.moonmission.cislunar_profile_aria', 'Earth-to-Moon 10-phase orbital mission trajectory showing completed and active legs'),
-                style: { display: 'block', maxHeight: 74 }
+                style: { display: 'block', height: 'auto', maxHeight: 74 }
               },
                 h('path', { d: 'M52 36 C160 12 360 12 496 36', fill: 'none', stroke: isContrast ? '#00ff00' : 'rgba(56,189,248,0.55)', strokeWidth: 2, strokeDasharray: '5 4' }),
                 h('path', { d: 'M496 36 C380 58 170 58 52 36', fill: 'none', stroke: isContrast ? '#ffff00' : 'rgba(167,139,250,0.5)', strokeWidth: 2, strokeDasharray: '5 4' }),
@@ -14616,7 +14617,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
                 var launchMetrics = [['time', 'Flight time'], ['altitude', 'Altitude'], ['speed', 'Inertial speed'], ['airSpeed', 'Speed through air'], ['vertical', 'Vertical speed'], ['horizontal', 'Sideways speed'], ['mass', 'Vehicle mass'], ['propellant', 'Propellant aboard'], ['thrust', 'Engine thrust'], ['pressure', 'Dynamic pressure'], ['load', 'Crew load'], ['downrange', 'Downrange']];
                 return h('div', { 'data-launch-instruments': true, style: { background: '#0f172a', color: '#e2e8f0', border: '1px solid #334155', borderRadius: '12px', padding: '14px', marginBottom: '14px' } },
-                  h('h4', { style: { margin: '0 0 10px', color: '#f8fafc', fontSize: '15px', fontWeight: 700 } }, 'Launch flight recorder'),
+                  h('h3', { style: { margin: '0 0 10px', color: '#f8fafc', fontSize: '15px', fontWeight: 700 } }, 'Launch flight recorder'),
                   d.launchMigrationNote && h('p', { role: 'status', style: { fontSize: '12px', color: '#fde68a', marginBottom: '10px' } }, d.launchMigrationNote),
                   h('dl', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(116px, 1fr))', gap: '10px', margin: '0 0 12px' } }, launchMetrics.map(function(metric) {
                     return h('div', { key: metric[0] }, h('dt', { style: { fontSize: '11px', color: '#cbd5e1' } }, metric[1]), h('dd', { 'data-launch-value': metric[0], style: { margin: 0, minHeight: '22px', color: '#f8fafc', fontSize: '15px', fontWeight: 700, fontVariantNumeric: 'tabular-nums' } }, '\u2014'));
@@ -20455,7 +20456,7 @@ h('div', { 'data-orbit-eclipse': true, style: { display: 'flex', flexWrap: 'wrap
             var completedEntry = !!(uiRun.recorded && mmEntryReceiptMatches(d.entryOutcome, uiRun));
             return h('div', { 'data-entry-instruments': true, style: { padding: '14px', border: '1px solid #334155', borderRadius: '12px', background: '#0f172a', color: '#e2e8f0' } },
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' } },
-                h('h4', { style: { margin: 0, fontSize: '15px', fontWeight: 700 } }, 'Entry flight recorder'),
+                h('h3', { style: { margin: 0, fontSize: '15px', fontWeight: 700 } }, 'Entry flight recorder'),
                 h('span', { 'data-entry-value': 'stage', style: { fontFamily: 'monospace', textTransform: 'uppercase', fontSize: '12px', color: '#bae6fd' } }, uiSample.stage)),
               d.entryMigrationNote && h('p', { role: 'status', style: { fontSize: '12px', color: '#fde68a', marginBottom: '10px' } }, d.entryMigrationNote),
               mmEntryTrajectoryView(h, uiProfile, uiSample, t),

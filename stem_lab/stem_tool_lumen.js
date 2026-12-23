@@ -2400,13 +2400,65 @@
         if (!document.getElementById('allo-lumen-a11y-css')) {
           var ast = document.createElement('style');
           ast.id = 'allo-lumen-a11y-css';
-          ast.textContent = '[data-stem-tool-shell="lumen"] :is(button,a,input,select,textarea,summary),.allo-lumen-home :is(button,a,input,select,textarea,summary),#lumen-present-overlay :is(button,a,input,select,textarea,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell="lumen"] :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible,.allo-lumen-home :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible,#lumen-present-overlay :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}';
+          ast.textContent = '[data-stem-tool-shell="lumen"] :is(button,a,input,select,textarea,summary),.allo-lumen-home :is(button,a,input,select,textarea,summary),#lumen-present-overlay :is(button,a,input,select,textarea,summary){touch-action:manipulation}:is(.dark,.theme-dark) #lumen-practice-box{background:#1e1b4b!important;border-color:#6d28d9!important;color:#ede9fe!important}:is(.dark,.theme-dark) #lumen-practice-box :is(.text-slate-700,.text-slate-600){color:#e2e8f0!important}:is(.dark,.theme-dark) #lumen-practice-box button{background:#0f172a!important;color:#f1f5f9!important;border-color:#475569!important}.theme-contrast #lumen-practice-box{background:#000000!important;border-color:#ffff00!important;color:#ffff00!important}@media (forced-colors:active){[data-stem-tool-shell="lumen"] :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible,.allo-lumen-home :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible,#lumen-present-overlay :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}';
           document.head.appendChild(ast);
         }
       })();
     }
 
-    window.StemLab.registerTool('lumen', {
+    var LUMEN_LADDER_STUDY_CFG = {
+    attr: 'data-lumen-3d', rot: { x: 24, y: -18 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0d1220, hc ? 0 : 0x261d10);
+      shade(0, -0.5, 0, 6.4, 4.0, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var deck = new T.Mesh(new T.BoxGeometry(5.2, 0.12, 2.0), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x111827, roughness: 0.85 }));
+      deck.position.set(0, -0.06, 0); S.model.add(deck);
+      var steps = [
+        { x: -1.80, h: 0.44, pips: 4, col: hc ? 0x00ff66 : 0x0d9488, hex: hc ? '#00ff66' : '#2dd4bf', lbl: 'L0 Observed', dash: false },
+        { x: -0.60, h: 0.72, pips: 3, col: hc ? 0x00ffff : 0x2563eb, hex: hc ? '#00ffff' : '#60a5fa', lbl: 'L1 Derived', dash: false },
+        { x: 0.60, h: 1.00, pips: 2, col: hc ? 0xff80ff : 0x7c3aed, hex: hc ? '#ff80ff' : '#c084fc', lbl: 'L2 AI-org', dash: false },
+        { x: 1.80, h: 1.28, pips: 1, col: hc ? 0xffff00 : 0xd97706, hex: hc ? '#ffff00' : '#fbbf24', lbl: 'L3 AI reading', dash: true }
+      ];
+      // Connecting provenance trajectory tube behind certainty pip columns
+      var pts = steps.map(function (st) { return new T.Vector3(st.x, st.h + 0.06, -0.32); });
+      S.model.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 24, 0.03, 8, false), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x94a3b8, emissive: hc ? 0xffff00 : 0x64748b, emissiveIntensity: 0.2 })));
+      steps.forEach(function (st) {
+        var ped = new T.Mesh(new T.BoxGeometry(0.92, st.h, 1.15), new T.MeshStandardMaterial({
+          color: hc ? 0x0a0a0a : 0x1e293b, roughness: 0.62, transparent: st.dash && !hc, opacity: st.dash && !hc ? 0.58 : 1
+        }));
+        ped.position.set(st.x, st.h / 2, 0); S.model.add(ped);
+        var cap = new T.Mesh(new T.BoxGeometry(0.96, 0.06, 1.19), new T.MeshStandardMaterial({
+          color: st.col, emissive: st.col, emissiveIntensity: hc ? 0.42 : 0.22, roughness: 0.55,
+          transparent: st.dash && !hc, opacity: st.dash && !hc ? 0.72 : 1
+        }));
+        cap.position.set(st.x, st.h + 0.03, 0); S.model.add(cap);
+        // Descending certainty pip columns (4 -> 3 -> 2 -> 1)
+        for (var p = 0; p < st.pips; p++) {
+          var px = st.x + (p - (st.pips - 1) / 2) * 0.19;
+          var pip = new T.Mesh(new T.CylinderGeometry(0.065, 0.065, 0.20, 10), new T.MeshStandardMaterial({ color: st.col, emissive: st.col, emissiveIntensity: 0.38 }));
+          pip.position.set(px, st.h + 0.16, 0.22); S.model.add(pip);
+        }
+        if (mkLbl) {
+          S.model.add(mkLbl(T, st.lbl, { pos: [st.x, st.h + 0.48, 0], color: '#f8fafc', border: st.hex, height: 0.15, hc: hc }));
+        }
+      });
+      if (mkLbl) {
+        S.model.add(mkLbl(T, 'Certainty ↓ as interpretation ↑', { pos: [0, 0.20, 0.90], color: '#fef3c7', border: hc ? '#ffff00' : '#f59e0b', height: 0.14, hc: hc }));
+      }
+      S.target.set(0, 0.68, 0.05);
+      S.fitPts = [
+        new T.Vector3(-2.65, -0.15, -0.95),
+        new T.Vector3(2.65, -0.15, 1.15),
+        new T.Vector3(-2.65, 1.92, 1.15),
+        new T.Vector3(2.65, 1.92, -0.95)
+      ];
+    }
+  };
+
+  window.StemLab.registerTool('lumen', {
       icon: '💡', // 💡
       label: 'Lumen',
       desc: 'Study sources or analyze data in one evidence workspace where every claim stays connected to what supports it.',
@@ -2648,12 +2700,13 @@
                   h('span', { style: { fontSize: '11px', fontWeight: 700, color: themeMuted } },
                     '▣ ' + __alloT('stem.lumen.ladder_src', 'Sourced') + ' · ◇ ' + __alloT('stem.lumen.ladder_syn', 'Synthetic Practice'))
                 ),
-                h('svg', {
-                  viewBox: '0 0 640 84', width: '100%', role: 'img',
-                  className: 'allo-lumen-ladder-svg',
-                  'aria-label': __alloT('stem.lumen.ladder_svg_aria', 'Four-level provenance ladder from L0 Observed to L1 Derived math, L2 AI-organized, and L3 AI reading'),
-                  style: { display: 'block', height: 'auto' }
-                },
+                (function () {
+                  var lumen2d = h('svg', {
+                    viewBox: '0 0 640 84', width: '100%', role: 'img',
+                    className: 'allo-lumen-ladder-svg',
+                    'aria-label': __alloT('stem.lumen.ladder_svg_aria', 'Four-level provenance ladder from L0 Observed to L1 Derived math, L2 AI-organized, and L3 AI reading'),
+                    style: { display: 'block', height: 'auto' }
+                  },
                   !isContrast ? h('defs', null,
                     h('linearGradient', { id: 'lumen-ladder-bg', x1: '0%', y1: '0%', x2: '100%', y2: '100%' },
                       h('stop', { offset: '0%', stopColor: isDark ? '#0f172a' : '#fffbeb' }),
@@ -2685,7 +2738,27 @@
                       })
                     );
                   })
-                )
+                );
+                  if (!(window.StemLab && window.StemLab.StudyStage)) return lumen2d;
+                  var lmModel = { sig: isContrast ? 'hc' : 'std', hc: isContrast };
+                  var lmCap = '3D provenance ladder: L0 Observed → L1 Derived → L2 AI-organized → L3 AI reading. Certainty pips decrease as interpretation increases (drag to orbit).';
+                  var lmLeg = [
+                    { color: isContrast ? '#00ff66' : '#0d9488', label: __alloT('stem.lumen.study_leg_obs', 'L0–L1 Observed / math') },
+                    { color: isContrast ? '#ff80ff' : '#7c3aed', label: __alloT('stem.lumen.study_leg_org', 'L2 AI-organized') },
+                    { color: isContrast ? '#ffff00' : '#d97706', label: __alloT('stem.lumen.study_leg_read', 'L3 AI reading') }
+                  ];
+                  return h('div', { style: { display: 'block', width: '100%', minWidth: 0 } },
+                    h(window.StemLab.StudyStage, {
+                      React: React, t: __alloT, name: 'lumen', compareColumns: 420,
+                      cfg: LUMEN_LADDER_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: isContrast,
+                      editorLabel: __alloT('stem.lumen.study_2d', '2D ladder'),
+                      title: __alloT('stem.lumen.study_views', 'Provenance ladder views'),
+                      views: [
+                        { label: __alloT('stem.lumen.study_3d', '3D provenance ladder'), description: lmCap, caption: lmCap, legend: lmLeg, model: lmModel },
+                        { label: __alloT('stem.lumen.study_compare', 'Compare'), paired: true, description: lmCap, caption: lmCap, legend: lmLeg, model: lmModel }
+                      ]
+                    }, lumen2d));
+                })()
               ),
 
               // Workspace Mode Cards
@@ -4070,7 +4143,7 @@
               overinterpreted: { label: 'Over-interpreted', color: '#f87171', bg: '#2a0a0a', border: '#dc2626', desc: __alloT('stem.lumen.ai_dial_cranked_too_high_relative_to_e', 'AI dial cranked too high relative to evidence. The narrative confidence outruns the data — exactly what Lumen\'s ladder is designed to prevent.') }
             })[state];
             return h('div', { key: 'evIQ', className: 'mt-3 p-3 rounded-lg', style: { background: sm.bg, border: '1px solid ' + sm.border, color: '#e8f0f5' } },
-              h('h4', { className: 'text-xs font-black uppercase tracking-wider mb-1', style: { color: sm.color } }, __alloT('stem.lumen.evidence_inquiry_a_what_if_sandbox_not', '🔬 Evidence Inquiry — a what-if sandbox (not your data)')),
+              h('h2', { className: 'text-xs font-black uppercase tracking-wider mb-1', style: { color: sm.color } }, __alloT('stem.lumen.evidence_inquiry_a_what_if_sandbox_not', '🔬 Evidence Inquiry — a what-if sandbox (not your data)')),
               h('p', { className: 'text-[0.625rem] opacity-85 mb-2 leading-snug' }, __alloT('stem.lumen.a_learning_sandbox_drag_these_hypothet', 'A learning sandbox: drag these HYPOTHETICAL dials — trend strength, sample size, baseline, and a what-if AI level — to feel where evidence sits between insufficient and over-interpreted. It does not read your data and does not change your live AI ceiling. No score, no reveal.')),
               h('div', { className: 'inline-block px-2 py-1 rounded-full text-[0.625rem] font-bold mb-2', style: { background: sm.color, color: '#000' } }, sm.label + ' · slope/noise ' + slopeConfidence.toFixed(2)),
               h('p', { className: 'text-[0.625rem] opacity-80 mb-2' }, sm.desc),
@@ -4099,7 +4172,7 @@
                 }, className: 'flex-1 px-2 py-1 rounded text-[0.625rem] font-bold', style: { background: sm.bg, color: sm.color, border: '1px solid ' + sm.border, cursor: 'pointer' } }, __alloT('stem.lumen.log_this_evidence_call', '📋 Log this evidence call')),
                 h('button', { type: 'button', onClick: function() { setIQ({ trendStrength: 0.5, sampleSize: 8, baseline: 50, aiLevel: 1 }); }, className: 'px-2 py-1 rounded text-[0.625rem]', style: { background: '#0a0a1a', color: '#94a3b8', border: '1px solid #1e293b', cursor: 'pointer' } }, __alloT('stem.lumen.reset', 'Reset'))
               ),
-              iq.log.length > 0 && h('div', { className: 'p-1.5 rounded text-[0.5625rem] font-mono mb-2', style: { background: '#0a0a1a', maxHeight: 70, overflow: 'auto', border: '1px solid #1e293b' } },
+              iq.log.length > 0 && h('div', { tabIndex: 0, className: 'p-1.5 rounded text-[0.5625rem] font-mono mb-2', style: { background: '#0a0a1a', maxHeight: 70, overflow: 'auto', border: '1px solid #1e293b' } },
                 iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, e.t + '  ' + e.state + ' · trend ' + e.ts + ' n' + e.n + ' bl' + e.bl + ' ' + e.ai + ' → s/n ' + e.sc); })
               ),
               h('label', { className: 'block text-[0.625rem] font-bold opacity-85 mb-1' }, __alloT('stem.lumen.your_hypothesis_when_does_dialing_ai_u', 'Your hypothesis (when does dialing AI up start to mislead, and what guard would you add?)')),

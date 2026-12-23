@@ -72,6 +72,7 @@ window.StemLab = window.StemLab || {
 
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-coordinate-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-coordinate-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"coordinate\"],[data-stem-tool-shell=\"coordinate\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"coordinate\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"coordinate\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"coordinate\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"coordinate\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"coordinate\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"coordinate\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"coordinate\"] :is(button,a){white-space:normal}}@media screen and (max-width:360px){[data-stem-tool-shell=\"coordinate\"] [role=\"tablist\"]{flex-wrap:wrap!important;max-width:100%!important;padding:0!important;margin:0!important;gap:4px!important}[data-stem-tool-shell=\"coordinate\"] [id^=\"coordinate-section-tab-\"]{width:100%!important;padding:6px 4px!important;font-size:max(14px,0.75em)!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere}}";document.head.appendChild(_m);})();
   // Shared accessible-graph core, pasted byte-for-byte from stem_tool_graphcalc.js
   // (describe, hear and step through the function plotter). Do not edit here.
   // stem_graph_access.js is loaded first by the STEM dependency loader.
@@ -87,7 +88,7 @@ window.StemLab = window.StemLab || {
     if (!document.getElementById('allo-coordgrid-a11y-css')) {
       var a11ySt = document.createElement('style');
       a11ySt.id = 'allo-coordgrid-a11y-css';
-      a11ySt.textContent = "[data-stem-tool-shell=\"coordinate\"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"coordinate\"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}";
+      a11ySt.textContent = "[data-stem-tool-shell=\"coordinate\"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"coordinate\"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-stem-tool-shell=\"coordinate\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell=\"coordinate\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]) *{color:HighlightText!important;forced-color-adjust:none!important}}";
       document.head.appendChild(a11ySt);
     }
   })();

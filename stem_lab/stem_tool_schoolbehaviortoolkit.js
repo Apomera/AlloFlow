@@ -3931,7 +3931,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
       ),
 
       // Scroll-safe ABC observation table
-      h('div', { style: { overflowX: 'auto', marginBottom: 12, borderRadius: 8, border: '1px solid ' + (hc ? '#fbbf24' : 'rgba(148,163,184,0.24)'), background: hc ? '#000000' : 'rgba(2,6,23,0.62)' } },
+      h('div', { tabIndex: 0, style: { overflowX: 'auto', marginBottom: 12, borderRadius: 8, border: '1px solid ' + (hc ? '#fbbf24' : 'rgba(148,163,184,0.24)'), background: hc ? '#000000' : 'rgba(2,6,23,0.62)' } },
         h('table', { style: { width: '100%', minWidth: 520, borderCollapse: 'collapse', fontSize: 11, color: 'var(--allo-stem-text, #e2e8f0)' } },
           h('thead', null,
             h('tr', { style: { background: hc ? '#000000' : 'rgba(30,41,59,0.85)', borderBottom: '1px solid ' + (hc ? '#ffff00' : 'rgba(148,163,184,0.28)') } },
@@ -4330,6 +4330,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
 
       // Scroll-safe raw ABC multi-incident table
       h('div', {
+        tabIndex: 0,
         style: {
           overflowX: 'auto', maxWidth: '100%', marginBottom: 12, borderRadius: 8,
           border: '1px solid ' + (hc ? '#fbbf24' : 'rgba(148,163,184,0.28)'),
@@ -5096,7 +5097,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-preset-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-preset-chip[data-active="true"], .theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-preset-chip:hover:not(:disabled) { background: #00ff00 !important; border-color: #ffff00 !important; color: #000000 !important; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-preset-chip[data-active="true"] *, .theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-preset-chip:hover:not(:disabled) * { color: #000000 !important; }',
-      '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench button:not([data-study-view]):is([style*="background: rgb(0, 255, 0)"],[style*="background-color: rgb(0, 255, 0)"],[style*="background: rgb(255, 255, 0)"],[style*="background-color: rgb(255, 255, 0)"]), .theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench button:not([data-study-view]):is([style*="background: rgb(0, 255, 0)"],[style*="background-color: rgb(0, 255, 0)"],[style*="background: rgb(255, 255, 0)"],[style*="background-color: rgb(255, 255, 0)"]) * { color: #000000 !important; }',
+      '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench button:not([data-study-view]):is([style*="background: rgb(0, 255, 0)"],[style*="background-color: rgb(0, 255, 0)"]) { background: #00ff00 !important; background-image: none !important; border-color: #ffff00 !important; color: #000000 !important; -webkit-text-fill-color: #000000 !important; }',
+      '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench button:not([data-study-view]):is([style*="background: rgb(255, 255, 0)"],[style*="background-color: rgb(255, 255, 0)"]) { background: #ffff00 !important; background-image: none !important; border-color: #ffff00 !important; color: #000000 !important; -webkit-text-fill-color: #000000 !important; }',
+      '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench button:not([data-study-view]):is([style*="background: rgb(0, 255, 0)"],[style*="background-color: rgb(0, 255, 0)"],[style*="background: rgb(255, 255, 0)"],[style*="background-color: rgb(255, 255, 0)"]) * { color: #000000 !important; -webkit-text-fill-color: #000000 !important; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] [data-study-stage] [data-study-view][aria-pressed="true"], .theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] [data-study-stage] [data-study-view][aria-pressed="true"] * { background: #00ff00 !important; color: #000000 !important; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench button:focus-visible, .theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench [tabindex]:focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px; }',
       '.theme-contrast [data-stem-tool-shell="schoolBehaviorToolkit"] .sbt-workbench *, .sbt-workbench[data-sbt-hc="1"] * { animation: none !important; transition: none !important; }',
@@ -6009,7 +6012,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
         return h('div', null,
           panelHeader('🕰️ Setting Events — slow triggers most BIPs miss',
             'Most behavior plans focus on the immediate antecedent. Setting events are the conditions hours or days earlier that lower the behavior threshold. The shift is from "why this behavior right now?" to "why was today different?"'),
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 } },
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: 10 } },
             SETTING_EVENTS.map(function(se, i) {
               return h('div', { key: 'se-' + i,
                 style: { background: 'rgba(15,23,42,0.6)', borderRadius: 10, padding: '12px 14px',
@@ -7164,7 +7167,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
         return h('div', null,
           panelHeader('🔗 Connect — three connected spaces',
             'School Behavior Toolkit teaches what school psychs and educators DO. Two sister spaces handle the science and the voices.'),
-          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 } },
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: 12 } },
             // BehaviorLab — the science
             h('div', { style: { background: 'rgba(15,23,42,0.6)', borderRadius: 12, padding: 16, borderTop: '1px solid rgba(251,146,60,0.30)', borderRight: '1px solid rgba(251,146,60,0.30)', borderBottom: '1px solid rgba(251,146,60,0.30)', borderLeft: '4px solid #fb923c' } },
               h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 } },
@@ -7358,7 +7361,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
             }, style: { flex: 1, padding: 6, fontSize: 11, fontWeight: 700, borderRadius: 6, border: '1px solid ' + sm.border, background: sm.bg, color: sm.color, cursor: 'pointer' } }, __alloT('stem.schoolbehaviortoolkit.log_this_case', '📋 Log this case')),
             h('button', { type: 'button', onClick: function() { setIQ({ tier: 2, intensity: 5, functionConfidence: 5, environmentStability: 5 }); }, style: { padding: '6px 10px', fontSize: 11, borderRadius: 6, border: '1px solid #1e293b', background: '#0a0a1a', color: '#94a3b8', cursor: 'pointer' } }, __alloT('stem.schoolbehaviortoolkit.reset', 'Reset'))
           ),
-          iq.log.length > 0 && h('div', { style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 10, fontFamily: 'monospace', lineHeight: 1.4 } },
+          iq.log.length > 0 && h('div', { tabIndex: 0, style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #1e293b', marginBottom: 10, fontSize: 10, fontFamily: 'monospace', lineHeight: 1.4 } },
             iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, String(e.t || '') + '  ' + String(e.state || '') + ' · T' + String(e.tr != null ? e.tr : '') + ' int' + String(e.i != null ? e.i : '') + ' fc' + String(e.fc != null ? e.fc : '') + ' env' + String(e.es != null ? e.es : '')); })
           ),
           h('label', { htmlFor: 'sbt-iq-hypothesis', style: { display: 'block', fontSize: 11, fontWeight: 700, opacity: 0.85, marginBottom: 4 } }, __alloT('stem.schoolbehaviortoolkit.your_hypothesis_when_does_an_unstable_', 'Your hypothesis (when does an unstable environment matter MORE than function knowledge?)')),

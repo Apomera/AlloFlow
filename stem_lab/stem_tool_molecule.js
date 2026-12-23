@@ -80,6 +80,7 @@ window.StemLab = window.StemLab || {
       '[data-molecule-tool] .mol-tour-actions .mol-tour-start{background:#0f766e;color:white;font-weight:bold;flex-grow:1.45}',
       '[data-molecule-tool] .mol-tour-actions .mol-tour-start:hover{background:#115e59}',
       '[data-molecule-tool] .mol-tour-replay{font-size:12px;font-weight:800;padding:6px 12px;color:#115e59;background:#f0fdfa;min-height:40px;border:1px solid #0d9488;border-radius:8px}',
+      '@media screen and (max-width:480px){[data-stem-tool-shell="molecule"],[data-stem-tool-shell="molecule"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="molecule"] .flex{flex-wrap:wrap}[data-stem-tool-shell="molecule"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell="molecule"] :is(h1,h2,h3,h4,p,span,button,a,[role="tab"]){max-width:100%;overflow-wrap:anywhere}[data-stem-tool-shell="molecule"] :is(button,a){white-space:normal}}',
       '@media(max-width:440px){[data-molecule-tool] .mol-tour-picture{gap:12px;padding-right:38px}[data-molecule-tool] .mol-tour-picture>span{flex-direction:column;font-size:16px}}',
       '@media(max-height:440px){[data-molecule-tool] .mol-tour-picture{min-height:48px;margin-bottom:8px;padding-block:3px}[data-molecule-tool] .mol-tour-picture svg{height:32px}}',
       '[data-molecule-tool].dark-mode [data-molecule-primary-tabs]{background:#1e293b}',
@@ -143,6 +144,7 @@ window.StemLab = window.StemLab || {
       '.theme-contrast [data-stem-tool-shell="molecule"] .mol-back-btn, .theme-contrast [data-stem-tool-shell="molecule"] .mol-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="molecule"] .mol-starter-chip[data-active="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }'
     ].join('\n');
+    st.textContent += '@media (forced-colors: active) { [data-stem-tool-shell="molecule"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="molecule"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }';
     document.head.appendChild(st);
   })();
   (function() {
@@ -5294,7 +5296,7 @@ window.StemLab = window.StemLab || {
               },
                 React.createElement('div', { style: { fontSize: 21, lineHeight: 1, flexShrink: 0 }, 'aria-hidden': 'true' }, meta.icon),
                 React.createElement('div', { style: { flex: 1, minWidth: 0 } },
-                  React.createElement('h3', { style: { color: meta.accent, fontSize: 13.5, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
+                  React.createElement('h2', { style: { color: meta.accent, fontSize: 13.5, fontWeight: 900, margin: 0, lineHeight: 1.2 } }, meta.title),
                   React.createElement('p', { style: { margin: '2px 0 0', color: 'var(--allo-stem-text-soft, #475569)', fontSize: 10.5, lineHeight: 1.4 } }, meta.hint)
                 )
               );
@@ -5332,7 +5334,7 @@ window.StemLab = window.StemLab || {
                       React.createElement("div", { className: "flex flex-wrap items-center gap-2 mb-0.5" },
                         React.createElement("span", { className: "mol-subject-badge" }, __alloT('stem.molecule.badge_subject', 'Chemistry · Molecular Bonding'))
                       ),
-                      React.createElement("h3", { className: "text-lg font-extrabold tracking-tight text-white m-0 leading-6" }, __alloT('stem.molecule.molecule_lab', "\uD83D\uDD2C Molecule Lab"))
+                      React.createElement("h2", { className: "text-lg font-extrabold tracking-tight text-white m-0 leading-6" }, __alloT('stem.molecule.molecule_lab', "\uD83D\uDD2C Molecule Lab"))
                     )
                   ),
                   React.createElement("div", { className: "flex flex-wrap items-center gap-2" },
@@ -7212,7 +7214,7 @@ window.StemLab = window.StemLab || {
 
                 const nextElement = selectedElementIndex >= 0 && selectedElementIndex < selectedBrowsePool.length - 1 ? selectedBrowsePool[selectedElementIndex + 1] : null;
 
-                return React.createElement("div", { role: "region", "aria-labelledby": "molecule-selected-element-title", "data-selected-element-card": "true", className: "order-2 min-w-0 rounded-2xl border-2 overflow-hidden shadow-sm " + (catColors[d.selectedElement.cat] || 'bg-slate-50 border-slate-200') },
+                return React.createElement("div", { role: "region", "aria-labelledby": "molecule-selected-element-title", "data-selected-element-card": "true", tabIndex: 0, className: "order-2 min-w-0 rounded-2xl border-2 overflow-hidden shadow-sm " + (catColors[d.selectedElement.cat] || 'bg-slate-50 border-slate-200') },
 
                   React.createElement("div", { className: "p-4 flex items-start gap-3" },
 
@@ -8120,17 +8122,19 @@ window.StemLab = window.StemLab || {
                                 if (typeof announceToSR === 'function') announceToSR(term.formula + " coefficient decreased to " + Math.max(1, coeffs[i] - 1));
                               }
                             },
-                            className: "flex items-center gap-0.5 focus:ring-2 focus:ring-yellow-500 focus:outline-none rounded-lg p-0.5"
+                            className: "flex flex-wrap items-center justify-center gap-0.5 focus:ring-2 focus:ring-yellow-500 focus:outline-none rounded-lg p-0.5"
                           },
                             React.createElement("button", { type: "button", "aria-label": "Decrease coefficient for " + term.formula,
                               onClick: () => setCoeff(i, -1),
                               tabIndex: -1,
+                              style: { width: 44, height: 44, minWidth: 44, minHeight: 44 },
                               className: "transition-colors min-w-11 min-h-11 rounded-full bg-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-300 flex items-center justify-center active:scale-[0.97]"
                             }, "−"),
                             React.createElement("span", { className: "w-8 text-center text-lg font-black text-indigo-700 font-mono tracking-tight" + (isContrast ? " text-white" : "") }, coeffs[i]),
                             React.createElement("button", { type: "button", "aria-label": "Increase coefficient for " + term.formula,
                               onClick: () => setCoeff(i, 1),
                               tabIndex: -1,
+                              style: { width: 44, height: 44, minWidth: 44, minHeight: 44 },
                               className: "transition-colors min-w-11 min-h-11 rounded-full bg-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-300 flex items-center justify-center active:scale-[0.97]"
                             }, "+")
                           ),
@@ -8158,17 +8162,19 @@ window.StemLab = window.StemLab || {
                                 if (typeof announceToSR === 'function') announceToSR(term.formula + " coefficient decreased to " + Math.max(1, coeffs[r.left.length + i] - 1));
                               }
                             },
-                            className: "flex items-center gap-0.5 focus:ring-2 focus:ring-yellow-500 focus:outline-none rounded-lg p-0.5"
+                            className: "flex flex-wrap items-center justify-center gap-0.5 focus:ring-2 focus:ring-yellow-500 focus:outline-none rounded-lg p-0.5"
                           },
                             React.createElement("button", { type: "button", "aria-label": "Decrease coefficient for " + term.formula,
                               onClick: () => setCoeff(r.left.length + i, -1),
                               tabIndex: -1,
+                              style: { width: 44, height: 44, minWidth: 44, minHeight: 44 },
                               className: "transition-colors min-w-11 min-h-11 rounded-full bg-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-300 flex items-center justify-center active:scale-[0.97]"
                             }, "−"),
                             React.createElement("span", { className: "w-8 text-center text-lg font-black text-indigo-700 font-mono tracking-tight" + (isContrast ? " text-white" : "") }, coeffs[r.left.length + i]),
                             React.createElement("button", { type: "button", "aria-label": "Increase coefficient for " + term.formula,
                               onClick: () => setCoeff(r.left.length + i, 1),
                               tabIndex: -1,
+                              style: { width: 44, height: 44, minWidth: 44, minHeight: 44 },
                               className: "transition-colors min-w-11 min-h-11 rounded-full bg-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-300 flex items-center justify-center active:scale-[0.97]"
                             }, "+")
                           ),

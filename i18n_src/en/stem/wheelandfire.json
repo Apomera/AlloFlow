@@ -75,6 +75,12 @@
     "study_views": "Vessel views",
     "study_shape": "Shape clay",
     "study_tools": "How to shape and read the clay",
-    "study_presets": "Starter studies and readings"
+    "study_presets": "Starter studies and readings",
+    "aria_ring_zone_peak": "{zone}. Peak at ring {ring}. {status}. {risk} percent local risk.",
+    "aria_zone_local_risk": "{zone} local risk",
+    "aria_replay_trial": "Replay Trial {n} in Shape",
+    "aria_remove_trial": "Remove Trial {n} from series",
+    "aria_cone_prediction": "Your prediction for firing cone {cone}",
+    "aria_kiln_schedule_svg": "Time-scaled kiln schedule at {elapsed} of {total} modeled hours, currently {phase}. The kiln chamber is about {chamber} degrees Celsius and the representative ware core is about {core} degrees Celsius, {diff}. The solid orange line follows chamber temperature and the dashed blue line follows the continuous comparative ware-core response. Largest modeled chamber-to-core difference: {maxLag}. A diamond marks peak modeled transient stress of {stress} percent during {stressPhase} near {stressTemp} degrees Celsius. Three labeled teaching bands mark silica-change neighborhoods on heat-up and cool-down."
   }
 }

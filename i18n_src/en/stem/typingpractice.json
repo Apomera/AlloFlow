@@ -733,6 +733,13 @@
     "qs_lessons": "Lesson Path",
     "qs_progress": "Progress & IEP",
     "pill_session": "session",
-    "pill_sessions": "sessions"
+    "pill_sessions": "sessions",
+    "study_2d": "2D home row",
+    "study_3d": "3D keycap deck",
+    "study_compare": "Compare",
+    "study_views": "Home-row views",
+    "study_leg_anchor": "Anchor keys (bump)",
+    "study_leg_left": "Left hand",
+    "study_leg_right": "Right hand"
   }
 }

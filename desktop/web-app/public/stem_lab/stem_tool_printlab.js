@@ -2,6 +2,7 @@
 // Client-only preparation workspace for primitive recipes, GLB, and STL.
 (function () {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-printlab-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-printlab-mob200-css';_m.textContent='@media screen and (max-width:360px){[data-stem-tool-shell="printLab"],[data-stem-tool-shell="printLab"] div.flex.flex-wrap{overflow-x:clip!important;max-width:100%!important}[data-stem-tool-shell="printLab"] :is(main,section,article,div,form,fieldset,label,nav,header,aside,ul,ol,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="printLab"] :is(.flex,[style*="display:flex"],[style*="display: flex"]){flex-wrap:wrap}[data-stem-tool-shell="printLab"] :is(button,a,input,select,textarea){max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}[data-stem-tool-shell="printLab"] svg{display:block!important;max-width:100%!important;overflow:hidden!important}}';document.head.appendChild(_m);})();
   // Translator reachable from module scope, IIFE-private so it is not a global.
   // Installed because this tool had no fallback-aware helper: labels built in
   // helpers defined above render() could not see a render-scoped one, and a
@@ -1323,12 +1324,13 @@
     return h('section', { ref: fsStageRef, 'data-allo-fs-stage': 'true',
       className: 'rounded-2xl border border-slate-700 bg-slate-950 p-3' + (isFs ? ' flex flex-col' : ''),
       'aria-labelledby': 'print-lab-preview-title' },
+      h('style', null, '@media screen and (max-width:480px){[data-stem-tool-shell="printLab"],[data-stem-tool-shell="printLab"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="printLab"] .flex{flex-wrap:wrap}[data-stem-tool-shell="printLab"] :is(h1,h2,h3,h4,p,span,button,a,[role="tab"]){max-width:100%;overflow-wrap:anywhere}[data-stem-tool-shell="printLab"] :is(button,a){white-space:normal}}'),
       h('div', { className: 'mb-2 flex flex-wrap items-center justify-between gap-2' },
         h('div', null,
           h('h3', { id: 'print-lab-preview-title', className: 'text-sm font-black text-white' }, '3D preview'),
           h('p', { className: 'text-[0.6875rem] text-slate-300' }, status === 'ready' ? 'Drag to orbit. Use the controls below for a keyboard path.' : glLost || status === 'failed' ? '3D preview unavailable; use the complete text preflight below.' : status === 'empty' ? 'Add or import geometry to preview it.' : 'Loading the local 3D preview…')
         ),
-        h('div', { className: 'flex gap-1', 'aria-label': __alloT('stem.printlab.a11y_3d_preview_controls', '3D preview controls') },
+        h('div', { className: 'flex flex-wrap max-w-full min-w-0 gap-1', 'aria-label': __alloT('stem.printlab.a11y_3d_preview_controls', '3D preview controls') },
           h('button', { type: 'button', onClick: useController('rotate', -Math.PI / 8), className: 'min-h-[40px] rounded-lg border border-slate-600 px-3 text-xs font-bold text-white', 'aria-label': __alloT('stem.printlab.a11y_rotate_model_left', 'Rotate model left') }, '↶'),
           h('button', { type: 'button', onClick: useController('rotate', Math.PI / 8), className: 'min-h-[40px] rounded-lg border border-slate-600 px-3 text-xs font-bold text-white', 'aria-label': __alloT('stem.printlab.a11y_rotate_model_right', 'Rotate model right') }, '↷'),
           h('button', { type: 'button', onClick: useController('zoom', 0.82), className: 'min-h-[40px] rounded-lg border border-slate-600 px-3 text-xs font-bold text-white', 'aria-label': __alloT('stem.printlab.a11y_zoom_preview_in', 'Zoom preview in') }, '+'),
@@ -3310,7 +3312,7 @@
 
       function designPanel() {
         return h('div', { className: 'grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(360px,.9fr)]' },
-          h('div', { className: 'space-y-4' },
+          h('div', { className: 'space-y-4 min-w-0' },
             sourceContext && sourceContext.sourceTool === 'archStudio' && h('section', { className: 'rounded-2xl border border-amber-500/70 bg-gradient-to-br from-amber-950/70 via-slate-900 to-slate-950 p-4', 'aria-labelledby': 'print-lab-archstudio-source-title' },
               h('div', { className: 'flex flex-wrap items-start justify-between gap-3' },
                 h('div', null,
@@ -3424,13 +3426,13 @@
               h('label', { className: 'mt-3 inline-flex min-h-[44px] cursor-pointer items-center rounded-xl bg-sky-700 px-4 text-xs font-black text-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-amber-200' }, 'Choose RECIPE / GLB / STL', h('input', { type: 'file', accept: '.json,.glb,.stl,application/json,model/gltf-binary,model/stl', className: 'sr-only', onChange: importFile })),
               sourceName && h('p', { className: 'mt-2 text-xs text-slate-300' }, 'Loaded locally: ', h('strong', { className: 'text-white' }, sourceName), '. The downloaded handoff substitutes a generic file name and a content hash.'),
               savedNames.length > 0 && h('div', { className: 'mt-3 flex flex-wrap items-end gap-2' },
-                h('label', { className: 'min-w-[220px] text-[0.6875rem] font-bold text-slate-200' }, h('span', { className: 'mb-1 block' }, 'Saved Geometry Sandbox sculpture'), h('select', { value: selectedSaved, onChange: function (event) { setSelectedSaved(event.target.value); }, className: 'min-h-[42px] w-full rounded-lg border border-slate-500 bg-slate-950 px-2 text-white' }, h('option', { value: '' }, 'Choose a saved sculpture'), savedNames.map(function (name) { return h('option', { key: name, value: name }, name); }))),
+                h('label', { className: 'w-full max-w-full min-w-0 sm:w-auto sm:min-w-[220px] text-[0.6875rem] font-bold text-slate-200' }, h('span', { className: 'mb-1 block' }, 'Saved Geometry Sandbox sculpture'), h('select', { value: selectedSaved, onChange: function (event) { setSelectedSaved(event.target.value); }, className: 'min-h-[42px] w-full rounded-lg border border-slate-500 bg-slate-950 px-2 text-white' }, h('option', { value: '' }, 'Choose a saved sculpture'), savedNames.map(function (name) { return h('option', { key: name, value: name }, name); }))),
                 h('button', { type: 'button', disabled: !selectedSaved, onClick: importSavedRecipe, className: 'min-h-[42px] rounded-xl border border-cyan-500 px-4 text-xs font-black text-cyan-100 disabled:opacity-50' }, 'Open in Print Lab')
               )
             )
             )
           ),
-          h('div', { className: 'space-y-4' },
+          h('div', { className: 'space-y-4 min-w-0' },
             h(PrintPreview, { React: React, ready: runtimeReady, format: format, recipe: recipe, bytes: currentTurnPreview ? currentTurnPreview.copy.bytes : fileBytes, glbRoot: glbRoot, unitMm: unitMm, revision: currentTurnPreview ? revision+'-turn-preview' : revision, profile: profile, isContrast: isContrast }),
             h('section', { className: 'rounded-2xl border border-slate-700 bg-slate-900 p-4' },
               h('h2', { className: 'text-sm font-black text-white' }, 'Physical scale'),
@@ -3943,8 +3945,10 @@
           '.theme-contrast [data-print-lab],.theme-contrast [data-print-lab] :is(header,nav,section,aside,article,details,fieldset,form,dl){background:#000!important;background-image:none!important;color:#fff!important;border-color:#ff0!important;box-shadow:none!important}' +
           '.theme-contrast [data-print-lab] :is(h1,h2,h3,summary,legend,dt){color:#ff0!important}' +
           '.theme-contrast [data-print-lab] button,.theme-contrast [data-print-lab] input,.theme-contrast [data-print-lab] select,.theme-contrast [data-print-lab] textarea{background:#000!important;color:#ff0!important;border:1.5px solid #ff0!important}' +
-          'html.theme-contrast [data-print-lab] button[role=tab][aria-selected=true],html.theme-contrast [data-print-lab] button[aria-pressed=true],.theme-contrast [data-print-lab] [role=tab][aria-selected=true],.theme-contrast [data-print-lab] button[aria-pressed=true]{background:#ff0!important;color:#000!important;border:2px solid #ff0!important}' +
+          'html.theme-contrast [data-print-lab] button[role=tab][aria-selected=true],html.theme-contrast [data-print-lab] button[aria-pressed=true],.theme-contrast [data-print-lab] [role=tab][aria-selected=true],.theme-contrast [data-print-lab] button[aria-pressed=true]{background:#ffff00!important;color:#000000!important;-webkit-text-fill-color:#000000!important;border:2px solid #ffff00!important}' +
+          '.theme-contrast [data-print-lab] :is([role=tab][aria-selected=true],button[aria-pressed=true]) *{color:#000000!important;-webkit-text-fill-color:#000000!important}' +
           '[data-print-lab] :is(button,input,select,summary){touch-action:manipulation}' +
+          '[data-print-lab]{box-sizing:border-box;max-width:100%}@media(max-width:360px){[data-print-lab]{padding:8px!important}[data-print-lab] :is(section,header,article,aside,details){padding:10px!important;min-width:0}}' +
           '@keyframes plDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes plGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}' +
           '[data-print-lab] [data-pl-run] .pl-shell{stroke-dasharray:1;animation:plDraw 1.2s linear both}[data-print-lab] [data-pl-run] .pl-fill{transform-box:fill-box;transform-origin:50% 0;animation:plGrow .3s ease-out both}' +
           '@media (prefers-reduced-motion:reduce){[data-print-lab] [data-pl-run] .pl-shell,[data-print-lab] [data-pl-run] .pl-fill{animation:none!important;stroke-dasharray:none!important;transform:none!important}}' +

@@ -5,7 +5,7 @@
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-flightsim-hc-extra-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-flightsim-hc-extra-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"flightSim\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"flightSim\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"flightSim\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"flightSim\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"flightSim\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"flightSim\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}}";
     document.head.appendChild(st);
   })();
 (function() {
@@ -52,10 +52,10 @@
     '.fs-starter-label{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#7dd3fc;margin-right:2px}',
     '.fs-starter-chip{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;background:#0f172a;border:1px solid rgba(125,211,252,.42);color:#f8fafc;cursor:pointer}',
     '.fs-starter-chip:hover{background:#0369a1;border-color:#bae6fd;color:#ffffff}',
-    '.theme-contrast #skyschool-menu,.theme-contrast [data-flightsim-briefing],.theme-contrast .fs-forces-strip,.theme-contrast .fs-starter-bar{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffffff!important}',
-    '.theme-contrast .fs-hero-badge,.theme-contrast .fs-telemetry-pill{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}',
-    '.theme-contrast .fs-telemetry-pill strong,.theme-contrast .fs-starter-label{color:#00ff00!important}',
-    '.theme-contrast .fs-starter-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}'
+    '@media screen{.theme-contrast #skyschool-menu,.theme-contrast [data-flightsim-briefing],.theme-contrast .fs-forces-strip,.theme-contrast .fs-starter-bar{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffffff!important}}',
+    '@media screen{.theme-contrast .fs-hero-badge,.theme-contrast .fs-telemetry-pill{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}}',
+    '@media screen{.theme-contrast .fs-telemetry-pill strong,.theme-contrast .fs-starter-label{color:#00ff00!important}}',
+    '@media screen{.theme-contrast .fs-starter-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}}'
   ].join('');
   document.head.appendChild(st);
 })();
@@ -33641,7 +33641,7 @@ function getFlightCityLayout(city) {
                     estMin > 0 && h('span', { className: 'fs-telemetry-pill' }, __alloT('stem.flightsim.pill_ete', 'ETE'), ' ', h('strong', null, estMin + ' min'))
                   ),
                   h('div', { className: 'fs-forces-strip' },
-                    h('svg', { viewBox: '0 0 460 58', width: '100%', height: 'auto', role: 'img', 'aria-label': __alloT('stem.flightsim.forces_diagram_aria', 'Four forces of flight diagram showing lift opposing weight and thrust opposing drag'), style: { display: 'block', maxHeight: 62 } },
+                    h('svg', { viewBox: '0 0 460 58', width: '100%', role: 'img', 'aria-label': __alloT('stem.flightsim.forces_diagram_aria', 'Four forces of flight diagram showing lift opposing weight and thrust opposing drag'), style: { display: 'block', height: 'auto', maxHeight: 62 } },
                       h('line', { x1: 230, y1: 29, x2: 230, y2: 10, stroke: ctx.isContrast ? '#00ff00' : '#38bdf8', strokeWidth: 2.2 }),
                       h('line', { x1: 230, y1: 29, x2: 230, y2: 48, stroke: ctx.isContrast ? '#ffff00' : '#f87171', strokeWidth: 2.2 }),
                       h('line', { x1: 230, y1: 29, x2: 320, y2: 29, stroke: ctx.isContrast ? '#00ff00' : '#34d399', strokeWidth: 2.2 }),

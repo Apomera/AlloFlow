@@ -1721,6 +1721,47 @@
   // ═══════════════════════════════════════════════════════════════════════
   //  REGISTER
   // ═══════════════════════════════════════════════════════════════════════
+  var FORGE_PIPE_STUDY_CFG = {
+    attr: 'data-forge-3d', rot: { x: 24, y: -16 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b0e24, hc ? 0 : 0x1b244e);
+      shade(0, -0.5, 0, 6.4, 4.0, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var deck = new T.Mesh(new T.BoxGeometry(5.2, 0.12, 2.0), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+      deck.position.set(0, -0.06, 0); S.model.add(deck);
+      var rail = new T.Mesh(new T.BoxGeometry(4.2, 0.06, 0.16), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x6366f1, emissive: hc ? 0xffff00 : 0x4f46e5, emissiveIntensity: 0.25 }));
+      rail.position.set(0, 0.06, 0); S.model.add(rail);
+      var stages = Array.isArray(m.stages) ? m.stages : [];
+      stages.forEach(function (st, i) {
+        var x = -1.80 + i * 1.20;
+        var col = st.fail ? (hc ? 0xff4d6d : 0xef4444) : (st.done ? (hc ? 0x00ff66 : 0x10b981) : (hc ? 0x00ffff : 0x6366f1));
+        var hex = st.fail ? (hc ? '#ff4d6d' : '#fca5a5') : (st.done ? (hc ? '#00ff66' : '#4ade80') : (hc ? '#00ffff' : '#a5b4fc'));
+        // Gate portal arch (left pillar + right pillar + top lintel)
+        var pillarGeo = new T.BoxGeometry(0.14, 0.86, 0.42);
+        var pMat = new T.MeshStandardMaterial({ color: hc ? 0x0a0a0a : 0x1e293b, roughness: 0.55 });
+        var lp = new T.Mesh(pillarGeo, pMat); lp.position.set(x - 0.30, 0.43, 0); S.model.add(lp);
+        var rp = new T.Mesh(pillarGeo, pMat); rp.position.set(x + 0.30, 0.43, 0); S.model.add(rp);
+        var top = new T.Mesh(new T.BoxGeometry(0.76, 0.14, 0.46), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: hc ? 0.45 : 0.28, roughness: 0.45 }));
+        top.position.set(x, 0.90, 0); S.model.add(top);
+        var beacon = new T.Mesh(new T.SphereGeometry(0.14, 14, 10), new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: st.done || st.fail ? 0.62 : 0.22 }));
+        beacon.position.set(x, 0.44, 0); S.model.add(beacon);
+        if (mkLbl) {
+          S.model.add(mkLbl(T, st.num + ' ' + st.name, { pos: [x, 1.24, 0], color: '#f8fafc', border: hex, height: 0.15, hc: hc }));
+          S.model.add(mkLbl(T, st.status, { pos: [x, 0.18, 0.72], color: '#e2e8f0', border: hex, height: 0.12, hc: hc }));
+        }
+      });
+      S.target.set(0, 0.56, 0.05);
+      S.fitPts = [
+        new T.Vector3(-2.55, -0.15, -0.95),
+        new T.Vector3(2.55, -0.15, 1.05),
+        new T.Vector3(-2.55, 1.52, 1.05),
+        new T.Vector3(2.55, 1.52, -0.95)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('forge', {
     icon: '🛠️',
     label: 'Tool Forge',
@@ -2314,7 +2355,7 @@
         { num: '03', name: 'Sandbox', done: !isLocked && smokeCurrent, fail: !isLocked && !!(smoke && !smoke.ok) },
         { num: '04', name: 'Submit', done: !isLocked && canSubmit, fail: false }
       ];
-      return h('svg', {
+      var fg2d = h('svg', {
         viewBox: '0 0 560 68',
         role: 'img',
         'aria-label': t('stem.forge.pipeline_aria', 'Four-stage plugin forge pipeline: Author, AST Contract Gate, Sandbox Smoke, and Submit Queue.'),
@@ -2380,6 +2421,31 @@
           );
         })
       );
+      if (!(window.StemLab && window.StemLab.StudyStage)) return fg2d;
+      var fgStages = stages.map(function (st) {
+        return { num: st.num, name: st.name, done: !!st.done, fail: !!st.fail, status: st.fail ? 'Check log' : (st.done ? 'Ready' : (isLocked ? 'Locked' : 'Pending')) };
+      });
+      var fgModel = {
+        sig: [fgStages.map(function (s) { return s.done ? 1 : (s.fail ? 2 : 0); }).join(''), isLocked ? 'L' : 'U', hc ? 1 : 0].join('|'),
+        hc: hc, stages: fgStages
+      };
+      var fgCap = '3D plugin forge verification gates: Author → AST Gate → Sandbox → Submit (drag to orbit).';
+      var fgLeg = [
+        { color: hc ? '#00ffff' : '#6366f1', label: t('stem.forge.study_leg_idle', 'Pending stage') },
+        { color: hc ? '#00ff66' : '#10b981', label: t('stem.forge.study_leg_done', 'Passed') },
+        { color: hc ? '#ff4d6d' : '#ef4444', label: t('stem.forge.study_leg_fail', 'Needs fix') }
+      ];
+      return h('div', { style: { display: 'block', width: '100%', minWidth: 0, marginTop: 10 } },
+        h(window.StemLab.StudyStage, {
+          React: React, t: t, name: 'forge', compareColumns: 420,
+          cfg: FORGE_PIPE_STUDY_CFG, height: 'clamp(210px,26vw,295px)', contrast: hc,
+          editorLabel: t('stem.forge.study_2d', '2D pipeline'),
+          title: t('stem.forge.study_views', 'Forge pipeline views'),
+          views: [
+            { label: t('stem.forge.study_3d', '3D forge gate'), description: fgCap, caption: fgCap, legend: fgLeg, model: fgModel },
+            { label: t('stem.forge.study_compare', 'Compare'), paired: true, description: fgCap, caption: fgCap, legend: fgLeg, model: fgModel }
+          ]
+        }, fg2d));
     }
 
     var SVG_TEMPLATE = [

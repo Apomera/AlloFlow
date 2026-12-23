@@ -129,7 +129,8 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       '.ll-workbench :is(button,[role="tab"],[role="button"],input[type="range"],select,summary,a), [data-stem-tool-shell="learningLab"] :is(button,[role="tab"],[role="button"],input[type="range"],select,summary,a) { touch-action: manipulation; }',
       '.ll-workbench :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible, [data-stem-tool-shell="learningLab"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; border-radius: 6px; }',
       '@media (forced-colors: active) { .ll-workbench :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible, [data-stem-tool-shell="learningLab"] :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
-      '@media (prefers-reduced-motion: reduce) { .ll-workbench *, [data-stem-tool-shell="learningLab"] * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }'
+      '@media (prefers-reduced-motion: reduce) { .ll-workbench *, [data-stem-tool-shell="learningLab"] * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }',
+      '@media print { .ll-no-print, .no-print { display: none !important; } .ll-workbench, [data-stem-tool-shell="learningLab"] { background: #ffffff !important; color: #0f172a !important; box-shadow: none !important; max-width: none !important; overflow: visible !important; } .ll-workbench :is(h1,h2,h3,h4,p,li,label,span,td,th) { color: #0f172a !important; background: transparent !important; } }'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -7855,7 +7856,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                   ),
                   hh('details', { style: { marginBottom: 8, color: 'var(--allo-stem-text, #e2e8f0)' } },
                     hh('summary', { 'data-ll-focusable': true, style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', color: '#a7f3d0', fontSize: 12, fontWeight: 800 } }, 'View 30-day check-in history (' + completedHistory.length + ' completed)'),
-                    hh('ol', { style: { maxHeight: 220, overflowY: 'auto', margin: '4px 0 8px', paddingLeft: 24, fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
+                    hh('ol', { tabIndex: 0, style: { maxHeight: 220, overflowY: 'auto', margin: '4px 0 8px', paddingLeft: 24, fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
                       history.map(function(entry) { return hh('li', { key: 'history-' + entry.day }, hh('time', { dateTime: entry.day }, entry.day), ': ' + (entry.done ? 'Completed' : 'Not completed')); })
                     )
                   ),
@@ -22272,7 +22273,47 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
     );
   }
 
-  if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.registerTool === 'function') window.StemLab.registerTool('learningLab', {
+  var LL_PILLARS_STUDY_CFG = {
+  attr: 'data-learninglab-3d', rot: { x: 24, y: -16 }, fov: 33, fitSlack: 1.2,
+  lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+  build: function (T, S, m) {
+    var hc = !!m.hc;
+    var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0a0d22, hc ? 0 : 0x1e1b4b);
+    shade(0, -0.5, 0, 6.4, 4.0, 0.5);
+    var mkLbl = window.StemLab.makeStudyLabel;
+    var deck = new T.Mesh(new T.BoxGeometry(5.2, 0.14, 2.0), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.85 }));
+    deck.position.set(0, -0.07, 0); S.model.add(deck);
+    var bus = new T.Mesh(new T.CylinderGeometry(0.038, 0.038, 3.85, 10), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x94a3b8, emissive: hc ? 0xffff00 : 0x6366f1, emissiveIntensity: 0.25 }));
+    bus.rotation.z = Math.PI / 2; bus.position.set(0, 0.56, 0); S.model.add(bus);
+    var pillars = [
+      { x: -1.80, col: hc ? 0xff80ff : 0xc084fc, hex: hc ? '#ff80ff' : '#c084fc', lbl: 'Retrieval', sub: 'Dunlosky' },
+      { x: -0.60, col: hc ? 0x00ffff : 0x38bdf8, hex: hc ? '#00ffff' : '#38bdf8', lbl: 'Cog Load', sub: 'Sweller' },
+      { x: 0.60, col: hc ? 0x00ff66 : 0x34d399, hex: hc ? '#00ff66' : '#34d399', lbl: 'Metacognition', sub: 'Plan · Monitor' },
+      { x: 1.80, col: hc ? 0xffff00 : 0xfbbf24, hex: hc ? '#ffff00' : '#fbbf24', lbl: 'UDL 3.0', sub: 'CAST Access' }
+    ];
+    pillars.forEach(function (pl) {
+      var colMesh = new T.Mesh(new T.BoxGeometry(0.76, 1.05, 0.76), new T.MeshStandardMaterial({ color: hc ? 0x0a0a0a : 0x1e293b, roughness: 0.55 }));
+      colMesh.position.set(pl.x, 0.525, 0); S.model.add(colMesh);
+      var cap = new T.Mesh(new T.BoxGeometry(0.84, 0.09, 0.84), new T.MeshStandardMaterial({ color: pl.col, emissive: pl.col, emissiveIntensity: hc ? 0.34 : 0.16, roughness: 0.62 }));
+      cap.position.set(pl.x, 1.09, 0); S.model.add(cap);
+      var beacon = new T.Mesh(new T.OctahedronGeometry(0.16, 0), new T.MeshStandardMaterial({ color: pl.col, emissive: pl.col, emissiveIntensity: 0.52 }));
+      beacon.position.set(pl.x, 1.32, 0); S.model.add(beacon);
+      if (mkLbl) {
+        S.model.add(mkLbl(T, pl.lbl, { pos: [pl.x, 1.72, 0], color: '#f8fafc', border: pl.hex, height: 0.15, hc: hc }));
+        S.model.add(mkLbl(T, pl.sub, { pos: [pl.x, 0.20, 0.72], color: '#e2e8f0', border: pl.hex, height: 0.11, hc: hc }));
+      }
+    });
+    S.target.set(0, 0.74, 0.05);
+    S.fitPts = [
+      new T.Vector3(-2.65, -0.15, -0.95),
+      new T.Vector3(2.65, -0.15, 1.05),
+      new T.Vector3(-2.65, 1.98, 1.05),
+      new T.Vector3(2.65, 1.98, -0.95)
+    ];
+  }
+};
+
+if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.registerTool === 'function') window.StemLab.registerTool('learningLab', {
     name: 'Learning Lab',
     label: 'Learning Lab',
     icon: '\uD83D\uDCD3',
@@ -22658,7 +22699,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
             ),
             (function() {
               var hc = _llIsHC();
-              return h('svg', {
+              var ll2d = h('svg', {
                 viewBox: '0 0 598 92',
                 width: '100%',
                 height: 92,
@@ -22706,6 +22747,26 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
                   );
                 })
               );
+              if (!(window.StemLab && window.StemLab.StudyStage)) return ll2d;
+              var llModel = { sig: hc ? 'hc' : 'std', hc: hc };
+              var llCap = '3D learning science architecture linking Retrieval & Spacing, Cognitive Load, Metacognition, and UDL 3.0 Access (drag to orbit).';
+              var llLeg = [
+                { color: hc ? '#ff80ff' : '#c084fc', label: __alloT('stem.learning_lab.study_leg_ret', 'Retrieval & spacing') },
+                { color: hc ? '#00ffff' : '#38bdf8', label: __alloT('stem.learning_lab.study_leg_cog', 'Cognitive load') },
+                { color: hc ? '#00ff66' : '#34d399', label: __alloT('stem.learning_lab.study_leg_meta', 'Metacognition') },
+                { color: hc ? '#ffff00' : '#fbbf24', label: __alloT('stem.learning_lab.study_leg_udl', 'UDL 3.0 access') }
+              ];
+              return h('div', { style: { display: 'block', width: '100%', minWidth: 0, marginTop: 8 } },
+                h(window.StemLab.StudyStage, {
+                  React: React, t: __alloT, name: 'learning_lab', compareColumns: 420,
+                  cfg: LL_PILLARS_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: hc,
+                  editorLabel: __alloT('stem.learning_lab.study_2d', '2D diagram'),
+                  title: __alloT('stem.learning_lab.study_views', 'Learning science views'),
+                  views: [
+                    { label: __alloT('stem.learning_lab.study_3d', '3D science pillars'), description: llCap, caption: llCap, legend: llLeg, model: llModel },
+                    { label: __alloT('stem.learning_lab.study_compare', 'Compare'), paired: true, description: llCap, caption: llCap, legend: llLeg, model: llModel }
+                  ]
+                }, ll2d));
             })()
           ),
           badgeCount > 0 && h('button', { type: 'button', 'data-ll-focusable': true,

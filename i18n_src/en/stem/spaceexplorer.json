@@ -192,6 +192,9 @@
     "preset_decay": "Grazing Decay",
     "preset_escape": "Comet Escape",
     "preset_crash": "Deep Plunge",
-    "explain_how_sma_eccentricity_and_drag_aria": "Explain how SMA, eccentricity, and drag jointly determine orbital fate"
+    "explain_how_sma_eccentricity_and_drag_aria": "Explain how SMA, eccentricity, and drag jointly determine orbital fate",
+    "open_tech_shop_aria": "Open tech shop. {pts} science points available. {rem} upgrades remaining.",
+    "dest_card_locked_aria": "{name}. {diff} difficulty, {level} of 5. {turns} turns. Locked. Complete {unlock} missions to unlock.",
+    "dest_card_open_aria": "{name}. {diff} difficulty, {level} of 5. {turns} turns. {desc} Start mission."
   }
 }

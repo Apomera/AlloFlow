@@ -214,6 +214,13 @@
     "w28_atp_forecast_choices_aria": "ATP knockout forecast options",
     "w28_coach_topics_aria": "Offline biology coach quick topics",
     "w28_coach_input_aria": "Ask the offline cell biology coach",
-    "w28_coach_placeholder": "Ask about SA:V, osmosis, ATP, or organelles..."
+    "w28_coach_placeholder": "Ask about SA:V, osmosis, ATP, or organelles...",
+    "study_2d": "2D membrane",
+    "study_3d": "3D lipid bilayer",
+    "study_compare": "Compare",
+    "study_views": "Membrane view modes",
+    "study_leg_lipid": "Phospholipid bilayer",
+    "study_leg_aqp": "Aquaporin channel",
+    "study_leg_solute": "Solute (cannot cross)"
   }
 }

@@ -11,7 +11,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-decomposer-hc-extra-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-decomposer-hc-extra-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"decomposer\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"decomposer\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"decomposer\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"decomposer\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h):is([aria-label],[title]):not(:has(*)){text-shadow:0 0 1px #000,0 0 1px #000,0 0 1px #000!important}";
+    st.textContent = ".theme-contrast [data-stem-tool-shell=\"decomposer\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"decomposer\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"decomposer\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"decomposer\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h):is([aria-label],[title]):not(:has(*)){text-shadow:0 0 1px #000,0 0 1px #000,0 0 1px #000!important}@media (forced-colors:active){[data-stem-tool-shell=\"decomposer\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell=\"decomposer\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]) *{color:HighlightText!important;forced-color-adjust:none!important}}";
     document.head.appendChild(st);
   })();
   (function() {
@@ -2120,6 +2120,150 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           return { sym: nd.sym, count: nd.count, color: nd.color, primary: nd.primary, pos: new T.Vector3(ax, ay, az), r: r3 };
         });
         var mkLbl = window.StemLab.makeStudyLabel;
+        var normF = String(m.formula || '').replace(/₂/g, '2').replace(/₃/g, '3').replace(/₄/g, '4');
+        var exactGeom = null;
+        if (!m.decomposed) {
+          var bySym = {};
+          atoms.forEach(function (a) { bySym[a.sym] = a; });
+          if (normF === 'H2O' && bySym.H && bySym.O) {
+            exactGeom = {
+              tag: ' · 104.5° bent',
+              nodes: [
+                { sym: 'O', color: bySym.O.color, primary: true, pos: new T.Vector3(0, 0.30, 0), r: 0.42 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(-0.78, -0.30, 0), r: 0.27 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(0.78, -0.30, 0), r: 0.27 }
+              ],
+              bonds: [[0, 1, 1], [0, 2, 1]]
+            };
+          } else if (normF === 'CO2' && bySym.C && bySym.O) {
+            exactGeom = {
+              tag: ' · 180° linear',
+              nodes: [
+                { sym: 'C', color: bySym.C.color, primary: true, pos: new T.Vector3(0, 0.08, 0), r: 0.38 },
+                { sym: 'O', color: bySym.O.color, primary: false, pos: new T.Vector3(-1.12, 0.08, 0), r: 0.34 },
+                { sym: 'O', color: bySym.O.color, primary: false, pos: new T.Vector3(1.12, 0.08, 0), r: 0.34 }
+              ],
+              bonds: [[0, 1, 2], [0, 2, 2]]
+            };
+          } else if (normF === 'CH4' && bySym.C && bySym.H) {
+            exactGeom = {
+              tag: ' · 109.5° tetrahedral',
+              nodes: [
+                { sym: 'C', color: bySym.C.color, primary: true, pos: new T.Vector3(0, 0.08, 0), r: 0.38 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(0.68, 0.76, 0.68), r: 0.24 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(-0.68, 0.76, -0.68), r: 0.24 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(-0.68, -0.60, 0.68), r: 0.24 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(0.68, -0.60, -0.68), r: 0.24 }
+              ],
+              bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1]]
+            };
+          } else if (normF === 'NH3' && bySym.N && bySym.H) {
+            exactGeom = {
+              tag: ' · 107° trigonal pyramidal',
+              nodes: [
+                { sym: 'N', color: bySym.N.color, primary: true, pos: new T.Vector3(0, 0.44, 0), r: 0.39 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(0.92, -0.22, 0.0), r: 0.25 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(-0.46, -0.22, 0.80), r: 0.25 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(-0.46, -0.22, -0.80), r: 0.25 }
+              ],
+              bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1]]
+            };
+          } else if (normF === 'O3' && bySym.O) {
+            exactGeom = {
+              tag: ' · 116.8° bent',
+              nodes: [
+                { sym: 'O', color: bySym.O.color, primary: true, pos: new T.Vector3(0, 0.30, 0), r: 0.38 },
+                { sym: 'O', color: bySym.O.color, primary: false, pos: new T.Vector3(-0.96, -0.28, 0), r: 0.35 },
+                { sym: 'O', color: bySym.O.color, primary: false, pos: new T.Vector3(0.96, -0.28, 0), r: 0.35 }
+              ],
+              bonds: [[0, 1, 2], [0, 2, 1]]
+            };
+          } else if (normF === 'H2O2' && bySym.H && bySym.O) {
+            exactGeom = {
+              tag: ' · non-planar (111.5°)',
+              nodes: [
+                { sym: 'O', color: bySym.O.color, primary: true, pos: new T.Vector3(-0.56, 0.14, 0.0), r: 0.36 },
+                { sym: 'O', color: bySym.O.color, primary: true, pos: new T.Vector3(0.56, 0.14, 0.0), r: 0.36 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(-0.92, -0.62, 0.42), r: 0.24 },
+                { sym: 'H', color: bySym.H.color, primary: false, pos: new T.Vector3(0.92, 0.56, -0.68), r: 0.24 }
+              ],
+              bonds: [[0, 1, 1], [0, 2, 1], [1, 3, 1]]
+            };
+          } else if (normF === 'NaCl' && bySym.Na && bySym.Cl) {
+            var latNodes = [], latBonds = [], dL = 0.58;
+            for (var xi = 0; xi < 2; xi++) {
+              for (var yi = 0; yi < 2; yi++) {
+                for (var zi = 0; zi < 2; zi++) {
+                  var isCl = (xi + yi + zi) % 2 === 1;
+                  latNodes.push({
+                    sym: isCl ? 'Cl⁻' : 'Na⁺',
+                    color: isCl ? bySym.Cl.color : bySym.Na.color,
+                    primary: !isCl,
+                    pos: new T.Vector3((xi - 0.5) * dL * 2, (yi - 0.5) * dL * 2 + 0.08, (zi - 0.5) * dL * 2),
+                    r: isCl ? 0.30 : 0.22,
+                    noLbl: !(yi === 1 && zi === 1)
+                  });
+                }
+              }
+            }
+            for (var iA = 0; iA < latNodes.length; iA++) {
+              for (var iB = iA + 1; iB < latNodes.length; iB++) {
+                if (latNodes[iA].pos.distanceTo(latNodes[iB].pos) < dL * 2.15) latBonds.push([iA, iB, 1]);
+              }
+            }
+            exactGeom = { tag: ' · cubic ionic lattice', nodes: latNodes, bonds: latBonds };
+          }
+        }
+        if (exactGeom) {
+          var bondColE = hc ? 0x00ffff : 0xfbbf24;
+          var bondMatE = new T.MeshStandardMaterial({ color: bondColE, emissive: bondColE, emissiveIntensity: 0.32, roughness: 0.35, metalness: 0.38 });
+          exactGeom.nodes.forEach(function (nd, idx) {
+            var hexE = hc ? (nd.primary ? 0xffff00 : 0x00ff00) : new T.Color(nd.color || '#38bdf8').getHex();
+            var spE = new T.Mesh(
+              new T.SphereGeometry(nd.r, 24, 18),
+              new T.MeshStandardMaterial({ color: hexE, emissive: hexE, emissiveIntensity: hc ? 0.26 : 0.16, roughness: 0.30, metalness: 0.20 })
+            );
+            spE.position.copy(nd.pos);
+            S.model.add(spE);
+            if (mkLbl && !nd.noLbl) {
+              var lblE = mkLbl(T, nd.sym, {
+                pos: [nd.pos.x, nd.pos.y + nd.r + 0.24, nd.pos.z],
+                color: hc ? '#ffff00' : '#f8fafc',
+                border: hc ? '#ffff00' : (nd.primary ? '#38bdf8' : '#64748b'),
+                height: 0.22, hc: hc
+              });
+              if (lblE) S.model.add(lblE);
+            }
+          });
+          exactGeom.bonds.forEach(function (bp) {
+            var pA = exactGeom.nodes[bp[0]].pos;
+            var pB = exactGeom.nodes[bp[1]].pos;
+            var order = bp[2] || 1;
+            var dir = new T.Vector3().subVectors(pB, pA);
+            var len = dir.length();
+            if (len < 0.01) return;
+            var offsets = order === 2 ? [-0.075, 0.075] : [0];
+            offsets.forEach(function (off) {
+              var bMesh = new T.Mesh(new T.CylinderGeometry(order === 2 ? 0.04 : 0.055, order === 2 ? 0.04 : 0.055, len, 12), bondMatE);
+              bMesh.position.copy(pA).addScaledVector(dir, 0.5);
+              bMesh.position.z += off;
+              bMesh.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.clone().normalize());
+              S.model.add(bMesh);
+            });
+          });
+          if (mkLbl) {
+            var sLblE = mkLbl(T, m.formula + exactGeom.tag, {
+              pos: [0, 1.72, 0], color: '#86efac', border: '#22c55e', height: 0.26, hc: hc
+            });
+            if (sLblE) S.model.add(sLblE);
+          }
+          S.target.set(0, 0.16, 0);
+          S.fitPts = [
+            new T.Vector3(-2.4, -1.0, -1.2), new T.Vector3(2.4, -1.0, 1.2),
+            new T.Vector3(-2.2, 1.92, 1.2), new T.Vector3(2.2, 1.92, -1.2)
+          ];
+          return;
+        }
         atoms.forEach(function (at, idx) {
           var hex = hc ? (idx % 2 === 0 ? 0xffff00 : 0x00ff00) : new T.Color(at.color || '#38bdf8').getHex();
           var sph = new T.Mesh(
@@ -5512,8 +5656,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
              ═══════════════════════════════════════════════════ */
           tab === 'reactions' && h('div', null,
             h('div', { className: 'text-center mb-4' },
-              h('h4', { className: 'text-lg font-bold text-slate-800 tracking-tight' + onHostInk }, '\uD83C\uDF0B Reaction Lab'),
-              h('p', { className: 'text-xs text-slate-600 mt-1' + onHostInk }, 'Pick two materials and see what happens when they react!')
+              h('h4', { className: 'text-lg font-bold tracking-tight ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, '\uD83C\uDF0B Reaction Lab'),
+              h('p', { className: 'text-xs mt-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Pick two materials and see what happens when they react!')
             ),
 
             // Material picker — two slots
@@ -5842,8 +5986,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
              ═══════════════════════════════════════════════════ */
           tab === 'states' && h('div', null,
             h('div', { className: 'text-center mb-3' },
-              h('h4', { className: 'text-lg font-bold text-slate-800 tracking-tight' + onHostInk }, '\uD83C\uDF21\uFE0F States of Matter'),
-              h('p', { className: 'text-xs text-slate-600 mt-1' + onHostInk }, 'See how ' + sel.name + ' particles behave as a solid, liquid, or gas. Drag the temperature slider!')
+              h('h4', { className: 'text-lg font-bold tracking-tight ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, '\uD83C\uDF21\uFE0F States of Matter'),
+              h('p', { className: 'text-xs mt-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'See how ' + sel.name + ' particles behave as a solid, liquid, or gas. Drag the temperature slider!')
             ),
 
             // Temperature slider
@@ -6300,12 +6444,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             /* Quiz header / stats */
             h('div', { className: 'flex flex-wrap items-center gap-3 mb-3' },
               h('div', { className: 'flex-1 min-w-0', style: { flexBasis: '12em' } },
-                h('h4', { className: 'font-bold text-slate-800' + onHostInk }, '\uD83E\uDDE0 Chemistry Quiz'),
-                h('p', { className: 'text-xs text-slate-600' + onHostInk }, 'Test your knowledge of chemical formulas, elements, and bonds')
+                h('h4', { className: 'font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, '\uD83E\uDDE0 Chemistry Quiz'),
+                h('p', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Test your knowledge of chemical formulas, elements, and bonds')
               ),
               quizScore > 0 && h('div', { className: 'text-right' },
                 h('div', { className: 'text-sm font-bold' + (onHostInk || ' text-emerald-600') }, '\u2B50 ' + quizScore + ' correct'),
-                h('div', { className: 'text-xs text-slate-600' + onHostInk },
+                h('div', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
                   '\uD83D\uDD25 Streak: ' + quizStreak + ' | Best: ' + bestStreak
                 )
               )
@@ -6314,7 +6458,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             /* Start quiz / next question button */
             (!quizMode || !quizQ) && h('div', { className: 'text-center py-8' },
               h('div', { className: 'text-5xl mb-3' }, '\uD83E\uDDEA'),
-              h('p', { className: 'text-sm text-slate-600 mb-4' + onHostInk }, 'Ready to test your chemistry knowledge?'),
+              h('p', { className: 'text-sm mb-4 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Ready to test your chemistry knowledge?'),
               h('button', { type: 'button', id: 'stem-decomposer-quiz-start', 'aria-label': __alloT('stem.decomposer.a11y_start_quiz', 'Start Quiz'),
                 onClick: function() {
                   updMulti({ quizMode: true, quizQ: makeQuiz() });
@@ -6476,8 +6620,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           tab === 'tutor' && h('div', null,
 
             h('div', { className: 'flex flex-wrap items-center gap-2 mb-3' },
-              h('h4', { className: 'font-bold text-slate-800' + onHostInk }, '\uD83E\uDD16 Chemistry AI Tutor'),
-              h('span', { className: 'text-xs text-slate-600' + onHostInk }, 'Ask me anything about ' + sel.name + '!')
+              h('h4', { className: 'font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-800') }, '\uD83E\uDD16 Chemistry AI Tutor'),
+              h('span', { className: 'text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'Ask me anything about ' + sel.name + '!')
             ),
 
             /* Chat messages */
@@ -6518,7 +6662,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             ),
 
             h('p', { id: 'stem-decomposer-tutor-status', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true',
-              className: 'text-xs text-slate-700 mb-3' + onHostInk }, !callGemini
+              className: 'text-xs mb-3 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, !callGemini
                 ? __alloT('stem.decomposer.tutor_unavailable', 'The AI tutor is unavailable in this session.') : (d.aiStatus || '')),
 
             /* Input */

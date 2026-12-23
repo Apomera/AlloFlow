@@ -44,7 +44,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
     if (!document.getElementById('allo-unitconvert-a11y-css')) {
       var a11ySt = document.createElement('style');
       a11ySt.id = 'allo-unitconvert-a11y-css';
-      a11ySt.textContent = '[data-stem-tool-shell="unitConvert"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell="unitConvert"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}';
+      a11ySt.textContent = '[data-stem-tool-shell="unitConvert"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell="unitConvert"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-stem-tool-shell="unitConvert"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell="unitConvert"] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}';
       document.head.appendChild(a11ySt);
     }
   })();
@@ -6009,8 +6009,8 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
           return h('div', { key: 'wp' },
             h('div', { className: 'flex flex-wrap items-center justify-between gap-3 mb-3' },
               h('div', null,
-                h('p', { className: 'text-sm font-bold text-slate-700' + onHostInk }, t('stem.unitconvert.practice_before_reveal', 'Practice first, then reveal')),
-                h('p', { className: 'text-xs text-slate-700 mt-0.5' + onHostInk }, t('stem.unitconvert.word_problem_flow_v2', 'Try the conversion and use up to two hints. After two tries you may choose to reveal the worked answer, which earns no XP.'))
+                h('p', { className: 'text-sm font-bold ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, t('stem.unitconvert.practice_before_reveal', 'Practice first, then reveal')),
+                h('p', { className: 'text-xs mt-0.5 ' + (onHostInk ? onHostInk.trim() : 'text-slate-700') }, t('stem.unitconvert.word_problem_flow_v2', 'Try the conversion and use up to two hints. After two tries you may choose to reveal the worked answer, which earns no XP.'))
               ),
               h('button', {
                 type: 'button',
@@ -7281,7 +7281,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                 'data-in-path': inPath ? 'true' : undefined,
                 tabIndex: tab === item[0] ? 0 : -1,
                 onKeyDown: function(e) { unitConvertTabKeyDown(e, idx); },
-                className: 'px-3 py-2 text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400 ' + (tab === item[0] ? 'border-b-2 border-cyan-600 text-cyan-700 -mb-px' : ('transition-colors text-slate-600 hover:text-slate-700' + onHostInk)),
+                className: 'px-3 py-2 text-xs font-bold transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400 ' + (tab === item[0] ? 'border-b-2 border-cyan-600 text-cyan-700 -mb-px' : ('transition-colors hover:text-slate-700 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600'))),
                 title: fill(t('stem.unitconvert.tab_key_hint', 'Shortcut: {n} (while the tab strip has focus)'), { n: shortcut })
               }, item[1]);
             })

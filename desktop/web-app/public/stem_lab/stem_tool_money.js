@@ -65,6 +65,7 @@ window.StemLab = window.StemLab || {
 
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-moneymath-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-moneymath-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"moneyMath\"],[data-stem-tool-shell=\"moneyMath\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"moneyMath\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"moneyMath\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"moneyMath\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"moneyMath\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"moneyMath\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"moneyMath\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"moneyMath\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
   var moneyGrading = window.StemLab.grading;
   // Short stable id for a credited item (a fingerprint can be a whole receipt).
   function moneyAwardHash(text) {
@@ -118,7 +119,7 @@ window.StemLab = window.StemLab || {
       '.theme-contrast [data-stem-tool-shell="moneyMath"] button:hover .allo-money-art{box-shadow:none!important}',
       '.theme-contrast [data-money-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}',
       '@media (prefers-reduced-motion: reduce){[data-stem-tool-shell="moneyMath"] .allo-money-placed-piece,[data-stem-tool-shell="moneyMath"] .allo-money-beacon-halo{animation:none!important}}',
-      '@media (forced-colors: active){[data-money-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-money-root] :is(button,input,select,textarea,summary,[role="progressbar"]){border-color:ButtonText!important}}'
+      '@media (forced-colors: active){[data-money-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-money-root] :is(button,input,select,textarea,summary,[role="progressbar"]){border-color:ButtonText!important}[data-money-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-money-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}'
     ].join('');
     document.head.appendChild(st);
   })();

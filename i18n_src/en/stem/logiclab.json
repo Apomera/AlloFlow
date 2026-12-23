@@ -506,6 +506,8 @@
     "prob_bars_aria": "Probability bars comparing P(P), P(Q), P(P and Q), and P(P or Q) against confidence threshold {threshold} percent",
     "prob_area_aria": "Square of all outcomes. P covers {p} percent of the width, Q covers {q} percent of the height. The crosshatched overlap is P and Q: {and} percent of the square.",
     "prob_area_legend": "Vertical lines = P is true. Across lines = Q is true. Where both cross is P∧Q ({and}%). Anywhere with lines is P∨Q ({or}%).",
-    "toast_loaded_truth_tables": "Loaded in Truth Tables!"
+    "toast_loaded_truth_tables": "Loaded in Truth Tables!",
+    "presets_summary": "Preset Formulas",
+    "presets_expand": "Browse presets ▾"
   }
 }

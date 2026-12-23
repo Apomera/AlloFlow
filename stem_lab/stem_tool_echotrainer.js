@@ -5,7 +5,7 @@
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-echotrainer-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-echotrainer-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"echoTrainer\"] [style]:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"echoTrainer\"] [style]:is([style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(69, 26, 3)\"],[style*=\"; color: rgb(69, 26, 3)\"],[style^=\"color: rgb(6, 95, 70)\"],[style*=\"; color: rgb(6, 95, 70)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"echoTrainer\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(69, 26, 3)\"],[style*=\"; color: rgb(69, 26, 3)\"],[style^=\"color: rgb(6, 95, 70)\"],[style*=\"; color: rgb(6, 95, 70)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"echoTrainer\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"echoTrainer\"] [style]:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"echoTrainer\"] [style]:is([style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(69, 26, 3)\"],[style*=\"; color: rgb(69, 26, 3)\"],[style^=\"color: rgb(6, 95, 70)\"],[style*=\"; color: rgb(6, 95, 70)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"echoTrainer\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(71, 85, 105)\"],[style*=\"; color: rgb(71, 85, 105)\"],[style^=\"color: rgb(69, 26, 3)\"],[style*=\"; color: rgb(69, 26, 3)\"],[style^=\"color: rgb(6, 95, 70)\"],[style*=\"; color: rgb(6, 95, 70)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(251, 191, 36)\"],[style*=\"background-color: rgb(251, 191, 36)\"],[style*=\"background: rgb(236, 253, 245)\"],[style*=\"background-color: rgb(236, 253, 245)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"echoTrainer\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -16,6 +16,13 @@
   st.id = 'allo-stem-motion-reduce-css';
   st.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }';
   if (document.head) document.head.appendChild(st);
+})();
+(function() {
+  if (typeof document === 'undefined' || !document.head || document.getElementById('allo-echotrainer-mob200-css')) return;
+  var _em = document.createElement('style');
+  _em.id = 'allo-echotrainer-mob200-css';
+  _em.textContent = '@media screen and (max-width:360px){[data-stem-tool-shell="echoTrainer"]{overflow-x:clip}[data-stem-tool-shell="echoTrainer"] [data-echotrainer-safety]{position:fixed!important;inset:0!important;left:0!important;right:0!important;overflow-y:auto!important;overflow-x:clip!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:8px!important;display:block!important}[data-stem-tool-shell="echoTrainer"] [data-echotrainer-safety]>[role="alert"],[data-stem-tool-shell="echoTrainer"] [data-echotrainer-safety] div{position:static!important;transform:none!important;left:auto!important;right:auto!important;margin:0!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}[data-stem-tool-shell="echoTrainer"] [data-echotrainer-safety]>[role="alert"]{display:flex!important;flex-direction:column!important;gap:8px!important;padding:10px!important}[data-stem-tool-shell="echoTrainer"] [data-echotrainer-safety-ok="true"]{position:static!important;align-self:stretch!important;width:100%!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere}}';
+  document.head.appendChild(_em);
 })();
 
 // ═══════════════════════════════════════════
@@ -2120,6 +2127,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
 
         function loop(now) {
           if (!running) return;
+          if (typeof document !== 'undefined' && document.hidden) { animRef.current = 0; return; }
           animRef.current = requestAnimationFrame(loop);
           // Shadow closure-captured `d` with the live ref so game-state
           // toggles (viewMode, bumps, waypoint progress, etc.) flow into
@@ -2578,12 +2586,23 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
           var _ac=renderer._alloComposer; if(_ac){ try{ _ac.render(); }catch(e){ renderer._alloComposer=null; renderer.render(sd.scene, camera); } } else { renderer.render(sd.scene, camera); }
         }
         function onBlur3d() { keysRef.current = {}; }
+        function onVis3d() {
+          if (typeof document !== 'undefined' && document.hidden) {
+            if (animRef.current) { cancelAnimationFrame(animRef.current); animRef.current = 0; }
+            keysRef.current = {};
+          } else if (running && !animRef.current) {
+            lastTime = performance.now();
+            animRef.current = requestAnimationFrame(loop);
+          }
+        }
         window.addEventListener('blur', onBlur3d);
-        animRef.current = requestAnimationFrame(loop);
+        if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVis3d);
+        if (!(typeof document !== 'undefined' && document.hidden)) animRef.current = requestAnimationFrame(loop);
         return function() {
           running = false; if (animRef.current) cancelAnimationFrame(animRef.current);
           keysRef.current = {};
           window.removeEventListener('blur', onBlur3d);
+          if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis3d);
           for (var osi = 0; osi < agentSounds.length; osi++) {
             var asnd = agentSounds[osi];
             try { if (asnd.osc) { asnd.osc.stop(); asnd.osc.disconnect(); } } catch(e) {}
@@ -2656,7 +2675,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
           window.addEventListener('blur', onBlur2d);
         }
         function loop2d() {
-          if (!running) return; rafId2d = requestAnimationFrame(loop2d);
+          if (!running) return;
+          if (typeof document !== 'undefined' && document.hidden) { rafId2d = 0; return; }
+          rafId2d = requestAnimationFrame(loop2d);
           // Live-read tool state so the minimap (and the 2D fallback when
           // WebGL isn't available) reflects current viewMode / bumps /
           // run-history rather than mount-time values.
@@ -2923,9 +2944,18 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
             }
           }
         }
-        loop2d();
+        function onVis2d() {
+          if (typeof document !== 'undefined' && document.hidden) {
+            if (rafId2d) { try { cancelAnimationFrame(rafId2d); } catch (_) {} rafId2d = 0; }
+          } else if (running && !rafId2d) {
+            rafId2d = requestAnimationFrame(loop2d);
+          }
+        }
+        if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVis2d);
+        if (!(typeof document !== 'undefined' && document.hidden)) loop2d();
         return function() {
           running = false;
+          if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis2d);
           if (rafId2d) { try { cancelAnimationFrame(rafId2d); } catch (_) {} rafId2d = 0; }
           if (onKeyDown2d) document.removeEventListener('keydown', onKeyDown2d);
           if (onKeyUp2d) document.removeEventListener('keyup', onKeyUp2d);
@@ -3263,7 +3293,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       var elHowWorks =
         h('details', { style: { marginBottom: '8px', borderRadius: '12px', border: '1px solid ' + (isDark ? '#334155' : '#e2e8f0'), overflow: 'hidden' } },
           h('summary', { style: { padding: '12px 14px', minHeight: '44px', boxSizing: 'border-box', cursor: 'pointer', fontSize: '13px', fontWeight: 700, color: isDark ? '#94a3b8' : '#475569', background: isDark ? '#1e293b' : '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' } }, t('stem.echotrainer.how_echolocation_works', '\uD83D\uDCDA How Echolocation Works')),
-          h('div', { style: { padding: '12px 14px', background: isDark ? '#0f172a' : '#fff', overflowX: 'auto' } },
+          h('div', { tabIndex: 0, style: { padding: '12px 14px', background: isDark ? '#0f172a' : '#fff', overflowX: 'auto' } },
             (function() {
               var etReducedSvg = !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
               return h('svg', { viewBox: '0 0 500 172', width: '100%', preserveAspectRatio: 'xMidYMid meet', style: { display: 'block', width: '100%', minWidth: '500px', maxWidth: '760px', margin: '0 auto', height: 'auto' }, 'aria-label': t('stem.echotrainer.diagram_showing_how_echolocation_works', 'Diagram showing how echolocation works: a click travels to a wall, bounces back, and the time delay tells you the distance') },
@@ -3736,7 +3766,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
                 })),
             h('p', { style: { fontSize: 12, color: isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#475569'), marginBottom: 10, marginTop: 0 } }, t('stem.echotrainer.sliders_for_distance_speed_surface_dis_v2', 'Move the sliders, then press Play this echo and listen. What makes the wait longer? What makes the echo quieter? This is the same sound model the room uses.')),
             // Live Acoustic Pulse-Echo Oscilloscope & Path SVG
-            h('div', { style: { borderRadius: 10, overflowX: 'auto', overflowY: 'hidden', border: isContrast ? '2px solid #ffff00' : '1px solid #1e293b', marginBottom: 10, backgroundColor: oscBg } },
+            h('div', { tabIndex: 0, style: { borderRadius: 10, overflowX: 'auto', overflowY: 'hidden', border: isContrast ? '2px solid #ffff00' : '1px solid #1e293b', marginBottom: 10, backgroundColor: oscBg } },
               h('svg', { viewBox: '0 0 560 124', width: '100%', style: { display: 'block', minWidth: '560px', maxWidth: '760px', margin: '0 auto' }, role: 'img', 'aria-label': t('stem.echotrainer.oscilloscope_aria', 'Live acoustic pulse-echo oscilloscope showing click at 0 ms and returning echo at ') + echoMs.toFixed(1) + ' ms' },
                 h('rect', { x: 0, y: 0, width: 560, height: 124, fill: oscBg }),
                 // Top track: Spatial distance path
@@ -3780,7 +3810,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
               h('button', { type: 'button', onClick: function() { setIQ({ distance: 10, speed: SPEED_OF_SOUND, surface: 50, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, style: { minHeight: '44px', padding: '8px 14px', background: 'transparent', color: isDark ? '#94a3b8' : '#64748b', border: '1px solid ' + (isDark ? '#334155' : '#cbd5e1'), borderRadius: 4, fontSize: 12, cursor: 'pointer' } }, t('stem.echotrainer.reset', '\u21BA Reset'))
             ),
             // The student's own logged tests (their evidence, not the model's answer).
-            (Array.isArray(iq.log) && iq.log.length) ? h('div', { style: { overflowX: 'auto', marginBottom: 8 } },
+            (Array.isArray(iq.log) && iq.log.length) ? h('div', { tabIndex: 0, style: { overflowX: 'auto', marginBottom: 8 } },
               h('table', { 'data-echotrainer-iq-log': 'true', style: { width: '100%', borderCollapse: 'collapse', fontSize: 13, color: isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#1e293b') } },
                 h('caption', { style: { textAlign: 'left', fontWeight: 800, padding: '2px 0 4px 0' } }, t('stem.echotrainer.iq_log_caption', 'Your logged tests')),
                 h('thead', null, h('tr', null,

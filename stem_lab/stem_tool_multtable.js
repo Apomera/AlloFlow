@@ -45,6 +45,7 @@ window.StemLab = window.StemLab || {
     st.id = 'allo-multtable-v4-css';
     st.textContent = [
       '@keyframes allo-mt-dot-in { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }',
+      '@media (forced-colors:active){[data-multtable-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-multtable-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}',
       '@keyframes allo-mt-cell-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(236,72,153,0.55); } 50% { box-shadow: 0 0 0 6px rgba(236,72,153,0); } }',
       '@keyframes allo-mt-beam-breathe { 0%,100% { opacity: 0.78; } 50% { opacity: 1; } }',
       '@keyframes allo-mt-diag-shimmer { 0%,100% { opacity: 0.48; } 50% { opacity: 0.96; } }',

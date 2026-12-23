@@ -27,13 +27,14 @@ window.StemLab = window.StemLab || {
 
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-gamestudio-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-gamestudio-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"gameStudio\"],[data-stem-tool-shell=\"gameStudio\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"gameStudio\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"gameStudio\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"gameStudio\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"gameStudio\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"gameStudio\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"gameStudio\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"gameStudio\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
   // ── Reduced motion CSS (WCAG 2.3.3) — shared across all STEAM Lab tools ──
   // Contrast theme: hovered buttons, owned by this tool (allo-gamestudio-hc-extra-css).
   (function() {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-gamestudio-hc-extra-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-gamestudio-hc-extra-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"gameStudio\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"gameStudio\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"gameStudio\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"gameStudio\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h):is([aria-label],[title]):not(:has(*)){text-shadow:0 0 1px #000,0 0 1px #000,0 0 1px #000!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"gameStudio\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"gameStudio\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"gameStudio\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"gameStudio\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h):is([aria-label],[title]):not(:has(*)){text-shadow:0 0 1px #000,0 0 1px #000,0 0 1px #000!important}}";
     document.head.appendChild(st);
   })();
   (function() {
@@ -48,7 +49,7 @@ window.StemLab = window.StemLab || {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-gamestudio-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-gamestudio-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"gameStudio\"] [style*=\"gradient(\"][style*=\"rgb(255, 241, 242)\"]:not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"gameStudio\"] [style*=\"gradient(\"][style*=\"rgb(255, 241, 242)\"]:not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}}";
     document.head.appendChild(st);
   })();
   // Studio workbench visual polish + reduced-motion + contrast parity
@@ -82,21 +83,21 @@ window.StemLab = window.StemLab || {
       '#allo-game-studio .gs-sprite-bob { animation: gs-sprite-bob 2.2s ease-in-out infinite; }',
       '#allo-game-studio .gs-loop-flow { animation: gs-loop-flow 1.4s linear infinite; }',
       '#allo-game-studio .gs-curve-beacon { transform-box: fill-box; transform-origin: center; animation: gs-curve-beacon 2.2s ease-out infinite; }',
-      '.theme-contrast #allo-game-studio .gs-hero, .theme-contrast #allo-game-studio .gs-panel, .theme-contrast #allo-game-studio .gs-bezel { background: #000000 !important; color: #ffffff !important; border-color: #fbbf24 !important; box-shadow: none !important; }',
-      '.theme-contrast #allo-game-studio .gs-glow-collect, .theme-contrast #allo-game-studio .gs-player-aura, .theme-contrast #allo-game-studio .gs-portal-pulse, .theme-contrast #allo-game-studio .gs-lava-shimmer, .theme-contrast #allo-game-studio .gs-sprite-bob, .theme-contrast #allo-game-studio .gs-loop-flow, .theme-contrast #allo-game-studio .gs-curve-beacon, .theme-contrast #allo-game-studio .gs-tile-cell-cur, .theme-contrast #allo-game-studio .gs-pixel-cell-cur { animation: none !important; filter: none !important; }',
-      '.theme-contrast #allo-game-studio .gs-tile-cell-cur, .theme-contrast #allo-game-studio .gs-pixel-cell-cur { outline: 2px solid #ffff00 !important; outline-offset: -2px !important; box-shadow: none !important; }',
-      '.theme-contrast #allo-game-studio .gs-fx-canvas { display: none !important; }',
-      '.theme-contrast #allo-game-studio .gs-curve-beacon { opacity: 0 !important; }',
+      '@media screen{.theme-contrast #allo-game-studio .gs-hero, .theme-contrast #allo-game-studio .gs-panel, .theme-contrast #allo-game-studio .gs-bezel { background: #000000 !important; color: #ffffff !important; border-color: #fbbf24 !important; box-shadow: none !important; }}',
+      '@media screen{.theme-contrast #allo-game-studio .gs-glow-collect, .theme-contrast #allo-game-studio .gs-player-aura, .theme-contrast #allo-game-studio .gs-portal-pulse, .theme-contrast #allo-game-studio .gs-lava-shimmer, .theme-contrast #allo-game-studio .gs-sprite-bob, .theme-contrast #allo-game-studio .gs-loop-flow, .theme-contrast #allo-game-studio .gs-curve-beacon, .theme-contrast #allo-game-studio .gs-tile-cell-cur, .theme-contrast #allo-game-studio .gs-pixel-cell-cur { animation: none !important; filter: none !important; }}',
+      '@media screen{.theme-contrast #allo-game-studio .gs-tile-cell-cur, .theme-contrast #allo-game-studio .gs-pixel-cell-cur { outline: 2px solid #ffff00 !important; outline-offset: -2px !important; box-shadow: none !important; }}',
+      '@media screen{.theme-contrast #allo-game-studio .gs-fx-canvas { display: none !important; }}',
+      '@media screen{.theme-contrast #allo-game-studio .gs-curve-beacon { opacity: 0 !important; }}',
       // High contrast: every map square and sprite pixel gets a black edge on a yellow grid, so each one stands out whatever its color.
-      '.theme-contrast #allo-game-studio .gs-paint-grid { background: #ffff00 !important; }',
-      '.theme-contrast #allo-game-studio [data-gs-cell], .theme-contrast #allo-game-studio [data-gs-px] { border: 1px solid #000000 !important; }',
+      '@media screen{.theme-contrast #allo-game-studio .gs-paint-grid { background: #ffff00 !important; }}',
+      '@media screen{.theme-contrast #allo-game-studio [data-gs-cell], .theme-contrast #allo-game-studio [data-gs-px] { border: 1px solid #000000 !important; }}',
       // The app inks every span yellow there; danger counts sit on light tiles, so give them a black chip.
-      '.theme-contrast #allo-game-studio .gs-danger-num { background: #000000 !important; color: #ffff00 !important; padding: 0 3px; border-radius: 3px; }',
+      '@media screen{.theme-contrast #allo-game-studio .gs-danger-num { background: #000000 !important; color: #ffff00 !important; padding: 0 3px; border-radius: 3px; }}',
       // Buttons turn black there, so the color swatch shows on its child, inset to leave room for the selected ring.
-      '.theme-contrast #allo-game-studio .gs-swatch-fill { inset: 4px !important; }',
-      '.theme-contrast #allo-game-studio .gs-chart-ink { fill: #ffff00 !important; }',
-      '.theme-contrast #allo-game-studio details > summary { border: 2px solid #ffff00 !important; border-radius: 8px; padding-left: 10px !important; padding-right: 10px !important; }',
-      '.theme-contrast #allo-game-studio button:focus-visible { outline-color: #ffff00 !important; }',
+      '@media screen{.theme-contrast #allo-game-studio .gs-swatch-fill { inset: 4px !important; }}',
+      '@media screen{.theme-contrast #allo-game-studio .gs-chart-ink { fill: #ffff00 !important; }}',
+      '@media screen{.theme-contrast #allo-game-studio details > summary { border: 2px solid #ffff00 !important; border-radius: 8px; padding-left: 10px !important; padding-right: 10px !important; }}',
+      '@media screen{.theme-contrast #allo-game-studio button:focus-visible { outline-color: #ffff00 !important; }}',
       // Light and dark (light card) themes: placeholders 4.7:1 on white. The contrast theme keeps the app's own.
       '#allo-game-studio:not(.theme-contrast *) input::placeholder, #allo-game-studio:not(.theme-contrast *) textarea::placeholder { color: #64748b; }',
       '@media (prefers-reduced-motion: reduce) { #allo-game-studio .gs-card-hover, #allo-game-studio .gs-panel, #allo-game-studio .gs-tile-cell { transition: none !important; transform: none !important; } #allo-game-studio .gs-glow-collect, #allo-game-studio .gs-player-aura, #allo-game-studio .gs-portal-pulse, #allo-game-studio .gs-lava-shimmer, #allo-game-studio .gs-sprite-bob, #allo-game-studio .gs-loop-flow, #allo-game-studio .gs-curve-beacon, #allo-game-studio .gs-tile-cell-cur, #allo-game-studio .gs-pixel-cell-cur { animation: none !important; } #allo-game-studio .gs-curve-beacon { opacity: 0.25 !important; transform: none !important; } #allo-game-studio .gs-fx-canvas { display: none !important; } }'

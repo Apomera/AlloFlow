@@ -117,6 +117,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       '.theme-contrast [data-stem-tool-shell="gisStudio"] .gis-starter-label { color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="gisStudio"] .gis-starter-chip, .theme-contrast [data-stem-tool-shell="gisStudio"] .gis-nav-btn { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="gisStudio"] .gis-starter-chip[data-active="true"], .theme-contrast [data-stem-tool-shell="gisStudio"] .gis-nav-btn[aria-current="page"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }',
+      '.theme-contrast [data-stem-tool-shell="gisStudio"] .gis-starter-chip[data-active="true"] *, .theme-contrast [data-stem-tool-shell="gisStudio"] .gis-nav-btn[aria-current="page"] * { color: #000000 !important; -webkit-text-fill-color: #000000 !important; }',
+      '[data-stem-tool-shell="gisStudio"] input[type="checkbox"] { width: 24px; height: 24px; flex-shrink: 0; accent-color: #14b8a6; }',
+      '[data-stem-tool-shell="gisStudio"] :is(main, section, div, label) { box-sizing: border-box; min-width: 0; }',
+      '[data-stem-tool-shell="gisStudio"] select { box-sizing: border-box; max-width: 100%; min-width: 0; }',
+      '[data-stem-tool-shell="gisStudio"] section { max-width: 100%; overflow-wrap: anywhere; }',
       '.gis-workflow-details { margin-top: 8px; border-top: 1px solid rgba(94,234,212,0.22); padding-top: 6px; }',
       '.gis-workflow-details > summary { cursor: pointer; font-size: 11px; font-weight: 700; color: #99f6e4; list-style-position: inside; min-height: 32px; display: list-item; padding: 3px 0; }',
       '.gis-nav-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(94,234,212,0.18); }',
@@ -6723,7 +6728,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               importColumnControl(gisText.importCoordinateA + ' (' + importCoordinateRole(true) + ')', 'coordinate1', true),
               importColumnControl(gisText.importCoordinateB + ' (' + importCoordinateRole(false) + ')', 'coordinate2', true),
               importColumnControl(gisText.importValueColumn, 'value', true)),
-            h('div', { style: { overflowX: 'auto', maxHeight: 260, overflowY: 'auto' } },
+            h('div', { tabIndex: 0, style: { overflowX: 'auto', maxHeight: 260, overflowY: 'auto' } },
               h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: 11 } },
                 h('caption', { style: { textAlign: 'left', color: '#a7c7d8', paddingBottom: 7 } }, gisText.importPreviewCaption),
                 h('thead', null, h('tr', null, importPreview.headers.map(function (header, index) {
@@ -6771,7 +6776,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   inspection.numericKeys.map(function (key) { return h('option', { key: 'vector-metric-' + key, value: key }, key); })))),
             inspection.missingMetricValues > 0 && h('p', { role: 'status', style: { margin: 0, color: '#fde68a', fontSize: 11 } },
               inspection.missingMetricValues + ' ' + gisText.vectorMissingValues),
-            h('div', { style: { overflowX: 'auto', maxHeight: 250, overflowY: 'auto' } },
+            h('div', { tabIndex: 0, style: { overflowX: 'auto', maxHeight: 250, overflowY: 'auto' } },
               h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: 11 } },
                 h('caption', { style: { textAlign: 'left', color: '#a7c7d8', paddingBottom: 7 } }, gisText.vectorPreviewCaption),
                 h('thead', null, h('tr', null, ['Feature', 'Geometry', geoImportMetric].map(function (heading) {
@@ -6838,7 +6843,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             packPreview.derivedFrom === 'points' && h('p', { style: { margin: '0 0 8px', color: '#86efac', fontSize: 11, lineHeight: 1.45 } }, gisText.packDerivedPoints),
             packPreview.rejected.length > 0 && h('ul', { style: { margin: '0 0 8px', paddingLeft: 18, color: '#fde68a', fontSize: 11 } },
               packPreview.rejected.slice(0, 5).map(function (item) { return h('li', { key: 'rejected-' + item.row }, gisText.packRow + ' ' + item.row + (item.name ? ' (' + item.name + ')' : '') + ': ' + item.reason); })),
-            h('div', { style: { overflowX: 'auto', maxHeight: 240, overflowY: 'auto' } },
+            h('div', { tabIndex: 0, style: { overflowX: 'auto', maxHeight: 240, overflowY: 'auto' } },
               h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: 11 } },
                 h('caption', { style: { textAlign: 'left', color: '#a7c7d8', paddingBottom: 7 } }, gisText.packPreviewCaption),
                 h('thead', null, h('tr', null, [gisText.packPreviewName, gisText.packPreviewLat, gisText.packPreviewLon].concat(previewMetrics.map(function (metric) { return metric.label; })).map(function (heading, index) {
@@ -8156,7 +8161,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               (stats.mean == null
                 ? gisFillTemplate(__alloT('stem.gisstudio.ui_series_count_only', '{label}: {count} records.'), { label: series.label, count: stats.count })
                 : gisFillTemplate(__alloT('stem.gisstudio.ui_series_with_range', '{label}: {count} records, ranging from {min} to {max}, mean {mean}.'), { label: series.label, count: stats.count, min: display.number(stats.min), max: display.number(stats.max), mean: display.number(stats.mean, 1) }))),
-            h('div', { style: { overflowX: 'auto', maxHeight: 320, overflowY: 'auto' } },
+            h('div', { tabIndex: 0, style: { overflowX: 'auto', maxHeight: 320, overflowY: 'auto' } },
               h('table', { style: { width: '100%', borderCollapse: 'collapse', fontSize: 11 } },
                 h('caption', { style: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)' } }, gisFillTemplate(__alloT('stem.gisstudio.ui_side_map_values_caption', '{side} map values for {label}'), { side: side, label: series.label })),
                 h('thead', null, h('tr', null, ['Location or feature', 'Geometry', 'Latitude', 'Longitude', 'Value'].map(function (heading) {
@@ -8220,7 +8225,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 }, style: Object.assign({}, primary, { background: '#0f4c5c' }) }, __alloT('stem.gisstudio.ui_listen_evidence', '🔊 Listen')),
                 h('button', { type: 'button', onClick: downloadEvidenceReport, style: primary }, __alloT('stem.gisstudio.ui_download_accessible_report', 'Download accessible report')),
                 h('button', { type: 'button', onClick: printEvidenceReport, style: Object.assign({}, primary, { background: '#155e75' }) }, __alloT('stem.gisstudio.ui_print_or_save_as_pdf', 'Print or save as PDF')))),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(330px,1fr))', gap: 12 } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,330px),1fr))', gap: 12 } },
               comparisonTable(leftSeries, 'left'), comparisonTable(rightSeries, 'right')));
         }
 
@@ -8509,7 +8514,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 })),
               h('p', { style: { margin: '10px 0 0', color: '#a7c7d8', fontSize: 10 } },
                 gisFillTemplate(__alloT('stem.gisstudio.ui_area_model_note', 'Area model: {size} m × {size} m = 900 m² = 0.09 ha per pixel. Only clear pixels are compared.'), { size: remoteScene.resolutionMeters }))))),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 14 } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,300px),1fr))', gap: 14 } },
               h('section', { 'aria-labelledby': 'gis-remote-inspector-heading', style: panel },
                 h('h2', { id: 'gis-remote-inspector-heading', style: { margin: '0 0 8px', color: '#f0fdfa', fontSize: 16 } }, __alloT('stem.gisstudio.ui_pixel_spectral_inspector', 'Pixel spectral inspector')),
                 h('label', { style: { display: 'grid', gap: 5, marginBottom: 10, color: '#dbeafe', fontSize: 11, fontWeight: 700 } }, __alloT('stem.gisstudio.ui_selected_pixel', 'Selected pixel'),
@@ -8603,7 +8608,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               h('h2', { id: 'gis-composer-heading', style: { margin: '4px 0 6px', color: '#f0fdfa', fontSize: 20 } }, __alloT('stem.gisstudio.ui_accessible_map_composer', 'Accessible Map Composer')),
               h('p', { style: { margin: 0, color: '#b7d2df', fontSize: 12, lineHeight: 1.55 } },
                 __alloT('stem.gisstudio.ui_turn_the_current_point_layer_into_a_classroom', 'Turn the current point layer into a classroom-ready evidence map. The export keeps the visual map, description, annotations, data table, method, source, and limitations together in one HTML file.'))),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 14, alignItems: 'start' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,280px),1fr))', gap: 14, alignItems: 'start' } },
               h('section', { 'aria-labelledby': 'gis-composer-controls-heading', style: panel },
                 h('h3', { id: 'gis-composer-controls-heading', style: { margin: '0 0 10px', color: '#67e8f9', fontSize: 15 } }, __alloT('stem.gisstudio.ui_map_text_and_legend', 'Map text and legend')),
                 [
@@ -8785,7 +8790,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               h('h2', { id: 'gis-planner-heading', style: { margin: '4px 0 6px', color: '#f0fdfa', fontSize: 20 } }, __alloT('stem.gisstudio.ui_investigation_planner', 'Investigation Planner')),
               h('p', { style: { margin: 0, color: '#b7d2df', fontSize: 12, lineHeight: 1.55 } }, __alloT('stem.gisstudio.ui_plan_the_reasoning_before_you_interpret_the_ma', 'Plan the reasoning before you interpret the map. A strong spatial investigation names a question, a claim, the evidence needed, an alternative explanation, and a next step.')),
               h('label', { style: { display: 'grid', gap: 5, marginTop: 13, fontSize: 12, fontWeight: 800 } }, __alloT('stem.gisstudio.ui_question_type', 'Question type'), h('select', { value: inquiryPlan.template, onChange: function (event) { chooseInquiryTemplate(event.target.value); }, style: control }, templateOptions)),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 10, marginTop: 12 } }, [['question', 'Testable spatial question', 500], ['claim', 'Working claim (revise as evidence changes)', 1500], ['evidencePlan', 'Evidence plan: what will you map or compare?', 1500], ['alternative', 'Alternative explanation or confounder', 1500], ['nextStep', 'Next step or additional evidence', 1500]].map(function (field) { return h('label', { key: field[0], style: { display: 'grid', gap: 5, fontSize: 11, fontWeight: 700 } }, field[1], field[0] === 'question' ? h('input', { type: 'text', value: inquiryPlan[field[0]], maxLength: field[2], onChange: function (event) { updateInquiryPlanField(field[0], event.target.value); }, style: control }) : h('textarea', { value: inquiryPlan[field[0]], maxLength: field[2], rows: field[0] === 'claim' ? 4 : 3, onChange: function (event) { updateInquiryPlanField(field[0], event.target.value); }, style: Object.assign({}, control, { resize: 'vertical' }) })); })),
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,260px),1fr))', gap: 10, marginTop: 12 } }, [['question', 'Testable spatial question', 500], ['claim', 'Working claim (revise as evidence changes)', 1500], ['evidencePlan', 'Evidence plan: what will you map or compare?', 1500], ['alternative', 'Alternative explanation or confounder', 1500], ['nextStep', 'Next step or additional evidence', 1500]].map(function (field) { return h('label', { key: field[0], style: { display: 'grid', gap: 5, fontSize: 11, fontWeight: 700 } }, field[1], field[0] === 'question' ? h('input', { type: 'text', value: inquiryPlan[field[0]], maxLength: field[2], onChange: function (event) { updateInquiryPlanField(field[0], event.target.value); }, style: control }) : h('textarea', { value: inquiryPlan[field[0]], maxLength: field[2], rows: field[0] === 'claim' ? 4 : 3, onChange: function (event) { updateInquiryPlanField(field[0], event.target.value); }, style: Object.assign({}, control, { resize: 'vertical' }) })); })),
               h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 13 } }, h('progress', { max: inquiryProgress.total, value: inquiryProgress.complete, style: { width: 190, accentColor: '#5eead4' }, 'aria-label': __alloT('stem.gisstudio.a11y_investigation_planning_progress', 'Investigation planning progress') }), h('strong', { style: { color: inquiryProgress.ready ? '#86efac' : '#fde68a' } }, gisFillTemplate(__alloT('stem.gisstudio.ui_planning_checks_complete', '{done} of {total} planning checks complete'), { done: inquiryProgress.complete, total: inquiryProgress.total }))),
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(210px,1fr))', gap: 9, marginTop: 11 } }, [['question', 'Question is specific'], ['evidence', 'Evidence is mapped or compared'], ['alternative', 'Alternative explanation named'], ['nextStep', 'Next evidence step named']].map(function (item) { return h('label', { key: item[0], style: { display: 'flex', alignItems: 'center', gap: 8, padding: 10, borderRadius: 9, background: '#071827', fontSize: 12, fontWeight: 800 } }, h('input', { type: 'checkbox', checked: inquiryPlan.checklist[item[0]], onChange: function (event) { updateInquiryChecklist(item[0], event.target.checked); } }), item[1]); })),
               h('p', { role: 'status', style: { margin: '10px 0 0', color: '#a7c7d8', fontSize: 11 } }, plannerStatus)),
@@ -8892,7 +8897,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                           ? h('textarea', { value: provenance[field[0]], rows: 3, placeholder: field[2], onChange: function (event) { updateProvenance(field[0], event.target.value); }, style: Object.assign({}, control, { resize: 'vertical' }) })
                           : h('input', { type: 'text', value: provenance[field[0]], placeholder: field[2], onChange: function (event) { updateProvenance(field[0], event.target.value); }, style: control }));
                     }))))),
-            h('section', { 'aria-labelledby': 'gis-project-inventory-heading', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 12 } },
+            h('section', { 'aria-labelledby': 'gis-project-inventory-heading', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,260px),1fr))', gap: 12 } },
               h('div', { style: panel },
                 h('h2', { id: 'gis-project-inventory-heading', style: { margin: '0 0 8px', color: '#f0fdfa', fontSize: 16 } }, __alloT('stem.gisstudio.ui_project_inventory', 'Project inventory')),
                 h('ul', { style: { margin: 0, paddingLeft: 18, color: '#dbeafe', fontSize: 11, lineHeight: 1.7 } },
@@ -9130,7 +9135,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     h('strong', { style: { display: 'block', fontSize: 13 } }, mission.title),
                     h('span', { style: { display: 'block', marginTop: 4, color: active ? '#ecfeff' : '#a7c7d8', fontSize: 10 } }, gisFillTemplate(__alloT('stem.gisstudio.ui_mission_duration_steps', '{duration} - {done} of {total} steps'), { duration: mission.duration, done: completion.complete, total: completion.total })));
                 }))),
-            h('section', { role: 'tabpanel', 'aria-labelledby': 'gis-active-mission-heading', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 14 } },
+            h('section', { role: 'tabpanel', 'aria-labelledby': 'gis-active-mission-heading', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,260px),1fr))', gap: 14 } },
               h('div', { style: Object.assign({}, panel, { padding: 18 }) },
                 h('p', { style: { margin: 0, color: '#67e8f9', fontSize: 10, fontWeight: 900 } }, activeMission.duration.toUpperCase()),
                 h('h2', { id: 'gis-active-mission-heading', style: { margin: '5px 0 8px', color: '#f0fdfa', fontSize: 20 } }, activeMission.title),
@@ -9244,7 +9249,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('p', { style: { margin: 0, color: '#67e8f9', fontSize: 11, fontWeight: 800 } }, __alloT('stem.gisstudio.ui_coordinates_distortion', 'COORDINATES + DISTORTION')),
             h('h2', { id: 'gis-projection-heading', style: { color: '#f0fdfa', margin: '5px 0 8px' } }, __alloT('stem.gisstudio.ui_projection_lab', 'Projection lab')),
             h('p', { style: { color: '#b7d2df', lineHeight: 1.6, fontSize: 13 } }, __alloT('stem.gisstudio.ui_earth_is_curved_screens_are_flat_every_project', 'Earth is curved; screens are flat. Every projection preserves some relationships and distorts others.')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 18 } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,260px),1fr))', gap: 18 } },
               h('div', null,
                 h('label', { style: { display: 'grid', gap: 5, fontSize: 12, fontWeight: 700, marginBottom: 15 } }, __alloT('stem.gisstudio.ui_projection', 'Projection'),
                   h('select', { value: projection, onChange: function (event) { setProjection(event.target.value); persist('gisProjectionCompared', true); }, style: control },

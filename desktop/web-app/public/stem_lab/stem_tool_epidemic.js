@@ -6992,7 +6992,7 @@ window.StemLab = window.StemLab || {
                 h('button', { type: 'button', onClick: closeOutbreakDeepDive,
                   style: { background: 'rgba(15,23,42,0.6)', border: '1px solid var(--allo-stem-border, #334155)', color: 'var(--allo-stem-text, #cbd5e1)', cursor: 'pointer', borderRadius: 8, padding: '6px 12px', fontWeight: 700, fontSize: 13 } }, __alloT('stem.epidemic.close', '✕ Close'))
               ),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 10 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: 10 } },
                 h('div', { style: { background: 'rgba(15,23,42,0.7)', borderRadius: 10, padding: 12 } },
                   h('div', { style: { fontSize: 11, fontWeight: 700, color: '#86efac', letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 6 } }, __alloT('stem.epidemic.epidemiology', '📊 Epidemiology')),
                   h('p', { style: { margin: 0, color: 'var(--allo-stem-text, #e2e8f0)', fontSize: 13, lineHeight: 1.55 } }, dd.knowledge)
@@ -7123,7 +7123,7 @@ window.StemLab = window.StemLab || {
                 h('div', { style: { marginLeft: 'auto', display: 'flex', gap: 6 } },
                   h('button', { type: 'button', onClick: readOutbreak,
                     style: { background: 'transparent', border: '1px solid #38bdf8', color: '#38bdf8', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 } }, __alloT('stem.epidemic.re_read', '↻ Re-read')),
-                  h('button', { type: 'button', onClick: dismissOutbreakAIRead,
+                  h('button', { type: 'button', 'aria-label': 'Dismiss reading', onClick: dismissOutbreakAIRead,
                     style: { background: 'transparent', border: '1px solid var(--allo-stem-border, #475569)', color: 'var(--allo-stem-text, #cbd5e1)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 } }, '✕')
                 )
               ),
@@ -7376,7 +7376,7 @@ window.StemLab = window.StemLab || {
               campaignPicture,
 
               // Demographic group preview
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 10 } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,280px), 1fr))', gap: 10 } },
                 DEMOGRAPHIC_GROUPS.map(function(g) {
                   return h('div', { key: g.id, style: { background: 'var(--allo-stem-canvas, #0f172a)', borderLeft: '3px solid ' + g.color, borderRadius: 10, padding: 12 } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 } },
@@ -7635,7 +7635,7 @@ window.StemLab = window.StemLab || {
             ) : null,
 
             // Group cards with interventions
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: 10 } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,310px), 1fr))', gap: 10 } },
               outbreak.groups.map(function(g) {
                 var def = getGroupDef(g.id);
                 return h('div', { key: g.id, style: { background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 12, padding: 12, borderLeft: '3px solid ' + def.color } },

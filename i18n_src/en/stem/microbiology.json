@@ -2146,6 +2146,13 @@
     "the_first_1_000_days_of_life_conceptio_v2": "The first 1,000 days of life (conception through age 2) is critical for gut microbiome establishment + immune development. Several modern practices may disrupt this: (a) CESAREAN SECTIONS (about 1 in 3 US births) bypass the vaginal microbiome transfer that establishes baby's gut bacteria. (b) FORMULA FEEDING (vs breastfeeding) provides different nutrition + microbiota. (c) EARLY ANTIBIOTICS in infancy can disrupt the gut bacterial community for months. (d) PROCESSED-FOOD diets lack the fiber + plant diversity that maintain healthy gut bacteria. Each correlates with increased allergic + autoimmune disease risk in cohort studies.",
     "antibiotics_never_for_viral_infections_v2": "□ Antibiotics do not treat viral infections such as colds and flu. Some ear and sinus infections improve without antibiotics; ask a clinician.",
     "finish_the_full_course_exactly_as_pres_v2": "□ Take antibiotics exactly as prescribed. Do not change the dose or duration without clinical guidance.",
-    "vis_logscale_alt": "Microbial log scale in micrometers (µm). Each tick mark is 10 times the one before. Dots mark"
+    "vis_logscale_alt": "Microbial log scale in micrometers (µm). Each tick mark is 10 times the one before. Dots mark",
+    "vis_shape_key": "Key: three basic bacterial shapes",
+    "vis_fungus_key": "Key: two ways fungi grow",
+    "vis_protist_key": "Parts this card names",
+    "vis_abx_choose": "Choose an antibiotic class",
+    "vis_dish_group": "Model dishes at the selected hour",
+    "cell_density_valuetext": "{n} cells per area",
+    "tab_panel_content_aria": "{label} content"
   }
 }

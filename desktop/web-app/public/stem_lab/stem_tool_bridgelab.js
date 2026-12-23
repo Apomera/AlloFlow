@@ -65,6 +65,7 @@
       '.selh-bridgelab .bl-start[open]{flex:1 1 100%;padding:0 10px 10px;}' +
       '.selh-bridgelab .bl-force-key{color:#cbd5e1!important;}' +
       '.selh-bridgelab .bl-view-controls button[aria-pressed=true]{background:#fbbf24!important;color:#10182a!important;border-color:#fde68a!important;}' +
+      '@media (forced-colors: active) { .selh-bridgelab .bl-view-controls button[aria-pressed=true], [data-stem-tool-shell="bridgeLab"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } .selh-bridgelab .bl-view-controls button[aria-pressed=true], [data-stem-tool-shell="bridgeLab"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }' +
       '.selh-bridgelab [role=tab]{min-height:40px;}' +
       '.selh-bridgelab .bl-view-controls button,.selh-bridgelab [data-bridge-orbit-controls] button{flex:0 1 auto;padding:8px 12px!important;font-size:12px!important;min-height:44px!important;}' +
       '.selh-bridgelab .bl-quiet-quake{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:7px 12px!important;}' +
@@ -8044,7 +8045,7 @@
           h('details', { style: { marginBottom: 12, borderRadius: 12, border: '1px solid var(--allo-stem-border, #334155)', background: 'var(--allo-stem-panel, #1e293b)', padding: '10px 14px' } },
             h('summary', { style: { fontSize: 13, fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer' } },
               '\uD83D\uDCD6 ' + __alloT('stem.bridgelab.glossary_title', "The words on this page, in plain language")),
-            h('dl', { style: { margin: '10px 0 0 0', fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.6, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '8px 18px' } },
+            h('dl', { style: { margin: '10px 0 0 0', fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.6, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,260px), 1fr))', gap: '8px 18px' } },
               [
                 [__alloT('stem.bridgelab.gl_tension', "Tension"), __alloT('stem.bridgelab.gl_tension_d', "A pulling force, like a tug-of-war rope. Shown in red.")],
                 [__alloT('stem.bridgelab.gl_compression', "Compression"), __alloT('stem.bridgelab.gl_compression_d', "A squeezing force, like pressing on a soda can. Shown in blue.")],

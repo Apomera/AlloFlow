@@ -17,6 +17,7 @@ window.StemLab = window.StemLab || {
 if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth'))) {
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-musicsynth-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-musicsynth-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"musicSynth\"],[data-stem-tool-shell=\"musicSynth\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"musicSynth\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"musicSynth\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"musicSynth\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"musicSynth\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"musicSynth\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"musicSynth\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"musicSynth\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
   // ── Reduced motion CSS (WCAG 2.3.3) — shared across all STEAM Lab tools ──
   // Contrast theme: hovered buttons, owned by this tool (allo-music-hc-extra-css).
   (function() {
@@ -24,6 +25,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
     var st = document.createElement('style');
     st.id = 'allo-music-hc-extra-css';
     st.textContent = ".theme-contrast [data-stem-tool-shell=\"musicSynth\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"musicSynth\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"musicSynth\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent += '@media (forced-colors: active) { [data-stem-tool-shell="musicSynth"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="musicSynth"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }';
     document.head.appendChild(st);
   })();
   (function() {
@@ -2148,6 +2150,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
         '<p class="foot">' + vsrEsc(t('stem.music.rg_print_foot', 'To hear one: open Rhythm Clap-Back in the AlloFlow Music Lab, choose the same level, time signature and length, and type its exercise code.')) + '</p>' +
         '</div></body></html>';
       if (w && !w.closed) {
+        try { w.opener = null; } catch (_) {}
         w.document.open(); w.document.write(html); w.document.close();
         setTimeout(function () { try { if (w && !w.closed) w.print(); } catch (_) {} }, 250);
         return 'opened';
@@ -2891,7 +2894,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 className: "w-5 h-5 rounded-full text-[0.6875rem] font-bold leading-none inline-flex items-center justify-center focus:ring-2 focus:ring-offset-1 focus:ring-violet-500 focus:outline-none transition-colors " + (isOpen ? "bg-violet-600 text-white" : "bg-violet-100 text-violet-700 hover:bg-violet-200"),
                 title: props.text
               }, "\u24D8"),
-              isOpen && React.createElement("div", { className: "absolute z-50 left-6 top-0 w-64 p-2.5 bg-white border border-violet-200 rounded-lg shadow-xl text-[0.6875rem] text-slate-600 leading-relaxed", style: { maxHeight: "200px", overflowY: "auto" } },
+              isOpen && React.createElement("div", { tabIndex: 0, className: "absolute z-50 left-6 top-0 w-64 p-2.5 bg-white border border-violet-200 rounded-lg shadow-xl text-[0.6875rem] text-slate-600 leading-relaxed", style: { maxHeight: "200px", overflowY: "auto" } },
                 React.createElement("div", { className: "font-bold text-violet-700 mb-0.5" }, "\uD83D\uDD2C " + props.title),
                 props.text
               )
@@ -6997,9 +7000,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
 
             // ═══════════ COMPOSE — redirect to Production Studio ═══════════
             synthTab === 'play' && React.createElement("div", { className: "mt-3" },
-              React.createElement("div", { 
+              React.createElement("div", {
+                role: 'button',
+                tabIndex: 0,
                 onClick: function () { upd('synthTab', 'beatpad'); },
-                className: "bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200 p-4 cursor-pointer hover:shadow-md hover:from-purple-100 hover:to-pink-100 transition-all motion-reduce:transition-none group"
+                onKeyDown: function (e) { if (e && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); upd('synthTab', 'beatpad'); } },
+                className: "bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200 p-4 cursor-pointer hover:shadow-md hover:from-purple-100 hover:to-pink-100 focus:outline-none focus:ring-2 focus:ring-purple-400 transition-all motion-reduce:transition-none group"
               },
                 React.createElement("div", { className: "flex items-center gap-3" },
                   React.createElement("span", { className: "text-3xl" }, "\uD83E\uDD41"),
@@ -7331,7 +7337,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                       style: { background: isHit ? sound.color : 'linear-gradient(145deg, ' + sound.color + '55, ' + sound.color + '99)', border: '1px solid ' + sound.color + '44' }
                     },
                       React.createElement("div", { className: "text-[0.6875rem] font-bold drop-shadow-sm" }, sound.label),
-                      React.createElement("div", { className: "text-[0.6875rem] opacity-40 mt-0.5 font-mono" }, sound.key)
+                      React.createElement("div", { className: "text-[0.6875rem] opacity-90 mt-0.5 font-mono" }, sound.key)
                     );
                   })
                 )
@@ -7879,12 +7885,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 (window._alloUserSamples || []).length > 0
                   ? React.createElement("div", { className: "flex gap-2 flex-wrap" },
                       (window._alloUserSamples || []).map(function (smp, si) {
-                        return React.createElement("button", { type: 'button', "aria-label": __alloFmt('stem.music.aria_play_sample', 'Play recorded sample {n}', { n: si + 1 }), key: si, onMouseDown: function () { playUserSample(si); },
-                          className: "px-3 py-2 rounded-lg text-[0.6875rem] font-bold bg-white border border-indigo-600 text-indigo-700 hover:bg-indigo-50 hover:shadow-sm transition-all motion-reduce:transition-none flex items-center gap-1"
-                        },
-                          React.createElement("span", null, "\uD83C\uDFB5"),
-                          React.createElement("span", { className: "truncate max-w-[80px]" }, smp.name),
-                          React.createElement("span", { role: "button", tabIndex: 0, onKeyDown: function(e) { if (e && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.target.click(); } },  onClick: function (e) { e.stopPropagation(); window._alloUserSamples.splice(si, 1); upd('userSampleCount', window._alloUserSamples.length); }, className: "transition-colors motion-reduce:transition-none ml-1 text-red-400 hover:text-red-600 cursor-pointer" }, "\u2715")
+                        return React.createElement("div", { key: si, className: "inline-flex items-center rounded-lg bg-white border border-indigo-600 hover:shadow-sm overflow-hidden" },
+                          React.createElement("button", { type: 'button', "aria-label": __alloFmt('stem.music.aria_play_sample', 'Play recorded sample {n}', { n: si + 1 }), onMouseDown: function () { playUserSample(si); },
+                            className: "pl-3 pr-2 py-2 text-[0.6875rem] font-bold text-indigo-700 hover:bg-indigo-50 transition-all motion-reduce:transition-none flex items-center gap-1"
+                          },
+                            React.createElement("span", null, "\uD83C\uDFB5"),
+                            React.createElement("span", { className: "truncate max-w-[80px]" }, smp.name)
+                          ),
+                          React.createElement("button", { type: 'button', "aria-label": 'Delete recorded sample ' + (si + 1), onClick: function (e) { e.stopPropagation(); window._alloUserSamples.splice(si, 1); upd('userSampleCount', window._alloUserSamples.length); },
+                            className: "transition-colors motion-reduce:transition-none px-2 py-2 text-[0.6875rem] font-bold text-red-700 hover:bg-red-50 hover:text-red-800 border-l border-indigo-200 cursor-pointer"
+                          }, "\u2715")
                         );
                       })
                     )
@@ -8118,7 +8128,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                           },
                           className: "py-2 rounded-lg text-[0.6875rem] font-bold transition-all motion-reduce:transition-none " + (isActive ? 'bg-gradient-to-b ' + ct.color + ' text-white shadow-md scale-105' : 'bg-white border border-amber-600 text-amber-800 hover:border-amber-400 hover:bg-amber-50')
                         }, root + ct.label,
-                          React.createElement("div", { className: "text-[0.6875rem] opacity-40 mt-0.5" }, (function() { var keys = { C: 'QAZ', D: 'WSX', E: 'EDC', F: 'RFV', G: 'TGB', A: 'YHN', B: 'UJM' }; var row = { Major: 0, Minor: 1, Dom7: 2 }; return keys[root] ? keys[root][row[ct.type]] : ''; })())
+                          React.createElement("div", { className: "text-[0.6875rem] opacity-90 mt-0.5" }, (function() { var keys = { C: 'QAZ', D: 'WSX', E: 'EDC', F: 'RFV', G: 'TGB', A: 'YHN', B: 'UJM' }; var row = { Major: 0, Minor: 1, Dom7: 2 }; return keys[root] ? keys[root][row[ct.type]] : ''; })())
                         );
                       })
                     );

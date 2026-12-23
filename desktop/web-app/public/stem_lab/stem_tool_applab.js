@@ -95,6 +95,7 @@ window.StemLab = window.StemLab || {
       '@media (prefers-reduced-motion: reduce){[data-applab-workbench] .applab-bus-flow,[data-applab-workbench] .applab-sig-packet,[data-applab-workbench] .applab-node-beacon,[data-applab-workbench] .applab-meter-halo{animation:none!important}}',
       '[data-stem-tool-shell="appLab"] :is(button,input,select,summary){touch-action:manipulation}',
       '[data-stem-tool-shell="appLab"] :where(button,a,label,input,select,textarea,summary){touch-action:manipulation}',
+      '[data-stem-tool-shell="appLab"] summary{min-height:24px;padding-block:3px;align-items:center;}',
       '[data-stem-tool-shell="appLab"] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid #a78bfa;outline-offset:2px}',
       '@media (forced-colors: active){[data-stem-tool-shell="appLab"] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}'
     ].join('');
@@ -19925,7 +19926,7 @@ test('no a11y violations', async () => {
         var splitMuted = isContrast ? '#e5e7eb' : (isDark ? '#cbd5e1' : '#475569');
         return h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '12px', flex: 1, minHeight: 0, minWidth: 0 } },
           // Sidebar
-          h('nav', { 'aria-label': tab + ' topics',
+          h('nav', { 'aria-label': tab + ' topics', tabIndex: 0,
             style: { flex: '0 1 220px', minWidth: '180px', maxHeight: '640px', overflowY: 'auto', background: splitAside, borderRadius: '12px', padding: '8px', border: '1px solid ' + splitBorder } },
             topics.map(function(t) {
               var isActive = t.id === active.id;
@@ -19988,7 +19989,7 @@ test('no a11y violations', async () => {
                   return h('div', { key: key, style: { marginBottom: '6px' } },
                     h('strong', { style: { fontSize: '10px', color: entryMuted, textTransform: 'uppercase', letterSpacing: '0.5px', display: _isCode ? 'block' : 'inline', marginBottom: _isCode ? '3px' : 0 } }, labelStr + (_isCode ? '' : ': ')),
                     _isCode
-                      ? h('pre', { style: { margin: 0, fontSize: '12px', color: '#e2e8f0', background: isContrast ? '#000000' : '#0f172a', border: '1px solid ' + (isContrast ? '#ffff00' : '#334155'), borderRadius: '6px', padding: '8px 10px', whiteSpace: 'pre-wrap', fontFamily: 'ui-monospace, Menlo, monospace', overflowX: 'auto' } }, val)
+                      ? h('pre', { tabIndex: 0, style: { margin: 0, fontSize: '12px', color: '#e2e8f0', background: isContrast ? '#000000' : '#0f172a', border: '1px solid ' + (isContrast ? '#ffff00' : '#334155'), borderRadius: '6px', padding: '8px 10px', whiteSpace: 'pre-wrap', fontFamily: 'ui-monospace, Menlo, monospace', overflowX: 'auto' } }, val)
                       : h('span', { style: { fontSize: '12px', color: entryInk, whiteSpace: 'pre-wrap', fontFamily: 'inherit' } }, val)
                   );
                 }
@@ -20368,7 +20369,7 @@ test('no a11y violations', async () => {
                 return h('div', { key: i, style: { background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: '10px', padding: '12px' } },
                   h('h4', { style: { fontSize: '13px', fontWeight: 800, color: '#1e293b', margin: '0 0 6px 0' } }, s.name || s.title),
                   s.description && h('p', { style: { fontSize: '12px', color: '#374151', margin: '0 0 8px 0' } }, s.description),
-                  s.code && h('pre', { style: { fontSize: '11px', background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--allo-stem-text, #e2e8f0)', padding: '10px', borderRadius: '8px', overflowX: 'auto', maxHeight: '240px' } }, s.code),
+                  s.code && h('pre', { tabIndex: 0, style: { fontSize: '11px', background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--allo-stem-text, #e2e8f0)', padding: '10px', borderRadius: '8px', overflowX: 'auto', maxHeight: '240px' } }, s.code),
                   s.code && h('button', { type: 'button', onClick: function() { setHtml(s.code); setEditHtml(s.code); resetHistory(s.code); goToTab('build'); if (addToast) addToast('Loaded ' + (s.name || 'template'), 'success'); },
                     style: Object.assign({}, btn(PURPLE, '#fff', false), { marginTop: '8px' }) }, __alloT('stem.applab.load_in_build', '📥 Load in Build'))
                 );
@@ -20948,10 +20949,10 @@ test('no a11y violations', async () => {
                       h('div', { style: { display: 'flex', justifyContent: 'center', gap: '2px', marginBottom: '4px' } },
                         ci > 0 && h('button', { type: 'button', onClick: function() { moveAgent(cfg.id, -1); },
                           'aria-label': 'Move ' + agent.name + ' earlier in the pipeline',
-                          style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '10px', padding: '0 2px' } }, '◀'),
+                          style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '10px', padding: '0 2px', minWidth: '24px', minHeight: '24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } }, '◀'),
                         ci < pipelineConfig.length - 1 && h('button', { type: 'button', onClick: function() { moveAgent(cfg.id, 1); },
                           'aria-label': 'Move ' + agent.name + ' later in the pipeline',
-                          style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '10px', padding: '0 2px' } }, '▶')
+                          style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '10px', padding: '0 2px', minWidth: '24px', minHeight: '24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } }, '▶')
                       ),
 
                       h('div', { style: { fontSize: '18px', marginBottom: '2px' }, 'aria-hidden': true }, agent.icon),
@@ -21100,7 +21101,7 @@ test('no a11y violations', async () => {
           // Gallery
           showGallery && gallery.length > 0 && h('div', { style: card },
             h('h3', { style: { fontSize: '14px', fontWeight: 700, color: 'var(--allo-stem-text, #374151)', marginBottom: '8px' } }, __alloT('stem.applab.saved_apps', '\uD83D\uDCC2 Saved Apps')),
-            h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '200px', overflowY: 'auto' } },
+            h('div', { tabIndex: 0, style: { display: 'flex', flexDirection: 'column', gap: '6px', maxHeight: '200px', overflowY: 'auto' } },
               gallery.map(function(app) {
                 return h('div', { key: app.id, style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', background: 'var(--allo-stem-deeper, #f9fafb)', border: '1px solid var(--allo-stem-border, #e5e7eb)', borderRadius: '8px' } },
                   h('div', null,
@@ -21110,7 +21111,7 @@ test('no a11y violations', async () => {
                   h('div', { style: { display: 'flex', gap: '4px' } },
                     h('button', { type: 'button', onClick: function() { setHtml(app.html); setEditHtml(app.html); setPrompt(app.prompt || ''); resetHistory(app.html); setShowGallery(false); },
                       style: btn('#f1f5f9', '#374151', false) }, __alloT('stem.applab.load', 'Load')),
-                    h('button', { type: 'button', onClick: function() {
+                    h('button', { type: 'button', 'aria-label': 'Delete saved app', onClick: function() {
                       var updated = gallery.filter(function(g) { return g.id !== app.id; });
                       var kept = persistGallery(updated) || updated;
                       setGallery(kept);
@@ -21185,7 +21186,7 @@ test('no a11y violations', async () => {
             ? h('p', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: 0 } },
                 __alloT('stem.applab.diff_too_large', 'This step rewrote too much of the file to show line by line — ')
                 + currentDiff.removed + ' line(s) replaced by ' + currentDiff.added + '.')
-            : h('div', { style: { maxHeight: '220px', overflow: 'auto', fontFamily: 'Consolas, Monaco, monospace', fontSize: '10px', lineHeight: 1.55, background: 'var(--allo-stem-deeper, #020617)', borderRadius: '8px', padding: '6px 0' } },
+            : h('div', { tabIndex: 0, style: { maxHeight: '220px', overflow: 'auto', fontFamily: 'Consolas, Monaco, monospace', fontSize: '10px', lineHeight: 1.55, background: 'var(--allo-stem-deeper, #020617)', borderRadius: '8px', padding: '6px 0' } },
                 currentDiff.rows.length === 0
                   ? h('div', { style: { padding: '4px 10px', color: 'var(--allo-stem-text-soft, #94a3b8)' } },
                       __alloT('stem.applab.no_line_changes', 'No line-level changes.'))
@@ -21266,7 +21267,7 @@ test('no a11y violations', async () => {
               style: { flex: 1, border: '2px solid #e5e7eb', borderRadius: '12px', background: '#fff', width: '100%', boxShadow: '0 10px 30px rgba(15,23,42,0.15)' }
             }),
             // Error overlay (shows runtime errors from generated app)
-            iframeErrors.length > 0 && h('div', { role: 'alert', style: { position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(185,28,28,0.97)', color: '#fff', padding: '8px 12px', borderRadius: '0 0 12px 12px', fontSize: '11px', fontFamily: 'monospace', maxHeight: '120px', overflowY: 'auto', zIndex: 10 } },
+            iframeErrors.length > 0 && h('div', { role: 'alert', tabIndex: 0, style: { position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(185,28,28,0.97)', color: '#fff', padding: '8px 12px', borderRadius: '0 0 12px 12px', fontSize: '11px', fontFamily: 'monospace', maxHeight: '120px', overflowY: 'auto', zIndex: 10 } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '4px' } },
                 h('span', { style: { fontWeight: 'bold' } }, '⚠️ ' + iframeErrors.length + ' error(s) in generated app'),
                 h('div', { style: { display: 'flex', gap: '4px', alignItems: 'center' } },
@@ -21413,7 +21414,7 @@ test('no a11y violations', async () => {
               }, style: { flex: 1, minHeight: 40, padding: '8px 10px', fontSize: 11, fontWeight: 700, borderRadius: 8, border: '1px solid ' + sm.border, background: sm.bg, color: sm.color, cursor: 'pointer' } }, __alloT('stem.applab.log_this_prompt_craft_profile', '\uD83D\uDCCB Log this prompt-craft profile')),
               h('button', { type: 'button', onClick: function() { setIQ({ specificity: 5, constraints: 5, examples: 0, persona: 5 }); }, style: { minHeight: 40, padding: '8px 12px', fontSize: 11, fontWeight: 700, borderRadius: 8, border: '1px solid ' + (isContrast ? '#ffffff' : '#475569'), background: '#0a0a1a', color: '#e2e8f0', cursor: 'pointer' } }, __alloT('stem.applab.reset_3', 'Reset'))
             ),
-            iq.log.length > 0 && h('div', { style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #334155', marginBottom: 10, fontSize: 10, fontFamily: 'monospace', lineHeight: 1.4, color: '#e2e8f0' } },
+            iq.log.length > 0 && h('div', { tabIndex: 0, style: { maxHeight: 80, overflow: 'auto', padding: 6, borderRadius: 6, background: '#0a0a1a', border: '1px solid #334155', marginBottom: 10, fontSize: 10, fontFamily: 'monospace', lineHeight: 1.4, color: '#e2e8f0' } },
               iq.log.slice(-5).map(function(e, i) { return h('div', { key: i }, e.t + '  ' + e.state + ' \u00B7 sp' + e.sp + ' c' + e.c + ' ex' + e.ex + ' pe' + e.pe + ' \u2192 ' + e.q); })
             ),
             h('label', { style: { display: 'block', fontSize: 11, fontWeight: 700, color: '#f1f5f9', marginBottom: 4 } }, __alloT('stem.applab.your_hypothesis_do_examples_or_constra', 'Your hypothesis (do examples or constraints reduce variance more?)')),

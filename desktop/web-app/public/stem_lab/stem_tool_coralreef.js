@@ -6042,7 +6042,7 @@
             h('style', null, LANE_CSS_B),
             h(BeltMap, { h: h, React: env.React, layout: layout, label: __alloT('stem.coralreef.f_map_label_reef', 'Top view of the reef along the 20 meter tape, with the belt 2.5 meters to each side. The bottom is drawn from this transect: coral, seaweed, rock, rubble and sand. Fish are drawn where they were seen. Choose List with distances for the same fish in words.') }),
             h('p', { style: mutedStyle(P, { margin: '6px 0 0' }) }, __alloT('stem.coralreef.f_edge', 'Yellow line: the tape. Dashed box: the belt edge, 2.5 m from the tape on each side.')))),
-      h('section', { className: 'sv9-side', style: cardStyle(P) },
+      h('section', { className: 'sv9-side', tabIndex: 0, style: cardStyle(P) },
         h('h3', { style: h3Style(P) }, __alloT('stem.coralreef.f_counts_title', 'Your counts (inside the belt)')),
         h('ul', { style: { listStyle: 'none', margin: 0, padding: 0 } }, FISH_FAMILIES.map(function (fam) {
           var n = counts[fam] || 0;
@@ -6561,7 +6561,7 @@
             h('style', null, LANE_CSS_B),
             h(InvBeltMap, { h: h, React: env.React, layout: layout, inv: inv, label: __alloT('stem.coralreef.inv_map_label', 'Top view of the reef along the 20 meter tape, with the belt 2.5 meters to each side. The bottom is drawn from this transect. Invertebrates are drawn where they were found; lobsters and banded coral shrimp peek out of cracks under rock ledges. Choose List with distances for the same animals in words.') }),
             h('p', { style: mutedStyle(P, { margin: '6px 0 0' }) }, __alloT('stem.coralreef.f_edge', 'Yellow line: the tape. Dashed box: the belt edge, 2.5 m from the tape on each side.')))),
-      h('section', { className: 'sv9-side', style: cardStyle(P) },
+      h('section', { className: 'sv9-side', tabIndex: 0, style: cardStyle(P) },
         h('h3', { style: h3Style(P) }, __alloT('stem.coralreef.f_counts_title', 'Your counts (inside the belt)')),
         h('ul', { style: { listStyle: 'none', margin: 0, padding: 0 } }, INV_IDS.map(function (id) {
           var n = counts[id] || 0;
@@ -12847,7 +12847,7 @@
               })),
               !wide && inRow ? h('div', { style: { marginTop: 10 } }, panel()) : null);
           })),
-        wide ? h('div', { className: 'fw-panel-wrap' }, panel()) : null),
+        wide ? h('div', { className: 'fw-panel-wrap', tabIndex: 0 }, panel()) : null),
       !wide && !sel ? h('div', { style: { marginTop: 12 } }, panel()) : null,
       h('details', { className: 'fw-all', style: { marginTop: 14 } },
         h('summary', { style: { cursor: 'pointer', fontWeight: 600 } }, __alloFill(__alloT('stem.coralreef.fw_all_links', 'Every link in words ({n})'), { n: FW_LINKS.length })),
@@ -20821,7 +20821,7 @@
     '[data-coralreef-root] .cr-dxp-heading{scroll-margin-top:28px;font-size:clamp(22px,3vw,30px);line-height:1.2;letter-spacing:-.025em;margin:0 0 10px;outline-offset:6px}',
     '[data-coralreef-root] .cr-dxp-intro{max-width:70ch;line-height:1.65;margin:0 0 18px}',
     '[data-coralreef-root] .cr-dxp-strip{margin:0 0 16px;border-radius:12px}',
-    '[data-coralreef-root] .cr-dxp-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1fr);gap:18px;align-items:start}',
+    '[data-coralreef-root] .cr-dxp-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(min(100%,260px),1fr);gap:18px;align-items:start}',
     '[data-coralreef-root] .cr-dxp-recap-portrait{width:64px;aspect-ratio:960/630;display:grid;place-items:center;overflow:hidden;border-radius:8px;background:var(--reef-alt)}',
     '[data-coralreef-root] .cr-dxp-recap-portrait>img,[data-coralreef-root] .cr-dxp-recap-portrait>span{display:block;width:100%;height:100%;object-fit:cover}',
     '[data-coralreef-root] .cr-dxp-portrait{min-width:0;overflow:hidden;border:1px solid var(--reef-border);border-radius:18px;background:#103d48;margin:0}',

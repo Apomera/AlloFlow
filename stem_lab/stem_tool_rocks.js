@@ -33,7 +33,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     '.theme-contrast .rk-emblem-box, .theme-contrast .rc-emblem-box, .theme-contrast .rk-subject-badge, .theme-contrast .rc-subject-badge, .theme-contrast .rk-telemetry-pill, .theme-contrast .rc-telemetry-pill, .theme-contrast .rk-cycle-schematic, .theme-contrast .rc-cycle-schematic, .theme-contrast .rk-explorer .rk-brand-mark { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
     '.theme-contrast .rk-starter-label, .theme-contrast .rk-studio-deck h4, .theme-contrast .rk-studio-deck p, .theme-contrast .rc-studio-hero p, .theme-contrast [data-rc-workspace] h2, .theme-contrast [data-rc-workspace] h3 { color: #ffff00 !important; }',
     '.theme-contrast .rk-starter-chip, .theme-contrast .rk-explorer .rk-mode-button, .theme-contrast [data-rc-workspace] [data-rc-jump] { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
-    '.theme-contrast .rk-starter-chip[data-active="true"], .theme-contrast .rk-explorer .rk-mode-button[aria-pressed="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }'
+    '.theme-contrast .rk-starter-chip[data-active="true"], .theme-contrast .rk-explorer .rk-mode-button[aria-pressed="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }',
+    '.theme-contrast .rk-starter-chip[data-active="true"] *, .theme-contrast .rk-explorer .rk-mode-button[aria-pressed="true"] * { color: #000000 !important; -webkit-text-fill-color: #000000 !important; }'
   ].join('\n');
   document.head.appendChild(st);
 })();
@@ -150,7 +151,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     .rk-explorer [data-rk-nb-share-chooser][open] > summary { margin-bottom:14px; }
     .rk-explorer [data-rk-nb-share-chooser] fieldset label { padding:4px 6px; border-radius:6px; }
     .rk-explorer [data-rk-nb-share-chooser] label:has(input:checked) { background:#eaf2fb; }
-    .rk-explorer [data-rk-nb-share-chooser] input[type=checkbox] { flex:none; width:18px; height:18px; accent-color:#1e40af; }
+    .rk-explorer input[type=checkbox] { width:24px; height:24px; min-width:24px; min-height:24px; flex-shrink:0; }
+.rk-explorer [data-rk-nb-share-chooser] input[type=checkbox] { flex:none; width:24px; height:24px; accent-color:#1e40af; }
     .rk-explorer .rk-report-actions { display:flex; flex-wrap:wrap; gap:8px; }
     .rk-explorer .rk-report-actions button { min-height:44px; padding:9px 12px; border-radius:8px; border:1px solid #64748b; background:white; color:#1e3a8a; font-size:13px; font-weight:700; }
     .rk-explorer .rk-report-actions button:disabled { border-style:dashed; background:#f1f5f9; color:#475569; }
@@ -272,7 +274,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     .rk-explorer .rk-catalogue-controls button { font-weight:700; }
     .rk-explorer .rk-catalogue-controls button:disabled { color:#64748b; background:#e2e8f0; cursor:default; }
     .rk-explorer .rk-catalogue-controls .rk-saved-filter { display:flex; align-items:center; gap:9px; min-height:44px; margin:8px 0; cursor:pointer; }
-    .rk-explorer .rk-catalogue-controls .rk-saved-filter input { width:20px; min-height:20px; height:20px; flex:none; accent-color:#115e59; }
+    .rk-explorer .rk-catalogue-controls .rk-saved-filter input { width:24px; min-height:24px; height:24px; flex:none; accent-color:#115e59; }
     .rk-explorer .rk-study-card { margin:16px 0; padding:15px; border:1px solid #94b9ac; border-radius:14px; background:#f3f8f5; color:#173d32; }
     .rk-explorer .rk-study-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; }
     .rk-explorer .rk-study-card h5 { margin:0; font-size:16px; line-height:1.4; font-weight:800; }
@@ -13462,7 +13464,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                                   className: "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-1.5 py-1 min-h-[36px] hover:border-violet-500"
                                 }, React.createElement("span", { "aria-hidden": true }, rkRockSwatch(React.createElement, resultRock, 24)), resultRock.label)
                               : resultName),
-                          !resultRock && React.createElement("p", { className: "text-xs text-slate-700 leading-snug mt-0.5" }, __alloT('stem.rocks.meta_why_' + o.other, RK_META_TEXT.otherWhy[o.other]))),
+                          !resultRock && React.createElement("dd", { className: "text-xs text-slate-700 leading-snug mt-0.5 m-0", style: { marginInlineStart: 0 } }, __alloT('stem.rocks.meta_why_' + o.other, RK_META_TEXT.otherWhy[o.other]))),
                         React.createElement("div", { className: "rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5", "data-rk-meta-row": "fol" },
                           React.createElement("dt", { className: "text-xs font-black uppercase tracking-wide text-slate-600" }, __alloT('stem.rocks.meta_row_fol', "Foliation")),
                           React.createElement("dd", { className: "text-xs font-bold text-slate-900" }, __alloT('stem.rocks.meta_fol_' + o.fol, RK_META_TEXT.fol[o.fol]))),
@@ -18285,7 +18287,7 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
                     h('li', null, __alloT('stem.rocks.weath_prompt_rock', 'Keep the climate the same and switch the rock. Which one gives way to chemical weathering first, and why?')))),
                 h('div', { className: 'p-3 rounded bg-emerald-50 border border-emerald-200' },
                   h('label', { className: 'flex items-center gap-2 text-[0.75rem] font-bold text-emerald-800 cursor-pointer' },
-                    h('input', { type: 'checkbox', checked: !!iq.understood, onChange: function(e) { setIQ({ understood: e.target.checked }); }, className: 'w-4 h-4' }),
+                    h('input', { type: 'checkbox', checked: !!iq.understood, onChange: function(e) { setIQ({ understood: e.target.checked }); }, className: 'w-6 h-6 shrink-0' }),
                     __alloT('stem.rocks.weath_understand_label', 'I understand \u2014 explain in own words')),
                   iq.understood && h('textarea', { value: iq.explanation || '', onChange: function(e) { var v = e.target.value; setIQ({ explanation: v }); _rkNotifyFieldInput('weathExplanation', v); }, onBlur: function(e) { _rkNotifyFieldInput('weathExplanation', e.target.value); }, 'aria-label': __alloT('stem.rocks.explanation_input', 'Weathering climate explanation'), placeholder: __alloT('stem.rocks.weath_explanation_placeholder', 'Explain how climate selects which weathering mode dominates.'),
                     className: 'w-full text-[0.75rem] border border-emerald-300 rounded p-2 font-mono leading-snug mt-2', rows: 4 }),
@@ -21030,9 +21032,10 @@ const isRocksLocked = !!(ctx.locked || ctx.teacherLocked || ctx.isLocked);
       go();
       return function () { _rkCleanupAll(); };
     }, []);
-    return h('div', { 'data-rc-redirect': true, style: { background: '#fffdf8', color: '#1c1917', border: '1px solid #d6c7ae', borderRadius: 14, padding: 14, maxWidth: 560, margin: '0 auto' } },
+    var rcHc = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+    return h('div', { 'data-rc-redirect': true, style: rcHc ? { background: '#000000', color: '#ffff00', border: '2px solid #ffff00', borderRadius: 14, padding: 14, maxWidth: 560, margin: '0 auto' } : { background: '#fffdf8', color: '#1c1917', border: '1px solid #d6c7ae', borderRadius: 14, padding: 14, maxWidth: 560, margin: '0 auto' } },
       h('p', { style: { fontSize: 15, fontWeight: 800, margin: '0 0 8px' } }, T('stem.rocks.jr_redirect', 'Rock Cycle now lives in Rocks & Minerals: Rock’s journey.')),
-      h('button', { type: 'button', 'data-rc-redirect-go': true, onClick: go, style: { minHeight: 44, padding: '8px 14px', borderRadius: 10, border: '2px solid #7c2d12', background: '#9a3412', color: '#fff', fontWeight: 900, fontSize: 15 } },
+      h('button', { type: 'button', 'data-rc-redirect-go': true, onClick: go, style: rcHc ? { minHeight: 44, padding: '8px 14px', borderRadius: 10, border: '2px solid #00ff00', background: '#000000', color: '#00ff00', fontWeight: 900, fontSize: 15 } : { minHeight: 44, padding: '8px 14px', borderRadius: 10, border: '2px solid #7c2d12', background: '#9a3412', color: '#fff', fontWeight: 900, fontSize: 15 } },
         T('stem.rocks.jr_redirect_go', 'Open Rock’s journey')));
   }
 

@@ -3749,7 +3749,7 @@
       return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '14px' } },
         h('h3', { style: { margin: 0, fontSize: '15px', color: C.text } }, __alloT('stem.cellular.pce_heading', 'Predict, check, explain')),
         h('p', { style: { margin: 0, fontSize: '12px', color: C.sub } }, __alloT('stem.cellular.pce_intro', 'Commit to a prediction first. The check runs the real simulation, so the answer comes from the model, not from a key.')),
-        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '10px' } }, cards.map(renderPceCard)),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,280px), 1fr))', gap: '10px' } }, cards.map(renderPceCard)),
         CER_INVS.length > 0 && h('h3', { style: { margin: '6px 0 0', fontSize: '15px', color: C.text } }, __alloT('stem.cellular.cer_heading', 'Claim, evidence, reasoning')),
         CER_INVS.length > 1 && h('div', { role: 'group', 'aria-label': __alloT('stem.cellular.cer_pick_inv', 'Choose an investigation'), style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } }, CER_INVS.map(function (x) { return btn(cerWords(x.id).title + (cerSavedAll[x.id] && cerSavedAll[x.id].done ? ' ✓' : ''), function () { setCerOpen(x.id); setCerHint(''); }, { key: 'inv' + x.id, pressed: cerOpen === x.id }); })),
         inv && renderCer(inv),

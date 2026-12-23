@@ -32,6 +32,7 @@ window.StemLab = window.StemLab || {
 
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-datastudio-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-datastudio-mob200-css';_m.textContent="@media screen and (max-width:360px){[data-stem-tool-shell=\"dataStudio\"] .flex.items-center:has(>input.flex-1){flex-wrap:wrap!important}[data-stem-tool-shell=\"dataStudio\"] input.flex-1{flex:1 1 100%!important;width:100%!important;min-width:0!important;max-width:100%!important}}";document.head.appendChild(_m);})();
   // ── Reduced motion CSS (WCAG 2.3.3) — shared across all STEAM Lab tools ──
   (function() {
     if (document.getElementById('allo-stem-motion-reduce-css')) return;
@@ -3378,7 +3379,7 @@ var rawD = labToolData && typeof labToolData === 'object' ? labToolData._dataStu
                   React.createElement("div", { className: "text-xs font-black uppercase tracking-widest mb-1", style: { color: isContrast ? '#ffff00' : '#a5f3fc' } },
                     t('stem.datastudio.kicker', "DATA LITERACY · VISUAL ANALYTICS")),
 
-                  React.createElement("h3", { className: "text-xl font-black flex items-center gap-2", style: { color: isContrast ? '#ffff00' : '#ffffff', margin: 0 } }, t('stem.datastudio.data_studio', "📊 Charts & Graphs")),
+                  React.createElement("h2", { className: "text-xl font-black flex items-center gap-2", style: { color: isContrast ? '#ffff00' : '#ffffff', margin: 0 } }, t('stem.datastudio.data_studio', "📊 Charts & Graphs")),
 
                   React.createElement("p", { className: "text-xs mt-1 mb-2", style: { color: isContrast ? '#ffff00' : '#e0f2fe' } }, t('stem.datastudio.create_charts_import_data_explore_stat', "Create charts, import data & explore statistics")),
 

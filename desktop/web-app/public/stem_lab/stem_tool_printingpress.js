@@ -75,6 +75,7 @@ function ppEn(s) { return typeof s === 'string' && ppEnglishOf[s] != null ? ppEn
   var st = document.createElement('style');
   st.id = 'pp-contrast-css';
   st.textContent = [
+    '@media screen {',
     '[data-pp-contrast][data-pp-contrast] { background: #000 !important; color: #ffff00 !important; }',
     R + TXT + ':not(:empty):not(' + BTN + ' *):not(' + ON + '):not(' + ON + ' *):not([data-pp-keep-color]):not([data-pp-keep-color] *) { background-color: #000 !important; background-image: none !important; color: #ffff00 !important; border-color: #ffff00 !important; text-shadow: none !important; box-shadow: none !important; }',
     R + 'a, ' + R + 'a * { color: #ffff00 !important; text-decoration: underline !important; }',
@@ -88,7 +89,8 @@ function ppEn(s) { return typeof s === 'string' && ppEnglishOf[s] != null ? ppEn
     R + 'input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), ' + R + 'textarea, ' + R + 'select { background: #000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
     R + 'input, ' + R + 'progress { accent-color: #ffff00; }',
     R + '::placeholder { color: #c8c8c8 !important; opacity: 1 !important; }',
-    R + '[data-pp-keep-color], ' + R + '[data-pp-keep-color] ' + TXT + ' { color: var(--pp-fg, #000) !important; text-shadow: none !important; }'
+    R + '[data-pp-keep-color], ' + R + '[data-pp-keep-color] ' + TXT + ' { color: var(--pp-fg, #000) !important; text-shadow: none !important; }',
+    '}'
   ].join('\n');
   if (document.head) document.head.appendChild(st);
 })();
@@ -145,7 +147,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     st.textContent = [
       '.printingpress-root :is(button,input,select,textarea,summary,[role="button"]) { touch-action: manipulation; box-sizing: border-box; }',
       '.printingpress-root :is(button,input,select,textarea,summary,[role="button"]):focus-visible { outline: 3px solid #f5d77e; outline-offset: 2px; }',
-      '[data-pp-contrast] :is(button,input,select,textarea,summary,[role="button"]):focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+      '@media screen { [data-pp-contrast] :is(button,input,select,textarea,summary,[role="button"]):focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; } }',
       '@media(forced-colors:active) { .printingpress-root :is(button,input,select,textarea,summary,[role="button"]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } .printingpress-root :is(button,input,select,textarea,summary,[role="button"],[role="progressbar"]) { border-color: ButtonText !important; } }',
       '.pp-broadside { font-family: system-ui,sans-serif; }',
       '.pp-broadside :is(button,input,select,summary) { min-height: 44px; }',
@@ -24583,7 +24585,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           background: bgLayers,
           backgroundRepeat: 'no-repeat, no-repeat, repeat, no-repeat',
           backgroundAttachment: 'fixed, fixed, scroll, scroll',
-          minHeight: '100vh',
+          minHeight: (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('height', '100dvh')) ? '100dvh' : '100vh',
           height: 'auto',
           margin: 0,
           boxSizing: 'border-box',

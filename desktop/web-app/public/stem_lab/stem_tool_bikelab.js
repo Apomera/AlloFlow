@@ -65,7 +65,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
     st.textContent = [
       '.bikelab-sandbox-grid{display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr);gap:12px}',
       '.bikelab-ride-pad{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px}','.bikelab-root .bikelab-ride-pad button{min-height:56px}','.bikelab-root input[type=range]{min-height:44px}','.bikelab-root summary{min-height:44px;display:flex;align-items:center;gap:8px}','.bikelab-root summary::before{content:"▸";display:inline-block}','.bikelab-root details[open]>summary::before{content:"▾"}','.bikelab-root summary::-webkit-details-marker{display:none}',
-      '.bikelab-sandbox-main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:12px;align-items:start}',
+      '.bikelab-sandbox-main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(min(100%,280px),1fr);gap:12px;align-items:start}',
       '.bikelab-sandbox-main input[type=range]:disabled{opacity:.55;cursor:not-allowed}',
       '.bikelab-ride-focus-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr);gap:12px}',
       '.bikelab-metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}',
@@ -3089,15 +3089,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
               'aria-hidden': true,
               className: 'absolute top-2 right-2 z-10 bg-emerald-700 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center shadow-md'
             }, '✓'),
-            h('div', { className: 'bg-gradient-to-br ' + c.color + ' p-5 text-white', style: (!isContrast && c.bg) ? { background: c.bg } : undefined },
-              h('div', { className: 'flex items-start justify-between mb-2' },
+            h('div', { className: 'min-w-0 bg-gradient-to-br ' + c.color + ' p-5 text-white', style: (!isContrast && c.bg) ? { background: c.bg } : undefined },
+              h('div', { className: 'flex flex-wrap items-start justify-between gap-2 mb-2 min-w-0' },
                 h('span', { className: isBig ? 'text-5xl' : 'text-4xl' }, c.icon),
-                h('span', { className: 'bg-black/25 backdrop-blur px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider' }, isBig ? 'Core' : 'Mini')
+                h('span', { className: 'max-w-full bg-black/25 backdrop-blur px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider' }, isBig ? 'Core' : 'Mini')
               ),
-              h('h2', { className: isBig ? 'text-2xl font-black' : 'text-xl font-black' }, c.title),
-              h('p', { className: 'text-sm font-medium' }, c.subtitle)
+              h('h2', { className: isBig ? 'text-2xl font-black break-words' : 'text-xl font-black break-words', style: { overflowWrap: 'anywhere' } }, c.title),
+              h('p', { className: 'text-sm font-medium break-words' }, c.subtitle)
             ),
-            h('div', { className: 'p-5' },
+            h('div', { className: 'min-w-0 p-5' },
               h('p', { className: 'text-sm text-slate-700 leading-relaxed ' + (isBig ? 'mb-3' : '') }, c.desc),
               MASTERY_GOAL[c.id] && h('p', { 'data-bikelab-mastery': mastered[c.id] ? 'yes' : 'no', className: 'text-xs font-bold mt-2 mb-2 ' + (mastered[c.id] ? 'text-amber-800' : 'text-slate-600') }, mastered[c.id] ? '★ Mastered' : 'To master: ' + MASTERY_GOAL[c.id] + '.'),
               isBig && h('ul', { className: 'space-y-1' },
@@ -3263,7 +3263,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
               t('stem.bikelab.fleet_compare_title_v2', 'Compare the 7 bikes: which slips through the air, which rolls easiest')),
             h('p', { className: 'text-sm text-slate-700 mt-2' },
               t('stem.bikelab.fleet_compare_intro_v2', 'Each dot is a bike. Lower means its tires roll more easily. Further left means it slips through the air more easily. Pick a bike to try it in the Physics Sandbox.')),
-            h('div', { className: 'mt-2', style: { overflowX: 'auto' } }, fleetChartSvg),
+            h('div', { className: 'mt-2', style: { overflowX: 'auto' }, tabIndex: 0 }, fleetChartSvg),
             h('div', { className: 'flex flex-wrap gap-2 mt-3' },
               BIKES.map(function(b) {
                 return h('button', {
@@ -3274,16 +3274,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
               })
             )
           ),
-          h('p', { className: 'text-xs text-slate-600 mb-3 px-1' + onHostInk }, 'A ★ on a card means you met its goal. Each card says how to earn it.'),
-          h('div', { className: 'text-xs font-bold uppercase tracking-widest text-slate-600 mb-2 px-1' + onHostInk }, t('stem.bikelab.core_modules', 'Core Modules')),
+          h('p', { className: 'text-xs mb-3 px-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, 'A ★ on a card means you met its goal. Each card says how to earn it.'),
+          h('div', { className: 'text-xs font-bold uppercase tracking-widest mb-2 px-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.bikelab.core_modules', 'Core Modules')),
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8' },
             bigCards.map(function(c) { return renderCard(c, true); })
           ),
-          h('div', { className: 'text-xs font-bold uppercase tracking-widest text-slate-600 mb-2 px-1' + onHostInk }, t('stem.bikelab.quick_labs', 'Quick Labs')),
+          h('div', { className: 'text-xs font-bold uppercase tracking-widest mb-2 px-1 ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') }, t('stem.bikelab.quick_labs', 'Quick Labs')),
           h('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4' },
             miniCards.map(function(c) { return renderCard(c, false); })
           ),
-          h('div', { className: 'mt-8 text-center text-xs text-slate-600' + onHostInk },
+          h('div', { className: 'mt-8 text-center text-xs ' + (onHostInk ? onHostInk.trim() : 'text-slate-600') },
             t('stem.bikelab.menu_footer_v2', 'STEAM Lab tool · Works with a keyboard · The 3D bike is optional')
           )
         );
@@ -4196,7 +4196,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
 
         function experimentsCard() {
           var head = h('div', { className: 'flex items-center justify-between gap-2 flex-wrap' },
-            h('h3', { id: 'bikelab-exp-title', className: 'text-sm font-black text-slate-800' }, 'Experiments: predict, then test'),
+            h('h2', { id: 'bikelab-exp-title', className: 'text-sm font-black text-slate-800' }, 'Experiments: predict, then test'),
             h('span', { className: 'text-xs font-bold text-slate-700', 'data-bikelab-exp-count': solvedCount }, solvedCount + ' of ' + SANDBOX_EXPERIMENTS.length + ' predicted right'));
           if (!exp) {
             return h('section', { 'data-bikelab-experiments': 'list', 'aria-labelledby': 'bikelab-exp-title', className: 'bg-white rounded-xl p-3 shadow border border-slate-400' },

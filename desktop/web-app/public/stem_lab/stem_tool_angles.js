@@ -27,7 +27,7 @@ window.StemLab = window.StemLab || {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-angles-hc-extra-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-angles-hc-extra-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"protractor\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"protractor\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"protractor\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"protractor\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h):is([aria-label],[title]):not(:has(*)){text-shadow:0 0 1px #000,0 0 1px #000,0 0 1px #000!important}";
+    st.textContent = ".theme-contrast [data-stem-tool-shell=\"protractor\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"protractor\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"protractor\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}.theme-contrast [data-stem-tool-shell=\"protractor\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h):is([aria-label],[title]):not(:has(*)){text-shadow:0 0 1px #000,0 0 1px #000,0 0 1px #000!important}@media (forced-colors:active){[data-stem-tool-shell=\"protractor\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell=\"protractor\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]) *{color:HighlightText!important;forced-color-adjust:none!important}}";
     document.head.appendChild(st);
   })();
   (function() {
@@ -5947,7 +5947,7 @@ window.StemLab = window.StemLab || {
         // Folded: one "Next" line with Start; every step and the level sit behind "All steps".
         return h('section', { 'aria-labelledby': 'stem-angles-path-h', 'data-angles-path': level, className: 'rounded-xl border-2 border-violet-300 bg-violet-50 px-3 py-2 space-y-1' },
           h('div', { className: 'flex flex-wrap items-center gap-x-3 gap-y-1' },
-            h('h4', { id: 'stem-angles-path-h', className: 'text-sm font-black text-violet-950' }, fill(t('stem.angles.path_title', 'Start here: your path for {level}'), { level: LEVEL_LABEL[level] })),
+            h('h3', { id: 'stem-angles-path-h', className: 'text-sm font-black text-violet-950' }, fill(t('stem.angles.path_title', 'Start here: your path for {level}'), { level: LEVEL_LABEL[level] })),
             h('p', { className: 'text-xs font-bold text-violet-900', 'data-angles-path-count': pathDone }, fill(t('stem.angles.path_count', '{n} of {total} done'), { n: pathDone, total: pathSteps.length })),
             h('p', { className: 'min-w-0 flex-1 text-sm font-bold text-violet-950', style: { flexBasis: '14rem' }, 'data-angles-path-next': pathNext ? pathNext.id : 'none' },
               pathNext ? fill(t('stem.angles.path_next_line', 'Next: {step}'), { step: pathNext.label }) : t('stem.angles.path_all_done', 'Every step is done. Pick any activity.')),
@@ -6057,7 +6057,7 @@ window.StemLab = window.StemLab || {
               ),
               h('div', { className: 'min-w-0' },
                 h('span', { className: 'ang-hero-badge' }, t('stem.angles.hero_badge', 'Geometry · Protractor & Proofs')),
-                h('h3', { className: 'text-lg font-black tracking-tight sm:text-xl mt-0.5' }, t('stem.angles.angle_explorer', '📐 Angle Explorer'))
+                h('h2', { className: 'text-lg font-black tracking-tight sm:text-xl mt-0.5' }, t('stem.angles.angle_explorer', '📐 Angle Explorer'))
               ),
               // The protractor tab's own prompt already gives this move, so the hero skips it there.
               activeTab !== 'protractor' && h('p', { className: 'min-w-0 flex-1 text-sm font-semibold text-violet-100', style: { flexBasis: '14rem' }, 'data-angles-next-move': 'true' }, angleNext),

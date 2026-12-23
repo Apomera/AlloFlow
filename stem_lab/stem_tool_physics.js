@@ -45,7 +45,7 @@ window.StemLab = window.StemLab || {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-physics-hc-extra-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-physics-hc-extra-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"physics\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"physics\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"physics\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"physics\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"physics\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"physics\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}}";
     document.head.appendChild(st);
   })();
   (function() {
@@ -2066,7 +2066,7 @@ window.StemLab = window.StemLab || {
           h('div', null,
             h('dt', { style: { fontSize: 12 } }, __alloT('stem.physics.investigation_difference', 'Difference')),
             h('dd', { 'data-physics-investigation-delta': true, 'data-value': m.delta, style: { margin: 0, fontSize: 16, fontWeight: 800 } }, m.delta == null ? '—' : signed(m.delta, 3) + ' ' + m.unit),
-            m.percentChange != null && h('div', { style: { fontSize: 12, marginTop: 3 } }, signed(m.percentChange, 1) + '% ' + __alloT('stem.physics.investigation_vs_reference', 'relative to the reference'))),
+            m.percentChange != null && h('dd', { style: { fontSize: 12, margin: '3px 0 0' } }, signed(m.percentChange, 1) + '% ' + __alloT('stem.physics.investigation_vs_reference', 'relative to the reference'))),
           h('div', null,
             h('dt', { style: { fontSize: 12 } }, comparisonName + ' ÷ ' + referenceName),
             h('dd', { 'data-physics-investigation-ratio': true, 'data-value': m.ratio, style: { margin: 0, fontSize: 16, fontWeight: 800 } }, m.ratio == null ? '—' : magnitude(m.ratio, 3) + '×'))
@@ -7274,11 +7274,11 @@ window.StemLab = window.StemLab || {
             else if (typeof setToolSnapshots === 'function') setToolSnapshots(function(prev) { return prev.concat([{ id: 'ph-' + Date.now(), tool: 'physics', label: label, data: clean, timestamp: Date.now() }]); });
             if (addToast) addToast('\uD83D\uDCF8 ' + __alloT('stem.physics.toast_snapshot_saved', 'Snapshot saved!'), 'success');
           }
-return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme": isContrast ? "contrast" : (isDark ? "dark" : "light"), className: "max-w-5xl mx-auto animate-in fade-in duration-200", style: d.physFsMode ? { position: 'fixed', inset: 0, zIndex: 9998, width: '100vw', height: '100vh', maxWidth: '100vw', margin: 0, overflowY: 'auto', background: themeSurface, color: themeInk, padding: '10px' } : { position: 'relative', background: themeSurface, color: themeInk } },
+return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme": isContrast ? "contrast" : (isDark ? "dark" : "light"), className: "max-w-5xl mx-auto animate-in fade-in duration-200", style: d.physFsMode ? { position: 'fixed', inset: 0, zIndex: 9998, width: '100vw', height: (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('height', '100dvh')) ? '100dvh' : '100vh', maxWidth: '100vw', margin: 0, overflowY: 'auto', background: themeSurface, color: themeInk, padding: '10px' } : { position: 'relative', background: themeSurface, color: themeInk } },
             React.createElement('style', { 'data-physics-visual-styles': true }, `
               #physics-fs-outer{--phys-panel:#fff;--phys-soft:#f3f7fa;--phys-ink:#172c40;--phys-muted:#486176;--phys-line:#c4d2de;--phys-accent:#086d89;--phys-selected:#e1f4f8;--phys-shadow:0 6px 22px rgba(20,47,69,.055);width:100%;min-width:0;box-sizing:border-box;flex:1 1 100%;font-variant-numeric:tabular-nums;line-height:1.5;container-type:inline-size}
-              #physics-fs-outer[data-physics-theme="dark"]{--phys-panel:#142438;--phys-soft:#1a3046;--phys-ink:#eef5fb;--phys-muted:#b9ccdd;--phys-line:#526e87;--phys-accent:#8bdcf0;--phys-selected:#204357;--phys-shadow:none;color-scheme:dark}
-              #physics-fs-outer[data-physics-theme="contrast"]{--phys-panel:#000;--phys-soft:#000;--phys-ink:#fff;--phys-muted:#fff;--phys-line:#fff;--phys-accent:#ff0;--phys-selected:#000;--phys-shadow:none;color-scheme:dark}
+              @media screen{#physics-fs-outer[data-physics-theme="dark"]{--phys-panel:#142438;--phys-soft:#1a3046;--phys-ink:#eef5fb;--phys-muted:#b9ccdd;--phys-line:#526e87;--phys-accent:#8bdcf0;--phys-selected:#204357;--phys-shadow:none;color-scheme:dark}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"]{--phys-panel:#000;--phys-soft:#000;--phys-ink:#fff;--phys-muted:#fff;--phys-line:#fff;--phys-accent:#ff0;--phys-selected:#000;--phys-shadow:none;color-scheme:dark}}
               #physics-fs-outer :is(button,input,textarea,select,summary):focus-visible{outline:3px solid var(--phys-accent);outline-offset:3px}
               #physics-fs-outer :is(button,summary){touch-action:manipulation}
               #physics-fs-outer [data-physics-command]{background:#112d43;background-image:radial-gradient(ellipse at 95% 0,rgba(40,150,172,.24),transparent 55%);border:1px solid #355d73;border-radius:20px;box-shadow:0 12px 28px rgba(13,40,60,.12);margin-bottom:16px;overflow:hidden}
@@ -7313,7 +7313,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer .phys-flight-key>span{display:inline-flex;align-items:center;gap:7px}
               #physics-fs-outer .phys-flight-key i{width:22px}
               #physics-fs-outer .phys-flight-key>a{display:inline-flex;align-items:center;min-height:32px;text-decoration:underline;color:#c6fcff}
-              #physics-fs-outer[data-physics-theme="contrast"] :is(.phys-header-guidance-toggle,.phys-flight-key,[data-physics-flight-toggle][aria-expanded="true"]){background:#000;color:#ff0;border-color:#fff}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] :is(.phys-header-guidance-toggle,.phys-flight-key,[data-physics-flight-toggle][aria-expanded="true"]){background:#000;color:#ff0;border-color:#fff}}
               #physics-fs-outer .phys-guidance-copy{padding:12px 24px;background:#18394f;border-top:1px solid #416477}
               #physics-fs-outer .phys-guidance-copy .phys-command-intro{margin:0;max-width:none}
               #physics-fs-outer .phys-guidance-copy .phys-next-copy{margin:6px 0 0;font-weight:650}
@@ -7349,9 +7349,9 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer .phys-trail-title{display:block;font-size:12px;font-weight:700;color:inherit}
               #physics-fs-outer .phys-trail-details{display:flex;flex-wrap:wrap;gap:0 6px;min-width:0;color:inherit;font-size:12px}
               #physics-fs-outer [data-physics-trail-help]{margin:8px 0 0;font-size:12px;line-height:1.6;color:inherit}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-path-key-group]{border-color:#fff}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-trail-key]{background:#000;color:#fff;border-color:#fff}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-trail-key][data-active="true"]{border-color:#ffff00}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-path-key-group]{border-color:#fff}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-trail-key]{background:#000;color:#fff;border-color:#fff}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-trail-key][data-active="true"]{border-color:#ffff00}}
               @container(max-width:460px){#physics-fs-outer .phys-trail-keys{grid-template-columns:minmax(0,1fr)}}
               #physics-fs-outer .phys-trail-copy{display:block;min-width:0}
               #physics-fs-outer .phys-trail-open{font-size:16px;color:#67e8f9}
@@ -7368,10 +7368,10 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer [data-physics-plot-moment][aria-pressed="true"]{background:#194760;border-color:#67e8f9;color:#b7f4ff;box-shadow:inset 0 -2px #67e8f9}
               #physics-fs-outer :is([data-physics-trail-key],[data-physics-plot-inspection] button):focus-visible{outline:3px solid #67e8f9;outline-offset:2px}
               #physics-fs-outer :is([data-physics-trail-key],[data-physics-plot-inspection] button):hover{border-color:#67e8f9}
-              #physics-fs-outer[data-physics-theme="contrast"] .phys-trail-open{color:#ff0}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-inspection],#physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-inspection] button{background:#000;color:#fff;border-color:#fff}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-moment][aria-pressed="true"]{color:#ff0;border-color:#ff0;box-shadow:inset 0 -2px #ff0}
-              #physics-fs-outer[data-physics-theme="contrast"] :is([data-physics-trail-key],[data-physics-plot-inspection] button):focus-visible{outline-color:#ff0}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] .phys-trail-open{color:#ff0}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-inspection],#physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-inspection] button{background:#000;color:#fff;border-color:#fff}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-moment][aria-pressed="true"]{color:#ff0;border-color:#ff0;box-shadow:inset 0 -2px #ff0}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] :is([data-physics-trail-key],[data-physics-plot-inspection] button):focus-visible{outline-color:#ff0}}
               @container(max-width:460px){#physics-fs-outer .phys-plot-moments{grid-template-columns:repeat(2,minmax(0,1fr))}}
               #physics-fs-outer [data-physics-velocity-key-group]{flex-basis:100%;min-width:0;border-top:1px solid #476378;padding-top:9px}
               #physics-fs-outer .phys-velocity-keys{display:flex;flex-wrap:wrap;gap:8px 20px}
@@ -7382,9 +7382,9 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer .phys-live-forces figcaption{font-size:13px;line-height:1.5;display:flex;flex-wrap:wrap;gap:4px 10px}
               #physics-fs-outer .phys-live-forces [data-physics-live-force-time]{font-variant-numeric:tabular-nums}
               #physics-fs-outer .phys-live-forces svg{display:block;width:100%;max-width:440px;height:auto;margin-top:6px;overflow:visible}
-              #physics-fs-outer[data-physics-theme="contrast"] .phys-live-forces{border-color:#fff}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-key]{background:#000;color:#fff;border-color:#fff}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-velocity-key-group]{border-color:#fff}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] .phys-live-forces{border-color:#fff}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-plot-key]{background:#000;color:#fff;border-color:#fff}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-velocity-key-group]{border-color:#fff}}
               @container(max-width:460px){#physics-fs-outer [data-physics-primary-controls][role="group"]>[data-physics-launch]{grid-column:span 6}#physics-fs-outer [data-physics-primary-controls][role="group"]>[data-physics-air-drag]{grid-column:span 6}#physics-fs-outer [data-physics-primary-controls][role="group"]>[data-physics-estimation-challenge]{grid-column:1/-1;grid-row:2}#physics-fs-outer [data-physics-primary-controls][role="group"]>[role="status"]{grid-row:3}#physics-fs-outer [data-physics-primary-controls][role="group"] [data-physics-estimation-challenge] label{flex:1}#physics-fs-outer [data-physics-primary-controls][role="group"]>[data-physics-launch]{min-height:48px}}
               #physics-fs-outer [data-physics-playback]>span{color:var(--phys-muted);font-size:12px}
               #physics-fs-outer [data-physics-sliders]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
@@ -7405,6 +7405,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer [data-physics-stats]{display:flex;flex-wrap:wrap;gap:8px 20px;padding:8px 4px 16px;margin:0}
               #physics-fs-outer :is([data-physics-last-flight],[data-physics-run-log],[data-physics-model-comparison],[data-physics-estimation-reflection],[data-physics-formulas],[data-physics-learning-panel],[data-physics-investigations]){background:var(--phys-panel)!important;background-image:none!important;color:var(--phys-ink)!important;border:1px solid var(--phys-line)!important;border-radius:16px!important;padding:18px!important;margin-bottom:16px;box-shadow:var(--phys-shadow)}
               #physics-fs-outer :is([data-physics-last-flight],[data-physics-run-log],[data-physics-learning-panel],[data-physics-estimation-reflection]) :is(p,span,label,legend,th,td,h3,h4,b,strong){color:var(--phys-ink)}
+              #physics-fs-outer [data-physics-learning-panel="learn"] div{color:var(--phys-ink)}
               #physics-fs-outer :is([data-physics-run-log],[data-physics-learning-panel],[data-physics-estimation-reflection]) :is(p,label,legend,th,td){font-size:12px;line-height:1.6}
               #physics-fs-outer :is([data-physics-run-log],[data-physics-learning-panel],[data-physics-estimation-reflection]) :is(h3,h4){font-size:15px;line-height:1.4;font-weight:750}
               #physics-fs-outer :is([data-physics-run-log],[data-physics-learning-panel],[data-physics-estimation-reflection]) button{font-size:12px;min-height:40px;border-radius:8px;white-space:normal;overflow-wrap:anywhere}
@@ -7419,7 +7420,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer [data-physics-run-log] :is(td,th,div,span){color:var(--phys-ink)}
               #physics-fs-outer [data-physics-model-comparison]{--phys-comparison-vacuum:#1767b2;--phys-comparison-drag:#945006}
               #physics-fs-outer[data-physics-theme="dark"] [data-physics-model-comparison]{--phys-comparison-vacuum:#7dd3fc;--phys-comparison-drag:#fbbf24}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-model-comparison]{--phys-comparison-vacuum:#fff;--phys-comparison-drag:#ff0}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-model-comparison]{--phys-comparison-vacuum:#fff;--phys-comparison-drag:#ff0}}
               #physics-fs-outer .phys-comparison-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;margin-bottom:8px}
               #physics-fs-outer .phys-comparison-heading h3{margin:0;font-size:18px;line-height:1.4;font-weight:750;color:var(--phys-ink)}
               #physics-fs-outer .phys-comparison-badge{font-size:12px;line-height:1.5;padding:4px 8px;border-radius:6px;border:1px solid var(--phys-line);color:var(--phys-accent);background:var(--phys-selected)}
@@ -7487,10 +7488,10 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer [data-physics-ideal-summary]>div{background:var(--phys-soft);border:1px solid var(--phys-line);border-radius:12px;padding:14px 10px}
               #physics-fs-outer [data-physics-ideal-summary] p:first-child{font-size:12px;color:var(--phys-muted);min-height:36px;letter-spacing:.025em}
               #physics-fs-outer [data-physics-ideal-summary] p:last-child{font-size:24px;color:var(--phys-ink);font-weight:750;letter-spacing:-.025em}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-command]{background:#000;border-color:#fff;box-shadow:none}
-              #physics-fs-outer[data-physics-theme="contrast"] :is(.phys-next,.phys-pathway){background:#000;border-color:#fff}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-command] :is(p,span,strong,h3,div){color:#fff}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-next-cta],#physics-fs-outer[data-physics-theme="contrast"] :is([data-physics-controls],[data-physics-primary-controls])>[data-physics-launch]{background:#ff0;color:#000;border-color:#ff0}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-command]{background:#000;border-color:#fff;box-shadow:none}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] :is(.phys-next,.phys-pathway){background:#000;border-color:#fff}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-command] :is(p,span,strong,h3,div){color:#fff}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-next-cta],#physics-fs-outer[data-physics-theme="contrast"] :is([data-physics-controls],[data-physics-primary-controls])>[data-physics-launch]{background:#ff0;color:#000;border-color:#ff0}}
               @container(max-width:720px){#physics-fs-outer .phys-command-top{grid-template-columns:1fr;gap:16px;padding:19px}#physics-fs-outer .phys-command-metrics{gap:10px}#physics-fs-outer .phys-command-metric:first-child{padding-left:0;border-left:0}#physics-fs-outer .phys-command-metric>div:first-child{font-size:22px}#physics-fs-outer .phys-next{padding:13px 19px}#physics-fs-outer .phys-pathway{padding:13px 19px;gap:12px}#physics-fs-outer .phys-pathway-detail{display:none}#physics-fs-outer :is([data-physics-controls],[data-physics-primary-controls]){padding:14px;gap:10px}#physics-fs-outer :is([data-physics-controls],[data-physics-primary-controls])>[data-physics-display-controls],#physics-fs-outer :is([data-physics-controls],[data-physics-primary-controls])>[data-physics-playback]{grid-column:1/-1}#physics-fs-outer [data-physics-sliders]{grid-template-columns:repeat(3,minmax(0,1fr))}}
               @container(max-width:460px){#physics-fs-outer .phys-command-top{padding:17px;gap:15px}#physics-fs-outer .phys-command-title{gap:9px}#physics-fs-outer .phys-command-title h3{font-size:25px}#physics-fs-outer .phys-command-intro{font-size:12px}#physics-fs-outer .phys-command-metric>div:first-child{font-size:20px}#physics-fs-outer .phys-next{padding:12px 17px;align-items:flex-start;flex-direction:column;gap:9px}#physics-fs-outer [data-physics-next-cta]{width:100%;min-height:40px}#physics-fs-outer .phys-pathway{padding:12px 17px;gap:6px}#physics-fs-outer .phys-pathway li{gap:6px;align-items:center}#physics-fs-outer .phys-pathway strong{font-size:11px}#physics-fs-outer :is([data-physics-controls],[data-physics-primary-controls]){padding:12px}#physics-fs-outer :is([data-physics-controls],[data-physics-primary-controls])>[data-physics-launch]{grid-column:span 6}#physics-fs-outer :is([data-physics-controls],[data-physics-primary-controls])>[data-physics-estimation-challenge]{grid-column:span 6;gap:4px;padding:6px}#physics-fs-outer :is([data-physics-controls],[data-physics-primary-controls])>[data-physics-air-drag]{grid-column:1/-1}#physics-fs-outer :is([data-physics-controls],[data-physics-primary-controls])>button{grid-column:1/-1}#physics-fs-outer [data-physics-sliders]{grid-template-columns:repeat(2,minmax(0,1fr))}#physics-fs-outer .phys-parameter{padding:13px 12px 9px}#physics-fs-outer .phys-parameter-value{font-size:28px}#physics-fs-outer :is([data-physics-last-flight],[data-physics-run-log],[data-physics-model-comparison],[data-physics-estimation-reflection],[data-physics-formulas],[data-physics-learning-panel],[data-physics-investigations]){padding:13px!important}#physics-fs-outer .phys-outcome{padding:11px 10px}#physics-fs-outer .phys-outcome>div:nth-child(2){font-size:22px}#physics-fs-outer [data-physics-ideal-summary] p:last-child{font-size:20px}#physics-fs-outer [data-physics-ideal-summary] p:first-child{font-size:10px}#physics-fs-outer [data-physics-learning-panel="challenges"]>.grid{grid-template-columns:1fr}#physics-fs-outer [data-physics-learning-panel="equations"]>.grid{grid-template-columns:1fr}}
               @container(max-width:460px){#physics-fs-outer [data-physics-ideal-summary] p:first-child{font-size:12px}}
@@ -7516,7 +7517,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                 #physics-fs-outer .phys-pathway strong,#physics-fs-outer .phys-pathway-detail{font-size:.75rem}
                 #physics-fs-outer .phys-pathway-detail{display:block;margin-top:1px}
               }
-              #physics-fs-outer[data-physics-theme="contrast"] :is(.phys-guidance-copy,.phys-header-guidance-toggle){background:#000;color:#fff;border-color:#fff}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] :is(.phys-guidance-copy,.phys-header-guidance-toggle){background:#000;color:#fff;border-color:#fff}}
 
               #physics-fs-outer [data-physics-analysis-workspace]{min-width:0;margin:0 0 18px;padding:18px;border:1px solid var(--phys-line);border-radius:18px;background:var(--phys-panel);color:var(--phys-ink);box-shadow:var(--phys-shadow)}
               #physics-fs-outer [data-physics-analysis-workspace]>[data-physics-flight-history]{margin:0 0 15px;padding:0 0 15px;border:0;border-bottom:1px solid var(--phys-line);border-radius:0;background:transparent;box-shadow:none}
@@ -7588,7 +7589,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer .phys-phase-values dd{margin:4px 0 0;font-size:18px;line-height:1.4;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
               #physics-fs-outer [data-physics-motion-readings]{--phys-velocity-vx:#1767b2;--phys-velocity-vy:#793dbb;--phys-velocity-resultant:#087687}
               #physics-fs-outer[data-physics-theme="dark"] [data-physics-motion-readings]{--phys-velocity-vx:#67b8ff;--phys-velocity-vy:#cfb4ff;--phys-velocity-resultant:#67e8f9}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-motion-readings]{--phys-velocity-vx:#fff;--phys-velocity-vy:#ff0;--phys-velocity-resultant:#0ff}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-motion-readings]{--phys-velocity-vx:#fff;--phys-velocity-vy:#ff0;--phys-velocity-resultant:#0ff}}
               #physics-fs-outer .phys-motion-readings{display:grid;grid-template-columns:minmax(220px,1.1fr) minmax(200px,1fr);gap:18px;align-items:start}
               #physics-fs-outer .phys-velocity-construction{min-width:0;margin:0}
               #physics-fs-outer .phys-velocity-construction h5{margin:0;font-size:14px;line-height:1.5;font-weight:750;color:var(--phys-ink)}
@@ -7611,7 +7612,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer .phys-measured-card dd{margin:0;font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--phys-ink)}
               #physics-fs-outer [data-physics-energy-readings]{--phys-energy-ke:#1767b2;--phys-energy-pe:#793dbb;--phys-energy-dragLoss:#a95b05}
               #physics-fs-outer[data-physics-theme="dark"] [data-physics-energy-readings]{--phys-energy-ke:#67b8ff;--phys-energy-pe:#cfb4ff;--phys-energy-dragLoss:#fbbf24}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-energy-readings]{--phys-energy-ke:#ff0;--phys-energy-pe:#fff;--phys-energy-dragLoss:#ff0}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-energy-readings]{--phys-energy-ke:#ff0;--phys-energy-pe:#fff;--phys-energy-dragLoss:#ff0}}
               #physics-fs-outer .phys-energy-accounting-layout{display:grid;grid-template-columns:minmax(220px,1.1fr) minmax(200px,1fr);gap:18px;align-items:start}
               #physics-fs-outer .phys-energy-accounting{min-width:0;margin:0}
               #physics-fs-outer .phys-energy-accounting h5{margin:0;font-size:14px;line-height:1.5;font-weight:750;color:var(--phys-ink)}
@@ -7634,7 +7635,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer [data-physics-vertical-balance] strong{font-size:16px;line-height:1.6;font-weight:750;overflow-wrap:anywhere}
               #physics-fs-outer [data-physics-force-balance]{margin:4px 0 14px;--phys-force-gravity:#793dbb;--phys-force-drag:#a95b05;--phys-force-net:#1767b2}
               #physics-fs-outer[data-physics-theme="dark"] [data-physics-force-balance]{--phys-force-gravity:#cfb4ff;--phys-force-drag:#fbbf24;--phys-force-net:#67b8ff}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-force-balance]{--phys-force-gravity:#fff;--phys-force-drag:#ff0;--phys-force-net:#ff0}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-force-balance]{--phys-force-gravity:#fff;--phys-force-drag:#ff0;--phys-force-net:#ff0}}
               #physics-fs-outer [data-physics-force-balance]>h4{font-size:16px;font-weight:750;line-height:1.5;margin:0 0 5px;color:var(--phys-ink)}
               #physics-fs-outer [data-physics-force-balance]>p{font-size:12px;line-height:1.65;color:var(--phys-muted);margin:7px 0;overflow-wrap:anywhere}
               #physics-fs-outer .phys-force-construction{margin:14px 0;padding:14px;border:1px solid var(--phys-line);border-radius:12px;background:var(--phys-panel);min-width:0}
@@ -7770,24 +7771,26 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
               #physics-fs-outer .phys-tier3-btn:disabled{opacity:.55;cursor:not-allowed}
               #physics-fs-outer .phys-tier3-btn[aria-pressed="true"]{background:var(--phys-selected);color:var(--phys-accent);border-color:var(--phys-accent);box-shadow:inset 0 -2px var(--phys-accent)}
               #physics-fs-outer .phys-tier3-primary{min-height:44px;padding:8px 14px;border-radius:9px;border:1px solid #086d89;background:#086d89;color:#fff;font-size:12px;font-weight:750;cursor:pointer}
-              #physics-fs-outer[data-physics-theme="contrast"] .phys-tier3-primary{background:#ff0;color:#000;border-color:#ff0}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] .phys-tier3-primary{background:#ff0;color:#000;border-color:#ff0}}
               #physics-fs-outer .phys-tier3-select{min-height:44px;padding:6px 10px;border:1px solid var(--phys-line);border-radius:9px;background:var(--phys-panel);color:var(--phys-ink);font-size:13px;font-weight:600}
               #physics-fs-outer .phys-tier3-muted{color:var(--phys-muted)}
               #physics-fs-outer .phys-tier3-accent{color:var(--phys-accent)}
               #physics-fs-outer .phys-tier3-status{margin-top:8px;padding:9px 12px;border-radius:9px;border:1px solid var(--phys-line);background:var(--phys-soft);color:var(--phys-ink);font-size:12px;font-weight:700}
-              #physics-fs-outer[data-physics-theme="contrast"] [data-physics-snapshot]{background:#000!important;background-image:none!important;color:#ff0!important;border:1px solid #ff0!important}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] [data-physics-snapshot]{background:#000!important;background-image:none!important;color:#ff0!important;border:1px solid #ff0!important}}
               #physics-fs-outer .phys-hero-strip{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:10px 24px;border-top:1px solid #2b4c63;background:rgba(7,22,36,.42)}
+              @media screen{
               #physics-fs-outer .phys-hero-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(15,35,54,.72);border:1px solid rgba(140,216,230,.34);color:#d0e8f2;white-space:nowrap}
               #physics-fs-outer .phys-hero-pill strong{color:#8cd8e6;font-weight:900}
+              }
               #physics-fs-outer .phys-preset-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto}
               #physics-fs-outer .phys-preset-lbl{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#aee1ec;margin-right:2px}
               #physics-fs-outer .phys-preset-chip{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:750;background:rgba(255,255,255,.09);border:1px solid rgba(140,216,230,.4);color:#eef7fb;cursor:pointer;transition:background-color .15s,border-color .15s}
               #physics-fs-outer .phys-preset-chip:hover:not(:disabled){background:rgba(140,216,230,.22);border-color:#8cd8e6;color:#ffffff}
               #physics-fs-outer .phys-preset-chip:disabled{opacity:.48;cursor:not-allowed}
-              #physics-fs-outer[data-physics-theme="contrast"] .phys-hero-strip{background:#000!important;border-top:1px solid #fff!important}
-              #physics-fs-outer[data-physics-theme="contrast"] .phys-hero-pill{background:#000!important;border:1px solid #ff0!important;color:#ff0!important}
-              #physics-fs-outer[data-physics-theme="contrast"] .phys-hero-pill strong,#physics-fs-outer[data-physics-theme="contrast"] .phys-preset-lbl{color:#0f0!important}
-              #physics-fs-outer[data-physics-theme="contrast"] .phys-preset-chip{background:#000!important;border:2px solid #0f0!important;color:#ff0!important}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] .phys-hero-strip{background:#000!important;border-top:1px solid #fff!important}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] .phys-hero-pill{background:#000!important;border:1px solid #ff0!important;color:#ff0!important}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] .phys-hero-pill strong,#physics-fs-outer[data-physics-theme="contrast"] .phys-preset-lbl{color:#0f0!important}}
+              @media screen{#physics-fs-outer[data-physics-theme="contrast"] .phys-preset-chip{background:#000!important;border:2px solid #0f0!important;color:#ff0!important}}
               @container(max-width:550px){
                 #physics-fs-outer .phys-hero-strip{padding:8px 10px;gap:5px}
                 #physics-fs-outer .phys-launch-coach{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
@@ -7798,7 +7801,7 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                 #physics-fs-outer .phys-scene-tools>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(86px,100%),1fr));gap:5px;width:100%}
                 #physics-fs-outer .phys-scene-tools button{padding:6px 3px;min-width:0;gap:4px;white-space:normal;justify-content:center;overflow-wrap:anywhere;line-height:1.25}
               }
-              .theme-contrast #physics-fs-outer :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}
+              @media screen{.theme-contrast #physics-fs-outer :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px}}
               @media(prefers-reduced-motion:reduce){#physics-fs-outer :is(button,input,summary){transition:none!important;animation:none!important}}
               @media(forced-colors:active){#physics-fs-outer :focus-visible{outline:3px solid Highlight!important;outline-offset:2px}#physics-fs-outer :is(button,input,select,textarea,summary,[role="progressbar"]){border-color:ButtonText!important}}
             `),

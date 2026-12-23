@@ -1000,6 +1000,10 @@
     "a11y_ideal_ph_ranges_in_this_game": "Ideal soil pH ranges used in this game",
     "pairs_evidence_intro": "Many companion planting charts are garden tradition. Each pair below is graded: Tested, Mixed results, or Garden tradition.",
     "rotate_families_3_to_4_years_v2": "Wait 3 to 4 years before a plant family goes back in the same spot. Many plant diseases live in the soil for years, so rotating keeps them from building up.",
-    "pests_sources_note": "Sources: UC IPM and university extension guides. Some controls only help a little, and the cards say so."
+    "pests_sources_note": "Sources: UC IPM and university extension guides. Some controls only help a little, and the cards say so.",
+    "plant_portrait_aria": "{plant} plant portrait. {form} above ground with {roots} below ground.",
+    "plot_growth_form_aria": "{plant} shown as a {form} growth form at the {stage} stage.",
+    "replay_empty_snapshot_aria": "{side} snapshot: empty plot",
+    "replay_snapshot_aria": "{side} snapshot of {plant} at {growth} percent growth, health {health}, pests {pests}"
   }
 }

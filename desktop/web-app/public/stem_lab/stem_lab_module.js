@@ -1016,7 +1016,7 @@
     "[data-stem-basic-math] :is(button,select,summary):is(.text-xs,[class*=\"text-[0.6\"],[class*=\"text-xs\"],[class*=\"text-xs\"]){font-size:.875rem;line-height:1.45}",
     "[data-stem-basic-math] :is(select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=hidden])){min-height:44px}",
     "[data-stem-basic-math] summary{min-height:44px;align-content:center;cursor:pointer}",
-    "[data-stem-basic-math] :is(input[type=checkbox],input[type=radio]){width:20px;height:20px;flex-shrink:0}",
+    "[data-stem-basic-math] :is(input[type=checkbox],input[type=radio]){width:24px;height:24px;flex-shrink:0}",
     "[data-stem-basic-math] .math-learning-note{margin-top:8px;font-size:.875rem;line-height:1.5}",
     "[data-stem-basic-math] .math-learning-note>summary{font-weight:700}",
     "[data-stem-basic-math] .math-learning-note>p{font-size:.875rem!important;font-style:normal!important;line-height:1.5!important}",
@@ -1043,7 +1043,27 @@
   // legible on light, dark and contrast substrates alike. Tools that define their own
   // richer focus styles still win: theirs load later and at higher specificity.
   st.textContent += '[data-stem-tool-shell] :is(button,a,input,select,textarea,summary,[role=tab],[role=button],[role=slider],[tabindex]):focus-visible{outline:3px solid currentColor;outline-offset:2px}' +
-    '@media (prefers-reduced-motion:reduce){[data-stem-tool-shell] *,[data-stem-tool-shell] *::before,[data-stem-tool-shell] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}';
+    '@media (prefers-reduced-motion:reduce){[data-stem-tool-shell] *,[data-stem-tool-shell] *::before,[data-stem-tool-shell] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}' +
+    '@media print{' +
+    '.stem-lab-no-print{display:none!important}' +
+    'html [data-stem-tool-shell],:is(.theme-dark,.dark,.theme-contrast) [data-stem-tool-shell],[data-stem-tool-shell][data-stem-theme]{background:#ffffff!important;background-image:none!important;color:#0f172a!important;color-scheme:light!important;box-shadow:none!important;text-shadow:none!important}' +
+    'html [data-stem-tool-shell] :is(div,section,article,main,aside,header,footer,nav,details,summary,table,thead,tbody,tr,td,th,figure,pre,blockquote,form,fieldset,button,select,input,textarea):not(.stem-lab-no-print):not([data-stem-print-keep-bg]):not([data-stem-print-keep-bg] *),:is(.theme-dark,.dark,.theme-contrast) [data-stem-tool-shell] :is(div,section,article,main,aside,header,footer,nav,details,summary,table,thead,tbody,tr,td,th,figure,pre,blockquote,form,fieldset,button,select,input,textarea):not(.stem-lab-no-print):not([data-stem-print-keep-bg]):not([data-stem-print-keep-bg] *),[data-stem-tool-shell][data-stem-theme] :is(div,section,article,main,aside,header,footer,nav,details,summary,table,thead,tbody,tr,td,th,figure,pre,blockquote,form,fieldset,button,select,input,textarea):not(.stem-lab-no-print):not([data-stem-print-keep-bg]):not([data-stem-print-keep-bg] *){background:#ffffff!important;background-image:none!important;color:#0f172a!important;box-shadow:none!important;text-shadow:none!important;border-color:#cbd5e1!important}' +
+    'html [data-stem-tool-shell] :is(ul,ol,li,figcaption,code,p,span,a,label,dt,dd,strong,b,small,em,i,output,legend,mark,abbr,cite,time,kbd,samp,var,sub,sup,caption,q,s,u,del,ins):not(.stem-lab-no-print):not([data-stem-print-keep-bg]):not([data-stem-print-keep-bg] *),:is(.theme-dark,.dark,.theme-contrast) [data-stem-tool-shell] :is(ul,ol,li,figcaption,code,p,span,a,label,dt,dd,strong,b,small,em,i,output,legend,mark,abbr,cite,time,kbd,samp,var,sub,sup,caption,q,s,u,del,ins):not(.stem-lab-no-print):not([data-stem-print-keep-bg]):not([data-stem-print-keep-bg] *),[data-stem-tool-shell][data-stem-theme] :is(ul,ol,li,figcaption,code,p,span,a,label,dt,dd,strong,b,small,em,i,output,legend,mark,abbr,cite,time,kbd,samp,var,sub,sup,caption,q,s,u,del,ins):not(.stem-lab-no-print):not([data-stem-print-keep-bg]):not([data-stem-print-keep-bg] *){background:transparent!important;background-image:none!important;color:#0f172a!important;box-shadow:none!important;text-shadow:none!important}' +
+    'html [data-stem-tool-shell] :is(h1,h2,h3,h4,h5,h6):not([data-stem-print-keep-bg]):not([data-stem-print-keep-bg] *),:is(.theme-dark,.dark,.theme-contrast) [data-stem-tool-shell] :is(h1,h2,h3,h4,h5,h6):not([data-stem-print-keep-bg]):not([data-stem-print-keep-bg] *),[data-stem-tool-shell][data-stem-theme] :is(h1,h2,h3,h4,h5,h6):not([data-stem-print-keep-bg]):not([data-stem-print-keep-bg] *){color:#0f172a!important;background:transparent!important;text-shadow:none!important}' +
+    '}' +
+    '@media screen and (max-width:480px){[data-stem-tool-shell]:not([data-stem-tool-shell="cephalopodLab"]) select{box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell]:not([data-stem-tool-shell="cephalopodLab"]) label{min-width:0}}' +
+    '@media screen and (max-width:360px){' +
+    '[data-stem-tool-shell]:not([data-stem-tool-shell="cephalopodLab"]) :is(main,section,article,header,nav,aside,div,ul,ol,li,details,summary,form,fieldset,label,p,h1,h2,h3,h4,h5,h6){box-sizing:border-box;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}' +
+    '[data-stem-tool-shell]:not([data-stem-tool-shell="cephalopodLab"]) :is(button,a,input,select,textarea){box-sizing:border-box;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}' +
+    '[data-stem-tool-shell]:not([data-stem-tool-shell="cephalopodLab"]) input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.sr-only){width:100%;max-width:100%;padding-left:6px;padding-right:6px;font-size:max(14px,0.75em)}' +
+    '[data-stem-tool-shell]:not([data-stem-tool-shell="cephalopodLab"]) :is(.flex,[style*="display: flex"],[style*="display:flex"]){flex-wrap:wrap}' +
+    '[data-stem-tool-shell]:not([data-stem-tool-shell="cephalopodLab"]) :is(.grid,ul.grid,[style*="grid-template-columns"]){grid-template-columns:minmax(0,1fr)}' +
+    '[data-stem-tool-shell]:not([data-stem-tool-shell="cephalopodLab"]) :is(.shrink-0,.flex-shrink-0){flex-shrink:1}' +
+    '[data-stem-tool-shell]:not([data-stem-tool-shell="cephalopodLab"]) .ml-auto{margin-left:0}' +
+    '[data-stem-tool-shell]:not([data-stem-tool-shell="cephalopodLab"]) :is(.whitespace-nowrap,[style*="white-space: nowrap"],[style*="white-space:nowrap"]){white-space:normal}' +
+    '[data-stem-tool-shell]:not([data-stem-tool-shell="cephalopodLab"]) [style*="min-width"]{min-width:0!important}' +
+    '[data-stem-tool-shell]:not([data-stem-tool-shell="cephalopodLab"]) table{display:block;max-width:100%;overflow-x:auto}' +
+    '}';
   // Fullscreen sizing floor. Most STEM stages carry a fixed or clamped height that
   // is right in the page - 260px, clamp(360px,52vw,460px), maxHeight 480px - and
   // which, left alone, makes "fullscreen" a small picture centred in black. The
@@ -1067,6 +1087,8 @@
     '[data-stem-theme=contrast] :is(.bg-white,.bg-slate-50,.bg-slate-100,.bg-slate-800,.bg-slate-900,.bg-slate-950){background-color:#000!important}' +
     '[data-stem-theme=contrast] :is(.text-slate-300,.text-slate-400,.text-slate-500,.text-slate-600,.text-slate-700,.text-slate-800,.text-slate-900){color:#fff!important}' +
     '[data-stem-theme=contrast] :is(.border-slate-100,.border-slate-200,.border-slate-300,.border-slate-600,.border-slate-700,.border-slate-800){border-color:#fbbf24!important}' +
+    '@media screen{.theme-contrast [data-stem-tool-shell] :is(div,span,p,strong,em,b,mark,code):not(#hc-s):not(#hc-s):not(#hc-s):not(#hc-s)[style*="background"]:is([style^="color: rgb(0, 0, 0)"],[style*="; color: rgb(0, 0, 0)"],[style^="color:rgb(0,0,0)"],[style*=";color:rgb(0,0,0)"],[style^="color: #000"],[style*="; color: #000"]):not(:empty):not(svg):not(svg *):not(canvas):not(button):not(a):not([data-study-stage] *){background-color:#000000!important;background-image:none!important;color:#ffff00!important;outline:1px solid #ffff00!important;outline-offset:-1px!important}}' +
+    '@media screen{.theme-contrast [data-stem-tool-shell="cephalopodLab"] .cl-starter-chip[data-active="true"] *{color:#000000!important;-webkit-text-fill-color:#000000!important}}' +
     '@media (forced-colors:active){[data-stem-tool-shell],[data-stem-tool-shell] :not(svg):not(svg *):not(canvas):not(img){background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important;box-shadow:none!important;text-shadow:none!important;-webkit-text-fill-color:CanvasText!important}[data-stem-tool-shell] :is(button,[role=tab],[role=button]){background:ButtonFace!important;color:ButtonText!important;border-color:ButtonText!important;-webkit-text-fill-color:ButtonText!important;forced-color-adjust:auto!important}[data-stem-tool-shell] :is(button,[role=tab],[role=button]) :not(svg):not(svg *):not(canvas):not(img){background:transparent!important;color:inherit!important;-webkit-text-fill-color:inherit!important}[data-stem-tool-shell] :is(button[aria-pressed=true],[role=tab][aria-selected=true],[aria-current=step]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;-webkit-text-fill-color:HighlightText!important;forced-color-adjust:none!important}[data-stem-tool-shell] :is(input,select,textarea){background:Field!important;color:FieldText!important;border-color:CanvasText!important;-webkit-text-fill-color:FieldText!important;forced-color-adjust:auto!important}[data-stem-tool-shell] a{color:LinkText!important;-webkit-text-fill-color:LinkText!important;forced-color-adjust:auto!important}[data-stem-tool-shell] :is(button,input,select,textarea,summary,a){forced-color-adjust:auto!important}[data-stem-tool-shell] :focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-stem-tool-shell] canvas,[data-stem-tool-shell] svg{border:1px solid CanvasText!important}}';
   if (document.head) document.head.appendChild(st);
 })();
@@ -12281,7 +12303,7 @@
           // Throttle fallback log to once per tool (avoid flooding console on re-renders)
           if (!window._stemFallbackLogged) window._stemFallbackLogged = {};
           if (!window._stemFallbackLogged[stemLabTool]) {
-            console.log('[StemLab Fallback] Rendering plugin: ' + stemLabTool + ' (registered: ' + window.StemLab.isRegistered(stemLabTool) + ')');
+            if (window.__stemDebugLogs) console.log('[StemLab Fallback] Rendering plugin: ' + stemLabTool + ' (registered: ' + window.StemLab.isRegistered(stemLabTool) + ')');
             window._stemFallbackLogged[stemLabTool] = true;
           }
           if (!_pluginOnlyTools[stemLabTool]) return null;

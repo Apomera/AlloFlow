@@ -884,6 +884,10 @@
     "bench_cold_sr_col_preset": "Preset",
     "bench_cold_sr_col_temp": "Water Temp",
     "bench_cold_sr_col_arms": "Arm Window",
-    "bench_cold_sr_col_decision": "Recommended Decision"
+    "bench_cold_sr_col_decision": "Recommended Decision",
+    "tile_quiz_passed_suffix": " (quiz passed)",
+    "tile_opened_suffix": " (opened)",
+    "tile_start_here_suffix": " - start here",
+    "open_module_review_aria": "Open {module} module to review"
   }
 }

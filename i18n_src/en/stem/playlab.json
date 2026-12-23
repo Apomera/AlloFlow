@@ -350,6 +350,21 @@
     "download_failed": "Could not download file",
     "listen_film": "🔊 Listen",
     "copy_gameplan": "📋 Copy gameplan",
-    "download_gameplan": "⬇ Download .txt"
+    "download_gameplan": "⬇ Download .txt",
+    "scenario_aria": "{label} scenario: {teach}",
+    "custom_scenario_aria": "{name} (custom scenario)",
+    "custom_scenario_title": "Custom scenario: {name} — saved {date}",
+    "delete_custom_scenario_aria": "Delete custom scenario: {name}",
+    "print_sheet_aria": "Print activity sheet for {sport} scenarios",
+    "sport_soccer": "soccer",
+    "sport_football": "football",
+    "badge_aria": "{label} ({state}): {hint}",
+    "badge_earned": "earned",
+    "badge_locked": "locked",
+    "matchup_grades_aria": "Matchup grades — rows = {rows}, columns = {cols}",
+    "row_concepts": "concepts",
+    "row_plays": "plays",
+    "col_shapes": "shapes",
+    "col_coverages": "coverages"
   }
 }

@@ -71,6 +71,10 @@
     "speech_stopped": "Read aloud stopped.",
     "audio_muted": "Audio is muted.",
     "stop_btn": "Stop",
-    "listen_btn": "Listen"
+    "listen_btn": "Listen",
+    "copy_prompts_title": "Copy the selected generic prompts",
+    "select_prompt_first_title": "Select at least one prompt first",
+    "print_prompts_title": "Open the print dialog; choose Save as PDF if preferred",
+    "download_prompts_title": "Download the selected generic prompts as a text file"
   }
 }

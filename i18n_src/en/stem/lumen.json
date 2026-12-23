@@ -258,6 +258,13 @@
     "quick_launch": "Quick-launch practice canvas:",
     "starter_growth": "Plant Growth (Trend) →",
     "starter_scatter": "Paired Measures (Scatter) →",
-    "starter_multi": "Two Conditions (Multi-line) →"
+    "starter_multi": "Two Conditions (Multi-line) →",
+    "study_2d": "2D ladder",
+    "study_3d": "3D provenance ladder",
+    "study_compare": "Compare",
+    "study_views": "Provenance ladder views",
+    "study_leg_obs": "L0–L1 Observed / math",
+    "study_leg_org": "L2 AI-organized",
+    "study_leg_read": "L3 AI reading"
   }
 }

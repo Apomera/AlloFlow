@@ -4319,7 +4319,7 @@
         var exSteps = drillSteps(example);
         var exampleOpen = solvedOfKind < 2 || !!item.showExample;
         var exampleNode = exampleOpen ? h('section', { key: 'example', 'aria-labelledby': 'ap-drill-' + kind + '-ex', 'data-ap-drill-example': solvedOfKind >= 1 ? 'faded' : 'full', style: { marginTop: '12px', padding: '12px', borderRadius: '12px', border: '1px dashed ' + COLORS.border, background: COLORS.panelAlt, color: COLORS.text } }, [
-          h('h4', { key: 'h', id: 'ap-drill-' + kind + '-ex', style: { margin: '0 0 6px' } }, t('stem.areaperimeter.worked_example', 'Worked example')),
+          h('h3', { key: 'h', id: 'ap-drill-' + kind + '-ex', style: { margin: '0 0 6px' } }, t('stem.areaperimeter.worked_example', 'Worked example')),
           h('p', { key: 'q', style: { margin: '0 0 6px' } }, drillPrompt(example)),
           h('ol', { key: 'steps', style: { margin: 0, paddingLeft: '22px', lineHeight: 1.6 } }, exSteps.map(function(s, i) {
             return h('li', { key: i }, stepText(s, solvedOfKind >= 1 && i === exSteps.length - 1));
@@ -4349,7 +4349,7 @@
           h('div', { key: 'live', role: 'status', 'aria-live': 'polite' }, fbNode),
           showPicture ? h('div', { key: 'picture', style: { marginTop: '12px' } }, unitSquareSvg(p.pair, 'ap-drill-unit-square')) : null,
           showSolution ? h('section', { key: 'solution', 'aria-labelledby': 'ap-drill-' + kind + '-sol', 'data-ap-drill-solution': true, style: { marginTop: '12px', color: COLORS.text } }, [
-            h('h4', { key: 'h', id: 'ap-drill-' + kind + '-sol', style: { margin: '0 0 6px' } }, t('stem.areaperimeter.how_it_works', 'How it works')),
+            h('h3', { key: 'h', id: 'ap-drill-' + kind + '-sol', style: { margin: '0 0 6px' } }, t('stem.areaperimeter.how_it_works', 'How it works')),
             h('ol', { key: 'steps', style: { margin: 0, paddingLeft: '22px', lineHeight: 1.6 } }, drillSteps(p).map(function(s, i) { return h('li', { key: i }, stepText(s, false)); }))
           ]) : null,
           h('div', { key: 'nav', style: { display: 'flex', justifyContent: 'space-between', gap: '9px', flexWrap: 'wrap', marginTop: '14px' } }, [

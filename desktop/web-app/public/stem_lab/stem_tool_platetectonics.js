@@ -34,7 +34,8 @@
       '.theme-contrast .pt-telemetry-pill strong,.theme-contrast .pt-starter-label{color:#00ff00!important}',
       '.theme-contrast .pt-starter-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}',
       '.theme-contrast .pt-starter-chip[aria-pressed="true"]{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}',
-      '.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}'
+      '.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}',
+      '@media (forced-colors: active) { [data-stem-tool-shell="plateTectonics"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="plateTectonics"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }'
     ].join('');
     document.head.appendChild(st);
   })();
@@ -19236,7 +19237,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                   )
                 ),
                 (simTab !== 'quiz' && simTab !== 'review') && React.createElement("div", { className: "pt-boundary-ribbon" },
-                  React.createElement("svg", { viewBox: "0 0 460 36", width: "100%", height: "auto", role: "img", 'aria-label': __alloT('stem.platetectonics.plate_boundary_diagram', 'Plate Boundary Diagram'), style: { display: 'block', maxHeight: 40 } },
+                  React.createElement("svg", { viewBox: "0 0 460 36", width: "100%", role: "img", 'aria-label': __alloT('stem.platetectonics.plate_boundary_diagram', 'Plate Boundary Diagram'), style: { display: 'block', height: 'auto', maxHeight: 40 } },
                     React.createElement("g", null,
                       React.createElement("line", { x1: 18, y1: 18, x2: 40, y2: 18, stroke: isContrast ? "#00ff00" : "#f87171", strokeWidth: 2.2 }),
                       React.createElement("path", { d: "M35 14 L41 18 L35 22", fill: "none", stroke: isContrast ? "#00ff00" : "#f87171", strokeWidth: 2 }),

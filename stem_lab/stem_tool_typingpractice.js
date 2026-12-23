@@ -4,7 +4,7 @@
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-typingpractice-hc-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-typingpractice-hc-css';
-    st.textContent = ".theme-contrast [data-stem-tool-shell=\"typingPractice\"] :is(.tp-fest-speech-bubble,.tp-battle-stage-default .tp-amb):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] [style]:is([style*=\"background: rgb(255, 245, 250)\"],[style*=\"background-color: rgb(255, 245, 250)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] :is(.tp-fest-shell,.tp-fest-toggle,.tp-battle-stage-oceanic .tp-amb,.tp-battle-stage-steampunk .tp-amb):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] :is(.tp-fest-speech-bubble){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] [style]:is([style^=\"color: rgb(15, 23, 42)\"],[style*=\"; color: rgb(15, 23, 42)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(15, 23, 42)\"],[style*=\"; color: rgb(15, 23, 42)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(255, 245, 250)\"],[style*=\"background-color: rgb(255, 245, 250)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
+    st.textContent = "@media screen{.theme-contrast [data-stem-tool-shell=\"typingPractice\"] :is(.tp-fest-speech-bubble,.tp-battle-stage-default .tp-amb):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] [style]:is([style*=\"background: rgb(255, 245, 250)\"],[style*=\"background-color: rgb(255, 245, 250)\"]):not(:empty):not(svg,canvas,video,iframe,object){background-color:#000!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] :is(.tp-fest-shell,.tp-fest-toggle,.tp-battle-stage-oceanic .tp-amb,.tp-battle-stage-steampunk .tp-amb):not(:empty):not(svg,canvas,video,iframe,object){background:#000!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] :is(.tp-fest-speech-bubble){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] [style]:is([style^=\"color: rgb(15, 23, 42)\"],[style*=\"; color: rgb(15, 23, 42)\"]){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] [style]:not(#hc-k):not(#hc-k):not(#hc-k):is([style^=\"color: rgb(15, 23, 42)\"],[style*=\"; color: rgb(15, 23, 42)\"]):is([style*=\"background: rgb\"],[style*=\"background-color: rgb\"],[style*=\"background: linear\"]):not([style*=\"background: rgba(\"],[style*=\"background-color: rgba(\"]):not(:is([style*=\"background: rgb(255, 245, 250)\"],[style*=\"background-color: rgb(255, 245, 250)\"])):not(button:not(:hover)){color:#000!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] a:not([style*=\"background\"]):not([class*=\"bg-\"]:not([class*=\"-50\"],[class*=\"-100\"],[class*=\"bg-white\"])){color:#ffff00!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"typingPractice\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}}";
     document.head.appendChild(st);
   })();
   // end WCAG 1.4.3 high contrast
@@ -1883,7 +1883,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return h('div', {
       style: {
         padding: 24, color: 'var(--allo-stem-text, #e2e8f0)', fontFamily: 'system-ui, -apple-system, sans-serif',
-        background: 'var(--allo-stem-canvas, #0f172a)', minHeight: '100vh'
+        background: 'var(--allo-stem-canvas, #0f172a)', minHeight: (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('height', '100dvh')) ? '100dvh' : '100vh'
       }
     },
       h('div', { style: { marginBottom: 18 } },
@@ -5925,7 +5925,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.tp-root .tp-key-active::after { content: ""; position: absolute; inset: -3px; border-radius: 8px; border: 2px solid var(--tp-key-glow, #38bdf8); pointer-events: none; animation: tp-key-ring-pulse 2.2s ease-in-out infinite; }',
       '.tp-root .tp-pace-beat { position: relative; }',
       '.tp-root .tp-pace-beat::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 1.5px solid currentColor; pointer-events: none; animation: tp-cadence-wave var(--tp-pace-beat-duration, 600ms) cubic-bezier(.22,.61,.36,1) infinite; }',
-      '.theme-contrast .tp-root .tp-anim-key-halo, .theme-contrast .tp-root .tp-anim-homerow-shimmer, .theme-contrast .tp-root .tp-anim-dash-glide, .theme-contrast .tp-root .tp-anim-phosphor, .theme-contrast .tp-root .tp-anim-beacon, .theme-contrast .tp-root .tp-key-active::after, .theme-contrast .tp-root .tp-pace-beat::after { animation: none !important; }',
+      '@media screen{.theme-contrast .tp-root .tp-anim-key-halo, .theme-contrast .tp-root .tp-anim-homerow-shimmer, .theme-contrast .tp-root .tp-anim-dash-glide, .theme-contrast .tp-root .tp-anim-phosphor, .theme-contrast .tp-root .tp-anim-beacon, .theme-contrast .tp-root .tp-key-active::after, .theme-contrast .tp-root .tp-pace-beat::after { animation: none !important; }}',
       '.theme-contrast .tp-root .tp-decor-only, .theme-contrast .tp-root .tp-key-active::after, .theme-contrast .tp-root .tp-pace-beat::after, .tp-root.tp-theme-neutral .tp-decor-only { display: none !important; }',
 
       /* In-app motion accommodation mirrors the OS-level preference for
@@ -6013,6 +6013,59 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   // SECTION 4: REGISTER TOOL
   // ─────────────────────────────────────────────────────────
+
+  var TP_HOMEROW_STUDY_CFG = {
+    attr: 'data-typingpractice-3d', rot: { x: 26, y: -12 }, fov: 33, fitSlack: 1.12,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0a1220, hc ? 0 : 0x162945);
+      shade(0, -0.5, 0, 6.8, 4.0, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var deck = new T.Mesh(new T.BoxGeometry(5.8, 0.16, 1.85), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0f172a, roughness: 0.8 }));
+      deck.position.set(0, -0.08, 0); S.model.add(deck);
+      var keys = Array.isArray(m.keys) ? m.keys : ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';'];
+      var fingers = ['L4', 'L3', 'L2', 'L1', 'L1', 'R1', 'R1', 'R2', 'R3', 'R4'];
+      var leftCol = hc ? 0x00ffff : 0x38bdf8;
+      var rightCol = hc ? 0xff80ff : 0xa78bfa;
+      var anchorCol = hc ? 0xffff00 : 0xf59e0b;
+      keys.forEach(function (k, idx) {
+        var gap = idx >= 5 ? 0.28 : 0;
+        var kx = -2.38 + idx * 0.50 + gap;
+        var isAnchor = idx === 3 || idx === 6;
+        var col = isAnchor ? anchorCol : (idx < 5 ? leftCol : rightCol);
+        var hex = isAnchor ? (hc ? '#ffff00' : '#fbbf24') : (idx < 5 ? (hc ? '#00ffff' : '#38bdf8') : (hc ? '#ff80ff' : '#c084fc'));
+        var capH = isAnchor ? 0.34 : 0.26;
+        var cap = new T.Mesh(new T.BoxGeometry(0.42, capH, 0.52), new T.MeshStandardMaterial({
+          color: hc ? 0x0a0a0a : 0x1e293b, roughness: 0.48
+        }));
+        cap.position.set(kx, capH / 2, 0); S.model.add(cap);
+        var top = new T.Mesh(new T.BoxGeometry(0.38, 0.04, 0.48), new T.MeshStandardMaterial({
+          color: col, emissive: col, emissiveIntensity: isAnchor ? (hc ? 0.46 : 0.28) : (hc ? 0.3 : 0.16), roughness: 0.42
+        }));
+        top.position.set(kx, capH + 0.02, 0); S.model.add(top);
+        // Physical tactile homing bar on index-finger anchor keys (F/J or T/N)
+        if (isAnchor) {
+          var bump = new T.Mesh(new T.BoxGeometry(0.20, 0.045, 0.05), new T.MeshStandardMaterial({ color: hc ? 0x00ff66 : 0xffffff, emissive: hc ? 0x00ff66 : 0xfef3c7, emissiveIntensity: 0.6 }));
+          bump.position.set(kx, capH + 0.058, 0.14); S.model.add(bump);
+        }
+        if (mkLbl) {
+          S.model.add(mkLbl(T, k, { pos: [kx, capH + 0.34, 0], color: '#f8fafc', border: hex, height: 0.15, hc: hc }));
+          S.model.add(mkLbl(T, fingers[idx], { pos: [kx, 0.14, 0.58], color: '#e2e8f0', border: hex, height: 0.10, hc: hc }));
+        }
+      });
+      if (mkLbl) {
+        S.model.add(mkLbl(T, (m.layout || 'QWERTY') + ' tactile home row', { pos: [0, 1.06, -0.25], color: '#fef3c7', border: hc ? '#ffff00' : '#f59e0b', height: 0.16, hc: hc }));
+      }
+      S.target.set(0, 0.36, 0.04);
+      S.fitPts = [
+        new T.Vector3(-2.90, -0.15, -0.92),
+        new T.Vector3(2.90, -0.15, 0.85),
+        new T.Vector3(-2.90, 1.24, 0.85),
+        new T.Vector3(2.90, 1.24, -0.92)
+      ];
+    }
+  };
 
   window.StemLab.registerTool('typingPractice', {
     name: 'Typing Practice',
@@ -7970,11 +8023,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     gap: '10px'
                   }
                 },
-                  h('svg', {
-                    viewBox: '0 0 640 76', width: '100%', role: 'img',
-                    'aria-label': __alloT('stem.typingpractice.homerow_svg_aria', 'Home-row tactile reference diagram showing the ten anchor keys with tactile bumps on the left and right index-finger keys'),
-                    style: { display: 'block', maxHeight: '84px' }
-                  },
+                  (function () {
+                    var tp2d = h('svg', {
+                      viewBox: '0 0 640 76', width: '100%', role: 'img',
+                      'aria-label': __alloT('stem.typingpractice.homerow_svg_aria', 'Home-row tactile reference diagram showing the ten anchor keys with tactile bumps on the left and right index-finger keys'),
+                      style: { display: 'block', maxHeight: '84px' }
+                    },
                     !hcHr ? h('defs', null,
                       h('linearGradient', { id: 'tp-hr-deck', x1: '0%', y1: '0%', x2: '0%', y2: '100%' },
                         h('stop', { offset: '0%', stopColor: palette.bg }),
@@ -8047,7 +8101,30 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         }, fingerLabels[idx])
                       );
                     })
-                  ),
+                  );
+                    if (!(window.StemLab && window.StemLab.StudyStage)) return tp2d;
+                    var tpModel = {
+                      sig: [homeKeys.join(''), hcHr ? 1 : 0].join('|'),
+                      hc: hcHr, keys: homeKeys, layout: homeKeys[1] === 'R' ? 'Colemak' : 'QWERTY'
+                    };
+                    var tpCap = '3D tactile home-row keycap deck with raised homing bars on index-finger anchor keys (drag to orbit).';
+                    var tpLeg = [
+                      { color: hcHr ? '#ffff00' : '#f59e0b', label: __alloT('stem.typingpractice.study_leg_anchor', 'Anchor keys (bump)') },
+                      { color: hcHr ? '#00ffff' : '#38bdf8', label: __alloT('stem.typingpractice.study_leg_left', 'Left hand') },
+                      { color: hcHr ? '#ff80ff' : '#a78bfa', label: __alloT('stem.typingpractice.study_leg_right', 'Right hand') }
+                    ];
+                    return h('div', { style: { display: 'block', width: '100%', minWidth: 0 } },
+                      h(window.StemLab.StudyStage, {
+                        React: React, t: __alloT, name: 'typingpractice', compareColumns: 420,
+                        cfg: TP_HOMEROW_STUDY_CFG, height: 'clamp(200px,25vw,285px)', contrast: hcHr,
+                        editorLabel: __alloT('stem.typingpractice.study_2d', '2D home row'),
+                        title: __alloT('stem.typingpractice.study_views', 'Home-row views'),
+                        views: [
+                          { label: __alloT('stem.typingpractice.study_3d', '3D keycap deck'), description: tpCap, caption: tpCap, legend: tpLeg, model: tpModel },
+                          { label: __alloT('stem.typingpractice.study_compare', 'Compare'), paired: true, description: tpCap, caption: tpCap, legend: tpLeg, model: tpModel }
+                        ]
+                      }, tp2d));
+                  })(),
                   h('div', {
                     role: 'group',
                     'aria-label': __alloT('stem.typingpractice.quick_start_group', 'Quick-start studio drills'),
@@ -10137,7 +10214,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   },
                     h('dt', { style: { margin: '0 0 3px', fontSize: '12px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 700 } }, item.label),
                     h('dd', { style: { margin: 0, fontSize: '12px', color: palette.text, fontWeight: 700, lineHeight: '1.35' } }, item.value),
-                    item.note ? h('div', { style: { marginTop: '2px', fontSize: '12px', color: palette.textMute, lineHeight: '1.35' } }, item.note) : null
+                    item.note ? h('dd', { style: { margin: '2px 0 0', fontSize: '12px', color: palette.textMute, lineHeight: '1.35' } }, item.note) : null
                   );
                 })
               ),
@@ -11167,7 +11244,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               h('p', { style: { fontSize: '11px', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' } },
                 __alloT('stem.typingpractice.hand_written_passage_sets_that_work_wi', 'Hand-written passage sets that work without AI. Imported passages join your saved library; same passage week-after-week is a fairer baseline for IEP trend than re-generated text.')),
-              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '10px' } },
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,280px), 1fr))', gap: '10px' } },
                 CURATED_PACKS.map(function(pack, packIdx) {
                   var lib = state.aiPassageLibrary || [];
                   var libTexts = {};
@@ -11359,6 +11436,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 __alloT('stem.typingpractice.recently_generated_passages_drill_any_', 'Recently generated passages. Drill any of them to reuse. Oldest drops when you generate a 9th.')),
               h('div', {
                 role: 'list',
+                tabIndex: 0,
                 'aria-label': __alloTPT('stem.typingpractice.a11y_saved_passages', 'Saved passages'),
                 style: {
                   display: 'flex',

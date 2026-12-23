@@ -2714,7 +2714,7 @@
     if (!document.getElementById('allo-arithmetic-a11y-css')) {
       var a11ySt = document.createElement('style');
       a11ySt.id = 'allo-arithmetic-a11y-css';
-      a11ySt.textContent = '[data-arithmetic-studio] :is(button,input,select,summary){touch-action:manipulation}[data-arithmetic-studio] :is(button,input,select,summary,[tabindex]):focus-visible{outline:2px solid #2563eb;outline-offset:2px}@media (forced-colors:active){[data-arithmetic-studio] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}';
+      a11ySt.textContent = '[data-arithmetic-studio] :is(button,input,select,summary){touch-action:manipulation}[data-arithmetic-studio] :is(button,input,select,summary,[tabindex]):focus-visible{outline:2px solid #2563eb;outline-offset:2px}@media (forced-colors:active){[data-arithmetic-studio] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-arithmetic-studio] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-arithmetic-studio] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}';
       document.head.appendChild(a11ySt);
     }
   })();

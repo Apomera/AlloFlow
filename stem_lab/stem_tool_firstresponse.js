@@ -4628,7 +4628,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           var ac = audioCtxRef.current;
           if (ac.state === 'suspended' && typeof ac.resume === 'function') {
             audioCtxRef.resumeAskedAt = Date.now();
-            ac.resume();
+            var rp = ac.resume();
+            if (rp && typeof rp.catch === 'function') rp.catch(function(){});
           }
           return ac;
         } catch (e) { return null; }

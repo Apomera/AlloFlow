@@ -42,6 +42,9 @@
     "stat_notes": "field notes",
     "listen_detail": "Listen",
     "listen_example": "Listen to description",
-    "copy_journal": "Copy observation journal"
+    "copy_journal": "Copy observation journal",
+    "morphology_plate_aria": "{name} morphology plate: {caption}",
+    "dichotomous_key_svg_aria": "Visual dichotomous key flowchart showing current progress through the teaching key. Current status: {status}",
+    "status_start": "Start"
   }
 }

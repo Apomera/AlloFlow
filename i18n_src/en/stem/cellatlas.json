@@ -107,6 +107,12 @@
     "vis1129_design_mixed": "Every batch holds both groups (solid boxes), so batch effects hit both groups.",
     "vis1129_design_partial": "Some batches hold only one group (dashed boxes): with this few donors, the groups cannot be fully balanced.",
     "vis1129_design_groups_note": "Groups matter most when your study question compares two groups.",
-    "vis1129_cmp_row_missing": "Not in this snapshot"
+    "vis1129_cmp_row_missing": "Not in this snapshot",
+    "bar_track_aria": "{gene} {metric} {value} out of 100",
+    "teaching_normalized_evidence": "teaching-normalized evidence",
+    "cluster_available_aria": "{label}, cluster {num}, {gene} {metric} {value}",
+    "cluster_missing_aria": "{label}, cluster {num}, {gene} not represented in snapshot",
+    "cluster_real_cells_suffix": ", {count} real cells",
+    "route_milestones_valuetext": "{n} of 5 milestones complete"
   }
 }

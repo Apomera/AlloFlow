@@ -6,6 +6,7 @@
 
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-bakingscience-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-bakingscience-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"bakingScience\"],[data-stem-tool-shell=\"bakingScience\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"bakingScience\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"bakingScience\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"bakingScience\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"bakingScience\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"bakingScience\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"bakingScience\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"bakingScience\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
   // ── Reduced motion CSS (WCAG 2.3.3) — shared across all STEAM Lab tools ──
   (function() {
     if (typeof document === 'undefined' || !document.head) return;
@@ -5222,7 +5223,7 @@
               h('summary', { className: 'cursor-pointer text-xs font-bold', style: { color: isContrast ? '#ffff00' : (isDark ? '#fda4af' : '#9f1239') } },
                 '\uD83D\uDCCA ' + t('stem.bakingscience.kinetics_table_toggle', 'Thermal kinetics data table (accessible values)')
               ),
-              h('div', { className: 'mt-2 overflow-x-auto' },
+              h('div', { className: 'mt-2 overflow-x-auto', tabIndex: 0 },
                 h('table', { className: 'w-full text-xs border-collapse' },
                   h('caption', { className: 'sr-only' }, t('stem.bakingscience.kinetics_table_caption', 'Reaction rates in percent across key oven temperatures at current surface pH and moisture')),
                   h('thead', null,

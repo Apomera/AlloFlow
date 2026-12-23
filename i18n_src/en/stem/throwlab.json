@@ -388,6 +388,13 @@
     "free_throw_15_ft_from_line_to_hoop_v2": "Basketball — shots and passes",
     "free_kick_22m_a_4_defender_wall_v2": "Free Kick — 22 m plus a defender wall",
     "golf_tee_shot_driver_to_wedge_v2": "Golf Flight — driver to wedge",
-    "server_s_line_over_a_2_43m_net_in_9_9m_v2": "Server's Line — over a 2.43 m net, into a 9 × 9 m court"
+    "server_s_line_over_a_2_43m_net_in_9_9m_v2": "Server's Line — over a 2.43 m net, into a 9 × 9 m court",
+    "drag_force_aria": "At release, drag force is {n} newtons",
+    "magnus_force_aria": "At release, Magnus force magnitude is {n} newtons",
+    "setup_summary_aria": "Setup summary, not a predicted trajectory. Release {h} meters, vertical angle {angle} degrees, spin {spin} rpm, target {target}.",
+    "mode_success_rate_aria": "{mode} success rate: {pct} percent from {attempts} attempts",
+    "rel_v0_valuetext": "{v} meters per second",
+    "rel_h0_valuetext": "{h} meters above ground",
+    "rel_theta_valuetext": "{deg} degrees, range {range} meters"
   }
 }

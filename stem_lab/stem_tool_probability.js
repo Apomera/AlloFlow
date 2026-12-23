@@ -58,6 +58,7 @@ window.StemLab = window.StemLab || {
   // Fills {value1}-style placeholders, so a translation can reorder them.
   var __alloFill = function (template, values) { return __alloOneWord(String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; })); };
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-probability-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-probability-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"probability\"],[data-stem-tool-shell=\"probability\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"probability\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"probability\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"probability\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"probability\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"probability\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"probability\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"probability\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
 
   // ── Audio + WCAG (auto-injected) ──
   function isProbGlobalMuted() {
@@ -111,7 +112,7 @@ window.StemLab = window.StemLab || {
       '.theme-contrast [data-probability-root] :is(button,select,input,textarea,summary,[role="switch"],canvas):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}',
       // Bayes tree: the stacked version under 600 px of card width (labels stay 12 px+).
       '.prob-bayes-tall{display:none}@container (max-width:600px){.prob-bayes-wide{display:none!important}.prob-bayes-tall{display:block!important}}',
-      '@media(forced-colors:active){[data-probability-root] :is(button,select,input,textarea,summary,[role="switch"],canvas):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-probability-root] :is(button,select,input,textarea,summary,[role="switch"],[role="progressbar"]){border-color:ButtonText!important}}'
+      '@media(forced-colors:active){[data-probability-root] :is(button,select,input,textarea,summary,[role="switch"],canvas):focus-visible{outline:3px solid Highlight!important;outline-offset:2px!important}[data-probability-root] :is(button,select,input,textarea,summary,[role="switch"],[role="progressbar"]){border-color:ButtonText!important}[data-probability-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-probability-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) *{color:HighlightText!important;forced-color-adjust:none!important}}'
     ].join('');
     document.head.appendChild(st);
   })();
@@ -4714,7 +4715,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                   ),
                   React.createElement("div", { style: { minWidth: 0 } },
                     React.createElement("span", { className: "prob-hero-badge" }, t('stem.probability.hero_badge', 'Probability · Chance & Distributions')),
-                    React.createElement("h3", { className: "text-lg font-black mt-0.5", style: { color: '#ffffff' } }, t('stem.probability.probability_lab', "\uD83C\uDFB2 Probability Lab"))
+                    React.createElement("h2", { className: "text-lg font-black mt-0.5", style: { color: '#ffffff' } }, t('stem.probability.probability_lab', "\uD83C\uDFB2 Probability Lab"))
                   )
                 ),
                 React.createElement("div", { className: "prob-hero-pills" },
@@ -5352,7 +5353,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
               // captions read); the theme's own card in dark; black in high contrast.
               return React.createElement('div', { 'data-probability-monty': 'true', className: 'rounded-xl p-4 mb-4', style: { background: isContrast ? '#000000' : isDark ? _cardBg : 'linear-gradient(135deg, #312e81 0%, #4338ca 100%)', color: '#ffffff', border: isContrast ? '2px solid #00ff00' : isDark ? '1px solid ' + _border : 'none' } },
                 React.createElement('div', { className: 'text-center mb-3' },
-                  React.createElement('div', { className: 'text-lg font-bold' }, t('stem.probability.the_monty_hall_problem', '🚪 The Monty Hall Problem')),
+                  React.createElement('div', { className: 'text-lg font-bold', style: { color: isContrast ? '#ffff00' : '#ffffff' } }, t('stem.probability.the_monty_hall_problem', '🚪 The Monty Hall Problem')),
                   React.createElement('div', { className: 'text-xs text-indigo-100 mt-1 italic max-w-xl mx-auto' }, t('stem.probability.behind_one_door_a_prize_behind_two_goa', 'Behind one door: a prize. Behind two: goats. Pick a door, the host opens a goat-door, then you choose: stay or switch?'))
                 ),
                 // Stage instruction
@@ -6018,7 +6019,7 @@ var d = (_rawProbData && typeof _rawProbData === 'object' && !Array.isArray(_raw
                         )
                       : engine === 'webgl-lost'
                       ? h('div', { role: 'alert', 'data-probability-webgl-lost': 'true', className: 'rounded-lg p-4 text-center', style: { border: '1px solid ' + (isContrast ? '#00ff00' : isDark ? 'rgba(100,116,139,0.6)' : '#94a3b8'), background: isContrast ? '#000000' : isDark ? '#0b1220' : '#f8fafc', color: body, minHeight: 120, display: 'grid', gap: 8, justifyItems: 'center' } },
-                          h('h5', { style: { margin: 0, fontSize: 14, fontWeight: 800, color: head } }, t('stem.probability.webgl_lost_title', '3D view paused')),
+                          h('h4', { style: { margin: 0, fontSize: 14, fontWeight: 800, color: head } }, t('stem.probability.webgl_lost_title', '3D view paused')),
                           h('p', { style: { margin: 0, fontSize: 12, lineHeight: 1.5 } },
                             t('stem.probability.webgl_lost_detail', 'This device ran low on graphics memory, so the 3D view stopped. Your work is saved, and every number below still works without it.')),
                           h('button', {

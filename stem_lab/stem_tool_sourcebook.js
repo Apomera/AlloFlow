@@ -7261,7 +7261,7 @@
       + '.text-caption header p,.text-caption .notice,.text-caption article>p:not(.url){display:none}.text-none header,.text-none .notice,.text-none article>:not(.box){display:none}.text-none article{width:var(--w);border:0;padding:0}.text-none .box{background:none}'
       + '.fit-whole .box{background:none}.fit-whole .box img{object-fit:contain!important;object-position:50% 50%!important;transform:none!important}.fit-fill .box img{object-fit:cover!important;transform:none!important}.fit-prepared .alt,body:not(.fit-prepared) .tile{display:none}'
       + '.one-per-page .grid{display:block}.one-per-page article{margin:0 auto .15in;break-after:page}.one-per-page article:last-child{break-after:auto}'
-      + '.screen{position:sticky;top:0;z-index:2;margin:0 0 16px;padding:12px 16px;background:#f3f6f2;border-bottom:1px solid #b8c4bd;font-size:13px}.screen .row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px}.screen label{display:flex;flex-direction:column;gap:3px;font-weight:700}.screen label.check{flex-direction:row;align-items:center;gap:8px;min-height:44px}.screen select,.screen input[type=number]{min-height:44px;padding:0 8px;border:1px solid #6f8279;border-radius:8px;background:#fff;font:inherit;font-weight:400}.screen input[type=number]{width:6.5em}.screen input[type=checkbox]{width:20px;height:20px}.screen button{min-height:44px;padding:0 22px;border:0;border-radius:10px;background:#b84d37;color:#fff;font:inherit;font-weight:800;cursor:pointer}.screen :focus-visible{outline:3px solid #1d5fd1;outline-offset:2px}.screen p{margin:8px 0 0}.warn{color:#7a2d1c;font-weight:700}'
+      + '.screen{position:sticky;top:0;z-index:2;margin:0 0 16px;padding:12px 16px;background:#f3f6f2;border-bottom:1px solid #b8c4bd;font-size:13px}.screen .row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px}.screen label{display:flex;flex-direction:column;gap:3px;font-weight:700}.screen label.check{flex-direction:row;align-items:center;gap:8px;min-height:44px}.screen select,.screen input[type=number]{min-height:44px;padding:0 8px;border:1px solid #6f8279;border-radius:8px;background:#fff;font:inherit;font-weight:400}.screen input[type=number]{width:6.5em}.screen input[type=checkbox]{width:24px;height:24px;flex-shrink:0}.screen button{min-height:44px;padding:0 22px;border:0;border-radius:10px;background:#b84d37;color:#fff;font:inherit;font-weight:800;cursor:pointer}.screen :focus-visible{outline:3px solid #1d5fd1;outline-offset:2px}.screen p{margin:8px 0 0}.warn{color:#7a2d1c;font-weight:700}'
       + '@media print{.screen{display:none!important}.doc{padding:0}}</style></head><body class="text-full fit-prepared" style="--w:' + medium.width + 'in;--h:' + medium.height + 'in">'
       + controls + '<div class="doc"><header><h1>' + escapeHtml(title || 'Sourcebook palette') + '</h1><p>Output preflight: ' + escapeHtml(printPreflightSummary) + '</p><p>Prepared visual assets with source and reuse notes</p></header><main class="grid">' + cards + '</main><p class="notice">Every item in this sheet passed Sourcebook’s strict Public Domain, CC0, or CC BY allowlist. Rights metadata and attribution are reproduced from linked item records; verify the source record for your intended use.</p></div>'
       + '<script>(' + sourcebookPrintSheetScript.toString() + ')()<\/script></body></html>';
@@ -7512,10 +7512,57 @@
     if (!document.getElementById('allo-sourcebook-a11y-css')) {
       var a11ySt = document.createElement('style');
       a11ySt.id = 'allo-sourcebook-a11y-css';
-      a11ySt.textContent = "[data-stem-tool-shell=\"sourcebook\"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"sourcebook\"] :is(button,input,select,summary,a,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}";
+      a11ySt.textContent = "[data-stem-tool-shell=\"sourcebook\"] :is(button,input,select,summary){touch-action:manipulation}@media (max-width:480px){[data-stem-tool-shell=\"sourcebook\"],[data-stem-tool-shell=\"sourcebook\"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"sourcebook\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"sourcebook\"] :is(h1,h2,h3,h4,p,span,button,a,[role=\"tab\"]){max-width:100%;overflow-wrap:anywhere}[data-stem-tool-shell=\"sourcebook\"] button{white-space:normal}}@media (forced-colors:active){[data-stem-tool-shell=\"sourcebook\"] :is(button,input,select,summary,a,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-stem-tool-shell=\"sourcebook\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"]:not(:has(img)),[aria-current=\"page\"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell=\"sourcebook\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"]:not(:has(img)),[aria-current=\"page\"]) *{color:HighlightText!important;forced-color-adjust:none!important}[data-stem-tool-shell=\"sourcebook\"] button[aria-pressed=\"true\"]:has(img){outline:3px solid Highlight!important;outline-offset:2px!important;border-color:Highlight!important;forced-color-adjust:none!important}}";
       document.head.appendChild(a11ySt);
     }
   })();
+  var SB_LEDGER_STUDY_CFG = {
+    attr: 'data-sourcebook-3d', rot: { x: 24, y: -18 }, fov: 33, fitSlack: 1.2,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
+    build: function (T, S, m) {
+      var hc = !!m.hc;
+      var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1a16, hc ? 0 : 0x16352c);
+      shade(0, -0.5, 0, 6.2, 4.0, 0.5);
+      var mkLbl = window.StemLab.makeStudyLabel;
+      var deck = new T.Mesh(new T.BoxGeometry(5.0, 0.14, 2.2), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x122720, roughness: 0.82 }));
+      deck.position.set(0, -0.07, 0); S.model.add(deck);
+      var pd = Math.max(0, Number(m.pd) || 0);
+      var cc0 = Math.max(0, Number(m.cc0) || 0);
+      var ccby = Math.max(0, Number(m.ccby) || 0);
+      var pal = Math.max(0, Number(m.pal) || 0);
+      var tgt = Math.max(1, Number(m.target) || 4);
+      var total = Math.max(1, pd + cc0 + ccby);
+      var cols = [
+        { x: -1.65, n: pd, h: 0.22 + (pd / total) * 1.15, col: hc ? 0x00ff66 : 0x10b981, hex: hc ? '#00ff66' : '#34d399', lbl: 'PD (' + pd + ')' },
+        { x: -0.55, n: cc0, h: 0.22 + (cc0 / total) * 1.15, col: hc ? 0x00ffff : 0x2e7d63, hex: hc ? '#00ffff' : '#6ee7b7', lbl: 'CC0 (' + cc0 + ')' },
+        { x: 0.55, n: ccby, h: 0.22 + (ccby / total) * 1.15, col: hc ? 0xff80ff : 0xb45309, hex: hc ? '#ff80ff' : '#fbbf24', lbl: 'CC BY (' + ccby + ')' },
+        { x: 1.65, n: pal, h: 0.22 + Math.min(1, pal / tgt) * 1.15, col: hc ? 0xffff00 : 0xf59e0b, hex: hc ? '#ffff00' : '#fcd34d', lbl: 'Palette (' + pal + '/' + tgt + ')' }
+      ];
+      cols.forEach(function (c, idx) {
+        var isPal = idx === 3;
+        var bar = new T.Mesh(new T.BoxGeometry(0.76, c.h, 0.86), new T.MeshStandardMaterial({ color: c.col, emissive: c.col, emissiveIntensity: c.n > 0 ? (hc ? 0.36 : 0.20) : 0.04, roughness: 0.55 }));
+        bar.position.set(c.x, c.h / 2, 0); S.model.add(bar);
+        if (isPal) {
+          var ring = new T.Mesh(new T.BoxGeometry(0.84, 1.40, 0.94), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfde68a, wireframe: true, transparent: true, opacity: hc ? 0.7 : 0.32 }));
+          ring.position.set(c.x, 0.70, 0); S.model.add(ring);
+        }
+        if (mkLbl) {
+          S.model.add(mkLbl(T, c.lbl, { pos: [c.x, Math.max(c.h, isPal ? 1.40 : 0) + 0.28, 0], color: '#f8fafc', border: c.hex, height: 0.15, hc: hc }));
+        }
+      });
+      if (mkLbl) {
+        S.model.add(mkLbl(T, 'Rights-verified sources', { pos: [-0.55, 0.18, 0.96], color: '#d1fae5', border: hc ? '#00ff66' : '#34d399', height: 0.13, hc: hc }));
+      }
+      S.target.set(0, 0.62, 0.05);
+      S.fitPts = [
+        new T.Vector3(-2.55, -0.15, -0.95),
+        new T.Vector3(2.55, -0.15, 1.15),
+        new T.Vector3(-2.55, 1.92, 1.15),
+        new T.Vector3(2.55, 1.92, -0.95)
+      ];
+    }
+  };
+
   window.StemLab.registerTool('sourcebook', {
     icon: '▧',
     label: 'Sourcebook',
@@ -10426,7 +10473,7 @@
         },
           h('input', {
             type: 'checkbox', checked: checked, disabled: palettePackageBusy, onChange: function () { togglePaletteCheck(item.id); },
-            className: 'h-4 w-4 accent-[#183b32]', 'aria-label': __alloTf('stem.sourcebook.aria_select_for_palette_actions', 'Select {title} for palette actions', { title: item.title })
+            className: 'h-6 w-6 shrink-0 accent-[#183b32]', 'aria-label': __alloTf('stem.sourcebook.aria_select_for_palette_actions', 'Select {title} for palette actions', { title: item.title })
           }),
           __alloT('stem.sourcebook.select', 'Select')
         ), h('button', {
@@ -10972,6 +11019,55 @@
             })()
           )
         ),
+        (function () {
+          if (!(window.StemLab && window.StemLab.StudyStage)) return null;
+          var sbHc = (ctx.isContrast || ctx.theme === 'contrast' || (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('theme-contrast')));
+          var pdN = combinedResults.filter(function (it) { return it.rightsType === 'pd'; }).length;
+          var cc0N = combinedResults.filter(function (it) { return it.rightsType === 'cc0'; }).length;
+          var ccbyN = combinedResults.filter(function (it) { return it.rightsType === 'ccby'; }).length;
+          var totalN = Math.max(1, combinedResults.length);
+          var sb2d = h('svg', {
+            viewBox: '0 0 640 74', width: '100%', role: 'img',
+            'aria-label': 'Rights ledger summary: ' + pdN + ' public domain, ' + cc0N + ' CC0, ' + ccbyN + ' CC BY, palette ' + selectedItems.length + ' of ' + paletteTarget,
+            style: { display: 'block', width: '100%', height: 'auto', maxHeight: 88 }
+          },
+            h('rect', { x: 2, y: 2, width: 636, height: 70, rx: 10, fill: sbHc ? '#000000' : '#fcfaf4', stroke: sbHc ? '#ffff00' : '#a7c0b5', strokeWidth: 1.5 }),
+            [
+              { x: 18, w: 140, lbl: 'PD', val: pdN, col: sbHc ? '#00ff66' : '#10b981' },
+              { x: 172, w: 140, lbl: 'CC0', val: cc0N, col: sbHc ? '#00ffff' : '#2e7d63' },
+              { x: 326, w: 140, lbl: 'CC BY', val: ccbyN, col: sbHc ? '#ff80ff' : '#b45309' },
+              { x: 480, w: 142, lbl: 'Palette', val: selectedItems.length + '/' + paletteTarget, col: sbHc ? '#ffff00' : '#d97706' }
+            ].map(function (b) {
+              return h('g', { key: b.lbl },
+                h('rect', { x: b.x, y: 14, width: b.w, height: 46, rx: 8, fill: sbHc ? '#0a0a0a' : '#eef4f0', stroke: b.col, strokeWidth: 1.5 }),
+                h('text', { x: b.x + 12, y: 34, fill: sbHc ? '#ffff00' : '#183b32', fontSize: 11, fontWeight: 800 }, b.lbl),
+                h('text', { x: b.x + b.w - 12, y: 49, textAnchor: 'end', fill: sbHc ? '#ffffff' : '#183b32', fontSize: 13, fontWeight: 900 }, String(b.val))
+              );
+            })
+          );
+          var sbModel = {
+            sig: [pdN, cc0N, ccbyN, selectedItems.length, paletteTarget, sbHc ? 1 : 0].join('|'),
+            hc: sbHc, pd: pdN, cc0: cc0N, ccby: ccbyN, pal: selectedItems.length, target: paletteTarget
+          };
+          var sbCap = '3D archival rights ledger comparing Public Domain, CC0, CC BY results and Palette fill target (drag to orbit).';
+          var sbLeg = [
+            { color: sbHc ? '#00ff66' : '#10b981', label: __alloT('stem.sourcebook.study_leg_pd', 'Public Domain (PD)') },
+            { color: sbHc ? '#00ffff' : '#2e7d63', label: __alloT('stem.sourcebook.study_leg_cc0', 'CC0') },
+            { color: sbHc ? '#ff80ff' : '#b45309', label: __alloT('stem.sourcebook.study_leg_ccby', 'CC BY') },
+            { color: sbHc ? '#ffff00' : '#f59e0b', label: __alloT('stem.sourcebook.study_leg_pal', 'Palette target') }
+          ];
+          return h('div', { className: 'sb-no-print mb-4', style: { display: 'block', width: '100%', minWidth: 0 } },
+            h(window.StemLab.StudyStage, {
+              React: React, t: __alloT, name: 'sourcebook', compareColumns: 420,
+              cfg: SB_LEDGER_STUDY_CFG, height: 'clamp(220px,28vw,310px)', contrast: sbHc,
+              editorLabel: __alloT('stem.sourcebook.study_2d', '2D ledger'),
+              title: __alloT('stem.sourcebook.study_views', 'Rights ledger views'),
+              views: [
+                { label: __alloT('stem.sourcebook.study_3d', '3D rights deck'), description: sbCap, caption: sbCap, legend: sbLeg, model: sbModel },
+                { label: __alloT('stem.sourcebook.study_compare', 'Compare'), paired: true, description: sbCap, caption: sbCap, legend: sbLeg, model: sbModel }
+              ]
+            }, sb2d));
+        })(),
         h('nav', { className: 'sb-no-print mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4', 'aria-label': __alloT('stem.sourcebook.workflow', 'Sourcebook workflow'), 'data-sourcebook-workflow': 'true' },
           [['find', __alloT('stem.sourcebook.step_find', '1. Find')], ['compare', __alloT('stem.sourcebook.step_compare', '2. Compare')], ['prepare', __alloT('stem.sourcebook.step_prepare', '3. Prepare')], ['export', __alloT('stem.sourcebook.step_export', '4. Export')]].map(function (step) {
             return h('button', { key: step[0], type: 'button', onClick: function () { workflowStep(step[0]); },
@@ -10994,7 +11090,7 @@
               h('select', { value: paletteTarget, onChange: function (event) { changePaletteTarget(event.target.value); }, className: 'rounded-lg border border-[#c2d0ca] bg-[#f7f9f7] px-2 py-1.5 text-xs font-black', title: __alloT('stem.sourcebook.number_of_recommended_assets', 'Number of recommended assets') }, [4, 6, 8, 12].map(function (value) { return h('option', { key: value, value: value }, value); }))
             ),
             h('label', { className: 'inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#a9bbb4] bg-white px-3 text-xs font-black text-[#38564d]' },
-              h('input', { type: 'checkbox', checked: autoCurate, onChange: function (event) { var checked = !!event.target.checked; setAutoCurate(checked); patch({ autoCurate: checked }); }, className: 'h-4 w-4 accent-[#183b32]' }),
+              h('input', { type: 'checkbox', checked: autoCurate, onChange: function (event) { var checked = !!event.target.checked; setAutoCurate(checked); patch({ autoCurate: checked }); }, className: 'h-6 w-6 shrink-0 accent-[#183b32]' }),
               __alloT('stem.sourcebook.save_picks_to_palette', 'Save picks to palette')
             ),
             h('button', { type: 'submit', className: 'min-h-[48px] px-6 rounded-xl bg-[#183b32] text-white text-sm font-black shadow-md hover:bg-[#245447]' }, autoCurate ? __alloTf('stem.sourcebook.find_and_save_count', 'Find & save {count}', { count: paletteTarget }) : __alloT('stem.sourcebook.search_verified_visuals', 'Search verified visuals'))
@@ -11174,7 +11270,7 @@
         },
           h('details', { 'data-sourcebook-coverage-details': 'true' },
             h('summary', { className: 'cursor-pointer px-4 py-3 text-sm font-black text-[#183b32]', style: { listStylePosition: 'inside' } },
-              h('span', { id: 'sourcebook-coverage-guide-title', role: 'heading', 'aria-level': 3 }, __alloT('stem.sourcebook.choose_the_most_useful_next_collection', 'Choose the most useful next collection')),
+              h('span', { id: 'sourcebook-coverage-guide-title', role: 'heading', 'aria-level': 2 }, __alloT('stem.sourcebook.choose_the_most_useful_next_collection', 'Choose the most useful next collection')),
               ' · ',
               h('span', { className: 'rounded-full border border-[#b8d7ca] bg-white px-2 py-0.5 text-[0.625rem] font-black uppercase tracking-[.08em] text-[#31584c]' }, kind === 'All' ? __alloT('stem.sourcebook.coverage_balanced', 'Balanced coverage') : __alloTf('stem.sourcebook.coverage_kind_route', '{kind} route', { kind: kindLabel(kind) }))
             ),
@@ -11253,7 +11349,7 @@
                 h('p', { className: 'mt-1 text-[0.625rem] font-bold text-[#62766e]' }, __alloT('stem.sourcebook.changing_this_starts_a_new_collection_', 'Changing this starts a new collection search.'))
               ),
               h('label', { className: 'inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#c2d0ca] bg-[#eef4f0] px-3 text-[0.6875rem] font-black text-[#31584c]', title: capability.visionAi ? __alloT('stem.sourcebook.title_visual_ai_available', 'Let Gemini compare a temporary contact sheet of rights-verified thumbnails') : __alloT('stem.sourcebook.title_visual_ai_not_connected', 'Visual AI is not connected. Sourcebook still searches and ranks rights-verified catalog metadata.') },
-                h('input', { type: 'checkbox', checked: visualReview && capability.visionAi, disabled: !capability.visionAi, onChange: function (event) { var checked = !!event.target.checked; setVisualReview(checked); patch({ visualReview: checked }); }, className: 'h-4 w-4 accent-[#183b32]' }),
+                h('input', { type: 'checkbox', checked: visualReview && capability.visionAi, disabled: !capability.visionAi, onChange: function (event) { var checked = !!event.target.checked; setVisualReview(checked); patch({ visualReview: checked }); }, className: 'h-6 w-6 shrink-0 accent-[#183b32]' }),
                 capability.visionAi ? __alloT('stem.sourcebook.visual_ai_review', 'Visual AI review') : __alloT('stem.sourcebook.visual_ai_unavailable', 'Visual AI unavailable · metadata ranking active')
               )
             ),
@@ -11299,7 +11395,7 @@
                 }, __alloT('stem.sourcebook.clear_local_filters', 'Clear local filters'))
               ),
               h('div', { className: 'mt-3 space-y-3' },
-                h('div', { className: 'rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
+                h('div', { className: 'min-w-0 rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
                   h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.12em] text-[#536c63]' }, __alloT('stem.sourcebook.collection', 'Collection')),
                   h('div', { className: 'mt-1.5 flex gap-2 overflow-x-auto pb-1', role: 'group', 'aria-label': __alloT('stem.sourcebook.filter_loaded_results_by_collection', 'Filter loaded results by collection') },
                     h('button', {
@@ -11319,7 +11415,7 @@
                     })
                   )
                 ),
-                loadedKindCoverageList.length > 0 && h('div', { className: 'rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
+                loadedKindCoverageList.length > 0 && h('div', { className: 'min-w-0 rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
                   h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.12em] text-[#536c63]' }, __alloT('stem.sourcebook.visual_type', 'Visual type')),
                   h('div', { className: 'mt-1.5 flex gap-2 overflow-x-auto pb-1', role: 'group', 'aria-label': __alloT('stem.sourcebook.filter_loaded_results_by_visual_type', 'Filter loaded results by visual type') },
                     h('button', {
@@ -11339,7 +11435,7 @@
                     })
                   )
                 ),
-                loadedRightsCoverageList.length > 0 && h('div', { className: 'rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
+                loadedRightsCoverageList.length > 0 && h('div', { className: 'min-w-0 rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
                   h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.12em] text-[#536c63]' }, __alloT('stem.sourcebook.reuse_status', 'Reuse status')),
                   h('div', { className: 'mt-1.5 flex gap-2 overflow-x-auto pb-1', role: 'group', 'aria-label': __alloT('stem.sourcebook.filter_loaded_results_by_reuse_status', 'Filter loaded results by reuse status') },
                     h('button', {
@@ -11361,7 +11457,7 @@
                 )
               ),
               (loadedEraCoverageList.length > 1 || loadedCreatorCoverageList.length > 0 || loadedMediumCoverageList.length > 0) && h('div', { className: 'mt-2 grid gap-2 sm:grid-cols-2', 'data-sourcebook-art-facets': 'true' },
-                loadedMediumCoverageList.length > 0 && h('div', { className: 'rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5 sm:col-span-2' },
+                loadedMediumCoverageList.length > 0 && h('div', { className: 'min-w-0 rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5 sm:col-span-2' },
                   h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.12em] text-[#536c63]' }, __alloT('stem.sourcebook.medium_facet', 'Medium (from catalog records)')),
                   h('div', { className: 'mt-1.5 flex gap-2 overflow-x-auto pb-1', role: 'group', 'aria-label': __alloT('stem.sourcebook.filter_loaded_results_by_medium', 'Filter loaded results by medium') },
                     h('button', {
@@ -11382,7 +11478,7 @@
                   ),
                   h('p', { className: 'mt-1 text-[0.625rem] font-bold text-[#5b6d65]' }, __alloT('stem.sourcebook.medium_facet_note', 'Only records whose catalog lists a medium or technique appear here; Commons and Openverse records carry none.'))
                 ),
-                loadedEraCoverageList.length > 1 && h('div', { className: 'rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
+                loadedEraCoverageList.length > 1 && h('div', { className: 'min-w-0 rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
                   h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.12em] text-[#536c63]' }, __alloT('stem.sourcebook.century', 'Century')),
                   h('div', { className: 'mt-1.5 flex gap-2 overflow-x-auto pb-1', role: 'group', 'aria-label': __alloT('stem.sourcebook.filter_loaded_results_by_century', 'Filter loaded results by century') },
                     h('button', {
@@ -11402,7 +11498,7 @@
                     })
                   )
                 ),
-                loadedCreatorCoverageList.length > 0 && h('div', { className: 'rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
+                loadedCreatorCoverageList.length > 0 && h('div', { className: 'min-w-0 rounded-xl border border-[#c4d5ce] bg-white/80 p-2.5' },
                   h('p', { className: 'text-[0.625rem] font-black uppercase tracking-[.12em] text-[#536c63]' }, __alloT('stem.sourcebook.artist', 'Artist or maker')),
                   h('div', { className: 'mt-1.5 flex gap-2 overflow-x-auto pb-1', role: 'group', 'aria-label': __alloT('stem.sourcebook.filter_loaded_results_by_artist', 'Filter loaded results by artist or maker') },
                     h('button', {
