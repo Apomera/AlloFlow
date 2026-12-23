@@ -13,6 +13,9 @@ const bank = require('../packets_pathway_bank.js');
 const engine = require('../packets_pathway_engine.js');
 const deepBanks = require('../packets_pathway_deep_banks.js');
 const expandedModes = require('../packets_pathway_expanded_modes.js');
+const powerUp = require('../packets_pathway_powerup.js');
+const miniBooks = require('../packets_pathway_minibooks.js');
+const soundWall = require('../packets_pathway_soundwall.js');
 const generators = require('../packets_pathway_generators.js');
 const morphBank = require('../packets_morphology_bank.js');
 const grammarBank = require('../packets_grammar_bank.js');
@@ -43,6 +46,9 @@ describe('Guided Reading Pathway — static HTML, CSS, and JS hygiene', () => {
     'packets_pathway_bank.js',
     'packets_pathway_deep_banks.js',
     'packets_pathway_expanded_modes.js',
+    'packets_pathway_powerup.js',
+    'packets_pathway_minibooks.js',
+    'packets_pathway_soundwall.js',
     'packets_pathway_generators.js',
     'packets_pathway_engine.js',
     'packet_pathway_builder.js',
@@ -65,14 +71,14 @@ describe('Guided Reading Pathway — static HTML, CSS, and JS hygiene', () => {
     expect(cssSrc).not.toContain('AlloFlow Packets');
     for (const f of jsFiles) expect(read(f), f).not.toContain('AlloFlow Packets');
 
-    // Exact file count = 22 (1 html + 1 icon + 2 css + 18 scripts)
+    // Exact file count = 25 (1 html + 1 icon + 2 css + 21 scripts)
     const icons = [...doc.querySelectorAll('link[rel="icon"]')];
     const styles = [...doc.querySelectorAll('link[rel="stylesheet"]')];
     const scripts = [...doc.querySelectorAll('script[src]')];
-    expect(1 + icons.length + styles.length + scripts.length).toBe(22);
+    expect(1 + icons.length + styles.length + scripts.length).toBe(25);
     const proof = doc.querySelector('details.proof');
     expect(proof && !proof.hasAttribute('open')).toBe(true);
-    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('twenty-two');
+    expect(doc.getElementById('file-count')?.textContent.trim()).toBe('twenty-five');
 
     // Every local href/src resolves on disk
     for (const node of doc.querySelectorAll('[href], [src]')) {
@@ -560,7 +566,7 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
       expect(caps.length, 'capstone step ' + s).toBeGreaterThanOrEqual(1);
       totalCapstones += caps.length;
     }
-    expect(totalTactile).toBe(70);
+    expect(totalTactile).toBe(100);
     expect(totalCapstones).toBe(28);
 
     // 3. Real Grammar Bank & Comprehension Passage adapters
@@ -650,7 +656,7 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
     }
     dom.window.document.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
     const doc = dom.window.document;
-    expect(doc.querySelectorAll('#pw-step-units [data-step-unit]').length).toBe(4);
+    expect(doc.querySelectorAll('#pw-step-units [data-step-unit]').length).toBe(5);
     doc.getElementById('pw-toggle-untimed').click();
     expect(doc.getElementById('pw-toggle-untimed').getAttribute('aria-pressed')).toBe('true');
     doc.getElementById('pw-open-capstone').click();
@@ -742,6 +748,7 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
       'packets_pathway_bank.js',
       'packets_pathway_deep_banks.js',
       'packets_pathway_expanded_modes.js',
+      'packets_pathway_powerup.js',
       'packets_pathway_generators.js',
       'packets_pathway_engine.js',
       'packets_district_sync.js',
@@ -752,7 +759,9 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
     }
     const doc = dom.window.document;
     doc.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
-    expect(doc.querySelectorAll('#pw-heatmap-grid [data-hm-step]').length).toBe(10);
+    expect(doc.querySelectorAll('#pw-heatmap-grid [data-hm-step]').length).toBe(16);
+    expect(doc.querySelector('#pw-world-scene svg')).toBeTruthy();
+    expect(doc.querySelectorAll('#pw-step-units [data-step-unit]').length).toBe(5);
     doc.getElementById('pw-print-cert').click();
     expect(doc.querySelector('[data-print-kind="certificate"]')).toBeTruthy();
     doc.getElementById('pw-print-family').click();
@@ -765,5 +774,171 @@ describe('Guided Reading Pathway — bank & adaptive engine (Waves 2A-2C)', () =
     expect(payload.items.some((it) => it.source === 'deep_fluency')).toBe(true);
     expect(payload.items.some((it) => it.source === 'deep_vocab')).toBe(true);
     expect(payload.capstones.length).toBe(3);
+  });
+
+  it('V2 Leaps 1-5: PowerUp Steps 11-16, 5-Unit Mastery Gates + SVG Worlds, Audio-First K-1, Chromebook Roster Kiosk, and 1-Min Oral WCPM Check', () => {
+    // 1. PowerUp Steps 11-16 milestones, built-in items, multi-bank adapter, and 6 evidence-click capstones
+    expect(powerUp.POWERUP_MILESTONES).toHaveLength(6);
+    expect(powerUp.POWERUP_ITEMS).toHaveLength(36);
+    expect(engine.getAllMilestones(bank)).toHaveLength(16);
+    for (let s = 11; s <= 16; s += 1) {
+      const puItems = powerUp.generatePowerUpItemsForStep(s, { morphBank, grammarBank, compBank, seed: 'TestReader' });
+      expect(puItems.length, 'PowerUp step ' + s).toBeGreaterThanOrEqual(20);
+      const cap = generators.getCapstoneForStep(s, 0);
+      expect(cap, 'PowerUp capstone step ' + s).toBeTruthy();
+      expect(cap.questions.some((q) => q.kind === 'evidence_click')).toBe(true);
+    }
+    const puText = JSON.stringify({ m: powerUp.POWERUP_MILESTONES, items: powerUp.POWERUP_ITEMS, caps: powerUp.POWERUP_CAPSTONES });
+    expect(puText).not.toMatch(BRITISH);
+    expect(puText).not.toMatch(PROMISES);
+
+    // 2. Strict 5-Unit Mastery Gate: holds advancement until all 4 strand units + Unit 5 Story Check complete
+    const gated = engine.createProfile({ learnerCode: 'CedarHawk8', startStep: 3, strictUnitGates: true });
+    const step3Items = bank.getItemsForStep(3);
+    step3Items.forEach((it) => {
+      const br = engine.createBranchState(it, 0);
+      engine.recordOutcome(gated, it, engine.submitBranchChoice(br, it, it.answer));
+    });
+    // Without capstone completed, Unit 5 is incomplete -> still on Step 3!
+    const uBefore = engine.getStepUnits(gated, 3);
+    expect(uBefore.totalUnits).toBe(5);
+    expect(uBefore.units.find((u) => u.strand === 'capstone').done).toBe(false);
+    expect(gated.currentStep).toBe(3);
+    // Complete capstone + all 4 required strands
+    engine.recordCapstoneComplete(gated, 3, 2, 2);
+    gated.strandStepMastery[3] = { phonics: 2, fluency: 2, vocabulary: 2, comprehension: 2 };
+    expect(engine.getStepUnits(gated, 3).allUnitsComplete).toBe(true);
+
+    // 3. Zero-Reading Audio-First K-1 preference selects picture_sound_match first on Step 1
+    const k1Prof = engine.createProfile({ learnerCode: 'MapleCub1', startStep: 1 });
+    const picItem = engine.selectNextItem(k1Prof, {
+      step: 1,
+      preferPictureFirst: true,
+      extraItems: expandedModes.PICTURE_SOUND_ITEMS,
+    });
+    expect(picItem.itemType).toBe('picture_sound_match');
+
+    // 4. Embedded 1-Minute Oral Reading Fluency WCPM calculation + export into take-home result
+    const oralRec = engine.recordOralReadingCheck(gated, {
+      step: 3,
+      passageTitle: 'Sam at the Pond',
+      wordsRead: 95,
+      errors: 3,
+      seconds: 60,
+    });
+    expect(oralRec.wcpm).toBe(92);
+    expect(oralRec.accuracyPct).toBe(97);
+    const resObj = engine.buildTakeHomeResult(gated);
+    const oralExport = resObj.items.find((it) => it.activity === 'pathway_oral_wcpm');
+    expect(oralExport).toBeTruthy();
+    expect(oralExport.wcpm).toBe(92);
+    expect(oralExport.accuracy_pct).toBe(97);
+
+    // 5. JSDOM: Chromebook #roster= Kiosk Picker, Step 12 PowerUp auto-cards skin, and 1-Min Read-Aloud Check UI
+    const dom = new JSDOM(read('packets-pathway.html'), {
+      runScripts: 'outside-only',
+      url: 'https://packets.test/packets-pathway.html#roster=RiverFox4:4,PowerReader12:12',
+    });
+    for (const s of [
+      'packets-page.js', 'word_sounds_take_home_loader.js', 'packets_results_reader.js',
+      'packets_handoff.js', 'packets_station_bilingual.js', 'packets_l1_phonology.js',
+      'word_sounds_wordlist_en.js', 'packets_morphology_bank.js', 'packets_grammar_bank.js',
+      'packets_comp_passages.js', 'packets_pathway_bank.js', 'packets_pathway_deep_banks.js',
+      'packets_pathway_expanded_modes.js', 'packets_pathway_powerup.js', 'packets_pathway_generators.js',
+      'packets_pathway_engine.js', 'packets_district_sync.js', 'packet_pathway_builder.js', 'packets-pathway.js',
+    ]) {
+      dom.window.eval(read(s));
+    }
+    const doc = dom.window.document;
+    doc.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+    // Kiosk picker shows both tiles!
+    expect(doc.getElementById('pw-roster-kiosk').hidden).toBe(false);
+    expect(doc.querySelectorAll('[data-kiosk-code]').length).toBe(2);
+    // Tap PowerReader12 (Step 12) -> jumps to Step 12 PowerUp, auto-switches to Cards skin, hides kiosk
+    doc.querySelector('[data-kiosk-code="PowerReader12"]').click();
+    expect(doc.getElementById('pw-roster-kiosk').hidden).toBe(true);
+    expect(doc.getElementById('pw-stage-heading').textContent).toContain('Step 12');
+    expect(doc.getElementById('pw-skin-cards').getAttribute('aria-pressed')).toBe('true');
+
+    // Open embedded 1-Minute Read-Aloud Check, mark 1 misread word, save WCPM!
+    doc.getElementById('pw-open-oral-check').click();
+    const oralWords = doc.querySelectorAll('[data-oral-word-idx]');
+    expect(oralWords.length).toBeGreaterThanOrEqual(15);
+    oralWords[0].click();
+    expect(doc.querySelector('[data-oral-word-idx="0"]').classList.contains('is-error')).toBe(true);
+    doc.getElementById('pw-oral-save').click();
+    expect(doc.getElementById('pw-feedback').textContent).toContain('WCPM');
+    dom.window.close();
+  });
+
+  it('Wave 10: Decodable Mini-Books (16 books), Sound Wall (34 articulation cards), Orthographic Dictation (#8), and PowerUp Clause Assembly (#9)', () => {
+    // 1. 16 Mini-Books (4 pages each = 64 interactive pages), 30 Dictation items, 18 Clause Assembly items, 34 Sound Wall cards
+    expect(Object.keys(miniBooks.MINI_BOOKS)).toHaveLength(16);
+    for (let s = 1; s <= 16; s += 1) {
+      const bk = miniBooks.getMiniBook(s);
+      expect(bk.pages).toHaveLength(4);
+    }
+    expect(miniBooks.DICTATION_ITEMS).toHaveLength(30);
+    expect(miniBooks.CLAUSE_ASSEMBLY_ITEMS).toHaveLength(18);
+    expect(soundWall.SOUND_CARDS).toHaveLength(34);
+    expect(soundWall.getCardsForL1('es').length).toBeGreaterThanOrEqual(8);
+
+    // Copy hygiene across Mini-Books & Sound Wall
+    const w10Text = JSON.stringify({ b: miniBooks.MINI_BOOKS, d: miniBooks.DICTATION_ITEMS, c: miniBooks.CLAUSE_ASSEMBLY_ITEMS, sw: soundWall.SOUND_CARDS });
+    expect(w10Text).not.toMatch(BRITISH);
+    expect(w10Text).not.toMatch(PROMISES);
+
+    // Every Sound Wall card phonemeKey maps to real audio_bank/phonemes.json
+    const phonemesJson = JSON.parse(read('audio_bank/phonemes.json'));
+    for (const card of soundWall.SOUND_CARDS) {
+      expect(phonemesJson[card.phonemeKey], 'soundwall phoneme:' + card.phonemeKey).toContain('data:audio/');
+    }
+
+    // 2. Engine scoring for Tactile Mode #8 (audio_dictation_spell) & Tactile Mode #9 (clause_assemble)
+    const dItem = miniBooks.DICTATION_ITEMS[0];
+    const brD = engine.createBranchState(dItem, 0);
+    expect(engine.submitBranchChoice(brD, dItem, { tileValues: dItem.graphemes }).outcome).toBe('mastered');
+    const brDMiss = engine.createBranchState(dItem, 0);
+    expect(engine.submitBranchChoice(brDMiss, dItem, { tileValues: ['x', 'x', 'x'] }).phase).toBe('guided');
+
+    const cItem = miniBooks.CLAUSE_ASSEMBLY_ITEMS[0];
+    const brC = engine.createBranchState(cItem, 0);
+    expect(engine.submitBranchChoice(brC, cItem, { chunks: cItem.expectedChunks }).outcome).toBe('mastered');
+
+    // 3. JSDOM: Open Interactive Mini-Book, flip page, open Printable 4-Page Mini-Book, and open Sound Wall with Spanish L1 filter
+    const dom = new JSDOM(read('packets-pathway.html'), {
+      runScripts: 'outside-only',
+      url: 'https://packets.test/packets-pathway.html#step=4&student=HarborFox5&print=cert',
+    });
+    for (const s of [
+      'packets-page.js', 'word_sounds_take_home_loader.js', 'packets_results_reader.js',
+      'packets_handoff.js', 'packets_station_bilingual.js', 'packets_l1_phonology.js',
+      'word_sounds_wordlist_en.js', 'packets_morphology_bank.js', 'packets_grammar_bank.js',
+      'packets_comp_passages.js', 'packets_pathway_bank.js', 'packets_pathway_deep_banks.js',
+      'packets_pathway_expanded_modes.js', 'packets_pathway_powerup.js', 'packets_pathway_minibooks.js',
+      'packets_pathway_soundwall.js', 'packets_pathway_generators.js', 'packets_pathway_engine.js',
+      'packets_district_sync.js', 'packet_pathway_builder.js', 'packets-pathway.js',
+    ]) {
+      dom.window.eval(read(s));
+    }
+    const doc = dom.window.document;
+    doc.dispatchEvent(new dom.window.Event('DOMContentLoaded'));
+
+    // Deep-link #print=cert immediately renders Milestone Certificate preview!
+    expect(doc.querySelector('[data-print-kind="certificate"]')).toBeTruthy();
+
+    // Click Read Mini-Book -> renders Step 4 Decodable Mini-Book with clickable words & SVG art
+    doc.getElementById('pw-open-minibook').click();
+    expect(doc.querySelector('[data-minibook-step="4"] svg.pw-book-svg')).toBeTruthy();
+    expect(doc.querySelectorAll('.pw-book-word').length).toBeGreaterThanOrEqual(6);
+    doc.getElementById('pw-print-minibook').click();
+    expect(doc.querySelectorAll('.pw-minibook-print-page').length).toBe(4);
+
+    // Click Sound Wall -> renders 34 articulation cards with pure-DOM SVGs
+    doc.getElementById('pw-open-soundwall').click();
+    expect(doc.getElementById('pw-soundwall-drawer').hidden).toBe(false);
+    expect(doc.querySelectorAll('[data-sw-card]').length).toBe(34);
+    expect(doc.querySelectorAll('.pw-sw-svg').length).toBe(34);
+    dom.window.close();
   });
 });

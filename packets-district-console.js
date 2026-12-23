@@ -252,6 +252,10 @@
         if (btn) btn.setAttribute('aria-selected', t === tabName ? 'true' : 'false');
         if (panel) panel.hidden = t !== tabName;
       });
+      var pulseBar = $('dc-pulse-bar');
+      if (pulseBar && state.dataset) {
+        pulseBar.hidden = tabName !== 'class';
+      }
     }
 
     function svgEl(tag, attrs, text) {
@@ -268,21 +272,47 @@
       if (!host || typeof document.createElementNS !== 'function') return;
       clear(host);
       var maxVal = 1;
-      for (var i = 1; i <= 10; i += 1) {
+      for (var i = 1; i <= 16; i += 1) {
         maxVal = Math.max(maxVal, Number((dist && dist[i]) || 0));
       }
-      var svg = svgEl('svg', { viewBox: '0 0 760 150', class: 'dc-svg-chart', role: 'img', 'aria-label': 'Students across Steps 1 to 10' });
-      svg.appendChild(svgEl('line', { x1: 16, y1: 118, x2: 744, y2: 118, stroke: '#cbd5e1', 'stroke-width': 2 }));
-      for (var s = 1; s <= 10; s += 1) {
+      var svg = svgEl('svg', { viewBox: '0 0 800 154', class: 'dc-svg-chart', role: 'img', 'aria-label': 'Students across Steps 1 to 16' });
+      svg.appendChild(svgEl('line', { x1: 14, y1: 118, x2: 786, y2: 118, stroke: '#cbd5e1', 'stroke-width': 2 }));
+      for (var s = 1; s <= 16; s += 1) {
         var val = Number((dist && dist[s]) || 0);
         var h = val > 0 ? Math.max(12, Math.round((val / maxVal) * 86)) : 5;
-        var x = 24 + (s - 1) * 72;
+        var x = 18 + (s - 1) * 48;
         var y = 118 - h;
-        svg.appendChild(svgEl('rect', { x: x, y: y, width: 48, height: h, rx: 6, fill: val > 0 ? '#3730a3' : '#e2e8f0' }));
-        svg.appendChild(svgEl('text', { x: x + 24, y: y - 6, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 'bold', fill: '#0f172a' }, String(val)));
-        svg.appendChild(svgEl('text', { x: x + 24, y: 138, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': '600', fill: '#475569' }, 'Step ' + s));
+        var barFill = val > 0 ? (s <= 10 ? '#3730a3' : '#059669') : '#e2e8f0';
+        svg.appendChild(svgEl('rect', { x: x, y: y, width: 34, height: h, rx: 5, fill: barFill }));
+        svg.appendChild(svgEl('text', { x: x + 17, y: y - 5, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 'bold', fill: '#0f172a' }, String(val)));
+        svg.appendChild(svgEl('text', { x: x + 17, y: 138, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': '600', fill: s <= 10 ? '#475569' : '#065f46' }, 'S' + s));
       }
       host.appendChild(svg);
+    }
+
+    function buildQrSvg(text) {
+      var qrApi = root && root.AlloPacketQrCrypto;
+      if (!qrApi || typeof qrApi.qrMatrix !== 'function' || typeof document.createElementNS !== 'function') return null;
+      try {
+        var m = qrApi.qrMatrix(String(text || ''));
+        if (!m || !m.size || !m.modules) return null;
+        var pad = 4;
+        var full = m.size + pad * 2;
+        var svg = svgEl('svg', { viewBox: '0 0 ' + full + ' ' + full, class: 'dc-qr-svg', role: 'img', 'aria-label': 'Scannable student launch QR code' });
+        svg.appendChild(svgEl('rect', { x: 0, y: 0, width: full, height: full, fill: '#ffffff' }));
+        var dParts = [];
+        for (var r = 0; r < m.size; r += 1) {
+          for (var c = 0; c < m.size; c += 1) {
+            if (m.modules[r * m.size + c]) {
+              dParts.push('M' + (c + pad) + ' ' + (r + pad) + 'h1v1h-1z');
+            }
+          }
+        }
+        svg.appendChild(svgEl('path', { d: dParts.join(''), fill: '#0f172a' }));
+        return svg;
+      } catch (_) {
+        return null;
+      }
     }
 
     function buildSparklineSvg(series, goalMin) {
@@ -362,10 +392,10 @@
       var stepRow = el('div', 'dc-actions');
       var stepSel = el('select');
       stepSel.setAttribute('aria-label', 'Set Pathway step');
-      for (var i = 1; i <= 10; i += 1) {
-        var o = el('option', '', 'Step ' + i);
-        o.value = String(i);
-        if (i === Number(st.currentStep)) o.selected = true;
+      for (var stp = 1; stp <= 16; stp += 1) {
+        var o = el('option', '', stp >= 11 ? ('Step ' + stp + ' (PowerUp)') : ('Step ' + stp));
+        o.value = String(stp);
+        if (stp === Number(st.currentStep)) o.selected = true;
         stepSel.appendChild(o);
       }
       var stepBtn = el('button', 'dc-btn dc-btn-primary', 'Update Step');
@@ -403,6 +433,12 @@
       var pwA = el('a', 'dc-btn dc-btn-primary', 'Launch Student Pathway (Step ' + st.currentStep + ')');
       pwA.href = 'packets-pathway.html#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code);
       actions.appendChild(pwA);
+      var certA = el('a', 'dc-btn', 'Print Milestone Certificate');
+      certA.href = 'packets-pathway.html#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code) + '&print=cert';
+      actions.appendChild(certA);
+      var famA = el('a', 'dc-btn', 'Print Bilingual Family Note');
+      famA.href = 'packets-pathway.html#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code) + '&print=family';
+      actions.appendChild(famA);
       var oralA = el('a', 'dc-btn', '1-Min Oral Reading Check');
       oralA.href = 'packets-literacy-cbm.html';
       actions.appendChild(oralA);
@@ -505,6 +541,7 @@
         badgeTd.appendChild(el('span', bCls, bLbl));
         tr.appendChild(badgeTd);
         tr.appendChild(el('td', '', st.firstTryPct != null ? (st.firstTryPct + '%') : '—'));
+        tr.appendChild(el('td', '', st.latestWcpm != null ? (st.latestWcpm + ' WCPM' + (st.latestOralAccuracy != null ? (' (' + st.latestOralAccuracy + '%)') : '')) : '—'));
         tr.appendChild(el('td', '', st.needsTeacherAlerts && st.needsTeacherAlerts.length ? st.needsTeacherAlerts.map(function (a) { return 'Step ' + a.step + ' — ' + (a.skillName || ''); }).join('; ') : 'None'));
 
         var actTd = el('td', 'dc-no-print');
@@ -532,9 +569,9 @@
       clear(tbody);
       if (!schBoard) return;
       renderStepBarChart(chartHost, schBoard.stepDistribution);
-      for (var s = 1; s <= 10; s += 1) {
+      for (var s = 1; s <= 16; s += 1) {
         var cell = el('div', 'dc-step-cell');
-        cell.appendChild(el('span', 'hint', 'Step ' + s));
+        cell.appendChild(el('span', 'hint', s >= 11 ? ('Step ' + s + ' PU') : ('Step ' + s)));
         cell.appendChild(el('strong', '', String((schBoard.stepDistribution && schBoard.stepDistribution[s]) || 0)));
         distHost.appendChild(cell);
       }
@@ -595,6 +632,33 @@
       });
     }
 
+    function renderPulseBar(clsDash, livePulse) {
+      var bar = $('dc-pulse-bar');
+      if (!bar) return;
+      clear(bar);
+      if (!clsDash) {
+        bar.hidden = true;
+        return;
+      }
+      bar.hidden = state.activeTab && state.activeTab !== 'class';
+      var students = clsDash.students || [];
+      var activeNow = livePulse ? livePulse.activeNowCount : students.filter(function (s) { return s.usageStatus !== 'needs_minutes'; }).length;
+      var certsReady = livePulse ? livePulse.certificatesReadyCount : students.filter(function (s) { return Number(s.stepsGained || 0) > 0; }).length;
+      var oralDone = livePulse ? livePulse.oralChecksCount : students.filter(function (s) { return s.latestWcpm != null; }).length;
+      var alertsN = (clsDash.skillGroups || []).length;
+      bar.appendChild(el('strong', '', 'Classroom Pulse:'));
+      bar.appendChild(el('span', 'dc-pulse-chip', 'Active: ' + activeNow));
+      bar.appendChild(el('span', 'dc-pulse-chip', '5-Min DI Waiting: ' + alertsN));
+      bar.appendChild(el('span', 'dc-pulse-chip', 'Certificates Ready: ' + certsReady));
+      bar.appendChild(el('span', 'dc-pulse-chip', 'Oral WCPM Logged: ' + oralDone));
+      var pulseBtn = el('button', 'dc-btn dc-pulse-toggle', state.pulseTimer ? 'Live Pulse: On (15s)' : 'Live Pulse: Off');
+      pulseBtn.type = 'button';
+      pulseBtn.id = 'dc-toggle-live-pulse';
+      pulseBtn.setAttribute('aria-pressed', state.pulseTimer ? 'true' : 'false');
+      pulseBtn.addEventListener('click', toggleLivePulse);
+      bar.appendChild(pulseBtn);
+    }
+
     function renderDataset(ds) {
       state.dataset = ds;
       var dashSec = $('dc-dashboard');
@@ -616,11 +680,21 @@
       }
 
       var activeCls = ds.classDashboards[state.activeClassId] || null;
+      renderPulseBar(activeCls, state.livePulse || null);
       renderKpis(activeCls, ds.schoolBoard, ds.districtBoard);
       renderClassPanel(activeCls);
       renderSchoolPanel(ds.schoolBoard);
       renderDistrictPanel(ds.districtBoard);
       renderGrowthPanel(ds);
+    }
+
+    function buildStudentLaunchUrl(st) {
+      var rel = 'packets-pathway.html#step=' + st.currentStep + '&student=' + encodeURIComponent(st.code);
+      if (typeof window !== 'undefined' && window.location && /^https?:/.test(window.location.protocol)) {
+        var dir = window.location.href.replace(/[^/]*([?#].*)?$/, '');
+        return dir + rel;
+      }
+      return rel;
     }
 
     function renderCodeCards() {
@@ -630,19 +704,24 @@
       if (!activeCls) return;
       clear(host);
       host.hidden = false;
-      host.appendChild(el('h2', '', 'Printable Student Code Cards — ' + (activeCls.classInfo ? activeCls.classInfo.name : 'Class')));
-      host.appendChild(el('p', 'hint', 'Cut out cards so early readers can launch their own Guided Reading Pathway step without passwords.'));
+      host.appendChild(el('h2', '', 'Printable QR Student Launch Cards — ' + (activeCls.classInfo ? activeCls.classInfo.name : 'Class')));
+      host.appendChild(el('p', 'hint', 'Cut out cards so early readers scan their QR badge on any Chromebook or tablet to open their exact Guided Reading Pathway step without passwords.'));
+      var icons = ['🦊', '🦉', '🐦', '🐻', '🐢', '🐬', '🦋', '🦌', '🐝', '🐋', '🐧', '🦝'];
       var grid = el('div', 'dc-badges-grid');
-      (activeCls.students || []).forEach(function (st) {
+      (activeCls.students || []).forEach(function (st, idx) {
         var card = el('div', 'dc-code-card');
-        card.appendChild(el('strong', '', st.displayAlias || st.code));
-        card.appendChild(el('p', '', 'Code: ' + st.code + ' · Start: Step ' + st.currentStep));
-        card.appendChild(el('p', 'hint', 'packets-pathway.html#step=' + st.currentStep + '&student=' + st.code));
+        card.setAttribute('data-qr-card', st.code);
+        card.appendChild(el('strong', '', icons[idx % icons.length] + ' ' + (st.displayAlias || st.code)));
+        var launchUrl = buildStudentLaunchUrl(st);
+        var qrSvg = buildQrSvg(launchUrl);
+        if (qrSvg) card.appendChild(qrSvg);
+        card.appendChild(el('p', '', 'Code: ' + st.code));
+        card.appendChild(el('p', 'hint', 'Start: Step ' + st.currentStep + (st.currentStep >= 11 ? ' (PowerUp)' : '')));
         grid.appendChild(card);
       });
       host.appendChild(grid);
       var row = el('div', 'dc-actions dc-no-print');
-      var pr = el('button', 'dc-btn dc-btn-primary', 'Print Code Cards');
+      var pr = el('button', 'dc-btn dc-btn-primary', 'Print QR Student Cards');
       pr.type = 'button';
       pr.addEventListener('click', function () { window.print(); });
       var hd = el('button', 'dc-btn', 'Hide Code Cards');
@@ -651,6 +730,16 @@
       row.appendChild(pr);
       row.appendChild(hd);
       host.appendChild(row);
+    }
+
+    function openChromebookKiosk() {
+      if (!state.dataset) return;
+      var activeCls = state.dataset.classDashboards[state.activeClassId];
+      if (!activeCls || !Array.isArray(activeCls.students) || !activeCls.students.length) return;
+      var rosterParam = activeCls.students.map(function (st) {
+        return encodeURIComponent(st.code) + ':' + Number(st.currentStep || 1);
+      }).join(',');
+      window.open('packets-pathway.html#roster=' + rosterParam, '_blank', 'noopener');
     }
 
     function exportConsolidatedCsv() {
@@ -702,8 +791,9 @@
         state.liveMode = true;
         renderDataset({ source: 'live', classes: classes, classDashboards: classDashboards, schoolBoard: schBoard, districtBoard: distBoard });
         if ($('dc-source-fold')) $('dc-source-fold').open = false;
-        if ($('dc-source-summary')) $('dc-source-summary').textContent = 'Connected to ' + (health.districtName || 'District Hub') + ' (' + classes.length + ' classes) — click to change connection';
-        if (status) status.textContent = 'Connected to ' + (health.districtName || 'District Hub') + ' (' + classes.length + ' classes loaded).';
+        var clsWord = classes.length === 1 ? '1 class' : (classes.length + ' classes');
+        if ($('dc-source-summary')) $('dc-source-summary').textContent = 'Connected to ' + (health.districtName || 'District Hub') + ' (' + clsWord + ') — click to change connection';
+        if (status) status.textContent = 'Connected to ' + (health.districtName || 'District Hub') + ' (' + clsWord + ' loaded).';
       } catch (err) {
         if (status) status.textContent = 'Could not connect: ' + ((err && err.message) || 'check URL and district token');
       }
@@ -808,9 +898,114 @@
         e.target.value = '';
       });
     }
+    function toggleLivePulse() {
+      if (state.pulseTimer) {
+        clearInterval(state.pulseTimer);
+        state.pulseTimer = null;
+      } else {
+        var tickPulse = function () {
+          if (!state.liveMode || !syncClient || !syncClient.isConfigured() || !state.activeClassId) return;
+          syncClient.getClassPulse(state.activeClassId).then(function (resp) {
+            if (resp && resp.pulse) {
+              state.livePulse = resp.pulse;
+              var activeCls = state.dataset && state.dataset.classDashboards[state.activeClassId];
+              renderPulseBar(activeCls, resp.pulse);
+            }
+          }).catch(function () {});
+        };
+        tickPulse();
+        state.pulseTimer = setInterval(tickPulse, 15000);
+      }
+      var activeClsNow = state.dataset && state.dataset.classDashboards[state.activeClassId];
+      renderPulseBar(activeClsNow, state.livePulse || null);
+    }
+
+    async function renderMtssPacket() {
+      var host = $('dc-badges-sheet');
+      if (!host || !state.dataset) return;
+      var pkt = null;
+      if (state.liveMode && syncClient && syncClient.isConfigured()) {
+        try {
+          var schId = state.dataset.schoolBoard && state.dataset.schoolBoard.school ? state.dataset.schoolBoard.school.id : '';
+          var resp = await syncClient.getMtssPacket(schId);
+          if (resp && resp.packet) pkt = resp.packet;
+        } catch (_) {}
+      }
+      if (!pkt) {
+        var allSt = [];
+        Object.keys(state.dataset.classDashboards || {}).forEach(function (cid) {
+          ((state.dataset.classDashboards[cid] && state.dataset.classDashboards[cid].students) || []).forEach(function (s) { allSt.push(s); });
+        });
+        var sc = { on_pace: 0, boost_minutes: 0, targeted_5min_di: 0, specialist_checkin: 0 };
+        allSt.forEach(function (s) {
+          var alN = (s.needsTeacherAlerts || []).length;
+          var g = s.supportGroup || (alN >= 2 ? 'specialist_checkin' : (alN === 1 ? 'targeted_5min_di' : (s.usageStatus === 'needs_minutes' ? 'boost_minutes' : 'on_pace')));
+          sc[g] = (sc[g] || 0) + 1;
+        });
+        var oralLogged = allSt.filter(function (s) { return s.latestWcpm != null; });
+        var avgWcpm = oralLogged.length ? Math.round(oralLogged.reduce(function (a, b) { return a + Number(b.latestWcpm || 0); }, 0) / oralLogged.length) : null;
+        pkt = {
+          schoolName: (state.dataset.schoolBoard && state.dataset.schoolBoard.school && state.dataset.schoolBoard.school.name) || 'Building Summary',
+          studentCount: allSt.length,
+          coreCount: allSt.filter(function (s) { return Number(s.currentStep || 1) <= 10; }).length,
+          powerUpCount: allSt.filter(function (s) { return Number(s.currentStep || 1) >= 11; }).length,
+          usageMetPct: (state.dataset.schoolBoard && state.dataset.schoolBoard.usageMetPct) || 0,
+          supportCounts: sc,
+          crossClassDiGroups: (state.dataset.schoolBoard && state.dataset.schoolBoard.topSkillGroups) || [],
+          oralFluencySummary: { loggedCount: oralLogged.length, avgWcpm: avgWcpm },
+          l1EquityNote: 'Review multilingual learners\' home-language transfer notes (3-min contrastive listening) before changing intervention tier.',
+          disclaimer: 'Criterion-referenced MTSS data-team brief — informal instructional monitoring, not a standardized norm or formal diagnosis.',
+        };
+      }
+      clear(host);
+      host.hidden = false;
+      host.setAttribute('data-mtss-packet', '1');
+      host.appendChild(el('h2', '', 'MTSS Literacy Data-Team Brief — ' + pkt.schoolName));
+      var genDate = String(pkt.generatedAt || new Date().toISOString()).slice(0, 10);
+      host.appendChild(el('p', 'hint dc-mtss-meta', 'Generated ' + genDate + ' · Building Scope: ' + pkt.schoolName + ' · ' + pkt.disclaimer));
+
+      var mGrid = el('div', 'dc-mtss-grid');
+      [
+        ['Total Monitored', pkt.studentCount + ' learners (' + pkt.coreCount + ' Core · ' + pkt.powerUpCount + ' PowerUp)'],
+        ['Weekly Goal Met', pkt.usageMetPct + '% of building'],
+        ['Support Grouping', 'On Pace: ' + pkt.supportCounts.on_pace + ' · Boost Weekly Minutes: ' + pkt.supportCounts.boost_minutes + ' · 5-Min DI: ' + pkt.supportCounts.targeted_5min_di + ' · Specialist: ' + pkt.supportCounts.specialist_checkin],
+        ['Oral Fluency (WCPM)', pkt.oralFluencySummary.loggedCount + ' logged' + (pkt.oralFluencySummary.avgWcpm != null ? (' · Avg ' + pkt.oralFluencySummary.avgWcpm + ' WCPM') : '')],
+      ].forEach(function (pair) {
+        var box = el('div', 'dc-kpi');
+        box.appendChild(el('div', 'dc-kpi-label', pair[0]));
+        box.appendChild(el('p', '', pair[1]));
+        mGrid.appendChild(box);
+      });
+      host.appendChild(mGrid);
+      host.appendChild(el('p', 'dc-equity-callout', 'Multilingual Equity Check: ' + pkt.l1EquityNote));
+      if (pkt.crossClassDiGroups && pkt.crossClassDiGroups.length) {
+        host.appendChild(el('h3', '', 'Cross-Classroom 5-Minute DI Priority Groups'));
+        var ul = el('ul');
+        pkt.crossClassDiGroups.forEach(function (g) {
+          ul.appendChild(el('li', '', 'Step ' + g.step + ' (' + g.skillName + ') — ' + g.studentCount + ' learners: ' + (g.students || []).map(function (x) { return x.displayAlias || x.code; }).join(', ')));
+        });
+        host.appendChild(ul);
+      }
+      var row = el('div', 'dc-actions dc-no-print');
+      var pr = el('button', 'dc-btn dc-btn-primary', 'Print MTSS Data-Team Packet');
+      pr.type = 'button';
+      pr.addEventListener('click', function () { window.print(); });
+      var hd = el('button', 'dc-btn', 'Hide Packet');
+      hd.type = 'button';
+      hd.addEventListener('click', function () { host.hidden = true; });
+      row.appendChild(pr);
+      row.appendChild(hd);
+      host.appendChild(row);
+      if (typeof host.scrollIntoView === 'function') {
+        try { host.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+      }
+    }
+
     if ($('dc-export-csv')) $('dc-export-csv').addEventListener('click', exportConsolidatedCsv);
     if ($('dc-export-rti')) $('dc-export-rti').addEventListener('click', handleExportRtiCsv);
+    if ($('dc-print-mtss')) $('dc-print-mtss').addEventListener('click', renderMtssPacket);
     if ($('dc-or-import-btn')) $('dc-or-import-btn').addEventListener('click', handleOneRosterImport);
+    if ($('dc-open-kiosk')) $('dc-open-kiosk').addEventListener('click', openChromebookKiosk);
     if ($('dc-print-badges')) $('dc-print-badges').addEventListener('click', renderCodeCards);
   }
 

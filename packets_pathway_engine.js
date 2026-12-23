@@ -25,6 +25,32 @@
     return null;
   }
 
+  function getPowerUp() {
+    if (root && root.AlloReadingPathwayPowerUp) return root.AlloReadingPathwayPowerUp;
+    if (typeof require === 'function') {
+      try { return require('./packets_pathway_powerup.js'); } catch (_) {}
+    }
+    return null;
+  }
+
+  function getAllMilestones(bank) {
+    var base = (bank && Array.isArray(bank.MILESTONES)) ? bank.MILESTONES.slice() : [];
+    var pu = getPowerUp();
+    if (pu && Array.isArray(pu.POWERUP_MILESTONES)) {
+      pu.POWERUP_MILESTONES.forEach(function (m) { base.push(m); });
+    }
+    return base;
+  }
+
+  function getMilestoneAny(bank, step) {
+    var all = getAllMilestones(bank);
+    var s = Math.round(Number(step) || 1);
+    for (var i = 0; i < all.length; i += 1) {
+      if (all[i].step === s) return all[i];
+    }
+    return bank && typeof bank.getMilestone === 'function' ? bank.getMilestone(Math.min(10, Math.max(1, s))) : null;
+  }
+
   function own(obj, key) {
     return Object.prototype.hasOwnProperty.call(obj, key);
   }
@@ -36,7 +62,8 @@
   }
 
   function clampStep(step, bank) {
-    var maxStep = bank && bank.MILESTONES ? bank.MILESTONES.length : 10;
+    var all = getAllMilestones(bank);
+    var maxStep = all.length || 10;
     var n = Math.round(Number(step) || 1);
     return Math.max(1, Math.min(maxStep, n));
   }
@@ -53,20 +80,21 @@
     var bank = getBank();
     var milestones = {};
     var strands = {};
+    var allMs = getAllMilestones(bank);
+    allMs.forEach(function (m) {
+      milestones[m.step] = {
+        step: m.step,
+        completedIds: [],
+        attempted: 0,
+        firstTryRight: 0,
+        guidedRight: 0,
+        lessonRight: 0,
+        unlocked: m.step === 1,
+        mastered: false,
+        badgeEarnedAt: null,
+      };
+    });
     if (bank) {
-      bank.MILESTONES.forEach(function (m) {
-        milestones[m.step] = {
-          step: m.step,
-          completedIds: [],
-          attempted: 0,
-          firstTryRight: 0,
-          guidedRight: 0,
-          lessonRight: 0,
-          unlocked: m.step === 1,
-          mastered: false,
-          badgeEarnedAt: null,
-        };
-      });
       bank.STRANDS.forEach(function (st) {
         strands[st.id] = {
           id: st.id,
@@ -83,19 +111,22 @@
         if (milestones[s]) milestones[s].unlocked = true;
       }
     }
+    var autoSkin = opts.skin === 'cards' ? 'cards' : (opts.skin === 'cottage' ? 'cottage' : (startStep >= 11 ? 'cards' : 'cottage'));
     return {
       kind: BACKPACK_KIND,
       schemaVersion: SCHEMA_VERSION,
       learnerCode: cleanCode(opts.learnerCode, 'Reader1'),
       currentStep: startStep,
-      skin: opts.skin === 'cards' ? 'cards' : 'cottage',
+      skin: autoSkin,
       homeLanguage: typeof opts.homeLanguage === 'string' && opts.homeLanguage ? opts.homeLanguage.slice(0, 12) : 'en',
       untimedMode: Boolean(opts.untimedMode),
+      strictUnitGates: Boolean(opts.strictUnitGates),
       weeklyGoalMin: Math.max(15, Math.min(120, Number(opts.weeklyGoalMin) || 45)),
       activeMinutes: 0,
       activeSeconds: 0,
       weeklyLog: {},
       capstoneCompletedSteps: [],
+      oralChecks: [],
       strandStepMastery: {},
       skillRetention: {},
       fluencyFastCount: 0,
@@ -434,6 +465,22 @@
       }
       return true;
     }
+    if (iType === 'audio_dictation_spell' && submission && typeof submission === 'object' && Array.isArray(submission.tileValues)) {
+      var expGraph = Array.isArray(item.graphemes) ? item.graphemes : [];
+      if (submission.tileValues.length !== expGraph.length) return false;
+      for (var g = 0; g < expGraph.length; g += 1) {
+        if (String(submission.tileValues[g] || '').toLowerCase() !== String(expGraph[g] || '').toLowerCase()) return false;
+      }
+      return true;
+    }
+    if (iType === 'clause_assemble' && submission && typeof submission === 'object' && Array.isArray(submission.chunks)) {
+      var expCh = Array.isArray(item.expectedChunks) ? item.expectedChunks : [];
+      if (submission.chunks.length !== expCh.length) return false;
+      for (var c = 0; c < expCh.length; c += 1) {
+        if (String(submission.chunks[c] || '').trim() !== String(expCh[c] || '').trim()) return false;
+      }
+      return true;
+    }
     var idx = (submission && typeof submission === 'object' && submission.choiceIndex != null)
       ? Number(submission.choiceIndex)
       : Number(submission);
@@ -690,6 +737,12 @@
     8: ['phonics', 'fluency', 'vocabulary', 'comprehension'],
     9: ['structural', 'fluency', 'vocabulary', 'comprehension'],
     10: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    11: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    12: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    13: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    14: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    15: ['structural', 'fluency', 'vocabulary', 'comprehension'],
+    16: ['structural', 'fluency', 'vocabulary', 'comprehension'],
   };
 
   var STRAND_UNIT_TARGET = 2;
@@ -714,6 +767,55 @@
         done: count >= STRAND_UNIT_TARGET,
       };
     });
+  }
+
+  // True 5-Unit Mastery Model per Step: 4 required strand units + Unit 5 (Connected Story Check Capstone)
+  function getStepUnits(profile, step) {
+    var bank = getBank();
+    var s = clampStep(step || (profile && profile.currentStep) || 1, bank);
+    var strandUnits = getStepStrandChecklist(profile, s);
+    var capDone = Boolean(profile && Array.isArray(profile.capstoneCompletedSteps) && profile.capstoneCompletedSteps.indexOf(s) >= 0);
+    var units = strandUnits.concat([{
+      strand: 'capstone',
+      label: 'Connected Story Check',
+      completed: capDone ? 1 : 0,
+      target: 1,
+      done: capDone,
+    }]);
+    var unitsDone = units.filter(function (u) { return u.done; }).length;
+    return {
+      step: s,
+      units: units,
+      unitsDone: unitsDone,
+      totalUnits: units.length,
+      allUnitsComplete: unitsDone >= units.length,
+    };
+  }
+
+  function recordOralReadingCheck(profile, entry) {
+    if (!profile || !entry) return null;
+    var wordsRead = Math.max(1, Math.round(Number(entry.wordsRead) || 0));
+    var errors = Math.max(0, Math.min(wordsRead, Math.round(Number(entry.errors) || 0)));
+    var seconds = Math.max(5, Math.min(300, Math.round(Number(entry.seconds) || 60)));
+    var wordsCorrect = Math.max(0, wordsRead - errors);
+    var wcpm = Math.round((wordsCorrect / seconds) * 60);
+    var accuracyPct = Math.round((wordsCorrect / wordsRead) * 100);
+    var rec = {
+      step: clampStep(entry.step || profile.currentStep || 1, getBank()),
+      passageTitle: String(entry.passageTitle || 'Connected Passage').slice(0, 100),
+      wordsRead: wordsRead,
+      wordsCorrect: wordsCorrect,
+      errors: errors,
+      seconds: seconds,
+      wcpm: wcpm,
+      accuracyPct: accuracyPct,
+      recordedAt: isoNow(entry.now),
+    };
+    if (!Array.isArray(profile.oralChecks)) profile.oralChecks = [];
+    profile.oralChecks.push(rec);
+    if (profile.oralChecks.length > 50) profile.oralChecks = profile.oralChecks.slice(-50);
+    profile.updatedAt = isoNow(entry.now);
+    return rec;
   }
 
   function scheduleRetention(profile, item, cleanPass, now) {
@@ -872,12 +974,14 @@
     var advanced = false;
     var unlockedSecondary = false;
     if (bank && mState) {
-      var stepItems = bank.getItemsForStep(step);
+      var stepItems = step <= 10 ? bank.getItemsForStep(step) : (getPowerUp() ? getPowerUp().POWERUP_ITEMS.filter(function (x) { return x.step === step; }) : []);
       var ratio = stepItems.length ? (mState.completedIds.length / stepItems.length) : 0;
       var unresolvedOnStep = profile.needsTeacherQueue.filter(function (a) { return a.step === step; }).length;
-      if (ratio >= STEP_MASTERY_THRESHOLD && unresolvedOnStep <= 1 && !mState.mastered) {
+      var unitGateOk = !profile.strictUnitGates || getStepUnits(profile, step).allUnitsComplete;
+      if (ratio >= STEP_MASTERY_THRESHOLD && unresolvedOnStep <= 1 && unitGateOk && !mState.mastered) {
         mState.mastered = true;
         mState.badgeEarnedAt = isoNow();
+        var allMsCount = getAllMilestones(bank).length;
         if (step < bank.MILESTONES.length) {
           var nextStep = step + 1;
           if (profile.milestones[nextStep]) profile.milestones[nextStep].unlocked = true;
@@ -885,8 +989,8 @@
             profile.currentStep = nextStep;
             advanced = true;
           }
-        } else {
-          // Completed Step 10 -> unlock Secondary Reading Tracks!
+        } else if (step === bank.MILESTONES.length) {
+          // Completed Step 10 -> unlock Secondary Reading Tracks AND Step 11 (PowerUp Bridge I)!
           var firstTryRate = mState.attempted ? (mState.firstTryRight / mState.attempted) : 0.7;
           var track = firstTryRate >= 0.85 ? 'advanced' : (firstTryRate >= 0.65 ? 'builder' : 'bridge');
           profile.secondaryHandoff = {
@@ -895,6 +999,14 @@
             unlockedAt: isoNow(),
           };
           unlockedSecondary = true;
+          if (profile.milestones[11]) profile.milestones[11].unlocked = true;
+        } else if (step < allMsCount) {
+          var nextPu = step + 1;
+          if (profile.milestones[nextPu]) profile.milestones[nextPu].unlocked = true;
+          if (profile.currentStep === step) {
+            profile.currentStep = nextPu;
+            advanced = true;
+          }
         }
       }
     }
@@ -974,7 +1086,9 @@
   }
 
   function buildCombinedStepItems(bank, step, extraItems) {
-    var base = bank.getItemsForStep(step);
+    var base = step <= 10
+      ? bank.getItemsForStep(step)
+      : (getPowerUp() ? getPowerUp().POWERUP_ITEMS.filter(function (it) { return it.step === step; }) : []);
     if (!Array.isArray(extraItems) || !extraItems.length) return base;
     var extrasForStep = extraItems.filter(function (it) { return it && it.step === step; });
     if (!extrasForStep.length) return base;
@@ -1049,6 +1163,11 @@
     }
 
     if (eligible.length) {
+      // Zero-Reading Audio-First K-1 preference: surface picture_sound_match items first on Steps 1-2
+      if (opts.preferPictureFirst && step <= 2) {
+        var picFirst = eligible.find(function (it) { return it.itemType === 'picture_sound_match'; });
+        if (picFirst) return picFirst;
+      }
       // Prefer an item from an incomplete required strand on this step for balanced Lexia-style coverage
       if (opts.balanceStrands) {
         var checklist = getStepStrandChecklist(profile, step);
@@ -1080,30 +1199,30 @@
     var step = typeof stepOrAlert === 'number'
       ? stepOrAlert
       : Number((stepOrAlert && stepOrAlert.step) || 1);
-    var ms = bank.getMilestone(step);
-    var skillName = (stepOrAlert && stepOrAlert.skillName) || ms.targetPattern;
+    var ms = getMilestoneAny(bank, step);
+    var skillName = (stepOrAlert && stepOrAlert.skillName) || ms.targetPattern || ms.focus || ms.name;
     var extraWords = (stepOrAlert && Array.isArray(stepOrAlert.missedWords)) ? stepOrAlert.missedWords : [];
     var words = [];
     extraWords.forEach(function (w) { if (w && words.indexOf(w) < 0) words.push(w); });
-    ms.skillBuilderWords.forEach(function (w) { if (words.length < 10 && words.indexOf(w) < 0) words.push(w); });
+    (ms.skillBuilderWords || []).forEach(function (w) { if (words.length < 10 && words.indexOf(w) < 0) words.push(w); });
 
     return {
       title: '1-Page Skill Builder: Step ' + ms.step + ' — ' + ms.name,
       step: ms.step,
       milestoneName: ms.name,
-      cottageLandmark: ms.cottageLandmark,
+      cottageLandmark: ms.cottageLandmark || ms.worldTitle || ms.name,
       skillFocus: skillName,
-      targetPattern: ms.targetPattern,
-      iDoScript: ms.diCue,
+      targetPattern: ms.targetPattern || ms.focus || '',
+      iDoScript: ms.diCue || '',
       weDoPrompts: [
         'Point to the pattern in the first 3 words and say the sounds together slowly.',
         'Read each word across the row; stop and tap the pattern if a sound feels tricky.',
         'Have the student explain the rule in their own words before moving to the sentences.',
       ],
       youDoWords: words,
-      sentences: ms.skillBuilderSentences.slice(),
+      sentences: Array.isArray(ms.skillBuilderSentences) ? ms.skillBuilderSentences.slice() : ['Read and explain each focus word in context with a partner.'],
       diStudioHref: buildDiLink(ms, { targetWord: words[0] || '' }),
-      diStudioLabel: ms.diStudioLabel,
+      diStudioLabel: ms.diStudioLabel || 'Launch 5-min DI Studio',
       scopeNote: 'Informal practice sheet — not a standardized test or school grade.',
     };
   }
@@ -1175,7 +1294,7 @@
   function buildMilestoneCertificate(profile, step) {
     var bank = getBank();
     var s = clampStep(step || (profile && profile.currentStep) || 1, bank);
-    var ms = bank ? bank.getMilestone(s) : { step: s, name: 'Step ' + s, focus: '' };
+    var ms = getMilestoneAny(bank, s) || { step: s, name: 'Step ' + s, focus: '' };
     var checklist = getStepStrandChecklist(profile, s);
     return {
       kind: 'alloflow-milestone-certificate/1',
@@ -1210,7 +1329,7 @@
     var lang = String(langCode || (profile && profile.homeLanguage) || 'en').toLowerCase().slice(0, 8);
     var tr = FAMILY_TRANSLATIONS[lang] || FAMILY_TRANSLATIONS.en;
     var s = clampStep((profile && profile.currentStep) || 1, bank);
-    var ms = bank ? bank.getMilestone(s) : { step: s, name: 'Step ' + s, focus: '', skillBuilderWords: [] };
+    var ms = getMilestoneAny(bank, s) || { step: s, name: 'Step ' + s, focus: '', skillBuilderWords: [] };
     var words = (ms.skillBuilderWords || []).slice(0, 6);
     var games = s <= 2
       ? [
@@ -1303,7 +1422,28 @@
       });
     });
 
-    var currentMs = bank ? bank.getMilestone(profile ? profile.currentStep : 1) : null;
+    // Include latest Oral Reading Fluency (WCPM) checks so District Hub tracks read-aloud fluency too
+    (profile && Array.isArray(profile.oralChecks) ? profile.oralChecks.slice(-3) : []).forEach(function (oc) {
+      items.push({
+        itemId: 'oral_step_' + oc.step,
+        activity: 'pathway_oral_wcpm',
+        word: oc.passageTitle,
+        target: 'step_' + oc.step + ':oral_wcpm',
+        correct: oc.accuracyPct >= 90,
+        attempts: 1,
+        sound: 'oral_wcpm',
+        help_mode: 'standard',
+        help_level: 0,
+        steps_seen: 1,
+        missed_sound: '',
+        teach_kind: '',
+        taught_from: 'fluency',
+        wcpm: oc.wcpm,
+        accuracy_pct: oc.accuracyPct,
+      });
+    });
+
+    var currentMs = getMilestoneAny(bank, profile ? profile.currentStep : 1);
     var trackedSec = Number(profile && profile.activeSeconds) || 0;
     var activeMs = trackedSec > 0
       ? Math.max(15000, trackedSec * 1000)
@@ -1374,7 +1514,9 @@
     base.activeMinutes = Math.max(0, Number(parsed.activeMinutes) || 0);
     base.activeSeconds = Math.max(0, Number(parsed.activeSeconds) || Math.round(base.activeMinutes * 60));
     base.weeklyLog = parsed.weeklyLog && typeof parsed.weeklyLog === 'object' ? parsed.weeklyLog : {};
-    base.capstoneCompletedSteps = Array.isArray(parsed.capstoneCompletedSteps) ? parsed.capstoneCompletedSteps.slice(0, 12) : [];
+    base.capstoneCompletedSteps = Array.isArray(parsed.capstoneCompletedSteps) ? parsed.capstoneCompletedSteps.slice(0, 18) : [];
+    base.oralChecks = Array.isArray(parsed.oralChecks) ? parsed.oralChecks.slice(-50) : [];
+    base.strictUnitGates = Boolean(parsed.strictUnitGates);
     base.strandStepMastery = parsed.strandStepMastery && typeof parsed.strandStepMastery === 'object' ? parsed.strandStepMastery : {};
     base.skillRetention = parsed.skillRetention && typeof parsed.skillRetention === 'object' ? parsed.skillRetention : {};
     base.fluencyFastCount = Math.max(0, Number(parsed.fluencyFastCount) || 0);
@@ -1415,7 +1557,11 @@
     createBranchState: createBranchState,
     submitBranchChoice: submitBranchChoice,
     evaluateL1Transfer: evaluateL1Transfer,
+    getAllMilestones: getAllMilestones,
+    getMilestoneAny: getMilestoneAny,
     getStepStrandChecklist: getStepStrandChecklist,
+    getStepUnits: getStepUnits,
+    recordOralReadingCheck: recordOralReadingCheck,
     scheduleRetention: scheduleRetention,
     getDueReviews: getDueReviews,
     recordOutcome: recordOutcome,

@@ -130,6 +130,7 @@ const ALLOW = {
   'packets-qr.html': { camera: 'packets-qr.js asks for the camera to read a sealed QR code (getUserMedia video)' },
   'packets-make.html': { microphone: 'packets-words.js records a word for My words (getUserMedia audio, MediaRecorder)' },
   'packets-read-along.html': { microphone: 'packets-read-along.js records the teacher reading each sentence (getUserMedia audio, MediaRecorder)' },
+  'packets-pathway.html': { microphone: 'packets-pathway.js offers an optional local RAM-only voice self-check inside the 1-minute oral reading check (getUserMedia audio, MediaRecorder)' },
 };
 // Never copied, whatever names it.
 const EXCLUDED = [/(^|\/)\.env(\.|$)/i, /\.(key|pem|p12|pfx)$/i, /credential/i, /secret/i, /(^|\/)tests?\//i, /(^|\/)reports\//i,

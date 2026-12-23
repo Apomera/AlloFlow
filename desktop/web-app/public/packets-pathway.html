@@ -24,6 +24,9 @@
 <script src="packets_pathway_bank.js" defer></script>
 <script src="packets_pathway_deep_banks.js" defer></script>
 <script src="packets_pathway_expanded_modes.js" defer></script>
+<script src="packets_pathway_powerup.js" defer></script>
+<script src="packets_pathway_minibooks.js" defer></script>
+<script src="packets_pathway_soundwall.js" defer></script>
 <script src="packets_pathway_generators.js" defer></script>
 <script src="packets_pathway_engine.js" defer></script>
 <script src="packets_district_sync.js" defer></script>
@@ -104,7 +107,7 @@
       <li>This page runs without AI. Placement, three-step adaptive hints, mini-lessons, and teacher alerts use deterministic local rules in this tab.</li>
       <li>Nothing leaves your school network or device. Clicking <strong>Listen</strong> plays local word recordings from this site (<code>word_audio_shards/index.json</code>) or uses your device&#39;s built-in speech voice, and the rule below blocks every outside host.</li>
       <li>Nothing is kept on this device unless you turn on <strong>Remember my progress on this device</strong>. On a shared computer, leave it off and save a portable backpack file instead.</li>
-      <li>This page loads <span id="file-count">twenty-two</span> files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-pathway.css</code>), eighteen scripts (<code>packets-page.js</code>, <code>word_sounds_take_home_loader.js</code>, <code>packets_results_reader.js</code>, <code>packets_handoff.js</code>, <code>packets_station_bilingual.js</code>, <code>packets_l1_phonology.js</code>, <code>word_sounds_wordlist_en.js</code>, <code>packets_morphology_bank.js</code>, <code>packets_grammar_bank.js</code>, <code>packets_comp_passages.js</code>, <code>packets_pathway_bank.js</code>, <code>packets_pathway_deep_banks.js</code>, <code>packets_pathway_expanded_modes.js</code>, <code>packets_pathway_generators.js</code>, <code>packets_pathway_engine.js</code>, <code>packets_district_sync.js</code>, <code>packet_pathway_builder.js</code>, <code>packets-pathway.js</code>) and the tab icon.</li>
+      <li>This page loads <span id="file-count">twenty-five</span> files, all from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-pathway.css</code>), twenty-one scripts (<code>packets-page.js</code>, <code>word_sounds_take_home_loader.js</code>, <code>packets_results_reader.js</code>, <code>packets_handoff.js</code>, <code>packets_station_bilingual.js</code>, <code>packets_l1_phonology.js</code>, <code>word_sounds_wordlist_en.js</code>, <code>packets_morphology_bank.js</code>, <code>packets_grammar_bank.js</code>, <code>packets_comp_passages.js</code>, <code>packets_pathway_bank.js</code>, <code>packets_pathway_deep_banks.js</code>, <code>packets_pathway_expanded_modes.js</code>, <code>packets_pathway_powerup.js</code>, <code>packets_pathway_minibooks.js</code>, <code>packets_pathway_soundwall.js</code>, <code>packets_pathway_generators.js</code>, <code>packets_pathway_engine.js</code>, <code>packets_district_sync.js</code>, <code>packet_pathway_builder.js</code>, <code>packets-pathway.js</code>) and the tab icon.</li>
       <li>There are no cookies and nothing to sign in to.</li>
     </ul>
     <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
@@ -146,8 +149,10 @@
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-large" aria-pressed="false">Larger text</button>
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-hc" aria-pressed="false">High contrast</button>
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-autoread" aria-pressed="false">Auto-read prompts</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-audiofirst" aria-pressed="false">Audio-First K-1</button>
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-slow" aria-pressed="false">Calm pace (0.85x)</button>
         <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-untimed" aria-pressed="false">Untimed fluency</button>
+        <button type="button" class="pw-btn pw-btn-quiet" id="pw-toggle-strict-units" aria-pressed="false">5-Unit mastery gate</button>
         <div class="pw-learner-box">
           <label for="pw-home-lang">Directions</label>
           <select id="pw-home-lang" class="pw-inline-select">
@@ -169,7 +174,9 @@
         <span class="pw-usage-actions">
           <button type="button" class="pw-btn pw-btn-quiet" id="pw-load-cat-pool">Load 96 fresh words (Pool 1)</button>
           <button type="button" class="pw-btn pw-btn-quiet" id="pw-open-capstone">Read Step Story Check</button>
-          <a class="pw-btn pw-btn-quiet" href="packets-literacy-cbm.html">1-Min Oral Reading Check</a>
+          <button type="button" class="pw-btn pw-btn-quiet" id="pw-open-minibook">Read Mini-Book</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="pw-open-oral-check">1-Min Read-Aloud Check</button>
+          <button type="button" class="pw-btn pw-btn-quiet" id="pw-open-soundwall" aria-expanded="false">Sound Wall</button>
         </span>
       </div>
     </section>
@@ -200,22 +207,27 @@
       </div>
     </section>
 
+    <section id="pw-roster-kiosk" class="pw-card pw-kiosk-card pw-no-print" aria-label="Classroom Quick Picker" hidden></section>
+
     <section id="pw-stage-section" class="pw-card pw-stage-card pw-no-print" aria-labelledby="pw-stage-heading">
       <div class="pw-stage-head">
         <h2 id="pw-stage-heading">Practice Stage</h2>
         <span class="pw-pill" id="pw-phase-pill">Step 1 · Standard</span>
       </div>
-      <div id="pw-step-units" class="pw-step-units" aria-label="Strand progress inside this step"></div>
+      <div id="pw-world-scene" class="pw-world-scene" aria-label="Milestone visual progress"></div>
+      <div id="pw-step-units" class="pw-step-units" aria-label="Unit mastery inside this step"></div>
       <div id="pw-bilingual-note" class="pw-bilingual-note" hidden></div>
       <div id="pw-feedback" class="pw-feedback" role="status" hidden></div>
       <div id="pw-stage-host"></div>
     </section>
 
+    <section id="pw-soundwall-drawer" class="pw-card pw-soundwall-card pw-no-print" aria-label="Science-of-Reading Sound Wall" hidden></section>
+
     <section id="pw-map-section" class="pw-card pw-map-cottage pw-no-print" aria-labelledby="pw-map-heading">
       <div class="pw-cottage-banner">
         <div>
-          <h2 id="pw-map-heading">Wordwright&#39;s Trail Map (Steps 1 to 10)</h2>
-          <p class="hint" id="pw-map-subtitle">Ten calm milestones from Listening Meadow to Word-Parts Summit. Complete 8 of 10 items on a step to light its lantern and unlock the next milestone.</p>
+          <h2 id="pw-map-heading">Wordwright&#39;s Trail Map (Steps 1–10 Core &amp; Steps 11–16 PowerUp)</h2>
+          <p class="hint" id="pw-map-subtitle">Ten foundational milestones (Listening Meadow to Word-Parts Summit) plus six Secondary PowerUp tracks (Steps 11 to 16). Complete a step&#39;s units to light its lanterns and unlock the next milestone.</p>
         </div>
         <a class="pw-btn pw-btn-quiet" href="packets-story-trail.html">Open Wordwright&#39;s Cottage Stories</a>
       </div>
@@ -227,8 +239,8 @@
       <p class="hint">Tracks first-try mastery, guided-clue wins, and mini-lesson completions across all six structured-literacy strands.</p>
       <div id="pw-strands-grid" class="pw-strands-grid"></div>
       <details class="pw-heatmap-fold">
-        <summary>10-Step Skill Mastery Heatmap</summary>
-        <div id="pw-heatmap-grid" class="pw-heatmap-grid" aria-label="Ten-step mastery heatmap"></div>
+        <summary>16-Step K-12 Skill Mastery Heatmap</summary>
+        <div id="pw-heatmap-grid" class="pw-heatmap-grid" aria-label="Sixteen-step mastery heatmap"></div>
       </details>
     </section>
 

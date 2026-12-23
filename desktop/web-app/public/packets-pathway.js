@@ -76,22 +76,44 @@
     }
     if (!profile) profile = engine.createProfile({ learnerCode: 'Reader1', startStep: 1, skin: 'cottage' });
 
-    // Apply URL hash deep-link overrides (e.g. #from=cat&step=5&student=RiverFox4&skin=cards)
+    // Apply URL hash deep-link overrides (e.g. #from=cat&step=5&student=RiverFox4&skin=cards&roster=...)
+    var powerUp = root.AlloReadingPathwayPowerUp || null;
+    var allMilestones = (typeof engine.getAllMilestones === 'function') ? engine.getAllMilestones(bank) : bank.MILESTONES;
+    var maxStepNum = allMilestones.length || 10;
+    function getMs(s) {
+      return (typeof engine.getMilestoneAny === 'function') ? engine.getMilestoneAny(bank, s) : bank.getMilestone(s);
+    }
+
     var hash = parseHashParams();
     if (hash.student) profile.learnerCode = String(hash.student).slice(0, 40);
     if (hash.skin === 'cards' || hash.skin === 'cottage') profile.skin = hash.skin;
     if (hash.step) {
-      var hashStep = Math.max(1, Math.min(bank.MILESTONES.length, Math.round(Number(hash.step) || 1)));
+      var hashStep = Math.max(1, Math.min(maxStepNum, Math.round(Number(hash.step) || 1)));
       profile.currentStep = hashStep;
+      if (hashStep >= 11 && !hash.skin) profile.skin = 'cards';
       for (var hs = 1; hs <= hashStep; hs += 1) {
         if (profile.milestones[hs]) profile.milestones[hs].unlocked = true;
       }
     }
 
+    var kioskRoster = [];
+    if (hash.roster) {
+      String(hash.roster).split(',').forEach(function (entry) {
+        var parts = entry.split(':');
+        var code = String(parts[0] || '').trim().slice(0, 40);
+        var stp = Math.max(1, Math.min(maxStepNum, Math.round(Number(parts[1]) || 1)));
+        if (code) kioskRoster.push({ code: code, step: stp });
+      });
+    }
+
     var state = {
-      mode: 'practice',           // 'practice' | 'placement' | 'capstone'
+      mode: 'practice',           // 'practice' | 'placement' | 'capstone' | 'oral_check' | 'minibook'
       placementSession: null,
       capstoneState: null,
+      oralState: null,
+      miniBookState: null,
+      soundWallOpen: false,
+      soundWallGroup: 'all',
       activeItem: null,
       branchState: null,
       tactileDraft: null,
@@ -104,12 +126,17 @@
       feedbackKind: hash.from === 'cat' ? 'good' : '',
       activeBuilderSheet: null,
       autoRead: false,
+      audioFirstK1: profile.currentStep <= 2,
       slowPace: false,
+      speakSeqTimer: null,
+      kioskRoster: kioskRoster,
     };
 
     var generators = root.AlloReadingPathwayGenerators || null;
     var deepBanks = root.AlloReadingPathwayDeepBanks || null;
     var expandedModes = root.AlloReadingPathwayExpandedModes || null;
+    var miniBooksApi = root.AlloReadingPathwayMiniBooks || null;
+    var soundWallApi = root.AlloReadingPathwaySoundWall || null;
     var wordlistApi = (root.AlloModules && root.AlloModules.WordSoundsWordlist) || null;
     var morphBank = root.AlloPacketsMorphologyBank || null;
     var grammarBank = root.AlloGrammarBank || null;
@@ -153,6 +180,19 @@
             seed: profile.learnerCode,
             limit: 36,
             _cachedBuckets: cachedWlBuckets,
+          }).forEach(function (it) { list.push(it); });
+        }
+      }
+      if (powerUp && typeof powerUp.generatePowerUpItemsForStep === 'function') {
+        for (var ps = 11; ps <= 16; ps += 1) {
+          if (generators) {
+            generators.getTactileItemsForStep(ps).forEach(function (it) { list.push(it); });
+          }
+          powerUp.generatePowerUpItemsForStep(ps, {
+            seed: profile.learnerCode,
+            morphBank: morphBank,
+            grammarBank: grammarBank,
+            compBank: compBank,
           }).forEach(function (it) { list.push(it); });
         }
       }
@@ -435,7 +475,7 @@
       row.appendChild(listenBtn);
 
       if (config.phonemeKey) {
-        var phBtn = el('button', 'pw-btn pw-btn-primary pw-btn-listen', 'Hear sound /' + config.phonemeKey + '/');
+        var phBtn = el('button', 'pw-btn pw-btn-quiet pw-btn-listen', '🔊 Hear sound /' + config.phonemeKey + '/');
         phBtn.type = 'button';
         phBtn.setAttribute('data-pw-listen', 'phoneme');
         phBtn.addEventListener('click', function () {
@@ -444,7 +484,7 @@
         row.appendChild(phBtn);
       }
       if (config.letterKey) {
-        var ltBtn = el('button', 'pw-btn pw-btn-quiet pw-btn-listen', 'Hear letter name');
+        var ltBtn = el('button', 'pw-btn pw-btn-quiet pw-btn-listen', '🔊 Hear letter name');
         ltBtn.type = 'button';
         ltBtn.setAttribute('data-pw-listen', 'letter');
         ltBtn.addEventListener('click', function () {
@@ -453,7 +493,7 @@
         row.appendChild(ltBtn);
       }
       if (config.singleWord) {
-        var wordBtn = el('button', 'pw-btn pw-btn-quiet pw-btn-listen', 'Hear word: ' + config.singleWord);
+        var wordBtn = el('button', 'pw-btn pw-btn-quiet pw-btn-listen', '🔊 Hear word: ' + config.singleWord);
         wordBtn.type = 'button';
         wordBtn.setAttribute('data-pw-listen', 'word');
         wordBtn.addEventListener('click', function () {
@@ -463,12 +503,11 @@
       }
 
       if (Array.isArray(config.choices) && config.choices.length) {
-        var chBtn = el('button', 'pw-btn pw-btn-quiet pw-btn-listen', 'Hear choices');
+        var chBtn = el('button', 'pw-btn pw-btn-quiet pw-btn-listen', '🔊 Hear choices');
         chBtn.type = 'button';
         chBtn.setAttribute('data-pw-listen', 'choices');
         chBtn.addEventListener('click', function () {
-          var spoken = config.choices.map(function (c, i) { return 'Choice ' + (i + 1) + ': ' + c; }).join('. ');
-          speakText(spoken);
+          speakChoicesWithHighlight(config.choices);
         });
         row.appendChild(chBtn);
       }
@@ -485,7 +524,40 @@
       return row;
     }
 
+    function clearSpeakingHighlights() {
+      if (state.speakSeqTimer) {
+        clearTimeout(state.speakSeqTimer);
+        state.speakSeqTimer = null;
+      }
+      document.querySelectorAll('#pw-stage-host .is-speaking').forEach(function (n) {
+        n.classList.remove('is-speaking');
+      });
+    }
+
+    function speakChoicesWithHighlight(choices) {
+      clearSpeakingHighlights();
+      var btns = Array.prototype.slice.call(document.querySelectorAll('#pw-stage-host .pw-choice-btn, #pw-stage-host .pw-pic-card'));
+      var idx = 0;
+      function stepNext() {
+        clearSpeakingHighlights();
+        if (!Array.isArray(choices) || idx >= choices.length) return;
+        if (btns[idx]) btns[idx].classList.add('is-speaking');
+        var label = typeof choices[idx] === 'string' ? choices[idx] : (choices[idx] && choices[idx].word ? choices[idx].word : String(idx + 1));
+        if (typeof playWordClip === 'function' && /^[a-zA-Z]{2,16}$/.test(label.trim())) {
+          playWordClip(label.trim(), '');
+        } else {
+          speakText('Choice ' + (idx + 1) + ': ' + label);
+        }
+        idx += 1;
+        state.speakSeqTimer = setTimeout(stepNext, state.slowPace ? 1700 : 1250);
+      }
+      stepNext();
+    }
+
     function speakCurrentActivePrompt() {
+      clearSpeakingHighlights();
+      var h3 = document.querySelector('#pw-stage-host h3');
+      if (h3) h3.classList.add('is-speaking');
       if (state.mode === 'placement' && state.placementSession && !state.placementSession.done) {
         var pi = engine.getCurrentPlacementItem(state.placementSession);
         if (pi) speakText(pi.prompt + '. ' + pi.stimulus);
@@ -498,9 +570,23 @@
         var ml = it.microLesson;
         speakText('Mini-lesson: ' + ml.ruleTitle + '. ' + ml.ruleBody + '. Try one fresh check: ' + ml.checkPrompt);
       } else if (br.phase === 'guided') {
+        var scaf = document.querySelector('#pw-stage-host .pw-scaffold-box');
+        if (scaf) scaf.classList.add('is-speaking');
         speakText(it.prompt + '. Tip: ' + it.guidedHint);
       } else {
-        speakText(it.prompt + '. ' + it.stimulus);
+        if (it.phonemeKey) {
+          playPhonemeClip(it.phonemeKey, it.prompt);
+        } else if (it.letterKey) {
+          playLetterClip(it.letterKey, it.prompt);
+        } else {
+          speakText(it.prompt + '. ' + (it.stimulus || ''));
+        }
+        if (state.audioFirstK1 && it.step <= 2) {
+          var chList = it.itemType === 'picture_sound_match' ? it.pictureChoices : it.choices;
+          if (Array.isArray(chList) && chList.length) {
+            state.speakSeqTimer = setTimeout(function () { speakChoicesWithHighlight(chList); }, state.slowPace ? 2300 : 1800);
+          }
+        }
       }
     }
 
@@ -531,8 +617,9 @@
       var sel = $('pw-step-select');
       if (!sel) return;
       clear(sel);
-      bank.MILESTONES.forEach(function (ms) {
-        var opt = el('option', '', 'Step ' + ms.step + ' — ' + ms.name);
+      allMilestones.forEach(function (ms) {
+        var prefix = ms.step >= 11 ? ('Step ' + ms.step + ' (PowerUp) — ') : ('Step ' + ms.step + ' — ');
+        var opt = el('option', '', prefix + ms.name);
         opt.value = String(ms.step);
         if (ms.step === profile.currentStep) opt.selected = true;
         sel.appendChild(opt);
@@ -554,17 +641,30 @@
         state.tactileDraft = { rungIdx: 0, right: 0, completedWords: [item.chain && item.chain[0] ? item.chain[0].word : ''] };
       } else if (item.itemType === 'fluency_phrase_scoop') {
         state.tactileDraft = { breaks: [] };
+      } else if (item.itemType === 'audio_dictation_spell') {
+        state.tactileDraft = { tiles: [] };
+      } else if (item.itemType === 'clause_assemble') {
+        state.tactileDraft = { chunks: [] };
       } else {
         state.tactileDraft = null;
       }
     }
 
     function loadNextPracticeItem(options) {
+      clearSpeakingHighlights();
+      if (state.oralState && state.oralState.timerId) {
+        clearInterval(state.oralState.timerId);
+        state.oralState.timerId = null;
+      }
       state.mode = 'practice';
       state.placementSession = null;
       state.capstoneState = null;
+      state.oralState = null;
       state.itemShownAtTs = Date.now();
-      var selectOpts = Object.assign({ balanceStrands: true }, options || {}, { extraItems: state.extraItems });
+      var selectOpts = Object.assign({
+        balanceStrands: true,
+        preferPictureFirst: Boolean(state.audioFirstK1 && profile.currentStep <= 2),
+      }, options || {}, { extraItems: state.extraItems });
       var item = engine.selectNextItem(profile, selectOpts);
       state.activeItem = item;
       resetTactileDraft(item);
@@ -593,7 +693,56 @@
       if (cotBtn) cotBtn.setAttribute('aria-pressed', isCottage ? 'true' : 'false');
       if (cardBtn) cardBtn.setAttribute('aria-pressed', isCottage ? 'false' : 'true');
       if (mapSec) mapSec.className = 'pw-card pw-no-print' + (isCottage ? ' pw-map-cottage' : '');
-      if (mapHead) mapHead.textContent = isCottage ? 'Wordwright\'s Trail Map (Steps 1 to 10)' : 'Reading Milestones (Steps 1 to 10)';
+      if (mapHead) mapHead.textContent = isCottage ? 'Wordwright\'s Trail Map (Steps 1–10 Core & Steps 11–16 PowerUp)' : 'Reading Milestones (Steps 1–10 Core & Steps 11–16 PowerUp)';
+    }
+
+    function renderWorldScene() {
+      var host = $('pw-world-scene');
+      if (!host) return;
+      clear(host);
+      if (!powerUp || typeof powerUp.buildWorldSceneSvg !== 'function') return;
+      var uInfo = typeof engine.getStepUnits === 'function'
+        ? engine.getStepUnits(profile, profile.currentStep)
+        : { unitsDone: 0, totalUnits: 5 };
+      var svg = powerUp.buildWorldSceneSvg(document, profile.currentStep, uInfo.unitsDone, uInfo.totalUnits, profile.skin === 'cards');
+      if (svg) host.appendChild(svg);
+    }
+
+    function renderRosterKiosk() {
+      var host = $('pw-roster-kiosk');
+      if (!host) return;
+      clear(host);
+      if (!state.kioskRoster || !state.kioskRoster.length) {
+        host.hidden = true;
+        return;
+      }
+      host.hidden = false;
+      host.appendChild(el('h2', '', 'Tap Your Reader Card to Start'));
+      host.appendChild(el('p', 'hint', 'Shared Chromebook Quick Picker — tap your code card to jump straight to your reading step.'));
+      var icons = ['🦊', '🦉', '🐦', '🐻', '🐢', '🐬', '🦋', '🦌', '🐝', '🐋', '🐧', '🦝'];
+      var grid = el('div', 'pw-kiosk-grid');
+      state.kioskRoster.forEach(function (entry, idx) {
+        var tile = el('button', 'pw-kiosk-tile');
+        tile.type = 'button';
+        tile.setAttribute('data-kiosk-code', entry.code);
+        tile.appendChild(el('span', 'pw-kiosk-icon', icons[idx % icons.length]));
+        tile.appendChild(el('span', '', entry.code));
+        tile.appendChild(el('span', 'pw-kiosk-sub', 'Step ' + entry.step));
+        tile.addEventListener('click', function () {
+          profile.learnerCode = entry.code;
+          profile.currentStep = entry.step;
+          if (entry.step >= 11) profile.skin = 'cards';
+          if (profile.milestones[entry.step]) profile.milestones[entry.step].unlocked = true;
+          if ($('pw-learner-code')) $('pw-learner-code').value = entry.code;
+          host.hidden = true;
+          populateStepSelect();
+          rebuildExtraItems(null);
+          setFeedback('Welcome, ' + entry.code + '! Starting at Step ' + entry.step + '.', 'good');
+          loadNextPracticeItem({ step: entry.step });
+        });
+        grid.appendChild(tile);
+      });
+      host.appendChild(grid);
     }
 
     function renderMap() {
@@ -601,12 +750,12 @@
       if (!host) return;
       clear(host);
       var isCottage = profile.skin !== 'cards';
-      bank.MILESTONES.forEach(function (ms) {
+      allMilestones.forEach(function (ms) {
         var mState = profile.milestones[ms.step] || { completedIds: [], mastered: false };
-        var stepTotal = bank.getItemsForStep(ms.step).length;
+        var stepTotal = ms.step <= 10 ? bank.getItemsForStep(ms.step).length : (powerUp ? powerUp.POWERUP_ITEMS.filter(function (x) { return x.step === ms.step; }).length : 6);
         var doneCount = (mState.completedIds || []).length;
         var hasAlert = (profile.needsTeacherQueue || []).some(function (a) { return a.step === ms.step; });
-        var cls = 'pw-milestone-btn';
+        var cls = 'pw-milestone-btn' + (ms.step >= 11 ? ' is-powerup' : '');
         if (ms.step === profile.currentStep) cls += ' is-current';
         if (mState.mastered) cls += ' is-mastered';
         if (hasAlert) cls += ' has-alert';
@@ -616,15 +765,17 @@
         btn.setAttribute('role', 'listitem');
         btn.setAttribute('data-milestone-step', String(ms.step));
         var top = el('span', 'pw-ms-top');
-        top.appendChild(el('span', '', 'Step ' + ms.step));
+        top.appendChild(el('span', '', ms.step >= 11 ? ('Step ' + ms.step + ' · PowerUp') : ('Step ' + ms.step)));
         var badge = mState.mastered ? 'Complete' : (hasAlert ? 'Teacher tip' : (doneCount + '/' + stepTotal));
         top.appendChild(el('span', '', badge));
         btn.appendChild(top);
-        btn.appendChild(el('span', 'pw-ms-title', isCottage ? ms.cottageLandmark : ms.name));
-        btn.appendChild(el('span', 'pw-ms-sub', isCottage ? ms.name : ms.targetPattern));
+        btn.appendChild(el('span', 'pw-ms-title', (isCottage && ms.cottageLandmark) ? ms.cottageLandmark : (ms.worldTitle || ms.name)));
+        btn.appendChild(el('span', 'pw-ms-sub', (isCottage && ms.cottageLandmark) ? ms.name : (ms.targetPattern || ms.focus || ms.name)));
 
         btn.addEventListener('click', function () {
           profile.currentStep = ms.step;
+          if (ms.step >= 11) profile.skin = 'cards';
+          if (ms.step <= 2) state.audioFirstK1 = true;
           if (profile.milestones[ms.step]) profile.milestones[ms.step].unlocked = true;
           setFeedback('Switched to Step ' + ms.step + ' — ' + ms.name + '.', '');
           populateStepSelect();
@@ -637,10 +788,12 @@
 
     function renderStepUnits() {
       var host = $('pw-step-units');
-      if (!host || typeof engine.getStepStrandChecklist !== 'function') return;
+      if (!host) return;
       clear(host);
-      var units = engine.getStepStrandChecklist(profile, profile.currentStep);
-      units.forEach(function (u) {
+      var uInfo = typeof engine.getStepUnits === 'function'
+        ? engine.getStepUnits(profile, profile.currentStep)
+        : { units: (typeof engine.getStepStrandChecklist === 'function' ? engine.getStepStrandChecklist(profile, profile.currentStep) : []) };
+      (uInfo.units || []).forEach(function (u) {
         var txt = u.label + ': ' + Math.min(u.completed, u.target) + '/' + u.target + (u.done ? ' ✓' : '');
         var pill = el('span', 'pw-unit-pill' + (u.done ? ' is-done' : ''), txt);
         pill.setAttribute('data-step-unit', u.strand);
@@ -681,6 +834,247 @@
       var heading = $('pw-stage-heading');
       if (!host) return;
       clear(host);
+
+      if (state.mode === 'minibook' && state.miniBookState && miniBooksApi) {
+        var mbs = state.miniBookState;
+        var bk = mbs.book;
+        var pg = bk.pages[mbs.pageIdx] || bk.pages[0];
+        if (heading) heading.textContent = 'Mini-Book: ' + bk.title + ' (Step ' + bk.step + ')';
+        if (pill) { pill.textContent = 'Page ' + (mbs.pageIdx + 1) + ' of ' + bk.pages.length + ' · ' + bk.patternFocus; pill.className = 'pw-pill'; }
+
+        var bFrame = el('div', 'pw-book-frame');
+        bFrame.setAttribute('data-minibook-step', String(bk.step));
+        var sceneSvg = miniBooksApi.buildSceneSvg(document, pg.scene);
+        if (sceneSvg) bFrame.appendChild(sceneSvg);
+
+        var focusSet = {};
+        (pg.focusWords || []).forEach(function (fw) { focusSet[String(fw).toLowerCase()] = true; });
+        var wordWrap = el('div', 'pw-book-words');
+        var rawWords = String(pg.text || '').split(/\s+/).filter(Boolean);
+        rawWords.forEach(function (w, idx) {
+          var cleanW = w.replace(/[^a-zA-Z']/g, '');
+          var isFoc = Boolean(focusSet[cleanW.toLowerCase()]);
+          var wb = el('button', 'pw-book-word' + (isFoc ? ' is-focus' : ''), w);
+          wb.type = 'button';
+          wb.setAttribute('data-book-word-idx', String(idx));
+          wb.addEventListener('click', function () {
+            markUserActive();
+            if (cleanW) playWordClip(cleanW);
+          });
+          wordWrap.appendChild(wb);
+        });
+        bFrame.appendChild(wordWrap);
+        bFrame.appendChild(el('p', 'hint pw-book-caption', 'Tap any word to hear it aloud. Indigo words highlight today\'s target pattern (' + bk.patternFocus + ').'));
+
+        var navRow = el('div', 'pw-book-nav');
+        var prevB = el('button', 'pw-btn pw-btn-quiet', 'Previous Page');
+        prevB.type = 'button';
+        prevB.disabled = mbs.pageIdx <= 0;
+        prevB.addEventListener('click', function () {
+          clearSpeakingHighlights();
+          mbs.pageIdx = Math.max(0, mbs.pageIdx - 1);
+          renderStage();
+        });
+
+        var readPageBtn = el('button', 'pw-btn pw-btn-quiet pw-btn-listen', '🔊 Read Page Aloud (Follow-Along)');
+        readPageBtn.type = 'button';
+        readPageBtn.id = 'pw-book-read-aloud';
+        readPageBtn.addEventListener('click', function () {
+          clearSpeakingHighlights();
+          var btns = Array.prototype.slice.call(document.querySelectorAll('#pw-stage-host .pw-book-word'));
+          var wi = 0;
+          function walkWord() {
+            clearSpeakingHighlights();
+            if (wi >= btns.length) return;
+            btns[wi].classList.add('is-speaking');
+            var cleanToken = String(rawWords[wi] || '').replace(/[^a-zA-Z']/g, '');
+            if (cleanToken) playWordClip(cleanToken);
+            wi += 1;
+            state.speakSeqTimer = setTimeout(walkWord, state.slowPace ? 950 : 680);
+          }
+          walkWord();
+        });
+
+        var printBkBtn = el('button', 'pw-btn', 'Print 4-Page Take-Home Mini-Book');
+        printBkBtn.type = 'button';
+        printBkBtn.id = 'pw-print-minibook';
+        printBkBtn.addEventListener('click', function () { renderPrintableMiniBook(bk); });
+
+        var nextB = el('button', 'pw-btn pw-btn-primary', mbs.pageIdx + 1 < bk.pages.length ? 'Next Page' : 'Finish Book & Practice');
+        nextB.type = 'button';
+        nextB.id = 'pw-book-next';
+        nextB.addEventListener('click', function () {
+          clearSpeakingHighlights();
+          if (mbs.pageIdx + 1 < bk.pages.length) {
+            mbs.pageIdx += 1;
+            renderStage();
+          } else {
+            setFeedback('Finished "' + bk.title + '"! Ready for more Step ' + bk.step + ' practice.', 'good');
+            loadNextPracticeItem({ step: profile.currentStep });
+          }
+        });
+
+        navRow.appendChild(prevB);
+        navRow.appendChild(readPageBtn);
+        navRow.appendChild(printBkBtn);
+        navRow.appendChild(nextB);
+        bFrame.appendChild(navRow);
+        host.appendChild(bFrame);
+        return;
+      }
+
+      if (state.mode === 'oral_check' && state.oralState) {
+        var os = state.oralState;
+        if (heading) heading.textContent = '1-Minute Oral Reading Fluency Check — Step ' + os.step;
+        if (pill) { pill.textContent = 'Oral Fluency · WCPM & Accuracy'; pill.className = 'pw-pill'; }
+
+        var tbar = el('div', 'pw-oral-timer-bar');
+        var clock = el('span', 'pw-oral-clock', (os.elapsedSec || 0) + 's / 60s');
+        clock.id = 'pw-oral-clock';
+        tbar.appendChild(clock);
+
+        var startStopBtn = el('button', 'pw-btn pw-btn-primary', os.running ? 'Pause Timer' : 'Start 1-Min Timer');
+        startStopBtn.type = 'button';
+        startStopBtn.id = 'pw-oral-timer-toggle';
+        startStopBtn.addEventListener('click', function () {
+          if (os.running) {
+            os.running = false;
+            if (os.timerId) { clearInterval(os.timerId); os.timerId = null; }
+          } else {
+            os.running = true;
+            os.timerId = setInterval(function () {
+              os.elapsedSec += 1;
+              var ck = $('pw-oral-clock');
+              if (ck) ck.textContent = os.elapsedSec + 's / 60s';
+              if (os.elapsedSec >= 60) {
+                os.running = false;
+                clearInterval(os.timerId);
+                os.timerId = null;
+                renderStage();
+              }
+            }, 1000);
+          }
+          renderStage();
+        });
+        tbar.appendChild(startStopBtn);
+
+        var modeBtn = el('button', 'pw-btn pw-btn-quiet', os.markLastMode ? 'Mode: Tap Last Word Read (active)' : 'Mode: Tap Misread Words');
+        modeBtn.type = 'button';
+        modeBtn.addEventListener('click', function () {
+          os.markLastMode = !os.markLastMode;
+          renderStage();
+        });
+        tbar.appendChild(modeBtn);
+
+        // Optional local RAM-only microphone self-check (never uploaded, never stored)
+        if (typeof navigator !== 'undefined' && navigator.mediaDevices && typeof window.MediaRecorder === 'function') {
+          var recBtn = el('button', 'pw-btn pw-btn-quiet', os.recording ? 'Stop Local Mic Check' : 'Record Voice Self-Check (stays on device)');
+          recBtn.type = 'button';
+          recBtn.addEventListener('click', function () {
+            if (os.recording && os.recorder) {
+              try { os.recorder.stop(); } catch (_) {}
+              os.recording = false;
+              renderStage();
+              return;
+            }
+            navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+              var chunks = [];
+              var mr = new window.MediaRecorder(stream);
+              os.recorder = mr;
+              os.recording = true;
+              mr.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
+              mr.onstop = function () {
+                stream.getTracks().forEach(function (t) { t.stop(); });
+                var blob = new Blob(chunks, { type: 'audio/webm' });
+                if (os.audioUrl) { try { URL.revokeObjectURL(os.audioUrl); } catch (_) {} }
+                os.audioUrl = URL.createObjectURL(blob);
+                os.recording = false;
+                renderStage();
+              };
+              mr.start();
+              renderStage();
+            }).catch(function () {
+              setFeedback('Microphone is unavailable or blocked — you can still use the Teacher-Tap 1-Min WCPM scorer below.', '');
+            });
+          });
+          tbar.appendChild(recBtn);
+        }
+        host.appendChild(tbar);
+
+        host.appendChild(el('p', 'hint', 'Teacher / Partner Guide: Tap any misread or skipped word (red strike). Switch to "Tap Last Word Read" to set the stopping point, then click Save Oral Fluency Check. Optional voice checks stay on this device and are never uploaded.'));
+
+        var pBox = el('div', 'pw-oral-passage');
+        os.words.forEach(function (w, idx) {
+          var isErr = os.errors[idx] === true;
+          var isLast = idx === os.lastReadIdx;
+          var wb = el('button', 'pw-oral-word' + (isErr ? ' is-error' : '') + (isLast ? ' is-last-read' : ''), w);
+          wb.type = 'button';
+          wb.setAttribute('data-oral-word-idx', String(idx));
+          wb.addEventListener('click', function () {
+            if (os.markLastMode) {
+              os.lastReadIdx = idx;
+              os.markLastMode = false;
+            } else {
+              os.errors[idx] = !os.errors[idx];
+            }
+            renderStage();
+          });
+          pBox.appendChild(wb);
+        });
+        host.appendChild(pBox);
+
+        if (os.audioUrl) {
+          var aud = document.createElement('audio');
+          aud.controls = true;
+          aud.src = os.audioUrl;
+          host.appendChild(aud);
+        }
+
+        var wordsReadNow = os.lastReadIdx + 1;
+        var errCount = Object.keys(os.errors).filter(function (k) { return os.errors[k] && Number(k) <= os.lastReadIdx; }).length;
+        var secsNow = Math.max(5, os.elapsedSec || 60);
+        var previewWcpm = Math.round((Math.max(0, wordsReadNow - errCount) / secsNow) * 60);
+        var previewAcc = wordsReadNow ? Math.round((Math.max(0, wordsReadNow - errCount) / wordsReadNow) * 100) : 100;
+        host.appendChild(el('p', '', 'Live Tally: ' + wordsReadNow + ' words read · ' + errCount + (errCount === 1 ? ' error' : ' errors') + ' · ' + previewWcpm + ' WCPM · ' + previewAcc + '% accuracy (' + secsNow + 's)'));
+
+        var oActs = el('div', 'pw-alert-actions');
+        var saveBtn = el('button', 'pw-btn pw-btn-primary', 'Save Oral Fluency Check (' + previewWcpm + ' WCPM)');
+        saveBtn.type = 'button';
+        saveBtn.id = 'pw-oral-save';
+        saveBtn.addEventListener('click', function () {
+          if (os.timerId) { clearInterval(os.timerId); os.timerId = null; }
+          os.running = false;
+          var rec = engine.recordOralReadingCheck(profile, {
+            step: os.step,
+            passageTitle: os.title,
+            wordsRead: wordsReadNow,
+            errors: errCount,
+            seconds: secsNow,
+          });
+          persistIfEnabled();
+          if (syncClient && syncClient.isConfigured()) {
+            syncClient.enqueueSession(engine.buildTakeHomeResult(profile), profile);
+            syncClient.flushQueue();
+          }
+          setFeedback('Saved Oral Fluency Check for Step ' + rec.step + ': ' + rec.wcpm + ' WCPM at ' + rec.accuracyPct + '% accuracy.', 'good');
+          loadNextPracticeItem({ step: profile.currentStep });
+        });
+        oActs.appendChild(saveBtn);
+
+        var backBtn = el('button', 'pw-btn pw-btn-quiet', 'Back to Practice');
+        backBtn.type = 'button';
+        backBtn.addEventListener('click', function () { loadNextPracticeItem({ step: profile.currentStep }); });
+        oActs.appendChild(backBtn);
+        host.appendChild(oActs);
+
+        if (Array.isArray(profile.oralChecks) && profile.oralChecks.length) {
+          var hist = el('div', 'pw-oral-history');
+          var latest = profile.oralChecks[profile.oralChecks.length - 1];
+          hist.textContent = 'Latest recorded check: Step ' + latest.step + ' (' + latest.passageTitle + ') — ' + latest.wcpm + ' WCPM · ' + latest.accuracyPct + '% accuracy (' + profile.oralChecks.length + ' total logged).';
+          host.appendChild(hist);
+        }
+        return;
+      }
 
       if (state.mode === 'capstone' && state.capstoneState) {
         var cs = state.capstoneState;
@@ -810,7 +1204,7 @@
 
       var it = state.activeItem;
       var br = state.branchState;
-      var ms = bank.getMilestone(profile.currentStep);
+      var ms = getMs(profile.currentStep);
       if (heading) heading.textContent = 'Step ' + ms.step + ' — ' + ms.name;
       if (!it || !br) {
         host.appendChild(el('p', '', 'All items in this step are complete. Pick another step on the map or export your results below.'));
@@ -864,7 +1258,9 @@
                 : (iType === 'sentence_cloze' ? 'Sentence Cloze'
                   : (iType === 'picture_sound_match' ? 'Picture Sound Match'
                     : (iType === 'fluency_phrase_scoop' ? 'Phrase Scoop Fluency'
-                      : (it.strand === 'fluency' ? (profile.untimedMode ? 'Heart Word (Untimed)' : 'Fluency Automaticity') : 'Practice')))))));
+                      : (iType === 'audio_dictation_spell' ? 'Hear & Spell Mapping'
+                        : (iType === 'clause_assemble' ? 'Academic Clause Builder'
+                          : (it.strand === 'fluency' ? (profile.untimedMode ? 'Heart Word (Untimed)' : 'Fluency Automaticity') : 'Practice')))))))));
         pill.textContent = 'Step ' + it.step + ' · ' + typeTag + (isGuided ? ' · Guided Clue' : '');
         pill.className = 'pw-pill' + (isGuided ? ' pw-pill-guided' : '');
       }
@@ -873,16 +1269,20 @@
       wrap.setAttribute('data-item-type', iType);
       wrap.appendChild(el('h3', '', it.prompt));
       var list = isGuided ? it.guidedChoices : it.choices;
-      var singleTarget = /^[a-zA-Z]{2,18}$/.test(String(it.targetWord || '').trim()) ? String(it.targetWord).trim() : '';
+      var singleTarget = (iType === 'picture_sound_match')
+        ? ''
+        : (/^[a-zA-Z]{2,18}$/.test(String(it.targetWord || '').trim()) ? String(it.targetWord).trim() : '');
       wrap.appendChild(buildAudioRow({
-        promptLabel: 'Listen to question',
-        promptSpeech: it.prompt + '. ' + it.stimulus,
+        promptLabel: '🔊 Listen to question',
+        promptSpeech: it.prompt + (iType === 'picture_sound_match' ? '' : ('. ' + it.stimulus)),
         phonemeKey: it.phonemeKey || '',
         letterKey: it.letterKey || '',
         singleWord: singleTarget,
         audioDataUri: it.audioDataUri || '',
-        choices: (iType === 'mc' || iType === 'sentence_cloze') ? list : null,
-        extraLabel: isGuided ? 'Listen to tip' : '',
+        choices: (iType === 'mc' || iType === 'sentence_cloze')
+          ? list
+          : (iType === 'picture_sound_match' ? (isGuided ? (it.guidedPictureChoices || list) : (it.pictureChoices || list)) : null),
+        extraLabel: isGuided ? '🔊 Listen to tip' : '',
         extraSpeech: isGuided ? ('Visual clue: ' + it.visualCue + '. Strategy tip: ' + it.guidedHint) : '',
       }));
       if (isGuided) {
@@ -1136,7 +1536,11 @@
             });
             cardBtn.appendChild(svg);
           }
-          cardBtn.appendChild(el('span', '', wordKey));
+          if (!state.audioFirstK1) {
+            cardBtn.appendChild(el('span', '', wordKey));
+          } else {
+            cardBtn.appendChild(el('span', 'hint', '🔊'));
+          }
           cardBtn.addEventListener('focus', function () { playWordClip(wordKey); });
           cardBtn.addEventListener('click', function () { markUserActive(); handlePracticeChoice(idx); });
           picGrid.appendChild(cardBtn);
@@ -1194,6 +1598,118 @@
         return;
       }
 
+      // Tactile Renderer 8: Audio Dictation Orthographic Mapping (audio_dictation_spell)
+      if (iType === 'audio_dictation_spell') {
+        if (!state.tactileDraft || !Array.isArray(state.tactileDraft.tiles)) state.tactileDraft = { tiles: [] };
+        wrap.appendChild(el('div', 'pw-stimulus', it.stimulus));
+        var dSlots = el('div', 'pw-sound-boxes');
+        var dCount = (it.graphemes || []).length;
+        for (var di = 0; di < dCount; di += 1) {
+          var dFilled = state.tactileDraft.tiles[di] || '';
+          var dBox = el('div', 'pw-sound-slot' + (dFilled ? ' is-filled' : ''), dFilled || String(di + 1));
+          dBox.setAttribute('data-dict-slot', String(di));
+          dSlots.appendChild(dBox);
+        }
+        wrap.appendChild(dSlots);
+        var dPool = el('div', 'pw-tile-bank');
+        (it.tileBank || []).forEach(function (tileTxt, tIdx) {
+          var tb = el('button', 'pw-tile-btn', tileTxt);
+          tb.type = 'button';
+          tb.setAttribute('data-dict-tile', tileTxt);
+          tb.disabled = state.tactileDraft.tiles.length >= dCount;
+          tb.addEventListener('click', function () {
+            markUserActive();
+            if (state.tactileDraft.tiles.length < dCount) {
+              state.tactileDraft.tiles.push(tileTxt);
+              renderStage();
+            }
+          });
+          dPool.appendChild(tb);
+        });
+        wrap.appendChild(dPool);
+        var dActs = el('div', 'pw-alert-actions');
+        var dChk = el('button', 'pw-btn pw-btn-primary', 'Check spelling');
+        dChk.type = 'button';
+        dChk.id = 'pw-dict-check';
+        dChk.disabled = state.tactileDraft.tiles.length < dCount;
+        dChk.addEventListener('click', function () {
+          var vals = state.tactileDraft.tiles.slice();
+          state.tactileDraft = { tiles: [] };
+          handlePracticeChoice({ tileValues: vals });
+        });
+        var dUndo = el('button', 'pw-btn pw-btn-quiet', 'Remove last tile');
+        dUndo.type = 'button';
+        dUndo.addEventListener('click', function () { state.tactileDraft.tiles.pop(); renderStage(); });
+        var dClr = el('button', 'pw-btn pw-btn-quiet', 'Clear');
+        dClr.type = 'button';
+        dClr.addEventListener('click', function () { state.tactileDraft.tiles = []; renderStage(); });
+        dActs.appendChild(dChk);
+        dActs.appendChild(dUndo);
+        dActs.appendChild(dClr);
+        wrap.appendChild(dActs);
+        host.appendChild(wrap);
+        return;
+      }
+
+      // Tactile Renderer 9: Secondary PowerUp Academic Clause Assembly (clause_assemble)
+      if (iType === 'clause_assemble') {
+        if (!state.tactileDraft || !Array.isArray(state.tactileDraft.chunks)) state.tactileDraft = { chunks: [] };
+        wrap.appendChild(el('p', 'hint', it.stimulus));
+        var chosenRow = el('div', 'pw-clause-slots');
+        chosenRow.setAttribute('aria-label', 'Assembled academic sentence');
+        if (!state.tactileDraft.chunks.length) {
+          chosenRow.appendChild(el('span', 'hint', 'Tap clause chunks below in logical order to build the sentence...'));
+        } else {
+          state.tactileDraft.chunks.forEach(function (chTxt, cIdx) {
+            var cBtn = el('button', 'pw-clause-chip', chTxt);
+            cBtn.type = 'button';
+            cBtn.addEventListener('click', function () {
+              state.tactileDraft.chunks.splice(cIdx, 1);
+              renderStage();
+            });
+            chosenRow.appendChild(cBtn);
+          });
+        }
+        wrap.appendChild(chosenRow);
+
+        var bankRow = el('div', 'pw-alert-actions');
+        (it.shuffledChunks || []).forEach(function (chTxt, bIdx) {
+          var used = state.tactileDraft.chunks.indexOf(chTxt) >= 0;
+          var bb = el('button', 'pw-clause-chip', chTxt);
+          bb.type = 'button';
+          bb.setAttribute('data-clause-idx', String(bIdx));
+          bb.disabled = used;
+          bb.addEventListener('click', function () {
+            markUserActive();
+            if (!used) {
+              state.tactileDraft.chunks.push(chTxt);
+              renderStage();
+            }
+          });
+          bankRow.appendChild(bb);
+        });
+        wrap.appendChild(bankRow);
+
+        var cActs = el('div', 'pw-alert-actions');
+        var cChk = el('button', 'pw-btn pw-btn-primary', 'Check assembled sentence');
+        cChk.type = 'button';
+        cChk.id = 'pw-clause-check';
+        cChk.disabled = state.tactileDraft.chunks.length < (it.expectedChunks || []).length;
+        cChk.addEventListener('click', function () {
+          var built = state.tactileDraft.chunks.slice();
+          state.tactileDraft = { chunks: [] };
+          handlePracticeChoice({ chunks: built });
+        });
+        var cClr = el('button', 'pw-btn pw-btn-quiet', 'Reset sentence');
+        cClr.type = 'button';
+        cClr.addEventListener('click', function () { state.tactileDraft.chunks = []; renderStage(); });
+        cActs.appendChild(cChk);
+        cActs.appendChild(cClr);
+        wrap.appendChild(cActs);
+        host.appendChild(wrap);
+        return;
+      }
+
       // Default Renderer: Multiple Choice
       wrap.appendChild(el('div', 'pw-stimulus', it.stimulus));
       var grid = el('div', 'pw-choices-grid');
@@ -1230,10 +1746,11 @@
       var feedbackKind = res.correct ? 'good' : (res.outcome === 'needs_teacher_pivot' ? 'pivot' : '');
       var msg = res.message;
       if (progress.advanced) {
-        var nextMs = bank.getMilestone(progress.currentStep);
+        var nextMs = getMs(progress.currentStep);
+        if (progress.currentStep >= 11) profile.skin = 'cards';
         msg += ' Milestone complete! Unlocked Step ' + nextMs.step + ' (' + nextMs.name + ').';
       } else if (progress.unlockedSecondary) {
-        msg += ' All ten foundational milestones complete! Secondary Reading Tracks are now unlocked below.';
+        msg += ' All ten foundational milestones complete! Step 11 (PowerUp Bridge I) and Secondary Tracks are now unlocked.';
       }
       setFeedback(msg, feedbackKind);
       populateStepSelect();
@@ -1259,6 +1776,7 @@
       sum.textContent = 'Recommended Secondary Track: ' + info.label + ' — ' + info.summary;
       clear(links);
       var pairs = [
+        ['Continue in Step 11 (PowerUp Bridge I)', '#step=11&skin=cards'],
         ['Open ' + info.label + ' Packs', info.packsHref],
         ['Multisyllabic Morphology', info.morphHref],
         ['Grammar & Syntax', info.grammarHref],
@@ -1266,7 +1784,21 @@
         ['My Reading Progress', 'packets-my-progress.html'],
       ];
       pairs.forEach(function (pair, i) {
-        var a = el('a', 'pw-btn' + (i === 0 ? ' pw-btn-primary' : ''), pair[0]);
+        if (i === 0) {
+          var btn = el('button', 'pw-btn pw-btn-primary', pair[0]);
+          btn.type = 'button';
+          btn.addEventListener('click', function () {
+            profile.currentStep = 11;
+            profile.skin = 'cards';
+            if (profile.milestones[11]) profile.milestones[11].unlocked = true;
+            populateStepSelect();
+            persistIfEnabled();
+            loadNextPracticeItem({ step: 11 });
+          });
+          links.appendChild(btn);
+          return;
+        }
+        var a = el('a', 'pw-btn', pair[0]);
         a.href = pair[1];
         links.appendChild(a);
       });
@@ -1517,21 +2049,158 @@
 
     function renderHeatmap() {
       var host = $('pw-heatmap-grid');
-      if (!host || typeof engine.getStepStrandChecklist !== 'function') return;
+      if (!host) return;
       clear(host);
-      bank.MILESTONES.forEach(function (ms) {
+      allMilestones.forEach(function (ms) {
         var mState = profile.milestones[ms.step] || {};
-        var units = engine.getStepStrandChecklist(profile, ms.step);
-        var doneUnits = units.filter(function (u) { return u.done; }).length;
+        var uInfo = typeof engine.getStepUnits === 'function' ? engine.getStepUnits(profile, ms.step) : { unitsDone: 0, totalUnits: 5 };
         var hasAlert = (profile.needsTeacherQueue || []).some(function (a) { return a.step === ms.step; });
         var hasCap = Array.isArray(profile.capstoneCompletedSteps) && profile.capstoneCompletedSteps.indexOf(ms.step) >= 0;
         var cls = 'pw-hm-cell' + (mState.mastered ? ' is-mastered' : (hasAlert ? ' is-flagged' : ''));
         var cell = el('div', cls);
         cell.setAttribute('data-hm-step', String(ms.step));
         cell.appendChild(el('strong', '', 'Step ' + ms.step + ' · ' + ms.name));
-        cell.appendChild(el('div', 'hint', 'Units: ' + doneUnits + '/' + units.length + (hasCap ? ' · Story ✓' : '') + (hasAlert ? ' · 5-min DI' : '')));
+        cell.appendChild(el('div', 'hint', 'Units: ' + uInfo.unitsDone + '/' + uInfo.totalUnits + (hasCap ? ' · Story ✓' : '') + (hasAlert ? ' · 5-min DI' : '')));
         host.appendChild(cell);
       });
+    }
+
+    function renderPrintableMiniBook(book) {
+      var host = $('pw-builder-sheet');
+      if (!host || !book || !miniBooksApi) return;
+      clear(host);
+      host.hidden = false;
+      host.setAttribute('data-print-kind', 'minibook');
+      host.appendChild(el('h2', '', 'Printable 4-Page Take-Home Mini-Book: ' + book.title + ' (Step ' + book.step + ')'));
+      host.appendChild(el('p', 'hint', 'Pattern focus: ' + book.patternFocus + ' · Print this page, fold into four quarters, and read aloud together.'));
+      var pGrid = el('div', 'pw-minibook-print-grid');
+      (book.pages || []).forEach(function (pg, idx) {
+        var box = el('div', 'pw-minibook-print-page');
+        box.appendChild(el('strong', '', 'Page ' + (idx + 1)));
+        var svg = miniBooksApi.buildSceneSvg(document, pg.scene);
+        if (svg) box.appendChild(svg);
+        box.appendChild(el('p', '', pg.text));
+        if (pg.focusWords && pg.focusWords.length) {
+          box.appendChild(el('p', 'hint', 'Focus words: ' + pg.focusWords.join(', ')));
+        }
+        pGrid.appendChild(box);
+      });
+      host.appendChild(pGrid);
+      var actions = el('div', 'pw-alert-actions pw-no-print');
+      var pr = el('button', 'pw-btn pw-btn-primary', 'Print Mini-Book');
+      pr.type = 'button';
+      pr.addEventListener('click', function () { window.print(); });
+      var hd = el('button', 'pw-btn pw-btn-quiet', 'Hide preview');
+      hd.type = 'button';
+      hd.addEventListener('click', function () { host.hidden = true; });
+      actions.appendChild(pr);
+      actions.appendChild(hd);
+      host.appendChild(actions);
+    }
+
+    function renderSoundWallDrawer() {
+      var host = $('pw-soundwall-drawer');
+      if (!host || !soundWallApi) return;
+      clear(host);
+      var toggleBtn = $('pw-open-soundwall');
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', state.soundWallOpen ? 'true' : 'false');
+      if (!state.soundWallOpen) {
+        host.hidden = true;
+        return;
+      }
+      host.hidden = false;
+      var topRow = el('div', 'pw-sw-top-row');
+      topRow.appendChild(el('h2', '', 'Science-of-Reading Sound Wall (34 Articulation Cards)'));
+      var closeSw = el('button', 'pw-btn pw-btn-quiet', 'Hide Sound Wall');
+      closeSw.type = 'button';
+      closeSw.addEventListener('click', function () {
+        state.soundWallOpen = false;
+        renderSoundWallDrawer();
+      });
+      topRow.appendChild(closeSw);
+      host.appendChild(topRow);
+      host.appendChild(el('p', 'hint', 'Organized by how the mouth and voice form each sound. Tap any card to hear the isolated phoneme and review mouth placement and spelling choices.'));
+
+      var tabs = el('div', 'pw-sw-tabs');
+      var filterDefs = [{ id: 'all', label: 'All 34 Sounds' }].concat(soundWallApi.ARTICULATION_GROUPS.map(function (g) { return { id: g.id, label: g.label }; }));
+      var lang = profile.homeLanguage || 'en';
+      if (lang !== 'en') {
+        filterDefs.splice(1, 0, { id: 'l1_watch', label: 'Home-Language Watch (' + lang.toUpperCase() + ')' });
+      }
+      filterDefs.forEach(function (fd) {
+        var b = el('button', 'pw-btn ' + (state.soundWallGroup === fd.id ? 'pw-btn-primary' : 'pw-btn-quiet'), fd.label);
+        b.type = 'button';
+        b.setAttribute('data-sw-filter', fd.id);
+        b.addEventListener('click', function () {
+          state.soundWallGroup = fd.id;
+          renderSoundWallDrawer();
+        });
+        tabs.appendChild(b);
+      });
+      host.appendChild(tabs);
+
+      var cards = state.soundWallGroup === 'l1_watch'
+        ? soundWallApi.getCardsForL1(lang)
+        : soundWallApi.getCardsByGroup(state.soundWallGroup);
+      var grid = el('div', 'pw-sw-grid');
+      cards.forEach(function (card) {
+        var isL1 = lang !== 'en' && Array.isArray(card.l1Watch) && card.l1Watch.indexOf(lang) >= 0;
+        var btn = el('button', 'pw-sw-card' + (isL1 ? ' is-l1-watch' : ''));
+        btn.type = 'button';
+        btn.setAttribute('data-sw-card', card.id);
+        var head = el('div', 'pw-sw-head');
+        head.appendChild(el('span', 'pw-sw-symbol', card.symbol));
+        head.appendChild(el('span', 'pw-sw-voice' + (card.voiced ? '' : ' is-unvoiced'), card.voiced ? 'Voice ON' : 'Voice OFF'));
+        btn.appendChild(head);
+        var svg = soundWallApi.buildArticulationSvg(document, card);
+        if (svg) btn.appendChild(svg);
+        btn.appendChild(el('span', 'pw-sw-meta', 'Anchor: ' + card.anchor));
+        btn.appendChild(el('span', 'pw-sw-spell', 'Spellings: ' + card.spellings.join(', ')));
+        btn.appendChild(el('span', 'hint', card.mouthCue));
+        if (isL1) {
+          btn.appendChild(el('span', 'pw-sw-l1-tag', 'L1 Contrast (' + lang.toUpperCase() + ')'));
+        }
+        btn.addEventListener('click', function () {
+          markUserActive();
+          playPhonemeClip(card.phonemeKey, card.anchor);
+        });
+        grid.appendChild(btn);
+      });
+      host.appendChild(grid);
+    }
+
+    function startMiniBook(stepNum) {
+      if (!miniBooksApi) return;
+      clearSpeakingHighlights();
+      var bk = miniBooksApi.getMiniBook(stepNum || profile.currentStep || 1);
+      state.mode = 'minibook';
+      state.miniBookState = { book: bk, pageIdx: 0 };
+      setFeedback('Opened Mini-Book "' + bk.title + '" (Step ' + bk.step + '). Tap any word to hear it aloud!', '');
+      renderAll();
+    }
+
+    function startOralCheck(stepNum) {
+      var s = Math.max(1, Math.min(maxStepNum, Math.round(Number(stepNum || profile.currentStep || 1))));
+      var cap = generators ? generators.getCapstoneForStep(s, 0) : null;
+      var text = (cap && cap.passage) ? cap.passage : (getMs(s).skillBuilderSentences || ['Sam can tap the map and sit by the sunlit brook.']).join(' ');
+      var words = String(text).split(/\s+/).filter(Boolean);
+      state.mode = 'oral_check';
+      state.oralState = {
+        step: s,
+        title: (cap && cap.title) || ('Step ' + s + ' Read-Aloud Passage'),
+        words: words,
+        errors: {},
+        lastReadIdx: words.length - 1,
+        markLastMode: false,
+        elapsedSec: 0,
+        running: false,
+        timerId: null,
+        recording: false,
+        recorder: null,
+        audioUrl: '',
+      };
+      setFeedback('1-Minute Oral Reading Check ready for Step ' + s + '. Tap Start Timer, tap any misread words, and save WCPM.', '');
+      renderAll();
     }
 
     function applyPendingHubOverrides() {
@@ -1542,8 +2211,9 @@
         resp.pendingOverrides.forEach(function (ov) {
           if (!ov || !ov.action) return;
           if (ov.action === 'set_step' && ov.payload && ov.payload.step) {
-            var nextS = Math.max(1, Math.min(bank.MILESTONES.length, Number(ov.payload.step) || 1));
+            var nextS = Math.max(1, Math.min(maxStepNum, Number(ov.payload.step) || 1));
             profile.currentStep = nextS;
+            if (nextS >= 11) profile.skin = 'cards';
             if (profile.milestones[nextS]) profile.milestones[nextS].unlocked = true;
             changed = true;
           } else if (ov.action === 'set_weekly_goal' && ov.payload && ov.payload.weeklyGoalMin) {
@@ -1565,6 +2235,7 @@
 
     function renderAll() {
       renderSkinControls();
+      renderWorldScene();
       renderStepUnits();
       renderBilingualNote();
       updateUsageStrip();
@@ -1575,7 +2246,11 @@
       renderSecondaryHandoff();
       renderTeacherAlerts();
       renderDiagnostics();
-      if (state.autoRead) speakCurrentActivePrompt();
+      if ($('pw-toggle-audiofirst')) $('pw-toggle-audiofirst').setAttribute('aria-pressed', state.audioFirstK1 ? 'true' : 'false');
+      if ($('pw-toggle-strict-units')) $('pw-toggle-strict-units').setAttribute('aria-pressed', profile.strictUnitGates ? 'true' : 'false');
+      if (state.autoRead || (state.audioFirstK1 && profile.currentStep <= 2 && state.mode === 'practice')) {
+        speakCurrentActivePrompt();
+      }
     }
 
     // Wire controls
@@ -1618,6 +2293,24 @@
         e.currentTarget.setAttribute('aria-pressed', state.autoRead ? 'true' : 'false');
         if (state.autoRead) speakCurrentActivePrompt();
         else stopAudio();
+      });
+    }
+    if ($('pw-toggle-audiofirst')) {
+      $('pw-toggle-audiofirst').setAttribute('aria-pressed', state.audioFirstK1 ? 'true' : 'false');
+      $('pw-toggle-audiofirst').addEventListener('click', function (e) {
+        state.audioFirstK1 = !state.audioFirstK1;
+        e.currentTarget.setAttribute('aria-pressed', state.audioFirstK1 ? 'true' : 'false');
+        if (state.audioFirstK1) loadNextPracticeItem({ step: profile.currentStep });
+        else clearSpeakingHighlights();
+      });
+    }
+    if ($('pw-toggle-strict-units')) {
+      $('pw-toggle-strict-units').setAttribute('aria-pressed', profile.strictUnitGates ? 'true' : 'false');
+      $('pw-toggle-strict-units').addEventListener('click', function (e) {
+        profile.strictUnitGates = !profile.strictUnitGates;
+        e.currentTarget.setAttribute('aria-pressed', profile.strictUnitGates ? 'true' : 'false');
+        persistIfEnabled();
+        setFeedback(profile.strictUnitGates ? '5-Unit Mastery Gate enabled: all 4 strand units plus the Story Check must complete before unlocking the next step.' : 'Flexible advancement restored.', '');
       });
     }
     if ($('pw-toggle-slow')) {
@@ -1669,6 +2362,14 @@
     }
     if ($('pw-load-cat-pool')) $('pw-load-cat-pool').addEventListener('click', loadNextCatPool);
     if ($('pw-open-capstone')) $('pw-open-capstone').addEventListener('click', function () { startCapstone(profile.currentStep); });
+    if ($('pw-open-minibook')) $('pw-open-minibook').addEventListener('click', function () { startMiniBook(profile.currentStep); });
+    if ($('pw-open-oral-check')) $('pw-open-oral-check').addEventListener('click', function () { startOralCheck(profile.currentStep); });
+    if ($('pw-open-soundwall')) {
+      $('pw-open-soundwall').addEventListener('click', function () {
+        state.soundWallOpen = !state.soundWallOpen;
+        renderSoundWallDrawer();
+      });
+    }
     if ($('pw-print-cert')) {
       $('pw-print-cert').addEventListener('click', function () {
         renderPrintableCertificate(engine.buildMilestoneCertificate(profile, profile.currentStep));
@@ -1694,9 +2395,11 @@
       $('pw-jump-step').addEventListener('click', function () {
         var sel = $('pw-step-select');
         var step = sel ? Number(sel.value) : 1;
-        profile.currentStep = Math.max(1, Math.min(bank.MILESTONES.length, step || 1));
+        profile.currentStep = Math.max(1, Math.min(maxStepNum, step || 1));
+        if (profile.currentStep >= 11) profile.skin = 'cards';
+        if (profile.currentStep <= 2) state.audioFirstK1 = true;
         if (profile.milestones[profile.currentStep]) profile.milestones[profile.currentStep].unlocked = true;
-        setFeedback('Opened Step ' + profile.currentStep + ' — ' + bank.getMilestone(profile.currentStep).name + '.', '');
+        setFeedback('Opened Step ' + profile.currentStep + ' — ' + getMs(profile.currentStep).name + '.', '');
         persistIfEnabled();
         loadNextPracticeItem({ step: profile.currentStep });
       });
@@ -1792,10 +2495,15 @@
     }
 
     populateStepSelect();
+    renderRosterKiosk();
     loadNextPracticeItem({ step: profile.currentStep });
     applyPendingHubOverrides();
     if (hash.builder === '1') {
       renderSkillBuilderSheet(engine.buildSkillBuilderSheet(profile.currentStep));
+    } else if (hash.print === 'cert') {
+      renderPrintableCertificate(engine.buildMilestoneCertificate(profile, profile.currentStep));
+    } else if (hash.print === 'family') {
+      renderPrintableFamilyNote(engine.buildFamilyProgressNote(profile, profile.homeLanguage));
     }
   }
 

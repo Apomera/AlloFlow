@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="packets-district-console.css">
 <script src="packets-page.js" defer></script>
 <script src="packets_results_reader.js" defer></script>
+<script src="packets_qr_crypto.js" defer></script>
 <script src="packets_district_sync.js" defer></script>
 <script src="packets-district-console.js" defer></script>
 </head>
@@ -84,7 +85,7 @@
     <ul>
       <li>By default, nothing leaves this browser tab. You can drop saved student CSV or JSON files locally or open the built-in sample school demo with zero network activity.</li>
       <li>When your district deploys its own self-hosted District Hub (<code>district-hub/</code>) or Google Workspace Apps Script Hub (<code>apps_script/district_progress_hub/</code>), entering that endpoint connects strictly to your district&#39;s server.</li>
-      <li>This page loads <span id="file-count">eight</span> files from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-district-console.css</code>), four scripts (<code>packets-page.js</code>, <code>packets_results_reader.js</code>, <code>packets_district_sync.js</code>, <code>packets-district-console.js</code>) and the tab icon.</li>
+      <li>This page loads <span id="file-count">nine</span> files from this site: the page itself, two stylesheets (<code>packets.css</code>, <code>packets-district-console.css</code>), five scripts (<code>packets-page.js</code>, <code>packets_results_reader.js</code>, <code>packets_qr_crypto.js</code>, <code>packets_district_sync.js</code>, <code>packets-district-console.js</code>) and the tab icon.</li>
       <li>There are no cookies, no trackers, and no vendor accounts.</li>
     </ul>
     <p>The rule this page gives your browser:
@@ -166,9 +167,12 @@
           <label for="dc-class-select">Class</label>
           <select id="dc-class-select"></select>
           <button type="button" class="dc-btn" id="dc-export-csv">Export Consolidated CSV</button>
-          <button type="button" class="dc-btn" id="dc-print-badges">Print K-2 Student Code Cards</button>
+          <button type="button" class="dc-btn" id="dc-open-kiosk">Chromebook Class Picker</button>
+          <button type="button" class="dc-btn" id="dc-print-badges">Print QR Student Cards</button>
         </div>
       </div>
+
+      <div id="dc-pulse-bar" class="dc-pulse-bar dc-no-print" aria-live="polite" hidden></div>
 
       <div id="dc-kpi-row" class="dc-kpi-row"></div>
 
@@ -181,7 +185,7 @@
 
         <div class="dc-card">
           <h2>Classroom Usage &amp; Milestone Roster</h2>
-          <p class="hint">Weekly active minutes (idle-paused), current milestone step (1 to 10), first-try rate, and quick teacher overrides.</p>
+          <p class="hint">Weekly active minutes (idle-paused), current K-12 step (Steps 1–10 Core &amp; Steps 11–16 PowerUp), first-try rate, oral WCPM, and teacher overrides.</p>
           <div class="dc-table-wrap">
             <table class="dc-table" id="dc-student-table">
               <thead>
@@ -191,6 +195,7 @@
                   <th scope="col">Weekly Active Time</th>
                   <th scope="col">Usage Status</th>
                   <th scope="col">First-Try</th>
+                  <th scope="col">Oral WCPM</th>
                   <th scope="col">Needs 5-Min DI</th>
                   <th scope="col" class="dc-no-print">Actions</th>
                 </tr>
@@ -203,7 +208,7 @@
 
       <section id="dc-panel-school" class="dc-panel" role="tabpanel" aria-labelledby="dc-tab-school" hidden>
         <div class="dc-card">
-          <h2>Building-Wide Milestone Distribution (Steps 1 to 10)</h2>
+          <h2>Building-Wide K-12 Milestone Distribution (Steps 1–10 Core &amp; Steps 11–16 PowerUp)</h2>
           <div id="dc-step-chart" class="dc-chart-host" aria-label="Milestone distribution bar chart"></div>
           <div id="dc-step-dist" class="dc-step-dist"></div>
         </div>
@@ -268,7 +273,8 @@
           <p class="hint">Criterion-referenced instructional grouping across Fall, Winter, and Spring windows. Not a standardized norm or formal diagnosis.</p>
           <div id="dc-growth-summary" class="dc-kpi-row"></div>
           <div class="dc-actions dc-no-print">
-            <button type="button" class="dc-btn dc-btn-primary" id="dc-export-rti">Export RTI CSV (for packets-rti.html)</button>
+            <button type="button" class="dc-btn dc-btn-primary" id="dc-print-mtss">Preview &amp; Print MTSS Data-Team Packet</button>
+            <button type="button" class="dc-btn" id="dc-export-rti">Export RTI CSV</button>
             <a class="dc-btn" href="packets-rti.html">Open RTI &amp; Local Norms Tool</a>
           </div>
         </div>

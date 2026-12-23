@@ -632,6 +632,14 @@
     return null;
   }
 
+  function getMiniBooks() {
+    if (root && root.AlloReadingPathwayMiniBooks) return root.AlloReadingPathwayMiniBooks;
+    if (typeof require === 'function') {
+      try { return require('./packets_pathway_minibooks.js'); } catch (_) {}
+    }
+    return null;
+  }
+
   function getTactileItemsForStep(step) {
     var s = Math.round(Number(step) || 1);
     var base = BUILTIN_TACTILE_ITEMS.filter(function (it) { return it.step === s; });
@@ -645,7 +653,22 @@
     if (exp && typeof exp.getExpandedTactileForStep === 'function') {
       exp.getExpandedTactileForStep(s).forEach(function (it) { base.push(it); });
     }
+    var mb = getMiniBooks();
+    if (mb && typeof mb.getDictationItemsForStep === 'function') {
+      mb.getDictationItemsForStep(s).forEach(function (it) { base.push(it); });
+    }
+    if (mb && typeof mb.getClauseItemsForStep === 'function') {
+      mb.getClauseItemsForStep(s).forEach(function (it) { base.push(it); });
+    }
     return base;
+  }
+
+  function getPowerUp() {
+    if (root && root.AlloReadingPathwayPowerUp) return root.AlloReadingPathwayPowerUp;
+    if (typeof require === 'function') {
+      try { return require('./packets_pathway_powerup.js'); } catch (_) {}
+    }
+    return null;
   }
 
   function getCapstonesForStep(step) {
@@ -660,6 +683,11 @@
     if (exp && typeof exp.getFormCCapstone === 'function') {
       var fc = exp.getFormCCapstone(s);
       if (fc) out.push(fc);
+    }
+    var pu = getPowerUp();
+    if (pu && typeof pu.getPowerUpCapstone === 'function') {
+      var pc = pu.getPowerUpCapstone(s);
+      if (pc) out.push(pc);
     }
     return out;
   }

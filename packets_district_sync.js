@@ -198,6 +198,10 @@
       return fetchJson('/api/v1/dashboard/class/' + encodeURIComponent(classId), 'GET');
     }
 
+    function getClassPulse(classId) {
+      return fetchJson('/api/v1/dashboard/pulse/' + encodeURIComponent(classId), 'GET');
+    }
+
     function getSchoolDashboard(schoolId) {
       return fetchJson('/api/v1/dashboard/school/' + encodeURIComponent(schoolId), 'GET');
     }
@@ -219,6 +223,11 @@
       if (params && params.schoolId) qs.push('schoolId=' + encodeURIComponent(params.schoolId));
       if (params && params.classId) qs.push('classId=' + encodeURIComponent(params.classId));
       return fetchJson('/api/v1/dashboard/growth' + (qs.length ? ('?' + qs.join('&')) : ''), 'GET');
+    }
+
+    function getMtssPacket(schoolId) {
+      var qs = schoolId ? ('?schoolId=' + encodeURIComponent(schoolId)) : '';
+      return fetchJson('/api/v1/report/mtss-packet' + qs, 'GET');
     }
 
     function importOneRosterCsv(payload) {
@@ -249,10 +258,12 @@
       getHealth: getHealth,
       listClasses: listClasses,
       getClassDashboard: getClassDashboard,
+      getClassPulse: getClassPulse,
       getSchoolDashboard: getSchoolDashboard,
       getDistrictDashboard: getDistrictDashboard,
       getStudentDetail: getStudentDetail,
       getGrowthDashboard: getGrowthDashboard,
+      getMtssPacket: getMtssPacket,
       importOneRosterCsv: importOneRosterCsv,
       exportRtiCsv: exportRtiCsv,
       applyOverride: applyOverride,

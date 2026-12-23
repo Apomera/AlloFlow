@@ -22,6 +22,12 @@ const DI_STUDIOS_BY_STEP = {
   8: { href: 'packets-spelling-teach.html', label: 'Complex Patterns DI Script' },
   9: { href: 'packets-morphology-teach.html', label: 'Syllable Split DI Script' },
   10: { href: 'packets-morphology-teach.html', label: 'Morphology Peel DI Script' },
+  11: { href: 'packets-morphology-teach.html', label: 'PowerUp Bridge DI Script' },
+  12: { href: 'packets-grammar-teach.html', label: 'Academic Syntax DI Script' },
+  13: { href: 'packets-morphology-teach.html', label: 'Greek Morpheme DI Script' },
+  14: { href: 'packets-comprehension-teach.html', label: 'Comprehension Craft DI Script' },
+  15: { href: 'packets-grammar-teach.html', label: 'Argument & Syntax DI Script' },
+  16: { href: 'packets-comprehension-teach.html', label: 'Cross-Text Synthesis DI Script' },
 };
 
 function cleanText(value, maxLen) {
@@ -50,13 +56,13 @@ function parseStepFromSession(sessionObj) {
   for (const it of items) {
     const raw = String(it.target || it.itemId || it.sound || it.missed_sound || it.missedSound || '');
     const m = /step[_\s-]?(\d+)/i.exec(raw);
-    if (m) maxStep = Math.max(maxStep, Math.min(10, Number(m[1]) || 0));
+    if (m) maxStep = Math.max(maxStep, Math.min(16, Number(m[1]) || 0));
   }
   if (sessionObj && sessionObj.score && sessionObj.score.measure === 'guided_pathway') {
-    maxStep = Math.max(maxStep, Math.min(10, Math.round(Number(sessionObj.score.value) || 0)));
+    maxStep = Math.max(maxStep, Math.min(16, Math.round(Number(sessionObj.score.value) || 0)));
   }
   const titleM = /step\s+(\d+)/i.exec(String((sessionObj && (sessionObj.lessonTitle || sessionObj.title)) || ''));
-  if (titleM) maxStep = Math.max(maxStep, Math.min(10, Number(titleM[1]) || 0));
+  if (titleM) maxStep = Math.max(maxStep, Math.min(16, Number(titleM[1]) || 0));
   return maxStep;
 }
 
@@ -70,7 +76,7 @@ function extractNeedsTeacher(sessionObj) {
     if (act !== 'pathway_needs_teacher' && tk !== 'needs_teacher') continue;
     const raw = String(it.missed_sound || it.missedSound || it.target || it.itemId || it.sound || '');
     const m = /step[_\s-]?(\d+)/i.exec(raw);
-    const step = m ? Math.max(1, Math.min(10, Number(m[1]) || 1)) : 1;
+    const step = m ? Math.max(1, Math.min(16, Number(m[1]) || 1)) : 1;
     const skillCode = raw.replace(/^step[_\s-]?\d+[:_]?/i, '') || cleanCode(it.word || 'pattern');
     const key = 'step' + step + ':' + skillCode;
     if (seen.has(key)) continue;
@@ -88,7 +94,7 @@ function extractNeedsTeacher(sessionObj) {
 }
 
 function diLinkForGroup(step, words) {
-  const s = Math.max(1, Math.min(10, Number(step) || 1));
+  const s = Math.max(1, Math.min(16, Number(step) || 1));
   const info = DI_STUDIOS_BY_STEP[s] || DI_STUDIOS_BY_STEP[3];
   const uniqueWords = [...new Set((words || []).filter(Boolean))].slice(0, 10);
   if (s > 2 && uniqueWords.length) {
@@ -224,6 +230,9 @@ class DistrictHubStore {
     const upSchool = this.db.prepare(
       'INSERT INTO schools (id, name, created_at) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name'
     );
+    const ensureSchool = this.db.prepare(
+      'INSERT OR IGNORE INTO schools (id, name, created_at) VALUES (?, ?, ?)'
+    );
     const upClass = this.db.prepare(
       'INSERT INTO classes (id, school_id, name, teacher_id, grade_band, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET school_id = excluded.school_id, name = excluded.name, teacher_id = excluded.teacher_id, grade_band = excluded.grade_band'
     );
@@ -245,7 +254,7 @@ class DistrictHubStore {
       const id = cleanCode(c.id);
       const schoolId = cleanCode(c.schoolId || c.school_id || 'default_school');
       if (!id) continue;
-      upSchool.run(schoolId, cleanText(c.schoolName || schoolId, 120), now);
+      ensureSchool.run(schoolId, cleanText(c.schoolName || schoolId, 120), now);
       upClass.run(id, schoolId, cleanText(c.name || id, 120), cleanText(c.teacherId || c.teacher_id || '', 80), cleanText(c.gradeBand || c.grade_band || 'K-5', 24), now);
       cCount += 1;
     }
@@ -256,8 +265,8 @@ class DistrictHubStore {
       const classId = cleanCode(st.classId || st.class_id || 'default_class');
       const alias = this.pseudonymousOnly ? code : cleanText(st.displayAlias || st.alias || code, 80);
       const goalMin = Math.max(15, Math.min(120, Math.round(Number(st.weeklyGoalMin || st.weekly_goal_min) || 45)));
-      const step = Math.max(1, Math.min(10, Math.round(Number(st.currentStep || st.current_step) || 1)));
-      const initStep = Math.max(1, Math.min(10, Math.round(Number(st.initialStep || st.initial_step) || step)));
+      const step = Math.max(1, Math.min(16, Math.round(Number(st.currentStep || st.current_step) || 1)));
+      const initStep = Math.max(1, Math.min(16, Math.round(Number(st.initialStep || st.initial_step) || step)));
       const track = cleanText(st.secondaryTrack || st.secondary_track || '', 24);
       upStudent.run(code, schoolId, classId, alias, goalMin, initStep, step, track, now, now);
       stCount += 1;
@@ -433,7 +442,7 @@ class DistrictHubStore {
     }
 
     if (action === 'set_step') {
-      const nextStep = Math.max(1, Math.min(10, Math.round(Number(override.step) || 1)));
+      const nextStep = Math.max(1, Math.min(16, Math.round(Number(override.step) || 1)));
       this.db.prepare('UPDATE students SET current_step = ?, updated_at = ? WHERE code = ?').run(nextStep, now, code);
     } else if (action === 'set_weekly_goal') {
       const nextGoal = Math.max(15, Math.min(120, Math.round(Number(override.weeklyGoalMin) || 45)));
@@ -480,6 +489,8 @@ class DistrictHubStore {
     let itemsTotal = 0;
     let itemsFirstTry = 0;
     let latestFinished = '';
+    let latestWcpm = null;
+    let latestOralAccuracy = null;
     const activeAlertsMap = new Map();
 
     for (const s of sessions) {
@@ -494,6 +505,18 @@ class DistrictHubStore {
       try { alerts = JSON.parse(s.needs_teacher_json || '[]'); } catch (_) {}
       for (const a of alerts) {
         if (!activeAlertsMap.has(a.id)) activeAlertsMap.set(a.id, a);
+      }
+      if (s.payload_json && String(s.payload_json).includes('pathway_oral_wcpm')) {
+        try {
+          const parsed = JSON.parse(s.payload_json);
+          const pItems = Array.isArray(parsed && parsed.items) ? parsed.items : [];
+          for (const pit of pItems) {
+            if (pit && pit.activity === 'pathway_oral_wcpm' && Number(pit.wcpm) > 0) {
+              latestWcpm = Math.round(Number(pit.wcpm));
+              latestOralAccuracy = Math.round(Number(pit.accuracy_pct || 0));
+            }
+          }
+        } catch (_) {}
       }
     }
 
@@ -511,6 +534,8 @@ class DistrictHubStore {
       initialStep: Number(st.initial_step || 1),
       currentStep: Number(st.current_step || 1),
       stepsGained: Math.max(0, Number(st.current_step || 1) - Number(st.initial_step || 1)),
+      latestWcpm,
+      latestOralAccuracy,
       secondaryTrack: st.secondary_track || '',
       weeklyMinutes,
       weeklyGoalMin: goalMin,
@@ -725,7 +750,7 @@ class DistrictHubStore {
 
     const rows = students.map((st) => this._buildStudentSummary(st, byStudent.get(st.code) || [], cutoffMs));
     const stepDistribution = {};
-    for (let i = 1; i <= 10; i += 1) stepDistribution[i] = 0;
+    for (let i = 1; i <= 16; i += 1) stepDistribution[i] = 0;
     rows.forEach((r) => { stepDistribution[r.currentStep] = (stepDistribution[r.currentStep] || 0) + 1; });
 
     const metCount = rows.filter((r) => r.usageStatus === 'met').length;
@@ -764,7 +789,7 @@ class DistrictHubStore {
     const totalMet = schoolBoards.reduce((a, b) => a + Math.round((b.usageMetPct / 100) * b.studentCount), 0);
     const totalAlerts = schoolBoards.reduce((a, b) => a + b.activeAlerts, 0);
     const stepDistribution = {};
-    for (let i = 1; i <= 10; i += 1) {
+    for (let i = 1; i <= 16; i += 1) {
       stepDistribution[i] = schoolBoards.reduce((a, b) => a + (b.stepDistribution[i] || 0), 0);
     }
 
@@ -784,6 +809,87 @@ class DistrictHubStore {
         activeAlerts: b.activeAlerts,
       })),
       disclaimer: 'District-hosted instructional monitoring — criterion-referenced practice progress, not a standardized test or school grade.',
+    };
+  }
+
+  getClassPulse(classId, now = new Date()) {
+    const dash = this.getClassDashboard(classId, now);
+    if (!dash) return null;
+    const nowMs = now instanceof Date ? now.getTime() : Date.now();
+    const activeWindowMs = nowMs - 15 * 60 * 1000;
+    const activeNow = [];
+    const certificatesToPrint = [];
+    const oralChecks = [];
+
+    for (const st of dash.students || []) {
+      const lastRaw = st.latestFinished || st.latestActivityAt || '';
+      const lastTs = Date.parse(lastRaw) || 0;
+      if (lastTs >= activeWindowMs) {
+        activeNow.push({ code: st.code, displayAlias: st.displayAlias, step: st.currentStep, latestActivityAt: lastRaw });
+      }
+      if (Number(st.stepsGained || 0) > 0) {
+        certificatesToPrint.push({ code: st.code, displayAlias: st.displayAlias, step: st.currentStep, stepsGained: st.stepsGained });
+      }
+      if (st.latestWcpm != null) {
+        oralChecks.push({ code: st.code, displayAlias: st.displayAlias, wcpm: st.latestWcpm, accuracyPct: st.latestOralAccuracy });
+      }
+    }
+
+    return {
+      classId: dash.classInfo.id,
+      className: dash.classInfo.name,
+      checkedAt: isoNow(),
+      activeNowCount: activeNow.length,
+      activeNow,
+      alertsWaiting: (dash.skillGroups || []).length,
+      certificatesReadyCount: certificatesToPrint.length,
+      certificatesToPrint,
+      oralChecksCount: oralChecks.length,
+      oralChecks,
+    };
+  }
+
+  buildMtssDataPacket(schoolId = '', now = new Date()) {
+    const schools = schoolId
+      ? [this.db.prepare('SELECT * FROM schools WHERE id = ?').get(cleanCode(schoolId))].filter(Boolean)
+      : this.db.prepare('SELECT * FROM schools ORDER BY name').all();
+    const targetSchool = schools[0] || null;
+    const schoolBoard = targetSchool ? this.getSchoolDashboard(targetSchool.id, now) : null;
+    const growth = this.getGrowthDashboard(targetSchool ? { schoolId: targetSchool.id } : {}, now);
+    const students = (growth && growth.students) || [];
+    const oralList = students.filter((s) => s.latestWcpm != null);
+    const avgWcpm = oralList.length
+      ? Math.round(oralList.reduce((acc, s) => acc + Number(s.latestWcpm || 0), 0) / oralList.length)
+      : null;
+    const l1AlertCount = ((schoolBoard && schoolBoard.topSkillGroups) || []).reduce(
+      (acc, g) => acc + (Array.isArray(g.l1Notes) && g.l1Notes.length ? g.studentCount : 0),
+      0
+    );
+    const coreCount = students.filter((s) => Number(s.currentStep || 1) <= 10).length;
+    const powerUpCount = students.filter((s) => Number(s.currentStep || 1) >= 11).length;
+
+    return {
+      kind: 'alloflow-mtss-data-packet/1',
+      generatedAt: isoNow(),
+      districtName: this.districtName,
+      schoolName: targetSchool ? targetSchool.name : 'All Connected Schools',
+      studentCount: students.length,
+      coreCount,
+      powerUpCount,
+      usageMetPct: schoolBoard ? schoolBoard.usageMetPct : 0,
+      supportCounts: (growth && growth.supportCounts) || { on_pace: 0, boost_minutes: 0, targeted_5min_di: 0, specialist_checkin: 0 },
+      crossClassDiGroups: (schoolBoard && schoolBoard.topSkillGroups) || [],
+      specialistCheckInList: students
+        .filter((s) => s.supportGroup === 'specialist_checkin')
+        .map((s) => ({ code: s.code, displayAlias: s.displayAlias, step: s.currentStep, alerts: (s.needsTeacherAlerts || []).length, latestWcpm: s.latestWcpm })),
+      oralFluencySummary: {
+        loggedCount: oralList.length,
+        avgWcpm,
+      },
+      l1EquityNote: l1AlertCount > 0
+        ? (l1AlertCount + ' flagged sound pattern(s) match normal home-language (L1) phonological transfer. Try 3-minute contrastive listening before intensifying tier placement.')
+        : 'Review multilingual learners\' home-language transfer notes before changing intervention tier.',
+      disclaimer: 'Criterion-referenced MTSS data-team brief — informal instructional monitoring, not a standardized norm or formal diagnosis.',
     };
   }
 }

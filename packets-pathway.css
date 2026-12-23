@@ -930,6 +930,359 @@ body.pw-high-contrast .pw-hm-cell {
   border-color: #94a3b8;
 }
 
+/* ==================== V2: WORLD SCENES, HIGHLIGHT-AS-IT-SPEAKS, ORAL WCPM & KIOSK PICKER ==================== */
+.pw-world-scene {
+  margin-bottom: 0.7rem;
+}
+
+.pw-world-svg {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+}
+
+.pw-step-select-row select {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 150px;
+}
+
+.pw-btn-listen {
+  font-size: 0.95rem;
+  min-height: 44px;
+}
+
+.is-speaking {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+  border-radius: 10px;
+  padding: 0.35rem 0.65rem;
+  background-color: #fef3c7 !important;
+  transition: background-color 0.15s ease, outline-color 0.15s ease;
+}
+
+.pw-kiosk-card {
+  border: 2px solid var(--accent, #0f766e);
+  background: #f0fdfa;
+}
+
+.pw-kiosk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.pw-kiosk-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.85rem 0.65rem;
+  min-height: 76px;
+  border-radius: 14px;
+  border: 2px solid #94a3b8;
+  background: #ffffff;
+  font: inherit;
+  font-weight: 800;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.pw-kiosk-tile:hover,
+.pw-kiosk-tile:focus-visible {
+  border-color: #3730a3;
+  background: #eef2ff;
+}
+
+.pw-kiosk-icon {
+  font-size: 1.45rem;
+}
+
+.pw-kiosk-sub {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.pw-oral-passage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  margin-block: 0.75rem;
+  line-height: 1.9;
+}
+
+.pw-oral-word {
+  padding: 0.22rem 0.48rem;
+  border-radius: 7px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  font: inherit;
+  font-size: 1.08rem;
+  cursor: pointer;
+}
+
+.pw-oral-word:hover {
+  border-color: #64748b;
+}
+
+.pw-oral-word.is-error {
+  background: #fee2e2;
+  border-color: #b91c1c;
+  color: #7f1d1d;
+  text-decoration: line-through;
+}
+
+.pw-oral-word.is-last-read {
+  border-right: 4px solid #3730a3;
+  background: #eef2ff;
+}
+
+.pw-oral-timer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  margin-bottom: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pw-oral-clock {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #3730a3;
+  min-width: 5.5rem;
+}
+
+.pw-oral-history {
+  margin-top: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  font-size: 0.92rem;
+}
+
+.pw-milestone-btn.is-powerup {
+  border-left: 4px solid #4338ca;
+}
+
+/* ==================== WAVE 10: DECODABLE MINI-BOOKS, SOUND WALL, DICTATION & CLAUSE ASSEMBLY ==================== */
+.pw-book-frame {
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 1.15rem;
+  background: #ffffff;
+}
+
+.pw-book-svg {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  display: block;
+  margin: 0 auto 0.85rem;
+}
+
+.pw-book-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: center;
+  margin-block: 0.75rem 1rem;
+}
+
+.pw-book-word {
+  padding: 0.3rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pw-book-word.is-focus {
+  background: #eef2ff;
+  border-color: #6366f1;
+  color: #312e81;
+}
+
+.pw-book-word:hover {
+  border-color: #3730a3;
+}
+
+.pw-book-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.pw-soundwall-card {
+  border: 2px solid #0284c7;
+  background: #f8fafc;
+}
+
+.pw-sw-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block: 0.75rem;
+}
+
+.pw-sw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+
+.pw-sw-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pw-sw-card:hover {
+  border-color: #3730a3;
+  background: #eef2ff;
+}
+
+.pw-sw-card.is-l1-watch {
+  border: 2px solid #0284c7;
+  background: #f0f9ff;
+}
+
+.pw-book-caption {
+  text-align: center;
+  margin-bottom: 1.05rem;
+}
+
+.pw-sw-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.pw-sw-l1-tag {
+  margin-top: auto;
+  align-self: flex-start;
+  padding: 0.2rem 0.6rem;
+  border-radius: 99px;
+  border: 1px solid #0284c7;
+  background: #e0f2fe;
+  color: #0c4a6e;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.pw-sw-meta {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pw-sw-spell {
+  font-size: 0.82rem;
+  color: #334155;
+}
+
+.pw-sw-svg {
+  width: 64px;
+  height: 40px;
+  display: block;
+}
+
+.pw-sw-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.pw-sw-symbol {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #1e1b4b;
+}
+
+.pw-sw-voice {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 99px;
+  background: #e0e7ff;
+  color: #312e81;
+}
+
+.pw-sw-voice.is-unvoiced {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.pw-clause-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 56px;
+  padding: 0.75rem;
+  border-radius: 12px;
+  border: 2px dashed #6366f1;
+  background: #eef2ff;
+  margin-block: 0.75rem;
+}
+
+.pw-clause-chip {
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  border: 1.5px solid #4338ca;
+  background: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pw-clause-chip:hover {
+  background: #e0e7ff;
+}
+
+.pw-minibook-print-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.pw-minibook-print-page {
+  border: 1.5px dashed #475569;
+  border-radius: 10px;
+  padding: 0.9rem;
+  background: #ffffff;
+}
+
 .pw-word-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));

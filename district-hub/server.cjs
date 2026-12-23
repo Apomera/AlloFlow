@@ -261,6 +261,16 @@ function createDistrictHubServer(options = {}) {
         return sendJson(res, 200, store.deleteStudent(code, actor), corsOrigin);
       }
 
+      // GET /api/v1/dashboard/pulse/:classId (live classroom pulse: active now, alerts, certificates to print, oral WCPM)
+      const pulseMatch = /^\/api\/v1\/dashboard\/pulse\/([^/]+)$/.exec(path);
+      if (pulseMatch && req.method === 'GET') {
+        const classId = decodeURIComponent(pulseMatch[1]);
+        const cls = store.getClassById(classId);
+        if (!cls) return sendJson(res, 404, { error: 'Class not found.' }, corsOrigin);
+        if (!canAccessClass(actor, cls)) return sendJson(res, 403, { error: 'Not authorized for this class.' }, corsOrigin);
+        return sendJson(res, 200, { ok: true, pulse: store.getClassPulse(classId) }, corsOrigin);
+      }
+
       // GET /api/v1/dashboard/class/:classId
       const clsDashMatch = /^\/api\/v1\/dashboard\/class\/([^/]+)$/.exec(path);
       if (clsDashMatch && req.method === 'GET') {
@@ -303,6 +313,14 @@ function createDistrictHubServer(options = {}) {
           if (url.searchParams.get('classId')) scope.classId = url.searchParams.get('classId');
         }
         return sendJson(res, 200, { ok: true, growth: store.getGrowthDashboard(scope) }, corsOrigin);
+      }
+
+      // GET /api/v1/report/mtss-packet (executive 1-page MTSS data-team brief)
+      if (req.method === 'GET' && path === '/api/v1/report/mtss-packet') {
+        if (actor.role === 'student') return sendJson(res, 403, { error: 'Educator role required.' }, corsOrigin);
+        const requestedSchool = url.searchParams.get('schoolId') || '';
+        const scopeSchool = actor.role === 'district_admin' ? requestedSchool : (actor.schoolId || requestedSchool);
+        return sendJson(res, 200, { ok: true, packet: store.buildMtssDataPacket(scopeSchool) }, corsOrigin);
       }
 
       // GET /api/v1/export/rti (CSV export ready for packets-rti.html)
