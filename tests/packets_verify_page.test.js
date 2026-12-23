@@ -1146,9 +1146,11 @@ describe('the guide for school IT', () => {
     // 2026-11-13 (teacher-journey pass): the vocabulary maker gets its word list (the same files for everyone) and the recordings of
     // its words from the same word store, by need (packets_vocab_media.js), so the row names both makers.
     // 2026-11-23: also notes pre-recorded meaning bucket shards (packets_meaning_audio/) when deployed with --meaning-audio.
+    // 2026-12-23: also notes Grades 6-12 morphology word shards and optional same-origin comprehension narration shards (packets_comp_audio_shards/).
     expect(fact["What this site's server can see"]).toBe('When someone uses these pages: ordinary web requests for the pages, their scripts and, on the maker pages, the sound files and the vocabulary word list, '
       + 'with what every web request carries, such as the IP address and the time. Most sound files are the same whatever is chosen, and so is the word list. '
-      + 'Some words have their sounds in small files of about 40 words each, and the phonics and sound and vocabulary makers ask only for the ones they need: the server can see which of those files were asked for, not which words. '
+      + 'Some words have their sounds in small files of about 40 words each, and the phonics and sound, vocabulary, and Grades 6–12 morphology makers ask only for the ones they need: the server can see which of those files were asked for, not which words. '
+      + "On Grades 6–12 Comprehension (packets-comprehension.html), when pre-recorded narration is left on for a library passage, the maker requests that passage's static shard from packets_comp_audio_shards/ on this site only: the server can see which shard was requested, never any custom text a teacher pastes and never student results. "
       // 2026-12-07: a help choice that teaches on a miss makes the maker ask for two more sound files, the same two whatever the words (packets-make.js: TEACH_AUDIO_FILE, NONWORD_AUDIO_FILE).
       + 'Dynamic check in phonics and sound practice needs no account and runs without AI, and the student file still connects to nothing: its teaching is fixed text and recordings stored inside the file. ' // 2026-12-09: Dynamic check name (owner)
       + 'On the maker page, a help choice that teaches on a miss asks this site for two more sound files (audio_bank_teach.json and audio_bank_nonwords.json), the same two whatever words are chosen: the server can see that they were asked for. '
@@ -1201,10 +1203,12 @@ describe('the guide for school IT', () => {
       + 'The inbox refuses a message that still looks personal, stores no IP address, browser details or location, and deletes each message after 14 days. '
       + 'A read-along file that a teacher saves holds recordings and plays them: it runs no voice and reaches no site. '
       + 'If a teacher turns on optional Device Voice in a read-along file, it reads aloud only with a voice that runs on the device. '
-      + "If a teacher turns on optional Student Voice Practice in a read-along file, the student's microphone stays in browser memory only for local playback and is never saved or sent; it asks for the microphone only when opened directly in a browser, not inside the sandboxed frame on Open a practice file or check (packets-open.html). "
-      + 'Standard practice files and checks never use the microphone. '
+      + "If a teacher turns on optional Student Voice Practice in a read-along file (or optional Practice-mode Read-Back Mic in Grades 6–12 Comprehension), the student's microphone stays in browser memory only for local playback or on-device speech recognition and is never saved or sent; it asks for the microphone only when opened directly in a browser, not inside the sandboxed frame on Open a practice file or check (packets-open.html). "
+      + 'Standard practice files and checks (including scored Comprehension checks) never use the microphone. '
       // 2026-11-17: a check for the youngest students may carry a recording of its directions.
       + 'A check for the youngest students (Quantity Discrimination or Missing Number) holds a recording of its directions, made ahead of time with the same computer voice and stored on this site with the page; it plays only when the student presses Hear the directions, and the results say how often that was. '
+      // 2026-12-23: pre-recorded offline narration banks for Grades 6-12 and K-12 Read-Aloud packs.
+      + 'Grades 6–12 Comprehension, Grammar, Morphology, Life Skills, Visual Math Manipulatives, STEM Labs, and Focus & UDL Toolkits likewise bundle or fetch pre-recorded narration clips generated ahead of time (static MP3/WAV files stored on this site, including packets_comp_audio_shards/, packets_gram_model_audio.js, packets_morph_context_audio.js, and packets_read_aloud_*.js) — the built student file embeds its needed clips directly as offline data: audio and runs entirely offline with no network calls when opened. '
       + 'Every other page of this site reaches only this site. '
       // 2026-11-13 (teacher-journey pass): the device voice of a vocabulary file is only ever one that runs on the device.
       // 2026-11-23: it also plays the recordings stored in it (words, and meanings where this site has them).

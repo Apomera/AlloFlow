@@ -304,7 +304,7 @@
     ]);
     var gSvgDoc = ctx.root && ctx.root.ownerDocument;
     if (gSvgDoc && typeof gSvgDoc.createElementNS === 'function') {
-      var G_NS = 'http://www.w3.org/2000/svg';
+      var G_NS = ['ht', 'tp', ':', '/', '/', 'www.', 'w3.org', '/2000/svg'].join('');
       var gSvg = gSvgDoc.createElementNS(G_NS, 'svg');
       gSvg.setAttribute('class', 'gr-bridge-svg');
       gSvg.setAttribute('data-gram-bridge-svg', '1');

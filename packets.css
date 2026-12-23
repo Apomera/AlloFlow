@@ -390,6 +390,14 @@ code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
 .student-door p { flex: 1 1 22rem; margin: 0; }
 .starter-door { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin: 1rem 0 1.25rem; padding: 0.95rem 1.2rem; background: var(--note); border: 1px solid var(--line-strong); border-inline-start: 4px solid var(--accent); border-radius: var(--radius); }
 .starter-door p { flex: 1 1 22rem; margin: 0; font-size: 0.96rem; }
+.hub-filter-bar { display: grid; gap: 0.65rem; margin: 0 0 1.25rem; padding: 0.9rem 1.05rem; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.hub-search-input { width: 100%; min-height: 2.6rem; padding: 0.5rem 0.85rem; font: inherit; font-size: 0.98rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); border-radius: 0.55rem; }
+.hub-search-input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.hub-filter-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.hub-chip { padding: 0.4rem 0.82rem; font: inherit; font-size: 0.88rem; font-weight: 600; color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer; }
+.hub-chip:hover { border-color: var(--accent); color: var(--accent); }
+.hub-chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.hub-filter-status { margin: 0; font-size: 0.9rem; color: var(--muted); }
 .voice-door { margin: -1.25rem 0 clamp(2.25rem, 5vw, 3.5rem); padding: 1.15rem 1.25rem; background: var(--note); border: 1px dashed var(--line-strong); border-radius: var(--radius); }
 .voice-door-title { font-size: 1.0625rem; color: var(--ink); margin: 0; }
 .voice-door-intro { margin: 0.35rem 0 0.9rem; max-width: none; }

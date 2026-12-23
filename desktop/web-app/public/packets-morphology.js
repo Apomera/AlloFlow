@@ -691,6 +691,73 @@
       });
     });
 
+    function applyReopenedHtml(htmlText, label) {
+      var got = builder.reopenFromHtml(String(htmlText || ''));
+      show('reopen-note', true);
+      if (!got) {
+        setText('reopen-line', 'That file is not a Morphology packet made on this page.');
+        return false;
+      }
+      if (got.setId && bank.getSet(got.setId)) state.setId = got.setId;
+      state.customText = got.customText || '';
+      state.mode = got.mode || 'practice';
+      state.activities = got.activities.length ? got.activities : state.activities;
+      state.title = got.title || '';
+      state.form = got.form || 'Form A';
+      saveState();
+      syncUiFromState();
+      setText('reopen-line', 'Loaded "' + (got.title || label || 'packet') + '". You can edit settings and rebuild.');
+      return true;
+    }
+
+    if ($('add-playlist')) $('add-playlist').addEventListener('click', function () {
+      if (!built || !window.AlloPacketHandoff || typeof window.AlloPacketHandoff.sendToPlaylist !== 'function') return;
+      window.AlloPacketHandoff.sendToPlaylist({ name: built.fileName, bytes: built.html }).catch(function (err) {
+        setText('build-problem-text', String((err && err.message) || err));
+        show('build-problem', true);
+      });
+    });
+
+    if ($('print-di-script')) $('print-di-script').addEventListener('click', function () {
+      var ho = window.AlloPacketHandoff;
+      if (!ho || typeof ho.buildCompileDiScriptHtml !== 'function') return;
+      var words = activeWords();
+      var rawItems = words.slice(0, 12).map(function (w) {
+        var partsStr = Array.isArray(w.parts) ? w.parts.map(function (p) { return p.text; }).join(' + ') : w.word;
+        return { prompt: String(w.word || '') + ' (' + partsStr + ')', answer: String(w.meaning || '') };
+      });
+      var curS = bank.getSet(state.setId);
+      var htmlDoc = ho.buildCompileDiScriptHtml({
+        title: (state.title || (curS && curS.title) || 'Grades 6\u201312 Word Study & Morphology').trim(),
+        kind: 'Grades 6\u201312 Word Study & Morphology (' + (state.mode === 'probe' ? 'Check' : 'Practice') + ')',
+        mode: state.mode === 'probe' ? 'check' : 'practice',
+        items: rawItems.length ? rawItems : [{ prompt: 'Model peeling prefix + root + suffix and blending the whole word.' }],
+        steps: {
+          iDo: 'Write the first target word, underline the prefix and suffix, name the root meaning, and blend the full word aloud cleanly.',
+          weDo: 'Peel and scoop 2 words together chorally, linking each word part to its academic meaning in context.',
+          youDo: 'Students complete Peel, Root-to-Meaning, Build, and Context Transfer independently; mark + for accurate decoding or \u2212 to reteach.',
+          fix: 'On a miss: cover the affixes to reveal the root, tap each syllable cleanly, blend left-to-right, and reread the context sentence.',
+        },
+        homeLanguages: state.homeLanguages,
+      });
+      var blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var w = window.open(url, '_blank', 'noopener');
+      if (!w) triggerDownload('morphology-di-script.html', blob, 'text/html;charset=utf-8');
+      window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 60000);
+    });
+
+    if ($('extra-exports') && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountSendToDriveButton === 'function') {
+      window.AlloPacketHandoff.mountSendToDriveButton($('extra-exports'), function () {
+        return built ? { name: built.fileName, bytes: built.html } : null;
+      }, {
+        onError: function (err) {
+          setText('build-problem-text', String((err && err.message) || err));
+          show('build-problem', true);
+        },
+      });
+    }
+
     // Reopen saved Morphology HTML
     show('reopen', true);
     if ($('reopen-choose') && $('reopen-file')) {
@@ -699,23 +766,7 @@
         var f = $('reopen-file').files && $('reopen-file').files[0];
         if (!f) return;
         var reader = new FileReader();
-        reader.onload = function () {
-          var got = builder.reopenFromHtml(String(reader.result || ''));
-          show('reopen-note', true);
-          if (!got) {
-            setText('reopen-line', 'That file is not a Morphology packet made on this page.');
-            return;
-          }
-          if (got.setId && bank.getSet(got.setId)) state.setId = got.setId;
-          state.customText = got.customText || '';
-          state.mode = got.mode || 'practice';
-          state.activities = got.activities.length ? got.activities : state.activities;
-          state.title = got.title || '';
-          state.form = got.form || 'Form A';
-          saveState();
-          syncUiFromState();
-          setText('reopen-line', 'Loaded "' + (got.title || f.name) + '". You can edit settings and rebuild.');
-        };
+        reader.onload = function () { applyReopenedHtml(String(reader.result || ''), f.name); };
         reader.readAsText(f);
       });
     }
@@ -725,6 +776,15 @@
       try { if (window.localStorage) window.localStorage.removeItem(STORE_KEY); } catch (_) {}
       setText('forget-said', 'Saved choices cleared.');
     });
+
+    if (String((window.location && window.location.hash) || '') === '#open-file'
+      && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.take === 'function') {
+      window.AlloPacketHandoff.take().then(function (file) {
+        if (!file || !file.bytes) return;
+        var text = typeof TextDecoder === 'function' ? new TextDecoder('utf-8').decode(new Uint8Array(file.bytes)) : '';
+        if (text) applyReopenedHtml(text, file.name);
+      }).catch(function () {});
+    }
   }
 
   if (bank && builder && loader) {

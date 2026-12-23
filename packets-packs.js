@@ -537,6 +537,7 @@
     manipulatives: { src: 'packets_read_aloud_manipulatives.js', attr: 'data-allo-ra-manip', key: 'manipulatives' },
     stem_lab: { src: 'packets_read_aloud_stem_lab.js', attr: 'data-allo-ra-stem', key: 'stem_lab' },
     life_skills: { src: 'packets_read_aloud_life_skills.js', attr: 'data-allo-ra-life', key: 'life_skills' },
+    sel: { src: 'packets_read_aloud_sel.js', attr: 'data-allo-ra-sel', key: 'sel' },
   };
 
   function ensureReadAloudClipsForKinds(kinds) {
@@ -545,7 +546,7 @@
     var needed = [];
     var seen = Object.create(null);
     (Array.isArray(kinds) ? kinds : [kinds]).forEach(function (k) {
-      var list = k === 'playlist' ? ['manipulatives', 'stem_lab', 'life_skills'] : [k];
+      var list = k === 'playlist' ? ['manipulatives', 'stem_lab', 'life_skills', 'sel'] : [k];
       list.forEach(function (item) {
         if (!READ_ALOUD_CLIP_SCRIPTS[item] || seen[item]) return;
         seen[item] = true;

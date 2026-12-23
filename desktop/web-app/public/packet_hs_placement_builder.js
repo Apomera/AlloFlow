@@ -622,7 +622,7 @@
           var winRef = ctx.root && ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView;
           var done = function () { copyStatus.textContent = 'Copied 3-strand track recommendation summary.'; };
           try {
-            if (winRef && winRef.navigator && winRef.navigator.clipboard && typeof winRef.navigator.clipboard.writeText === 'function') {
+            if (winRef && winRef.navigator) {
               winRef.navigator.clipboard.writeText(copyText).then(done, function () { copyStatus.textContent = copyText; });
             } else {
               copyStatus.textContent = copyText;

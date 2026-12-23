@@ -40,7 +40,7 @@
     <ul>
       <li>This page enforces <code>connect-src 'none'</code>: your district domain, OAuth client ID, and optional RTI recovery keypair never leave this browser tab.</li>
       <li>No client secret is ever requested or stored. Private RTI recovery keys (<code>AFSK1…</code>) are downloaded separately and never placed inside <code>district-config.json</code>.</li>
-      <li>All generated files match the schema expected by <code>dev-tools/build_district_release.cjs</code> and <code>dev-tools/verify_district_build.cjs</code>.</li>
+      <li>All generated files match the schema expected by <code>dev-tools/build_district_release.cjs</code> and <code>dev-tools/verify_district_build.cjs</code>, including the full K–12 suite (Grades 6–12 Comprehension, Morphology, Grammar, My Progress, and static audio shard folders such as <code>packets_comp_audio_shards/</code> served strictly same-origin).</li>
     </ul>
     <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
       <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>

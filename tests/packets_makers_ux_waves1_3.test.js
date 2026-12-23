@@ -177,7 +177,8 @@ describe('Wave 1-3: shared .top-menu switcher across all 6 makers', () => {
       // 2026-11-28: expanded to 20 tools after adding Collect by sealed QR across all 6 core makers.
       // 2026-12-01 (Wave 66): expanded to 21 tools after adding 1-minute Literacy CBM Checks.
       // 2026-12-20: expanded to all 44 canonical TOP_MENU_GROUPS links (teaching studios, planners, Story Trail, Visual Math Lessons).
-      expect(links.length, file).toBe(44);
+      // 2026-12-23: synced all 48 canonical TOP_MENU_GROUPS links (+Guided Comprehension, Morphology, Grammar, My Reading Progress).
+      expect(links.length, file).toBe(48);
       const current = links.filter((a) => a.getAttribute('aria-current') === 'page');
       expect(current.map((a) => [a.getAttribute('href'), a.textContent.trim()]), file).toEqual([[file, label]]);
     }

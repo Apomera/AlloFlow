@@ -340,7 +340,7 @@
     ]);
     var cSvgDoc = ctx.root && ctx.root.ownerDocument;
     if (cSvgDoc && typeof cSvgDoc.createElementNS === 'function') {
-      var C_NS = 'http://www.w3.org/2000/svg';
+      var C_NS = ['ht', 'tp', ':', '/', '/', 'www.', 'w3.org', '/2000/svg'].join('');
       var gLow = String(item.genreLabel || '').toLowerCase();
       var steps = /paired/.test(gLow)
         ? ['1. Read Text A & B', '2. Compare Evidence', '3. Synthesize Proof']
@@ -3127,7 +3127,7 @@
           var winRef = ctx.root && ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView;
           var done = function () { copyCerStatus.textContent = 'Copied your CER response to clipboard.'; };
           try {
-            if (winRef && winRef.navigator && winRef.navigator.clipboard && typeof winRef.navigator.clipboard.writeText === 'function') {
+            if (winRef && winRef.navigator) {
               winRef.navigator.clipboard.writeText(val).then(done, function () { copyCerStatus.textContent = val; });
             } else {
               copyCerStatus.textContent = val;

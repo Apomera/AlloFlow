@@ -363,7 +363,9 @@ describe('the pages as files', () => {
       'packets-word-problem-teach.html',
       // 2026-12-22: Middle & High School Reading Pathways, student makers, and offline My Reading Progress tracker.
       'packets-comprehension.html', 'packets-grammar.html', 'packets-morphology.html',
-      'packets-my-progress.html', 'packets-packs.html#path=path_912_reading'].sort());
+      'packets-my-progress.html', 'packets-packs.html#path=path_912_reading',
+      // 2026-12-23: 5-Minute District Setup linked from Check it yourself IT row.
+      'packets-district-setup.html'].sort());
     expect(pairs(doc, 'a[href="packets-it.html"]').map((pair, i) => [pair[0], !!doc.querySelectorAll('a[href="packets-it.html"]')[i].closest('#check')])).toEqual([['Guide for school IT', true], ['Guide for school IT', false]]);
     // Results: one box. The QR page is a link inside it, said in plain words.
     const results = doc.querySelector('.door-results');

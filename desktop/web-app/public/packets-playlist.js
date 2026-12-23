@@ -1739,6 +1739,7 @@
     manipulatives: { file: 'packets_read_aloud_manipulatives.js', key: 'manipulatives', attr: 'data-ra-manip' },
     stemLab: { file: 'packets_read_aloud_stem_lab.js', key: 'stem_lab', attr: 'data-ra-stem' },
     lifeSkills: { file: 'packets_read_aloud_life_skills.js', key: 'life_skills', attr: 'data-ra-life' },
+    sel: { file: 'packets_read_aloud_sel.js', key: 'sel', attr: 'data-ra-sel' },
   };
   function isJsdomEnv() {
     return typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || ''));

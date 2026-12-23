@@ -57,6 +57,7 @@ const clipKey = loader.readAloudClipKey;
 const life = require(path.join(ROOT, 'packet_life_skills_builder.js'));
 const manip = require(path.join(ROOT, 'packet_manipulative_builder.js'));
 const stem = require(path.join(ROOT, 'packet_stem_lab_builder.js'));
+const sel = require(path.join(ROOT, 'packet_sel_builder.js'));
 const viaText = (mod, activity, items) => {
   try { const back = mod.parseItemsText(activity, mod.formatItemsText(activity, items)); return Array.isArray(back) && back.length ? back : items; } catch (_) { return items; }
 };
@@ -107,6 +108,20 @@ const MAKERS = {
           out.push({ name: s.id + ' ' + mode, mode, build: (o) => stem.buildStemLabPacket(Object.assign({ loader, activity: s.activity, title: s.title, items: s.items, datasetCsv: s.datasetCsv, unit: s.unit, mode }, o)) });
         });
       }
+      return out;
+    },
+  },
+  sel: {
+    file: 'packets_read_aloud_sel.js',
+    files() {
+      const out = [];
+      (sel.STARTER_SETS || []).forEach((s) => {
+        if (s.activity === 'mixed') {
+          out.push({ name: s.id + ' practice', mode: 'practice', build: (o) => sel.buildSelPacket(Object.assign({ loader, starterId: s.id, activity: 'mixed', blocks: sel.mixedDefaultBlocks() }, o)) });
+        } else {
+          out.push({ name: s.id + ' practice', mode: 'practice', build: (o) => sel.buildSelPacket(Object.assign({ loader, starterId: s.id, activity: s.activity, items: s.items }, o)) });
+        }
+      });
       return out;
     },
   },

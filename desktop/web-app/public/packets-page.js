@@ -766,6 +766,126 @@
     }
   }
 
+  // Hub directory search + grade/role filter chips on packets.html (dynamically enhanced, purely client-side, zero network).
+  (function initHubDirectoryFilter() {
+    var toolsRoot = document.getElementById('tools');
+    if (!toolsRoot || !document.getElementById('start')) return;
+    var bar = document.getElementById('hub-filter-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'hub-filter-bar';
+      bar.id = 'hub-filter-bar';
+      bar.setAttribute('role', 'search');
+      bar.setAttribute('aria-label', 'Filter Packets tools');
+      var lbl = document.createElement('label');
+      lbl.className = 'sr-only';
+      lbl.setAttribute('for', 'hub-search');
+      lbl.textContent = 'Find a Packets tool';
+      var inp = document.createElement('input');
+      inp.type = 'search';
+      inp.id = 'hub-search';
+      inp.className = 'hub-search-input';
+      inp.placeholder = 'Search tools (e.g., comprehension, morphology, phonics, math, AAC, SEL)\u2026';
+      inp.autocomplete = 'off';
+      var chipRow = document.createElement('div');
+      chipRow.className = 'hub-filter-chips';
+      chipRow.setAttribute('role', 'group');
+      chipRow.setAttribute('aria-label', 'Filter by grade or area');
+      [
+        ['all', 'All tools'],
+        ['k5', 'Grades K\u20135'],
+        ['612', 'Grades 6\u201312'],
+        ['math', 'Math & STEM'],
+        ['sped', 'Special Ed & AAC'],
+        ['teacher', 'Teacher & IT'],
+      ].forEach(function (pair, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hub-chip';
+        b.setAttribute('data-hub-filter', pair[0]);
+        b.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+        b.textContent = pair[1];
+        chipRow.appendChild(b);
+      });
+      var st = document.createElement('p');
+      st.id = 'hub-filter-status';
+      st.className = 'hub-filter-status';
+      st.setAttribute('role', 'status');
+      st.setAttribute('aria-live', 'polite');
+      st.hidden = true;
+      bar.append(lbl, inp, chipRow, st);
+      toolsRoot.insertBefore(bar, toolsRoot.firstChild);
+    }
+    var input = document.getElementById('hub-search');
+    var status = document.getElementById('hub-filter-status');
+    if (!input) return;
+    var chips = Array.prototype.slice.call(bar.querySelectorAll('[data-hub-filter]'));
+    var goalItems = Array.prototype.slice.call(toolsRoot.querySelectorAll('.goal-item'));
+    var foldItems = Array.prototype.slice.call(toolsRoot.querySelectorAll('.door-more-list > li'));
+    var folds = Array.prototype.slice.call(toolsRoot.querySelectorAll('details.door-fold'));
+    var activeTag = 'all';
+
+    function tagsForItem(el) {
+      var hrefs = Array.prototype.map.call(el.querySelectorAll('a[href]'), function (a) { return String(a.getAttribute('href') || '').toLowerCase(); }).join(' ');
+      var txt = (String(el.textContent || '') + ' ' + hrefs).toLowerCase();
+      var t = { all: true };
+      if (/packets-(?:make|sound-check|cat|literacy-cbm|symbol-runner|story-trail|chain-teach|spelling-teach|fluency-teach|read-along|vocab|maze)/.test(hrefs)) t.k5 = true;
+      if (/packets-(?:comprehension|morphology|grammar|my-progress|vocab|maze|choice|playlist|packs|sentence-teach|morphology-teach|fluency-teach)/.test(hrefs) || /6–12|6-12|secondary|high school|multisyllabic|syntax|morphology|comprehension/.test(txt)) t['612'] = true;
+      if (/packets-(?:math|check|manipulatives|stem|place-value|area-model|word-problem|fraction|time|balance|number-line)/.test(hrefs)) t.math = true;
+      if (/packets-(?:life-skills|aac|sel|choice|read-along|present-export|pictures)/.test(hrefs) || /udl|aac|calm|life skills|focus|switch/.test(txt)) t.sped = true;
+      if (/packets-(?:class|lesson-block|week-planner|quiz-export|packs|playlist|compile|results|rti|qr|it|verify|district-setup|voice|present-export|pictures)|-teach\.html/.test(hrefs)) t.teacher = true;
+      return t;
+    }
+
+    var allEntries = goalItems.concat(foldItems).map(function (el) {
+      return { el: el, text: String(el.textContent || '').toLowerCase(), tags: tagsForItem(el), fold: el.closest('details.door-fold') };
+    });
+
+    function applyFilter() {
+      var q = String(input.value || '').trim().toLowerCase();
+      var filtering = activeTag !== 'all' || q.length > 0;
+      var shown = 0;
+      allEntries.forEach(function (entry) {
+        var matchTag = activeTag === 'all' || !!entry.tags[activeTag];
+        var matchQ = !q || entry.text.indexOf(q) >= 0;
+        var vis = matchTag && matchQ;
+        entry.el.hidden = !vis;
+        if (vis) shown++;
+      });
+      folds.forEach(function (fold) {
+        var listItems = fold.querySelectorAll('.door-more-list > li');
+        var visibleInside = Array.prototype.some.call(listItems, function (li) { return !li.hidden; });
+        fold.hidden = filtering && !visibleInside;
+        if (filtering && visibleInside) fold.open = true;
+      });
+      var goalPicker = toolsRoot.querySelector('.goal-picker');
+      if (goalPicker) {
+        var anyGoal = goalItems.some(function (li) { return !li.hidden; });
+        goalPicker.hidden = filtering && !anyGoal;
+      }
+      if (status) {
+        if (!filtering) {
+          status.hidden = true;
+          status.textContent = '';
+        } else {
+          status.hidden = false;
+          status.textContent = shown
+            ? ('Showing ' + shown + ' matching tool' + (shown === 1 ? '' : 's') + '.')
+            : 'No matching tools found. Clear the search or select All tools.';
+        }
+      }
+    }
+
+    chips.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeTag = String(btn.getAttribute('data-hub-filter') || 'all');
+        chips.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+        applyFilter();
+      });
+    });
+    input.addEventListener('input', applyFilter);
+  })();
+
   window.AlloPacketPage = {
     isOfflineOnly: function () { return isOfflineOnly; },
     rewriteOfflineHref: rewriteOfflineHref,
