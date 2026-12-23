@@ -168,6 +168,7 @@
     morph_peel: ['Morpheme Peel', 'word_study_morphology'],
     morph_meaning: ['Meaning from Parts', 'word_study_morphology'],
     morph_build: ['Build the Word', 'word_study_morphology'],
+    morph_context: ['Context Sentence Transfer', 'word_study_morphology'],
     morph_syllable_sort: ['Syllable Split & Sort', 'word_study_morphology'],
     comp_model: ['Comprehension Strategy Model', 'comprehension_strategy'],
     comp_passage_item: ['Guided Comprehension', 'comprehension_strategy'],
@@ -513,7 +514,7 @@
     var activity = activityId(raw.activity);
     // 2026-11-23: a read-along page's answers hold "read" or "played" and then the student's answers to its
     // "Check your understanding" questions, typed ones up to 240 characters: those are kept whole.
-    var answerMax = activity === 'read_along' ? 260 : 40;
+    var answerMax = (activity === 'read_along' || activity === 'comp_reflect') ? 260 : 40;
     // Math worksheets use the word column for a complete problem, including story questions.
     var promptMax = activity === 'math_studio_worksheet' ? 160 : 40;
     var responses = (Array.isArray(raw.responses) ? raw.responses : []).slice(0, 8).map(function (r) { return text(r, answerMax); }).filter(Boolean);
@@ -8193,6 +8194,757 @@
     };
   }
 
+  // ---------------------------------------------------------------------------
+  // Grades 6–12 Secondary Literacy Progress Report & Factual IEP/RTI Note
+  // ---------------------------------------------------------------------------
+  var SEC_SUPPORT_LABELS = {
+    readaloud: 'Read aloud',
+    wordreplays: 'Word audio replays',
+    lookback_used: 'Look-back hints',
+    lookback: 'Look-back hints',
+    rule_card_used: 'Rule cards',
+    rulecard: 'Rule cards',
+    step_down_rescue: 'Step-down rescue cards',
+    guided_rescue_pass: 'Guided mastery checks',
+    rescue_transfer_pass: 'Mastery transfer checks',
+    transfer_recheck: 'Delayed transfer checks',
+    vocab_glossary: 'Word-parts glossary',
+    active_highlight: 'Active reading highlights',
+    signal_words: 'Signal-word spotlight',
+    vocab_preview: 'Pre-reading vocab warm-up',
+    comp_strategy: 'Reading strategy tips',
+    evidence_filter: 'Evidence filter check',
+    organizer_tip: 'Graphic organizer tip',
+    syllable_strategy: 'Syllable division strategy',
+    affix_key: 'Affix quick key',
+    punct_test: 'Punctuation & boundary test',
+    connector_guide: 'Connector meaning map',
+    revision_check: '3-point revision check',
+    ear_test: 'Sentence ear test (read aloud)',
+    blend_audio: 'Part-to-word audio blending',
+    orf_readback: 'Oral reading self-recording',
+    click_to_cite: 'Click-to-cite quotes',
+    mentor_example: 'Mentor response comparisons',
+    cognate_bridge: 'Cognate bridges',
+    grammar_ref: 'Syntax quick-reference',
+    clause_helper: 'Clause diagnostic helper',
+    model_viewed: 'Pre-lesson worked models',
+    tier_frames: 'Sentence frame scaffold',
+    tier_starters: 'Sentence starter scaffold',
+    tier_independent: 'Independent writing mode',
+    hint: 'Guided hints',
+  };
+
+  function parseSecSupports(raw) {
+    var out = Object.create(null);
+    if (!raw) return out;
+    if (typeof raw === 'object' && !Array.isArray(raw)) {
+      Object.keys(raw).forEach(function (k) {
+        var key = String(k || '').trim().toLowerCase();
+        var n = Number(raw[k]);
+        if (key && !(key in {}) && isFinite(n) && n > 0) out[key] = Math.round(n);
+      });
+      return out;
+    }
+    String(raw).split(';').forEach(function (part) {
+      var ix = part.indexOf(':');
+      if (ix <= 0) return;
+      var key = String(part.slice(0, ix) || '').trim().toLowerCase();
+      var n = Number(part.slice(ix + 1));
+      if (key && !(key in {}) && isFinite(n) && n > 0) out[key] = Math.round(n);
+    });
+    return out;
+  }
+
+  function secondaryLiteracyReport(sessions, learnerLabel) {
+    var list = (Array.isArray(sessions) ? sessions : []).slice().sort(function (a, b) {
+      var sa = (a && Number(a.start)) || 0;
+      var sb = (b && Number(b.start)) || 0;
+      if (sa !== sb) return sa - sb;
+      var da = String((a && a.date) || '');
+      var db = String((b && b.date) || '');
+      if (da !== db) return da < db ? -1 : 1;
+      var ia = String((a && a.sessionId) || '');
+      var ib = String((b && b.sessionId) || '');
+      return ia < ib ? -1 : (ia > ib ? 1 : 0);
+    });
+    var strandOrder = ['word_study_morphology', 'grammar_syntax', 'comprehension_strategy', 'maze_fluency'];
+    var strandNames = {
+      word_study_morphology: 'Word Study & Morphology',
+      grammar_syntax: 'Grammar & Academic Syntax',
+      comprehension_strategy: 'Guided Comprehension',
+      maze_fluency: 'Maze Reading Fluency',
+    };
+    var buckets = {};
+    strandOrder.forEach(function (k) {
+      buckets[k] = {
+        strand: k,
+        label: strandNames[k],
+        sessions: 0,
+        items: 0,
+        firstTryRight: 0,
+        rightAny: 0,
+        scaffolds: 0,
+        rescues: 0,
+        missed: [],
+        seenMissed: Object.create(null),
+        sessionSeries: [],
+      };
+    });
+    var supportTotals = Object.create(null);
+    var writtenSamples = [];
+    var dates = [];
+    var placement = {
+      hasData: false,
+      wsTotal: 0, wsRight: 0, wsZ1Total: 0, wsZ1Right: 0,
+      grTotal: 0, grRight: 0,
+      cpTotal: 0, cpRight: 0,
+      catNudge: false,
+      tracks: null,
+    };
+
+    var NON_SCORED = { morph_model: 1, comp_model: 1, gram_model: 1, comp_reflect: 1, hs_placement_summary: 1 };
+
+    list.forEach(function (s) {
+      if (!s || typeof s !== 'object') return;
+      var sDate = String(s.date || '').slice(0, 10);
+      var sMeasure = String(s.measure || '').toLowerCase();
+      var sItems = Array.isArray(s.items) ? s.items : [];
+      var touchedStrands = Object.create(null);
+      var sessionStrandTotals = Object.create(null);
+      var touchedAny = false;
+
+      function classify(it) {
+        var act = String((it && it.activity) || '').toLowerCase();
+        if (/^morph_/.test(act)) return 'word_study_morphology';
+        if (/^gram_/.test(act)) return 'grammar_syntax';
+        if (act === 'comp_passage_item' || act === 'comp_evidence_click' || act === 'comp_organizer' || act === 'comp_reflect' || act === 'comp_model') return 'comprehension_strategy';
+        if (act === 'maze_reading') return 'maze_fluency';
+        if (act === 'hs_placement_item' || act === 'hs_placement_summary') return 'hs_reading_placement';
+        if (sMeasure === 'morphology_items') return 'word_study_morphology';
+        if (sMeasure === 'grammar_items') return 'grammar_syntax';
+        if (sMeasure === 'comprehension_items') return 'comprehension_strategy';
+        if (sMeasure === 'maze_correct_3m') return 'maze_fluency';
+        if (sMeasure === 'hs_reading_placement') return 'hs_reading_placement';
+        return '';
+      }
+
+      sItems.forEach(function (it) {
+        var st = classify(it);
+        if (!st) return;
+        touchedAny = true;
+        var act = String((it && it.activity) || '').toLowerCase();
+        var sup = parseSecSupports(it && it.supports);
+        Object.keys(sup).forEach(function (sk) {
+          supportTotals[sk] = (supportTotals[sk] || 0) + sup[sk];
+        });
+        if (act === 'comp_reflect') {
+          var rArr = Array.isArray(it && it.responses) ? it.responses : [];
+          var ansText = String((rArr.length ? rArr[rArr.length - 1] : '') || (it && (it.answer || it.response)) || '').trim();
+          if (ansText && ansText.toLowerCase() !== 'recorded' && ansText.toLowerCase() !== 'traced' && ansText.toLowerCase() !== 'read') {
+            writtenSamples.push({
+              date: sDate,
+              title: String(s.title || 'Guided Comprehension').slice(0, 80),
+              text: ansText.slice(0, 420),
+            });
+          }
+          touchedStrands.comprehension_strategy = true;
+          return;
+        }
+        if (st === 'hs_reading_placement') {
+          if (act === 'hs_placement_item') {
+            placement.hasData = true;
+            var idLow = String((it && (it.itemId || it.id)) || '').toLowerCase();
+            var wLow = String((it && it.word) || '').toLowerCase();
+            var okP = it && it.correct === true;
+            if (/^ws_|word_study|morph/.test(idLow) || /^ws/.test(wLow)) {
+              placement.wsTotal++;
+              if (okP) placement.wsRight++;
+              if (/z1|bridge/.test(idLow)) {
+                placement.wsZ1Total++;
+                if (okP) placement.wsZ1Right++;
+              }
+            } else if (/^gr_|gram/.test(idLow) || /^gr/.test(wLow)) {
+              placement.grTotal++;
+              if (okP) placement.grRight++;
+            } else {
+              placement.cpTotal++;
+              if (okP) placement.cpRight++;
+            }
+          }
+          return;
+        }
+        if (!buckets[st]) return;
+        touchedStrands[st] = true;
+        if (NON_SCORED[act]) return;
+
+        var b = buckets[st];
+        b.items++;
+        var isRight = it && it.correct === true;
+        var tries = Number(it && it.tries);
+        var isFirst = isRight && (!isFinite(tries) || tries <= 1);
+        if (isRight) b.rightAny++;
+        if (isFirst) b.firstTryRight++;
+        if (!sessionStrandTotals[st]) sessionStrandTotals[st] = { items: 0, right: 0 };
+        sessionStrandTotals[st].items++;
+        if (isFirst) sessionStrandTotals[st].right++;
+        if (sup.lookback_used || sup.lookback || sup.rule_card_used || sup.rulecard || sup.hint) b.scaffolds++;
+        if (sup.step_down_rescue) b.rescues++;
+        if (!isFirst) {
+          var lbl = String((it && (it.word || it.target)) || act).trim().slice(0, 48);
+          if (lbl && lbl.indexOf('_') >= 0 && lbl.indexOf(' ') < 0) {
+            lbl = lbl.replace(/^(?:comp|gram|morph)_/i, '').replace(/_/g, ' ');
+          }
+          var lk = lbl.toLowerCase();
+          if (lbl && !b.seenMissed[lk] && b.missed.length < 12) {
+            b.seenMissed[lk] = true;
+            b.missed.push(lbl);
+          }
+        }
+      });
+
+      // Also support summary-only sessions (e.g. score-only CSVs with measure set)
+      if (!sItems.length && (sMeasure === 'morphology_items' || sMeasure === 'grammar_items' || sMeasure === 'comprehension_items' || sMeasure === 'maze_correct_3m')) {
+        var stOnly = sMeasure === 'morphology_items' ? 'word_study_morphology'
+          : sMeasure === 'grammar_items' ? 'grammar_syntax'
+            : sMeasure === 'comprehension_items' ? 'comprehension_strategy'
+              : 'maze_fluency';
+        var totalN = Number(s.total) || 0;
+        var rightN = Number(s.correct) || 0;
+        if (totalN > 0 && buckets[stOnly]) {
+          touchedAny = true;
+          touchedStrands[stOnly] = true;
+          buckets[stOnly].items += totalN;
+          buckets[stOnly].firstTryRight += Math.min(totalN, rightN);
+          buckets[stOnly].rightAny += Math.min(totalN, rightN);
+          sessionStrandTotals[stOnly] = { items: totalN, right: Math.min(totalN, rightN) };
+        }
+      }
+
+      if (touchedAny) {
+        if (sDate) dates.push(sDate);
+        Object.keys(touchedStrands).forEach(function (st) {
+          if (buckets[st]) {
+            buckets[st].sessions++;
+            var sst = sessionStrandTotals[st];
+            if (sst && sst.items > 0) {
+              buckets[st].sessionSeries.push({
+                date: sDate || ('S' + (buckets[st].sessionSeries.length + 1)),
+                items: sst.items,
+                right: sst.right,
+                pct: Math.round((sst.right / sst.items) * 100),
+              });
+            }
+          }
+        });
+      }
+    });
+
+    if (placement.hasData) {
+      var pickTrack = function (r, t) {
+        if (!t) return 'builder';
+        var p = Math.round((r / t) * 100);
+        return p < 60 ? 'bridge' : (p < 85 ? 'builder' : 'advanced');
+      };
+      placement.tracks = {
+        wordStudy: pickTrack(placement.wsRight, placement.wsTotal),
+        grammar: pickTrack(placement.grRight, placement.grTotal),
+        comprehension: pickTrack(placement.cpRight, placement.cpTotal),
+      };
+      placement.catNudge = placement.wsZ1Total > 0 && (placement.wsZ1Right / placement.wsZ1Total) < 0.6;
+    }
+
+    var strands = [];
+    strandOrder.forEach(function (k) {
+      var b = buckets[k];
+      if (!b.sessions && !b.items) return;
+      var pct = b.items ? Math.round((b.firstTryRight / b.items) * 100) : null;
+      var band = pct === null ? 'parallel'
+        : (pct >= 85 && b.rescues === 0 ? 'advance'
+          : (pct < 65 || b.rescues >= 2 ? 'reteach' : 'parallel'));
+      var nextStep = band === 'advance'
+        ? 'Advance to next unit or harder zone'
+        : (band === 'reteach'
+          ? 'Reteach core pattern live and assign parallel scaffolded practice'
+          : 'Assign parallel practice at current zone before advancing');
+      var ser = b.sessionSeries.slice(-10);
+      var firstPct = ser.length >= 2 ? ser[0].pct : null;
+      var latestPct = ser.length >= 2 ? ser[ser.length - 1].pct : null;
+      var deltaPts = (firstPct !== null && latestPct !== null) ? (latestPct - firstPct) : null;
+      var trendLabel = '';
+      if (deltaPts !== null) {
+        if (deltaPts > 0) trendLabel = '+' + deltaPts + ' pts (' + firstPct + '% \u2192 ' + latestPct + '%)';
+        else if (deltaPts < 0) trendLabel = deltaPts + ' pts (' + firstPct + '% \u2192 ' + latestPct + '%)';
+        else trendLabel = 'Steady (' + firstPct + '% \u2192 ' + latestPct + '%)';
+      }
+      strands.push({
+        strand: b.strand,
+        label: b.label,
+        sessions: b.sessions,
+        items: b.items,
+        firstTryRight: b.firstTryRight,
+        pctFirstTry: pct,
+        scaffolds: b.scaffolds,
+        rescues: b.rescues,
+        band: band,
+        recommendedZone: band === 'reteach' ? 'bridge' : (band === 'advance' ? 'advanced' : 'builder'),
+        nextStep: nextStep,
+        missed: b.missed.slice(),
+        sessionSeries: ser,
+        firstPct: firstPct,
+        latestPct: latestPct,
+        deltaPts: deltaPts,
+        trendLabel: trendLabel,
+      });
+    });
+
+    var mergedSupports = Object.create(null);
+    Object.keys(supportTotals).forEach(function (sk) {
+      var nice = SEC_SUPPORT_LABELS[sk] || sk;
+      mergedSupports[nice] = (mergedSupports[nice] || 0) + supportTotals[sk];
+    });
+    var supportEntries = Object.keys(mergedSupports).map(function (lbl) {
+      return { label: lbl, count: mergedSupports[lbl] };
+    }).sort(function (a, b) { return b.count - a.count; });
+
+    var hasData = strands.length > 0 || placement.hasData || writtenSamples.length > 0;
+    dates.sort();
+    var summaryLine = strands.map(function (st) {
+      return st.label + ': ' + (st.pctFirstTry != null ? (st.pctFirstTry + '% first-try (' + st.firstTryRight + '/' + st.items + ')') : (st.sessions + ' session(s)'));
+    }).join('; ');
+    if (summaryLine) summaryLine += '.';
+
+    return {
+      hasData: hasData,
+      learner: String(learnerLabel || '').trim(),
+      dateStart: dates.length ? dates[0] : '',
+      dateEnd: dates.length ? dates[dates.length - 1] : '',
+      strands: strands,
+      placement: placement,
+      supports: supportEntries,
+      writtenSamples: writtenSamples.slice(-4),
+      summaryLine: summaryLine,
+      disclaimer: 'Informal classroom practice data across loaded files; not a standardized test or published score comparison. Use alongside live reading and classwork.',
+    };
+  }
+
+  function secondaryLiteracyNoteText(report, learnerLabel) {
+    if (!report || !report.hasData) return '';
+    var who = String(learnerLabel || report.learner || 'Student').trim();
+    var span = report.dateStart
+      ? (report.dateEnd && report.dateEnd !== report.dateStart ? (report.dateStart + ' to ' + report.dateEnd) : report.dateStart)
+      : 'loaded sessions';
+    var lines = ['Grades 6-12 Literacy Progress Summary — ' + who + ' (' + span + ')'];
+    report.strands.forEach(function (st) {
+      var acc = st.pctFirstTry != null ? (st.pctFirstTry + '% first-try accuracy (' + st.firstTryRight + '/' + st.items + ' items)') : (st.sessions + ' practice session(s)');
+      var trend = st.trendLabel ? (' Growth trend across ' + st.sessionSeries.length + ' sessions: ' + st.trendLabel + '.') : '';
+      var detail = '- ' + st.label + ': ' + acc + '.' + trend + ' Next step: ' + st.nextStep + '.';
+      if (st.missed.length) detail += ' Focus items: ' + st.missed.slice(0, 6).join(', ') + '.';
+      lines.push(detail);
+    });
+    if (report.placement && report.placement.hasData && report.placement.tracks) {
+      lines.push('- 3-Strand Informal Placement tracks: Word Study (' + report.placement.tracks.wordStudy + '), Grammar (' + report.placement.tracks.grammar + '), Comprehension (' + report.placement.tracks.comprehension + ').');
+      if (report.placement.catNudge) {
+        lines.push('- Decoding note: Foundational Word Study items were below 60%; consider the 4-minute Word Reading Check (packets-cat.html).');
+      }
+    }
+    if (report.supports && report.supports.length) {
+      lines.push('- Supports & accommodations observed: ' + report.supports.slice(0, 8).map(function (s) { return s.label + ' (' + s.count + ')'; }).join(', ') + '.');
+    }
+    if (report.writtenSamples && report.writtenSamples.length) {
+      var latest = report.writtenSamples[report.writtenSamples.length - 1];
+      lines.push('- Latest Written Synthesis (CER) sample [' + latest.title + ']: "' + latest.text.slice(0, 220) + (latest.text.length > 220 ? '...' : '') + '"');
+    }
+    lines.push('Note: ' + report.disclaimer);
+    return lines.join('\n');
+  }
+
+  function groupSecondaryLiteracyReport(learners) {
+    var list = Array.isArray(learners) ? learners : [];
+    var groups = {
+      wsReteach: { key: 'ws_reteach', label: 'Word Study & Morphology — Reteach Group', students: [], focusMap: Object.create(null), actionLabel: 'Teach group Morphology live', baseHref: 'packets-morphology-teach.html' },
+      grReteach: { key: 'gr_reteach', label: 'Grammar & Academic Syntax — Reteach Group', students: [], focusMap: Object.create(null), actionLabel: 'Teach group Sentences live', baseHref: 'packets-sentence-teach.html' },
+      cpReteach: { key: 'cp_reteach', label: 'Guided Comprehension — Strategy Reteach Group', students: [], focusMap: Object.create(null), actionLabel: 'Build group Comprehension practice', baseHref: 'packets-comprehension.html#zone=hilo' },
+      catCheck: { key: 'cat_nudge', label: 'Foundational Decoding Check Alert (Zone 1 < 60%)', students: [], focusMap: Object.create(null), actionLabel: 'Open 4-min Word Reading Check', baseHref: 'packets-cat.html' },
+      advance: { key: 'advance', label: 'Ready to Advance / Extension', students: [], focusMap: Object.create(null), actionLabel: 'Open Grades 6-12 Pathways', baseHref: 'packets-packs.html#path=path_912_reading' },
+    };
+    var studentRows = [];
+    var sharedWsMissed = Object.create(null);
+    var classSupports = Object.create(null);
+    var improvingCount = 0;
+
+    list.forEach(function (lrn) {
+      if (!lrn || !Array.isArray(lrn.sessions)) return;
+      var code = String(lrn.label || lrn.learner || 'Student').trim();
+      var rep = secondaryLiteracyReport(lrn.sessions, code);
+      if (!rep || !rep.hasData) return;
+      var bySt = {};
+      rep.strands.forEach(function (st) { bySt[st.strand] = st; });
+      rep.supports.forEach(function (sp) { classSupports[sp.label] = (classSupports[sp.label] || 0) + sp.count; });
+
+      var hasAnyReteach = false;
+      var allAdvance = rep.strands.length > 0;
+      if (bySt.word_study_morphology) {
+        var ws = bySt.word_study_morphology;
+        ws.missed.forEach(function (w) { sharedWsMissed[w] = (sharedWsMissed[w] || 0) + 1; });
+        if (ws.band === 'reteach') {
+          hasAnyReteach = true;
+          groups.wsReteach.students.push(code);
+          ws.missed.forEach(function (w) { groups.wsReteach.focusMap[w] = (groups.wsReteach.focusMap[w] || 0) + 1; });
+        }
+        if (ws.band !== 'advance') allAdvance = false;
+      }
+      if (bySt.grammar_syntax) {
+        var gr = bySt.grammar_syntax;
+        if (gr.band === 'reteach') {
+          hasAnyReteach = true;
+          groups.grReteach.students.push(code);
+          gr.missed.forEach(function (w) { groups.grReteach.focusMap[w] = (groups.grReteach.focusMap[w] || 0) + 1; });
+        }
+        if (gr.band !== 'advance') allAdvance = false;
+      }
+      if (bySt.comprehension_strategy) {
+        var cp = bySt.comprehension_strategy;
+        if (cp.band === 'reteach') {
+          hasAnyReteach = true;
+          groups.cpReteach.students.push(code);
+          cp.missed.forEach(function (w) { groups.cpReteach.focusMap[w] = (groups.cpReteach.focusMap[w] || 0) + 1; });
+        }
+        if (cp.band !== 'advance') allAdvance = false;
+      }
+      if (rep.placement && rep.placement.catNudge) {
+        hasAnyReteach = true;
+        groups.catCheck.students.push(code);
+        groups.catCheck.focusMap['Word Study Zone 1 < 60%'] = (groups.catCheck.focusMap['Word Study Zone 1 < 60%'] || 0) + 1;
+      }
+      if (!hasAnyReteach && allAdvance) {
+        groups.advance.students.push(code);
+      }
+
+      var fmtSt = function (st) {
+        if (!st) return '—';
+        return st.pctFirstTry != null ? (st.pctFirstTry + '% (' + st.firstTryRight + '/' + st.items + ')') : (st.sessions + ' sess');
+      };
+      var topSupStr = rep.supports.slice(0, 3).map(function (s) { return s.label + ' (' + s.count + ')'; }).join(', ') || 'None logged';
+      var nextMove = hasAnyReteach
+        ? 'Small-group reteach'
+        : (allAdvance ? 'Advance / Semester 2' : 'Parallel practice');
+      var growthParts = [];
+      var hasPosGrowth = false;
+      [
+        ['Word Study', bySt.word_study_morphology],
+        ['Grammar', bySt.grammar_syntax],
+        ['Comprehension', bySt.comprehension_strategy],
+      ].forEach(function (pair) {
+        var stObj = pair[1];
+        if (stObj && stObj.deltaPts !== null) {
+          if (stObj.deltaPts > 0) hasPosGrowth = true;
+          var sign = stObj.deltaPts > 0 ? '+' : '';
+          growthParts.push(pair[0] + ' ' + sign + stObj.deltaPts + ' pts');
+        }
+      });
+      if (hasPosGrowth) improvingCount++;
+      var growthTrend = growthParts.length ? growthParts.join(', ') : '\u2014';
+
+      studentRows.push({
+        learner: code,
+        wordStudy: fmtSt(bySt.word_study_morphology),
+        grammar: fmtSt(bySt.grammar_syntax),
+        comprehension: fmtSt(bySt.comprehension_strategy),
+        maze: fmtSt(bySt.maze_fluency),
+        growthTrend: growthTrend,
+        cerCount: rep.writtenSamples.length,
+        topSupports: topSupStr,
+        nextMove: nextMove,
+      });
+    });
+
+    var topKeys = function (map, maxN) {
+      return Object.keys(map).sort(function (a, b) { return map[b] - map[a] || a.localeCompare(b); }).slice(0, maxN || 8);
+    };
+    var sharedMissedWords = topKeys(sharedWsMissed, 12);
+    var activeGroups = [groups.wsReteach, groups.grReteach, groups.cpReteach, groups.catCheck, groups.advance]
+      .filter(function (g) { return g.students.length > 0; })
+      .map(function (g) {
+        var focusItems = topKeys(g.focusMap, 6);
+        var href = g.baseHref;
+        if (g.key === 'ws_reteach') {
+          var wsParams = [];
+          if (focusItems.length) wsParams.push('words=' + encodeURIComponent(focusItems.join(',')));
+          if (g.students.length) wsParams.push('learners=' + encodeURIComponent(g.students.join(',')));
+          if (wsParams.length) href = 'packets-morphology-teach.html#' + wsParams.join('&');
+        } else if (g.key === 'gr_reteach') {
+          var grParams = [];
+          if (g.students.length) grParams.push('learners=' + encodeURIComponent(g.students.join(',')));
+          if (focusItems.length) grParams.push('focus=' + encodeURIComponent(focusItems.join(',')));
+          if (grParams.length) href = 'packets-sentence-teach.html#' + grParams.join('&');
+        }
+        return {
+          key: g.key,
+          label: g.label,
+          studentCount: g.students.length,
+          students: g.students.slice(),
+          focusItems: focusItems,
+          actionLabel: g.actionLabel,
+          href: href,
+        };
+      });
+
+    var topSupports = Object.keys(classSupports).map(function (lbl) {
+      return { label: lbl, count: classSupports[lbl] };
+    }).sort(function (a, b) { return b.count - a.count; });
+
+    var summaryLine = studentRows.length
+      ? (studentRows.length + ' student' + (studentRows.length === 1 ? '' : 's') + ' with Grades 6\u201312 literacy data; ' + activeGroups.length + ' flexible instructional group' + (activeGroups.length === 1 ? '' : 's') + ' identified' + (improvingCount ? ('; ' + improvingCount + ' showing multi-session growth.') : '.'))
+      : '';
+
+    return {
+      hasData: studentRows.length > 0,
+      studentCount: studentRows.length,
+      improvingCount: improvingCount,
+      groups: activeGroups,
+      studentRows: studentRows,
+      sharedMissedWords: sharedMissedWords,
+      topSupports: topSupports.slice(0, 8),
+      summaryLine: summaryLine,
+      disclaimer: 'Flexible grouping suggestions from loaded offline files only; not a standardized test or formal placement. Confirm with teacher judgment.',
+    };
+  }
+
+  function groupSecondaryLiteracyCsv(learners) {
+    var rep = groupSecondaryLiteracyReport(learners);
+    var header = ['Student Code', 'Word Study', 'Grammar', 'Comprehension', 'Maze Fluency', 'Growth Trend', 'CER Samples', 'Top Supports Observed', 'Suggested Next Move'];
+    var lines = [header.map(csvCell).join(',')];
+    rep.studentRows.forEach(function (r) {
+      lines.push([r.learner, r.wordStudy, r.grammar, r.comprehension, r.maze, r.growthTrend || '\u2014', String(r.cerCount), r.topSupports, r.nextMove].map(csvCell).join(','));
+    });
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function secondaryLiteracyProfileHtml(report, learnerLabel, opts) {
+    if (!report || !report.hasData) return '';
+    var lang = String((opts && opts.lang) || 'en').toLowerCase();
+    var BILINGUAL_PACKS = {
+      es: {
+        name: 'Espa\u00f1ol', tag: 'EN/ES', dir: 'ltr',
+        h1: 'Perfil de Lectura', sub: 'Sesiones recientes', next: 'Pr\u00f3ximo paso', focus: 'Enfoque', noMiss: 'Sin errores repetidos',
+        strands: { word_study_morphology: 'Estudio de Palabras y Morfolog\u00eda', grammar_syntax: 'Gram\u00e1tica y Sintaxis Acad\u00e9mica', comprehension_strategy: 'Comprensi\u00f3n Guiada', maze_fluency: 'Fluidez de Lectura Maze' },
+        tipTitle: 'Sugerencia para la Familia',
+        tipText: 'Sesiones breves y tranquilas de 10 a 15 minutos, 3 o 4 d\u00edas por semana, fortalecen la lectura. Elogie el esfuerzo e invite a su estudiante a explicar una nueva parte de palabra o la idea principal en el idioma del hogar (no hace falta leer en ingl\u00e9s para apoyar el pensamiento).',
+        tracksH2: 'Rutas Iniciales Sugeridas', supH2: 'Apoyos de Estudio Observados', cerH2: 'Muestras de Escritura',
+        foot: 'Espa\u00f1ol: Estos datos provienen solo de pr\u00e1ctica informal sin conexi\u00f3n; no son una prueba estandarizada ni una calificaci\u00f3n oficial.',
+      },
+      fr: {
+        name: 'Fran\u00e7ais', tag: 'EN/FR', dir: 'ltr',
+        h1: 'Profil de Lecture', sub: 'S\u00e9ances r\u00e9centes', next: '\u00c9tape suivante', focus: 'Priorit\u00e9', noMiss: 'Aucune erreur r\u00e9p\u00e9t\u00e9e',
+        strands: { word_study_morphology: '\u00c9tude des Mots et Morphologie', grammar_syntax: 'Grammaire et Syntaxe Acad\u00e9mique', comprehension_strategy: 'Compr\u00e9hension Guid\u00e9e', maze_fluency: 'Fluidit\u00e9 de Lecture Maze' },
+        tipTitle: 'Conseil pour la Famille',
+        tipText: 'De courtes s\u00e9ances calmes de 10 \u00e0 15 minutes, 3 \u00e0 4 jours par semaine, renforcent la lecture. F\u00e9licitez les efforts et demandez \u00e0 votre enfant d\u2019expliquer une racine de mot ou l\u2019id\u00e9e principale dans votre langue maternelle.',
+        tracksH2: 'Parcours Initiaux Sugg\u00e9r\u00e9s', supH2: 'Aides \u00e0 l\u2019\u00c9tude Observ\u00e9es', cerH2: 'Exemples d\u2019\u00c9criture',
+        foot: 'Fran\u00e7ais : Ces donn\u00e9es proviennent uniquement d\u2019exercices informels hors ligne ; ce n\u2019est ni un examen officiel ni une note.',
+      },
+      zh: {
+        name: '\u4e2d\u6587', tag: 'EN/ZH', dir: 'ltr',
+        h1: '\u9605\u8bfb\u8fdb\u5ea6\u6982\u89c8', sub: '\u8fd1\u671f\u7ec3\u4e60', next: '\u4e0b\u4e00\u6b65', focus: '\u91cd\u70b9', noMiss: '\u6682\u65e0\u91cd\u590d\u9519\u9898',
+        strands: { word_study_morphology: '\u8bcd\u6c47\u4e0e\u8bcd\u6839\u7ed3\u6784', grammar_syntax: '\u8bed\u6cd5\u4e0e\u5b66\u672f\u53e5\u5f0f', comprehension_strategy: '\u5f15\u5bfc\u5f0f\u9605\u8bfb\u7406\u89e3', maze_fluency: 'Maze \u9605\u8bfb\u6d41\u7545\u5ea6' },
+        tipTitle: '\u5bb6\u5ead\u9605\u8bfb\u5efa\u8bae',
+        tipText: '\u6bcf\u5468 3\u20134 \u5929\u3001\u6bcf\u6b21 10\u201315 \u5206\u949f\u7684\u5b89\u9759\u7ec3\u4e60\u53ef\u5e2e\u52a9\u517b\u6210\u826f\u597d\u9605\u8bfb\u4e60\u60ef\u3002\u8bf7\u80af\u5b9a\u5b69\u5b50\u7684\u52aa\u529b\uff0c\u5e76\u9080\u8bf7\u5b69\u5b50\u7528\u6bcd\u8bed\u8bb2\u4e00\u4e2a\u65b0\u5b66\u7684\u8bcd\u6839\u6216\u6587\u7ae0\u4e3b\u65e8\u3002',
+        tracksH2: '\u5efa\u8bae\u8d77\u6b65\u8def\u7ebf', supH2: '\u4f7f\u7528\u7684\u5b66\u4e60\u652f\u6301\u5de5\u5177', cerH2: '\u5199\u4f5c\u7ec3\u4e60\u6837\u4f8b',
+        foot: '\u4e2d\u6587\uff1a\u4ee5\u4e0a\u6570\u636e\u4ec5\u6765\u81ea\u79bb\u7ebf\u8bfe\u5802\u7ec3\u4e60\uff0c\u4e0d\u662f\u6807\u51c6\u5316\u8003\u8bd5\u6216\u6b63\u5f0f\u6210\u7ee9\u3002',
+      },
+      ar: {
+        name: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', tag: 'EN/AR', dir: 'rtl',
+        h1: '\u0645\u0644\u0641 \u062a\u0642\u062f\u0645 \u0627\u0644\u0642\u0631\u0627\u0621\u0629', sub: '\u0627\u0644\u062c\u0644\u0633\u0627\u062a \u0627\u0644\u0623\u062e\u064a\u0631\u0629', next: '\u0627\u0644\u062e\u0637\u0648\u0629 \u0627\u0644\u062a\u0627\u0644\u064a\u0629', focus: '\u0627\u0644\u062a\u0631\u0643\u064a\u0632', noMiss: '\u0644\u0627 \u062a\u0648\u062c\u062f \u0623\u062e\u0637\u0627\u0621 \u0645\u062a\u0643\u0631\u0631\u0629',
+        strands: { word_study_morphology: '\u062f\u0631\u0627\u0633\u0629 \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0648\u0627\u0644\u0635\u0631\u0641', grammar_syntax: '\u0627\u0644\u0642\u0648\u0627\u0639\u062f \u0648\u062a\u0631\u0643\u064a\u0628 \u0627\u0644\u062c\u0645\u0644', comprehension_strategy: '\u0627\u0644\u0641\u0647\u0645 \u0627\u0644\u0642\u0631\u0627\u0626\u064a \u0627\u0644\u0645\u0648\u062c\u0647', maze_fluency: '\u0637\u0644\u0627\u0642\u0629 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 Maze' },
+        tipTitle: '\u0646\u0635\u064a\u062d\u0629 \u0644\u0644\u0623\u0633\u0631\u0629',
+        tipText: '\u062c\u0644\u0633\u0627\u062a \u0642\u0635\u064a\u0631\u0629 \u0648\u0647\u0627\u062f\u0626\u0629 \u0644\u0645\u062f\u0629 10 \u0625\u0644\u0649 15 \u062f\u0642\u064a\u0642\u0629\u060c 3 \u0625\u0644\u0649 4 \u0623\u064a\u0627\u0645 \u0623\u0633\u0628\u0648\u0639\u064a\u064b\u0627\u060c \u062a\u0628\u0646\u064a \u0639\u0627\u062f\u0627\u062a \u0642\u0631\u0627\u0621\u0629 \u0642\u0648\u064a\u0629. \u0634\u062c\u0639\u0648\u0627 \u0627\u0644\u062c\u0647\u062f \u0648\u0627\u0637\u0644\u0628\u0648\u0627 \u0645\u0646 \u0627\u0644\u0637\u0627\u0644\u0628 \u0634\u0631\u062d \u0641\u0643\u0631\u0629 \u0631\u0626\u064a\u0633\u064a\u0629 \u0628\u0644\u063a\u0629 \u0627\u0644\u0645\u0646\u0632\u0644.',
+        tracksH2: '\u0627\u0644\u0645\u0633\u0627\u0631\u0627\u062a \u0627\u0644\u0623\u0648\u0644\u064a\u0629 \u0627\u0644\u0645\u0642\u062a\u0631\u062d\u0629', supH2: '\u0623\u062f\u0648\u0627\u062a \u0627\u0644\u062f\u0639\u0645 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645\u0629', cerH2: '\u0646\u0645\u0627\u0630\u062c \u0627\u0644\u0643\u062a\u0627\u0628\u0629',
+        foot: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629: \u0647\u0630\u0647 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0645\u0646 \u062a\u062f\u0631\u064a\u0628\u0627\u062a \u0635\u0641\u064a\u0629 \u063a\u064a\u0631 \u0631\u0633\u0645\u064a\u0629 \u0641\u0642\u0637 \u0648\u0644\u064a\u0633\u062a \u0627\u062e\u062a\u0628\u0627\u0631\u064b\u0627 \u0645\u0639\u064a\u0627\u0631\u064a\u064b\u0627 \u0623\u0648 \u062f\u0631\u062c\u0629 \u0631\u0633\u0645\u064a\u0629.',
+      },
+      vi: {
+        name: 'Ti\u1ebfng Vi\u1ec7t', tag: 'EN/VI', dir: 'ltr',
+        h1: 'H\u1ed3 S\u01a1 Ti\u1ebfn B\u1ed9 \u0110\u1ecdc', sub: 'C\u00e1c bu\u1ed5i g\u1ea7n \u0111\u00e2y', next: 'B\u01b0\u1edbc ti\u1ebfp theo', focus: 'Tr\u1ecdng t\u00e2m', noMiss: 'Kh\u00f4ng c\u00f3 l\u1ed7i l\u1eb7p l\u1ea1i',
+        strands: { word_study_morphology: 'H\u1ecdc T\u1eeb & C\u1ea5u T\u1ea1o T\u1eeb', grammar_syntax: 'Ng\u1eef Ph\u00e1p & C\u00fa Ph\u00e1p H\u1ecdc Thu\u1eadt', comprehension_strategy: '\u0110\u1ecdc Hi\u1ec3u C\u00f3 H\u01b0\u1edbng D\u1eabn', maze_fluency: '\u0110\u1ed9 Tr\u00f4i Ch\u1ea3y \u0110\u1ecdc Maze' },
+        tipTitle: 'G\u1ee3i \u00dd Cho Gia \u0110\u00ecnh',
+        tipText: 'Luy\u1ec7n t\u1eadp nh\u1eb9 nh\u00e0ng 10\u201315 ph\u00fat, 3\u20134 ng\u00e0y m\u1ed7i tu\u1ea7n gi\u00fap x\u00e2y d\u1ef1ng th\u00f3i quen \u0111\u1ecdc v\u1eefng ch\u1eafc. H\u00e3y khen ng\u1ee3i s\u1ef1 c\u1ed1 g\u1eafng v\u00e0 h\u1ecfi con gi\u1ea3i th\u00edch \u00fd ch\u00ednh b\u1eb1ng ng\u00f4n ng\u1eef gia \u0111\u00ecnh.',
+        tracksH2: 'L\u1ed9 Tr\u00ecnh G\u1ee3i \u00dd Ban \u0110\u1ea7u', supH2: 'C\u00f4ng C\u1ee5 H\u1ed7 Tr\u1ee3 \u0110\u00e3 D\u00f9ng', cerH2: 'M\u1eabu Vi\u1ebft T\u1ed5ng H\u1ee3p',
+        foot: 'Ti\u1ebfng Vi\u1ec7t: D\u1eef li\u1ec7u n\u00e0y ch\u1ec9 t\u1eeb b\u00e0i luy\u1ec7n t\u1eadp ngo\u1ea1i tuy\u1ebfn tr\u00ean l\u1edbp, kh\u00f4ng ph\u1ea3i b\u00e0i thi chu\u1ea9n h\u00f3a hay \u0111i\u1ec3m s\u1ed1 ch\u00ednh th\u1ee9c.',
+      },
+      pt: {
+        name: 'Portugu\u00eas', tag: 'EN/PT', dir: 'ltr',
+        h1: 'Perfil de Leitura', sub: 'Sess\u00f5es recentes', next: 'Pr\u00f3ximo passo', focus: 'Foco', noMiss: 'Sem erros repetidos',
+        strands: { word_study_morphology: 'Estudo de Palavras e Morfologia', grammar_syntax: 'Gram\u00e1tica e Sintaxe Acad\u00eamica', comprehension_strategy: 'Compreens\u00e3o Guiada', maze_fluency: 'Flu\u00eancia de Leitura Maze' },
+        tipTitle: 'Dica para a Fam\u00edlia',
+        tipText: 'Sess\u00f5es calmas de 10 a 15 minutos, 3 a 4 dias por semana, fortalecem a leitura. Elogie o esfor\u00e7o e convide seu estudante a explicar uma raiz de palavra ou a ideia principal no idioma de casa.',
+        tracksH2: 'Trilhas Iniciais Sugeridas', supH2: 'Apoios de Estudo Observados', cerH2: 'Amostras de Escrita',
+        foot: 'Portugu\u00eas: Estes dados v\u00eam apenas de pr\u00e1tica informal offline; n\u00e3o s\u00e3o um teste padronizado nem nota oficial.',
+      },
+    };
+    var bi = Object.prototype.hasOwnProperty.call(BILINGUAL_PACKS, lang) ? BILINGUAL_PACKS[lang] : null;
+    var esc = function (v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var who = String(learnerLabel || report.learner || 'Student').trim();
+    var span = report.dateStart
+      ? (report.dateEnd && report.dateEnd !== report.dateStart ? (report.dateStart + ' to ' + report.dateEnd) : report.dateStart)
+      : 'loaded sessions';
+    var buildSparkSvg = function (series, label) {
+      if (!Array.isArray(series) || series.length < 2) return '';
+      var w = 180, h = 40, pad = 6;
+      var step = (w - pad * 2) / Math.max(1, series.length - 1);
+      var pts = series.map(function (pt, idx) {
+        var x = Math.round((pad + idx * step) * 10) / 10;
+        var y = Math.round((h - pad - (Math.max(0, Math.min(100, pt.pct)) / 100) * (h - pad * 2)) * 10) / 10;
+        return { x: x, y: y, pct: pt.pct };
+      });
+      var poly = pts.map(function (p) { return p.x + ',' + p.y; }).join(' ');
+      var dots = pts.map(function (p) { return '<circle cx="' + p.x + '" cy="' + p.y + '" r="3" fill="#1d4ed8"/>'; }).join('');
+      var aria = label + ' multi-session accuracy trend: ' + series.map(function (p) { return p.pct + '%'; }).join(' to ');
+      return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" width="180" height="40" role="img" aria-label="' + esc(aria) + '">'
+        + '<line x1="' + pad + '" y1="' + (h - pad) + '" x2="' + (w - pad) + '" y2="' + (h - pad) + '" stroke="#cbd5e1" stroke-width="1"/>'
+        + '<polyline fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + poly + '"/>'
+        + dots + '</svg>';
+    };
+    var strandRowsHtml = report.strands.map(function (st) {
+      var pct = st.pctFirstTry != null ? Math.max(0, Math.min(100, st.pctFirstTry)) : 0;
+      var accTxt = st.pctFirstTry != null ? (st.pctFirstTry + '% (' + st.firstTryRight + '/' + st.items + ')') : (st.sessions + ' session(s)');
+      var focusTxt = st.missed.length ? ((bi ? ('Focus / ' + bi.focus + ': ') : 'Focus: ') + st.missed.slice(0, 6).join(', ')) : (bi ? ('No repeated misses logged / ' + bi.noMiss) : 'No repeated misses logged');
+      var stTitle = bi && bi.strands[st.strand] ? (st.label + ' \u00b7 ' + bi.strands[st.strand]) : st.label;
+      var trendHtml = st.trendLabel
+        ? ('<div class="trend-row"><span class="trend-pill' + (st.deltaPts > 0 ? ' is-up' : (st.deltaPts < 0 ? ' is-down' : '')) + '">Trend: ' + esc(st.trendLabel) + '</span>' + buildSparkSvg(st.sessionSeries, st.label) + '</div>')
+        : '';
+      return '<div class="card">'
+        + '<div class="row"><strong>' + esc(stTitle) + '</strong><span>' + esc(accTxt) + '</span></div>'
+        + '<div class="bar"><div class="fill" style="width:' + pct + '%"></div></div>'
+        + trendHtml
+        + '<p class="meta"><strong>' + (bi ? ('Next step / ' + esc(bi.next) + ':') : 'Next step:') + '</strong> ' + esc(st.nextStep) + '</p>'
+        + '<p class="meta">' + esc(focusTxt) + '</p>'
+        + '</div>';
+    }).join('');
+    var familyBoxHtml = bi
+      ? ('<section class="sec family-box"><h2>Family Reading Partner Tip / ' + esc(bi.tipTitle) + '</h2>'
+        + '<p><strong>English:</strong> Short, calm 10&ndash;15 minute reading sessions 3&ndash;4 days a week build strong habits. Praise effort and invite your student to explain one new word part or main idea in your home language.</p>'
+        + '<p dir="' + bi.dir + '"><strong>' + esc(bi.name) + ':</strong> ' + esc(bi.tipText) + '</p>'
+        + '</section>')
+      : '';
+    var placeHtml = (report.placement && report.placement.hasData && report.placement.tracks)
+      ? ('<section class="sec"><h2>' + (bi ? ('3-Strand Informal Placement Tracks / ' + esc(bi.tracksH2)) : '3-Strand Informal Placement Tracks') + '</h2><p>Word Study: <strong>' + esc(report.placement.tracks.wordStudy)
+        + '</strong> &middot; Grammar: <strong>' + esc(report.placement.tracks.grammar)
+        + '</strong> &middot; Comprehension: <strong>' + esc(report.placement.tracks.comprehension) + '</strong>'
+        + (report.placement.catNudge ? ' &middot; Decoding note: Foundational Word Study &lt; 60% (consider 4-min Word Reading Check).' : '')
+        + '</p></section>')
+      : '';
+    var supHtml = report.supports.length
+      ? ('<section class="sec"><h2>' + (bi ? ('Supports &amp; Accommodations Observed (Never Penalized) / ' + esc(bi.supH2)) : 'Supports &amp; Accommodations Observed (Never Penalized)') + '</h2><p>'
+        + report.supports.slice(0, 10).map(function (s) { return '<span class="pill">' + esc(s.label + ' (' + s.count + ')') + '</span>'; }).join(' ')
+        + '</p></section>')
+      : '';
+    var cerHtml = report.writtenSamples.length
+      ? ('<section class="sec"><h2>' + (bi ? ('Written Synthesis (CER) Samples / ' + esc(bi.cerH2)) : 'Written Synthesis (CER) Samples') + '</h2>'
+        + report.writtenSamples.slice(-2).map(function (ws) {
+          return '<blockquote><strong>' + esc((ws.date ? (ws.date + ' \u00b7 ') : '') + ws.title) + ':</strong> &ldquo;' + esc(ws.text) + '&rdquo;</blockquote>';
+        }).join('')
+        + '</section>')
+      : '';
+    var footHtml = '<p class="foot">' + esc(report.disclaimer)
+      + (bi ? ('<br><span dir="' + bi.dir + '">' + esc(bi.foot) + '</span>') : '')
+      + '</p>';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'
+      + '<title>' + (bi ? ('Grades 6-12 Bilingual Literacy Profile (' + esc(bi.tag) + ') — ') : 'Grades 6-12 Literacy Profile — ') + esc(who) + '</title>'
+      + '<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111827;background:#fff;margin:0;padding:24px;line-height:1.45}'
+      + '.wrap{max-width:780px;margin:0 auto}h1{margin:0 0 4px;font-size:21px}.sub{margin:0 0 16px;color:#4b5563;font-size:14px}'
+      + '.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.card{border:1.5px solid #cbd5e1;border-radius:10px;padding:12px}'
+      + '.row{display:flex;justify-content:space-between;gap:8px;font-size:14px}.bar{height:10px;background:#e5e7eb;border-radius:999px;margin:8px 0;overflow:hidden}'
+      + '.fill{height:100%;background:#1d4ed8}.trend-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:6px 0 2px}.trend-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#f1f5f9;color:#1e293b;border:1px solid #cbd5e1}.trend-pill.is-up{background:#ecfdf5;color:#065f46;border-color:#6ee7b7}.trend-pill.is-down{background:#fffbeb;color:#92400e;border-color:#fcd34d}.spark{display:block;flex:0 0 auto}.meta{margin:4px 0 0;font-size:13px;color:#374151}.sec{margin-top:16px;padding-top:12px;border-top:1px solid #e5e7eb}'
+      + '.family-box{background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:12px 14px;border-top:1.5px solid #93c5fd}'
+      + '.family-box p{margin:6px 0 0;font-size:13px}h2{margin:0 0 6px;font-size:15px}.pill{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border:1px solid #94a3b8;border-radius:999px;font-size:12px;font-weight:600}'
+      + 'blockquote{margin:6px 0;padding:8px 12px;border-left:4px solid #1d4ed8;background:#f8fafc;font-size:13px}'
+      + '.foot{margin-top:18px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:12px;color:#4b5563}'
+      + '@media print{body{padding:0}.card,.sec,blockquote{break-inside:avoid}}</style></head><body><div class="wrap">'
+      + '<h1>' + (bi ? ('Grades 6&ndash;12 Literacy Profile / ' + esc(bi.h1) + ' &mdash; ') : 'Grades 6&ndash;12 Literacy Progress Profile &mdash; ') + esc(who) + '</h1>'
+      + '<p class="sub">' + (bi ? ('Loaded offline sessions / ' + esc(bi.sub) + ': ') : 'Loaded offline sessions: ') + esc(span) + '</p>'
+      + '<div class="grid">' + strandRowsHtml + '</div>'
+      + familyBoxHtml + placeHtml + supHtml + cerHtml + footHtml
+      + '</div></body></html>';
+  }
+
+  function groupSecondaryLiteracyPrintHtml(reportOrLearners) {
+    var rep = (reportOrLearners && !Array.isArray(reportOrLearners) && reportOrLearners.hasData)
+      ? reportOrLearners
+      : groupSecondaryLiteracyReport(reportOrLearners);
+    if (!rep || !rep.hasData) return '';
+    var esc = function (v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var routineByKey = {
+      ws_reteach: '10-Min Routine: 3 min peel 2 target words live (prefix + root + syllable types) -> 4 min guided pair split -> 3 min solo context check.',
+      gr_reteach: '10-Min Routine: 3 min model Before -> After clause boundary -> 4 min oral sentence combining -> 3 min solo paragraph fix.',
+      cp_reteach: '10-Min Routine: 3 min model Signal Words + Paragraph Look-Back -> 4 min partner evidence highlight -> 3 min written claim + quote.',
+      cat_check: '10-Min Routine: Run 4-min offline Word Reading Check (packets-cat.html) 1-on-1 to confirm decoding needs before pacing.',
+      advance: '10-Min Routine: Release to independent Semester 2 or paired-text synthesis packets; check CER reasoning depth.',
+    };
+    var groupCardsHtml = rep.groups.map(function (g) {
+      var routine = routineByKey[g.key] || '10-Min Routine: Model one parallel example, guide one turn together, and verify independence.';
+      return '<article class="gcard">'
+        + '<div class="grow"><strong>' + esc(g.label) + '</strong><span class="pill">' + esc(g.studentCount + ' student' + (g.studentCount === 1 ? '' : 's')) + '</span></div>'
+        + '<p class="meta"><strong>Students:</strong> ' + esc(g.students.join(', ')) + '</p>'
+        + '<p class="meta"><strong>Shared focus:</strong> ' + esc(g.focusItems.join(', ') || 'General track pacing') + '</p>'
+        + '<p class="meta"><strong>Next tool:</strong> ' + esc(g.actionLabel) + '</p>'
+        + '<p class="routine">' + esc(routine) + '</p>'
+        + '</article>';
+    }).join('');
+    var tableRowsHtml = rep.studentRows.map(function (r) {
+      return '<tr><td><strong>' + esc(r.learner) + '</strong></td><td>' + esc(r.wordStudy) + '</td><td>' + esc(r.grammar)
+        + '</td><td>' + esc(r.comprehension) + '</td><td>' + esc(r.growthTrend || '\u2014') + '</td><td>' + esc(String(r.cerCount)) + '</td><td>' + esc(r.topSupports) + '</td><td>' + esc(r.nextMove) + '</td></tr>';
+    }).join('');
+    var supHtml = rep.topSupports.length
+      ? ('<section class="sec"><h2>Class Accommodations &amp; Reading Tools Observed</h2><p>'
+        + rep.topSupports.map(function (s) { return '<span class="pill">' + esc(s.label + ' (' + s.count + ')') + '</span>'; }).join(' ')
+        + '</p></section>')
+      : '';
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'
+      + '<title>Grades 6-12 Class Intervention &amp; Rotation Plan</title>'
+      + '<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111827;background:#fff;margin:0;padding:20px;line-height:1.42}'
+      + '.wrap{max-width:960px;margin:0 auto}h1{margin:0 0 4px;font-size:21px}.sub{margin:0 0 14px;color:#4b5563;font-size:13.5px}'
+      + '.ggrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}'
+      + '.gcard{border:1.5px solid #cbd5e1;border-radius:10px;padding:11px 12px;break-inside:avoid}'
+      + '.grow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}'
+      + '.meta{margin:4px 0 0;font-size:12.5px;color:#374151}.routine{margin:6px 0 0;padding:6px 8px;border-left:3px solid #1d4ed8;background:#f8fafc;font-size:12px;color:#1f2937}'
+      + '.sec{margin-top:16px;padding-top:12px;border-top:1px solid #e5e7eb}h2{margin:0 0 8px;font-size:15px}'
+      + 'table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}'
+      + 'th{background:#f1f5f9;font-weight:700}.pill{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border:1px solid #94a3b8;border-radius:999px;font-size:11.5px;font-weight:600}'
+      + '.foot{margin-top:16px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:11.5px;color:#4b5563}'
+      + '@media print{body{padding:0}.gcard,.sec,tr{break-inside:avoid}}</style></head><body><div class="wrap">'
+      + '<h1>Grades 6&ndash;12 Flexible Intervention &amp; Small-Group Rotation Plan</h1>'
+      + '<p class="sub">' + esc(rep.summaryLine) + '</p>'
+      + '<div class="ggrid">' + groupCardsHtml + '</div>'
+      + '<section class="sec"><h2>Class 3-Strand Snapshot</h2><table><thead><tr><th>Student</th><th>Word Study</th><th>Grammar</th><th>Comprehension</th><th>Growth Trend</th><th>CER</th><th>Supports</th><th>Next Move</th></tr></thead><tbody>'
+      + tableRowsHtml + '</tbody></table></section>'
+      + supHtml
+      + '<p class="foot">' + esc(rep.disclaimer) + '</p>'
+      + '</div></body></html>';
+  }
+
+  function groupSecondaryLiteracyBriefText(report) {
+    if (!report || !report.hasData) return '';
+    var lines = ['Grades 6-12 Flexible Intervention Huddle Brief (' + report.studentCount + ' students)'];
+    report.groups.forEach(function (g) {
+      lines.push('- ' + g.label + ' (' + g.studentCount + '): ' + g.students.join(', ') + (g.focusItems.length ? (' | Shared focus: ' + g.focusItems.join(', ')) : ''));
+    });
+    if (report.improvingCount > 0) {
+      lines.push('- Growth momentum: ' + report.improvingCount + ' student' + (report.improvingCount === 1 ? '' : 's') + ' showing positive multi-session gains.');
+    }
+    if (report.topSupports.length) {
+      lines.push('Class accommodations & tools used: ' + report.topSupports.slice(0, 6).map(function (s) { return s.label + ' (' + s.count + ')'; }).join(', ') + '.');
+    }
+    lines.push('Note: ' + report.disclaimer);
+    return lines.join('\n');
+  }
+
   var api = {
     VERSION: VERSION, FORMAT: FORMAT, BUNDLE_KIND: BUNDLE_KIND, BUNDLE_VERSION: BUNDLE_VERSION, MAX_BYTES: MAX_BYTES, MAX_FILES: MAX_FILES, MAX_ITEMS: MAX_ITEMS,
     MAX_SESSIONS: MAX_SESSIONS, MIN_GROUP: MIN_GROUP, MIN_GROUP_HALF: MIN_GROUP_HALF, NO_NAME: NO_NAME, COLUMNS: COLUMNS.slice(), PROBE_COLUMNS: PROBE_COLUMNS.slice(), SUMMARY_COLUMNS: SUMMARY_COLUMNS.slice(),
@@ -8234,6 +8986,8 @@
     groupLiteracyScaffoldReport: groupLiteracyScaffoldReport, groupLiteracyScaffoldCsv: groupLiteracyScaffoldCsv,
     comprehensionDiReport: comprehensionDiReport, comprehensionDiCsv: comprehensionDiCsv,
     groupComprehensionDiReport: groupComprehensionDiReport, groupComprehensionDiCsv: groupComprehensionDiCsv,
+    secondaryLiteracyReport: secondaryLiteracyReport, secondaryLiteracyNoteText: secondaryLiteracyNoteText, secondaryLiteracyProfileHtml: secondaryLiteracyProfileHtml,
+    groupSecondaryLiteracyReport: groupSecondaryLiteracyReport, groupSecondaryLiteracyCsv: groupSecondaryLiteracyCsv, groupSecondaryLiteracyBriefText: groupSecondaryLiteracyBriefText, groupSecondaryLiteracyPrintHtml: groupSecondaryLiteracyPrintHtml,
     summaryCsv: summaryCsv, makeBundle: makeBundle, readBundle: readBundle, cleanSession: cleanSession, unpackZip: unpackZip,
     dayText: dayText, cleanGoalDates: cleanGoalDates, cleanPaper: cleanPaper,
   };

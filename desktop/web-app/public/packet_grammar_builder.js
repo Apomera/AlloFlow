@@ -153,6 +153,7 @@
     '.gr-model-after{border-color:var(--ok,#065f46);background:var(--ok-bg,#ecfdf5);color:#064e3b}',
     '.gr-model-label{margin:0;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}',
     '.gr-model-text{margin:0;font-size:1.05rem;font-weight:700;line-height:1.5}',
+    '.gr-bridge-svg{display:block;max-width:100%;height:auto;margin-top:6px}',
     '.gr-model-btn{min-height:46px;padding:10px 16px;border-radius:12px;font-weight:700;cursor:pointer}',
     '.gr-model-btn:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
     '.gr-model-btn[disabled]{opacity:.55;cursor:not-allowed}',
@@ -199,9 +200,27 @@
     '.gr-rescue-cue{margin:0;font-size:.92rem;line-height:1.45}',
     '.gr-rescue-opts{display:grid;gap:8px}',
     '.gr-rescue-status{margin:0;font-size:.92rem;font-weight:700;color:#065f46}',
+    '.gr-ref-btn{min-height:44px;padding:6px 12px;border:1.5px solid var(--accent);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}',
+    '.gr-ref-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}',
+    '.gr-ref-btn:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
+    '.gr-ref-drawer{padding:10px 12px;border-radius:12px;border:1.5px solid var(--accent);background:var(--soft);display:grid;gap:6px;font-size:.88rem;line-height:1.45}',
+    '.gr-ref-title{margin:0;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}',
+    '.gr-ref-grid{display:grid;gap:6px}',
+    '@media (min-width:600px){.gr-ref-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}',
+    '.gr-ref-item{padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card)}',
+    '.gr-ref-item strong{display:block;font-size:.82rem;color:var(--ink);margin-bottom:2px}',
+    '.gr-live-preview{padding:10px 14px;border-radius:12px;border:1.5px solid var(--ok,#065f46);background:var(--ok-bg,#ecfdf5);display:grid;gap:6px;font-size:.96rem;line-height:1.6;color:var(--ink)}',
+    '.gr-live-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}',
+    '.gr-live-title{margin:0;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#065f46}',
+    '.gr-live-fixed{display:inline-block;padding:1px 6px;border-radius:6px;border:1.5px solid #065f46;background:#ffffff;color:#064e3b;font-weight:800}',
+    '.gr-clause-helper{padding:10px 12px;border-radius:12px;border:1.5px dashed var(--accent);background:var(--soft);display:grid;gap:4px;font-size:.9rem;line-height:1.45;color:var(--ink)}',
+    '.gr-transfer-banner{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;border:2px solid #0f766e;background:#f0fdfa;color:#115e59;font-size:.8rem;font-weight:800}',
+    '.gr-streak-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;border:1.5px solid #047857;background:#ecfdf5;color:#065f46;font-size:.8rem;font-weight:800}',
+    '.gr-ear-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card)}',
+    '.gr-ear-sent{margin:0;font-size:.9rem;line-height:1.45;flex:1 1 220px}',
     '@media (prefers-reduced-motion:reduce){.gr-wrap *,.gr-model-stage *,.gr-rescue *{transition:none!important;animation:none!important}}',
-    '@media (forced-colors:active){.gr-tok[aria-pressed="true"],.gr-tok.is-anchor,.gr-pe-seg[aria-pressed="true"],.gr-pe-tab[aria-pressed="true"],.gr-rule{forced-color-adjust:none;border:2px solid Highlight;background:Highlight;color:HighlightText}.gr-model-box,.gr-pe-card,.gr-clause-chip,.gr-clause-row,.gr-role-pill,.gr-rescue{forced-color-adjust:none;border-color:CanvasText;background:Canvas;color:CanvasText}}',
-    '@media print{.gr-actions,.gr-hear{display:none!important}.gr-rule,.gr-model-box,.gr-sort-row,.gr-choice,.gr-pe-card,.gr-clause-row,.gr-rescue{break-inside:avoid}}',
+    '@media (forced-colors:active){.gr-tok[aria-pressed="true"],.gr-tok.is-anchor,.gr-pe-seg[aria-pressed="true"],.gr-pe-tab[aria-pressed="true"],.gr-rule,.gr-ref-btn[aria-pressed="true"]{forced-color-adjust:none;border:2px solid Highlight;background:Highlight;color:HighlightText}.gr-model-box,.gr-pe-card,.gr-clause-chip,.gr-clause-row,.gr-role-pill,.gr-rescue,.gr-ref-drawer,.gr-ref-item{forced-color-adjust:none;border-color:CanvasText;background:Canvas;color:CanvasText}}',
+    '@media print{.gr-actions,.gr-hear,.gr-ref-btn{display:none!important}.gr-rule,.gr-model-box,.gr-sort-row,.gr-choice,.gr-pe-card,.gr-clause-row,.gr-rescue,.gr-ref-drawer{break-inside:avoid}}',
   ].join('\n');
 
   // ---------------------------------------------------------------------------
@@ -222,7 +241,16 @@
       el('span', { class: 'gr-badge', text: 'Grammar Rule & Worked Model \u00b7 Not Scored' }),
     ]);
 
-    if (typeof ctx.deviceVoice === 'function' && !isCheck && (beforeText || afterText)) {
+    var modelKeys = (item.modelAudioKeys && typeof item.modelAudioKeys === 'object') ? item.modelAudioKeys : null;
+    var hasRecordedModel = !!(modelKeys && (modelKeys.before || modelKeys.after) && typeof ctx.play === 'function');
+    if ((hasRecordedModel || typeof ctx.deviceVoice === 'function') && !isCheck && (beforeText || afterText)) {
+      var speakModelFallback = function () {
+        if (typeof ctx.deviceVoice !== 'function') return;
+        var v = ctx.deviceVoice('en-US');
+        if (v && typeof v.speak === 'function') {
+          v.speak((item.ruleTitle ? item.ruleTitle + '. ' : '') + (item.ruleBody || '') + (showingAfter && afterText ? (' Revised: ' + afterText) : (beforeText ? (' Draft: ' + beforeText) : '')));
+        }
+      };
       head.appendChild(el('button', {
         type: 'button',
         class: 'gr-hear gr-model-btn',
@@ -231,10 +259,14 @@
         on: {
           click: function () {
             if (typeof ctx.support === 'function') ctx.support('readAloud');
-            var v = ctx.deviceVoice('en-US');
-            if (v && typeof v.speak === 'function') {
-              v.speak((item.ruleTitle ? item.ruleTitle + '. ' : '') + (item.ruleBody || '') + (showingAfter && afterText ? (' Revised: ' + afterText) : (beforeText ? (' Draft: ' + beforeText) : '')));
+            var clipKey = modelKeys && (showingAfter ? (modelKeys.after || modelKeys.before) : (modelKeys.before || modelKeys.after));
+            if (clipKey && typeof ctx.play === 'function') {
+              Promise.resolve(ctx.play(clipKey)).then(function (ok) {
+                if (!ok) speakModelFallback();
+              }).catch(function () { speakModelFallback(); });
+              return;
             }
+            speakModelFallback();
           },
         },
       }));
@@ -262,6 +294,41 @@
       el('p', { class: 'gr-model-text', text: afterText || fullCompare || 'Apply the rule above to revise the sentence cleanly.' }),
       fullCompare && fullCompare !== afterText ? el('p', { class: 'gr-rule-ex', text: fullCompare }) : null,
     ]);
+    var gSvgDoc = ctx.root && ctx.root.ownerDocument;
+    if (gSvgDoc && typeof gSvgDoc.createElementNS === 'function') {
+      var G_NS = 'http://www.w3.org/2000/svg';
+      var gSvg = gSvgDoc.createElementNS(G_NS, 'svg');
+      gSvg.setAttribute('class', 'gr-bridge-svg');
+      gSvg.setAttribute('data-gram-bridge-svg', '1');
+      gSvg.setAttribute('viewBox', '0 0 460 54');
+      gSvg.setAttribute('width', '460');
+      gSvg.setAttribute('height', '54');
+      gSvg.setAttribute('role', 'img');
+      gSvg.setAttribute('aria-label', 'Syntax structure diagram: Subject and Verb connected cleanly through ' + (item.ruleTitle || 'Syntax Rule') + ' to Clear Sentence Ending.');
+      var makeNode = function (x, w, fill, stroke, label, textCol) {
+        var r = gSvgDoc.createElementNS(G_NS, 'rect');
+        r.setAttribute('x', String(x)); r.setAttribute('y', '8'); r.setAttribute('width', String(w)); r.setAttribute('height', '36'); r.setAttribute('rx', '10');
+        r.setAttribute('fill', fill); r.setAttribute('stroke', stroke); r.setAttribute('stroke-width', '2');
+        gSvg.appendChild(r);
+        var t = gSvgDoc.createElementNS(G_NS, 'text');
+        t.setAttribute('x', String(x + w / 2)); t.setAttribute('y', '30'); t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('font-size', '11.5'); t.setAttribute('font-weight', '800'); t.setAttribute('fill', textCol);
+        t.textContent = label;
+        gSvg.appendChild(t);
+      };
+      var makeArrow = function (x1, x2) {
+        var ln = gSvgDoc.createElementNS(G_NS, 'line');
+        ln.setAttribute('x1', String(x1)); ln.setAttribute('y1', '26'); ln.setAttribute('x2', String(x2)); ln.setAttribute('y2', '26');
+        ln.setAttribute('stroke', '#065f46'); ln.setAttribute('stroke-width', '2.2');
+        gSvg.appendChild(ln);
+      };
+      makeNode(4, 126, '#eff6ff', '#1d4ed8', 'Subject + Verb', '#1e3a8a');
+      makeArrow(130, 152);
+      makeNode(152, 156, '#fef3c7', '#b45309', String(item.ruleTitle || 'Syntax Rule').slice(0, 22), '#78350f');
+      makeArrow(308, 330);
+      makeNode(330, 126, '#ecfdf5', '#047857', 'Clear Meaning', '#064e3b');
+      afterBox.appendChild(gSvg);
+    }
     stage.appendChild(beforeBox);
     stage.appendChild(afterBox);
     wrap.appendChild(stage);
@@ -367,9 +434,45 @@
     var locked = false;
 
     var wrap = el('div', { class: 'gr-wrap', 'data-gram-spot': '' });
+    var spotTransferActive = !isCheck && !!(ctx.sessionCache && ctx.sessionCache.gramTransferPending);
     var head = el('div', { class: 'gr-head' }, [
       el('span', { class: 'gr-badge', text: item.skillLabel || 'Spot & Fix' }),
     ]);
+    if (spotTransferActive) {
+      head.appendChild(el('span', { class: 'gr-transfer-banner', 'data-transfer-check-badge': '1', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+    }
+    var gSpotStreak = (!isCheck && ctx.sessionCache && Number(ctx.sessionCache.gramWinStreak)) || 0;
+    if (gSpotStreak >= 2) {
+      head.appendChild(el('span', { class: 'gr-streak-badge', 'data-win-streak-badge': String(gSpotStreak), text: '\u2726 ' + gSpotStreak + ' in a row' }));
+    }
+    var refDrawer = null;
+    if (!isCheck) {
+      var refOpen = false;
+      var refBtn = el('button', {
+        type: 'button',
+        class: 'gr-ref-btn',
+        'data-gr-ref-toggle': '',
+        'aria-pressed': 'false',
+        text: 'Syntax Reference',
+        on: {
+          click: function () {
+            refOpen = !refOpen;
+            refBtn.setAttribute('aria-pressed', refOpen ? 'true' : 'false');
+            if (refDrawer) refDrawer.hidden = !refOpen;
+            if (refOpen && typeof ctx.support === 'function') ctx.support('grammar_ref');
+          },
+        },
+      });
+      head.appendChild(refBtn);
+      refDrawer = el('div', { class: 'gr-ref-drawer', 'data-gr-ref-drawer': '', role: 'region', 'aria-label': 'Grammar quick reference', hidden: true }, [
+        el('p', { class: 'gr-ref-title', text: 'Quick-Reference Syntax Anchor (Practice Only)' }),
+        el('div', { class: 'gr-ref-grid' }, [
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: 'FANBOYS' }), 'Comma + for, and, nor, but, or, yet, so joins 2 complete clauses.']),
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: 'Subordinators' }), 'After, although, as, when, while, until, before, because, if, since \u2192 comma after front clause.']),
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: 'Clause Check' }), 'Every sentence needs a Subject + Verb (complete thought); fix comma splices with ; or a period.']),
+        ]),
+      ]);
+    }
     if (typeof ctx.deviceVoice === 'function' && !isCheck) {
       head.appendChild(el('button', {
         type: 'button',
@@ -385,7 +488,50 @@
       }));
     }
     wrap.appendChild(head);
+    if (refDrawer) wrap.appendChild(refDrawer);
+    if (wrap._revCheckDrawer) wrap.appendChild(wrap._revCheckDrawer);
+    if (wrap._connGuideDrawer) wrap.appendChild(wrap._connGuideDrawer);
+    if (wrap._earTestDrawer) wrap.appendChild(wrap._earTestDrawer);
+    if (wrap._punctTestDrawer) wrap.appendChild(wrap._punctTestDrawer);
+    if (wrap._clauseHelperDrawer) wrap.appendChild(wrap._clauseHelperDrawer);
     wrap.appendChild(el('p', { class: 'gr-prompt', text: 'Step 1: Tap the word or phrase with the grammar error. Step 2: Pick the best fix.' }));
+
+    var spotPreview = !isCheck ? el('div', { class: 'gr-live-preview', 'data-gram-spot-preview': '', role: 'region', 'aria-label': 'Preview of sentence with your chosen fix', hidden: true }) : null;
+    function paintSpotPreview() {
+      if (!spotPreview) return;
+      if (pickedSeg < 0 || !pickedFix) { spotPreview.hidden = true; spotPreview.textContent = ''; return; }
+      var fixedTokens = segs.map(function (t, ti) { return ti === pickedSeg ? pickedFix : String(t); });
+      var fullFixed = fixedTokens.join(' ').replace(/\s+([,.;:!?])/g, '$1');
+      spotPreview.textContent = '';
+      var pHead = el('div', { class: 'gr-live-head' }, [
+        el('p', { class: 'gr-live-title', text: 'Live Sentence Preview (Ear Test · Practice Only)' }),
+        el('button', {
+          type: 'button',
+          class: 'gr-ref-btn',
+          'data-gram-spot-ear': '',
+          text: '\u25B6 Hear with my fix',
+          on: {
+            click: function () {
+              if (typeof ctx.support === 'function') ctx.support('ear_test');
+              if (typeof ctx.deviceVoice === 'function') {
+                var v = ctx.deviceVoice('en-US');
+                if (v && typeof v.speak === 'function') v.speak(fullFixed);
+              }
+              if (typeof ctx.announce === 'function') ctx.announce('Reading repaired sentence aloud.');
+            },
+          },
+        }),
+      ]);
+      var pBody = el('p', { class: 'gr-rule-body' });
+      fixedTokens.forEach(function (tok, ti) {
+        if (ti > 0) pBody.appendChild(ctx.root.ownerDocument.createTextNode(' '));
+        if (ti === pickedSeg) pBody.appendChild(el('span', { class: 'gr-live-fixed', text: tok }));
+        else pBody.appendChild(ctx.root.ownerDocument.createTextNode(tok));
+      });
+      spotPreview.appendChild(pHead);
+      spotPreview.appendChild(pBody);
+      spotPreview.hidden = false;
+    }
 
     var tokRow = el('div', { class: 'gr-sentence-box gr-tokens', role: 'group', 'aria-label': 'Sentence words — tap the error' });
     segs.forEach(function (tok, idx) {
@@ -403,6 +549,7 @@
               sb.setAttribute('aria-pressed', si === idx ? 'true' : 'false');
               sb.classList.remove('is-wrong');
             });
+            paintSpotPreview();
           },
         },
       });
@@ -427,6 +574,7 @@
               fb.setAttribute('aria-pressed', fi === idx ? 'true' : 'false');
               fb.className = fi === idx ? 'gr-choice is-right' : 'gr-choice';
             });
+            paintSpotPreview();
           },
         },
       }, [
@@ -437,6 +585,7 @@
       fixList.appendChild(btn);
     });
     wrap.appendChild(fixList);
+    if (spotPreview) wrap.appendChild(spotPreview);
 
     var ruleSlot = el('div', { 'data-gr-rule': '', hidden: true });
     wrap.appendChild(ruleSlot);
@@ -480,7 +629,8 @@
               if (rescueDone) return;
               if (ci === rAns) {
                 rescueDone = true;
-                if (sc) sc.gramMissStreak = 0;
+                if (sc) { sc.gramMissStreak = 0; sc.gramTransferPending = true; }
+                if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
                 rBtns.forEach(function (rbBtn, rbi) {
                   rbBtn.disabled = true;
                   if (rbi === ci) rbBtn.className = 'gr-choice gr-rescue-opt is-right';
@@ -511,7 +661,8 @@
       if (!stepDownOn) return;
       var sc = ctx.sessionCache && typeof ctx.sessionCache === 'object' ? ctx.sessionCache : null;
       if (!sc) return;
-      if (wasCorrect) { sc.gramMissStreak = 0; return; }
+      if (wasCorrect) { sc.gramMissStreak = 0; sc.gramWinStreak = (Number(sc.gramWinStreak) || 0) + 1; return; }
+      sc.gramWinStreak = 0;
       sc.gramMissStreak = (Number(sc.gramMissStreak) || 0) + 1;
       if (sc.gramMissStreak >= 2 && sc.gramMissStreak % 2 === 0) showBridgeRescue(sc);
     }
@@ -559,6 +710,10 @@
             lockAll();
             if (segBtns[errIdx]) segBtns[errIdx].classList.add('is-right');
             showRuleCard(true);
+            if (spotTransferActive && ctx.sessionCache) {
+              ctx.sessionCache.gramTransferPending = false;
+              if (typeof ctx.support === 'function') ctx.support('rescue_transfer_pass');
+            }
             recordGramStreak(true);
           } else if (outcome === 'retry') {
             ctx.support('hint');
@@ -634,9 +789,114 @@
     var locked = false;
 
     var wrap = el('div', { class: 'gr-wrap', 'data-gram-clause': '' });
+    var transferActive = !isCheck && ctx.sessionCache && ctx.sessionCache.gramTransferPending === true;
     var head = el('div', { class: 'gr-head' }, [
       el('span', { class: 'gr-badge', text: item.skillLabel || 'Clause & Connector Builder' }),
     ]);
+    if (transferActive) {
+      head.appendChild(el('span', { class: 'gr-transfer-badge', 'data-transfer-check-badge': '1', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+    }
+    var gClStreak = (!isCheck && ctx.sessionCache && Number(ctx.sessionCache.gramWinStreak)) || 0;
+    if (gClStreak >= 2) {
+      head.appendChild(el('span', { class: 'gr-streak-badge', 'data-win-streak-badge': String(gClStreak), text: '\u2726 ' + gClStreak + ' in a row' }));
+    }
+    var refDrawer = null;
+    if (!isCheck) {
+      var refOpen = false;
+      var refBtn = el('button', {
+        type: 'button',
+        class: 'gr-ref-btn',
+        'data-gr-ref-toggle': '',
+        'aria-pressed': 'false',
+        text: 'Syntax Reference',
+        on: {
+          click: function () {
+            refOpen = !refOpen;
+            refBtn.setAttribute('aria-pressed', refOpen ? 'true' : 'false');
+            if (refDrawer) refDrawer.hidden = !refOpen;
+            if (refOpen && typeof ctx.support === 'function') ctx.support('grammar_ref');
+          },
+        },
+      });
+      head.appendChild(refBtn);
+      refDrawer = el('div', { class: 'gr-ref-drawer', 'data-gr-ref-drawer': '', role: 'region', 'aria-label': 'Grammar quick reference', hidden: true }, [
+        el('p', { class: 'gr-ref-title', text: 'Quick-Reference Syntax Anchor (Practice Only)' }),
+        el('div', { class: 'gr-ref-grid' }, [
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: 'FANBOYS' }), 'Comma + for, and, nor, but, or, yet, so joins 2 complete clauses.']),
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: 'Subordinators' }), 'Although/while = contrast; because/since = cause; unless/if = condition.']),
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: 'Transitions' }), 'Use "; however," or ". However," between two full sentences\u2014never a bare comma.']),
+        ]),
+      ]);
+      var connOpen = false;
+      var connDrawer = el('div', { class: 'gr-clause-helper', 'data-gram-conn-guide': '', role: 'region', 'aria-label': 'Connector logical meaning guide', hidden: true }, [
+        el('p', { class: 'gr-ref-title', text: 'Connector Meaning Map \u00b7 Match Logic First (Practice Only)' }),
+        el('p', { class: 'gr-rule-body', text: 'CAUSE & EFFECT: because, since, so, therefore, consequently' }),
+        el('p', { class: 'gr-rule-body', text: 'CONTRAST / SHIFT: although, whereas, while, yet, however, nevertheless' }),
+        el('p', { class: 'gr-rule-body', text: 'CONDITION: if, unless, provided that  \u00b7  TIME / SEQUENCE: until, once, before, meanwhile' }),
+      ]);
+      var connBtn = el('button', {
+        type: 'button',
+        class: 'gr-ref-btn',
+        'data-gram-conn-guide-btn': '',
+        'aria-pressed': 'false',
+        text: 'Connector Map',
+        on: {
+          click: function () {
+            connOpen = !connOpen;
+            connBtn.setAttribute('aria-pressed', connOpen ? 'true' : 'false');
+            connDrawer.hidden = !connOpen;
+            if (connOpen && typeof ctx.support === 'function') ctx.support('connector_guide');
+          },
+        },
+      });
+      head.appendChild(connBtn);
+      wrap._connGuideDrawer = connDrawer;
+
+      var earOpen = false;
+      var earRows = options.map(function (opt, ei) {
+        var combined = String(item.sentenceBefore || '') + String(opt) + String(item.sentenceAfter || '');
+        var hearChoiceBtn = el('button', {
+          type: 'button',
+          class: 'gr-ref-btn',
+          'data-gram-ear-hear': String(ei),
+          text: '\u25B6 Hear ' + (letters.charAt(ei) || String(ei + 1)),
+          on: {
+            click: function () {
+              if (typeof ctx.support === 'function') ctx.support('ear_test');
+              if (typeof ctx.deviceVoice === 'function') {
+                var v = ctx.deviceVoice('en-US');
+                if (v && typeof v.speak === 'function') v.speak(combined);
+              }
+              if (typeof ctx.announce === 'function') ctx.announce('Listening to option ' + (letters.charAt(ei) || String(ei + 1)) + '.');
+            },
+          },
+        });
+        return el('div', { class: 'gr-ear-row' }, [
+          el('p', { class: 'gr-ear-sent', text: (letters.charAt(ei) || String(ei + 1)) + ') ' + combined }),
+          hearChoiceBtn,
+        ]);
+      });
+      var earDrawer = el('div', { class: 'gr-clause-helper', 'data-gram-ear-test-drawer': '', role: 'region', 'aria-label': 'Sentence Ear Test preview', hidden: true }, [
+        el('p', { class: 'gr-ref-title', text: 'Sentence Ear Test \u00b7 Listen for Logic, Rhythm & Double-Contrast Traps (Practice Only)' }),
+      ].concat(earRows));
+      var earBtn = el('button', {
+        type: 'button',
+        class: 'gr-ref-btn',
+        'data-gram-ear-test-btn': '',
+        'aria-pressed': 'false',
+        text: 'Ear Test',
+        on: {
+          click: function () {
+            earOpen = !earOpen;
+            earBtn.setAttribute('aria-pressed', earOpen ? 'true' : 'false');
+            earDrawer.hidden = !earOpen;
+            if (earOpen && typeof ctx.support === 'function') ctx.support('ear_test');
+          },
+        },
+      });
+      head.appendChild(earBtn);
+      wrap._earTestDrawer = earDrawer;
+    }
     if (typeof ctx.deviceVoice === 'function' && !isCheck) {
       head.appendChild(el('button', {
         type: 'button',
@@ -652,6 +912,12 @@
       }));
     }
     wrap.appendChild(head);
+    if (refDrawer) wrap.appendChild(refDrawer);
+    if (wrap._revCheckDrawer) wrap.appendChild(wrap._revCheckDrawer);
+    if (wrap._connGuideDrawer) wrap.appendChild(wrap._connGuideDrawer);
+    if (wrap._earTestDrawer) wrap.appendChild(wrap._earTestDrawer);
+    if (wrap._punctTestDrawer) wrap.appendChild(wrap._punctTestDrawer);
+    if (wrap._clauseHelperDrawer) wrap.appendChild(wrap._clauseHelperDrawer);
     wrap.appendChild(el('p', { class: 'gr-prompt', text: item.prompt || 'Choose the connector, phrase, or punctuation that completes the sentence.' }));
 
     var sentBox = el('p', { class: 'gr-sentence-box' });
@@ -685,7 +951,7 @@
           click: function () {
             if (locked || ctx.isDone() || tried[idx]) return;
             var picked = String(opt).trim();
-            blankSpan.textContent = picked;
+            blankSpan.textContent = picked || '(no punctuation)';
             if (isCheck) {
               locked = true;
               buttons.forEach(function (b, bi) { b.disabled = true; if (bi === idx) b.setAttribute('aria-pressed', 'true'); });
@@ -702,6 +968,10 @@
               locked = true;
               buttons.forEach(function (b, bi) { b.disabled = true; if (bi === idx) b.className = 'gr-choice is-right'; });
               showRuleCard(true);
+              if (transferActive && ctx.sessionCache) {
+                ctx.sessionCache.gramTransferPending = false;
+                if (typeof ctx.support === 'function') ctx.support('rescue_transfer_pass');
+              }
               recordGramStreak(true);
             } else if (outcome === 'retry') {
               tried[idx] = true;
@@ -726,7 +996,7 @@
         },
       }, [
         el('span', { class: 'gr-key', 'aria-hidden': 'true', text: letters.charAt(idx) || String(idx + 1) }),
-        el('span', { text: String(opt) }),
+        el('span', { text: String(opt).trim() ? String(opt) : '(no punctuation)' }),
       ]);
       buttons.push(btn);
       list.appendChild(btn);
@@ -770,7 +1040,8 @@
               if (rescueDone) return;
               if (ci === rAns) {
                 rescueDone = true;
-                if (sc) sc.gramMissStreak = 0;
+                if (sc) { sc.gramMissStreak = 0; sc.gramTransferPending = true; }
+                if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
                 rBtns.forEach(function (rbBtn, rbi) {
                   rbBtn.disabled = true;
                   if (rbi === ci) rbBtn.className = 'gr-choice gr-rescue-opt is-right';
@@ -800,7 +1071,8 @@
       if (!stepDownOn) return;
       var sc = ctx.sessionCache && typeof ctx.sessionCache === 'object' ? ctx.sessionCache : null;
       if (!sc) return;
-      if (wasCorrect) { sc.gramMissStreak = 0; return; }
+      if (wasCorrect) { sc.gramMissStreak = 0; sc.gramWinStreak = (Number(sc.gramWinStreak) || 0) + 1; return; }
+      sc.gramWinStreak = 0;
       sc.gramMissStreak = (Number(sc.gramMissStreak) || 0) + 1;
       if (sc.gramMissStreak >= 2 && sc.gramMissStreak % 2 === 0) showBridgeRescue(sc);
     }
@@ -857,6 +1129,66 @@
     var head = el('div', { class: 'gr-head' }, [
       el('span', { class: 'gr-badge', text: item.skillLabel || 'Academic Revision' }),
     ]);
+    var transferActive = !isCheck && !!(ctx.sessionCache && ctx.sessionCache.gramTransferPending);
+    if (transferActive) {
+      head.appendChild(el('span', { class: 'gr-transfer-banner', 'data-transfer-check-badge': '', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+    }
+    var gChStreak = (!isCheck && ctx.sessionCache && Number(ctx.sessionCache.gramWinStreak)) || 0;
+    if (gChStreak >= 2) {
+      head.appendChild(el('span', { class: 'gr-streak-badge', 'data-win-streak-badge': String(gChStreak), text: '\u2726 ' + gChStreak + ' in a row' }));
+    }
+    var refDrawer = null;
+    if (!isCheck) {
+      var refOpen = false;
+      var refBtn = el('button', {
+        type: 'button',
+        class: 'gr-ref-btn',
+        'data-gr-ref-toggle': '',
+        'aria-pressed': 'false',
+        text: 'Syntax Reference',
+        on: {
+          click: function () {
+            refOpen = !refOpen;
+            refBtn.setAttribute('aria-pressed', refOpen ? 'true' : 'false');
+            if (refDrawer) refDrawer.hidden = !refOpen;
+            if (refOpen && typeof ctx.support === 'function') ctx.support('grammar_ref');
+          },
+        },
+      });
+      head.appendChild(refBtn);
+      refDrawer = el('div', { class: 'gr-ref-drawer', 'data-gr-ref-drawer': '', role: 'region', 'aria-label': 'Grammar quick reference', hidden: true }, [
+        el('p', { class: 'gr-ref-title', text: 'Quick-Reference Syntax Anchor (Practice Only)' }),
+        el('div', { class: 'gr-ref-grid' }, [
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: 'Modifiers' }), 'Place an introductory phrase right next to the noun it actually describes.']),
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: 'Parallelism' }), 'Match verb forms and structures in a list (reading, writing, and revising).']),
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: 'Concision' }), 'Cut filler words while keeping exact meaning and active voice.']),
+        ]),
+      ]);
+      var revOpen = false;
+      var revDrawer = el('div', { class: 'gr-clause-helper', 'data-gram-rev-check': '', role: 'region', 'aria-label': 'Three-point academic revision check', hidden: true }, [
+        el('p', { class: 'gr-ref-title', text: '3-Point Academic Revision Check (Practice Only)' }),
+        el('p', { class: 'gr-rule-body', text: '1) Modifier Check: Does an opening phrase ("After checking the data, ...") immediately touch the person or noun doing that action?' }),
+        el('p', { class: 'gr-rule-body', text: '2) Parallel Match: Do paired or listed items share the exact same form (e.g., to test, to record, and to compare)?' }),
+        el('p', { class: 'gr-rule-body', text: '3) Active & Concise: Cut filler ("due to the fact that" -> "because") and let the true subject perform the verb.' }),
+      ]);
+      var revBtn = el('button', {
+        type: 'button',
+        class: 'gr-ref-btn',
+        'data-gram-rev-check-btn': '',
+        'aria-pressed': 'false',
+        text: 'Revision Check',
+        on: {
+          click: function () {
+            revOpen = !revOpen;
+            revBtn.setAttribute('aria-pressed', revOpen ? 'true' : 'false');
+            revDrawer.hidden = !revOpen;
+            if (revOpen && typeof ctx.support === 'function') ctx.support('revision_check');
+          },
+        },
+      });
+      head.appendChild(revBtn);
+      wrap._revCheckDrawer = revDrawer;
+    }
     if (typeof ctx.deviceVoice === 'function' && !isCheck && item.original) {
       head.appendChild(el('button', {
         type: 'button',
@@ -872,6 +1204,12 @@
       }));
     }
     wrap.appendChild(head);
+    if (refDrawer) wrap.appendChild(refDrawer);
+    if (wrap._revCheckDrawer) wrap.appendChild(wrap._revCheckDrawer);
+    if (wrap._connGuideDrawer) wrap.appendChild(wrap._connGuideDrawer);
+    if (wrap._earTestDrawer) wrap.appendChild(wrap._earTestDrawer);
+    if (wrap._punctTestDrawer) wrap.appendChild(wrap._punctTestDrawer);
+    if (wrap._clauseHelperDrawer) wrap.appendChild(wrap._clauseHelperDrawer);
     wrap.appendChild(el('p', { class: 'gr-prompt', text: item.prompt || 'Choose the clearest, most grammatically sound option.' }));
     if (item.original) {
       wrap.appendChild(el('p', { class: 'gr-sentence-box', text: item.original }));
@@ -916,6 +1254,10 @@
               locked = true;
               buttons.forEach(function (b, bi) { b.disabled = true; if (bi === idx) b.className = 'gr-choice is-right'; });
               showRuleCard(true);
+              if (transferActive && ctx.sessionCache) {
+                ctx.sessionCache.gramTransferPending = false;
+                if (typeof ctx.support === 'function') ctx.support('rescue_transfer_pass');
+              }
               recordGramStreak(true);
             } else if (outcome === 'retry') {
               tried[idx] = true;
@@ -983,7 +1325,8 @@
               if (rescueDone) return;
               if (ci === rAns) {
                 rescueDone = true;
-                if (sc) sc.gramMissStreak = 0;
+                if (sc) { sc.gramMissStreak = 0; sc.gramTransferPending = true; }
+                if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
                 rBtns.forEach(function (rbBtn, rbi) {
                   rbBtn.disabled = true;
                   if (rbi === ci) rbBtn.className = 'gr-choice gr-rescue-opt is-right';
@@ -1013,7 +1356,8 @@
       if (!stepDownOn) return;
       var sc = ctx.sessionCache && typeof ctx.sessionCache === 'object' ? ctx.sessionCache : null;
       if (!sc) return;
-      if (wasCorrect) { sc.gramMissStreak = 0; return; }
+      if (wasCorrect) { sc.gramMissStreak = 0; sc.gramWinStreak = (Number(sc.gramWinStreak) || 0) + 1; return; }
+      sc.gramWinStreak = 0;
       sc.gramMissStreak = (Number(sc.gramMissStreak) || 0) + 1;
       if (sc.gramMissStreak >= 2 && sc.gramMissStreak % 2 === 0) showBridgeRescue(sc);
     }
@@ -1060,9 +1404,43 @@
     var locked = false;
 
     var wrap = el('div', { class: 'gr-wrap', 'data-gram-sort': '' });
-    wrap.appendChild(el('div', { class: 'gr-head' }, [
+    var peTransferActive = !isCheck && !!(ctx.sessionCache && ctx.sessionCache.gramTransferPending);
+    var sortHead = el('div', { class: 'gr-head' }, [
       el('span', { class: 'gr-badge', text: item.skillLabel || 'Structure & Function Sort' }),
-    ]));
+    ]);
+    if (peTransferActive) {
+      sortHead.appendChild(el('span', { class: 'gr-transfer-banner', 'data-transfer-check-badge': '1', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+    }
+    var sortRefDrawer = null;
+    if (!isCheck) {
+      var sortRefOpen = false;
+      var sortRefBtn = el('button', {
+        type: 'button',
+        class: 'gr-ref-btn',
+        'data-gr-ref-toggle': '',
+        'aria-pressed': 'false',
+        text: 'Structure Key',
+        on: {
+          click: function () {
+            sortRefOpen = !sortRefOpen;
+            sortRefBtn.setAttribute('aria-pressed', sortRefOpen ? 'true' : 'false');
+            if (sortRefDrawer) sortRefDrawer.hidden = !sortRefOpen;
+            if (sortRefOpen && typeof ctx.support === 'function') ctx.support('grammar_ref');
+          },
+        },
+      });
+      sortHead.appendChild(sortRefBtn);
+      sortRefDrawer = el('div', { class: 'gr-ref-drawer', 'data-gr-ref-drawer': '', role: 'region', 'aria-label': 'Sentence structure quick key', hidden: true }, [
+        el('p', { class: 'gr-ref-title', text: 'Clause & Structure Quick Key (Practice Only)' }),
+        el('div', { class: 'gr-ref-grid' }, [
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: 'Independent Clause' }), 'Has Subject + Verb and stands alone as a complete sentence.']),
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: 'Dependent Clause' }), 'Has Subject + Verb but begins with although, because, while, when, if, or which.']),
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: 'Phrase / Fragment' }), 'Missing a main subject, a main verb, or a complete thought.']),
+        ]),
+      ]);
+    }
+    wrap.appendChild(sortHead);
+    if (sortRefDrawer) wrap.appendChild(sortRefDrawer);
     wrap.appendChild(el('p', { class: 'gr-prompt', text: item.prompt || 'Classify each sentence into its matching grammar group.' }));
 
     var grid = el('div', { class: 'gr-sort-grid' });
@@ -1134,6 +1512,10 @@
             lockAll();
             rows.forEach(function (r) { r.row.className = 'gr-sort-row is-right'; });
             showRuleCard(true);
+            if (peTransferActive && ctx.sessionCache) {
+              ctx.sessionCache.gramTransferPending = false;
+              if (typeof ctx.support === 'function') ctx.support('rescue_transfer_pass');
+            }
             recordGramStreak(true);
           } else if (outcome === 'retry') {
             ctx.support('hint');
@@ -1190,7 +1572,8 @@
               if (rescueDone) return;
               if (ci === rAns) {
                 rescueDone = true;
-                if (sc) sc.gramMissStreak = 0;
+                if (sc) { sc.gramMissStreak = 0; sc.gramTransferPending = true; }
+                if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
                 rBtns.forEach(function (rbBtn, rbi) {
                   rbBtn.disabled = true;
                   if (rbi === ci) rbBtn.className = 'gr-choice gr-rescue-opt is-right';
@@ -1220,7 +1603,8 @@
       if (!stepDownOn) return;
       var sc = ctx.sessionCache && typeof ctx.sessionCache === 'object' ? ctx.sessionCache : null;
       if (!sc) return;
-      if (wasCorrect) { sc.gramMissStreak = 0; return; }
+      if (wasCorrect) { sc.gramMissStreak = 0; sc.gramWinStreak = (Number(sc.gramWinStreak) || 0) + 1; return; }
+      sc.gramWinStreak = 0;
       sc.gramMissStreak = (Number(sc.gramMissStreak) || 0) + 1;
       if (sc.gramMissStreak >= 2 && sc.gramMissStreak % 2 === 0) showBridgeRescue(sc);
     }
@@ -1282,9 +1666,65 @@
     var locked = false;
 
     var wrap = el('div', { class: 'gr-wrap', 'data-gram-paragraph-edit': '' });
+    var peTransferActive = !isCheck && !!(ctx.sessionCache && ctx.sessionCache.gramTransferPending);
     var head = el('div', { class: 'gr-head' }, [
       el('span', { class: 'gr-badge', text: item.skillLabel || ('Paragraph Editing \u00b7 ' + errors.length + ' Errors') }),
     ]);
+    if (peTransferActive) {
+      head.appendChild(el('span', { class: 'gr-transfer-banner', 'data-transfer-check-badge': '1', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+    }
+    var refDrawer = null;
+    if (!isCheck) {
+      var refOpen = false;
+      var refBtn = el('button', {
+        type: 'button',
+        class: 'gr-ref-btn',
+        'data-gr-ref-toggle': '',
+        'aria-pressed': 'false',
+        text: 'Syntax Reference',
+        on: {
+          click: function () {
+            refOpen = !refOpen;
+            refBtn.setAttribute('aria-pressed', refOpen ? 'true' : 'false');
+            if (refDrawer) refDrawer.hidden = !refOpen;
+            if (refOpen && typeof ctx.support === 'function') ctx.support('grammar_ref');
+          },
+        },
+      });
+      head.appendChild(refBtn);
+      refDrawer = el('div', { class: 'gr-ref-drawer', 'data-gr-ref-drawer': '', role: 'region', 'aria-label': 'Grammar quick reference', hidden: true }, [
+        el('p', { class: 'gr-ref-title', text: 'Paragraph Editing Checklist (Practice Only)' }),
+        el('div', { class: 'gr-ref-grid' }, [
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: '1. Boundaries' }), 'Check every comma between two full clauses\u2014use period, semicolon, or comma + FANBOYS.']),
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: '2. Agreement' }), 'Match each verb and pronoun to its true subject (ignore prepositional phrases).']),
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: '3. Flow' }), 'Keep verb tense and parallel structure consistent across connected sentences.']),
+        ]),
+      ]);
+      var punctOpen = false;
+      var punctDrawer = el('div', { class: 'gr-clause-helper', 'data-gram-punct-test': '', role: 'region', 'aria-label': '3-second punctuation and boundary test', hidden: true }, [
+        el('p', { class: 'gr-ref-title', text: '3-Second Punctuation & Subject Test (Practice Only)' }),
+        el('p', { class: 'gr-rule-body', text: '1) Left + Right Test: Can BOTH sides stand alone as complete sentences? If yes, use a period, semicolon (;), or comma + FANBOYS \u2014 never a bare comma.' }),
+        el('p', { class: 'gr-rule-body', text: '2) Transition Trap: Use "; however," or ". However," between two full sentences; use ", however," only inside one single clause.' }),
+        el('p', { class: 'gr-rule-body', text: '3) Cross-Out Test: Mentally cross out prepositional phrases ("of the labs", "along the road") to match the true subject with its verb.' }),
+      ]);
+      var punctBtn = el('button', {
+        type: 'button',
+        class: 'gr-ref-btn',
+        'data-gram-punct-test-btn': '',
+        'aria-pressed': 'false',
+        text: 'Punctuation Test',
+        on: {
+          click: function () {
+            punctOpen = !punctOpen;
+            punctBtn.setAttribute('aria-pressed', punctOpen ? 'true' : 'false');
+            punctDrawer.hidden = !punctOpen;
+            if (punctOpen && typeof ctx.support === 'function') ctx.support('punct_test');
+          },
+        },
+      });
+      head.appendChild(punctBtn);
+      wrap._punctTestDrawer = punctDrawer;
+    }
     if (typeof ctx.deviceVoice === 'function' && !isCheck) {
       head.appendChild(el('button', {
         type: 'button',
@@ -1301,6 +1741,12 @@
       }));
     }
     wrap.appendChild(head);
+    if (refDrawer) wrap.appendChild(refDrawer);
+    if (wrap._revCheckDrawer) wrap.appendChild(wrap._revCheckDrawer);
+    if (wrap._connGuideDrawer) wrap.appendChild(wrap._connGuideDrawer);
+    if (wrap._earTestDrawer) wrap.appendChild(wrap._earTestDrawer);
+    if (wrap._punctTestDrawer) wrap.appendChild(wrap._punctTestDrawer);
+    if (wrap._clauseHelperDrawer) wrap.appendChild(wrap._clauseHelperDrawer);
     wrap.appendChild(el('p', {
       class: 'gr-prompt',
       text: item.prompt || ('Read the connected paragraph. Spot and repair all ' + errors.length + ' errors in context.'),
@@ -1341,6 +1787,69 @@
           slotStatusEls[k].textContent = spottedTxt + fixTxt;
         }
       });
+      refreshLivePreview();
+    }
+
+    var livePreviewBox = null;
+    var livePreviewBody = null;
+    var liveRepairedText = '';
+    if (!isCheck) {
+      livePreviewBody = el('p', { class: 'gr-rule-body', 'data-gram-para-preview-text': '' });
+      var liveHeadKids = [el('span', { class: 'gr-live-title', text: 'Live Repaired Paragraph Preview (Practice Only)' })];
+      if (typeof ctx.deviceVoice === 'function') {
+        liveHeadKids.push(el('button', {
+          type: 'button',
+          class: 'gr-ref-btn',
+          'data-gram-hear-repaired': '',
+          text: '\u25B6 Hear repaired paragraph',
+          on: {
+            click: function () {
+              if (typeof ctx.support === 'function') ctx.support('readAloud');
+              var v = ctx.deviceVoice('en-US');
+              if (v && typeof v.speak === 'function') v.speak(liveRepairedText || segs.join(' '));
+            },
+          },
+        }));
+      }
+      livePreviewBox = el('div', { class: 'gr-live-preview', 'data-gram-para-preview': '', role: 'region', 'aria-label': 'Live repaired paragraph preview', hidden: true }, [
+        el('div', { class: 'gr-live-head' }, liveHeadKids),
+        livePreviewBody,
+      ]);
+    }
+    function refreshLivePreview() {
+      if (!livePreviewBox || !livePreviewBody) return;
+      var fixBySeg = Object.create(null);
+      var countFixes = 0;
+      for (var k = 0; k < errors.length; k++) {
+        if (slotSeg[k] >= 0 && slotFix[k]) {
+          fixBySeg[slotSeg[k]] = slotFix[k];
+          countFixes++;
+        }
+      }
+      if (!countFixes) {
+        livePreviewBox.hidden = true;
+        liveRepairedText = segs.join(' ');
+        return;
+      }
+      livePreviewBox.hidden = false;
+      livePreviewBody.textContent = '';
+      var docRef = ctx.root && ctx.root.ownerDocument;
+      var outParts = [];
+      segs.forEach(function (sTxt, idx) {
+        if (idx > 0) {
+          if (docRef) livePreviewBody.appendChild(docRef.createTextNode(' '));
+          else livePreviewBody.appendChild(el('span', { text: ' ' }));
+        }
+        if (Object.prototype.hasOwnProperty.call(fixBySeg, idx)) {
+          outParts.push(fixBySeg[idx]);
+          livePreviewBody.appendChild(el('span', { class: 'gr-live-fixed', 'data-live-fixed-seg': String(idx), text: '[FIXED] ' + fixBySeg[idx] }));
+        } else {
+          outParts.push(sTxt);
+          if (docRef) livePreviewBody.appendChild(docRef.createTextNode(sTxt));
+          else livePreviewBody.appendChild(el('span', { text: sTxt }));
+        }
+      });
+      liveRepairedText = outParts.join(' ');
     }
 
     segs.forEach(function (segText, segIdx) {
@@ -1370,6 +1879,7 @@
       paraBox.appendChild(segBtn);
     });
     wrap.appendChild(paraBox);
+    if (livePreviewBox) wrap.appendChild(livePreviewBox);
 
     var slotsWrap = el('div', { class: 'gr-pe-slots' });
     errors.forEach(function (err, slotIdx) {
@@ -1476,7 +1986,8 @@
               if (rescueDone) return;
               if (ci === rAns) {
                 rescueDone = true;
-                if (sc) sc.gramMissStreak = 0;
+                if (sc) { sc.gramMissStreak = 0; sc.gramTransferPending = true; }
+                if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
                 rBtns.forEach(function (rbBtn, rbi) {
                   rbBtn.disabled = true;
                   if (rbi === ci) rbBtn.className = 'gr-choice gr-rescue-opt is-right';
@@ -1507,7 +2018,8 @@
       if (!stepDownOn) return;
       var sc = ctx.sessionCache && typeof ctx.sessionCache === 'object' ? ctx.sessionCache : null;
       if (!sc) return;
-      if (wasCorrect) { sc.gramMissStreak = 0; return; }
+      if (wasCorrect) { sc.gramMissStreak = 0; sc.gramWinStreak = (Number(sc.gramWinStreak) || 0) + 1; return; }
+      sc.gramWinStreak = 0;
       sc.gramMissStreak = (Number(sc.gramMissStreak) || 0) + 1;
       if (sc.gramMissStreak >= 2 && sc.gramMissStreak % 2 === 0) showBridgeRescue(sc);
     }
@@ -1579,6 +2091,10 @@
               slotCards[i].classList.add('is-right');
             });
             showRuleCard(true);
+            if (peTransferActive && ctx.sessionCache) {
+              ctx.sessionCache.gramTransferPending = false;
+              if (typeof ctx.support === 'function') ctx.support('rescue_transfer_pass');
+            }
             recordGramStreak(true);
           } else if (outcome === 'retry') {
             ctx.support('hint');
@@ -1692,9 +2208,66 @@
     var locked = false;
 
     var wrap = el('div', { class: 'gr-wrap', 'data-gram-clause-tag': '' });
+    var peTransferActive = !isCheck && !!(ctx.sessionCache && ctx.sessionCache.gramTransferPending);
     var head = el('div', { class: 'gr-head' }, [
       el('span', { class: 'gr-badge', text: item.skillLabel || 'Visual Clause Tagging' }),
     ]);
+    if (peTransferActive) {
+      head.appendChild(el('span', { class: 'gr-transfer-banner', 'data-transfer-check-badge': '1', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+    }
+    var refDrawer = null;
+    if (!isCheck) {
+      var refOpen = false;
+      var refBtn = el('button', {
+        type: 'button',
+        class: 'gr-ref-btn',
+        'data-gr-ref-toggle': '',
+        'aria-pressed': 'false',
+        text: 'Clause Key',
+        on: {
+          click: function () {
+            refOpen = !refOpen;
+            refBtn.setAttribute('aria-pressed', refOpen ? 'true' : 'false');
+            if (refDrawer) refDrawer.hidden = !refOpen;
+            if (refOpen && typeof ctx.support === 'function') ctx.support('grammar_ref');
+          },
+        },
+      });
+      head.appendChild(refBtn);
+      refDrawer = el('div', { class: 'gr-ref-drawer', 'data-gr-ref-drawer': '', role: 'region', 'aria-label': 'Clause role key', hidden: true }, [
+        el('p', { class: 'gr-ref-title', text: 'Clause Roles Quick Guide (Practice Only)' }),
+        el('div', { class: 'gr-ref-grid' }, [
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: '[SUBJ] & [VERB]' }), 'Subject = who/what acts; Predicate/Verb = the action or state of being.']),
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: '[DEP] Dependent' }), 'Starts with although, because, when, while, if, or which/that; cannot stand alone.']),
+          el('div', { class: 'gr-ref-item' }, [el('strong', { text: '[MOD] Modifier' }), 'Prepositional, participial, or descriptive phrase adding detail (time, place, how).']),
+        ]),
+      ]);
+      var helperOpen = false;
+      var helperDrawer = el('div', { class: 'gr-clause-helper', 'data-gram-clause-helper': '', role: 'region', 'aria-label': 'Four diagnostic clause questions', hidden: true }, [
+        el('p', { class: 'gr-ref-title', text: 'Ask the 4 Clause Diagnostic Questions (Practice Only)' }),
+        el('span', { text: '1. Who or what performs the main action? \u2192 [SUBJ] Subject' }),
+        el('span', { text: '2. What is the main action or state of being? \u2192 [VERB] Predicate / Verb' }),
+        el('span', { text: '3. Does it start with because, although, when, if, or which + a subject & verb? \u2192 [DEP] Dependent Clause' }),
+        el('span', { text: '4. Does it add time, place, or how detail without its own subject + verb? \u2192 [MOD] Modifier / Phrase' }),
+      ]);
+      var helperBtn = el('button', {
+        type: 'button',
+        class: 'gr-ref-btn',
+        'data-gram-clause-helper-btn': '',
+        'aria-pressed': 'false',
+        text: '4 Clause Questions',
+        on: {
+          click: function () {
+            helperOpen = !helperOpen;
+            helperBtn.setAttribute('aria-pressed', helperOpen ? 'true' : 'false');
+            helperDrawer.hidden = !helperOpen;
+            if (helperOpen && typeof ctx.support === 'function') ctx.support('clause_helper');
+          },
+        },
+      });
+      head.appendChild(helperBtn);
+      wrap._clauseHelperDrawer = helperDrawer;
+    }
     if (typeof ctx.deviceVoice === 'function' && !isCheck) {
       head.appendChild(el('button', {
         type: 'button',
@@ -1710,6 +2283,12 @@
       }));
     }
     wrap.appendChild(head);
+    if (refDrawer) wrap.appendChild(refDrawer);
+    if (wrap._revCheckDrawer) wrap.appendChild(wrap._revCheckDrawer);
+    if (wrap._connGuideDrawer) wrap.appendChild(wrap._connGuideDrawer);
+    if (wrap._earTestDrawer) wrap.appendChild(wrap._earTestDrawer);
+    if (wrap._punctTestDrawer) wrap.appendChild(wrap._punctTestDrawer);
+    if (wrap._clauseHelperDrawer) wrap.appendChild(wrap._clauseHelperDrawer);
     wrap.appendChild(el('p', {
       class: 'gr-prompt',
       text: item.prompt || 'Assign each grammatical chunk its exact sentence function using the role tags below.',
@@ -1824,7 +2403,8 @@
               if (rescueDone) return;
               if (ci === rAns) {
                 rescueDone = true;
-                if (sc) sc.gramMissStreak = 0;
+                if (sc) { sc.gramMissStreak = 0; sc.gramTransferPending = true; }
+                if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
                 rBtns.forEach(function (rbBtn, rbi) {
                   rbBtn.disabled = true;
                   if (rbi === ci) rbBtn.className = 'gr-choice gr-rescue-opt is-right';
@@ -1855,7 +2435,8 @@
       if (!stepDownOn) return;
       var sc = ctx.sessionCache && typeof ctx.sessionCache === 'object' ? ctx.sessionCache : null;
       if (!sc) return;
-      if (wasCorrect) { sc.gramMissStreak = 0; return; }
+      if (wasCorrect) { sc.gramMissStreak = 0; sc.gramWinStreak = (Number(sc.gramWinStreak) || 0) + 1; return; }
+      sc.gramWinStreak = 0;
       sc.gramMissStreak = (Number(sc.gramMissStreak) || 0) + 1;
       if (sc.gramMissStreak >= 2 && sc.gramMissStreak % 2 === 0) showBridgeRescue(sc);
     }
@@ -1916,6 +2497,10 @@
             lockAll();
             rows.forEach(function (r) { r.row.classList.add('is-right'); });
             showRuleCard(true);
+            if (peTransferActive && ctx.sessionCache) {
+              ctx.sessionCache.gramTransferPending = false;
+              if (typeof ctx.support === 'function') ctx.support('rescue_transfer_pass');
+            }
             recordGramStreak(true);
           } else if (outcome === 'retry') {
             ctx.support('hint');
@@ -2292,11 +2877,37 @@
     var blocks = [];
     var wantModel = !isCheck && opts.includeModel !== false;
     var wantStepDown = !isCheck && opts.adaptiveStepDown !== false;
+    var modelAudioMap = null;
     if (wantModel && chosen.length) {
+      var modelItem = buildGramModelItem(unit, chosen[0]);
+      if (opts.readAloud !== false && opts.modelAudio !== null && opts.modelAudio !== false) {
+        var rawAudio = (opts.modelAudio && typeof opts.modelAudio === 'object')
+          ? opts.modelAudio
+          : ((root && root.AlloGramModelAudio && root.AlloGramModelAudio.units && unit && unit.id && !opts.customText)
+              ? root.AlloGramModelAudio.units[unit.id]
+              : null);
+        if (rawAudio && typeof rawAudio === 'object') {
+          var uriRe = /^data:audio\/(mpeg|mp3|ogg|wav|webm);base64,[A-Za-z0-9+/=]{40,}$/;
+          var aMap = {};
+          var kMap = {};
+          if (typeof rawAudio.before === 'string' && uriRe.test(rawAudio.before)) {
+            aMap.gram_model_before = rawAudio.before;
+            kMap.before = 'gram_model_before';
+          }
+          if (typeof rawAudio.after === 'string' && uriRe.test(rawAudio.after)) {
+            aMap.gram_model_after = rawAudio.after;
+            kMap.after = 'gram_model_after';
+          }
+          if (kMap.before || kMap.after) {
+            modelAudioMap = aMap;
+            modelItem.modelAudioKeys = kMap;
+          }
+        }
+      }
       blocks.push({
         activity: 'gram_model',
         title: 'Grammar Rule & Worked Model',
-        items: [buildGramModelItem(unit, chosen[0])],
+        items: [modelItem],
       });
     }
     chosen.forEach(function (it, idx) {
@@ -2324,6 +2935,7 @@
       form: isCheck ? (str(opts.form, 40) || 'Form A') : undefined,
       measure: isCheck ? 'grammar_items' : undefined,
       timeLimitS: isCheck && Number(opts.timeLimitMin) > 0 ? Math.round(Number(opts.timeLimitMin) * 60) : undefined,
+      audio: modelAudioMap || undefined,
       blocks: blocks,
       meta: {
         kind: 'grammar',
@@ -2342,6 +2954,7 @@
     if (!lesson.form) delete lesson.form;
     if (!lesson.measure) delete lesson.measure;
     if (!lesson.timeLimitS) delete lesson.timeLimitS;
+    if (!lesson.audio) delete lesson.audio;
     if (isCheck) {
       lesson.check = {
         measure: 'grammar_items',
@@ -2409,6 +3022,101 @@
     };
   }
 
+  // ---------------------------------------------------------------------------
+  // Zero-AI Classroom Writing Syntax Analyzer (Custom Grammar Scaffolder)
+  // ---------------------------------------------------------------------------
+  function analyzeCustomGrammarText(rawText) {
+    var cleaned = String(rawText || '').slice(0, 3000).replace(/\r\n?/g, '\n').trim();
+    if (!cleaned) {
+      return { sentenceCount: 0, wordCount: 0, sentences: [], findings: [], starterLines: [] };
+    }
+    var rawSents = cleaned.replace(/\n+/g, ' ').match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+    var sentences = rawSents.map(function (s) { return str(s, 260); }).filter(function (s) { return s.length >= 6; }).slice(0, 12);
+    var wordCount = cleaned.split(/\s+/).filter(Boolean).length;
+    var findings = [];
+    var starterLines = [];
+    var usedIdx = Object.create(null);
+
+    sentences.forEach(function (s, idx) {
+      if (starterLines.length >= 6) return;
+      var conjM = /,\s*(however|therefore|meanwhile|instead|moreover|consequently|then)\b/i.exec(s);
+      if (conjM && !usedIdx[idx]) {
+        usedIdx[idx] = true;
+        var adv = conjM[1].toLowerCase();
+        var fixedSemi = s.replace(conjM[0], '; ' + adv + ',');
+        var wrongNoComma = s.replace(conjM[0], ' ' + adv);
+        var wrongDrop = s.replace(conjM[0], ', and ' + adv);
+        findings.push({ kind: 'comma_splice', label: 'Comma splice with "' + adv + '" (Sentence ' + (idx + 1) + ')', sentenceIndex: idx });
+        starterLines.push(
+          'Fix the comma splice using clear academic punctuation. | ' + s + ' | ' + fixedSemi + ' | ' + s + ' | ' + wrongNoComma + ' | ' + wrongDrop + ' | Use a semicolon (or period) before conjunctive adverbs like "' + adv + '," followed by a comma.'
+        );
+        return;
+      }
+      var fragM = /^(Because|Although|While|Since|Unless|Whereas|Before|After)\b/i.exec(s);
+      if (fragM && s.indexOf(',') < 0 && !usedIdx[idx]) {
+        usedIdx[idx] = true;
+        var fixedFrag = s.replace(/[.!?]+$/, '') + ', the results support the main claim.';
+        var wrongSemi = s.replace(/[.!?]+$/, '') + '; and therefore.';
+        var wrongLower = s.replace(fragM[0], '').trim();
+        wrongLower = wrongLower ? (wrongLower.charAt(0).toUpperCase() + wrongLower.slice(1)) : s;
+        findings.push({ kind: 'fragment', label: 'Subordinate fragment ("' + fragM[1] + '", Sentence ' + (idx + 1) + ')', sentenceIndex: idx });
+        starterLines.push(
+          'Turn this dependent-clause fragment into a complete complex sentence. | ' + s + ' | ' + fixedFrag + ' | ' + s + ' | ' + wrongSemi + ' | ' + wrongLower + ' | A clause beginning with "' + fragM[1] + '" needs a main independent clause to complete the thought.'
+        );
+        return;
+      }
+      var agrM = /\b(they|we|you)\s+was\b|\bthere\s+is\s+(many|several|multiple|two|three|four|five|fewer|more)\b/i.exec(s);
+      if (agrM && !usedIdx[idx]) {
+        usedIdx[idx] = true;
+        var fixedAgr = /\bwas\b/i.test(agrM[0])
+          ? s.replace(/\b(they|we|you)\s+was\b/i, '$1 were')
+          : s.replace(/\bthere\s+is\b/i, 'there are');
+        var wrongAgr = s.replace(/\./g, ',');
+        findings.push({ kind: 'agreement', label: 'Subject-verb agreement check (Sentence ' + (idx + 1) + ')', sentenceIndex: idx });
+        starterLines.push(
+          'Revise the sentence for standard subject-verb agreement. | ' + s + ' | ' + fixedAgr + ' | ' + s + ' | ' + wrongAgr + ' | Match plural subjects with plural verbs (were / are).'
+        );
+      }
+    });
+
+    for (var ci = 0; ci < sentences.length - 1 && starterLines.length < 6; ci++) {
+      if (usedIdx[ci] || usedIdx[ci + 1]) continue;
+      var w1 = sentences[ci].split(/\s+/).length;
+      var w2 = sentences[ci + 1].split(/\s+/).length;
+      if (w1 <= 12 && w2 <= 12) {
+        usedIdx[ci] = true;
+        usedIdx[ci + 1] = true;
+        var aClean = sentences[ci].replace(/[.!?]+$/, '');
+        var bLow = sentences[ci + 1].charAt(0).toLowerCase() + sentences[ci + 1].slice(1);
+        var pairDraft = sentences[ci] + ' ' + sentences[ci + 1];
+        var combined = aClean + ', because ' + bLow;
+        var wrongSplice = aClean + ', ' + bLow;
+        var wrongRunon = aClean + ' ' + bLow;
+        findings.push({ kind: 'combine', label: 'Sentence combining opportunity (Sentences ' + (ci + 1) + ' & ' + (ci + 2) + ')', sentenceIndex: ci });
+        starterLines.push(
+          'Combine these two choppy sentences into one clear academic sentence. | ' + pairDraft + ' | ' + aClean + ' because ' + bLow + ' | ' + wrongSplice + ' | ' + wrongRunon + ' | ' + combined + ' | Join related ideas using a logical subordinator (because, although, while) instead of a comma splice.'
+        );
+      }
+    }
+
+    if (!starterLines.length && sentences.length) {
+      var s0 = sentences[0];
+      var s0Clean = s0.replace(/[.!?]+$/, '');
+      findings.push({ kind: 'revision', label: 'Academic clarity & boundary check (Sentence 1)', sentenceIndex: 0 });
+      starterLines.push(
+        'Choose the clearest, most grammatically complete academic version of this sentence. | ' + s0 + ' | ' + s0 + ' | ' + s0Clean + ', and.' + ' | ' + 'Because ' + s0Clean.charAt(0).toLowerCase() + s0Clean.slice(1) + '.' + ' | ' + s0Clean + '; however.' + ' | Check that every sentence contains a complete subject, verb, and clean punctuation.'
+      );
+    }
+
+    return {
+      sentenceCount: sentences.length,
+      wordCount: wordCount,
+      sentences: sentences,
+      findings: findings,
+      starterLines: starterLines,
+    };
+  }
+
   function buildDocxModel(options) {
     var opts = options && typeof options === 'object' ? options : {};
     var unit = resolveSource(opts);
@@ -2455,7 +3163,19 @@
     return {
       title: title,
       subtitle: unit.ruleSummary || 'Apply core grammar and academic syntax conventions cleanly.',
-      sections: [{ heading: unit.title, directions: 'Complete each revision and check the Grammar Rule on the answer key.', items: items }],
+      sections: [
+        { heading: unit.title, directions: 'Complete each revision and check the Grammar Rule on the answer key.', items: items },
+        {
+          heading: 'Quick-Reference Syntax Guide',
+          directions: 'Keep these three editing anchors handy while you work.',
+          items: [
+            { prompt: 'FANBOYS (Compound Sentences): Use a comma before for, and, nor, but, or, yet, so when joining two complete sentences.', answer: '' },
+            { prompt: 'Subordinators (Complex Sentences): After, although, as, when, while, until, before, because, if, since — add a comma after an introductory dependent clause.', answer: '' },
+            { prompt: 'Clause Roles: [SUBJ] Subject (who/what) | [VERB] Predicate/Verb (action/state) | [DEP] Dependent Clause | [MOD] Modifier Phrase.', answer: '' },
+            { prompt: '3-Second Proofreading & Ear Test: Read your fixed sentence aloud; test Left + Right of any comma or semicolon for two complete thoughts; never pair Although/Even though with but.', answer: '' },
+          ],
+        },
+      ],
       includeKey: opts.includeKey !== false,
     };
   }
@@ -2465,6 +3185,7 @@
     ACTIVITY_IDS: ACTIVITY_IDS,
     ADAPTERS: ADAPTERS,
     EXTRA_CSS: EXTRA_CSS,
+    analyzeCustomGrammarText: analyzeCustomGrammarText,
     buildLesson: buildLesson,
     buildHtml: buildHtml,
     reopenFromHtml: reopenFromHtml,

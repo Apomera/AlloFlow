@@ -449,7 +449,8 @@ describe('Upgrades #1, #5, #6a — Graphic Organizers, Synced Read-Aloud, Step-D
         expect(src, `${file} unsafe sink`).not.toMatch(UNSAFE_SINKS);
       }
       if (file.endsWith('.html')) {
-        expect(src, `${file} CSP`).toContain("connect-src 'none'");
+        expect(src, `${file} CSP`).toContain("connect-src 'self'");
+        expect(src, `${file} CSP no external`).not.toMatch(/connect-src[^;"]*https?:/i);
       }
     }
     expect(read('tests/packets_comp_organizers_paired.test.js'), 'test unsafe sink').not.toMatch(UNSAFE_SINKS);

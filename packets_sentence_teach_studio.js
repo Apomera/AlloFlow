@@ -603,9 +603,29 @@
     }
     presetSel.value = PRESETS[0].id;
     $('se-stems').value = formatSentenceLines(PRESETS[0].entries);
+    var rawHash = String((win.location && win.location.hash) || '').replace(/^#/, '');
     var handedLearners = parseHashLearners(win.location && win.location.hash);
+    var focusMatch = /(?:^|&)focus=([^&]+)/i.exec(rawHash);
+    var handedFocus = '';
+    if (focusMatch && focusMatch[1]) {
+      try { handedFocus = cleanStr(decodeURIComponent(focusMatch[1].replace(/\+/g, ' ')), 160); } catch (_) { handedFocus = ''; }
+    }
     if (handedLearners.length && $('se-learner')) {
       $('se-learner').value = handedLearners.join(', ');
+    }
+    if (handedFocus) {
+      var combPreset = PRESETS.filter(function (p) { return p.id === 'combine_clauses'; })[0];
+      if (combPreset) {
+        presetSel.value = combPreset.id;
+        $('se-stems').value = formatSentenceLines(combPreset.entries);
+        if ($('se-make-grammar-packet')) $('se-make-grammar-packet').setAttribute('href', 'packets-grammar.html#unit=gram_z3_combining');
+        if ($('se-done-grammar-packet')) $('se-done-grammar-packet').setAttribute('href', 'packets-grammar.html#unit=gram_z3_combining');
+      }
+      if ($('se-setup-status')) {
+        $('se-setup-status').textContent = 'Loaded Grammar focus from Results: ' + handedFocus + ' (Smooth Academic Syntax stems ready).';
+      }
+    }
+    if ((handedLearners.length || handedFocus)) {
       try { if (win.history && win.history.replaceState) win.history.replaceState(null, '', String(win.location.href || '').split('#')[0]); } catch (_) {}
     }
     updateHint();

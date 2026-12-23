@@ -16,6 +16,7 @@
 <script src="word_sounds_take_home_loader.js" defer></script>
 <script src="packets_grammar_bank.js" defer></script>
 <script src="packet_grammar_builder.js" defer></script>
+<script src="packets_gram_model_audio.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
 <script src="packets_qr_crypto.js" defer></script>
 <script src="packets_verify_core.js" defer></script>
@@ -110,6 +111,15 @@
 
 <main id="main" tabindex="-1" class="maker">
   <div class="wrap wrap-narrow">
+    <nav class="sec-ribbon no-print" aria-label="Reading workspace">
+      <span class="sec-ribbon-label">Reading workspace</span>
+      <a href="packets-morphology.html">Word Study</a>
+      <a href="packets-grammar.html" aria-current="page">Grammar &amp; Syntax</a>
+      <a href="packets-comprehension.html">Comprehension</a>
+      <a href="packets-packs.html#path=path_912_reading">Reading Pathways (72)</a>
+      <a href="packets-my-progress.html">My Progress</a>
+      <a href="packets-results.html">Add up results</a>
+    </nav>
     <h1>Make grammar and academic syntax practice</h1>
     <p class="scope">Create offline student practice or checks across 24 developmental high school grammar units (360 items, Semesters 1 and 2)—from complete sentences and subject-verb agreement to paragraph editing, visual clause tagging, colons and dashes, comparisons, and multi-sentence coherence.</p>
     <p class="standards-tag">Practices CCSS L.6–12.1–3 (conventions of standard English grammar, punctuation, and effective academic syntax).</p>
@@ -163,6 +173,25 @@
           <span class="more-now" id="custom-now">Using curated unit</span>
         </summary>
         <div class="more-body">
+          <p class="row">
+            <button type="button" class="btn btn-small" id="btn-sample-gram">Load sample student lab draft</button>
+            <span class="hint">Preview offline comma-splice, fragment, agreement, and sentence-combining detection in one click.</span>
+          </p>
+          <div class="field">
+            <label for="f-draft-writing">Classroom Writing Auto-Scaffolder (paste 2–6 anonymized sentences from lab reports, essays, or textbook notes — no student names)</label>
+            <textarea id="f-draft-writing" rows="4" maxlength="3000" spellcheck="true" placeholder="Example: The river flooded quickly, however the bridge stayed open. Because the drain clogged."></textarea>
+          </div>
+          <div id="gram-scaffolder" class="gram-scaffolder" hidden>
+            <p class="scaffolder-head"><strong>Syntax Scaffolder (Zero AI, Offline)</strong></p>
+            <p id="gram-scaffolder-stats" class="result-sub" role="status"></p>
+            <div id="gram-scaffolder-chips" class="scaffolder-chips" aria-label="Detected syntax revision opportunities"></div>
+            <div class="scaffolder-actions">
+              <button type="button" class="btn btn-small btn-primary" id="btn-gram-draft">Auto-draft revision items</button>
+              <button type="button" class="btn btn-small" id="btn-gram-splice">+ Comma splice starter</button>
+              <button type="button" class="btn btn-small" id="btn-gram-combine">+ Combining starter</button>
+              <a class="btn btn-small" id="btn-gram-studio" href="packets-sentence-teach.html">Open Live Sentence Studio</a>
+            </div>
+          </div>
           <div class="field">
             <label for="f-custom-gram">Custom items (one per line: <code>Prompt | Draft sentence | Correct revision | Distractor 1 | Distractor 2 | Distractor 3 | Rule tip</code>)</label>
             <textarea id="f-custom-gram" rows="5" maxlength="3000" spellcheck="true"></textarea>

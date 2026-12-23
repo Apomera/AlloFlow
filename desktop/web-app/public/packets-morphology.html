@@ -119,6 +119,15 @@
 
 <main id="main" tabindex="-1" class="maker">
   <div class="wrap wrap-narrow">
+    <nav class="sec-ribbon no-print" aria-label="Reading workspace">
+      <span class="sec-ribbon-label">Reading workspace</span>
+      <a href="packets-morphology.html" aria-current="page">Word Study</a>
+      <a href="packets-grammar.html">Grammar &amp; Syntax</a>
+      <a href="packets-comprehension.html">Comprehension</a>
+      <a href="packets-packs.html#path=path_912_reading">Reading Pathways (72)</a>
+      <a href="packets-my-progress.html">My Progress</a>
+      <a href="packets-results.html">Add up results</a>
+    </nav>
     <h1>Make multisyllabic words and morphology practice</h1>
     <p class="scope">Create offline student practice or checks covering syllable division, academic prefixes and suffixes, spelling shifts, and Greek and Latin roots. Student screens show skill patterns only—never grade labels.</p>
     <p class="standards-tag">Practices CCSS RF.4–5.3a &amp; L.6–12.4b (multisyllabic decoding and Greek/Latin affixes and roots).</p>
@@ -175,6 +184,10 @@
           <span class="more-now" id="custom-now">Using curated set</span>
         </summary>
         <div class="more-body">
+          <p class="row">
+            <button type="button" class="btn btn-small" id="btn-sample-morph">Load sample Science &amp; Civics words</button>
+            <span class="hint">Try custom multisyllabic morpheme lines with automatic glossary definitions in one click.</span>
+          </p>
           <div class="field">
             <label for="f-custom-words">Custom words (one per line: <code>prefix + root + suffix | meaning | context sentence</code>)</label>
             <span class="hint" id="custom-hint">Leave blank to use the selected curated set above. Known prefixes, roots, and suffixes are defined automatically from the 290-morpheme glossary.</span>
@@ -227,6 +240,7 @@
           <label class="activity-check"><input type="checkbox" id="act-peel" value="morph_peel" checked><span class="activity-check-body"><span class="activity-check-title">Peel &amp; Divide Words</span><span class="activity-check-desc">Tap between letters to split words into syllables or prefix / root / suffix parts.</span></span></label>
           <label class="activity-check"><input type="checkbox" id="act-meaning" value="morph_meaning" checked><span class="activity-check-body"><span class="activity-check-title">Root-to-Meaning Deduction</span><span class="activity-check-desc">Read each word in a high school context sentence and deduce its meaning using word parts.</span></span></label>
           <label class="activity-check"><input type="checkbox" id="act-build" value="morph_build" checked><span class="activity-check-body"><span class="activity-check-title">Build Academic Words</span><span class="activity-check-desc">Tap morpheme tiles in order to assemble the target word matching a definition.</span></span></label>
+          <label class="activity-check"><input type="checkbox" id="act-context" value="morph_context" checked><span class="activity-check-body"><span class="activity-check-title">Context Sentence Transfer</span><span class="activity-check-desc">Choose the exact academic word that fits a real secondary science, history, or ELA sentence.</span></span></label>
           <label class="activity-check"><input type="checkbox" id="act-sort" value="morph_syllable_sort" checked><span class="activity-check-body"><span class="activity-check-title">Pattern &amp; Affix Sort</span><span class="activity-check-desc">Group multisyllabic words by syllable division pattern, spelling shift, or affix family.</span></span></label>
         </div>
       </fieldset>
@@ -248,6 +262,9 @@
         </div>
         <div class="field">
           <label class="radio"><input type="checkbox" id="f-read-aloud" checked> <span>Allow local device Read aloud fallback</span></label>
+        </div>
+        <div class="field">
+          <label class="radio"><input type="checkbox" id="f-fluency-sprint"> <span>Optional Beat-Your-Pace Fluency Sprint timer (Practice mode only — leave off for untimed accommodations)</span></label>
         </div>
       </div>
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
 <title>Make guided comprehension practice</title>
@@ -113,6 +113,15 @@
 
 <main id="main" tabindex="-1" class="maker">
   <div class="wrap wrap-narrow">
+    <nav class="sec-ribbon no-print" aria-label="Reading workspace">
+      <span class="sec-ribbon-label">Reading workspace</span>
+      <a href="packets-morphology.html">Word Study</a>
+      <a href="packets-grammar.html">Grammar &amp; Syntax</a>
+      <a href="packets-comprehension.html" aria-current="page">Comprehension</a>
+      <a href="packets-packs.html#path=path_912_reading">Reading Pathways (72)</a>
+      <a href="packets-my-progress.html">My Progress</a>
+      <a href="packets-results.html">Add up results</a>
+    </nav>
     <h1>Make guided comprehension practice</h1>
     <p class="scope">Create offline split-pane reading comprehension packets across 54 middle and high school passages (Informational, Literary, Paired Arguments, and Paired Texts) or paste your own text. Practice mode adds interactive Graphic Organizers, sentence-synced Read-Aloud, and automatic Look Back paragraph spotlighting.</p>
     <p class="standards-tag">Practices CCSS RL &amp; RI 6–12.1–8 (central idea, text evidence, inference, context vocabulary, craft, and argument synthesis).</p>
@@ -168,6 +177,10 @@
           <span class="more-now" id="custom-now">Using library passage</span>
         </summary>
         <div class="more-body">
+          <p class="row">
+            <button type="button" class="btn btn-small" id="btn-sample-tier1">Load sample Biology excerpt</button>
+            <span class="hint">Try the offline Tier 3 Word Extractor and 3-Strand Bundle with one click.</span>
+          </p>
           <div class="field">
             <label for="f-custom-title">Custom passage title</label>
             <input type="text" id="f-custom-title" maxlength="80" autocomplete="off">
@@ -175,6 +188,32 @@
           <div class="field">
             <label for="f-custom-text">Passage text (separate paragraphs with a blank line, up to 6,000 characters)</label>
             <textarea id="f-custom-text" rows="6" maxlength="6000" spellcheck="true"></textarea>
+          </div>
+          <div id="custom-scaffolder" class="custom-scaffolder" hidden>
+            <p class="scaffolder-head"><strong>Tier 1 Text Scaffolder (Zero AI, Offline)</strong></p>
+            <p id="custom-stats" class="result-sub" role="status"></p>
+            <div class="scaffolder-section">
+              <p class="scaffolder-label">Detected academic &amp; Tier 3 vocabulary (auto-attached to Practice glossary):</p>
+              <div id="custom-vocab-list" class="scaffolder-chips" aria-label="Detected academic vocabulary"></div>
+              <p class="row">
+                <button type="button" class="btn btn-small btn-primary" id="btn-tier1-bundle" hidden>Build 3-Strand Tier 1 Bundle (.zip)</button>
+                <button type="button" class="btn btn-small" id="btn-send-morph" hidden>Send Tier 3 words to Morphology Maker</button>
+              </p>
+              <p id="tier1-bundle-status" class="result-sub" role="status"></p>
+            </div>
+            <div class="scaffolder-section">
+              <p class="scaffolder-label">1-Click question builders (editable lines added below):</p>
+              <div class="scaffolder-actions">
+                <button type="button" class="btn btn-small btn-primary" id="btn-draft-3">Auto-draft 3 starter questions</button>
+                <button type="button" class="btn btn-small" id="btn-add-mc">+ Central idea / inference (MC)</button>
+                <button type="button" class="btn btn-small" id="btn-add-vocab">+ Vocab in context (MC)</button>
+              </div>
+              <div class="scaffolder-ev-row">
+                <label for="f-ev-pick">Pick exact evidence sentence:</label>
+                <select id="f-ev-pick"></select>
+                <button type="button" class="btn btn-small" id="btn-add-ev">+ Add click-a-sentence evidence</button>
+              </div>
+            </div>
           </div>
           <div class="field">
             <label for="f-custom-items">Questions (one per line: <code>MC | Skill | Question | Correct | Wrong 1 | Wrong 2 | Wrong 3 | Para# | Hint</code> or <code>EV | Prompt | Para# | Sent# | Hint</code>)</label>

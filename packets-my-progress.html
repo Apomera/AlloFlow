@@ -101,6 +101,14 @@
 
 <main id="main" tabindex="-1" class="my-progress">
   <div class="wrap">
+    <nav class="sec-ribbon no-print" aria-label="Reading workspace">
+      <span class="sec-ribbon-label">Reading workspace</span>
+      <a href="packets-my-progress.html" aria-current="page">My Progress</a>
+      <a href="packets-packs.html#path=path_912_reading">Reading Pathways (72)</a>
+      <a href="packets-morphology.html">Word Study</a>
+      <a href="packets-grammar.html">Grammar &amp; Syntax</a>
+      <a href="packets-comprehension.html">Comprehension</a>
+    </nav>
     <h1>My Reading Progress</h1>
     <p class="progress-lead">Drop your saved weekly results files here to track Word Study, Grammar, Comprehension, and Maze fluency at your own pace, and see what to practice next.</p>
     <p class="progress-disclaimer" id="progress-disclaimer">For self-paced reading practice — not a standardized test or school grade. Everything stays in this browser tab.</p>
@@ -126,8 +134,19 @@
       <div id="import-notice" class="note import-notice" role="status" hidden></div>
 
       <div id="empty-guide" class="empty-guide no-print">
-        <p class="empty-guide-title">Starting fresh without results files yet?</p>
-        <p class="empty-guide-text">Take the short 3-Strand Placement Check first or open any reading maker, save your CSV file at the end, and drop it back here each week.</p>
+        <div class="empty-launchpad-head">
+          <div>
+            <p class="empty-guide-title">New here? Start in 2 clicks</p>
+            <p class="empty-guide-text">Choose your pathway track, take the short 3-Strand Reading Check (or jump right into a strand), save your work at the end, and drop the file back here each week.</p>
+          </div>
+          <div class="band-switch" role="group" aria-label="Choose reading pathway track">
+            <button type="button" class="btn btn-small" data-band-pick="ms" aria-pressed="false">Middle School Track</button>
+            <button type="button" class="btn btn-small" data-band-pick="hs" aria-pressed="true">High School Track</button>
+          </div>
+        </div>
+        <div class="empty-guide-primary">
+          <a class="btn btn-primary" id="btn-start-placement" href="packets-packs.html#path=path_912_reading&amp;auto=placement">Start 10-Minute Reading Check &amp; Weekly Bundles</a>
+        </div>
         <div class="empty-guide-links">
           <a class="btn btn-small" href="packets-packs.html#path=path_912_reading">High School Reading Pathway</a>
           <a class="btn btn-small" href="packets-packs.html#path=path_68_reading">Middle Reading Pathway</a>
@@ -156,6 +175,20 @@
       <div id="copy-box" class="copy-summary-wrap no-print" hidden></div>
 
       <div id="snapshot-bar" class="snapshot-bar" role="region" aria-label="Reading snapshot"></div>
+
+      <section id="launchpad-section" class="launchpad-section no-print" aria-labelledby="launchpad-title">
+        <div class="launchpad-head">
+          <div>
+            <h3 id="launchpad-title">Your Next 3 Sessions</h3>
+            <p class="hint">Pick one strand below to build your recommended next session right away, or grab your next weekly bundle.</p>
+          </div>
+          <div class="band-switch" role="group" aria-label="Pathway track for weekly bundles">
+            <button type="button" class="btn btn-small" data-band-pick="ms" aria-pressed="false">Middle School Track</button>
+            <button type="button" class="btn btn-small" data-band-pick="hs" aria-pressed="true">High School Track</button>
+          </div>
+        </div>
+        <div id="launchpad-grid" class="launchpad-grid"></div>
+      </section>
 
       <div id="goal-milestones-grid" class="goal-milestones-grid">
         <section id="weekly-goal-panel" class="goal-panel" aria-labelledby="weekly-goal-title">
@@ -200,6 +233,14 @@
         <h3 id="strands-title">Progress by reading strand</h3>
         <p class="hint">First-try accuracy and hint usage guide your next step for each skill strand.</p>
         <div id="strand-grid" class="strand-grid"></div>
+      </section>
+
+      <section id="portfolio-section" class="portfolio-section" aria-labelledby="portfolio-title" hidden>
+        <h3 id="portfolio-title">My writing &amp; reading strategies portfolio</h3>
+        <p class="hint">Saved Claim–Evidence–Reasoning responses, reading tools you used, and your personal academic word list.</p>
+        <div id="portfolio-tools" class="portfolio-tools" aria-label="Reading tools used"></div>
+        <div id="portfolio-words" class="portfolio-words" hidden></div>
+        <div id="portfolio-writing" class="portfolio-writing"></div>
       </section>
 
       <section class="history-section" aria-labelledby="history-title">

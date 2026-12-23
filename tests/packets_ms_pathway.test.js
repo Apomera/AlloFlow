@@ -305,7 +305,8 @@ describe('Middle School Reading Pathway (Grades 6-8) — Comprehension Bank, 36 
       if (file.endsWith('.html')) {
         const d = new JSDOM(src).window.document;
         expect(d.body.textContent, `${file} exclamation`).not.toContain('!');
-        expect(src, `${file} CSP`).toContain("connect-src 'none'");
+        expect(src, `${file} CSP`).toContain("connect-src 'self'");
+        expect(src, `${file} CSP no external`).not.toMatch(/connect-src[^;"]*https?:/i);
       }
     }
     const css = read('packets-packs.css');

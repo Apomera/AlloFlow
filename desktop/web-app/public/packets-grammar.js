@@ -43,6 +43,7 @@
   var step = 1;
   var built = null;
   var previewSession = null;
+  var lastWritingAnalysis = null;
 
   function safeParse(raw) {
     try {
@@ -257,6 +258,39 @@
     });
   }
 
+  function appendCustomGramLine(line) {
+    var cur = String(state.customText || '').trim();
+    state.customText = (cur ? (cur + '\n' + line) : line).slice(0, 3000);
+    if ($('f-custom-gram')) $('f-custom-gram').value = state.customText;
+    saveState();
+    syncCustomStatus();
+    renderUnits();
+  }
+
+  function syncDraftScaffolder() {
+    var raw = String(($('f-draft-writing') && $('f-draft-writing').value) || '').trim();
+    if (!raw || !builder || typeof builder.analyzeCustomGrammarText !== 'function') {
+      lastWritingAnalysis = null;
+      show('gram-scaffolder', false);
+      return;
+    }
+    var analysis = builder.analyzeCustomGrammarText(raw);
+    lastWritingAnalysis = analysis;
+    show('gram-scaffolder', analysis.sentenceCount > 0);
+    setText('gram-scaffolder-stats',
+      analysis.sentenceCount + ' sentence' + (analysis.sentenceCount === 1 ? '' : 's') +
+      ' \u00b7 ' + analysis.wordCount + ' words \u00b7 ' +
+      analysis.starterLines.length + ' ready revision starter' + (analysis.starterLines.length === 1 ? '' : 's') + '.'
+    );
+    var host = $('gram-scaffolder-chips');
+    if (host) {
+      host.textContent = '';
+      analysis.findings.forEach(function (f) {
+        host.appendChild(el('span', 'scaffolder-chip', f.label));
+      });
+    }
+  }
+
   function syncCustomStatus() {
     var parsed = state.customText.trim() && bank ? bank.parseCustomLines(state.customText) : [];
     setText('custom-now', parsed.length ? (parsed.length + ' custom items') : 'Using curated unit');
@@ -353,6 +387,9 @@
       form: state.form || 'Form A',
       teacherCode: state.mode === 'probe' ? teacherCode : '',
       readAloud: state.readAloud,
+      modelAudio: (!usingCustom() && state.mode !== 'probe' && state.readAloud !== false && window.AlloGramModelAudio && window.AlloGramModelAudio.units)
+        ? window.AlloGramModelAudio.units[state.unitId]
+        : null,
       homeLanguages: state.homeLanguages.length ? state.homeLanguages.slice() : undefined,
       stationMode: state.stationMode,
       qrPublicKey: state.qrPublicKey.trim() || undefined,
@@ -468,6 +505,25 @@
     });
 
     if ($('f-custom-gram')) $('f-custom-gram').addEventListener('input', function () { state.customText = $('f-custom-gram').value.slice(0, 3000); saveState(); syncCustomStatus(); renderUnits(); });
+    if ($('f-draft-writing')) $('f-draft-writing').addEventListener('input', syncDraftScaffolder);
+    if ($('btn-sample-gram')) $('btn-sample-gram').addEventListener('click', function () {
+      var sampleDraft = 'The river flooded quickly, however the bridge stayed open. Because the storm drain clogged near the highway. The stack of water samples were stored in the lab. The lab team measured pH levels. They recorded temperature shifts.';
+      if ($('f-draft-writing')) {
+        $('f-draft-writing').value = sampleDraft;
+        syncDraftScaffolder();
+        try { $('f-draft-writing').focus(); } catch (_) {}
+      }
+    });
+    if ($('btn-gram-draft')) $('btn-gram-draft').addEventListener('click', function () {
+      if (!lastWritingAnalysis || !lastWritingAnalysis.starterLines.length) return;
+      appendCustomGramLine(lastWritingAnalysis.starterLines.join('\n'));
+    });
+    if ($('btn-gram-splice')) $('btn-gram-splice').addEventListener('click', function () {
+      appendCustomGramLine('Fix the comma splice with clean punctuation. | The data looked steady, however the sensor drifted overnight. | The data looked steady; however, the sensor drifted overnight. | The data looked steady, however the sensor drifted overnight. | The data looked steady however, the sensor drifted overnight. | Use a semicolon (or period) before "however," followed by a comma.');
+    });
+    if ($('btn-gram-combine')) $('btn-gram-combine').addEventListener('click', function () {
+      appendCustomGramLine('Combine these two choppy sentences using a clear subordinator. | The lab cooled down. The reaction slowed quickly. | Because the lab cooled down, the reaction slowed quickly. | The lab cooled down, the reaction slowed quickly. | Because the lab cooled down. The reaction slowed quickly. | Join cause-and-effect clauses with "because" and place a comma after an introductory dependent clause.');
+    });
 
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="mode"]'), function (r) {
       r.addEventListener('change', function () {

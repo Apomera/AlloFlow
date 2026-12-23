@@ -3679,6 +3679,205 @@
     return out;
   }
 
+  // Find related words sharing a root (or primary affix) for the interactive Word-Family Matrix.
+  function getWordFamily(wordOrRec, maxMembers) {
+    var rec = typeof wordOrRec === 'string' ? getWord(wordOrRec) : wordOrRec;
+    if (!rec || !Array.isArray(rec.parts) || !rec.parts.length) return null;
+    var limit = Number(maxMembers) > 1 ? Math.min(6, Math.floor(Number(maxMembers))) : 5;
+    var anchor = null;
+    for (var i = 0; i < rec.parts.length; i++) {
+      if (rec.parts[i].role === 'root' && rec.parts[i].text && rec.parts[i].text.length >= 3) {
+        anchor = rec.parts[i];
+        break;
+      }
+    }
+    if (!anchor) anchor = rec.parts[0];
+    var key = String(anchor.text || '').toLowerCase();
+    var role = String(anchor.role || 'root').toLowerCase();
+    var all = allWords();
+    var members = [];
+    var seen = Object.create(null);
+    function pushMember(w) {
+      if (!w || !w.word || seen[w.word.toLowerCase()]) return;
+      seen[w.word.toLowerCase()] = true;
+      members.push({
+        word: w.word,
+        parts: (w.parts || []).map(function (p) { return { text: p.text, role: p.role, meaning: p.meaning || '' }; }),
+        meaning: w.meaning || '',
+      });
+    }
+    pushMember(rec);
+    // Pass 1: exact same morpheme text across all 288 words
+    for (var j = 0; j < all.length && members.length < limit; j++) {
+      var cand = all[j];
+      if (!cand || seen[cand.word.toLowerCase()]) continue;
+      if ((cand.parts || []).some(function (p) { return String(p.text || '').toLowerCase() === key; })) {
+        pushMember(cand);
+      }
+    }
+    // Pass 2: same set siblings so every set still shows an illuminating comparison matrix
+    if (members.length < 3 && rec.setId) {
+      var set = getSet(rec.setId);
+      if (set && Array.isArray(set.words)) {
+        for (var s = 0; s < set.words.length && members.length < Math.min(4, limit); s++) {
+          pushMember(set.words[s]);
+        }
+      }
+    }
+    return {
+      anchorText: anchor.text,
+      anchorRole: role,
+      anchorMeaning: anchor.meaning || '',
+      sharedCount: members.length,
+      members: members,
+    };
+  }
+
+  // Verified offline Latin/Greek cognate bridges (Spanish, French, Portuguese) for dual-identified EL + IEP learners.
+  var COGNATE_BRIDGES = {
+    act: { meaning: 'do / act', es: 'actuar / interactuar', fr: 'agir / interagir', pt: 'agir / interagir' },
+    aud: { meaning: 'hear', es: 'audiencia / audible', fr: 'audience / audible', pt: 'audi\u00eancia / aud\u00edvel' },
+    auto: { meaning: 'self', es: 'autom\u00e1tico / autonom\u00eda', fr: 'automatique / autonomie', pt: 'autom\u00e1tico / autonomia' },
+    bio: { meaning: 'life', es: 'biolog\u00eda / biograf\u00eda', fr: 'biologie / biographie', pt: 'biologia / biografia' },
+    cap: { meaning: 'take / seize', es: 'capturar / capacidad', fr: 'capturer / capacit\u00e9', pt: 'capturar / capacidade' },
+    capt: { meaning: 'take / seize', es: 'capturar / cautivar', fr: 'capturer', pt: 'capturar' },
+    ced: { meaning: 'go / yield', es: 'preceder / retroceder', fr: 'pr\u00e9c\u00e9der / c\u00e9der', pt: 'preceder / ceder' },
+    cess: { meaning: 'go / yield', es: 'proceso / acceso', fr: 'processus / acc\u00e8s', pt: 'processo / acesso' },
+    cent: { meaning: 'hundred', es: 'porcentaje / centenario', fr: 'pourcentage / centenaire', pt: 'porcentagem / centen\u00e1rio' },
+    chron: { meaning: 'time', es: 'cronolog\u00eda / cr\u00f3nico', fr: 'chronologie / chronique', pt: 'cronologia / cr\u00f4nico' },
+    cred: { meaning: 'believe / trust', es: 'cre\u00edble / credibilidad', fr: 'cr\u00e9dible / cr\u00e9dibilit\u00e9', pt: 'cr\u00edvel / credibilidade' },
+    cycl: { meaning: 'circle / wheel', es: 'ciclo / reciclar', fr: 'cycle / recycler', pt: 'ciclo / reciclar' },
+    dict: { meaning: 'say / speak', es: 'predecir / contradecir', fr: 'pr\u00e9dire / contredire', pt: 'prever / contradizer' },
+    duc: { meaning: 'lead / guide', es: 'producir / educar', fr: 'produire / \u00e9duquer', pt: 'produzir / educar' },
+    duct: { meaning: 'lead / guide', es: 'conducta / producci\u00f3n', fr: 'conduite / production', pt: 'conduta / produ\u00e7\u00e3o' },
+    fac: { meaning: 'make / do', es: 'factor / facilitar', fr: 'facteur / faciliter', pt: 'fator / facilitar' },
+    fact: { meaning: 'make / do', es: 'manufactura / factor', fr: 'manufacture / facteur', pt: 'manufatura / fator' },
+    fect: { meaning: 'make / do', es: 'efecto / afectar', fr: 'effet / affecter', pt: 'efeito / afetar' },
+    fer: { meaning: 'carry / bring', es: 'transferir / inferir', fr: 'transf\u00e9rer / inf\u00e9rer', pt: 'transferir / inferir' },
+    form: { meaning: 'shape / structure', es: 'transformar / informar', fr: 'transformer / informer', pt: 'transformar / informar' },
+    fract: { meaning: 'break', es: 'fracci\u00f3n / fractura', fr: 'fraction / fracture', pt: 'fra\u00e7\u00e3o / fratura' },
+    frag: { meaning: 'break', es: 'fragmento / fr\u00e1gil', fr: 'fragment / fragile', pt: 'fragmento / fr\u00e1gil' },
+    gen: { meaning: 'birth / produce / kind', es: 'generar / gen\u00e9tica', fr: 'g\u00e9n\u00e9rer / g\u00e9n\u00e9tique', pt: 'gerar / gen\u00e9tica' },
+    geo: { meaning: 'earth', es: 'geograf\u00eda / geolog\u00eda', fr: 'g\u00e9ographie / g\u00e9ologie', pt: 'geografia / geologia' },
+    grad: { meaning: 'step / degree', es: 'gradual / degradar', fr: 'graduel / d\u00e9grader', pt: 'gradual / degradar' },
+    gress: { meaning: 'step / go', es: 'progreso / regresar', fr: 'progr\u00e8s / r\u00e9gresser', pt: 'progresso / regressar' },
+    graph: { meaning: 'write / draw', es: 'gr\u00e1fico / biograf\u00eda', fr: 'graphique / biographie', pt: 'gr\u00e1fico / biografia' },
+    gram: { meaning: 'written / record', es: 'diagrama / programa', fr: 'diagramme / programme', pt: 'diagrama / programa' },
+    hydr: { meaning: 'water', es: 'hidr\u00e1ulico / hidratar', fr: 'hydraulique / hydrater', pt: 'hidr\u00e1ulico / hidratar' },
+    hydro: { meaning: 'water', es: 'hidrolog\u00eda / hidroel\u00e9ctrico', fr: 'hydrologie / hydro\u00e9lectrique', pt: 'hidrologia / hidrel\u00e9trico' },
+    ject: { meaning: 'throw / cast', es: 'proyectar / rechazar', fr: 'projeter / rejeter', pt: 'projetar / rejeitar' },
+    jud: { meaning: 'judge / law', es: 'judicial / prejuicio', fr: 'judiciaire / pr\u00e9jug\u00e9', pt: 'judicial / preconceito' },
+    log: { meaning: 'study / word / reason', es: 'l\u00f3gica / biolog\u00eda', fr: 'logique / biologie', pt: 'l\u00f3gica / biologia' },
+    logy: { meaning: 'study of', es: 'ecolog\u00eda / tecnolog\u00eda', fr: '\u00e9cologie / technologie', pt: 'ecologia / tecnologia' },
+    lum: { meaning: 'light', es: 'iluminar / luminoso', fr: 'illuminer / lumineux', pt: 'iluminar / luminoso' },
+    man: { meaning: 'hand', es: 'manual / manipular', fr: 'manuel / manipuler', pt: 'manual / manipular' },
+    merg: { meaning: 'dip / plunge', es: 'sumergir / emerger', fr: 'submerger / \u00e9merger', pt: 'submergir / emergir' },
+    meter: { meaning: 'measure', es: 'term\u00f3metro / per\u00edmetro', fr: 'thermom\u00e8tre / p\u00e9rim\u00e8tre', pt: 'term\u00f4metro / per\u00edmetro' },
+    micro: { meaning: 'small', es: 'microscopio / microbio', fr: 'microscope / microbe', pt: 'microsc\u00f3pio / micr\u00f3bio' },
+    mit: { meaning: 'send', es: 'transmitir / emitir', fr: 'transmettre / \u00e9mettre', pt: 'transmitir / emitir' },
+    miss: { meaning: 'send', es: 'misi\u00f3n / emisi\u00f3n', fr: 'mission / \u00e9mission', pt: 'miss\u00e3o / emiss\u00e3o' },
+    mob: { meaning: 'move', es: 'm\u00f3vil / movilizar', fr: 'mobile / mobiliser', pt: 'm\u00f3vel / mobilizar' },
+    mot: { meaning: 'move', es: 'motivar / emoci\u00f3n', fr: 'motiver / \u00e9motion', pt: 'motivar / emo\u00e7\u00e3o' },
+    morph: { meaning: 'form / shape', es: 'metamorfosis / morfolog\u00eda', fr: 'm\u00e9tamorphose / morphologie', pt: 'metamorfose / morfologia' },
+    multi: { meaning: 'many', es: 'm\u00faltiple / multiplicar', fr: 'multiple / multiplier', pt: 'm\u00faltiplo / multiplicar' },
+    path: { meaning: 'feeling / disease', es: 'empat\u00eda / simpat\u00eda', fr: 'empathie / sympathie', pt: 'empatia / simpatia' },
+    ped: { meaning: 'foot', es: 'pedal / peat\u00f3n', fr: 'p\u00e9dale / p\u00e9destre', pt: 'pedal / pedestre' },
+    pel: { meaning: 'drive / push', es: 'impulsar / repeler', fr: 'propulser / repousser', pt: 'impulsionar / repelir' },
+    phon: { meaning: 'sound / voice', es: 'tel\u00e9fono / sinfon\u00eda', fr: 't\u00e9l\u00e9phone / symphonie', pt: 'telefone / sinfonia' },
+    photo: { meaning: 'light', es: 'fotos\u00edntesis / fotograf\u00eda', fr: 'photosynth\u00e8se / photographie', pt: 'fotoss\u00edntese / fotografia' },
+    port: { meaning: 'carry', es: 'transportar / exportar', fr: 'transporter / exporter', pt: 'transportar / exportar' },
+    pos: { meaning: 'place / put', es: 'posici\u00f3n / proponer', fr: 'position / proposer', pt: 'posi\u00e7\u00e3o / propor' },
+    press: { meaning: 'press / push', es: 'presi\u00f3n / expresar', fr: 'pression / exprimer', pt: 'press\u00e3o / expressar' },
+    rupt: { meaning: 'break / burst', es: 'interrumpir / erupci\u00f3n', fr: 'interrompre / \u00e9ruption', pt: 'interromper / erup\u00e7\u00e3o' },
+    scrib: { meaning: 'write', es: 'describir / prescribir', fr: 'd\u00e9crire / prescrire', pt: 'descrever / prescrever' },
+    script: { meaning: 'write / written', es: 'manuscrito / transcripci\u00f3n', fr: 'manuscrit / transcription', pt: 'manuscrito / transcri\u00e7\u00e3o' },
+    sect: { meaning: 'cut / divide', es: 'secci\u00f3n / intersecci\u00f3n', fr: 'section / intersection', pt: 'se\u00e7\u00e3o / interse\u00e7\u00e3o' },
+    sens: { meaning: 'feel / perceive', es: 'sensible / sensor', fr: 'sensible / senseur', pt: 'sens\u00edvel / sensor' },
+    sequ: { meaning: 'follow', es: 'secuencia / subsecuente', fr: 's\u00e9quence / subs\u00e9quent', pt: 'sequ\u00eancia / subsequente' },
+    sign: { meaning: 'mark / symbol', es: 'se\u00f1al / significativo', fr: 'signal / significatif', pt: 'sinal / significativo' },
+    spec: { meaning: 'look / see', es: 'espec\u00edmen / perspectiva', fr: 'sp\u00e9cimen / perspective', pt: 'esp\u00e9cime / perspectiva' },
+    spect: { meaning: 'look / see', es: 'inspeccionar / perspectiva', fr: 'inspecter / perspective', pt: 'inspecionar / perspectiva' },
+    spir: { meaning: 'breathe', es: 'respirar / inspirar', fr: 'respirer / inspirer', pt: 'respirar / inspirar' },
+    stat: { meaning: 'stand / stay', es: 'estable / est\u00e1tico', fr: 'stable / statique', pt: 'est\u00e1vel / est\u00e1tico' },
+    struct: { meaning: 'build', es: 'construir / reconstrucci\u00f3n / infraestructura', fr: 'construire / reconstruction', pt: 'construir / reconstru\u00e7\u00e3o' },
+    tele: { meaning: 'far / distant', es: 'telescopio / telecomunicaci\u00f3n', fr: 't\u00e9lescope / t\u00e9l\u00e9communication', pt: 'telesc\u00f3pio / telecomunica\u00e7\u00e3o' },
+    temp: { meaning: 'time / moderate', es: 'temporal / temperatura', fr: 'temporaire / temp\u00e9rature', pt: 'tempor\u00e1rio / temperatura' },
+    ten: { meaning: 'hold', es: 'mantener / sostener', fr: 'maintenir / soutenir', pt: 'manter / sustentar' },
+    tain: { meaning: 'hold', es: 'contener / retener', fr: 'contenir / retenir', pt: 'conter / reter' },
+    terr: { meaning: 'earth / land', es: 'territorio / terreno', fr: 'territoire / terrain', pt: 'territ\u00f3rio / terreno' },
+    therm: { meaning: 'heat', es: 't\u00e9rmico / term\u00f3metro', fr: 'thermique / thermom\u00e8tre', pt: 't\u00e9rmico / term\u00f4metro' },
+    tract: { meaning: 'pull / draw', es: 'atraer / extraer', fr: 'attirer / extraire', pt: 'atrair / extrair' },
+    vac: { meaning: 'empty', es: 'evacuar / vacante', fr: '\u00e9vacuer / vacant', pt: 'evacuar / vago' },
+    val: { meaning: 'worth / strength', es: 'evaluar / v\u00e1lido', fr: '\u00e9valuer / valide', pt: 'avaliar / v\u00e1lido' },
+    ven: { meaning: 'come', es: 'intervenir / prevenir', fr: 'intervenir / pr\u00e9venir', pt: 'intervir / prevenir' },
+    vene: { meaning: 'come', es: 'intervenir / convenir', fr: 'intervenir / convenir', pt: 'intervir / convir' },
+    vert: { meaning: 'turn', es: 'convertir / revertir', fr: 'convertir / inverser', pt: 'converter / reverter' },
+    vers: { meaning: 'turn', es: 'diverso / controversia', fr: 'divers / controverse', pt: 'diverso / controv\u00e9rsia' },
+    vid: { meaning: 'see', es: 'evidencia / video', fr: '\u00e9vidence / vid\u00e9o', pt: 'evid\u00eancia / v\u00eddeo' },
+    vis: { meaning: 'see', es: 'visible / revisar', fr: 'visible / r\u00e9viser', pt: 'vis\u00edvel / revisar' },
+    viv: { meaning: 'live', es: 'sobrevivir / revivir', fr: 'survivre / revivre', pt: 'sobreviver / reviver' },
+    vit: { meaning: 'life', es: 'vital / vitamina', fr: 'vital / vitamine', pt: 'vital / vitamina' },
+    voc: { meaning: 'call / voice', es: 'vocabulario / provocar', fr: 'vocabulaire / provoquer', pt: 'vocabul\u00e1rio / provocar' },
+  };
+
+  function getCognateBridge(wordOrRec) {
+    var rec = (wordOrRec && typeof wordOrRec === 'object') ? wordOrRec : getWord(wordOrRec);
+    var wordStr = String((rec && rec.word) || (typeof wordOrRec === 'string' ? wordOrRec : '') || '').toLowerCase();
+    var parts = (rec && Array.isArray(rec.parts)) ? rec.parts : [];
+    for (var i = 0; i < parts.length; i++) {
+      var pt = String(parts[i].text || '').toLowerCase().replace(/[^a-z]/g, '');
+      if (pt && Object.prototype.hasOwnProperty.call(COGNATE_BRIDGES, pt)) {
+        var b = COGNATE_BRIDGES[pt];
+        return { root: pt, meaning: b.meaning, es: b.es, fr: b.fr, pt: b.pt };
+      }
+    }
+    if (wordStr.length >= 5) {
+      var keys = Object.keys(COGNATE_BRIDGES).filter(function (k) { return k.length >= 4; }).sort(function (a, b) { return b.length - a.length; });
+      for (var j = 0; j < keys.length; j++) {
+        if (wordStr.indexOf(keys[j]) >= 0) {
+          var kb = COGNATE_BRIDGES[keys[j]];
+          return { root: keys[j], meaning: kb.meaning, es: kb.es, fr: kb.fr, pt: kb.pt };
+        }
+      }
+    }
+    return null;
+  }
+
+  // Deterministic 6-Syllable-Type classifier aligned with structured adolescent Word Study routines.
+  function classifySyllableType(rawSyl) {
+    var s = String(rawSyl || '').toLowerCase().replace(/[^a-z]/g, '');
+    if (!s) return { code: 'CL', label: 'Closed', rule: 'Short vowel closed by a consonant' };
+    if (/[^aeiouy]le$/.test(s) && s.length >= 3) {
+      return { code: 'C-le', label: 'Consonant-le', rule: 'Final stable -le syllable' };
+    }
+    if (/(?:ai|ay|ea|ee|ei|ey|ie|oa|oe|oi|oy|oo|ou|ow|au|aw|ew|ue|ui)/.test(s)) {
+      return { code: 'VT', label: 'Vowel Team', rule: 'Two vowels working together for one sound' };
+    }
+    if (/[aeiou][^aeiouyrw]e$/.test(s) && s.length >= 3 && !/(?:tion|sion|ment|ness|less|able|ible)$/.test(s)) {
+      return { code: 'VCe', label: 'Silent-e', rule: 'Final silent-e makes the vowel long' };
+    }
+    if (/[aeiou]r(?:[^aeiou]|$)/.test(s) && !/[aeiou]rr[aeiou]/.test(s)) {
+      return { code: 'VR', label: 'R-Controlled', rule: 'Vowel sound shaped by the following r' };
+    }
+    if (/[aeiouy]$/.test(s)) {
+      return { code: 'OP', label: 'Open', rule: 'Ends in a vowel (long or schwa sound)' };
+    }
+    return { code: 'CL', label: 'Closed', rule: 'Vowel closed in by one or more consonants (short sound)' };
+  }
+
+  function analyzeWordSyllables(wordOrRec) {
+    var rec = (wordOrRec && typeof wordOrRec === 'object') ? wordOrRec : getWord(wordOrRec);
+    var syls = (rec && Array.isArray(rec.syllables) && rec.syllables.length)
+      ? rec.syllables
+      : (rec && Array.isArray(rec.parts) && rec.parts.length
+        ? rec.parts.map(function (p) { return p.text; })
+        : (typeof wordOrRec === 'string' && wordOrRec.trim() ? [wordOrRec.trim()] : []));
+    return syls.map(function (syl) {
+      var info = classifySyllableType(syl);
+      return { text: String(syl || ''), code: info.code, label: info.label, rule: info.rule };
+    });
+  }
+
   // Convert a set into pipe-delimited lines compatible with packets-morphology-teach.html.
   function formatSetForStudio(setId) {
     var set = getSet(setId);
@@ -3694,6 +3893,7 @@
     SEMESTERS: SEMESTERS,
     ZONES: ZONES,
     MORPHEME_GLOSSARY: MORPHEME_GLOSSARY,
+    COGNATE_BRIDGES: COGNATE_BRIDGES,
     WORD_SETS: WORD_SETS,
     lookupMorpheme: lookupMorpheme,
     allWords: allWords,
@@ -3702,6 +3902,10 @@
     getSetsBySemester: getSetsBySemester,
     filterSets: filterSets,
     getWord: getWord,
+    getWordFamily: getWordFamily,
+    getCognateBridge: getCognateBridge,
+    classifySyllableType: classifySyllableType,
+    analyzeWordSyllables: analyzeWordSyllables,
     parseCustomLines: parseCustomLines,
     formatSetForStudio: formatSetForStudio,
   };

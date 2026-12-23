@@ -27,6 +27,17 @@
 .check-extra { display: grid; grid-template-columns: 1fr; gap: 0.75rem; margin-top: 0.75rem; max-width: 34rem; }
 @media (min-width: 40rem) { .check-extra { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+.custom-scaffolder { margin: 0.75rem 0; padding: 0.85rem 1rem; border: 1.5px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft); display: grid; gap: 0.65rem; }
+.scaffolder-head { margin: 0; font-size: 0.94rem; color: var(--ink); }
+.scaffolder-section { display: grid; gap: 0.4rem; }
+.scaffolder-label { margin: 0; font-size: 0.86rem; font-weight: 700; color: var(--ink); }
+.scaffolder-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.scaffolder-chip { display: inline-flex; align-items: center; padding: 0.2rem 0.55rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 0.82rem; font-weight: 700; }
+.scaffolder-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.scaffolder-actions .btn, .scaffolder-ev-row .btn, .scaffolder-ev-row select { min-height: 44px; }
+.scaffolder-ev-row { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+.scaffolder-ev-row select { flex: 1 1 16rem; max-width: 100%; padding: 0.4rem 0.6rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; font-size: 0.88rem; }
+
 @media (prefers-reduced-motion: reduce) {
   .template-card, .filter-row .btn { transition: none; }
 }

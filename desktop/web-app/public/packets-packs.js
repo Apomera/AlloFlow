@@ -584,6 +584,7 @@
         'packet_comprehension_builder.js', 'data-allo-comp-builder', function () { return !!window.AlloPacketComprehension; }),
       loadSeq('packets_grammar_bank.js', 'data-allo-gram-bank', function () { return !!window.AlloGrammarBank; },
         'packet_grammar_builder.js', 'data-allo-gram-builder', function () { return !!window.AlloPacketGrammar; }),
+      loadLocalScript('packets_gram_model_audio.js', 'data-allo-gram-model-audio', function () { return !!window.AlloGramModelAudio; }).catch(function () {}),
       loadLocalScript('packet_hs_placement_builder.js', 'data-allo-hs-place', function () { return !!window.AlloPacketHsPlacement; }),
     ]);
   }
@@ -2248,7 +2249,26 @@
     }
     panel.appendChild(head);
 
+    var ribbon = el('nav', 'sec-ribbon no-print');
+    ribbon.setAttribute('aria-label', 'Reading workspace');
+    ribbon.appendChild(el('span', 'sec-ribbon-label', 'Reading workspace'));
+    [
+      { label: 'Reading Pathways (72)', href: 'packets-packs.html#path=' + (isMs ? 'path_68_reading' : 'path_912_reading'), cur: true },
+      { label: 'My Progress', href: 'packets-my-progress.html#main', cur: false },
+      { label: 'Word Study', href: 'packets-morphology.html', cur: false },
+      { label: 'Grammar & Syntax', href: 'packets-grammar.html', cur: false },
+      { label: 'Comprehension', href: 'packets-comprehension.html', cur: false },
+      { label: 'Add up results', href: 'packets-results.html', cur: false },
+    ].forEach(function (lnk) {
+      var a = el('a', '', lnk.label);
+      a.href = lnk.href;
+      if (lnk.cur) a.setAttribute('aria-current', 'page');
+      ribbon.appendChild(a);
+    });
+    panel.appendChild(ribbon);
+
     var step1 = el('div', 'hs-reading-step');
+    step1.id = 'hs-reading-placement-step';
     step1.appendChild(el('p', 'hs-step-title', 'Step 1: Take the 3-Strand Reading Placement Check (~10\u201315 min)'));
     step1.appendChild(el('p', 'hs-step-desc', 'Samples Word Study (8), Grammar & Syntax (8), and Guided Comprehension (8) to suggest an independent starting track for each strand.'));
     var s1Row = el('div', 'pathway-actions');
@@ -2504,6 +2524,8 @@
     var nextQuery = '';
     var nextPack = '';
     var nextPath = '';
+    var autoTarget = '';
+    var autoWeek = 0;
     raw.split('&').forEach(function (pair) {
       var eq = pair.indexOf('=');
       if (eq <= 0) return;
@@ -2511,7 +2533,13 @@
       var val = '';
       try { val = decodeURIComponent(pair.slice(eq + 1).replace(/\+/g, ' ')).trim(); } catch (_) { val = ''; }
       if (!val) return;
-      if (key === 'path' || key === 'pathway') {
+      if (key === 'auto') {
+        autoTarget = val.toLowerCase();
+        applied = true;
+      } else if (key === 'week') {
+        var wkNum = parseInt(val, 10);
+        if (isFinite(wkNum) && wkNum >= 1 && wkNum <= 12) { autoWeek = wkNum; applied = true; }
+      } else if (key === 'path' || key === 'pathway') {
         var matchedPw = (catalog.SCOPE_PATHWAYS || []).filter(function (pw) { return pw.id === val; })[0];
         if (matchedPw) { nextPath = matchedPw.id; applied = true; }
       } else if (key === 'pack') {
@@ -2562,9 +2590,28 @@
           : 'Opened Self-Paced High School Reading Pathway. Start with the 3-Strand Placement Check, then download your 6-week track bundle.');
         if (typeof window.setTimeout === 'function') {
           window.setTimeout(function () {
-            var hsNode = $('hs-reading-pathway');
-            if (hsNode && typeof hsNode.scrollIntoView === 'function') {
-              try { hsNode.scrollIntoView({ block: 'start' }); } catch (_) {}
+            var targetEl = autoTarget === 'placement' ? ($('hs-reading-placement-step') || $('hs-reading-pathway')) : $('hs-reading-pathway');
+            if (targetEl && typeof targetEl.scrollIntoView === 'function') {
+              try { targetEl.scrollIntoView({ block: 'start' }); } catch (_) {}
+            }
+            if (autoTarget === 'placement') {
+              var tryBtn = document.querySelector('#hs-reading-pathway [data-hs-placement-try]');
+              if (tryBtn && typeof tryBtn.focus === 'function') {
+                try { tryBtn.focus(); } catch (_) {}
+              }
+              showStatus('3-Strand Reading Placement Check ready: press Try Placement Check to start in this browser, or Download Placement Check (.html) to run offline.');
+            } else if (autoTarget === 'week' && autoWeek >= 1 && autoWeek <= 12) {
+              var semNum = autoWeek <= 6 ? '1' : '2';
+              Array.prototype.forEach.call(document.querySelectorAll('#hs-reading-pathway details[data-semester-fold="' + semNum + '"]'), function (det) {
+                det.open = true;
+              });
+              var weekTryAttr = isMsPath ? 'data-ms-unit-try' : 'data-hs-unit-try';
+              var matchBtn = document.querySelector('#hs-reading-pathway [' + weekTryAttr + '$="_w' + autoWeek + '"]');
+              if (matchBtn) {
+                try { if (typeof matchBtn.scrollIntoView === 'function') matchBtn.scrollIntoView({ block: 'center' }); } catch (_) {}
+                try { if (typeof matchBtn.focus === 'function') matchBtn.focus(); } catch (_) {}
+              }
+              showStatus('Opened Semester ' + semNum + ' weekly files and focused Week ' + autoWeek + '. Press Try to launch in this browser or Download for offline practice.');
             }
           }, 0);
         }

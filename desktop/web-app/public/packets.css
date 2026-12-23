@@ -1134,3 +1134,55 @@ button.sts-queue-pill[data-sts-missed="true"]:not([aria-pressed="true"]) {
   padding: 0.7rem 0.95rem; border: 1.5px solid var(--warn); border-inline-start: 4px solid var(--warn);
   border-radius: var(--radius); background: var(--warn-soft); color: var(--warn-ink);
 }
+
+/* Secondary reading workspace quick-switch ribbon (zero extra script/style assets) */
+.sec-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.65rem;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+.sec-ribbon-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 0.35rem;
+}
+.sec-ribbon a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.sec-ribbon a:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.sec-ribbon a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+@media (forced-colors: active) {
+  .sec-ribbon a[aria-current="page"] {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+    forced-color-adjust: none;
+  }
+}

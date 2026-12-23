@@ -48,6 +48,8 @@
   var shardIndexCache = null;
   var shardClipsByPassage = Object.create(null);
   var loadedAudioClips = null;
+  var lastCustomAnalysis = null;
+  var morphBankRequested = false;
 
   function safeParse(raw) {
     try {
@@ -264,16 +266,84 @@
     });
   }
 
+  function ensureMorphBankLoaded() {
+    if (window.AlloMorphologyBank || morphBankRequested) return;
+    morphBankRequested = true;
+    loadScriptOnce('packets_morphology_bank.js').then(function () {
+      if (state.customText.trim()) syncCustomStatus();
+      if (step === 2) renderQuestionPreview();
+    }).catch(function () {});
+  }
+
+  function appendCustomLine(line) {
+    var cur = String(state.customItemsText || '').trim();
+    state.customItemsText = (cur ? (cur + '\n' + line) : line).slice(0, 4000);
+    if ($('f-custom-items')) $('f-custom-items').value = state.customItemsText;
+    saveState();
+    syncCustomStatus();
+    renderPassages();
+  }
+
   function syncCustomStatus() {
     if (!state.customText.trim()) {
+      lastCustomAnalysis = null;
       setText('custom-now', 'Using library passage');
       setText('custom-status', '');
+      show('custom-scaffolder', false);
       return;
     }
-    var paras = builder.splitPassage(state.customText);
+    ensureMorphBankLoaded();
+    var analysis = typeof builder.analyzeCustomPassage === 'function'
+      ? builder.analyzeCustomPassage(state.customText, { morphBank: window.AlloMorphologyBank || null })
+      : null;
+    lastCustomAnalysis = analysis;
+    var paras = analysis ? analysis.paragraphs : builder.splitPassage(state.customText);
     var items = builder.parseCustomItems(state.customItemsText, paras);
     setText('custom-now', items.length ? ('Custom (' + items.length + ' items)') : 'Custom text (add questions)');
     setText('custom-status', paras.length + ' paragraph' + (paras.length === 1 ? '' : 's') + ' \u00b7 ' + items.length + ' valid question' + (items.length === 1 ? '' : 's') + ' ready.');
+
+    if (analysis && $('custom-scaffolder')) {
+      show('custom-scaffolder', true);
+      setText('custom-stats',
+        analysis.paragraphCount + ' paragraph' + (analysis.paragraphCount === 1 ? '' : 's') +
+        ' \u00b7 ' + analysis.sentenceCount + ' sentence' + (analysis.sentenceCount === 1 ? '' : 's') +
+        ' \u00b7 ' + analysis.wordCount + ' words (avg ' + analysis.avgSentenceWords + ' words/sentence \u00b7 ~' + analysis.readTimeMin + ' min read)'
+      );
+      var vocabHost = $('custom-vocab-list');
+      if (vocabHost) {
+        vocabHost.textContent = '';
+        if (!analysis.complexWords.length) {
+          vocabHost.appendChild(el('span', 'result-sub', 'No multisyllabic Tier 3 words detected yet. Paste a full classroom paragraph to extract word parts.'));
+        } else {
+          analysis.complexWords.forEach(function (cw) {
+            var chip = el('span', 'scaffolder-chip', cw.word + ' (' + cw.partsExpr + ')');
+            chip.title = cw.meaning;
+            vocabHost.appendChild(chip);
+          });
+        }
+      }
+      show('btn-send-morph', analysis.complexWords.length > 0);
+      show('btn-tier1-bundle', analysis.sentenceCount > 0);
+      setText('tier1-bundle-status', '');
+      var evSel = $('f-ev-pick');
+      if (evSel) {
+        var prevVal = evSel.value;
+        evSel.textContent = '';
+        paras.forEach(function (sents, pi) {
+          sents.forEach(function (sText, si) {
+            var opt = doc.createElement('option');
+            opt.value = (pi + 1) + ':' + (si + 1);
+            var preview = String(sText || '').trim();
+            if (preview.length > 82) preview = preview.slice(0, 79) + '\u2026';
+            opt.textContent = '[P' + (pi + 1) + ' S' + (si + 1) + '] ' + preview;
+            evSel.appendChild(opt);
+          });
+        });
+        if (prevVal && Array.prototype.some.call(evSel.options, function (o) { return o.value === prevVal; })) {
+          evSel.value = prevVal;
+        }
+      }
+    }
   }
 
   function renderQuestionPreview() {
@@ -365,7 +435,8 @@
         shardClipsByPassage[pid] = clips;
         if (state.passageId === pid && state.useAudioShards) {
           loadedAudioClips = clips;
-          setText('audio-shards-status', 'Pre-recorded audio shard ready (' + Object.keys(clips).length + ' sentence clips).');
+          var voiceMeta = shard && shard.voice ? (' \u00b7 ' + shard.voice) : '';
+          setText('audio-shards-status', 'Pre-recorded audio shard ready (' + Object.keys(clips).length + ' sentence clips' + voiceMeta + ').');
           if (step === 3) buildPacket();
         }
         return clips;
@@ -428,6 +499,7 @@
     var teacherCode = ($('f-teacher-code') && $('f-teacher-code').value || '').trim();
     var opts = {
       bank: bank,
+      morphBank: window.AlloMorphologyBank || undefined,
       loader: loader,
       passageId: usingCustom() ? '' : state.passageId,
       customPassage: usingCustom() ? { title: state.customTitle || 'Classroom Reading', text: state.customText, itemsText: state.customItemsText } : null,
@@ -564,6 +636,215 @@
     if ($('f-custom-title')) $('f-custom-title').addEventListener('input', function () { state.customTitle = $('f-custom-title').value.slice(0, 80); saveState(); });
     if ($('f-custom-text')) $('f-custom-text').addEventListener('input', function () { state.customText = $('f-custom-text').value.slice(0, 6000); saveState(); syncCustomStatus(); renderPassages(); });
     if ($('f-custom-items')) $('f-custom-items').addEventListener('input', function () { state.customItemsText = $('f-custom-items').value.slice(0, 4000); saveState(); syncCustomStatus(); renderPassages(); });
+
+    if ($('btn-draft-3')) $('btn-draft-3').addEventListener('click', function () {
+      if (!lastCustomAnalysis || !lastCustomAnalysis.starterTemplates.length) return;
+      appendCustomLine(lastCustomAnalysis.starterTemplates.join('\n'));
+    });
+    if ($('btn-add-mc')) $('btn-add-mc').addEventListener('click', function () {
+      var pCount = (lastCustomAnalysis && lastCustomAnalysis.paragraphCount) || 1;
+      appendCustomLine('MC | Inference & Analysis | What main conclusion is best supported by Paragraph ' + pCount + '? | Accurate conclusion grounded in the text | Overstatement beyond the passage | Contradicts a stated fact | Minor detail not connected to the claim | ' + pCount + ' | Look back at Paragraph ' + pCount + ' for key evidence.');
+    });
+    if ($('btn-add-vocab')) $('btn-add-vocab').addEventListener('click', function () {
+      var cw = lastCustomAnalysis && lastCustomAnalysis.complexWords && lastCustomAnalysis.complexWords[0];
+      if (cw) {
+        appendCustomLine('MC | Academic Vocabulary | Using word parts (' + cw.partsExpr + ') and Paragraph ' + (cw.paragraphIndex + 1) + ', what does "' + cw.word + '" mean? | ' + cw.meaning + ' | The opposite meaning | An unrelated everyday object | A personal opinion | ' + (cw.paragraphIndex + 1) + ' | Peel "' + cw.word + '" into ' + cw.partsExpr + ' and re-read Paragraph ' + (cw.paragraphIndex + 1) + '.');
+      } else {
+        appendCustomLine('MC | Academic Vocabulary | Based on context clues in Paragraph 1, what does the key term mean? | Context-supported meaning | Opposite meaning | Unrelated detail | Literal guess | 1 | Re-read the sentence before and after the key word in Paragraph 1.');
+      }
+    });
+    if ($('btn-add-ev')) $('btn-add-ev').addEventListener('click', function () {
+      var val = String(($('f-ev-pick') && $('f-ev-pick').value) || '1:1');
+      var parts = val.split(':');
+      var pNum = Math.max(1, parseInt(parts[0], 10) || 1);
+      var sNum = Math.max(1, parseInt(parts[1], 10) || 1);
+      appendCustomLine('EV | Click the sentence in Paragraph ' + pNum + ' that best proves the author\'s point. | ' + pNum + ' | ' + sNum + ' | Re-read Paragraph ' + pNum + ' carefully to spot direct evidence.');
+    });
+    if ($('btn-tier1-bundle')) $('btn-tier1-bundle').addEventListener('click', function () {
+      if (!state.customText.trim() || !window.AlloPacketZip) return;
+      var btn = $('btn-tier1-bundle');
+      btn.disabled = true;
+      setText('tier1-bundle-status', 'Assembling 3-Strand Tier 1 Bundle (.zip)...');
+      Promise.all([
+        loadScriptOnce('packets_morphology_bank.js'),
+        loadScriptOnce('packet_morphology_builder.js'),
+        loadScriptOnce('packets_grammar_bank.js'),
+        loadScriptOnce('packet_grammar_builder.js'),
+        loadScriptOnce('packets_docx.js'),
+      ]).then(function () {
+        var mBank = window.AlloMorphologyBank;
+        var mBuilder = window.AlloPacketMorphology;
+        var gBank = window.AlloGrammarBank;
+        var gBuilder = window.AlloPacketGrammar;
+        var analysis = builder.analyzeCustomPassage(state.customText, { morphBank: mBank || null });
+        lastCustomAnalysis = analysis;
+        var baseTitle = (state.customTitle.trim() || 'Tier 1 Classroom Reading').slice(0, 64);
+        var baseSlug = baseTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'tier1-reading';
+        var itemsText = state.customItemsText.trim() || (analysis.starterTemplates || []).join('\n');
+        var compRes = builder.buildHtml({
+          bank: bank,
+          morphBank: mBank || null,
+          loader: loader,
+          customPassage: { title: baseTitle, text: state.customText, itemsText: itemsText },
+          mode: 'practice',
+          includeReflect: true,
+          readAloud: state.readAloud,
+          homeLanguages: state.homeLanguages,
+          stationMode: state.stationMode,
+          qrPublicKey: state.qrPublicKey,
+          title: (baseTitle + ' — Comprehension').slice(0, 80),
+        });
+        var zip = window.AlloPacketZip.create();
+        zip.add('01_' + baseSlug + '_comprehension.html', compRes.html);
+
+        var morphLines = (analysis.complexWords || []).slice(0, 12).map(function (cw) {
+          return cw.partsExpr + ' | ' + cw.meaning + ' | ' + (cw.sentence || ('Use ' + cw.word + ' in an academic sentence.'));
+        }).join('\n');
+        var morphBuilt = null;
+        if (mBank && mBuilder) {
+          var mOpts = {
+            bank: mBank,
+            loader: loader,
+            mode: 'practice',
+            readAloud: state.readAloud,
+            homeLanguages: state.homeLanguages,
+            stationMode: state.stationMode,
+            qrPublicKey: state.qrPublicKey,
+            title: (baseTitle + ' — Word Study').slice(0, 80),
+          };
+          if (morphLines && analysis.complexWords.length >= 2) mOpts.customText = morphLines;
+          else mOpts.setId = (mBank.WORD_SETS && mBank.WORD_SETS[0] && mBank.WORD_SETS[0].id) || 'morph_z1_vccv';
+          morphBuilt = mBuilder.buildHtml(mOpts);
+          zip.add('02_' + baseSlug + '_morphology.html', morphBuilt.html);
+        }
+
+        var gramAnalysis = gBuilder && typeof gBuilder.analyzeCustomGrammarText === 'function'
+          ? gBuilder.analyzeCustomGrammarText(state.customText)
+          : null;
+        var gramBuilt = null;
+        if (gBank && gBuilder) {
+          var gLines = gramAnalysis && gramAnalysis.starterLines && gramAnalysis.starterLines.length
+            ? gramAnalysis.starterLines.join('\n')
+            : '';
+          var gOpts = {
+            bank: gBank,
+            loader: loader,
+            mode: 'practice',
+            readAloud: state.readAloud,
+            homeLanguages: state.homeLanguages,
+            stationMode: state.stationMode,
+            qrPublicKey: state.qrPublicKey,
+            title: (baseTitle + ' — Grammar & Syntax').slice(0, 80),
+          };
+          if (gLines) gOpts.customText = gLines;
+          else gOpts.unitId = (gBank.UNITS && gBank.UNITS[0] && gBank.UNITS[0].id) || 'gram_z1_complete';
+          gramBuilt = gBuilder.buildHtml(gOpts);
+          zip.add('03_' + baseSlug + '_grammar.html', gramBuilt.html);
+        }
+
+        var includedDocx = false;
+        if (window.AlloPacketDocx && typeof window.AlloPacketDocx.buildGeneralHandoutDocx === 'function' && typeof builder.buildDocxModel === 'function') {
+          try {
+            var dModel = builder.buildDocxModel({
+              bank: bank,
+              morphBank: mBank || null,
+              customPassage: { title: baseTitle, text: state.customText, itemsText: itemsText },
+              includeReflect: true,
+              title: (baseTitle + ' \u2014 Guided Reading Worksheet').slice(0, 80),
+            });
+            var dRes = window.AlloPacketDocx.buildGeneralHandoutDocx({
+              title: dModel.title,
+              subtitle: dModel.subtitle,
+              sections: dModel.sections,
+              includeAnswerKey: true,
+            });
+            var dParts = dRes && Array.isArray(dRes.parts) ? dRes.parts : (dRes && dRes.bytes ? [dRes.bytes] : []);
+            var totalLen = dParts.reduce(function (acc, p) { return acc + (p ? p.byteLength || p.length || 0 : 0); }, 0);
+            if (totalLen > 0) {
+              var merged = new Uint8Array(totalLen);
+              var off = 0;
+              dParts.forEach(function (p) {
+                var u8 = p instanceof Uint8Array ? p : new Uint8Array(p);
+                merged.set(u8, off);
+                off += u8.byteLength;
+              });
+              zip.add('04_' + baseSlug + '_worksheet.docx', merged);
+              includedDocx = true;
+            }
+          } catch (_) {}
+        }
+
+        var guide = [
+          'ALLOFLOW PACKETS — 3-STRAND TIER 1 LESSON BUNDLE',
+          'Title: ' + baseTitle,
+          'Passage metrics: ' + analysis.paragraphCount + ' paragraphs, ' + analysis.sentenceCount + ' sentences, ' + analysis.wordCount + ' words (~' + analysis.readTimeMin + ' min read)',
+          '',
+          'FILES INCLUDED (ALL 100% OFFLINE, ZERO ACCOUNTS, ZERO AI):',
+          '1. 01_' + baseSlug + '_comprehension.html — Guided Comprehension (Active Reading, Tap-to-Define Word Parts, CER Click-to-Cite)',
+          '2. 02_' + baseSlug + '_morphology.html — Word Study & Morphology (' + (analysis.complexWords.length >= 2 ? (analysis.complexWords.length + ' Tier 3 words from this passage') : 'Foundational Bridge prefix/syllable set') + ')',
+          '3. 03_' + baseSlug + '_grammar.html — Grammar & Academic Syntax (' + (gramAnalysis && gramAnalysis.findings.length ? (gramAnalysis.findings.length + ' revision targets from this text') : 'Core sentence-clarity items') + ')',
+        ];
+        if (includedDocx) {
+          guide.push('4. 04_' + baseSlug + '_worksheet.docx — Printable Guided Reading & Word-Parts Paper Worksheet + Answer Key');
+        }
+        guide.push('');
+        guide.push('TIER 3 ACADEMIC VOCABULARY KEY:');
+        if (analysis.complexWords.length) {
+          analysis.complexWords.forEach(function (cw, i) {
+            guide.push('  ' + (i + 1) + '. ' + cw.word + ' (' + cw.partsExpr + ') — ' + cw.meaning);
+          });
+        } else {
+          guide.push('  No multisyllabic words extracted; preview domain terms orally before reading.');
+        }
+        guide.push('');
+        guide.push('TEACHER ORAL DISCUSSION PROMPTS (WWC ADOLESCENT LITERACY):');
+        guide.push('  - Pre-read: Model peeling 2 Tier 3 words above before students read independently.');
+        guide.push('  - Evidence check: Ask students which sentence they highlighted as [EV] and why it supports the central idea.');
+        guide.push('  - Written synthesis: Have pairs read their CER responses aloud and check for a clear reasoning link.');
+        zip.add('00_' + baseSlug + '_teacher_guide.txt', guide.join('\r\n') + '\r\n');
+
+        var zipBytes = zip.finish();
+        triggerDownload(baseSlug + '__3-strand-tier1-bundle.zip', zipBytes, 'application/zip');
+        setText('tier1-bundle-status', 'Downloaded 3-Strand Tier 1 Bundle (.zip): Comprehension, Morphology, Grammar' + (includedDocx ? ', Printable .docx Worksheet' : '') + ', and Teacher Guide.');
+      }).catch(function (err) {
+        setText('tier1-bundle-status', 'Could not assemble bundle: ' + ((err && err.message) || 'reload and try again.'));
+      }).finally(function () {
+        btn.disabled = false;
+      });
+    });
+
+    if ($('btn-sample-tier1')) $('btn-sample-tier1').addEventListener('click', function () {
+      var sampleTitle = 'Photosynthesis and Coastal Kelp Forests';
+      var sampleText = 'Underwater kelp forests depend on photosynthesis to convert sunlight into chemical energy along cool coastal shelves. Because clear surface water allows light to penetrate deeply, giant kelp fronds can grow more than thirty centimeters in a single day.\n\nHowever, rising ocean temperatures and agricultural runoff frequently reduce water clarity and disrupt marine ecosystems. Scientists monitor underwater transparency and nutrient concentration so coastal communities can coordinate habitat restoration before kelp populations decline.';
+      state.customTitle = sampleTitle;
+      state.customText = sampleText;
+      if ($('f-custom-title')) $('f-custom-title').value = sampleTitle;
+      if ($('f-custom-text')) $('f-custom-text').value = sampleText;
+      syncCustomStatus();
+      saveState();
+      if ($('f-custom-text') && typeof $('f-custom-text').focus === 'function') {
+        try { $('f-custom-text').focus(); } catch (_) {}
+      }
+    });
+
+    if ($('btn-send-morph')) $('btn-send-morph').addEventListener('click', function () {
+      if (!lastCustomAnalysis || !lastCustomAnalysis.complexWords.length) return;
+      var lines = lastCustomAnalysis.complexWords.slice(0, 12).map(function (cw) {
+        return cw.partsExpr + ' | ' + cw.meaning + ' | ' + (cw.sentence || ('Use ' + cw.word + ' in an academic sentence.'));
+      });
+      var titleStr = (state.customTitle.trim() ? (state.customTitle.trim() + ' — Word Study') : 'Tier 1 Reading Word Study').slice(0, 80);
+      var handoff = window.AlloPacketHandoff;
+      if (handoff && typeof handoff.redirectDraft === 'function') {
+        handoff.redirectDraft({
+          kind: 'morphology',
+          source: 'comprehension_custom',
+          title: titleStr,
+          words: lines,
+        }, 'packets-morphology.html');
+      } else {
+        window.location.href = 'packets-morphology.html#words=' + encodeURIComponent(lastCustomAnalysis.complexWords.slice(0, 12).map(function (c) { return c.word; }).join(',')) + '&title=' + encodeURIComponent(titleStr);
+      }
+    });
 
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="mode"]'), function (r) {
       r.addEventListener('change', function () {

@@ -10,8 +10,8 @@
 (function (root) {
   'use strict';
 
-  var VERSION = 2;
-  var ACTIVITY_IDS = ['morph_peel', 'morph_meaning', 'morph_build', 'morph_syllable_sort'];
+  var VERSION = 3;
+  var ACTIVITY_IDS = ['morph_peel', 'morph_meaning', 'morph_build', 'morph_context', 'morph_syllable_sort'];
 
   function getBank(opts) {
     if (opts && opts.bank) return opts.bank;
@@ -176,8 +176,37 @@
     '.mp-rescue-btn:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
     '.mp-rescue-btn[disabled]{opacity:.55;cursor:not-allowed}',
     '.mp-rescue-status{margin:0;font-size:.92rem;font-weight:700;color:#065f46}',
+    '.mp-family{margin-top:6px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);display:grid;gap:8px}',
+    '.mp-family-head{margin:0;font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}',
+    '.mp-family-pills{display:flex;flex-wrap:wrap;gap:6px}',
+    '.mp-family-pill{min-height:44px;padding:6px 12px;border:1.5px solid var(--accent);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}',
+    '.mp-family-pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}',
+    '.mp-family-pill:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
+    '.mp-family-detail{margin:0;font-size:.9rem;line-height:1.45;color:var(--ink)}',
+    '.mp-cloze-blank{display:inline-block;min-width:5.5em;padding:0 8px;margin:0 3px;border-bottom:3px solid var(--accent);font-weight:800;text-align:center;color:var(--accent)}',
+    '.mp-cognate{padding:8px 10px;border-radius:10px;border:1.5px solid var(--accent);background:var(--card);font-size:.88rem;line-height:1.45;color:var(--ink)}',
+    '.mp-cognate-tag{display:inline-block;margin-inline-end:6px;padding:1px 7px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}',
+    '.mp-sprint-bar{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:.84rem;font-weight:700;color:var(--ink)}',
+    '.mp-sprint-btn{min-height:36px;padding:4px 10px;border-radius:999px;border:1.5px solid var(--accent);background:var(--soft);color:var(--ink);font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}',
+    '.mp-rescue-check{display:grid;gap:6px;margin-top:8px;padding:8px 10px;border-radius:10px;border:1.5px dashed #0f766e;background:#ffffff}',
+    '.mp-rescue-check-q{margin:0;font-size:.88rem;font-weight:700;color:#115e59}',
+    '.mp-syl-types{display:flex;flex-wrap:wrap;gap:6px;align-items:center}',
+    '.mp-scoop-svg{display:block;max-width:100%;height:auto;margin:4px 0}',
+    '.mp-syl-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font-size:.86rem;font-weight:700;color:var(--ink)}',
+    '.mp-syl-code{padding:1px 5px;border-radius:6px;border:1.5px solid var(--accent);background:var(--soft);color:var(--accent);font-size:.72rem;font-weight:800;letter-spacing:.03em}',
+    '.mp-strat-btn{min-height:44px;padding:6px 12px;border:1.5px solid var(--accent);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:.86rem;font-weight:700;cursor:pointer}',
+    '.mp-strat-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}',
+    '.mp-strat-btn:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
+    '.mp-strat-drawer{padding:10px 12px;border-radius:12px;border:1.5px dashed var(--accent);background:var(--soft);display:grid;gap:6px;font-size:.88rem;line-height:1.45;color:var(--ink)}',
+    '.mp-strat-title{margin:0;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}',
+    '.mp-strat-list{margin:0;padding-inline-start:18px;display:grid;gap:3px}',
+    '.mp-transfer-banner{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;border:2px solid #0f766e;background:#f0fdfa;color:#115e59;font-size:.8rem;font-weight:800}',
+    '.mp-streak-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;border:1.5px solid #047857;background:#ecfdf5;color:#065f46;font-size:.8rem;font-weight:800}',
+    '.mp-blend-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}',
+    '.mp-join-clue{margin:0;padding:6px 10px;border-radius:8px;border:1.5px dashed var(--accent);background:var(--soft);font-size:.86rem;font-weight:700;color:var(--ink)}',
+    '.mp-transfer-banner{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:2px solid #0f766e;background:#f0fdfa;color:#115e59;font-size:.82rem;font-weight:800}',
     '@media (prefers-reduced-motion:reduce){.mp-wrap *,.mp-model-card *,.mp-rescue *{transition:none!important;animation:none!important}}',
-    '@media (forced-colors:active){.mp-gap[aria-pressed="true"],.mp-tile[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}.mp-chip,.mp-rule-card,.mp-model-card,.mp-choice,.mp-sort-row,.mp-rescue{forced-color-adjust:none;border:2px solid CanvasText;background:Canvas;color:CanvasText}}',
+    '@media (forced-colors:active){.mp-gap[aria-pressed="true"],.mp-tile[aria-pressed="true"],.mp-family-pill[aria-pressed="true"]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}.mp-chip,.mp-rule-card,.mp-model-card,.mp-choice,.mp-sort-row,.mp-rescue,.mp-family{forced-color-adjust:none;border:2px solid CanvasText;background:Canvas;color:CanvasText}}',
     '@media print{.mp-actions,.mp-hear-btn{display:none!important}.mp-rule-card,.mp-model-card,.mp-sort-row,.mp-choice,.mp-rescue{break-inside:avoid}}',
   ].join('\n');
 
@@ -257,7 +286,63 @@
         });
         revealSlot.appendChild(chips);
       }
-      if (syllables.length) {
+      if (Array.isArray(item.syllableTypes) && item.syllableTypes.length) {
+        var stRow = el('div', { class: 'mp-syl-types', 'data-syllable-types': '', 'aria-label': 'Syllables and six syllable types breakdown' });
+        stRow.appendChild(el('span', { class: 'mp-sub', text: 'Syllables:' }));
+        item.syllableTypes.forEach(function (st) {
+          stRow.appendChild(el('span', { class: 'mp-syl-badge', title: st.rule || st.label }, [
+            el('span', { text: st.text }),
+            el('span', { class: 'mp-syl-code', text: st.code + ' \u00b7 ' + st.label }),
+          ]));
+        });
+        revealSlot.appendChild(stRow);
+        var svgDoc = ctx.root && ctx.root.ownerDocument;
+        if (svgDoc && typeof svgDoc.createElementNS === 'function') {
+          var SVG_NS = 'http://www.w3.org/2000/svg';
+          var nSyl = item.syllableTypes.length;
+          var cellW = 104;
+          var totalW = Math.max(220, nSyl * cellW + 16);
+          var svg = svgDoc.createElementNS(SVG_NS, 'svg');
+          svg.setAttribute('class', 'mp-scoop-svg');
+          svg.setAttribute('data-morph-scoop-svg', '1');
+          svg.setAttribute('viewBox', '0 0 ' + totalW + ' 66');
+          svg.setAttribute('width', String(totalW));
+          svg.setAttribute('height', '66');
+          svg.setAttribute('role', 'img');
+          svg.setAttribute('aria-label', 'Syllable scoop visual: ' + item.syllableTypes.map(function (st) { return st.text + ' (' + st.code + ')'; }).join(', '));
+          item.syllableTypes.forEach(function (st, si) {
+            var x0 = 12 + si * cellW;
+            var x1 = x0 + cellW - 14;
+            var xm = (x0 + x1) / 2;
+            var txt = svgDoc.createElementNS(SVG_NS, 'text');
+            txt.setAttribute('x', String(xm));
+            txt.setAttribute('y', '22');
+            txt.setAttribute('text-anchor', 'middle');
+            txt.setAttribute('font-size', '16');
+            txt.setAttribute('font-weight', '800');
+            txt.setAttribute('fill', 'currentColor');
+            txt.textContent = st.text;
+            svg.appendChild(txt);
+            var arc = svgDoc.createElementNS(SVG_NS, 'path');
+            arc.setAttribute('d', 'M ' + x0 + ' 30 Q ' + xm + ' 46 ' + x1 + ' 30');
+            arc.setAttribute('fill', 'none');
+            arc.setAttribute('stroke', '#1d4ed8');
+            arc.setAttribute('stroke-width', '2.5');
+            arc.setAttribute('stroke-linecap', 'round');
+            svg.appendChild(arc);
+            var tag = svgDoc.createElementNS(SVG_NS, 'text');
+            tag.setAttribute('x', String(xm));
+            tag.setAttribute('y', '58');
+            tag.setAttribute('text-anchor', 'middle');
+            tag.setAttribute('font-size', '11');
+            tag.setAttribute('font-weight', '700');
+            tag.setAttribute('fill', '#1d4ed8');
+            tag.textContent = st.code;
+            svg.appendChild(tag);
+          });
+          revealSlot.appendChild(svg);
+        }
+      } else if (syllables.length) {
         revealSlot.appendChild(el('p', { class: 'mp-model-syllables', text: 'Syllables: ' + syllables.join(' \u00b7 ') }));
       }
       if (item.meaning) {
@@ -265,6 +350,14 @@
       }
       if (item.ruleTip) {
         revealSlot.appendChild(el('p', { class: 'mp-rule-body', text: 'Why it works: ' + item.ruleTip }));
+      }
+      if (item.cognateBridge && item.cognateBridge.root) {
+        var cb = item.cognateBridge;
+        if (typeof ctx.support === 'function') ctx.support('cognate_bridge');
+        revealSlot.appendChild(el('div', { class: 'mp-cognate', 'data-cognate-bridge': cb.root }, [
+          el('span', { class: 'mp-cognate-tag', text: 'Cognate Bridge' }),
+          'Root "' + cb.root + '" (' + (cb.meaning || '') + ') \u00b7 Espa\u00f1ol: ' + cb.es + ' \u00b7 Fran\u00e7ais: ' + cb.fr + (cb.pt ? (' \u00b7 Portugu\u00eas: ' + cb.pt) : ''),
+        ]));
       }
       if (item.sentence) {
         var sentP = el('p', { class: 'mp-sentence' });
@@ -280,6 +373,47 @@
           sentP.textContent = sentText;
         }
         revealSlot.appendChild(sentP);
+      }
+      var wf = item.wordFamily && typeof item.wordFamily === 'object' ? item.wordFamily : null;
+      if (wf && Array.isArray(wf.members) && wf.members.length >= 2) {
+        var famBox = el('div', { class: 'mp-family', 'data-morph-word-family': '' });
+        var anchorLbl = wf.anchorText
+          ? ('Word-Family Matrix \u00b7 ' + String(wf.anchorRole || 'root').toUpperCase() + ' "' + wf.anchorText + '"' + (wf.anchorMeaning ? (' = ' + wf.anchorMeaning) : ''))
+          : 'Related Word Family';
+        famBox.appendChild(el('p', { class: 'mp-family-head', text: anchorLbl }));
+        var pillRow = el('div', { class: 'mp-family-pills', role: 'group', 'aria-label': 'Explore related family words' });
+        var detailEl = el('p', { class: 'mp-family-detail', 'data-morph-family-detail': '', role: 'status', 'aria-live': 'polite', text: 'Tap any related word to compare its word parts and meaning.' });
+        var pillBtns = [];
+        wf.members.forEach(function (mem, mi) {
+          var pb = el('button', {
+            type: 'button',
+            class: 'mp-family-pill',
+            'data-family-word': String(mem.word || ''),
+            'aria-pressed': mi === 0 ? 'true' : 'false',
+            text: String(mem.word || ''),
+            on: {
+              click: function () {
+                pillBtns.forEach(function (b, bi) { b.setAttribute('aria-pressed', bi === mi ? 'true' : 'false'); });
+                var splitStr = Array.isArray(mem.parts) && mem.parts.length
+                  ? mem.parts.map(function (p) { return p.text + (p.meaning ? (' (' + p.meaning + ')') : ''); }).join(' + ')
+                  : mem.word;
+                detailEl.textContent = mem.word + ': ' + splitStr + (mem.meaning ? (' \u2014 ' + mem.meaning) : '');
+              },
+            },
+          });
+          pillBtns.push(pb);
+          pillRow.appendChild(pb);
+        });
+        var firstMem = wf.members[0];
+        if (firstMem) {
+          var firstSplit = Array.isArray(firstMem.parts) && firstMem.parts.length
+            ? firstMem.parts.map(function (p) { return p.text + (p.meaning ? (' (' + p.meaning + ')') : ''); }).join(' + ')
+            : firstMem.word;
+          detailEl.textContent = firstMem.word + ': ' + firstSplit + (firstMem.meaning ? (' \u2014 ' + firstMem.meaning) : '');
+        }
+        famBox.appendChild(pillRow);
+        famBox.appendChild(detailEl);
+        revealSlot.appendChild(famBox);
       }
     }
 
@@ -374,9 +508,55 @@
     var locked = false;
 
     var wrap = el('div', { class: 'mp-wrap', 'data-morph-peel': '' });
+    var transferActive = !isCheck && !!(ctx.sessionCache && ctx.sessionCache.morphTransferPending);
     var headRow = el('div', { class: 'mp-head-row' }, [
       el('span', { class: 'mp-badge', text: item.patternLabel || (splitKind === 'syllables' ? 'Syllable Division' : 'Morpheme Peeling') }),
     ]);
+    if (transferActive) {
+      headRow.appendChild(el('span', { class: 'mp-transfer-banner', 'data-transfer-check-badge': '', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+    }
+    var mWinStreak = (!isCheck && ctx.sessionCache && Number(ctx.sessionCache.morphWinStreak)) || 0;
+    if (mWinStreak >= 2) {
+      headRow.appendChild(el('span', { class: 'mp-streak-badge', 'data-win-streak-badge': String(mWinStreak), text: '\u2726 ' + mWinStreak + ' in a row' }));
+    }
+
+    var stratDrawer = null;
+    if (!isCheck) {
+      var stratOpen = false;
+      var hasPrefix = parts.some(function (p) { return String(p.role || '').toLowerCase() === 'prefix'; });
+      var hasSuffix = parts.some(function (p) { return String(p.role || '').toLowerCase() === 'suffix'; });
+      var dynTip = 'Word-Attack Tip: This word splits into ' + partCount + ' ' + (splitKind === 'syllables' ? 'syllables' : 'parts')
+        + (hasPrefix && hasSuffix ? ' — peel the prefix and suffix first, then lock in the root.'
+          : hasPrefix ? ' — peel the front prefix first to reveal the base word.'
+          : hasSuffix ? ' — peel the ending suffix first to expose the base or root.'
+          : ' — spot every vowel sound first, then divide between consonants (VC/CV) or test Open/Closed (V/CV).');
+      var stratBtn = el('button', {
+        type: 'button',
+        class: 'mp-strat-btn',
+        'data-morph-strategy-toggle': '',
+        'aria-pressed': 'false',
+        text: 'Syllable Strategy',
+        on: {
+          click: function () {
+            stratOpen = !stratOpen;
+            stratBtn.setAttribute('aria-pressed', stratOpen ? 'true' : 'false');
+            if (stratDrawer) stratDrawer.hidden = !stratOpen;
+            if (stratOpen && typeof ctx.support === 'function') ctx.support('syllable_strategy');
+          },
+        },
+      });
+      headRow.appendChild(stratBtn);
+      stratDrawer = el('div', { class: 'mp-strat-drawer', 'data-morph-strategy-drawer': '', role: 'region', 'aria-label': 'Syllable division strategy guide', hidden: true }, [
+        el('p', { class: 'mp-strat-title', text: '4-Step Multisyllabic Word-Attack Routine (Practice Only)' }),
+        el('p', { class: 'mp-rule-body', text: dynTip }),
+        el('ol', { class: 'mp-strat-list' }, [
+          el('li', { text: 'Peel affixes first: box prefixes (un-, re-, contra-) and suffixes (-tion, -able, -ment).' }),
+          el('li', { text: 'Keep vowel teams (ea, ou, ai) and R-controlled vowels (ar, er, or) together.' }),
+          el('li', { text: 'Divide VC/CV between consonants; for VCV try V/CV (Open) first, then VC/V (Closed); count back 3 for C-le.' }),
+          el('li', { text: 'Flex unstressed schwa vowels and check that the whole word makes sense.' }),
+        ]),
+      ]);
+    }
 
     var hearBtn = null;
     if (item.wordAudio || ctx.deviceVoice) {
@@ -399,6 +579,7 @@
       headRow.appendChild(hearBtn);
     }
     wrap.appendChild(headRow);
+    if (stratDrawer) wrap.appendChild(stratDrawer);
 
     wrap.appendChild(el('p', {
       class: 'mp-prompt',
@@ -481,6 +662,17 @@
           });
           card.appendChild(chips);
         }
+        if (Array.isArray(item.syllableTypes) && item.syllableTypes.length && !isCheck) {
+          var stRowP = el('div', { class: 'mp-syl-types', 'data-syllable-types': '', 'aria-label': 'Syllables and six syllable types breakdown' });
+          stRowP.appendChild(el('span', { class: 'mp-sub', text: 'Syllables:' }));
+          item.syllableTypes.forEach(function (st) {
+            stRowP.appendChild(el('span', { class: 'mp-syl-badge', title: st.rule || st.label }, [
+              el('span', { text: st.text }),
+              el('span', { class: 'mp-syl-code', text: st.code + ' \u00b7 ' + st.label }),
+            ]));
+          });
+          card.appendChild(stRowP);
+        }
         if (item.ruleTip) card.appendChild(el('p', { class: 'mp-rule-body', text: item.ruleTip }));
       }
       scaffoldSlot.appendChild(card);
@@ -524,6 +716,10 @@
             locked = true;
             lockAll();
             showChipsAndRule(true);
+            if (transferActive && ctx.sessionCache) {
+              ctx.sessionCache.morphTransferPending = false;
+              if (typeof ctx.support === 'function') ctx.support('rescue_transfer_pass');
+            }
             recordMorphStreak(true);
           } else if (outcome === 'retry') {
             ctx.support('hint');
@@ -615,6 +811,42 @@
               revealBox.appendChild(ch);
             }
             if (ra.ruleTip) revealBox.appendChild(el('p', { class: 'mp-rule-body', text: ra.ruleTip }));
+            if (ra.guidedCheck && Array.isArray(ra.guidedCheck.choices) && ra.guidedCheck.choices.length >= 2) {
+              var gc = ra.guidedCheck;
+              var gcDone = false;
+              var gcBox = el('div', { class: 'mp-rescue-check', 'data-morph-rescue-guided': '' });
+              gcBox.appendChild(el('p', { class: 'mp-rescue-check-q', text: 'Stage 2 Guided Check (Not Scored): ' + (gc.prompt || ('Which meaning matches "' + ra.word + '"?')) }));
+              var gcBtns = [];
+              gc.choices.slice(0, 2).forEach(function (optTxt, oi) {
+                var gb = el('button', {
+                  type: 'button',
+                  class: 'mp-choice',
+                  'data-morph-rescue-opt': String(oi),
+                  on: {
+                    click: function () {
+                      if (gcDone) return;
+                      if (oi === (Number(gc.answerIndex) || 0)) {
+                        gcDone = true;
+                        gcBtns.forEach(function (btnEl, bi) { btnEl.disabled = true; if (bi === oi) btnEl.className = 'mp-choice is-right'; });
+                        if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
+                        statusEl.textContent = 'Guided check mastered! Press Resume practice to try a fresh word.';
+                        if (sc) sc.morphTransferPending = true;
+                      } else {
+                        gb.className = 'mp-choice is-tried';
+                        gb.setAttribute('aria-disabled', 'true');
+                        statusEl.textContent = 'Look at the peeled word-part chips above and try the other option.';
+                      }
+                    },
+                  },
+                }, [
+                  el('span', { class: 'mp-choice-key', 'aria-hidden': 'true', text: String(oi + 1) }),
+                  el('span', { text: String(optTxt) }),
+                ]);
+                gcBtns.push(gb);
+                gcBox.appendChild(gb);
+              });
+              revealBox.appendChild(gcBox);
+            }
             peelBtn.className = 'mp-rescue-btn';
             resumeBtn.disabled = false;
             resumeBtn.className = 'mp-rescue-btn primary';
@@ -630,7 +862,8 @@
       if (!stepDownOn) return;
       var sc = ctx.sessionCache && typeof ctx.sessionCache === 'object' ? ctx.sessionCache : null;
       if (!sc) return;
-      if (wasCorrect) { sc.morphMissStreak = 0; return; }
+      if (wasCorrect) { sc.morphMissStreak = 0; sc.morphWinStreak = (Number(sc.morphWinStreak) || 0) + 1; return; }
+      sc.morphWinStreak = 0;
       sc.morphMissStreak = (Number(sc.morphMissStreak) || 0) + 1;
       if (sc.morphMissStreak >= 2 && sc.morphMissStreak % 2 === 0) showMorphRescue(sc);
     }
@@ -709,6 +942,7 @@
     var locked = false;
 
     var wrap = el('div', { class: 'mp-wrap', 'data-morph-meaning': '' });
+    var meanTransferActive = !isCheck && !!(ctx.sessionCache && ctx.sessionCache.morphTransferPending);
     var headRow = el('div', { class: 'mp-head-row' }, [
       el('span', {
         class: 'mp-badge' + ((item.isTransferSlot || isQueuedTransfer) ? ' mp-badge-transfer' : ''),
@@ -717,6 +951,66 @@
           : (item.isTransferSlot ? 'Transfer Check \u00b7 Apply the Pattern' : (active.patternLabel || 'Root-to-Meaning Deduction')),
       }),
     ]);
+    if (meanTransferActive) {
+      headRow.appendChild(el('span', { class: 'mp-transfer-banner', 'data-transfer-check-badge': '', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+    }
+    var meanWinStreak = (!isCheck && ctx.sessionCache && Number(ctx.sessionCache.morphWinStreak)) || 0;
+    if (meanWinStreak >= 2) {
+      headRow.appendChild(el('span', { class: 'mp-streak-badge', 'data-win-streak-badge': String(meanWinStreak), text: '\u2726 ' + meanWinStreak + ' in a row' }));
+    }
+    var meanAffixDrawer = null;
+    if (!isCheck) {
+      var mAffOpen = false;
+      var mAffBtn = el('button', {
+        type: 'button',
+        class: 'mp-strat-btn',
+        'data-morph-affix-key-btn': '',
+        'aria-pressed': 'false',
+        text: 'Affix Key',
+        on: {
+          click: function () {
+            mAffOpen = !mAffOpen;
+            mAffBtn.setAttribute('aria-pressed', mAffOpen ? 'true' : 'false');
+            if (meanAffixDrawer) meanAffixDrawer.hidden = !mAffOpen;
+            if (mAffOpen && typeof ctx.support === 'function') ctx.support('affix_key');
+          },
+        },
+      });
+      headRow.appendChild(mAffBtn);
+      meanAffixDrawer = el('div', { class: 'mp-strat-drawer', 'data-morph-affix-key-drawer': '', role: 'region', 'aria-label': 'High-utility prefix and suffix quick key', hidden: true }, [
+        el('p', { class: 'mp-strat-title', text: 'High-Utility Academic Affix Key (Practice Only)' }),
+        el('ul', { class: 'mp-strat-list' }, [
+          el('li', { text: 'Direction & Negation Prefixes: re- (again/back) \u00b7 contra- (against) \u00b7 sub- (under) \u00b7 inter- (between) \u00b7 trans- (across) \u00b7 un-/in-/dis- (not)' }),
+          el('li', { text: 'Noun Suffixes: -tion/-sion (process/state) \u00b7 -ment (result) \u00b7 -ity (quality) \u00b7 -ist (person who)' }),
+          el('li', { text: 'Adjective & Verb Suffixes: -able/-ible (able to be) \u00b7 -ive/-al/-ic (having the nature of) \u00b7 -ize/-ify (to make)' }),
+        ]),
+      ]);
+      if (active.cognateBridge && active.cognateBridge.root) {
+        var mCogOpen = false;
+        var mCg = active.cognateBridge;
+        var mCogDrawer = el('div', { class: 'mp-cognate', 'data-morph-cognate-drawer': '', 'data-cognate-bridge': mCg.root, role: 'region', 'aria-label': 'Multilingual cognate bridge', hidden: true }, [
+          el('span', { class: 'mp-cognate-tag', text: 'Cognate Bridge' }),
+          'Root "' + mCg.root + '" (' + (mCg.meaning || '') + ') \u00b7 Espa\u00f1ol: ' + mCg.es + ' \u00b7 Fran\u00e7ais: ' + mCg.fr + (mCg.pt ? (' \u00b7 Portugu\u00eas: ' + mCg.pt) : ''),
+        ]);
+        var mCogBtn = el('button', {
+          type: 'button',
+          class: 'mp-strat-btn',
+          'data-morph-cognate-toggle': '',
+          'aria-pressed': 'false',
+          text: 'Cognate Bridge',
+          on: {
+            click: function () {
+              mCogOpen = !mCogOpen;
+              mCogBtn.setAttribute('aria-pressed', mCogOpen ? 'true' : 'false');
+              mCogDrawer.hidden = !mCogOpen;
+              if (mCogOpen && typeof ctx.support === 'function') ctx.support('cognate_bridge');
+            },
+          },
+        });
+        headRow.appendChild(mCogBtn);
+        wrap._meanCogDrawer = mCogDrawer;
+      }
+    }
 
     if (active.wordAudio || ctx.deviceVoice) {
       headRow.appendChild(el('button', {
@@ -737,6 +1031,8 @@
       }));
     }
     wrap.appendChild(headRow);
+    if (meanAffixDrawer) wrap.appendChild(meanAffixDrawer);
+    if (wrap._meanCogDrawer) wrap.appendChild(wrap._meanCogDrawer);
 
     wrap.appendChild(el('div', { class: 'mp-word-hero' }, [
       el('span', { class: 'mp-word-big', text: word }),
@@ -821,6 +1117,10 @@
                 if (bi === idx) b.className = 'mp-choice is-right';
               });
               showMorphemeScaffold(true);
+              if (meanTransferActive && ctx.sessionCache) {
+                ctx.sessionCache.morphTransferPending = false;
+                if (typeof ctx.support === 'function') ctx.support('rescue_transfer_pass');
+              }
               recordMorphStreak(true);
             } else if (outcome === 'retry') {
               tried[idx] = true;
@@ -931,6 +1231,42 @@
               revealBox.appendChild(ch);
             }
             if (ra.ruleTip) revealBox.appendChild(el('p', { class: 'mp-rule-body', text: ra.ruleTip }));
+            if (ra.guidedCheck && Array.isArray(ra.guidedCheck.choices) && ra.guidedCheck.choices.length >= 2) {
+              var gc = ra.guidedCheck;
+              var gcDone = false;
+              var gcBox = el('div', { class: 'mp-rescue-check', 'data-morph-rescue-guided': '' });
+              gcBox.appendChild(el('p', { class: 'mp-rescue-check-q', text: 'Stage 2 Guided Check (Not Scored): ' + (gc.prompt || ('Which meaning matches "' + ra.word + '"?')) }));
+              var gcBtns = [];
+              gc.choices.slice(0, 2).forEach(function (optTxt, oi) {
+                var gb = el('button', {
+                  type: 'button',
+                  class: 'mp-choice',
+                  'data-morph-rescue-opt': String(oi),
+                  on: {
+                    click: function () {
+                      if (gcDone) return;
+                      if (oi === (Number(gc.answerIndex) || 0)) {
+                        gcDone = true;
+                        gcBtns.forEach(function (btnEl, bi) { btnEl.disabled = true; if (bi === oi) btnEl.className = 'mp-choice is-right'; });
+                        if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
+                        statusEl.textContent = 'Guided check mastered! Press Resume practice to try a fresh word.';
+                        if (sc) sc.morphTransferPending = true;
+                      } else {
+                        gb.className = 'mp-choice is-tried';
+                        gb.setAttribute('aria-disabled', 'true');
+                        statusEl.textContent = 'Look at the peeled word-part chips above and try the other option.';
+                      }
+                    },
+                  },
+                }, [
+                  el('span', { class: 'mp-choice-key', 'aria-hidden': 'true', text: String(oi + 1) }),
+                  el('span', { text: String(optTxt) }),
+                ]);
+                gcBtns.push(gb);
+                gcBox.appendChild(gb);
+              });
+              revealBox.appendChild(gcBox);
+            }
             peelBtn.className = 'mp-rescue-btn';
             resumeBtn.disabled = false;
             resumeBtn.className = 'mp-rescue-btn primary';
@@ -946,7 +1282,8 @@
       if (!stepDownOn) return;
       var sc = ctx.sessionCache && typeof ctx.sessionCache === 'object' ? ctx.sessionCache : null;
       if (!sc) return;
-      if (wasCorrect) { sc.morphMissStreak = 0; return; }
+      if (wasCorrect) { sc.morphMissStreak = 0; sc.morphWinStreak = (Number(sc.morphWinStreak) || 0) + 1; return; }
+      sc.morphWinStreak = 0;
       sc.morphMissStreak = (Number(sc.morphMissStreak) || 0) + 1;
       if (sc.morphMissStreak >= 2 && sc.morphMissStreak % 2 === 0) showMorphRescue(sc);
     }
@@ -996,9 +1333,47 @@
     var locked = false;
 
     var wrap = el('div', { class: 'mp-wrap', 'data-morph-build': '' });
-    wrap.appendChild(el('div', { class: 'mp-head-row' }, [
+    var buildTransferActive = !isCheck && !!(ctx.sessionCache && ctx.sessionCache.morphTransferPending);
+    var buildHead = el('div', { class: 'mp-head-row' }, [
       el('span', { class: 'mp-badge', text: item.patternLabel || 'Build the Academic Word' }),
-    ]));
+    ]);
+    if (buildTransferActive) {
+      buildHead.appendChild(el('span', { class: 'mp-transfer-banner', 'data-transfer-check-badge': '', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+    }
+    var buildWinStreak = (!isCheck && ctx.sessionCache && Number(ctx.sessionCache.morphWinStreak)) || 0;
+    if (buildWinStreak >= 2) {
+      buildHead.appendChild(el('span', { class: 'mp-streak-badge', 'data-win-streak-badge': String(buildWinStreak), text: '\u2726 ' + buildWinStreak + ' in a row' }));
+    }
+    var buildAffixDrawer = null;
+    if (!isCheck) {
+      var bAffOpen = false;
+      var bAffBtn = el('button', {
+        type: 'button',
+        class: 'mp-strat-btn',
+        'data-morph-affix-key-btn': '',
+        'aria-pressed': 'false',
+        text: 'Affix Key',
+        on: {
+          click: function () {
+            bAffOpen = !bAffOpen;
+            bAffBtn.setAttribute('aria-pressed', bAffOpen ? 'true' : 'false');
+            if (buildAffixDrawer) buildAffixDrawer.hidden = !bAffOpen;
+            if (bAffOpen && typeof ctx.support === 'function') ctx.support('affix_key');
+          },
+        },
+      });
+      buildHead.appendChild(bAffBtn);
+      buildAffixDrawer = el('div', { class: 'mp-strat-drawer', 'data-morph-affix-key-drawer': '', role: 'region', 'aria-label': 'Word building order and affix key', hidden: true }, [
+        el('p', { class: 'mp-strat-title', text: 'Word-Building Order: [Prefix] + [Root / Base] + [Suffix] (Practice Only)' }),
+        el('ul', { class: 'mp-strat-list' }, [
+          el('li', { text: '1) Pick the core ROOT/BASE first (carries the main meaning).' }),
+          el('li', { text: '2) Place any PREFIX in front to shift direction, negation, or time (re-, contra-, sub-, inter-, pre-).' }),
+          el('li', { text: '3) Place any SUFFIX at the end to match the part of speech (-tion/-ment noun, -able/-ive adjective, -ize verb).' }),
+        ]),
+      ]);
+    }
+    wrap.appendChild(buildHead);
+    if (buildAffixDrawer) wrap.appendChild(buildAffixDrawer);
     wrap.appendChild(el('p', {
       class: 'mp-prompt',
       text: item.prompt || ('Tap word parts in order to build the word that means: ' + (item.meaning || '')),
@@ -1008,17 +1383,66 @@
     }
 
     var slot = el('div', { class: 'mp-slot', 'aria-live': 'polite', 'data-morph-slot': '' });
+    var joinClue = !isCheck ? el('p', { class: 'mp-join-clue', 'data-morph-join-clue': '', hidden: true }) : null;
+    var blendAudioBtn = !isCheck ? el('button', {
+      type: 'button',
+      class: 'mp-strat-btn',
+      'data-morph-blend-audio': '',
+      disabled: true,
+      text: '\u25B6 Hear Parts \u2192 Word',
+      on: {
+        click: function () {
+          if (!picked.length) return;
+          if (typeof ctx.support === 'function') ctx.support('blend_audio');
+          var pieces = picked.map(function (i) { return String(tiles[i].text || '').trim(); }).filter(Boolean);
+          var joinedText = pieces.join('');
+          if (typeof ctx.deviceVoice === 'function') {
+            var v = ctx.deviceVoice('en-US');
+            if (v && typeof v.speak === 'function') v.speak(pieces.join(', ') + '. ' + joinedText);
+          }
+          if (typeof ctx.announce === 'function') ctx.announce('Blending parts: ' + pieces.join(' plus ') + ' makes ' + joinedText + '.');
+        },
+      },
+    }) : null;
+    function detectSeamHint(pieceList) {
+      if (!Array.isArray(pieceList) || pieceList.length < 2) return '';
+      for (var si = 0; si < pieceList.length - 1; si++) {
+        var a = String(pieceList[si] || '').toLowerCase();
+        var b = String(pieceList[si + 1] || '').toLowerCase();
+        if (!a || !b) continue;
+        if (/e$/.test(a) && /^[aeiouy]/.test(b)) return 'Spelling seam tip: silent-e + vowel suffix ("' + a + '" + "' + b + '") often drops the silent e.';
+        if (/[^aeiou]y$/.test(a) && !/^i/.test(b)) return 'Spelling seam tip: consonant + y ("' + a + '" + "' + b + '") often shifts y to i.';
+        if (a.charAt(a.length - 1) === b.charAt(0) && /[bcdfghjklmnpqrstvwxyz]/.test(b.charAt(0))) {
+          return 'Spelling seam tip: watch doubled consonant seam ("' + a + ' | ' + b + '") — assimilated prefixes keep both letters.';
+        }
+      }
+      return '';
+    }
     function paintSlot() {
       slot.textContent = '';
       if (!picked.length) {
         slot.appendChild(el('span', { class: 'mp-sub', text: 'Tap word-part tiles below to build the word…' }));
+        if (blendAudioBtn) blendAudioBtn.disabled = true;
+        if (joinClue) { joinClue.hidden = true; joinClue.textContent = ''; }
         return;
       }
-      var joined = picked.map(function (i) { return tiles[i].text; }).join('');
-      slot.appendChild(el('span', { text: picked.map(function (i) { return tiles[i].text; }).join(' + ') + '  \u2192  ' + joined }));
+      var pieceTexts = picked.map(function (i) { return tiles[i].text; });
+      var joined = pieceTexts.join('');
+      slot.appendChild(el('span', { text: pieceTexts.join(' + ') + '  \u2192  ' + joined }));
+      if (blendAudioBtn) blendAudioBtn.disabled = false;
+      if (joinClue) {
+        var seam = detectSeamHint(pieceTexts);
+        joinClue.textContent = seam;
+        joinClue.hidden = !seam;
+      }
     }
     paintSlot();
-    wrap.appendChild(slot);
+    if (blendAudioBtn) {
+      wrap.appendChild(el('div', { class: 'mp-blend-row' }, [slot, blendAudioBtn]));
+      if (joinClue) wrap.appendChild(joinClue);
+    } else {
+      wrap.appendChild(slot);
+    }
 
     var tray = el('div', { class: 'mp-tray', role: 'group', 'aria-label': 'Word part tiles' });
     tiles.forEach(function (t, idx) {
@@ -1115,6 +1539,10 @@
             locked = true;
             lockAll();
             showRule(true);
+            if (buildTransferActive && ctx.sessionCache) {
+              ctx.sessionCache.morphTransferPending = false;
+              if (typeof ctx.support === 'function') ctx.support('rescue_transfer_pass');
+            }
             recordMorphStreak(true);
           } else if (outcome === 'retry') {
             ctx.support('hint');
@@ -1207,6 +1635,42 @@
               revealBox.appendChild(ch);
             }
             if (ra.ruleTip) revealBox.appendChild(el('p', { class: 'mp-rule-body', text: ra.ruleTip }));
+            if (ra.guidedCheck && Array.isArray(ra.guidedCheck.choices) && ra.guidedCheck.choices.length >= 2) {
+              var gc = ra.guidedCheck;
+              var gcDone = false;
+              var gcBox = el('div', { class: 'mp-rescue-check', 'data-morph-rescue-guided': '' });
+              gcBox.appendChild(el('p', { class: 'mp-rescue-check-q', text: 'Stage 2 Guided Check (Not Scored): ' + (gc.prompt || ('Which meaning matches "' + ra.word + '"?')) }));
+              var gcBtns = [];
+              gc.choices.slice(0, 2).forEach(function (optTxt, oi) {
+                var gb = el('button', {
+                  type: 'button',
+                  class: 'mp-choice',
+                  'data-morph-rescue-opt': String(oi),
+                  on: {
+                    click: function () {
+                      if (gcDone) return;
+                      if (oi === (Number(gc.answerIndex) || 0)) {
+                        gcDone = true;
+                        gcBtns.forEach(function (btnEl, bi) { btnEl.disabled = true; if (bi === oi) btnEl.className = 'mp-choice is-right'; });
+                        if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
+                        statusEl.textContent = 'Guided check mastered! Press Resume practice to try a fresh word.';
+                        if (sc) sc.morphTransferPending = true;
+                      } else {
+                        gb.className = 'mp-choice is-tried';
+                        gb.setAttribute('aria-disabled', 'true');
+                        statusEl.textContent = 'Look at the peeled word-part chips above and try the other option.';
+                      }
+                    },
+                  },
+                }, [
+                  el('span', { class: 'mp-choice-key', 'aria-hidden': 'true', text: String(oi + 1) }),
+                  el('span', { text: String(optTxt) }),
+                ]);
+                gcBtns.push(gb);
+                gcBox.appendChild(gb);
+              });
+              revealBox.appendChild(gcBox);
+            }
             peelBtn.className = 'mp-rescue-btn';
             resumeBtn.disabled = false;
             resumeBtn.className = 'mp-rescue-btn primary';
@@ -1222,7 +1686,8 @@
       if (!stepDownOn) return;
       var sc = ctx.sessionCache && typeof ctx.sessionCache === 'object' ? ctx.sessionCache : null;
       if (!sc) return;
-      if (wasCorrect) { sc.morphMissStreak = 0; return; }
+      if (wasCorrect) { sc.morphMissStreak = 0; sc.morphWinStreak = (Number(sc.morphWinStreak) || 0) + 1; return; }
+      sc.morphWinStreak = 0;
       sc.morphMissStreak = (Number(sc.morphMissStreak) || 0) + 1;
       if (sc.morphMissStreak >= 2 && sc.morphMissStreak % 2 === 0) showMorphRescue(sc);
     }
@@ -1277,9 +1742,43 @@
     var locked = false;
 
     var wrap = el('div', { class: 'mp-wrap', 'data-morph-sort': '' });
-    wrap.appendChild(el('div', { class: 'mp-head-row' }, [
+    var sortTransferActive = !isCheck && !!(ctx.sessionCache && ctx.sessionCache.morphTransferPending);
+    var sortHead = el('div', { class: 'mp-head-row' }, [
       el('span', { class: 'mp-badge', text: item.patternLabel || 'Pattern Sort' }),
-    ]));
+    ]);
+    if (sortTransferActive) {
+      sortHead.appendChild(el('span', { class: 'mp-transfer-banner', 'data-transfer-check-badge': '', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+    }
+    var sortKeyDrawer = null;
+    if (!isCheck) {
+      var sortKeyOpen = false;
+      var sortKeyBtn = el('button', {
+        type: 'button',
+        class: 'mp-strat-btn',
+        'data-morph-sort-key-btn': '',
+        'aria-pressed': 'false',
+        text: '6 Syllable Types Key',
+        on: {
+          click: function () {
+            sortKeyOpen = !sortKeyOpen;
+            sortKeyBtn.setAttribute('aria-pressed', sortKeyOpen ? 'true' : 'false');
+            if (sortKeyDrawer) sortKeyDrawer.hidden = !sortKeyOpen;
+            if (sortKeyOpen && typeof ctx.support === 'function') ctx.support('syllable_strategy');
+          },
+        },
+      });
+      sortHead.appendChild(sortKeyBtn);
+      sortKeyDrawer = el('div', { class: 'mp-strat-drawer', 'data-morph-sort-key-drawer': '', role: 'region', 'aria-label': 'Six syllable types quick key', hidden: true }, [
+        el('p', { class: 'mp-strat-title', text: 'Six Syllable Types & Division Quick Key (Practice Only)' }),
+        el('ul', { class: 'mp-strat-list' }, [
+          el('li', { text: 'CL (Closed): ends in consonant -> short vowel (sub, dict, struct) \u00b7 OP (Open): ends in single vowel -> long vowel (pre, re, bi)' }),
+          el('li', { text: 'VCe (Silent-E): vowel-consonant-e -> long vowel (vene, scribe) \u00b7 VT (Vowel Team): 2 vowels team for 1 sound (lead, bio, aud)' }),
+          el('li', { text: 'VR (R-Controlled): vowel + r shifts sound (form, port, therm) \u00b7 C-le: final consonant + le (ble, ple, tle)' }),
+        ]),
+      ]);
+    }
+    wrap.appendChild(sortHead);
+    if (sortKeyDrawer) wrap.appendChild(sortKeyDrawer);
     wrap.appendChild(el('p', {
       class: 'mp-prompt',
       text: item.prompt || 'Assign each multisyllabic word to its matching pattern group.',
@@ -1363,6 +1862,10 @@
             lockAll();
             rows.forEach(function (r) { r.row.className = 'mp-sort-row is-right'; });
             showRule(true);
+            if (sortTransferActive && ctx.sessionCache) {
+              ctx.sessionCache.morphTransferPending = false;
+              if (typeof ctx.support === 'function') ctx.support('rescue_transfer_pass');
+            }
             recordMorphStreak(true);
           } else if (outcome === 'retry') {
             ctx.support('hint');
@@ -1459,6 +1962,42 @@
               revealBox.appendChild(ch);
             }
             if (ra.ruleTip) revealBox.appendChild(el('p', { class: 'mp-rule-body', text: ra.ruleTip }));
+            if (ra.guidedCheck && Array.isArray(ra.guidedCheck.choices) && ra.guidedCheck.choices.length >= 2) {
+              var gc = ra.guidedCheck;
+              var gcDone = false;
+              var gcBox = el('div', { class: 'mp-rescue-check', 'data-morph-rescue-guided': '' });
+              gcBox.appendChild(el('p', { class: 'mp-rescue-check-q', text: 'Stage 2 Guided Check (Not Scored): ' + (gc.prompt || ('Which meaning matches "' + ra.word + '"?')) }));
+              var gcBtns = [];
+              gc.choices.slice(0, 2).forEach(function (optTxt, oi) {
+                var gb = el('button', {
+                  type: 'button',
+                  class: 'mp-choice',
+                  'data-morph-rescue-opt': String(oi),
+                  on: {
+                    click: function () {
+                      if (gcDone) return;
+                      if (oi === (Number(gc.answerIndex) || 0)) {
+                        gcDone = true;
+                        gcBtns.forEach(function (btnEl, bi) { btnEl.disabled = true; if (bi === oi) btnEl.className = 'mp-choice is-right'; });
+                        if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
+                        statusEl.textContent = 'Guided check mastered! Press Resume practice to try a fresh word.';
+                        if (sc) sc.morphTransferPending = true;
+                      } else {
+                        gb.className = 'mp-choice is-tried';
+                        gb.setAttribute('aria-disabled', 'true');
+                        statusEl.textContent = 'Look at the peeled word-part chips above and try the other option.';
+                      }
+                    },
+                  },
+                }, [
+                  el('span', { class: 'mp-choice-key', 'aria-hidden': 'true', text: String(oi + 1) }),
+                  el('span', { text: String(optTxt) }),
+                ]);
+                gcBtns.push(gb);
+                gcBox.appendChild(gb);
+              });
+              revealBox.appendChild(gcBox);
+            }
             peelBtn.className = 'mp-rescue-btn';
             resumeBtn.disabled = false;
             resumeBtn.className = 'mp-rescue-btn primary';
@@ -1474,7 +2013,8 @@
       if (!stepDownOn) return;
       var sc = ctx.sessionCache && typeof ctx.sessionCache === 'object' ? ctx.sessionCache : null;
       if (!sc) return;
-      if (wasCorrect) { sc.morphMissStreak = 0; return; }
+      if (wasCorrect) { sc.morphMissStreak = 0; sc.morphWinStreak = (Number(sc.morphWinStreak) || 0) + 1; return; }
+      sc.morphWinStreak = 0;
       sc.morphMissStreak = (Number(sc.morphMissStreak) || 0) + 1;
       if (sc.morphMissStreak >= 2 && sc.morphMissStreak % 2 === 0) showMorphRescue(sc);
     }
@@ -1516,6 +2056,424 @@
     return String(response || '').trim().toLowerCase() === String(answer || '').trim().toLowerCase();
   }
 
+  // ---------------------------------------------------------------------------
+  // Adapter 5: morph_context (Contextual Sentence-Cloze Transfer — Practice & Check)
+  // ---------------------------------------------------------------------------
+  function renderMorphContext(item, ctx) {
+    var el = ctx.el;
+    var isCheck = !!ctx.check;
+    var word = String(item.word || '').trim();
+    var expected = String(item.target || word).trim();
+    var choices = Array.isArray(item.choices) ? item.choices : [];
+    var parts = Array.isArray(item.parts) ? item.parts : [];
+    var sentenceBlank = String(item.sentenceBlank || ('Choose the best academic word to complete the sentence: ________.'));
+    var letters = 'ABCDEFGH';
+    var tried = Object.create(null);
+    var buttons = [];
+    var locked = false;
+
+    var wrap = el('div', { class: 'mp-wrap', 'data-morph-context': '' });
+    var headRow = el('div', { class: 'mp-head-row' }, [
+      el('span', { class: 'mp-badge', text: item.patternLabel || 'Context Sentence Transfer' }),
+    ]);
+    var transferActive = !isCheck && !!(ctx.sessionCache && ctx.sessionCache.morphTransferPending);
+    if (transferActive) {
+      headRow.appendChild(el('span', { class: 'mp-transfer-banner', 'data-transfer-check-badge': '', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+    }
+    var mWinStreak = (!isCheck && ctx.sessionCache && Number(ctx.sessionCache.morphWinStreak)) || 0;
+    if (mWinStreak >= 2) {
+      headRow.appendChild(el('span', { class: 'mp-streak-badge', 'data-win-streak-badge': String(mWinStreak), text: '\u2726 ' + mWinStreak + ' in a row' }));
+    }
+
+    var ctxStratDrawer = null;
+    if (!isCheck) {
+      var ctxStratOpen = false;
+      var ctxStratBtn = el('button', {
+        type: 'button',
+        class: 'mp-strat-btn',
+        'data-morph-strategy-toggle': '',
+        'aria-pressed': 'false',
+        text: 'Word-Parts Strategy',
+        on: {
+          click: function () {
+            ctxStratOpen = !ctxStratOpen;
+            ctxStratBtn.setAttribute('aria-pressed', ctxStratOpen ? 'true' : 'false');
+            if (ctxStratDrawer) ctxStratDrawer.hidden = !ctxStratOpen;
+            if (ctxStratOpen && typeof ctx.support === 'function') ctx.support('syllable_strategy');
+          },
+        },
+      });
+      headRow.appendChild(ctxStratBtn);
+      ctxStratDrawer = el('div', { class: 'mp-strat-drawer', 'data-morph-strategy-drawer': '', role: 'region', 'aria-label': 'Context and morpheme strategy guide', hidden: true }, [
+        el('p', { class: 'mp-strat-title', text: 'Context + Word-Parts Routine (Practice Only)' }),
+        el('ol', { class: 'mp-strat-list' }, [
+          el('li', { text: 'Read the whole sentence first and decide what part of speech fits the blank (verb, noun, or adjective).' }),
+          el('li', { text: 'Peel prefixes (contra-, sub-, inter-) and suffixes (-tion, -able, -ive) on each choice to check its meaning.' }),
+          el('li', { text: 'Plug your choice back into the sentence to verify both meaning and grammar.' }),
+        ]),
+      ]);
+    }
+
+    if (ctx.deviceVoice) {
+      headRow.appendChild(el('button', {
+        type: 'button',
+        class: 'mp-hear-btn',
+        'data-morph-context-hear': '',
+        text: '\u25B6 Hear sentence',
+        on: {
+          click: function () {
+            if (typeof ctx.support === 'function') ctx.support('readAloud');
+            var v = ctx.deviceVoice('en-US');
+            if (v && typeof v.speak === 'function') v.speak(sentenceBlank.replace(/_{3,}/g, 'blank'));
+          },
+        },
+      }));
+    }
+    var sprintTimer = null;
+    if (!isCheck && item.fluencySprint) {
+      var spCache = ctx.sessionCache && typeof ctx.sessionCache === 'object' ? ctx.sessionCache : {};
+      var spPaused = !!spCache.morphSprintPaused;
+      var spSec = Number(spCache.morphSprintS) || 0;
+      var fmtSp = function (s) { var m = Math.floor(s / 60); var r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; };
+      var spReadout = el('span', { 'data-morph-sprint-time': '', text: 'Personal pace: ' + fmtSp(spSec) });
+      var spBtn = el('button', {
+        type: 'button',
+        class: 'mp-sprint-btn',
+        'data-morph-sprint-toggle': '',
+        'aria-pressed': spPaused ? 'true' : 'false',
+        text: spPaused ? 'Resume pace' : 'Pause pace',
+        on: {
+          click: function () {
+            spPaused = !spPaused;
+            spCache.morphSprintPaused = spPaused;
+            spBtn.setAttribute('aria-pressed', spPaused ? 'true' : 'false');
+            spBtn.textContent = spPaused ? 'Resume pace' : 'Pause pace';
+          },
+        },
+      });
+      headRow.appendChild(el('div', { class: 'mp-sprint-bar', 'data-morph-sprint': '', role: 'status', 'aria-live': 'off' }, [spReadout, spBtn]));
+      var spWin = ctx.root && ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView;
+      if (spWin && typeof spWin.setInterval === 'function') {
+        sprintTimer = spWin.setInterval(function () {
+          if (spPaused || locked) return;
+          spSec += 1;
+          spCache.morphSprintS = spSec;
+          spReadout.textContent = 'Personal pace: ' + fmtSp(spSec);
+        }, 1000);
+      }
+    }
+    wrap.appendChild(headRow);
+    if (ctxStratDrawer) wrap.appendChild(ctxStratDrawer);
+
+    wrap.appendChild(el('p', {
+      class: 'mp-prompt',
+      text: item.prompt || 'Use context clues and word parts to choose the exact academic word that completes the sentence.',
+    }));
+
+    var sentEl = el('p', { class: 'mp-sentence', 'data-morph-context-sentence': '' });
+    var doc = ctx.root && ctx.root.ownerDocument;
+    var pieces = sentenceBlank.split(/(_{3,})/);
+    for (var pi = 0; pi < pieces.length; pi++) {
+      if (/^_{3,}$/.test(pieces[pi])) {
+        sentEl.appendChild(el('span', { class: 'mp-cloze-blank', 'aria-label': 'blank', text: '________' }));
+      } else if (pieces[pi]) {
+        if (doc) sentEl.appendChild(doc.createTextNode(pieces[pi]));
+        else sentEl.appendChild(el('span', { text: pieces[pi] }));
+      }
+    }
+    wrap.appendChild(sentEl);
+
+    var scaffoldSlot = el('div', { 'data-mp-scaffold': '', hidden: true });
+    wrap.appendChild(scaffoldSlot);
+
+    function showContextScaffold(showFullRule) {
+      scaffoldSlot.textContent = '';
+      scaffoldSlot.hidden = false;
+      var card = el('div', { class: 'mp-rule-card', role: 'status' });
+      card.appendChild(el('p', { class: 'mp-rule-title', text: showFullRule ? 'Word Parts & Context Breakdown' : 'Word-Part Clue (Try Again)' }));
+      if (!showFullRule) {
+        var clueText = parts.length
+          ? ('Look for the choice built from: ' + parts.map(function (p) { return p.role + ' meaning "' + (p.meaning || p.text) + '"'; }).join(' + ') + '.')
+          : ('Look for the word that means: ' + (item.meaning || 'check sentence context') + '.');
+        card.appendChild(el('p', { class: 'mp-rule-body', text: clueText }));
+      } else {
+        if (parts.length) {
+          var chips = el('div', { class: 'mp-chips' });
+          parts.forEach(function (p) {
+            var role = String(p.role || 'root').toLowerCase();
+            var cls = role === 'prefix' ? 'mp-chip-prefix' : role === 'suffix' ? 'mp-chip-suffix' : role === 'syllable' ? 'mp-chip-syllable' : 'mp-chip-root';
+            chips.appendChild(el('div', { class: 'mp-chip ' + cls }, [
+              el('span', { class: 'mp-chip-role', text: role }),
+              el('span', { class: 'mp-chip-text', text: p.text }),
+              el('span', { class: 'mp-chip-mean', text: p.meaning || '' }),
+            ]));
+          });
+          card.appendChild(chips);
+        }
+        if (item.meaning) card.appendChild(el('p', { class: 'mp-rule-body', text: expected + ': ' + item.meaning }));
+        if (Array.isArray(item.syllableTypes) && item.syllableTypes.length && !isCheck) {
+          var stRowP = el('div', { class: 'mp-syl-types', 'data-syllable-types': '', 'aria-label': 'Syllables and six syllable types breakdown' });
+          stRowP.appendChild(el('span', { class: 'mp-sub', text: 'Syllables:' }));
+          item.syllableTypes.forEach(function (st) {
+            stRowP.appendChild(el('span', { class: 'mp-syl-badge', title: st.rule || st.label }, [
+              el('span', { text: st.text }),
+              el('span', { class: 'mp-syl-code', text: st.code + ' \u00b7 ' + st.label }),
+            ]));
+          });
+          card.appendChild(stRowP);
+        }
+        if (item.ruleTip) card.appendChild(el('p', { class: 'mp-rule-body', text: item.ruleTip }));
+        if (!isCheck && item.cognateBridge && item.cognateBridge.root) {
+          var cbc = item.cognateBridge;
+          if (typeof ctx.support === 'function') ctx.support('cognate_bridge');
+          card.appendChild(el('div', { class: 'mp-cognate', 'data-cognate-bridge': cbc.root }, [
+            el('span', { class: 'mp-cognate-tag', text: 'Cognate Bridge' }),
+            'Root "' + cbc.root + '" (' + (cbc.meaning || '') + ') \u00b7 Espa\u00f1ol: ' + cbc.es + ' \u00b7 Fran\u00e7ais: ' + cbc.fr,
+          ]));
+        }
+      }
+      scaffoldSlot.appendChild(card);
+    }
+
+    var rescueSlot = el('div', { 'data-mp-rescue-slot': '', hidden: true });
+    var stepDownOn = !isCheck && item.adaptiveStepDown !== false;
+    function showMorphRescue(sc) {
+      if (!stepDownOn) return;
+      if (typeof ctx.support === 'function') ctx.support('step_down_rescue');
+      var ra = item.rescueAnchor && typeof item.rescueAnchor === 'object' ? item.rescueAnchor : {
+        word: 'submit',
+        syllables: ['sub', 'mit'],
+        parts: [{ text: 'sub', role: 'prefix', meaning: 'under / below' }, { text: 'mit', role: 'root', meaning: 'send' }],
+        ruleTip: 'Split VCCV between b and m (sub-mit): prefix sub- (under) + root mit (send).',
+      };
+      var rParts = Array.isArray(ra.parts) ? ra.parts : [];
+      var rSyls = Array.isArray(ra.syllables) ? ra.syllables : [];
+      var peeled = false;
+      var resumed = false;
+      rescueSlot.textContent = '';
+      rescueSlot.hidden = false;
+      var card = el('div', { class: 'mp-rescue', 'data-morph-rescue': '', role: 'region', 'aria-label': 'Syllable and Morpheme Rescue Card' });
+      card.appendChild(el('div', { class: 'mp-head-row' }, [
+        el('span', { class: 'mp-rescue-badge', text: 'Bridge Step-Down Rescue \u00b7 Syllable & Morpheme Reset' }),
+      ]));
+      card.appendChild(el('p', { class: 'mp-sub', text: 'Let us reset with one Zone 1 Bridge anchor word before moving on:' }));
+      card.appendChild(el('div', { class: 'mp-word-hero' }, [
+        el('span', { class: 'mp-sub', text: 'Bridge anchor:' }),
+        el('span', { class: 'mp-rescue-word', 'data-morph-rescue-word': '', text: String(ra.word || 'submit') }),
+      ]));
+      var revealBox = el('div', { 'data-morph-rescue-reveal': '', hidden: true });
+      var statusEl = el('p', { class: 'mp-rescue-status', role: 'status', 'aria-live': 'polite', text: '' });
+      var resumeBtn = el('button', {
+        type: 'button',
+        class: 'mp-rescue-btn',
+        'data-morph-rescue-resume': '',
+        disabled: true,
+        text: 'Resume practice',
+        on: {
+          click: function () {
+            if (!peeled || resumed) return;
+            resumed = true;
+            if (sc) sc.morphMissStreak = 0;
+            peelBtn.disabled = true;
+            resumeBtn.disabled = true;
+            card.setAttribute('data-rescue-done', 'true');
+            statusEl.textContent = 'Bridge anchor reset complete. Continue to the next word.';
+            if (typeof ctx.announce === 'function') ctx.announce(statusEl.textContent);
+          },
+        },
+      });
+      var peelBtn = el('button', {
+        type: 'button',
+        class: 'mp-rescue-btn primary',
+        'data-morph-rescue-peel': '',
+        text: 'Peel Bridge Word',
+        on: {
+          click: function () {
+            if (resumed) return;
+            peeled = true;
+            revealBox.textContent = '';
+            revealBox.hidden = false;
+            if (rSyls.length) revealBox.appendChild(el('p', { class: 'mp-rescue-syl', text: 'Syllables: ' + rSyls.join(' \u00b7 ') }));
+            if (rParts.length) {
+              var ch = el('div', { class: 'mp-chips' });
+              rParts.forEach(function (p) {
+                var role = String(p.role || 'root').toLowerCase();
+                var cls = role === 'prefix' ? 'mp-chip-prefix' : role === 'suffix' ? 'mp-chip-suffix' : role === 'syllable' ? 'mp-chip-syllable' : 'mp-chip-root';
+                ch.appendChild(el('div', { class: 'mp-chip ' + cls }, [
+                  el('span', { class: 'mp-chip-role', text: role }),
+                  el('span', { class: 'mp-chip-text', text: p.text }),
+                  el('span', { class: 'mp-chip-mean', text: p.meaning || '' }),
+                ]));
+              });
+              revealBox.appendChild(ch);
+            }
+            if (ra.ruleTip) revealBox.appendChild(el('p', { class: 'mp-rule-body', text: ra.ruleTip }));
+            if (ra.guidedCheck && Array.isArray(ra.guidedCheck.choices) && ra.guidedCheck.choices.length >= 2) {
+              var gc = ra.guidedCheck;
+              var gcDone = false;
+              var gcBox = el('div', { class: 'mp-rescue-check', 'data-morph-rescue-guided': '' });
+              gcBox.appendChild(el('p', { class: 'mp-rescue-check-q', text: 'Stage 2 Guided Check (Not Scored): ' + (gc.prompt || ('Which meaning matches "' + ra.word + '"?')) }));
+              var gcBtns = [];
+              gc.choices.slice(0, 2).forEach(function (optTxt, oi) {
+                var gb = el('button', {
+                  type: 'button',
+                  class: 'mp-choice',
+                  'data-morph-rescue-opt': String(oi),
+                  on: {
+                    click: function () {
+                      if (gcDone) return;
+                      if (oi === (Number(gc.answerIndex) || 0)) {
+                        gcDone = true;
+                        gcBtns.forEach(function (btnEl, bi) { btnEl.disabled = true; if (bi === oi) btnEl.className = 'mp-choice is-right'; });
+                        if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
+                        statusEl.textContent = 'Guided check mastered! Press Resume practice to try a fresh word.';
+                        if (sc) sc.morphTransferPending = true;
+                      } else {
+                        gb.className = 'mp-choice is-tried';
+                        gb.setAttribute('aria-disabled', 'true');
+                        statusEl.textContent = 'Look at the peeled word-part chips above and try the other option.';
+                      }
+                    },
+                  },
+                }, [
+                  el('span', { class: 'mp-choice-key', 'aria-hidden': 'true', text: String(oi + 1) }),
+                  el('span', { text: String(optTxt) }),
+                ]);
+                gcBtns.push(gb);
+                gcBox.appendChild(gb);
+              });
+              revealBox.appendChild(gcBox);
+            }
+            peelBtn.className = 'mp-rescue-btn';
+            resumeBtn.disabled = false;
+            resumeBtn.className = 'mp-rescue-btn primary';
+          },
+        },
+      });
+      card.appendChild(revealBox);
+      card.appendChild(el('div', { class: 'mp-actions' }, [peelBtn, resumeBtn]));
+      card.appendChild(statusEl);
+      rescueSlot.appendChild(card);
+    }
+    function recordMorphStreak(wasCorrect) {
+      if (!stepDownOn) return;
+      var sc = ctx.sessionCache && typeof ctx.sessionCache === 'object' ? ctx.sessionCache : null;
+      if (!sc) return;
+      if (wasCorrect) { sc.morphMissStreak = 0; sc.morphWinStreak = (Number(sc.morphWinStreak) || 0) + 1; return; }
+      sc.morphWinStreak = 0;
+      sc.morphMissStreak = (Number(sc.morphMissStreak) || 0) + 1;
+      if (sc.morphMissStreak >= 2 && sc.morphMissStreak % 2 === 0) showMorphRescue(sc);
+    }
+
+    var list = el('div', { class: 'mp-choices', role: 'group', 'aria-label': 'Word choices to complete the sentence' });
+    choices.forEach(function (choiceWord, idx) {
+      var btn = el('button', {
+        type: 'button',
+        class: 'mp-choice',
+        'data-morph-context-choice': String(idx),
+        on: {
+          click: function () {
+            if (locked || ctx.isDone() || tried[idx]) return;
+            var picked = String(choiceWord || '').trim();
+            if (isCheck) {
+              locked = true;
+              buttons.forEach(function (b, bi) {
+                b.disabled = true;
+                if (bi === idx) b.setAttribute('aria-pressed', 'true');
+              });
+              ctx.answer(picked);
+              return;
+            }
+            var ok = picked.toLowerCase() === expected.toLowerCase();
+            var outcome = ctx.answer(picked, ok, {
+              correctText: 'Exact fit! "' + expected + '" completes the sentence accurately.',
+              retryText: 'Check the word-part meaning clue below and try another choice.',
+              missedText: 'The target word is "' + expected + '". Review its parts below.',
+            });
+            if (outcome === 'correct') {
+              locked = true;
+              buttons.forEach(function (b, bi) {
+                b.disabled = true;
+                if (bi === idx) b.className = 'mp-choice is-right';
+              });
+              var blankSpan = sentEl.querySelector('.mp-cloze-blank');
+              if (blankSpan) blankSpan.textContent = expected;
+              showContextScaffold(true);
+              if (transferActive && ctx.sessionCache) {
+                ctx.sessionCache.morphTransferPending = false;
+                if (typeof ctx.support === 'function') ctx.support('rescue_transfer_pass');
+              }
+              recordMorphStreak(true);
+            } else if (outcome === 'retry') {
+              tried[idx] = true;
+              btn.className = 'mp-choice is-tried';
+              btn.setAttribute('aria-disabled', 'true');
+              ctx.support('hint');
+              showContextScaffold(false);
+            } else if (outcome === 'missed') {
+              locked = true;
+              ctx.support('rule_card_used');
+              buttons.forEach(function (b, bi) {
+                b.disabled = true;
+                if (String(choices[bi] || '').trim().toLowerCase() === expected.toLowerCase()) b.className = 'mp-choice is-right';
+                else if (bi === idx) b.className = 'mp-choice is-wrong';
+              });
+              var blankSpan2 = sentEl.querySelector('.mp-cloze-blank');
+              if (blankSpan2) blankSpan2.textContent = expected;
+              showContextScaffold(true);
+              recordMorphStreak(false);
+            }
+          },
+        },
+      }, [
+        el('span', { class: 'mp-choice-key', 'aria-hidden': 'true', text: letters.charAt(idx) || String(idx + 1) }),
+        el('span', { text: String(choiceWord) }),
+      ]);
+      buttons.push(btn);
+      list.appendChild(btn);
+    });
+
+    wrap.appendChild(list);
+    wrap.appendChild(rescueSlot);
+    ctx.root.appendChild(wrap);
+
+    function stopSprint() {
+      if (sprintTimer) {
+        try {
+          var w = ctx.root && ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView;
+          if (w && typeof w.clearInterval === 'function') w.clearInterval(sprintTimer);
+        } catch (_) {}
+        sprintTimer = null;
+      }
+    }
+
+    return {
+      stop: function (lock) { stopSprint(); if (lock !== false) { locked = true; buttons.forEach(function (b) { b.disabled = true; }); } },
+      reveal: function () { stopSprint(); locked = true; buttons.forEach(function (b) { b.disabled = true; }); if (!isCheck) showContextScaffold(true); },
+    };
+  }
+
+  function prepareMorphContextCheck(raw) {
+    var target = String(raw && (raw.target || raw.answer || raw.word) || '').trim();
+    var choices = Array.isArray(raw && raw.choices) ? raw.choices.slice(0, 6) : [];
+    var sentenceBlank = String(raw && raw.sentenceBlank || '').trim();
+    if (!target || choices.length < 2 || !sentenceBlank) return { missing: ['target', 'choices', 'sentenceBlank'] };
+    return {
+      item: {
+        word: raw.word || target,
+        patternLabel: raw.patternLabel || 'Context Sentence Transfer',
+        prompt: raw.prompt || '',
+        sentenceBlank: sentenceBlank,
+        choices: choices,
+        answer: target,
+      },
+    };
+  }
+
+  function scoreMorphContext(response, answer) {
+    return String(response || '').trim().toLowerCase() === String(answer || '').trim().toLowerCase();
+  }
+
   var ADAPTERS = {
     morph_model: {
       title: 'Rule & Worked Model',
@@ -1544,6 +2502,13 @@
       render: renderMorphBuild,
       prepare: prepareMorphBuildCheck,
       score: scoreMorphBuild,
+    },
+    morph_context: {
+      title: 'Context Sentence Transfer',
+      labels: { morph_context_title: 'Context Sentence Transfer' },
+      render: renderMorphContext,
+      prepare: prepareMorphContextCheck,
+      score: scoreMorphContext,
     },
     morph_syllable_sort: {
       title: 'Pattern & Affix Sort',
@@ -1658,7 +2623,7 @@
     var isCheck = opts.mode === 'probe' || opts.mode === 'check';
     var activities = Array.isArray(opts.activities) && opts.activities.length
       ? opts.activities.filter(function (a) { return ACTIVITY_IDS.indexOf(a) >= 0; })
-      : ['morph_peel', 'morph_meaning', 'morph_build', 'morph_syllable_sort'];
+      : ['morph_peel', 'morph_meaning', 'morph_build', 'morph_context', 'morph_syllable_sort'];
     if (!activities.length) activities = ['morph_peel', 'morph_meaning'];
 
     var audioMap = opts.audioClips && typeof opts.audioClips === 'object' ? opts.audioClips : {};
@@ -1686,7 +2651,22 @@
       }];
     }
     var rescueCursor = 0;
+    var wantSprint = !isCheck && !!opts.fluencySprint;
+    function cloneSyllableTypes(wRec) {
+      if (isCheck || !bank || typeof bank.analyzeWordSyllables !== 'function') return undefined;
+      var list = bank.analyzeWordSyllables(wRec);
+      return Array.isArray(list) && list.length
+        ? list.map(function (st) { return { text: String(st.text), code: String(st.code), label: String(st.label), rule: String(st.rule || '') }; })
+        : undefined;
+    }
+    function cloneCognate(wRec) {
+      if (isCheck || !bank || typeof bank.getCognateBridge !== 'function') return undefined;
+      var rawC = bank.getCognateBridge(wRec);
+      if (!rawC || !rawC.root) return undefined;
+      return { root: String(rawC.root), meaning: String(rawC.meaning || ''), es: String(rawC.es || ''), fr: String(rawC.fr || ''), pt: String(rawC.pt || '') };
+    }
     function attachMorphRescue(itObj) {
+      if (wantSprint) itObj.fluencySprint = true;
       if (!wantStepDown) {
         itObj.adaptiveStepDown = false;
         return itObj;
@@ -1694,11 +2674,18 @@
       var bw = bridgeAnchors[rescueCursor % bridgeAnchors.length];
       rescueCursor += 1;
       itObj.adaptiveStepDown = true;
+      var rightDef = (bw.meaning && String(bw.meaning).trim()) || (bw.parts && bw.parts.map(function (p) { return p.meaning || p.text; }).join(' + ')) || 'Combine the word parts to unlock meaning.';
+      var wrongDef = (Array.isArray(bw.distractors) && bw.distractors[0]) || 'To ignore the word parts and guess from the first letter alone.';
       itObj.rescueAnchor = {
         word: bw.word,
         syllables: Array.isArray(bw.syllables) ? bw.syllables.slice() : [],
         parts: cloneParts(bw.parts),
         ruleTip: bw.ruleTip || '',
+        guidedCheck: {
+          prompt: 'Which meaning matches the peeled Bridge word "' + bw.word + '"?',
+          choices: [rightDef, wrongDef],
+          answerIndex: 0,
+        },
       };
       return itObj;
     }
@@ -1710,6 +2697,26 @@
 
     if (wantModel && words.length) {
       var modelWord = words[0];
+      var rawFam = bank && typeof bank.getWordFamily === 'function' ? bank.getWordFamily(modelWord, 5) : null;
+      var wordFamily = rawFam && Array.isArray(rawFam.members) && rawFam.members.length >= 2
+        ? {
+            anchorText: String(rawFam.anchorText || ''),
+            anchorRole: String(rawFam.anchorRole || 'root'),
+            anchorMeaning: String(rawFam.anchorMeaning || ''),
+            members: rawFam.members.map(function (m) {
+              return { word: String(m.word || ''), parts: cloneParts(m.parts), meaning: String(m.meaning || '') };
+            }),
+          }
+        : (words.length >= 3
+            ? {
+                anchorText: (modelWord.parts && modelWord.parts[0] && modelWord.parts[0].text) || '',
+                anchorRole: (modelWord.parts && modelWord.parts[0] && modelWord.parts[0].role) || 'root',
+                anchorMeaning: (modelWord.parts && modelWord.parts[0] && modelWord.parts[0].meaning) || '',
+                members: words.slice(0, 4).map(function (w) {
+                  return { word: String(w.word || ''), parts: cloneParts(w.parts), meaning: String(w.meaning || '') };
+                }),
+              }
+            : undefined);
       blocks.push({
         activity: 'morph_model',
         title: 'Rule & Worked Model',
@@ -1722,9 +2729,12 @@
           patternRule: (set && set.patternRule) || modelWord.ruleTip || 'Break longer academic words into word parts (prefix, root, suffix) or syllables to unlock pronunciation and meaning.',
           parts: cloneParts(modelWord.parts),
           syllables: Array.isArray(modelWord.syllables) ? modelWord.syllables.slice() : [],
+          syllableTypes: cloneSyllableTypes(modelWord),
           meaning: modelWord.meaning || '',
           sentence: modelWord.sentence || '',
           ruleTip: modelWord.ruleTip || '',
+          wordFamily: wordFamily,
+          cognateBridge: cloneCognate(modelWord),
           wordAudio: embeddedAudio['w_' + modelWord.word] ? ('w_' + modelWord.word) : '',
         }],
       });
@@ -1744,6 +2754,7 @@
             splitKind: splitKind,
             patternLabel: w.pattern || (splitKind === 'syllables' ? 'Syllable Division' : 'Morpheme Peeling'),
             parts: cloneParts(w.parts),
+            syllableTypes: cloneSyllableTypes(w),
             partCount: expectedStr.split('-').length,
             target: expectedStr,
             altTarget: altStr !== expectedStr ? altStr : '',
@@ -1757,7 +2768,10 @@
     if (activities.indexOf('morph_meaning') >= 0) {
       var meanWords = words.slice(0, Math.min(isCheck ? 6 : 6, words.length));
       var meanItems = meanWords.map(function (w, i) {
-        return attachMorphRescue(buildMeaningEntry(w, bank, audioMap, 'mp-mean-' + (i + 1)));
+        var entry = attachMorphRescue(buildMeaningEntry(w, bank, audioMap, 'mp-mean-' + (i + 1)));
+        var cg = cloneCognate(w);
+        if (cg) entry.cognateBridge = cg;
+        return entry;
       });
       // Add delayed Transfer Recheck slot at the end in Practice mode (rechecks any missed word's sibling or a stretch word).
       if (!isCheck && opts.includeTransferRecheck !== false) {
@@ -1798,6 +2812,48 @@
               tiles: seededShuffle(realTiles.concat(distractors), 'mp-tray|' + w.word),
               target: w.word,
               ruleTip: w.ruleTip,
+            });
+          }),
+        });
+      }
+    }
+
+    if (activities.indexOf('morph_context') >= 0) {
+      var ctxWords = words.filter(function (w) {
+        if (!w || !w.word || !w.sentence) return false;
+        var blanked = blankWordInSentence(w.sentence, w.word);
+        return blanked.indexOf('________') >= 0;
+      }).slice(0, Math.min(isCheck ? 4 : 4, words.length));
+      if (ctxWords.length) {
+        blocks.push({
+          activity: 'morph_context',
+          title: 'Context Sentence Transfer',
+          items: ctxWords.map(function (w, i) {
+            var distractors = [];
+            var used = Object.create(null);
+            used[w.word.toLowerCase()] = true;
+            // Prioritize same-set words, then broader bank words, for plausible academic distractors.
+            var candidates = words.concat(pool);
+            for (var ci = 0; ci < candidates.length && distractors.length < 3; ci++) {
+              var cand = candidates[(ci + i * 3) % candidates.length];
+              if (!cand || !cand.word) continue;
+              var lw = cand.word.toLowerCase();
+              if (used[lw]) continue;
+              used[lw] = true;
+              distractors.push(cand.word);
+            }
+            var ctxChoices = seededShuffle([w.word].concat(distractors), 'mp-ctx|' + w.word);
+            return attachMorphRescue({
+              id: 'mp-ctx-' + (i + 1) + '-' + w.word,
+              word: w.word,
+              patternLabel: w.pattern || 'Context Sentence Transfer',
+              sentenceBlank: blankWordInSentence(w.sentence, w.word),
+              meaning: w.meaning || '',
+              parts: cloneParts(w.parts),
+              ruleTip: w.ruleTip || '',
+              cognateBridge: cloneCognate(w),
+              choices: ctxChoices.slice(),
+              target: w.word,
             });
           }),
         });
@@ -1967,7 +3023,50 @@
           };
         }),
       },
+      {
+        heading: '3. Context Sentence Transfer (Fill-in-the-Blank)',
+        directions: 'Word Bank: ' + words.map(function (w) { return w.word; }).join(', ') + '. Write the exact academic word that fits each sentence.',
+        items: words.slice(0, 6).map(function (w, i) {
+          return {
+            prompt: (i + 1) + '. ' + blankWordInSentence(w.sentence, w.word),
+            answer: w.word + ' (' + w.parts.map(function (p) { return p.text; }).join(' + ') + ')',
+          };
+        }),
+      },
+      {
+        heading: '4. Six Syllable Types Quick-Reference Key',
+        directions: 'Use these six syllable patterns to decode unfamiliar multisyllabic words.',
+        items: [
+          { prompt: '[CL] Closed: Ends in a consonant; vowel is short (sub-mit, con-struct).', answer: '' },
+          { prompt: '[OP] Open: Ends in a single vowel; vowel is long or schwa (re-ject, pre-dict).', answer: '' },
+          { prompt: '[VCe] Silent-e: Final silent-e makes the vowel long (in-ter-vene, com-pose).', answer: '' },
+          { prompt: '[VT] Vowel Team: Two vowels work together for one sound (mis-lead, ex-plain).', answer: '' },
+          { prompt: '[VR] R-Controlled: Vowel sound is shaped by r (in-ter-act, trans-form).', answer: '' },
+          { prompt: '[C-le] Consonant-le: Final stable syllable (pre-dict-a-ble, sta-ble).', answer: '' },
+        ],
+      },
     ];
+    if (bank && typeof bank.getCognateBridge === 'function') {
+      var cogRows = [];
+      var seenRoot = Object.create(null);
+      words.forEach(function (w) {
+        var cg = bank.getCognateBridge(w);
+        if (cg && cg.root && !seenRoot[cg.root]) {
+          seenRoot[cg.root] = true;
+          cogRows.push({
+            prompt: w.word + ' — Root "' + cg.root + '" (' + (cg.meaning || '') + '): Español: ' + cg.es + ' | Français: ' + cg.fr + (cg.pt ? (' | Português: ' + cg.pt) : ''),
+            answer: '',
+          });
+        }
+      });
+      if (cogRows.length) {
+        sections.push({
+          heading: '5. Multilingual Cognate Bridges (Latin & Greek Roots)',
+          directions: 'Connect English academic roots to familiar Spanish, French, and Portuguese cognates.',
+          items: cogRows,
+        });
+      }
+    }
     return {
       title: title,
       subtitle: (set && set.patternRule) || 'Use syllable patterns and word parts (prefix + root + suffix) to read and define longer academic words.',

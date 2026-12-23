@@ -15,13 +15,20 @@
 // When pre-recorded shards are not present on disk, packets-comprehension.html gracefully defaults to the built-in local
 // browser device voice (speechSynthesis with localService === true) with identical sentence-by-sentence .is-speaking highlighting.
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
+const crypto = require('node:crypto');
+const { execFileSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const SHARD_DIR = 'packets_comp_audio_shards';
 const MIRRORS = ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'];
 const VOICE = 'af_heart';
+const VERTEX_MODEL = 'gemini-3.8-flash-tts';
+const VERTEX_VOICE = 'Kore';
+const VERTEX_STYLE = 'warm, clear, and trustworthy public-information narration';
+const DEFAULT_TTS_CACHE_DIR = path.join(os.homedir(), '.alloflow', 'tts-cache');
 const RATE = 24000;
 const KBPS = 32;
 const PEAK_MAX = 0.891; // -1 dBFS
@@ -33,10 +40,10 @@ const compBank = require(path.join(ROOT, 'packets_comp_passages.js'));
 
 const isAudioUri = (u) => typeof u === 'string' && /^data:audio\/mpeg;base64,[A-Za-z0-9+/=]+$/.test(u);
 
-function planPassages(filterId) {
-  const list = filterId
-    ? compBank.PASSAGES.filter((p) => p.id === filterId)
-    : compBank.PASSAGES;
+function planPassages(filterId, filterZone) {
+  let list = compBank.PASSAGES;
+  if (filterId) list = list.filter((p) => p.id === filterId);
+  if (filterZone) list = list.filter((p) => String(p.zone || '').toLowerCase() === String(filterZone).toLowerCase());
   const passages = [];
   let totalParagraphs = 0;
   let totalSentences = 0;
@@ -321,6 +328,195 @@ async function recordShards(planned, opts) {
   }
 }
 
+function resolveVertexPipelinePath() {
+  const candidates = [
+    process.env.ALLOFLOW_VERTEX_TTS_ROOT ? path.join(process.env.ALLOFLOW_VERTEX_TTS_ROOT, 'dev-tools', 'run_gemini_tts_pipeline.cjs') : '',
+    path.join(ROOT, 'dev-tools', 'run_gemini_tts_pipeline.cjs'),
+    path.join(os.homedir(), 'OneDrive', 'Desktop', 'UDL-Tool-Updated', 'dev-tools', 'run_gemini_tts_pipeline.cjs'),
+    path.join(os.homedir(), 'Desktop', 'UDL-Tool-Updated', 'dev-tools', 'run_gemini_tts_pipeline.cjs'),
+  ].filter(Boolean);
+  for (const c of candidates) {
+    if (fs.existsSync(c)) return c;
+  }
+  throw new Error('Could not locate dev-tools/run_gemini_tts_pipeline.cjs. Set ALLOFLOW_VERTEX_TTS_ROOT to the repo root containing vertex_gemini_tts.cjs.');
+}
+
+function sha256Text(text) {
+  return crypto.createHash('sha256').update(String(text || ''), 'utf8').digest('hex').slice(0, 16);
+}
+
+function encodeWavToCompactMp3(wavBuf, tmpDir, tag) {
+  const wavPath = path.join(tmpDir, tag + '.wav');
+  const mp3Path = path.join(tmpDir, tag + '.mp3');
+  fs.writeFileSync(wavPath, wavBuf);
+  try {
+    execFileSync('ffmpeg', [
+      '-y', '-loglevel', 'error',
+      '-i', wavPath,
+      '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11',
+      '-ar', String(RATE),
+      '-ac', '1',
+      '-c:a', 'libmp3lame',
+      '-b:a', String(KBPS) + 'k',
+      mp3Path,
+    ], { stdio: 'pipe' });
+    return fs.readFileSync(mp3Path);
+  } finally {
+    try { fs.unlinkSync(wavPath); } catch (_) {}
+    try { fs.unlinkSync(mp3Path); } catch (_) {}
+  }
+}
+
+async function recordShardsVertex(planned, opts) {
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const forceAll = !!o.all;
+  const model = String(o.model || VERTEX_MODEL).trim();
+  const voice = String(o.voice || VERTEX_VOICE).trim();
+  const concurrency = Math.max(1, Math.min(6, Math.floor(Number(o.concurrency) || 3)));
+  const stateDir = String(o.cacheDir || DEFAULT_TTS_CACHE_DIR);
+  const pipelinePath = resolveVertexPipelinePath();
+  const pipeline = require(pipelinePath);
+  if (!pipeline || typeof pipeline.ensureSentenceClip !== 'function') {
+    throw new Error('run_gemini_tts_pipeline.cjs did not export ensureSentenceClip.');
+  }
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-comp-vtts-'));
+  try {
+    const indexPath = path.join(ROOT, SHARD_DIR, 'index.json');
+    let indexObj = { format: FORMAT, provider: 'vertex-gemini', model, voice, rate: RATE, kbps: KBPS, passages: {} };
+    if (fs.existsSync(indexPath)) {
+      try {
+        const prevIdx = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+        if (prevIdx && prevIdx.passages) indexObj.passages = Object.assign({}, prevIdx.passages);
+      } catch (_) {}
+    }
+
+    console.log('Vertex AI Gemini TTS Comprehension Shard Recording (Public non-FERPA passages only)');
+    console.log('Model: ' + model + ' | Voice: ' + voice + ' | Concurrency: ' + concurrency + ' | Shared v5 cache: ' + stateDir);
+
+    let pIdx = 0;
+    for (const p of planned.passages) {
+      pIdx++;
+      const shardRel = path.posix.join(SHARD_DIR, p.id + '.json');
+      const shardAbs = path.join(ROOT, shardRel);
+      let existing = null;
+      if (!forceAll && fs.existsSync(shardAbs)) {
+        try { existing = JSON.parse(fs.readFileSync(shardAbs, 'utf8')); } catch (_) {}
+      }
+      const clips = {};
+      const texts = {};
+      const textHashes = {};
+      const toWork = [];
+      for (const c of p.clips) {
+        const h = sha256Text(c.text);
+        if (existing && existing.provider === 'vertex-gemini' && existing.voice === voice
+          && existing.clips && isAudioUri(existing.clips[c.key])
+          && existing.texts && existing.texts[c.key] === c.text) {
+          clips[c.key] = existing.clips[c.key];
+          texts[c.key] = c.text;
+          textHashes[c.key] = h;
+        } else {
+          toWork.push(c);
+        }
+      }
+
+      let doneCount = p.clips.length - toWork.length;
+      if (toWork.length === 0 && existing && indexObj.passages[p.id]) {
+        console.log('  [' + pIdx + '/' + planned.passages.length + ' ' + p.id + '] up-to-date (' + p.clips.length + ' clips, skipped)');
+        continue;
+      }
+      let cacheHits = 0;
+      let cursor = 0;
+      async function synthesizeWithRetry(c) {
+        let lastErr = null;
+        for (let attempt = 1; attempt <= 5; attempt++) {
+          try {
+            return await pipeline.ensureSentenceClip({
+              text: c.text,
+              language: 'en',
+              structural: false,
+              model,
+              voice,
+              style: VERTEX_STYLE,
+              stateDir,
+              provider: 'vertex',
+              tmpDir,
+            });
+          } catch (err) {
+            lastErr = err;
+            const msg = String((err && err.message) || err || '');
+            const retryable = /terminated|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket|fetch failed|429|500|502|503|504|aborted/i.test(msg);
+            if (!retryable || attempt >= 5) throw err;
+            const waitMs = Math.min(30000, Math.round(1500 * Math.pow(2, attempt - 1) + Math.random() * 800));
+            console.warn('  [' + p.id + ' ' + c.key + '] transient error (attempt ' + attempt + '/5): ' + msg + ' — retrying in ' + waitMs + 'ms');
+            await new Promise((r) => setTimeout(r, waitMs));
+          }
+        }
+        throw lastErr;
+      }
+      async function worker() {
+        while (cursor < toWork.length) {
+          const c = toWork[cursor++];
+          const res = await synthesizeWithRetry(c);
+          if (res.cached) cacheHits++;
+          const mp3Buf = encodeWavToCompactMp3(res.buf, tmpDir, p.id + '_' + c.key + '_' + Date.now());
+          const uri = 'data:audio/mpeg;base64,' + mp3Buf.toString('base64');
+          if (!isAudioUri(uri)) throw new Error('Invalid MP3 URI for ' + p.id + '/' + c.key);
+          clips[c.key] = uri;
+          texts[c.key] = c.text;
+          textHashes[c.key] = sha256Text(c.text);
+          doneCount++;
+          if (doneCount === 1 || doneCount % 8 === 0 || doneCount === p.clips.length) {
+            console.log('  [' + pIdx + '/' + planned.passages.length + ' ' + p.id + '] ' + doneCount + '/' + p.clips.length + ' clips (cache hits: ' + cacheHits + ')');
+          }
+        }
+      }
+
+      const workers = [];
+      for (let w = 0; w < Math.min(concurrency, Math.max(1, toWork.length)); w++) workers.push(worker());
+      await Promise.all(workers);
+
+      const orderedClips = {};
+      const orderedTexts = {};
+      const orderedHashes = {};
+      for (const c of p.clips) {
+        orderedClips[c.key] = clips[c.key];
+        orderedTexts[c.key] = texts[c.key];
+        orderedHashes[c.key] = textHashes[c.key];
+      }
+
+      const payload = JSON.stringify({
+        format: FORMAT,
+        provider: 'vertex-gemini',
+        model,
+        passageId: p.id,
+        title: p.title,
+        voice,
+        rate: RATE,
+        kbps: KBPS,
+        generatedAt: new Date().toISOString(),
+        textHashes: orderedHashes,
+        texts: orderedTexts,
+        clips: orderedClips,
+      }, null, 2);
+      mirrorShardFile(shardRel, payload);
+      indexObj.passages[p.id] = {
+        file: p.id + '.json',
+        provider: 'vertex-gemini',
+        model,
+        voice,
+        sentences: p.clips.length,
+        bytes: Buffer.byteLength(payload),
+      };
+      mirrorShardFile(path.posix.join(SHARD_DIR, 'index.json'), JSON.stringify(indexObj, null, 2));
+      console.log('Wrote ' + shardRel + ' (' + p.clips.length + ' clips, ' + Math.round(Buffer.byteLength(payload) / 1024) + ' KB, cache hits: ' + cacheHits + ')');
+    }
+    console.log('Updated ' + SHARD_DIR + '/index.json (' + Object.keys(indexObj.passages).length + ' passages).');
+  } finally {
+    try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
+  }
+}
+
 function checkShards(planned) {
   const indexPath = path.join(ROOT, SHARD_DIR, 'index.json');
   if (!fs.existsSync(indexPath)) {
@@ -352,8 +548,12 @@ if (require.main === module) {
   (async () => {
     const args = process.argv.slice(2);
     const passageArg = args.find((a) => a.startsWith('--passage='));
+    const zoneArg = args.find((a) => a.startsWith('--zone='));
+    const concArg = args.find((a) => a.startsWith('--concurrency='));
+    const voiceArg = args.find((a) => a.startsWith('--voice='));
     const filterId = passageArg ? passageArg.slice('--passage='.length).trim() : '';
-    const planned = planPassages(filterId);
+    const filterZone = zoneArg ? zoneArg.slice('--zone='.length).trim() : '';
+    const planned = planPassages(filterId, filterZone);
 
     if (args.includes('--plan')) {
       console.log(formatPlanReport(planned, { verbose: args.includes('--verbose') }));
@@ -365,14 +565,23 @@ if (require.main === module) {
       if (res.generated) console.log('All comprehension audio shards verified (' + planned.passageCount + ' passages, ' + planned.totalSentences + ' clips).');
       return;
     }
+    if (args.includes('--record-vertex')) {
+      await recordShardsVertex(planned, {
+        all: args.includes('--all'),
+        concurrency: concArg ? Number(concArg.slice('--concurrency='.length)) : 3,
+        voice: voiceArg ? voiceArg.slice('--voice='.length).trim() : VERTEX_VOICE,
+      });
+      return;
+    }
     if (args.includes('--record')) {
       await recordShards(planned, { all: args.includes('--all') });
       return;
     }
     console.log([
       'Usage:',
-      '  node dev-tools/build_packets_comp_audio.cjs --plan [--verbose] [--passage=<id>]',
-      '  node dev-tools/build_packets_comp_audio.cjs --check [--passage=<id>]',
+      '  node dev-tools/build_packets_comp_audio.cjs --plan [--verbose] [--passage=<id>] [--zone=hilo|ms|hs]',
+      '  node dev-tools/build_packets_comp_audio.cjs --check [--passage=<id>] [--zone=hilo|ms|hs]',
+      '  node dev-tools/build_packets_comp_audio.cjs --record-vertex [--passage=<id>] [--zone=hilo|ms|hs] [--concurrency=3] [--voice=Kore] [--all]',
       '  node dev-tools/build_packets_comp_audio.cjs --record [--passage=<id>] [--all]',
     ].join('\n'));
   })().catch((err) => {
@@ -381,4 +590,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { planPassages, formatPlanReport, checkShards, SHARD_DIR, VOICE, RATE, KBPS, FORMAT };
+module.exports = { planPassages, formatPlanReport, checkShards, recordShardsVertex, sha256Text, SHARD_DIR, VOICE, VERTEX_MODEL, VERTEX_VOICE, RATE, KBPS, FORMAT };

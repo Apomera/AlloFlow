@@ -30,10 +30,11 @@
     customText: '',
     mode: 'practice',
     form: 'Form A',
-    activities: ['morph_peel', 'morph_meaning', 'morph_build', 'morph_syllable_sort'],
+    activities: ['morph_peel', 'morph_meaning', 'morph_build', 'morph_context', 'morph_syllable_sort'],
     wordCount: 8,
     embedAudio: true,
     readAloud: true,
+    fluencySprint: false,
     homeLanguages: [],
     stationMode: false,
     qrPublicKey: '',
@@ -69,6 +70,7 @@
       if (Number(obj.wordCount) >= 4) state.wordCount = Math.min(12, Math.floor(Number(obj.wordCount)));
       if (typeof obj.embedAudio === 'boolean') state.embedAudio = obj.embedAudio;
       if (typeof obj.readAloud === 'boolean') state.readAloud = obj.readAloud;
+      if (typeof obj.fluencySprint === 'boolean') state.fluencySprint = obj.fluencySprint;
       if (Array.isArray(obj.homeLanguages)) state.homeLanguages = obj.homeLanguages.slice(0, 8);
       if (typeof obj.stationMode === 'boolean') state.stationMode = obj.stationMode;
       if (typeof obj.qrPublicKey === 'string') state.qrPublicKey = obj.qrPublicKey.slice(0, 120);
@@ -182,7 +184,10 @@
     var detail = parsedCount > 0
       ? (parsedCount + ' focus word' + (parsedCount === 1 ? '' : 's') + ' prefilled')
       : (zoneLabels[targetZone] || targetZone);
-    showHandoffBanner('Loaded recommended word study practice from My Reading Progress (' + detail + ').');
+    var srcLabel = draft.source === 'comprehension_custom'
+      ? 'Guided Comprehension'
+      : (draft.source === 'results' ? 'Add up results' : 'My Reading Progress');
+    showHandoffBanner('Loaded recommended word study practice from ' + srcLabel + ' (' + detail + ').');
     return true;
   }
 
@@ -375,6 +380,7 @@
       teacherCode: state.mode === 'probe' ? teacherCode : '',
       title: title,
       readAloud: state.readAloud,
+      fluencySprint: state.mode !== 'probe' && !!state.fluencySprint,
       audioClips: audioClips || {},
       homeLanguages: state.homeLanguages.length ? state.homeLanguages.slice() : undefined,
       stationMode: state.stationMode,
@@ -512,10 +518,11 @@
     if ($('f-word-count')) $('f-word-count').value = String(state.wordCount);
     if ($('f-embed-audio')) $('f-embed-audio').checked = state.embedAudio;
     if ($('f-read-aloud')) $('f-read-aloud').checked = state.readAloud;
+    if ($('f-fluency-sprint')) $('f-fluency-sprint').checked = state.fluencySprint;
     if ($('f-station-mode')) $('f-station-mode').checked = state.stationMode;
     if ($('f-qr-key')) $('f-qr-key').value = state.qrPublicKey;
     if ($('f-title')) $('f-title').value = state.title;
-    ['peel', 'meaning', 'build', 'sort'].forEach(function (k) {
+    ['peel', 'meaning', 'build', 'context', 'sort'].forEach(function (k) {
       var box = $('act-' + k);
       if (box) box.checked = state.activities.indexOf(box.value) >= 0;
     });
@@ -548,6 +555,26 @@
         renderSets();
       });
     }
+    if ($('btn-sample-morph')) {
+      $('btn-sample-morph').addEventListener('click', function () {
+        var sampleLines = [
+          'photo + syn + thesis | process by which plants convert light into chemical energy | Underwater kelp relies on photosynthesis along sunny coastal shelves.',
+          'contra + dict | to state the opposite of an earlier claim | New thermometer readings seemed to contradict the earlier forecast.',
+          'infra + struct + ure | underlying physical systems that support a community | Coastal wetlands protect bridges and electrical infrastructure during storms.',
+          'inter + depend + ent | relying on one another to function | Pollinators and native wildflowers form an interdependent ecosystem.',
+          're + stor + ation | act of returning a habitat or structure to health | Community volunteers joined the wetland restoration project.',
+          'un + predict + able | difficult to forecast in advance | Rapid wind shifts made the mountain weather unpredictable.',
+        ].join('\n');
+        state.customText = sampleLines;
+        if ($('f-custom-words')) $('f-custom-words').value = sampleLines;
+        saveState();
+        syncCustomHint();
+        renderSets();
+        if ($('f-custom-words') && typeof $('f-custom-words').focus === 'function') {
+          try { $('f-custom-words').focus(); } catch (_) {}
+        }
+      });
+    }
 
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="mode"]'), function (r) {
       r.addEventListener('change', function () {
@@ -562,15 +589,16 @@
     if ($('f-word-count')) $('f-word-count').addEventListener('change', function () { state.wordCount = Number($('f-word-count').value) || 8; saveState(); renderWordPreview(); });
     if ($('f-embed-audio')) $('f-embed-audio').addEventListener('change', function () { state.embedAudio = $('f-embed-audio').checked; saveState(); });
     if ($('f-read-aloud')) $('f-read-aloud').addEventListener('change', function () { state.readAloud = $('f-read-aloud').checked; saveState(); });
+    if ($('f-fluency-sprint')) $('f-fluency-sprint').addEventListener('change', function () { state.fluencySprint = $('f-fluency-sprint').checked; saveState(); });
     if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () { state.stationMode = $('f-station-mode').checked; saveState(); syncSupportsSummary(); });
     if ($('f-qr-key')) $('f-qr-key').addEventListener('input', function () { state.qrPublicKey = $('f-qr-key').value.slice(0, 120); saveState(); syncSupportsSummary(); });
     if ($('f-title')) $('f-title').addEventListener('change', function () { state.title = $('f-title').value.slice(0, 80); saveState(); if (step === 3) buildPacket(); });
 
-    ['act-peel', 'act-meaning', 'act-build', 'act-sort'].forEach(function (id) {
+    ['act-peel', 'act-meaning', 'act-build', 'act-context', 'act-sort'].forEach(function (id) {
       var box = $(id);
       if (!box) return;
       box.addEventListener('change', function () {
-        var picked = ['act-peel', 'act-meaning', 'act-build', 'act-sort']
+        var picked = ['act-peel', 'act-meaning', 'act-build', 'act-context', 'act-sort']
           .map(function (x) { return $(x); })
           .filter(function (x) { return x && x.checked; })
           .map(function (x) { return x.value; });

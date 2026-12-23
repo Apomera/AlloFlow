@@ -139,6 +139,34 @@
     '.cp-ra-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}',
     '.cp-ra-btn[disabled]{opacity:.5;cursor:not-allowed}',
     '.cp-ra-status{margin:4px 0 0;font-size:.82rem;color:var(--muted);line-height:1.35;width:100%}',
+    '.cp-mark-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin-top:4px}',
+    '.cp-mark-btn{min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:.83rem;font-weight:700;cursor:pointer}',
+    '.cp-mark-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}',
+    '.cp-mark-tag{display:inline-block;margin-inline-end:4px;padding:0 5px;border-radius:4px;font-size:.72rem;font-weight:800;letter-spacing:.03em;vertical-align:baseline}',
+    '.cp-sent.is-mark-key,.cp-sent-btn.is-mark-key{background:#fef3c7;color:#451a03;border-bottom:2px solid #b45309}',
+    '.cp-sent.is-mark-key .cp-mark-tag,.cp-sent-btn.is-mark-key .cp-mark-tag{background:#b45309;color:#fff}',
+    '.cp-sent.is-mark-ev,.cp-sent-btn.is-mark-ev{background:#d1fae5;color:#064e3b;border-bottom:3px double #047857}',
+    '.cp-sent.is-mark-ev .cp-mark-tag,.cp-sent-btn.is-mark-ev .cp-mark-tag{background:#047857;color:#fff}',
+    '.cp-sent.is-mark-q,.cp-sent-btn.is-mark-q{background:#e0e7ff;color:#1e1b4b;border-bottom:2px dashed #4338ca}',
+    '.cp-sent.is-mark-q .cp-mark-tag,.cp-sent-btn.is-mark-q .cp-mark-tag{background:#4338ca;color:#fff}',
+    '.cp-vocab-btn{display:inline;padding:1px 3px;margin:0;border:0;border-bottom:2px dotted var(--accent);border-radius:4px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}',
+    '.cp-vocab-btn:hover{background:var(--soft)}',
+    '.cp-vocab-drawer{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft)}',
+    '.cp-vocab-chip{min-height:44px;padding:6px 10px;border:1.5px solid var(--accent);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:.84rem;font-weight:700;cursor:pointer}',
+    '.cp-vocab-chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}',
+    '.cp-vocab-card{margin:0 0 10px;padding:10px 12px;border-radius:12px;border:2px solid var(--accent);background:var(--card);display:grid;gap:6px}',
+    '.cp-vocab-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}',
+    '.cp-vocab-word{margin:0;font-size:1rem;font-weight:800;color:var(--ink)}',
+    '.cp-vocab-parts{display:flex;flex-wrap:wrap;gap:6px}',
+    '.cp-vocab-part{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--soft);font-size:.82rem;font-weight:700}',
+    '.cp-vocab-mean{margin:0;font-size:.92rem;line-height:1.45;color:var(--ink)}',
+    '.cp-cer-stems{display:flex;flex-wrap:wrap;gap:6px}',
+    '.cp-cer-stem-btn{min-height:44px;padding:6px 10px;border:1.5px solid var(--accent);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:.86rem;font-weight:700;cursor:pointer}',
+    '.cp-cer-stem-btn:hover{background:var(--soft)}',
+    '.cp-cer-checks{display:flex;flex-wrap:wrap;gap:6px}',
+    '.cp-cer-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-size:.82rem;font-weight:700}',
+    '.cp-cer-pill.is-met{border-color:#065f46;background:#ecfdf5;color:#064e3b}',
+    '.cp-cite-hint{margin:4px 0 0;font-size:.84rem;color:var(--muted);line-height:1.4}',
     '.cp-text-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 8px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--accent);background:var(--soft)}',
     '.cp-text-header:first-of-type{margin-top:0}',
     '.cp-text-tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}',
@@ -160,7 +188,7 @@
     '.cp-sent-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700}',
     '.cp-sent-btn.is-evidence-hit{border-color:#065f46;background:#d1fae5;color:#064e3b;font-weight:700}',
     '.cp-sent-btn.is-wrong-pick{border-color:#991b1b;background:#fee2e2;color:#7f1d1d}',
-    '.cp-sent-btn:focus-visible,.cp-choice:focus-visible,.cp-tier-btn:focus-visible,.cp-textarea:focus-visible,.cp-ra-btn:focus-visible,.cp-read-from-btn:focus-visible,.cp-org-chip:focus-visible,.cp-org-slot:focus-visible,.cp-rescue-step:focus-visible,.cp-rescue-jump:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
+    '.cp-sent-btn:focus-visible,.cp-choice:focus-visible,.cp-tier-btn:focus-visible,.cp-textarea:focus-visible,.cp-ra-btn:focus-visible,.cp-read-from-btn:focus-visible,.cp-org-chip:focus-visible,.cp-org-slot:focus-visible,.cp-rescue-step:focus-visible,.cp-rescue-jump:focus-visible,.cp-mark-btn:focus-visible,.cp-vocab-btn:focus-visible,.cp-vocab-chip:focus-visible,.cp-cer-stem-btn:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
     '.cp-question-pane{display:grid;gap:12px}',
     '.cp-badge-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}',
     '.cp-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;border:1.5px solid var(--accent);background:var(--soft);color:var(--ink);font-size:.82rem;font-weight:800}',
@@ -217,14 +245,41 @@
     '.cp-model-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}',
     '.cp-model-card{display:grid;gap:10px;padding:14px 16px;border-radius:14px;border:2px solid var(--accent);background:var(--soft)}',
     '.cp-model-steps{margin:0;padding-inline-start:20px;display:grid;gap:4px;font-size:.94rem;line-height:1.45}',
+    '.cp-struct-svg{display:block;max-width:100%;height:auto;margin-top:4px}',
     '.cp-model-passage{border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:12px 14px;display:grid;gap:8px}',
     '.cp-model-q{margin:0;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:.98rem;font-weight:700;line-height:1.45}',
     '.cp-model-btn{min-height:46px;padding:10px 16px;border-radius:12px;font-weight:700;cursor:pointer}',
     '.cp-model-btn:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
     '.cp-model-btn[disabled]{opacity:.55;cursor:not-allowed}',
+    '.cp-cognate{margin-top:4px;padding:7px 10px;border-radius:8px;border:1.5px solid var(--accent);background:var(--bg);font-size:.86rem;line-height:1.45;color:var(--ink)}',
+    '.cp-cognate-tag{display:inline-block;margin-inline-end:6px;padding:1px 6px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em}',
+    '.cp-cer-coach{margin:0;padding:8px 10px;border-radius:10px;border:1.5px solid var(--accent);background:var(--soft);font-size:.88rem;line-height:1.45;color:var(--ink);font-weight:600}',
+    '.cp-mentor-card{padding:10px 12px;border-radius:10px;border:1.5px dashed var(--accent);background:var(--card);display:grid;gap:6px;font-size:.9rem;line-height:1.5;color:var(--ink)}',
+    '.cp-mentor-head{margin:0;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}',
+    '.cp-rescue-check{display:grid;gap:6px;margin-top:6px;padding:8px 10px;border-radius:10px;border:1.5px dashed var(--accent);background:var(--card)}',
+    '.cp-rescue-check-q{margin:0;font-size:.88rem;font-weight:700;color:var(--ink)}',
+    '.cp-sig-word{transition:background-color .12s ease}',
+    '.cp-strat-btn{min-height:44px;padding:4px 12px;border:1.5px solid var(--accent);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}',
+    '.cp-strat-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}',
+    '.cp-strat-btn:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
+    '.cp-strat-drawer{padding:10px 12px;border-radius:12px;border:1.5px dashed var(--accent);background:var(--soft);display:grid;gap:4px;font-size:.88rem;line-height:1.45;color:var(--ink)}',
+    '.cp-strat-title{margin:0;font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}',
+    '.cp-transfer-banner{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;border:2px solid #0f766e;background:#f0fdfa;color:#115e59;font-size:.8rem;font-weight:800}',
+    '.cp-streak-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;border:1.5px solid #047857;background:#ecfdf5;color:#065f46;font-size:.8rem;font-weight:800}',
+    '.cp-saved-marks{padding:10px 12px;border-radius:12px;border:1.5px solid var(--accent);background:var(--soft);display:grid;gap:6px}',
+    '.cp-saved-mark-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:.88rem;line-height:1.4}',
+    '.cp-quick-cite-btn{flex:none;min-height:36px;padding:4px 10px;border:1.5px solid var(--accent);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}',
+    '.cp-quick-cite-btn:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
+    '.cp-orf-panel{margin-top:8px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--accent);background:var(--card);display:grid;gap:8px}',
+    '.cp-orf-checks{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.84rem;color:var(--ink)}',
+    '.cp-orf-checks label{display:inline-flex;align-items:center;gap:5px;min-height:36px;cursor:pointer}',
+    '.cp-sig-tag{display:none}',
+    '.cp-show-signals .cp-sig-word{font-weight:800;text-decoration:underline 2px solid var(--accent);text-underline-offset:3px;background:var(--soft);border-radius:4px;padding:0 3px}',
+    '.cp-show-signals .cp-sig-tag{display:inline-block;margin-inline-end:3px;padding:0 4px;border-radius:4px;border:1px solid var(--accent);background:var(--card);color:var(--accent);font-size:.68rem;font-weight:800;letter-spacing:.03em;vertical-align:middle}',
+    '.cp-sig-legend{display:flex;flex-wrap:wrap;gap:6px;padding:7px 10px;border-radius:10px;border:1.5px solid var(--accent);background:var(--soft);font-size:.8rem;font-weight:700;color:var(--ink)}',
     '@media (prefers-reduced-motion:reduce){.cp-split *,.cp-model-wrap *{transition:none!important;animation:none!important}}',
-    '@media (forced-colors:active){.cp-para.is-spotlight,.cp-sent.is-evidence-hit,.cp-sent.is-speaking,.cp-sent-btn.is-speaking,.cp-sent-btn[aria-pressed="true"],.cp-lookback,.cp-tier-btn[aria-pressed="true"],.cp-org-chip[aria-pressed="true"],.cp-rescue-step[aria-pressed="true"]{forced-color-adjust:none;border:2px solid Highlight;background:Highlight;color:HighlightText}.cp-model-card,.cp-model-passage,.cp-model-q,.cp-text-header,.cp-org-slot,.cp-rescue{forced-color-adjust:none;border:2px solid CanvasText;background:Canvas;color:CanvasText}}',
-    '@media print{.cp-tools,.cp-ra-bar,.cp-actions,.cp-tier-row,.cp-rescue-jump{display:none!important}.cp-passage-pane{max-height:none;overflow:visible}.cp-split{grid-template-columns:1fr}.cp-model-card,.cp-model-passage,.cp-lookback,.cp-rescue,.cp-org-slot,.cp-text-header{break-inside:avoid}}',
+    '@media (forced-colors:active){.cp-para.is-spotlight,.cp-sent.is-evidence-hit,.cp-sent.is-speaking,.cp-sent-btn.is-speaking,.cp-sent-btn[aria-pressed="true"],.cp-lookback,.cp-tier-btn[aria-pressed="true"],.cp-org-chip[aria-pressed="true"],.cp-rescue-step[aria-pressed="true"],.cp-mark-btn[aria-pressed="true"],.cp-vocab-chip[aria-pressed="true"]{forced-color-adjust:none;border:2px solid Highlight;background:Highlight;color:HighlightText}.cp-model-card,.cp-model-passage,.cp-model-q,.cp-text-header,.cp-org-slot,.cp-rescue,.cp-vocab-card,.cp-vocab-drawer,.cp-cer-pill,.cp-sent.is-mark-key,.cp-sent.is-mark-ev,.cp-sent.is-mark-q{forced-color-adjust:none;border:2px solid CanvasText;background:Canvas;color:CanvasText}}',
+    '@media print{.cp-tools,.cp-ra-bar,.cp-mark-bar,.cp-vocab-drawer,.cp-cer-stems,.cp-actions,.cp-tier-row,.cp-rescue-jump{display:none!important}.cp-passage-pane{max-height:none;overflow:visible}.cp-split{grid-template-columns:1fr}.cp-model-card,.cp-model-passage,.cp-lookback,.cp-rescue,.cp-org-slot,.cp-text-header,.cp-vocab-card{break-inside:avoid}}',
   ].join('\n');
 
   // ---------------------------------------------------------------------------
@@ -270,14 +325,57 @@
     }
     wrap.appendChild(headRow);
 
-    wrap.appendChild(el('div', { class: 'cp-model-card' }, [
+    var modelCard = el('div', { class: 'cp-model-card' }, [
       el('p', { class: 'cp-prompt', text: 'Strategy Mini-Lesson: Read, Spot, Prove' }),
       el('ol', { class: 'cp-model-steps' }, [
         el('li', { text: 'Read the numbered paragraph carefully.' }),
         el('li', { text: 'Spot the exact sentence that supports the claim.' }),
         el('li', { text: 'Prove your choice against the text before submitting.' }),
       ]),
-    ]));
+    ]);
+    var cSvgDoc = ctx.root && ctx.root.ownerDocument;
+    if (cSvgDoc && typeof cSvgDoc.createElementNS === 'function') {
+      var C_NS = 'http://www.w3.org/2000/svg';
+      var gLow = String(item.genreLabel || '').toLowerCase();
+      var steps = /paired/.test(gLow)
+        ? ['1. Read Text A & B', '2. Compare Evidence', '3. Synthesize Proof']
+        : (/argument/.test(gLow)
+          ? ['1. Spot Main Claim', '2. Weigh Evidence', '3. Check Counterclaim']
+          : (/literary/.test(gLow)
+            ? ['1. Track Character', '2. Spot Turning Point', '3. Cite Key Detail']
+            : ['1. Read & Mark [KEY]', '2. Spot Proof [P#]', '3. Prove Your Answer']));
+      var cSvg = cSvgDoc.createElementNS(C_NS, 'svg');
+      cSvg.setAttribute('class', 'cp-struct-svg');
+      cSvg.setAttribute('data-comp-structure-svg', '1');
+      cSvg.setAttribute('viewBox', '0 0 468 50');
+      cSvg.setAttribute('width', '468');
+      cSvg.setAttribute('height', '50');
+      cSvg.setAttribute('role', 'img');
+      cSvg.setAttribute('aria-label', 'Reading strategy diagram: ' + steps.join(', then '));
+      var fills = ['#eff6ff', '#fef3c7', '#ecfdf5'];
+      var strokes = ['#1d4ed8', '#b45309', '#047857'];
+      var inks = ['#1e3a8a', '#78350f', '#064e3b'];
+      steps.forEach(function (lbl, si) {
+        var x = 4 + si * 160;
+        var rect = cSvgDoc.createElementNS(C_NS, 'rect');
+        rect.setAttribute('x', String(x)); rect.setAttribute('y', '7'); rect.setAttribute('width', '140'); rect.setAttribute('height', '34'); rect.setAttribute('rx', '10');
+        rect.setAttribute('fill', fills[si]); rect.setAttribute('stroke', strokes[si]); rect.setAttribute('stroke-width', '2');
+        cSvg.appendChild(rect);
+        var txt = cSvgDoc.createElementNS(C_NS, 'text');
+        txt.setAttribute('x', String(x + 70)); txt.setAttribute('y', '28'); txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('font-size', '11.5'); txt.setAttribute('font-weight', '800'); txt.setAttribute('fill', inks[si]);
+        txt.textContent = lbl;
+        cSvg.appendChild(txt);
+        if (si < 2) {
+          var ln = cSvgDoc.createElementNS(C_NS, 'line');
+          ln.setAttribute('x1', String(x + 140)); ln.setAttribute('y1', '24'); ln.setAttribute('x2', String(x + 160)); ln.setAttribute('y2', '24');
+          ln.setAttribute('stroke', '#334155'); ln.setAttribute('stroke-width', '2');
+          cSvg.appendChild(ln);
+        }
+      });
+      modelCard.appendChild(cSvg);
+    }
+    wrap.appendChild(modelCard);
 
     var pBody = el('div', {});
     sentences.forEach(function (sText, idx) {
@@ -368,6 +466,56 @@
       startBtn.disabled = true;
     }
 
+    var previewVocab = (!isCheck && Array.isArray(item.vocabPreview)) ? item.vocabPreview.slice(0, 5) : [];
+    if (previewVocab.length) {
+      var pvBox = el('div', { class: 'cp-strat-drawer', 'data-comp-model-vocab': '', role: 'region', 'aria-label': 'Key academic words in this passage' });
+      pvBox.appendChild(el('p', { class: 'cp-strat-title', text: 'Optional 30-Second Vocab Warm-Up \u00b7 Key Words in Today\u2019s Passage' }));
+      var pvPills = el('div', { class: 'cp-vocab-list' });
+      var pvDetail = el('div', { class: 'cp-vocab-card', 'data-comp-model-vocab-detail': '', role: 'status', 'aria-live': 'polite', hidden: true });
+      var pvBtns = [];
+      previewVocab.forEach(function (vEntry, vi) {
+        var pb = el('button', {
+          type: 'button',
+          class: 'cp-vocab-chip',
+          'data-comp-preview-word': String(vEntry.word || '').toLowerCase(),
+          'aria-pressed': 'false',
+          text: String(vEntry.word || ''),
+          on: {
+            click: function () {
+              pvBtns.forEach(function (b, bi) { b.setAttribute('aria-pressed', bi === vi ? 'true' : 'false'); });
+              if (typeof ctx.support === 'function') ctx.support('vocab_preview');
+              if (typeof ctx.deviceVoice === 'function') {
+                var v = ctx.deviceVoice('en-US');
+                if (v && typeof v.speak === 'function') v.speak(String(vEntry.word || ''));
+              }
+              pvDetail.textContent = '';
+              pvDetail.hidden = false;
+              pvDetail.appendChild(el('p', { class: 'cp-vocab-word', text: vEntry.word }));
+              if (Array.isArray(vEntry.parts) && vEntry.parts.length) {
+                var pr = el('div', { class: 'cp-vocab-parts' });
+                vEntry.parts.forEach(function (pt) {
+                  pr.appendChild(el('span', { class: 'cp-vocab-part', text: String(pt.role || 'part').toUpperCase() + ': ' + pt.text + (pt.meaning ? (' (' + pt.meaning + ')') : '') }));
+                });
+                pvDetail.appendChild(pr);
+              }
+              if (vEntry.meaning) pvDetail.appendChild(el('p', { class: 'cp-vocab-mean', text: 'Meaning: ' + vEntry.meaning }));
+              if (vEntry.cognate && vEntry.cognate.root) {
+                pvDetail.appendChild(el('div', { class: 'cp-cognate', 'data-cognate-bridge': vEntry.cognate.root }, [
+                  el('span', { class: 'cp-cognate-tag', text: 'Cognate Bridge' }),
+                  'Root "' + vEntry.cognate.root + '" \u00b7 Espa\u00f1ol: ' + vEntry.cognate.es + ' \u00b7 Fran\u00e7ais: ' + vEntry.cognate.fr,
+                ]));
+              }
+            },
+          },
+        });
+        pvBtns.push(pb);
+        pvPills.appendChild(pb);
+      });
+      pvBox.appendChild(pvPills);
+      pvBox.appendChild(pvDetail);
+      wrap.appendChild(pvBox);
+    }
+
     wrap.appendChild(el('div', { class: 'cp-actions' }, [step1Btn, startBtn]));
     ctx.root.appendChild(wrap);
 
@@ -410,6 +558,28 @@
     var rulerOn = false;
     var rulerIdx = 0;
     var locked = false;
+
+    // Practice-only Active Reading marks (persisted across questions via ctx.sessionCache) + Tap-to-Define Vocabulary
+    var markCache = (ctx.sessionCache && typeof ctx.sessionCache === 'object') ? ctx.sessionCache : null;
+    var marksMap = (!isCheck && markCache)
+      ? (markCache.compMarks && typeof markCache.compMarks === 'object' ? markCache.compMarks : (markCache.compMarks = {}))
+      : {};
+    var markMode = 'off';
+    var markBtns = {};
+    var markStatusEl = null;
+    var MARK_LABELS = { key: '[KEY]', ev: '[EV]', q: '[?]' };
+    var vocabList = (!isCheck && Array.isArray(item.vocabGlossary)) ? item.vocabGlossary : [];
+    var vocabByLower = Object.create(null);
+    vocabList.forEach(function (v) {
+      if (v && v.word) vocabByLower[String(v.word).toLowerCase()] = v;
+    });
+    var vocabDrawerOpen = false;
+    var vocabDrawerEl = null;
+    var vocabCardEl = null;
+    var vocabToggleBtn = null;
+    var vocabChipBtns = {};
+    var activeVocabWord = '';
+    var inlineMatched = Object.create(null);
 
     // Sentence-synced Read-Aloud state (self-contained for standalone HTML serialization)
     var doc = ctx.root && ctx.root.ownerDocument;
@@ -582,7 +752,227 @@
       },
     });
     toolBar.appendChild(rulerBtn);
+
+    function openVocabCard(entry) {
+      if (!entry || !vocabCardEl) return;
+      activeVocabWord = String(entry.word || '').toLowerCase();
+      if (typeof ctx.support === 'function') ctx.support('vocab_glossary');
+      Object.keys(vocabChipBtns).forEach(function (k) {
+        vocabChipBtns[k].setAttribute('aria-pressed', k === activeVocabWord ? 'true' : 'false');
+      });
+      vocabCardEl.textContent = '';
+      vocabCardEl.hidden = false;
+      var headActions = [];
+      if (typeof ctx.deviceVoice === 'function') {
+        headActions.push(el('button', {
+          type: 'button',
+          class: 'cp-ra-btn',
+          'data-cp-vocab-hear': activeVocabWord,
+          text: '\u25B6 Hear word',
+          on: {
+            click: function () {
+              if (typeof ctx.support === 'function') ctx.support('wordReplays');
+              var v = ctx.deviceVoice('en-US');
+              if (v && typeof v.speak === 'function') v.speak(entry.word);
+            },
+          },
+        }));
+      }
+      headActions.push(el('button', {
+        type: 'button',
+        class: 'cp-ra-btn',
+        'data-cp-vocab-close': '',
+        text: 'Close',
+        on: {
+          click: function () {
+            vocabCardEl.hidden = true;
+            activeVocabWord = '';
+            Object.keys(vocabChipBtns).forEach(function (k) { vocabChipBtns[k].setAttribute('aria-pressed', 'false'); });
+          },
+        },
+      }));
+      vocabCardEl.appendChild(el('div', { class: 'cp-vocab-head' }, [
+        el('p', { class: 'cp-vocab-word', text: entry.word }),
+        el('div', { class: 'cp-tools' }, headActions),
+      ]));
+      if (Array.isArray(entry.parts) && entry.parts.length) {
+        var partsRow = el('div', { class: 'cp-vocab-parts' });
+        entry.parts.forEach(function (pt) {
+          partsRow.appendChild(el('span', {
+            class: 'cp-vocab-part',
+            text: String(pt.role || 'part').toUpperCase() + ': ' + pt.text + (pt.meaning ? (' (' + pt.meaning + ')') : ''),
+          }));
+        });
+        vocabCardEl.appendChild(partsRow);
+      }
+      if (entry.meaning) {
+        vocabCardEl.appendChild(el('p', { class: 'cp-vocab-mean', text: 'Meaning: ' + entry.meaning }));
+      }
+      if (entry.cognate && entry.cognate.root) {
+        var cg = entry.cognate;
+        if (typeof ctx.support === 'function') ctx.support('cognate_bridge');
+        vocabCardEl.appendChild(el('div', { class: 'cp-cognate', 'data-cognate-bridge': cg.root }, [
+          el('span', { class: 'cp-cognate-tag', text: 'Cognate Bridge' }),
+          'Root "' + cg.root + '" (' + (cg.meaning || '') + ') \u00b7 Espa\u00f1ol: ' + cg.es + ' \u00b7 Fran\u00e7ais: ' + cg.fr,
+        ]));
+      }
+      if (typeof ctx.announce === 'function') ctx.announce(entry.word + ': ' + (entry.meaning || ''));
+    }
+
+    if (!isCheck && vocabList.length) {
+      vocabToggleBtn = el('button', {
+        type: 'button',
+        'data-cp-vocab-toggle': '',
+        'aria-pressed': 'false',
+        text: 'Word Parts (' + vocabList.length + ')',
+        on: {
+          click: function () {
+            vocabDrawerOpen = !vocabDrawerOpen;
+            vocabToggleBtn.setAttribute('aria-pressed', vocabDrawerOpen ? 'true' : 'false');
+            if (vocabDrawerEl) vocabDrawerEl.hidden = !vocabDrawerOpen;
+          },
+        },
+      });
+      toolBar.appendChild(vocabToggleBtn);
+    }
+    var signalLegendEl = null;
+    var signalsOn = false;
+    var SIGNAL_LEXICON = {
+      because: 'CAUSE', therefore: 'CAUSE', consequently: 'CAUSE', since: 'CAUSE', resulted: 'CAUSE', causes: 'CAUSE', caused: 'CAUSE',
+      however: 'CONTRAST', although: 'CONTRAST', whereas: 'CONTRAST', instead: 'CONTRAST', despite: 'CONTRAST', while: 'CONTRAST', unlike: 'CONTRAST', nevertheless: 'CONTRAST',
+      evidence: 'EVIDENCE', study: 'EVIDENCE', data: 'EVIDENCE', research: 'EVIDENCE', measured: 'EVIDENCE', proves: 'EVIDENCE', demonstrates: 'EVIDENCE',
+      first: 'SEQUENCE', meanwhile: 'SEQUENCE', finally: 'SEQUENCE', subsequently: 'SEQUENCE', during: 'SEQUENCE', eventually: 'SEQUENCE',
+    };
+    if (!isCheck) {
+      var sigBtn = el('button', {
+        type: 'button',
+        'data-cp-signal-toggle': '',
+        'aria-pressed': 'false',
+        text: 'Signal Words',
+        on: {
+          click: function () {
+            signalsOn = !signalsOn;
+            sigBtn.setAttribute('aria-pressed', signalsOn ? 'true' : 'false');
+            pPane.classList.toggle('cp-show-signals', signalsOn);
+            if (signalLegendEl) signalLegendEl.hidden = !signalsOn;
+            if (signalsOn && typeof ctx.support === 'function') ctx.support('signal_words');
+          },
+        },
+      });
+      toolBar.appendChild(sigBtn);
+    }
+    var orfPanelEl = null;
+    var orfMicHandle = null;
+    if (!isCheck && typeof ctx.studentMic === 'function') {
+      var orfOpen = false;
+      var orfBtn = el('button', {
+        type: 'button',
+        'data-cp-orf-toggle': '',
+        'aria-pressed': 'false',
+        text: 'Read-Back Mic',
+        on: {
+          click: function () {
+            orfOpen = !orfOpen;
+            orfBtn.setAttribute('aria-pressed', orfOpen ? 'true' : 'false');
+            if (orfPanelEl) {
+              if (orfOpen && !orfMicHandle) {
+                try {
+                  orfMicHandle = ctx.studentMic({
+                    itemId: item.id || 'comp-orf',
+                    onRecordStart: function () { stopReadAloud('Paused playback while recording.'); },
+                  });
+                  if (orfMicHandle && orfMicHandle.el) {
+                    var micHost = orfPanelEl.querySelector('[data-cp-orf-mic-host]');
+                    if (micHost) micHost.appendChild(orfMicHandle.el);
+                  }
+                } catch (_) {}
+              }
+              orfPanelEl.hidden = !orfOpen;
+            }
+            if (orfOpen && typeof ctx.support === 'function') ctx.support('orf_readback');
+          },
+        },
+      });
+      toolBar.appendChild(orfBtn);
+      var orfChecks = el('div', { class: 'cp-orf-checks', role: 'group', 'aria-label': 'Oral reading fluency self-check' }, [
+        'Smooth phrasing',
+        'Paused at punctuation',
+        'Steady clear pace',
+      ].map(function (lbl, ci) {
+        var cb = el('input', { type: 'checkbox', 'data-cp-orf-check': String(ci) });
+        return el('label', {}, [cb, lbl]);
+      }));
+      orfPanelEl = el('div', { class: 'cp-orf-panel', 'data-cp-orf-panel': '', role: 'region', 'aria-label': 'Oral reading read-back practice', hidden: true }, [
+        el('p', { class: 'cp-strat-title', text: '1-Minute Passage Read-Back (Local Device Only \u00b7 Never Uploaded)' }),
+        el('div', { 'data-cp-orf-mic-host': '' }),
+        orfChecks,
+      ]);
+    }
     pHead.appendChild(toolBar);
+    if (orfPanelEl) pHead.appendChild(orfPanelEl);
+
+    function applySentMarkVisual(coord, spNode) {
+      if (!spNode) return;
+      var cur = marksMap[coord] || '';
+      spNode.classList.toggle('is-mark-key', cur === 'key');
+      spNode.classList.toggle('is-mark-ev', cur === 'ev');
+      spNode.classList.toggle('is-mark-q', cur === 'q');
+      var oldTag = spNode.querySelector('.cp-mark-tag');
+      if (oldTag && oldTag.parentNode) oldTag.parentNode.removeChild(oldTag);
+      if (cur && MARK_LABELS[cur]) {
+        var tag = el('span', { class: 'cp-mark-tag', 'aria-hidden': 'true', text: MARK_LABELS[cur] });
+        spNode.insertBefore(tag, spNode.firstChild);
+      }
+    }
+
+    if (!isCheck) {
+      var markBar = el('div', { class: 'cp-mark-bar', 'data-cp-mark-bar': '', role: 'group', 'aria-label': 'Active reading highlight tools' });
+      [
+        { id: 'off', label: 'Mark: Off' },
+        { id: 'key', label: '\u2605 Key Idea' },
+        { id: 'ev', label: '\u2713 Evidence' },
+        { id: 'q', label: '? Question' },
+      ].forEach(function (m) {
+        var mb = el('button', {
+          type: 'button',
+          class: 'cp-mark-btn',
+          'data-cp-mark-mode': m.id,
+          'aria-pressed': m.id === markMode ? 'true' : 'false',
+          text: m.label,
+          on: {
+            click: function () {
+              markMode = m.id;
+              Object.keys(markBtns).forEach(function (k) {
+                markBtns[k].setAttribute('aria-pressed', k === markMode ? 'true' : 'false');
+              });
+              if (markStatusEl) {
+                markStatusEl.textContent = markMode === 'off'
+                  ? ''
+                  : ('Active highlighting on (' + m.label + '). Click any sentence in the passage to highlight or clear it.');
+              }
+            },
+          },
+        });
+        markBtns[m.id] = mb;
+        markBar.appendChild(mb);
+      });
+      markBar.appendChild(el('button', {
+        type: 'button',
+        class: 'cp-mark-btn',
+        'data-cp-mark-clear': '',
+        text: 'Clear marks',
+        on: {
+          click: function () {
+            Object.keys(marksMap).forEach(function (k) { delete marksMap[k]; });
+            flatSents.forEach(function (fs) { applySentMarkVisual(fs.pi + ':' + fs.si, fs.node); });
+            if (markStatusEl) markStatusEl.textContent = 'Cleared all passage marks.';
+          },
+        },
+      }));
+      markStatusEl = el('p', { class: 'cp-ra-status', 'data-cp-mark-status': '', role: 'status', 'aria-live': 'polite', text: '' });
+      markBar.appendChild(markStatusEl);
+      pHead.appendChild(markBar);
+    }
 
     if (canReadAloud) {
       var raBar = el('div', { class: 'cp-ra-bar', role: 'group', 'aria-label': 'Read-aloud controls' });
@@ -642,6 +1032,73 @@
       pHead.appendChild(raBar);
     }
     pPane.appendChild(pHead);
+    if (!isCheck) {
+      signalLegendEl = el('div', { class: 'cp-sig-legend', 'data-cp-signal-legend': '', role: 'note', hidden: true }, [
+        'Text Structure Signals: [CAUSE] cause & effect \u00b7 [CONTRAST] shift or counterpoint \u00b7 [EVIDENCE] proof & data \u00b7 [SEQUENCE] time order',
+      ]);
+      pPane.appendChild(signalLegendEl);
+    }
+
+    if (!isCheck && vocabList.length) {
+      vocabDrawerEl = el('div', { class: 'cp-vocab-drawer', 'data-cp-vocab-drawer': '', role: 'group', 'aria-label': 'Academic word parts glossary', hidden: true });
+      vocabList.forEach(function (entry) {
+        var lw = String(entry.word || '').toLowerCase();
+        var cb = el('button', {
+          type: 'button',
+          class: 'cp-vocab-chip',
+          'data-cp-vocab-chip': lw,
+          'aria-pressed': 'false',
+          text: entry.word,
+          on: { click: function () { openVocabCard(entry); } },
+        });
+        vocabChipBtns[lw] = cb;
+        vocabDrawerEl.appendChild(cb);
+      });
+      pPane.appendChild(vocabDrawerEl);
+      vocabCardEl = el('div', { class: 'cp-vocab-card', 'data-cp-vocab-card': '', role: 'region', 'aria-label': 'Word parts definition', 'aria-live': 'polite', hidden: true });
+      pPane.appendChild(vocabCardEl);
+    }
+
+    function appendSentenceContent(targetSpan, textStr) {
+      if (isCheck || !doc) {
+        targetSpan.appendChild(doc ? doc.createTextNode(textStr + ' ') : el('span', { text: textStr + ' ' }));
+        return;
+      }
+      var tokens = textStr.split(/([A-Za-z]+)/);
+      for (var ti = 0; ti < tokens.length; ti++) {
+        var tok = tokens[ti];
+        if (!tok) continue;
+        var low = tok.toLowerCase();
+        if (/^[A-Za-z]+$/.test(tok) && vocabList.length && vocabByLower[low] && !inlineMatched[low]) {
+          inlineMatched[low] = true;
+          (function (entry, displayTok) {
+            targetSpan.appendChild(el('button', {
+              type: 'button',
+              class: 'cp-vocab-btn',
+              'data-cp-vocab-word': String(entry.word || '').toLowerCase(),
+              title: 'Inspect word parts and meaning for ' + displayTok,
+              text: displayTok,
+              on: {
+                click: function (ev) {
+                  if (markMode !== 'off') return;
+                  if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+                  openVocabCard(entry);
+                },
+              },
+            }));
+          })(vocabByLower[low], tok);
+        } else if (/^[A-Za-z]+$/.test(tok) && Object.prototype.hasOwnProperty.call(SIGNAL_LEXICON, low)) {
+          var sigType = SIGNAL_LEXICON[low];
+          targetSpan.appendChild(el('span', { class: 'cp-sig-word', 'data-cp-signal': sigType }, [
+            el('span', { class: 'cp-sig-tag', 'aria-hidden': 'true', text: '[' + sigType + ']' }),
+            tok,
+          ]));
+        } else {
+          targetSpan.appendChild(doc.createTextNode(tok));
+        }
+      }
+      targetSpan.appendChild(doc.createTextNode(' '));
+    }
 
     paragraphs.forEach(function (sents, pi) {
       if (splitAt > 0 && pi === 0) {
@@ -658,21 +1115,36 @@
       var pBody = el('div', {});
       (Array.isArray(sents) ? sents : [String(sents)]).forEach(function (sText, si) {
         var flatIndex = flatSents.length;
-        var spAttrs = { class: 'cp-sent', 'data-cp-sent': pi + '-' + si, text: String(sText) + ' ' };
-        if (canReadAloud) {
-          spAttrs['data-cp-read-from'] = pi + ':' + si;
-          spAttrs.title = 'Click to read from this sentence';
+        var coord = pi + ':' + si;
+        var spAttrs = { class: 'cp-sent', 'data-cp-sent': pi + '-' + si };
+        if (canReadAloud || !isCheck) {
+          if (canReadAloud) spAttrs['data-cp-read-from'] = coord;
+          spAttrs.title = !isCheck ? 'Click to read from here, or mark when a highlight tool is active' : 'Click to read from this sentence';
           spAttrs.on = {
             click: function (ev) {
               if (rulerOn) return;
               if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
-              speakAt(flatIndex, true);
+              if (!isCheck && markMode !== 'off') {
+                if (marksMap[coord] === markMode) delete marksMap[coord];
+                else marksMap[coord] = markMode;
+                applySentMarkVisual(coord, sp);
+                if (typeof ctx.support === 'function') ctx.support('active_highlight');
+                if (markStatusEl) {
+                  markStatusEl.textContent = marksMap[coord]
+                    ? ('Highlighted Paragraph ' + (pi + 1) + ', Sentence ' + (si + 1) + ' as ' + MARK_LABELS[marksMap[coord]] + '.')
+                    : ('Cleared highlight from Paragraph ' + (pi + 1) + ', Sentence ' + (si + 1) + '.');
+                }
+                return;
+              }
+              if (canReadAloud) speakAt(flatIndex, true);
             },
           };
         }
         var sp = el('span', spAttrs);
+        appendSentenceContent(sp, String(sText));
+        if (!isCheck && marksMap[coord]) applySentMarkVisual(coord, sp);
         sentNodes[pi + '-' + si] = sp;
-        sentIdxByCoord[pi + ':' + si] = flatIndex;
+        sentIdxByCoord[coord] = flatIndex;
         flatSents.push({ pi: pi, si: si, clipKey: 's_' + pi + '_' + si, text: String(sText), node: sp });
         pBody.appendChild(sp);
       });
@@ -716,7 +1188,59 @@
       el('span', { class: 'cp-badge', text: item.skillLabel || 'Comprehension Strategy' }),
       item.genreLabel ? el('span', { class: 'cp-badge cp-genre', text: item.genreLabel }) : null,
     ]);
+    var compTransferActive = !isCheck && !!(ctx.sessionCache && ctx.sessionCache.compTransferPending);
+    if (compTransferActive) {
+      badges.appendChild(el('span', { class: 'cp-transfer-banner', 'data-transfer-check-badge': '', text: 'Mastery Reset \u00b7 Fresh Transfer Check' }));
+    }
+    var compWinStreak = (!isCheck && ctx.sessionCache && Number(ctx.sessionCache.compWinStreak)) || 0;
+    if (compWinStreak >= 2) {
+      badges.appendChild(el('span', { class: 'cp-streak-badge', 'data-win-streak-badge': String(compWinStreak), text: '\u2726 ' + compWinStreak + ' in a row' }));
+    }
+    var cpStratDrawer = null;
+    if (!isCheck) {
+      var skLow = String(item.skillLabel || item.skill || '').toLowerCase();
+      var stratHead = 'Reading Strategy Anchor (Practice Only)';
+      var stratBody = 'Reread the key sentence in the passage, verify exact wording before choosing, and rule out extreme or unsupported claims.';
+      if (/infer|draw|conclud|impli/.test(skLow)) {
+        stratHead = 'Inference Formula (Practice Only)';
+        stratBody = 'Text Clues + What You Already Know = Logical Inference. Reject any choice that contradicts the passage or jumps beyond the evidence.';
+      } else if (/main|central|theme|summar/.test(skLow)) {
+        stratHead = 'Central Claim Check (Practice Only)';
+        stratBody = 'Re-check Paragraph 1 and the final paragraph. Ask: does this choice capture the WHOLE passage, or only one narrow detail?';
+      } else if (/vocab|word|meaning|context/.test(skLow)) {
+        stratHead = 'Context Clue Routine (Practice Only)';
+        stratBody = 'Cover the target word, read the sentence before and after for contrast or example signals, peel word parts, then test each choice in the blank.';
+      } else if (/claim|arg|counter|purpose|tone|craft|point of view/.test(skLow)) {
+        stratHead = 'Argument & Craft Check (Practice Only)';
+        stratBody = 'Separate the author\u2019s main claim from counterpoints. Watch contrast signals (however, although, yet) and verify whether evidence is data or opinion.';
+      } else if (/synth|compar|pair|both/.test(skLow) || splitAt > 0) {
+        stratHead = 'Two-Text Synthesis Routine (Practice Only)';
+        stratBody = 'State Text A\u2019s main point in 5 words and Text B\u2019s main point in 5 words, then verify where both authors agree versus where they diverge.';
+      }
+      var cpStratOpen = false;
+      var cpStratBtn = el('button', {
+        type: 'button',
+        class: 'cp-strat-btn',
+        'data-cp-strategy-toggle': '',
+        'aria-pressed': 'false',
+        text: 'Strategy Tip',
+        on: {
+          click: function () {
+            cpStratOpen = !cpStratOpen;
+            cpStratBtn.setAttribute('aria-pressed', cpStratOpen ? 'true' : 'false');
+            if (cpStratDrawer) cpStratDrawer.hidden = !cpStratOpen;
+            if (cpStratOpen && typeof ctx.support === 'function') ctx.support('comp_strategy');
+          },
+        },
+      });
+      badges.appendChild(cpStratBtn);
+      cpStratDrawer = el('div', { class: 'cp-strat-drawer', 'data-cp-strategy-drawer': '', role: 'region', 'aria-label': 'Comprehension strategy tip', hidden: true }, [
+        el('p', { class: 'cp-strat-title', text: stratHead }),
+        el('p', { class: 'cp-lookback-body', text: stratBody }),
+      ]);
+    }
     qPane.appendChild(badges);
+    if (cpStratDrawer) qPane.appendChild(cpStratDrawer);
     qPane.appendChild(el('p', { class: 'cp-prompt', text: item.prompt || 'Choose the best answer based on the passage.' }));
 
     var lookbackSlot = el('div', { 'data-cp-lookback': '', hidden: true });
@@ -740,7 +1264,7 @@
     function recordMissAndMaybeRescue() {
       if (!rescueEnabled) return;
       var nextStreak = (Number(cache ? cache.compMissStreak : localStreak) || 0) + 1;
-      if (cache) cache.compMissStreak = nextStreak;
+      if (cache) { cache.compMissStreak = nextStreak; cache.compWinStreak = 0; }
       localStreak = nextStreak;
       if (nextStreak < 2) return;
       if (!rescueLogged) {
@@ -801,18 +1325,60 @@
           },
         },
       });
-      rescueSlot.appendChild(el('div', { class: 'cp-rescue', 'data-comp-rescue': '', role: 'region', 'aria-label': 'Look-Back Strategy Rescue Card' }, [
+      var rescueBox = el('div', { class: 'cp-rescue', 'data-comp-rescue': '', role: 'region', 'aria-label': 'Look-Back Strategy Rescue Card' }, [
         el('p', { class: 'cp-rescue-title', text: 'Look-Back Strategy Rescue Card' }),
         el('p', { class: 'cp-rescue-body', text: 'Pause and use this 3-step guide with ' + pLbl + ' highlighted in the passage:' }),
         stepList,
         jumpBtn,
         rescueStatus,
-      ]));
+      ]);
+      if (paragraphs.length >= 2) {
+        var altP = targetP === 0 ? 1 : 0;
+        var altLbl = paraLabelFor(altP);
+        var gcDone = false;
+        var gcBox = el('div', { class: 'cp-rescue-check', 'data-comp-rescue-guided': '' });
+        gcBox.appendChild(el('p', { class: 'cp-rescue-check-q', text: 'Stage 2 Guided Check (Not Scored): Which paragraph should you verify first for this question?' }));
+        var gcBtns = [];
+        [pLbl, altLbl].forEach(function (optLabel, oi) {
+          var gb = el('button', {
+            type: 'button',
+            class: 'cp-choice',
+            'data-comp-rescue-opt': String(oi),
+            on: {
+              click: function () {
+                if (gcDone) return;
+                if (oi === 0) {
+                  gcDone = true;
+                  gcBtns.forEach(function (bEl, bi) { bEl.disabled = true; if (bi === 0) bEl.className = 'cp-choice is-right'; });
+                  if (typeof ctx.support === 'function') ctx.support('guided_rescue_pass');
+                  if (cache) cache.compTransferPending = true;
+                  rescueStatus.textContent = 'Exact spot! Re-read ' + pLbl + ' to verify your answer.';
+                  if (paraNodes[targetP]) paraNodes[targetP].classList.add('is-spotlight');
+                } else {
+                  gb.className = 'cp-choice is-tried';
+                  gb.setAttribute('aria-disabled', 'true');
+                  rescueStatus.textContent = 'Look at the spotlighted paragraph label (' + pLbl + ') and try the other choice.';
+                }
+              },
+            },
+          }, [
+            el('span', { class: 'cp-choice-key', 'aria-hidden': 'true', text: String(oi + 1) }),
+            el('span', { text: optLabel }),
+          ]);
+          gcBtns.push(gb);
+          gcBox.appendChild(gb);
+        });
+        rescueBox.appendChild(gcBox);
+      }
+      rescueSlot.appendChild(rescueBox);
     }
 
     function resetMissStreak() {
       if (!rescueEnabled) return;
-      if (cache) cache.compMissStreak = 0;
+      if (cache) {
+        cache.compMissStreak = 0;
+        cache.compWinStreak = (Number(cache.compWinStreak) || 0) + 1;
+      }
       localStreak = 0;
     }
 
@@ -870,6 +1436,10 @@
             });
             if (outcome === 'correct') {
               locked = true;
+              if (compTransferActive && cache) {
+                cache.compTransferPending = false;
+                if (typeof ctx.support === 'function') ctx.support('rescue_transfer_pass');
+              }
               resetMissStreak();
               buttons.forEach(function (b, bi) {
                 b.disabled = true;
@@ -1199,12 +1769,15 @@
       (Array.isArray(sents) ? sents : [String(sents)]).forEach(function (sText, si) {
         var key = pi + ':' + si;
         var flatIndex = flatSents.length;
+        var savedMark = (!isCheck && ctx.sessionCache && ctx.sessionCache.compMarks && ctx.sessionCache.compMarks[key]) || '';
+        var markCls = savedMark === 'key' ? ' is-mark-key' : savedMark === 'ev' ? ' is-mark-ev' : savedMark === 'q' ? ' is-mark-q' : '';
+        var markLbl = savedMark === 'key' ? '[KEY] ' : savedMark === 'ev' ? '[EV] ' : savedMark === 'q' ? '[?] ' : '';
         var btn = el('button', {
           type: 'button',
-          class: 'cp-sent-btn',
+          class: 'cp-sent-btn' + markCls,
           'data-cp-sent-key': key,
           'aria-pressed': 'false',
-          text: String(sText) + ' ',
+          text: markLbl + String(sText) + ' ',
           on: {
             click: function () {
               if (locked || ctx.isDone()) return;
@@ -1250,10 +1823,36 @@
     split.appendChild(pPane);
 
     var qPane = el('div', { class: 'cp-question-pane' });
-    qPane.appendChild(el('div', { class: 'cp-badge-row' }, [
+    var evBadges = el('div', { class: 'cp-badge-row' }, [
       el('span', { class: 'cp-badge', text: item.skillLabel || 'Text Evidence (Click a Sentence)' }),
       item.genreLabel ? el('span', { class: 'cp-badge cp-genre', text: item.genreLabel }) : null,
-    ]));
+    ]);
+    var evTipDrawer = null;
+    if (!isCheck) {
+      var evTipOpen = false;
+      var evTipBtn = el('button', {
+        type: 'button',
+        class: 'cp-strat-btn',
+        'data-cp-ev-tip-btn': '',
+        'aria-pressed': 'false',
+        text: 'Evidence Filter',
+        on: {
+          click: function () {
+            evTipOpen = !evTipOpen;
+            evTipBtn.setAttribute('aria-pressed', evTipOpen ? 'true' : 'false');
+            if (evTipDrawer) evTipDrawer.hidden = !evTipOpen;
+            if (evTipOpen && typeof ctx.support === 'function') ctx.support('evidence_filter');
+          },
+        },
+      });
+      evBadges.appendChild(evTipBtn);
+      evTipDrawer = el('div', { class: 'cp-strat-drawer', 'data-cp-ev-tip': '', role: 'region', 'aria-label': 'Three-second evidence filter', hidden: true }, [
+        el('p', { class: 'cp-strat-title', text: '3-Second Evidence Filter (Practice Only)' }),
+        el('p', { class: 'cp-lookback-body', text: '1) Does this sentence DIRECTLY prove the claim (not just share a topic word)?  2) Does it contain a concrete fact, quote, number, or character action?  3) Would a listener agree with the claim if you read ONLY this sentence aloud?' }),
+      ]);
+    }
+    qPane.appendChild(evBadges);
+    if (evTipDrawer) qPane.appendChild(evTipDrawer);
     qPane.appendChild(el('p', { class: 'cp-prompt', text: item.prompt || 'Click the sentence in the passage that best supports the claim.' }));
     qPane.appendChild(selectedBox);
 
@@ -1277,7 +1876,7 @@
     function recordMissAndMaybeRescue() {
       if (!rescueEnabled) return;
       var nextStreak = (Number(cache ? cache.compMissStreak : localStreak) || 0) + 1;
-      if (cache) cache.compMissStreak = nextStreak;
+      if (cache) { cache.compMissStreak = nextStreak; cache.compWinStreak = 0; }
       localStreak = nextStreak;
       if (nextStreak < 2) return;
       if (!rescueLogged) {
@@ -1349,7 +1948,10 @@
 
     function resetMissStreak() {
       if (!rescueEnabled) return;
-      if (cache) cache.compMissStreak = 0;
+      if (cache) {
+        cache.compMissStreak = 0;
+        cache.compWinStreak = (Number(cache.compWinStreak) || 0) + 1;
+      }
       localStreak = 0;
     }
 
@@ -1705,14 +2307,18 @@
       var pBody = el('div', {});
       (Array.isArray(sents) ? sents : [String(sents)]).forEach(function (sText, si) {
         var flatIndex = flatSents.length;
-        var spAttrs = { class: 'cp-sent', 'data-cp-sent': pi + '-' + si, text: String(sText) + ' ' };
+        var coord = pi + ':' + si;
+        var savedMk = (!isCheck && ctx.sessionCache && ctx.sessionCache.compMarks && ctx.sessionCache.compMarks[coord]) || '';
+        var mkCls = savedMk === 'key' ? ' is-mark-key' : savedMk === 'ev' ? ' is-mark-ev' : savedMk === 'q' ? ' is-mark-q' : '';
+        var mkTag = savedMk === 'key' ? '[KEY] ' : savedMk === 'ev' ? '[EV] ' : savedMk === 'q' ? '[?] ' : '';
+        var spAttrs = { class: 'cp-sent' + mkCls, 'data-cp-sent': pi + '-' + si, text: mkTag + String(sText) + ' ' };
         if (canReadAloud) {
-          spAttrs['data-cp-read-from'] = pi + ':' + si;
+          spAttrs['data-cp-read-from'] = coord;
           spAttrs.title = 'Click to read from this sentence';
           spAttrs.on = { click: function () { speakAt(flatIndex, true); } };
         }
         var sp = el('span', spAttrs);
-        sentIdxByCoord[pi + ':' + si] = flatIndex;
+        sentIdxByCoord[coord] = flatIndex;
         flatSents.push({ pi: pi, si: si, clipKey: 's_' + pi + '_' + si, text: String(sText), node: sp });
         pBody.appendChild(sp);
       });
@@ -1739,11 +2345,43 @@
 
     // Right Pane: Interactive Graphic Organizer Board
     var qPane = el('div', { class: 'cp-question-pane' });
-    qPane.appendChild(el('div', { class: 'cp-badge-row' }, [
+    var orgBadges = el('div', { class: 'cp-badge-row' }, [
       el('span', { class: 'cp-badge', text: 'Graphic Organizer' }),
       el('span', { class: 'cp-badge cp-genre', text: kindLabels[kind] || 'Organizer' }),
       item.genreLabel ? el('span', { class: 'cp-badge cp-genre', text: item.genreLabel }) : null,
-    ]));
+    ]);
+    var orgTipDrawer = null;
+    if (!isCheck) {
+      var orgTipMap = {
+        main_idea_web: 'Place the broadest umbrella statement in Central Idea first, then match each Supporting Detail slot to concrete evidence from separate paragraphs.',
+        plot_arc: 'Track chronology: Conflict/Setup starts the tension, Turning Point shifts the character\u2019s choice or stakes, and Resolution shows the lasting outcome.',
+        cause_effect: 'Check direction of arrow: ask "What happened FIRST (Cause)?" vs. "What resulted BECAUSE of it (Effect)?" Look for because, since, and therefore.',
+        claim_counterclaim: 'Separate the author\u2019s main position (Claim) from the opposing view (Counterclaim — watch for however/although), then pair each with its proof.',
+      };
+      var orgTipOpen = false;
+      var orgTipBtn = el('button', {
+        type: 'button',
+        class: 'cp-strat-btn',
+        'data-cp-org-tip-btn': '',
+        'aria-pressed': 'false',
+        text: 'Organizer Tip',
+        on: {
+          click: function () {
+            orgTipOpen = !orgTipOpen;
+            orgTipBtn.setAttribute('aria-pressed', orgTipOpen ? 'true' : 'false');
+            if (orgTipDrawer) orgTipDrawer.hidden = !orgTipOpen;
+            if (orgTipOpen && typeof ctx.support === 'function') ctx.support('organizer_tip');
+          },
+        },
+      });
+      orgBadges.appendChild(orgTipBtn);
+      orgTipDrawer = el('div', { class: 'cp-strat-drawer', 'data-cp-org-tip': '', role: 'region', 'aria-label': 'Graphic organizer strategy tip', hidden: true }, [
+        el('p', { class: 'cp-strat-title', text: (kindLabels[kind] || 'Organizer') + ' Routine (Practice Only)' }),
+        el('p', { class: 'cp-lookback-body', text: orgTipMap[kind] || orgTipMap.main_idea_web }),
+      ]);
+    }
+    qPane.appendChild(orgBadges);
+    if (orgTipDrawer) qPane.appendChild(orgTipDrawer);
     qPane.appendChild(el('p', { class: 'cp-prompt', text: (item.title ? (item.title + ': ') : '') + (item.prompt || 'Select an evidence chip, then click the matching organizer slot.') }));
 
     var statusEl = el('p', {
@@ -1883,7 +2521,7 @@
     function recordMissAndMaybeRescue() {
       if (!rescueEnabled) return;
       var nextStreak = (Number(cache ? cache.compMissStreak : localStreak) || 0) + 1;
-      if (cache) cache.compMissStreak = nextStreak;
+      if (cache) { cache.compMissStreak = nextStreak; cache.compWinStreak = 0; }
       localStreak = nextStreak;
       if (nextStreak < 2) return;
       if (!rescueLogged) {
@@ -1949,7 +2587,10 @@
 
     function resetMissStreak() {
       if (!rescueEnabled) return;
-      if (cache) cache.compMissStreak = 0;
+      if (cache) {
+        cache.compMissStreak = 0;
+        cache.compWinStreak = (Number(cache.compWinStreak) || 0) + 1;
+      }
       localStreak = 0;
     }
 
@@ -2127,12 +2768,15 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Adapter 4: comp_reflect (Tiered Text-Based Written Synthesis — Practice only)
+  // Adapter 4: comp_reflect (Guided CER Click-to-Cite Written Synthesis — Practice only)
   // ---------------------------------------------------------------------------
   function renderCompReflect(item, ctx) {
     var el = ctx.el;
     var paragraphs = Array.isArray(item.paragraphs) ? item.paragraphs : [];
     var splitAt = Number(item.textSplitIndex) > 0 ? Math.floor(Number(item.textSplitIndex)) : 0;
+    var savedMarks = (ctx.sessionCache && ctx.sessionCache.compMarks && typeof ctx.sessionCache.compMarks === 'object')
+      ? ctx.sessionCache.compMarks
+      : {};
     var tier = 'starters';
     var locked = false;
 
@@ -2140,7 +2784,78 @@
     var pPane = el('section', { class: 'cp-passage-pane', 'aria-label': 'Reference passage: ' + (item.passageTitle || 'Passage') });
     pPane.appendChild(el('div', { class: 'cp-passage-head' }, [
       el('h3', { class: 'cp-passage-title', text: item.passageTitle || 'Reference Passage' }),
+      el('p', { class: 'cp-cite-hint', text: 'Tip: Click any sentence below to insert a quoted citation into your response.' }),
     ]));
+
+    var ta = el('textarea', { class: 'cp-textarea', rows: '6', maxlength: '1400', 'aria-label': 'Your text-based response', placeholder: 'State your claim, click a sentence on the left to cite text evidence, and explain your reasoning\u2026' });
+    var countEl = el('p', { class: 'cp-count', role: 'status', text: '0 words (aim for 15+ words)' });
+    var cerClaimPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'claim', text: '\u25CB Claim (15+ words)' });
+    var cerEvPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'evidence', text: '\u25CB Text citation' });
+    var cerReasonPill = el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'reasoning', text: '\u25CB Reasoning link' });
+    var cerPairedPill = splitAt > 0 ? el('span', { class: 'cp-cer-pill', 'data-cer-pill': 'paired', text: '\u25CB Both texts cited' }) : null;
+    var coachEl = el('p', { class: 'cp-cer-coach', 'data-cp-cer-coach': '', role: 'status', 'aria-live': 'polite', text: splitAt > 0 ? 'Revision Coach: Compare both passages \u2014 click one sentence from Text A and one from Text B, then explain how they connect.' : 'Revision Coach: State your claim, click a passage sentence to cite evidence, then explain why it proves your point.' });
+    var mentorOpen = false;
+    var mentorBtn = null;
+    var mentorCard = null;
+    var copyCerBtn = null;
+    var copyCerStatus = el('p', { class: 'cp-count', 'data-cp-copy-status': '', role: 'status', 'aria-live': 'polite', text: '' });
+
+    function refreshCerStatus() {
+      var val = String(ta.value || '').trim();
+      var wc = val ? val.split(/\s+/).filter(Boolean).length : 0;
+      var hasClaim = wc >= 15;
+      var hasEv = /\b(?:paragraph|para|p\d|text\s+[ab])\b|["\u201c\u201d]/i.test(val);
+      var hasReason = /\b(?:because|shows|proves|suggests|demonstrates|explains|therefore|consequently|furthermore|matters|means|indicates|supports)\b/i.test(val);
+      var citesA = /\btext\s+a\b/i.test(val);
+      var citesB = /\btext\s+b\b/i.test(val);
+      var hasBothTexts = splitAt > 0 ? (citesA && citesB) : true;
+      cerClaimPill.classList.toggle('is-met', hasClaim);
+      cerClaimPill.textContent = (hasClaim ? '\u2713 ' : '\u25CB ') + 'Claim (15+ words)';
+      cerEvPill.classList.toggle('is-met', hasEv);
+      cerEvPill.textContent = (hasEv ? '\u2713 ' : '\u25CB ') + 'Text citation';
+      cerReasonPill.classList.toggle('is-met', hasReason);
+      cerReasonPill.textContent = (hasReason ? '\u2713 ' : '\u25CB ') + 'Reasoning link';
+      if (cerPairedPill) {
+        cerPairedPill.classList.toggle('is-met', hasBothTexts);
+        cerPairedPill.textContent = (hasBothTexts ? '\u2713 ' : '\u25CB ') + 'Both texts cited';
+      }
+      var totalChecks = splitAt > 0 ? 4 : 3;
+      var metCount = (hasClaim ? 1 : 0) + (hasEv ? 1 : 0) + (hasReason ? 1 : 0) + (splitAt > 0 && hasBothTexts ? 1 : 0);
+      countEl.textContent = wc + ' word' + (wc === 1 ? '' : 's') + ' \u00b7 ' + metCount + ' of ' + totalChecks + ' CER elements spotted' + (wc < 15 ? ' (aim for 15+ words)' : ' \u2014 ready to save');
+      if (!wc) {
+        coachEl.textContent = splitAt > 0
+          ? 'Revision Coach: Compare both passages \u2014 click one sentence from Text A and one from Text B, then explain how they connect.'
+          : 'Revision Coach: State your claim, click a passage sentence to cite evidence, then explain why it proves your point.';
+      } else if (splitAt > 0 && citesA && !citesB) {
+        coachEl.textContent = 'Paired-Text Coach: You cited Text A \u2014 click a sentence in Text B on the left so your synthesis compares both authors.';
+      } else if (splitAt > 0 && citesB && !citesA) {
+        coachEl.textContent = 'Paired-Text Coach: You cited Text B \u2014 click a sentence in Text A on the left so your synthesis compares both authors.';
+      } else if (hasEv && !hasReason) {
+        coachEl.textContent = 'Revision Coach: You cited text evidence \u2014 add one sentence explaining HOW that quote proves your claim (try "This demonstrates that...").';
+      } else if (hasClaim && hasReason && !hasEv) {
+        coachEl.textContent = 'Revision Coach: Strong reasoning \u2014 click any sentence in the passage on the left to add a quoted text citation.';
+      } else if (!hasClaim) {
+        coachEl.textContent = 'Revision Coach: Expand your response to at least 15 words so your claim and explanation are clear.';
+      } else {
+        coachEl.textContent = 'Revision Coach: Complete Claim\u2013Evidence\u2013Reasoning draft! Review once for clarity, compare with the mentor example if helpful, and save.';
+      }
+      if (mentorBtn && !locked) {
+        var canSeeMentor = wc >= 8;
+        mentorBtn.disabled = !canSeeMentor;
+        mentorBtn.title = canSeeMentor ? 'Compare your draft with a structured mentor CER model' : 'Write at least 8 words of your own draft first to unlock the mentor comparison';
+      }
+      if (copyCerBtn) copyCerBtn.disabled = !val;
+    }
+
+    function appendToResponse(snippet) {
+      if (locked || ctx.isDone()) return;
+      var cur = String(ta.value || '');
+      var sep = cur && !/\s$/.test(cur) ? ' ' : '';
+      ta.value = (cur + sep + snippet).slice(0, 1400);
+      refreshCerStatus();
+      ta.focus();
+    }
+
     paragraphs.forEach(function (sents, pi) {
       if (splitAt > 0 && pi === 0) {
         pPane.appendChild(el('div', { class: 'cp-text-header', 'data-cp-text-header': 'A' }, [
@@ -2153,24 +2868,50 @@
           el('span', { class: 'cp-text-name', text: item.titleB || 'Second Passage' }),
         ]));
       }
-      pPane.appendChild(el('div', { class: 'cp-para' }, [
+      var pBody = el('div', {});
+      (Array.isArray(sents) ? sents : [String(sents)]).forEach(function (sText, si) {
+        var key = pi + ':' + si;
+        var mk = savedMarks[key] || '';
+        var mkCls = mk === 'key' ? ' is-mark-key' : mk === 'ev' ? ' is-mark-ev' : mk === 'q' ? ' is-mark-q' : '';
+        var mkTag = mk === 'key' ? '[KEY] ' : mk === 'ev' ? '[EV] ' : mk === 'q' ? '[?] ' : '';
+        var citeBtn = el('button', {
+          type: 'button',
+          class: 'cp-sent-btn' + mkCls,
+          'data-cp-cite-sent': key,
+          title: 'Insert quote from Paragraph ' + (pi + 1),
+          text: mkTag + String(sText) + ' ',
+          on: {
+            click: function () {
+              if (locked || ctx.isDone()) return;
+              if (typeof ctx.support === 'function') ctx.support('click_to_cite');
+              var loc = splitAt > 0
+                ? ((pi < splitAt ? 'Text A, Paragraph ' : 'Text B, Paragraph ') + (pi + 1))
+                : ('Paragraph ' + (pi + 1));
+              appendToResponse('In ' + loc + ', the text states, "' + String(sText).trim() + '"');
+              if (typeof ctx.announce === 'function') ctx.announce('Inserted quote from ' + loc + '.');
+            },
+          },
+        });
+        pBody.appendChild(citeBtn);
+      });
+      pPane.appendChild(el('div', { class: 'cp-para', 'data-cp-para': String(pi) }, [
         el('span', { class: 'cp-para-num', text: 'P' + (pi + 1) }),
-        el('div', { text: (Array.isArray(sents) ? sents.join(' ') : String(sents)) }),
+        pBody,
       ]));
     });
     split.appendChild(pPane);
 
     var qPane = el('div', { class: 'cp-question-pane' });
     qPane.appendChild(el('div', { class: 'cp-badge-row' }, [
-      el('span', { class: 'cp-badge', text: 'Written Synthesis' }),
+      el('span', { class: 'cp-badge', text: 'Written Synthesis (CER)' }),
     ]));
-    qPane.appendChild(el('p', { class: 'cp-prompt', text: item.prompt || 'Write a short response citing at least one specific detail from the passage.' }));
+    qPane.appendChild(el('p', { class: 'cp-prompt', text: item.prompt || 'Write a short Claim\u2013Evidence\u2013Reasoning response citing at least one specific detail from the passage.' }));
 
     var scaffoldBox = el('div', { class: 'cp-scaffold-box' });
     var tiers = [
-      { id: 'frames', label: 'Sentence Frame', text: splitAt > 0 ? 'Frame: "In Text A (Paragraph ___), the author shows ___. In Text B (Paragraph ___), the author adds ___. Together, these details suggest ___."' : 'Frame: "In Paragraph ___, the author explains that ___. This matters because ___."' },
-      { id: 'starters', label: 'Sentence Starters', text: splitAt > 0 ? 'Starters: "Text A emphasizes..." / "Meanwhile, Text B argues..." / "Comparing both texts shows..."' : 'Starters: "One key detail from the passage is..." / "This evidence shows that..."' },
-      { id: 'independent', label: 'Independent', text: 'Checklist: State a clear claim, cite at least one paragraph detail, and explain how it connects.' },
+      { id: 'frames', label: 'Sentence Frame', text: splitAt > 0 ? 'Frame: "In Text A (Paragraph ___), the author shows ___. In Text B (Paragraph ___), the author adds ___. Together, these details prove ___."' : 'Frame: "The passage demonstrates that ___. In Paragraph ___, the text states, \\"___\\" This evidence matters because ___."' },
+      { id: 'starters', label: 'Sentence Starters', text: splitAt > 0 ? 'Starters: "Text A emphasizes..." / "Meanwhile, Text B argues..." / "Comparing both texts shows..."' : 'Starters: "One key claim in the passage is..." / "In Paragraph ___, the author notes..." / "This evidence shows that..."' },
+      { id: 'independent', label: 'Independent', text: 'CER Guide: State a clear claim, cite at least one paragraph quote (click any sentence on the left), and explain how it proves your point.' },
     ];
     var tierBtns = [];
     function paintTier() {
@@ -2194,12 +2935,65 @@
     qPane.appendChild(tierRow);
     qPane.appendChild(scaffoldBox);
 
-    var ta = el('textarea', { class: 'cp-textarea', rows: '5', maxlength: '1200', 'aria-label': 'Your text-based response', placeholder: 'Write your response using evidence from the passage\u2026' });
-    var countEl = el('p', { class: 'cp-count', role: 'status', text: '0 words (aim for 15+ words)' });
-    ta.addEventListener('input', function () {
-      var wc = String(ta.value || '').trim().split(/\s+/).filter(Boolean).length;
-      countEl.textContent = wc + ' word' + (wc === 1 ? '' : 's') + (wc < 15 ? ' (aim for 15+ words)' : ' \u2014 ready to save');
+    var markedCiteList = [];
+    paragraphs.forEach(function (sents, pi) {
+      (Array.isArray(sents) ? sents : [String(sents)]).forEach(function (sText, si) {
+        var mk = savedMarks[pi + ':' + si] || '';
+        if (mk === 'key' || mk === 'ev') {
+          markedCiteList.push({ pi: pi, si: si, mk: mk, text: String(sText).trim() });
+        }
+      });
     });
+    if (markedCiteList.length) {
+      var shelf = el('div', { class: 'cp-saved-marks', 'data-cp-saved-marks': '', role: 'region', 'aria-label': 'Your highlighted passage evidence' });
+      shelf.appendChild(el('p', { class: 'cp-strat-title', text: 'Your Highlighted Evidence (' + markedCiteList.length + ') \u2014 Tap + Cite to insert' }));
+      markedCiteList.slice(0, 4).forEach(function (entry) {
+        var loc = splitAt > 0
+          ? ((entry.pi < splitAt ? 'Text A, Paragraph ' : 'Text B, Paragraph ') + (entry.pi + 1))
+          : ('Paragraph ' + (entry.pi + 1));
+        var preview = entry.text.length > 96 ? (entry.text.slice(0, 93) + '\u2026') : entry.text;
+        shelf.appendChild(el('div', { class: 'cp-saved-mark-row' }, [
+          el('span', { text: (entry.mk === 'key' ? '[KEY] ' : '[EV] ') + 'P' + (entry.pi + 1) + ': "' + preview + '"' }),
+          el('button', {
+            type: 'button',
+            class: 'cp-quick-cite-btn',
+            'data-cp-quick-cite': entry.pi + ':' + entry.si,
+            text: '+ Cite',
+            on: {
+              click: function () {
+                if (locked || ctx.isDone()) return;
+                if (typeof ctx.support === 'function') ctx.support('click_to_cite');
+                appendToResponse('In ' + loc + ', the text states, "' + entry.text + '"');
+                if (typeof ctx.announce === 'function') ctx.announce('Inserted highlighted quote from ' + loc + '.');
+              },
+            },
+          }),
+        ]));
+      });
+      qPane.appendChild(shelf);
+    }
+
+    var stemBar = el('div', { class: 'cp-cer-stems', role: 'group', 'aria-label': 'Insert academic sentence starters' });
+    [
+      { id: 'claim', label: '+ Claim starter', text: splitAt > 0 ? 'Comparing both passages shows that ' : 'The central point of the passage is that ' },
+      { id: 'evidence', label: '+ Evidence stem', text: 'For example, the author points out that ' },
+      { id: 'reasoning', label: '+ Reasoning stem', text: 'This evidence proves the claim because ' },
+      { id: 'transition', label: '+ Academic connector', text: 'Consequently, this demonstrates that ' },
+    ].forEach(function (st) {
+      stemBar.appendChild(el('button', {
+        type: 'button',
+        class: 'cp-cer-stem-btn',
+        'data-cp-cer-stem': st.id,
+        text: st.label,
+        on: { click: function () { appendToResponse(st.text); } },
+      }));
+    });
+    qPane.appendChild(stemBar);
+
+    ta.addEventListener('input', refreshCerStatus);
+    var cerCheckRow = el('div', { class: 'cp-cer-checks', 'data-cp-cer-check': '', 'aria-label': 'Claim, Evidence, and Reasoning self-check' },
+      cerPairedPill ? [cerClaimPill, cerEvPill, cerReasonPill, cerPairedPill] : [cerClaimPill, cerEvPill, cerReasonPill]
+    );
     var saveBtn = el('button', {
       type: 'button',
       class: 'primary',
@@ -2213,14 +3007,71 @@
           locked = true;
           ta.disabled = true;
           saveBtn.disabled = true;
+          if (mentorBtn) mentorBtn.disabled = false;
           ctx.support('tier_' + tier);
-          ctx.practice(val, 'Response saved for teacher review.', { advance: true });
+          if (typeof ctx.answer === 'function') {
+            ctx.answer(val, true, { correctText: 'Response saved for teacher review.' });
+          } else if (typeof ctx.practice === 'function') {
+            ctx.practice(val, 'Response saved for teacher review.', { advance: true });
+          }
         },
       },
     });
+    var firstSentSample = (paragraphs[0] && paragraphs[0][0]) ? String(paragraphs[0][0]).trim() : '';
+    if (firstSentSample.length > 130) firstSentSample = firstSentSample.slice(0, 127).replace(/\s+\S*$/, '') + '\u2026';
+    var mentorSampleText = splitAt > 0
+      ? ('Claim: Both texts address the issue from complementary perspectives. Evidence: In Text A, Paragraph 1, the author notes, "' + firstSentSample + '" Reasoning: This demonstrates how comparing both sources deepens our understanding of the trade-offs.')
+      : ('Claim: The passage highlights a central mechanism supported by concrete details. Evidence: In Paragraph 1, the text states, "' + firstSentSample + '" Reasoning: This demonstrates why the author\'s main claim matters in real-world contexts.');
+    mentorCard = el('div', { class: 'cp-mentor-card', 'data-cp-mentor-card': '', role: 'region', 'aria-label': 'Mentor CER example', hidden: true }, [
+      el('p', { class: 'cp-mentor-head', text: 'Mentor CER Structure Model (Practice Comparison Only)' }),
+      el('p', { class: 'cp-vocab-mean', text: mentorSampleText }),
+    ]);
+    mentorBtn = el('button', {
+      type: 'button',
+      'data-cp-mentor-toggle': '',
+      'aria-pressed': 'false',
+      disabled: true,
+      title: 'Write at least 8 words of your own draft first to unlock the mentor comparison',
+      text: 'Compare with Mentor Example',
+      on: {
+        click: function () {
+          mentorOpen = !mentorOpen;
+          mentorBtn.setAttribute('aria-pressed', mentorOpen ? 'true' : 'false');
+          mentorCard.hidden = !mentorOpen;
+          if (mentorOpen && typeof ctx.support === 'function') ctx.support('mentor_example');
+        },
+      },
+    });
+    copyCerBtn = !ctx.check ? el('button', {
+      type: 'button',
+      'data-cp-copy-cer': '',
+      disabled: true,
+      text: 'Copy My CER',
+      on: {
+        click: function () {
+          var val = String(ta.value || '').trim();
+          if (!val) return;
+          var winRef = ctx.root && ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView;
+          var done = function () { copyCerStatus.textContent = 'Copied your CER response to clipboard.'; };
+          try {
+            if (winRef && winRef.navigator && winRef.navigator.clipboard && typeof winRef.navigator.clipboard.writeText === 'function') {
+              winRef.navigator.clipboard.writeText(val).then(done, function () { copyCerStatus.textContent = val; });
+            } else {
+              copyCerStatus.textContent = val;
+            }
+          } catch (_) {
+            copyCerStatus.textContent = val;
+          }
+        },
+      },
+    }) : null;
     qPane.appendChild(ta);
+    qPane.appendChild(cerCheckRow);
+    qPane.appendChild(coachEl);
     qPane.appendChild(countEl);
-    qPane.appendChild(el('div', { class: 'cp-actions' }, [saveBtn]));
+    qPane.appendChild(el('div', { class: 'cp-actions' }, copyCerBtn ? [saveBtn, mentorBtn, copyCerBtn] : [saveBtn, mentorBtn]));
+    if (copyCerBtn) qPane.appendChild(copyCerStatus);
+    qPane.appendChild(mentorCard);
     split.appendChild(qPane);
     ctx.root.appendChild(split);
 
@@ -2273,6 +3124,257 @@
       score: scoreCompReflect,
     },
   };
+
+  // ---------------------------------------------------------------------------
+  // Zero-AI Academic Vocabulary Extractor & Tier 1 Custom Text Analyzer
+  // ---------------------------------------------------------------------------
+  var MINI_PREFIXES = [
+    ['counter', 'against / in response'], ['contra', 'against / opposite'], ['inter', 'between / among'],
+    ['intra', 'within / inside'], ['trans', 'across / through'], ['super', 'above / beyond'],
+    ['multi', 'many'], ['micro', 'small'], ['macro', 'large'], ['hyper', 'over / excessive'],
+    ['under', 'below / too little'], ['over', 'too much / above'], ['anti', 'against / opposite'],
+    ['auto', 'self'], ['semi', 'half / partly'], ['tele', 'far / distant'], ['post', 'after'],
+    ['fore', 'before / in front'], ['non', 'not'], ['pre', 'before'], ['sub', 'under / below'],
+    ['dis', 'not / apart'], ['mis', 'wrongly'], ['con', 'together / with'], ['com', 'together / with'],
+    ['pro', 'forward / for'], ['per', 'through'], ['eco', 'environment / habitat'],
+    ['bio', 'life'], ['geo', 'earth'], ['hydro', 'water'], ['photo', 'light'], ['therm', 'heat'],
+    ['un', 'not / opposite'], ['re', 'again / back'], ['de', 'down / reverse'], ['in', 'not / into'],
+    ['im', 'not / into'], ['ex', 'out / away'], ['co', 'together'],
+  ];
+  var MINI_SUFFIXES = [
+    ['ation', 'process / result of'], ['ition', 'process / state of'], ['ology', 'study of'],
+    ['graphy', 'writing / mapping'], ['ability', 'quality of being able'], ['ibility', 'quality of being able'],
+    ['ment', 'result / action'], ['tion', 'act / state of'], ['sion', 'act / state of'],
+    ['ness', 'state / quality'], ['able', 'capable of'], ['ible', 'capable of'],
+    ['less', 'without'], ['ical', 'related to'], ['ious', 'full of / having'],
+    ['ous', 'full of / having'], ['ive', 'tending to'], ['ful', 'full of'],
+    ['ist', 'person who practices'], ['ism', 'belief / system'], ['ize', 'make / become'],
+    ['ify', 'make / cause'], ['ity', 'state / condition'], ['al', 'related to'],
+  ];
+  var MINI_ROOTS = {
+    act: 'do / move', aud: 'hear', cap: 'take / hold', cept: 'take / hold', ced: 'go / yield',
+    cess: 'go / yield', chron: 'time', cred: 'believe / trust', dict: 'say / speak',
+    duc: 'lead', duct: 'lead', equ: 'equal', fac: 'make / do', fact: 'make / do',
+    fer: 'carry / bring', fin: 'end / limit', flect: 'bend', form: 'shape / structure',
+    fract: 'break', gen: 'produce / kind', grad: 'step', graph: 'write / record',
+    gress: 'step / move', ject: 'throw', jud: 'judge', leg: 'law / read', loc: 'place',
+    log: 'word / reason', man: 'hand', medi: 'middle', mem: 'remember', meter: 'measure',
+    migr: 'move / travel', min: 'small', mit: 'send', miss: 'send', mot: 'move',
+    nat: 'born / nature', nov: 'new', ord: 'order', path: 'feeling / disease',
+    pel: 'push / drive', pend: 'hang / weigh', phon: 'sound', port: 'carry',
+    pos: 'place / put', press: 'press', rupt: 'break / burst', sci: 'know',
+    scope: 'look / view', scrib: 'write', script: 'write', sect: 'cut', sens: 'feel / sense',
+    serv: 'keep / watch', sign: 'mark / signal', sist: 'stand', solv: 'free / loosen',
+    spect: 'look / see', spir: 'breathe', struct: 'build', tain: 'hold / keep',
+    tend: 'stretch', term: 'end / limit', terr: 'earth / land', tract: 'pull / draw',
+    trib: 'give / share', urb: 'city', val: 'worth / strong', vent: 'come',
+    ver: 'true', vers: 'turn', vert: 'turn', vid: 'see', vis: 'see', vit: 'life', voc: 'call / voice',
+  };
+  var STOP_WORDS = {
+    about: 1, across: 1, after: 1, again: 1, against: 1, almost: 1, already: 1, although: 1,
+    always: 1, another: 1, around: 1, because: 1, became: 1, become: 1, before: 1, behind: 1,
+    between: 1, called: 1, cannot: 1, could: 1, during: 1, enough: 1, every: 1, first: 1,
+    found: 1, getting: 1, going: 1, having: 1, however: 1, instead: 1, keeping: 1, looking: 1,
+    making: 1, might: 1, never: 1, nothing: 1, often: 1, other: 1, others: 1, outside: 1,
+    people: 1, really: 1, right: 1, school: 1, second: 1, several: 1, should: 1, since: 1,
+    something: 1, sometimes: 1, still: 1, student: 1, students: 1, teacher: 1, their: 1,
+    there: 1, these: 1, thing: 1, things: 1, think: 1, those: 1, though: 1, through: 1,
+    today: 1, together: 1, toward: 1, under: 1, until: 1, using: 1, water: 1, where: 1,
+    which: 1, while: 1, within: 1, without: 1, working: 1, would: 1, years: 1,
+  };
+
+  function getMorphBank(opts) {
+    if (opts && opts.morphBank) return opts.morphBank;
+    if (root && root.AlloMorphologyBank) return root.AlloMorphologyBank;
+    if (typeof globalThis !== 'undefined' && globalThis.AlloMorphologyBank) return globalThis.AlloMorphologyBank;
+    if (typeof require === 'function') {
+      try { return require('./packets_morphology_bank.js'); } catch (_) {}
+    }
+    return null;
+  }
+
+  function peelAcademicWord(wordLower, morphBank) {
+    if (!wordLower || wordLower.length < 6 || STOP_WORDS[wordLower]) return null;
+    if (morphBank && typeof morphBank.getWord === 'function') {
+      var exact = morphBank.getWord(wordLower);
+      if (exact && Array.isArray(exact.parts) && exact.parts.length) {
+        return {
+          word: exact.word,
+          parts: exact.parts.map(function (p) { return { text: p.text, role: p.role, meaning: p.meaning || '' }; }),
+          meaning: exact.meaning || '',
+          inBank: true,
+          score: 100 + exact.word.length,
+        };
+      }
+    }
+    var glossary = morphBank && morphBank.MORPHEME_GLOSSARY ? morphBank.MORPHEME_GLOSSARY : null;
+    var rem = wordLower;
+    var parts = [];
+    var pref = null;
+    for (var pi = 0; pi < MINI_PREFIXES.length; pi++) {
+      var pText = MINI_PREFIXES[pi][0];
+      if (rem.length - pText.length >= 4 && rem.indexOf(pText) === 0) {
+        var gP = glossary && Object.prototype.hasOwnProperty.call(glossary, pText) ? glossary[pText] : null;
+        pref = { text: pText, role: 'prefix', meaning: (gP && gP.meaning) || MINI_PREFIXES[pi][1] };
+        rem = rem.slice(pText.length);
+        break;
+      }
+    }
+    var suf = null;
+    for (var si = 0; si < MINI_SUFFIXES.length; si++) {
+      var sText = MINI_SUFFIXES[si][0];
+      if (rem.length - sText.length >= 3 && rem.slice(-sText.length) === sText) {
+        var gS = glossary && Object.prototype.hasOwnProperty.call(glossary, sText) ? glossary[sText] : null;
+        suf = { text: sText, role: 'suffix', meaning: (gS && gS.meaning) || MINI_SUFFIXES[si][1] };
+        rem = rem.slice(0, rem.length - sText.length);
+        break;
+      }
+    }
+    if (!pref && !suf) return null;
+    var rootMean = '';
+    if (glossary && Object.prototype.hasOwnProperty.call(glossary, rem) && glossary[rem].meaning) {
+      rootMean = glossary[rem].meaning;
+    } else if (Object.prototype.hasOwnProperty.call(MINI_ROOTS, rem)) {
+      rootMean = MINI_ROOTS[rem];
+    } else {
+      var rKeys = Object.keys(MINI_ROOTS);
+      for (var rk = 0; rk < rKeys.length; rk++) {
+        if (rem.indexOf(rKeys[rk]) >= 0 && rKeys[rk].length >= 4) {
+          rootMean = MINI_ROOTS[rKeys[rk]] + ' (root "' + rKeys[rk] + '")';
+          break;
+        }
+      }
+    }
+    if (!rootMean && (!pref || !suf)) return null;
+    if (!rootMean && pref && pref.text.length <= 2 && rem.length < 4) return null;
+    if (pref) parts.push(pref);
+    parts.push({ text: rem, role: 'root', meaning: rootMean || 'base word / root' });
+    if (suf) parts.push(suf);
+    var pieceSummary = parts.map(function (pt) {
+      return pt.text + (pt.meaning ? (' (' + pt.meaning + ')') : '');
+    }).join(' + ');
+    return {
+      word: wordLower,
+      parts: parts,
+      meaning: 'Word parts: ' + pieceSummary + '.',
+      inBank: false,
+      score: (rootMean ? 50 : 25) + (pref ? 15 : 0) + (suf ? 15 : 0) + Math.min(12, wordLower.length),
+    };
+  }
+
+  function extractPassageGlossary(paragraphs, opts) {
+    var morphBank = getMorphBank(opts);
+    var maxWords = (opts && Number(opts.maxGlossaryWords) > 0) ? Math.min(12, Math.floor(Number(opts.maxGlossaryWords))) : 8;
+    var seen = Object.create(null);
+    var found = [];
+    (Array.isArray(paragraphs) ? paragraphs : []).forEach(function (sents, pi) {
+      (Array.isArray(sents) ? sents : [String(sents)]).forEach(function (sText) {
+        var words = String(sText || '').match(/[A-Za-z]{6,24}/g) || [];
+        for (var wi = 0; wi < words.length; wi++) {
+          var low = words[wi].toLowerCase();
+          if (seen[low]) continue;
+          seen[low] = true;
+          var rec = peelAcademicWord(low, morphBank);
+          if (rec) {
+            rec.paragraphIndex = pi;
+            rec.sentence = String(sText || '').trim();
+            found.push(rec);
+          }
+        }
+      });
+    });
+    found.sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.word.localeCompare(b.word);
+    });
+    return found.slice(0, maxWords).map(function (r) {
+      var cg = morphBank && typeof morphBank.getCognateBridge === 'function' ? morphBank.getCognateBridge(r) : null;
+      return {
+        word: r.word,
+        parts: r.parts.map(function (p) { return { text: p.text, role: p.role, meaning: p.meaning || '' }; }),
+        meaning: r.meaning,
+        cognate: cg ? { root: String(cg.root), meaning: String(cg.meaning || ''), es: String(cg.es || ''), fr: String(cg.fr || '') } : undefined,
+        inBank: !!r.inBank,
+        paragraphIndex: r.paragraphIndex,
+        sentence: r.sentence,
+      };
+    });
+  }
+
+  function cloneGlossary(list) {
+    if (!Array.isArray(list) || !list.length) return undefined;
+    return list.map(function (v) {
+      var out = {
+        word: String(v.word || ''),
+        parts: Array.isArray(v.parts)
+          ? v.parts.map(function (p) { return { text: String(p.text || ''), role: String(p.role || 'root'), meaning: String(p.meaning || '') }; })
+          : [],
+        meaning: String(v.meaning || ''),
+      };
+      if (v.cognate && v.cognate.root) {
+        out.cognate = { root: String(v.cognate.root), meaning: String(v.cognate.meaning || ''), es: String(v.cognate.es || ''), fr: String(v.cognate.fr || '') };
+      }
+      return out;
+    });
+  }
+
+  function analyzeCustomPassage(rawText, opts) {
+    var paras = splitPassage(rawText);
+    var sentenceCount = 0;
+    var wordCount = 0;
+    var longestFact = { pi: 0, si: 0, text: '', score: -1 };
+    paras.forEach(function (sents, pi) {
+      sents.forEach(function (s, si) {
+        sentenceCount++;
+        var wc = String(s).trim().split(/\s+/).filter(Boolean).length;
+        wordCount += wc;
+        var hasData = /\d|%|\b(?:because|therefore|caused|increased|reduced|study|evidence|result)\b/i.test(s) ? 20 : 0;
+        var sc = hasData + Math.min(35, wc);
+        if (sc > longestFact.score) longestFact = { pi: pi, si: si, text: s, score: sc };
+      });
+    });
+    var avgSentenceWords = sentenceCount ? Math.round((wordCount / sentenceCount) * 10) / 10 : 0;
+    var readTimeMin = Math.max(1, Math.round(wordCount / 160));
+    var glossary = extractPassageGlossary(paras, Object.assign({}, opts || {}, { maxGlossaryWords: 12 }));
+    var complexWords = glossary.map(function (g) {
+      return {
+        word: g.word,
+        partsExpr: g.parts.map(function (p) { return p.text; }).join(' + '),
+        meaning: g.meaning,
+        sentence: g.sentence || '',
+        paragraphIndex: g.paragraphIndex || 0,
+        inBank: !!g.inBank,
+      };
+    });
+    var topWord = complexWords[0] || null;
+    var rawFirst = (paras[0] && paras[0][0]) ? str(paras[0][0], 140) : 'Main claim of the passage';
+    var firstParaSummary = rawFirst.length > 105 ? (rawFirst.slice(0, 105).replace(/\s+\S*$/, '') + '\u2026') : rawFirst;
+    var starterTemplates = [];
+    if (paras.length) {
+      starterTemplates.push(
+        'MC | Central Idea | Which statement best expresses the central idea of this passage? | ' + firstParaSummary + ' | A minor side detail not supported by the passage | The opposite of the author\'s main claim | An unrelated topic outside this text | 1 | Re-read Paragraph 1 and identify the main point.'
+      );
+      starterTemplates.push(
+        'EV | Click the sentence in Paragraph ' + (longestFact.pi + 1) + ' that provides key factual evidence for the main point. | ' + (longestFact.pi + 1) + ' | ' + (longestFact.si + 1) + ' | Look closely at Paragraph ' + (longestFact.pi + 1) + ' for concrete evidence.'
+      );
+      if (topWord) {
+        starterTemplates.push(
+          'MC | Academic Vocabulary | Based on word parts (' + topWord.partsExpr + ') and context in Paragraph ' + (topWord.paragraphIndex + 1) + ', what does "' + topWord.word + '" most closely mean? | ' + str(topWord.meaning, 120) + ' | An unrelated everyday object | The exact opposite action | A random historical date | ' + (topWord.paragraphIndex + 1) + ' | Break "' + topWord.word + '" into ' + topWord.partsExpr + ' and check Paragraph ' + (topWord.paragraphIndex + 1) + '.'
+        );
+      }
+    }
+    return {
+      paragraphs: paras,
+      paragraphCount: paras.length,
+      sentenceCount: sentenceCount,
+      wordCount: wordCount,
+      avgSentenceWords: avgSentenceWords,
+      readTimeMin: readTimeMin,
+      complexWords: complexWords,
+      glossary: glossary,
+      starterTemplates: starterTemplates,
+    };
+  }
 
   // ---------------------------------------------------------------------------
   // Custom Passage Parser & Lesson / HTML Builder
@@ -2376,7 +3478,7 @@
     });
   }
 
-  function buildCompModelItem(src, firstItem) {
+  function buildCompModelItem(src, firstItem, passageGlossary) {
     var genre = String((src && src.genre) || 'informational').toLowerCase();
     var preset = genre === 'literary'
       ? {
@@ -2433,6 +3535,7 @@
       modelQuestion: preset.modelQuestion,
       evidenceIndex: preset.evidenceIndex,
       evidenceTakeaway: preset.evidenceTakeaway,
+      vocabPreview: cloneGlossary(Array.isArray(passageGlossary) ? passageGlossary.slice(0, 5) : []),
     };
   }
 
@@ -2471,6 +3574,9 @@
     var splitIndex = Number(src.textSplitIndex) > 0 ? Math.floor(Number(src.textSplitIndex)) : 0;
     var audioBundle = sanitizeSentenceAudio(opts.sentenceAudio);
     var sentenceAudioKeys = audioBundle ? audioBundle.keys : undefined;
+    var passageGlossary = (!isCheck && opts.includeGlossary !== false)
+      ? extractPassageGlossary(src.paragraphs, { morphBank: opts.morphBank, maxGlossaryWords: 8 })
+      : [];
 
     var blocks = [];
     var isSingleCustom = src.id === 'custom' && items.length <= 1;
@@ -2482,7 +3588,7 @@
       blocks.push({
         activity: 'comp_model',
         title: 'Strategy Mini-Lesson: Read, Spot, Prove',
-        items: [buildCompModelItem(src, items[0])],
+        items: [buildCompModelItem(src, items[0], passageGlossary)],
       });
     }
     items.forEach(function (it, idx) {
@@ -2543,6 +3649,7 @@
             workedExplanation: it.workedExplanation,
             allowReadAloudInCheck: allowRaCheck,
             sentenceAudioKeys: cloneAudioKeys(sentenceAudioKeys),
+            vocabGlossary: !isCheck ? cloneGlossary(passageGlossary) : undefined,
             adaptiveStepDown: adaptiveStepDown,
           }],
         });
@@ -2743,6 +3850,68 @@
         }),
       });
     }
+    var docxGlossary = extractPassageGlossary(src.paragraphs, { morphBank: opts.morphBank, maxGlossaryWords: 6 });
+    if (docxGlossary.length) {
+      sections.push({
+        heading: 'Academic Vocabulary & Word Parts',
+        directions: 'Use word parts (prefix + root + suffix) to decode and define these key words from the passage.',
+        items: docxGlossary.map(function (g, idx) {
+          var cogTxt = (g.cognate && g.cognate.root)
+            ? (' | Cognate Bridge (' + g.cognate.root + '): ES ' + g.cognate.es + ' / FR ' + g.cognate.fr)
+            : '';
+          return {
+            prompt: (idx + 1) + '. ' + g.word + ' (' + g.parts.map(function (p) { return p.text; }).join(' + ') + '): ________________________________',
+            answer: g.meaning + cogTxt,
+          };
+        }),
+      });
+    }
+    if (opts.includeReflect !== false && src.reflectPrompt) {
+      var cerItems = [
+        { prompt: 'Claim: ________________________________________________________________________', answer: 'Teacher rubric: clear, accurate claim grounded in the passage.' },
+        { prompt: (splitAt > 0 ? 'Text A Evidence (Paragraph # + quote): ' : 'Text Evidence (Paragraph # + quote): ') + '________________________________________', answer: 'Teacher rubric: accurate quote or specific detail cited by paragraph.' },
+      ];
+      if (splitAt > 0) {
+        cerItems.push({ prompt: 'Text B Evidence (Paragraph # + quote): ________________________________________', answer: 'Teacher rubric: second source detail from Text B comparing or contrasting with Text A.' });
+      }
+      cerItems.push({ prompt: 'Reasoning (Why this evidence proves your claim): ________________________________', answer: 'Teacher rubric: clear connection linking evidence back to the claim.' });
+      sections.push({
+        heading: 'Written Synthesis (Claim \u2013 Evidence \u2013 Reasoning)',
+        directions: src.reflectPrompt + ' Checklist: [ ] Clear claim  [ ] Direct quote with Paragraph #  ' + (splitAt > 0 ? '[ ] Evidence from BOTH Text A & Text B  ' : '') + '[ ] Reasoning explaining how the evidence proves your claim.',
+        items: cerItems,
+      });
+    }
+    var discGenre = String(src.genre || 'informational').toLowerCase();
+    var discPrompts = discGenre === 'paired_synthesis'
+      ? [
+          '1. Where do Text A and Text B agree, and where do they emphasize different trade-offs?',
+          '2. Which single sentence from either text is the strongest evidence, and why?',
+          '3. How would a decision-maker combine ideas from both passages in a real community?',
+        ]
+      : discGenre === 'argumentative'
+        ? [
+            '1. Which side relies more strongly on verifiable evidence rather than predictions?',
+            '2. What counterclaim or trade-off is hardest for the other side to answer?',
+            '3. Which paragraph changed or sharpened your thinking the most?',
+          ]
+        : discGenre === 'literary'
+          ? [
+              '1. What specific action or detail reveals the character\'s turning point without stating it directly?',
+              '2. How does the setting shape the tension or mood in this scene?',
+              '3. If the scene continued for one more paragraph, what evidence predicts what would happen next?',
+            ]
+          : [
+              '1. Which single fact or example best proves the author\'s central claim?',
+              '2. What cause-and-effect chain connects the problem and solution in this passage?',
+              '3. What question would you investigate next after reading this text?',
+            ];
+    sections.push({
+      heading: 'Teacher Oral Discussion & Think-Aloud Prompts (WWC Adolescent Literacy)',
+      directions: 'Use 5\u20138 minutes of live small-group discussion after solo practice to deepen text reasoning.',
+      items: discPrompts.map(function (dp) {
+        return { prompt: dp, answer: 'Listen for students citing exact paragraph numbers and explaining how evidence supports their reasoning.' };
+      }),
+    });
     return {
       title: title,
       subtitle: 'Read the numbered passage carefully. Underline or cite the paragraph number that supports each answer.',
@@ -2759,6 +3928,8 @@
     EXTRA_CSS: EXTRA_CSS,
     splitPassage: splitPassage,
     parseCustomItems: parseCustomItems,
+    extractPassageGlossary: extractPassageGlossary,
+    analyzeCustomPassage: analyzeCustomPassage,
     buildLesson: buildLesson,
     buildHtml: buildHtml,
     reopenFromHtml: reopenFromHtml,

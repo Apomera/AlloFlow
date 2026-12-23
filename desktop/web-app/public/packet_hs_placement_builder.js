@@ -391,6 +391,18 @@
     '.hp-strand-name{margin:0;font-size:1.05rem;font-weight:800}',
     '.hp-strand-track{display:inline-flex;padding:3px 10px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:.86rem;font-weight:800}',
     '.hp-strand-meta{margin:0;font-size:.9rem;color:var(--muted)}',
+    '.hp-bar{height:10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin:4px 0}',
+    '.hp-fill{height:100%;background:var(--accent);border-radius:999px}',
+    '.hp-next-box{padding:12px 14px;border-radius:12px;border:1.5px solid var(--accent);background:var(--soft);display:grid;gap:4px;font-size:.92rem;line-height:1.45}',
+    '.hp-stepper{display:flex;flex-wrap:wrap;gap:6px;align-items:center}',
+    '.hp-step{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-size:.78rem;font-weight:700}',
+    '.hp-step.is-active{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:800}',
+    '.hp-goal-box{padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);display:grid;gap:8px}',
+    '.hp-goal-row{display:flex;flex-wrap:wrap;gap:8px}',
+    '.hp-goal-btn{min-height:44px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--accent);background:var(--card);color:var(--ink);font:inherit;font-size:.86rem;font-weight:700;cursor:pointer}',
+    '.hp-goal-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}',
+    '.hp-goal-btn:focus-visible{outline:3px solid var(--focus,var(--accent));outline-offset:2px}',
+    '.hp-copy-status{margin:0;font-size:.86rem;color:var(--muted)}',
     '.hp-cat-callout{padding:12px 14px;border-radius:12px;border:2px solid #b45309;background:#fffbeb;color:#451a03;display:grid;gap:4px}',
     '.hp-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
     '.hp-actions button{min-height:46px}',
@@ -410,6 +422,19 @@
     if (item.introNotice) {
       wrap.appendChild(el('p', { class: 'hp-note', text: item.introNotice }));
     }
+    var stepSpecs = [
+      { id: 'word_study', label: '1. Word Study' },
+      { id: 'grammar', label: '2. Grammar' },
+      { id: 'comprehension', label: '3. Comprehension' },
+    ];
+    wrap.appendChild(el('div', { class: 'hp-stepper', 'data-hp-stepper': '1', role: 'group', 'aria-label': '3-strand check progress' },
+      stepSpecs.map(function (st) {
+        var isCur = st.id === item.strand;
+        var props = { class: 'hp-step' + (isCur ? ' is-active' : ''), text: st.label };
+        if (isCur) props['aria-current'] = 'step';
+        return el('span', props);
+      })
+    ));
     wrap.appendChild(el('div', {}, [
       el('span', { class: 'hp-badge', text: item.strandLabel || 'Practice-Track Finder' }),
     ]));
@@ -496,6 +521,7 @@
     }));
 
     var grid = el('div', { class: 'hp-card-grid' });
+    var plainLines = ['3-Strand Reading Practice-Track Summary (Informal, Not Standardized)'];
     strandSpecs.forEach(function (sp) {
       var mine = rows.filter(function (r) { return r && r.strand === sp.id; });
       var total = mine.length || 8;
@@ -509,12 +535,25 @@
       if (sp.id === 'word_study' && z1.length > 0 && z1Pct < 60) recommendCat = true;
       summaryTokens.push(sp.id + ':' + tr + ':' + correct + '/' + total);
       var info = trackInfo[tr];
+      plainLines.push('- ' + sp.name + ': ' + info.label + ' (' + correct + '/' + total + ', ' + pct + '% — Start: ' + info.range + ')');
+
+      var fill = el('div', { class: 'hp-fill' });
+      fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+      var bar = el('div', {
+        class: 'hp-bar',
+        role: 'progressbar',
+        'aria-valuemin': '0',
+        'aria-valuemax': '100',
+        'aria-valuenow': String(pct),
+        'aria-label': sp.name + ' score ' + pct + ' percent',
+      }, [fill]);
 
       grid.appendChild(el('div', { class: 'hp-strand-card', 'data-strand-result': sp.id, 'data-strand-track': tr }, [
         el('div', { class: 'hp-strand-head' }, [
           el('h3', { class: 'hp-strand-name', text: sp.name }),
           el('span', { class: 'hp-strand-track', text: info.label }),
         ]),
+        bar,
         el('p', { class: 'hp-strand-meta', text: 'Items right: ' + correct + ' of ' + total + ' (' + pct + '%) \u00b7 Suggested starting point: ' + info.range }),
         el('p', { class: 'hp-strand-meta', text: info.tip }),
       ]));
@@ -522,11 +561,78 @@
     wrap.appendChild(grid);
 
     if (recommendCat) {
+      plainLines.push('Optional Decoding Note: Word Study Zone 1 < 60% — consider the 4-minute Word Reading Check (packets-cat.html).');
       wrap.appendChild(el('div', { class: 'hp-cat-callout', 'data-cat-nudge': '1', role: 'status' }, [
         el('strong', { text: 'Optional 4-Minute Word Reading Check Recommended' }),
         el('span', { text: 'Because foundational syllable patterns were tricky today, try the adaptive Word Reading Check (packets-cat.html) in the Starter Pack Library to check earlier phonics patterns respectfully with zero grade labels.' }),
       ]));
     }
+
+    var chosenGoal = '';
+    var goalOptions = [
+      'Decode longer content-area words',
+      'Write smoother, clearer sentences',
+      'Cite stronger text evidence',
+    ];
+    var goalNote = el('p', { class: 'hp-strand-meta', 'data-placement-goal-chosen': '1', text: 'Optional: pick one focus goal above to include on your printed or copied Track Card.' });
+    var goalBtns = [];
+    var goalRow = el('div', { class: 'hp-goal-row', role: 'group', 'aria-label': 'Pick a monthly reading focus goal' },
+      goalOptions.map(function (gText, gi) {
+        var gb = el('button', {
+          type: 'button',
+          class: 'hp-goal-btn',
+          'data-placement-goal-opt': String(gi),
+          'aria-pressed': 'false',
+          text: gText,
+          on: {
+            click: function () {
+              chosenGoal = chosenGoal === gText ? '' : gText;
+              goalBtns.forEach(function (bEl, bi) {
+                bEl.setAttribute('aria-pressed', goalOptions[bi] === chosenGoal ? 'true' : 'false');
+              });
+              goalNote.textContent = chosenGoal
+                ? ('Selected monthly focus goal: ' + chosenGoal)
+                : 'Optional: pick one focus goal above to include on your printed or copied Track Card.';
+            },
+          },
+        });
+        goalBtns.push(gb);
+        return gb;
+      })
+    );
+    wrap.appendChild(el('div', { class: 'hp-goal-box', 'data-placement-goal-picker': '1' }, [
+      el('strong', { text: 'My Monthly Reading Focus (Optional)' }),
+      goalRow,
+      goalNote,
+    ]));
+
+    wrap.appendChild(el('div', { class: 'hp-next-box', 'data-placement-next-steps': '1' }, [
+      el('strong', { text: 'How to start your weekly practice' }),
+      el('span', { text: '1. Click Finish below, then download your results CSV or JSON file.  2. Open My Reading Progress (packets-my-progress.html) and drop your results file to unlock your 3-Tile Launchpad & 12-Week Journey Map.  3. Download your suggested Track bundle in Reading Pathways (packets-packs.html).' }),
+    ]));
+
+    var copyStatus = el('p', { class: 'hp-copy-status', role: 'status', 'aria-live': 'polite', text: '' });
+    var copyBtn = el('button', {
+      type: 'button',
+      'data-placement-copy': '1',
+      text: 'Copy Track Summary',
+      on: {
+        click: function () {
+          var copyText = plainLines.concat(chosenGoal ? ['Personal Monthly Focus Goal: ' + chosenGoal] : []).join('\n');
+          var winRef = ctx.root && ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView;
+          var done = function () { copyStatus.textContent = 'Copied 3-strand track recommendation summary.'; };
+          try {
+            if (winRef && winRef.navigator && winRef.navigator.clipboard && typeof winRef.navigator.clipboard.writeText === 'function') {
+              winRef.navigator.clipboard.writeText(copyText).then(done, function () { copyStatus.textContent = copyText; });
+            } else {
+              copyStatus.textContent = copyText;
+            }
+          } catch (_) {
+            copyStatus.textContent = copyText;
+          }
+        },
+      },
+    });
 
     var locked = false;
     var doneBtn = el('button', {
@@ -548,7 +654,8 @@
       text: 'Print my track card',
       on: { click: function () { try { if (ctx.root.ownerDocument && ctx.root.ownerDocument.defaultView && typeof ctx.root.ownerDocument.defaultView.print === 'function') ctx.root.ownerDocument.defaultView.print(); } catch (_) {} } },
     });
-    wrap.appendChild(el('div', { class: 'hp-actions' }, [doneBtn, printBtn]));
+    wrap.appendChild(el('div', { class: 'hp-actions' }, [doneBtn, copyBtn, printBtn]));
+    wrap.appendChild(copyStatus);
     ctx.root.appendChild(wrap);
 
     return {
