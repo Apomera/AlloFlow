@@ -1485,4 +1485,69 @@ describe('Grades 6-12 Deep Enhancements', () => {
     expect(played).toEqual(['gram_model_before', 'gram_model_after']);
     dom.window.close();
   });
+
+  it('Wave 19: embeds pre-recorded Vertex Gemini 3.8 Flash TTS Morphology Context Sentence audio (96 clips across 24 sets) and ships 4 subject-area Tier 1 demo presets', () => {
+    const morphAudio = require('../packets_morph_context_audio.js');
+    expect(morphAudio.format).toBe('alloflow-morph-context-audio/1');
+    expect(morphAudio.model).toBe('gemini-3.8-flash-tts');
+    expect(morphAudio.voice).toBe('Kore');
+    expect(Object.keys(morphAudio.sets).length).toBe(24);
+    expect(morphAudio.clipCount).toBe(96);
+    for (const ws of morphBank.WORD_SETS) {
+      const entry = morphAudio.sets[ws.id];
+      expect(entry && entry.clips, ws.id).toBeTruthy();
+      expect(Object.keys(entry.clips).length, ws.id).toBe(4);
+      for (const uri of Object.values(entry.clips)) {
+        expect(uri, ws.id).toMatch(/^data:audio\/mpeg;base64,/);
+      }
+    }
+
+    const firstSet = morphBank.WORD_SETS[0];
+    const pLesson = morphBuilder.buildLesson({
+      bank: morphBank,
+      setId: firstSet.id,
+      mode: 'practice',
+      activities: ['morph_context'],
+      contextAudio: morphAudio.sets[firstSet.id],
+    });
+    const ctxBlk = pLesson.blocks.find((b) => b.activity === 'morph_context');
+    expect(ctxBlk.items.length).toBe(4);
+    const firstCtxItem = ctxBlk.items[0];
+    expect(firstCtxItem.contextAudio).toMatch(/^ctx_/);
+    expect(pLesson.audio[firstCtxItem.contextAudio]).toMatch(/^data:audio\/mpeg;base64,/);
+
+    // Strictly omitted in Check mode
+    const chkLesson = morphBuilder.buildLesson({
+      bank: morphBank,
+      setId: firstSet.id,
+      mode: 'probe',
+      activities: ['morph_context'],
+      contextAudio: morphAudio.sets[firstSet.id],
+    });
+    const chkCtxBlk = chkLesson.blocks.find((b) => b.activity === 'morph_context');
+    expect(chkCtxBlk.items[0].contextAudio).toBeUndefined();
+    expect(Object.keys(chkLesson.audio || {}).filter((k) => k.startsWith('ctx_'))).toEqual([]);
+
+    // JSDOM playback prefers pre-recorded ctx.play(item.contextAudio)
+    const dom = new JSDOM('<!doctype html><html><body></body></html>');
+    const played = [];
+    const ctx = makeMockCtx(dom);
+    ctx.play = (key) => { played.push(key); return true; };
+    morphBuilder.ADAPTERS.morph_context.render(firstCtxItem, ctx);
+    const hearBtn = ctx.root.querySelector('[data-morph-context-hear]');
+    expect(hearBtn).toBeTruthy();
+    hearBtn.click();
+    expect(played).toEqual([firstCtxItem.contextAudio]);
+    dom.window.close();
+
+    // 4 Subject-Area 1-Click Tier 1 Demo Presets on packets-comprehension.html
+    const compPage = readFileSync('packets-comprehension.html', 'utf8');
+    expect(compPage).toContain('id="btn-sample-tier1"');
+    expect(compPage).toContain('data-tier1-sample="biology"');
+    expect(compPage).toContain('data-tier1-sample="us_history"');
+    expect(compPage).toContain('data-tier1-sample="civics"');
+    expect(compPage).toContain('data-tier1-sample="health"');
+    const compJs = readFileSync('packets-comprehension.js', 'utf8');
+    expect(compJs).toContain('TIER1_DEMO_PRESETS');
+  });
 });

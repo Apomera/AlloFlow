@@ -813,18 +813,38 @@
       });
     });
 
-    if ($('btn-sample-tier1')) $('btn-sample-tier1').addEventListener('click', function () {
-      var sampleTitle = 'Photosynthesis and Coastal Kelp Forests';
-      var sampleText = 'Underwater kelp forests depend on photosynthesis to convert sunlight into chemical energy along cool coastal shelves. Because clear surface water allows light to penetrate deeply, giant kelp fronds can grow more than thirty centimeters in a single day.\n\nHowever, rising ocean temperatures and agricultural runoff frequently reduce water clarity and disrupt marine ecosystems. Scientists monitor underwater transparency and nutrient concentration so coastal communities can coordinate habitat restoration before kelp populations decline.';
-      state.customTitle = sampleTitle;
-      state.customText = sampleText;
-      if ($('f-custom-title')) $('f-custom-title').value = sampleTitle;
-      if ($('f-custom-text')) $('f-custom-text').value = sampleText;
-      syncCustomStatus();
-      saveState();
-      if ($('f-custom-text') && typeof $('f-custom-text').focus === 'function') {
-        try { $('f-custom-text').focus(); } catch (_) {}
-      }
+    var TIER1_DEMO_PRESETS = {
+      biology: {
+        title: 'Photosynthesis and Coastal Kelp Forests',
+        text: 'Underwater kelp forests depend on photosynthesis to convert sunlight into chemical energy along cool coastal shelves. Because clear surface water allows light to penetrate deeply, giant kelp fronds can grow more than thirty centimeters in a single day.\n\nHowever, rising ocean temperatures and agricultural runoff frequently reduce water clarity and disrupt marine ecosystems. Scientists monitor underwater transparency and nutrient concentration so coastal communities can coordinate habitat restoration before kelp populations decline.',
+      },
+      us_history: {
+        title: 'Transcontinental Railroads and Industrial Transformation',
+        text: 'During the nineteenth century, the transcontinental railroad accelerated industrialization and reshaped transportation across western territories. Engineers and immigrant crews constructed bridges, tunnels, and telegraph infrastructure that connected distant agricultural regions to coastal manufacturing centers.\n\nHowever, rapid expansion also created economic displacement and disrupted indigenous communities across the plains. Historians analyze federal legislation, shipping contracts, and population records to evaluate how national infrastructure transformed regional independence and long-term conservation.',
+      },
+      civics: {
+        title: 'Constitutional Checks and Municipal Budget Transparency',
+        text: 'Under constitutional systems, separation of powers prevents any single branch from exercising unchecked authority over public legislation. Elected representatives debate fiscal priorities while independent courts review whether municipal regulations remain consistent with legal jurisdiction.\n\nWhen local councils publish transparent budget documentation before public hearings, community participation increases measurably. Civic researchers observe that accessible financial accountability strengthens public confidence and encourages constructive compromise during annual infrastructure debates.',
+      },
+      health: {
+        title: 'Cardiovascular Health and Adolescent Sleep Recovery',
+        text: 'Clinical sleep researchers demonstrate that consistent overnight rest regulates cardiovascular recovery, immune defense, and daytime concentration. During deep sleep cycles, brain networks consolidate complex academic information while hormone systems stabilize energy metabolism.\n\nIn contrast, chronic sleep deprivation impairs reaction speed, increases dehydration risk during athletic training, and weakens emotional regulation. Preventive health educators recommend structured evening routines and reduced screen illumination so adolescents protect long-term physical resilience.',
+      },
+    };
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-tier1-sample]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var key = String(btn.getAttribute('data-tier1-sample') || 'biology');
+        var preset = TIER1_DEMO_PRESETS[key] || TIER1_DEMO_PRESETS.biology;
+        state.customTitle = preset.title;
+        state.customText = preset.text;
+        if ($('f-custom-title')) $('f-custom-title').value = preset.title;
+        if ($('f-custom-text')) $('f-custom-text').value = preset.text;
+        syncCustomStatus();
+        saveState();
+        if ($('f-custom-text') && typeof $('f-custom-text').focus === 'function') {
+          try { $('f-custom-text').focus(); } catch (_) {}
+        }
+      });
     });
 
     if ($('btn-send-morph')) $('btn-send-morph').addEventListener('click', function () {

@@ -585,6 +585,7 @@
       loadSeq('packets_grammar_bank.js', 'data-allo-gram-bank', function () { return !!window.AlloGrammarBank; },
         'packet_grammar_builder.js', 'data-allo-gram-builder', function () { return !!window.AlloPacketGrammar; }),
       loadLocalScript('packets_gram_model_audio.js', 'data-allo-gram-model-audio', function () { return !!window.AlloGramModelAudio; }).catch(function () {}),
+      loadLocalScript('packets_morph_context_audio.js', 'data-allo-morph-ctx-audio', function () { return !!window.AlloMorphContextAudio; }).catch(function () {}),
       loadLocalScript('packet_hs_placement_builder.js', 'data-allo-hs-place', function () { return !!window.AlloPacketHsPlacement; }),
     ]);
   }

@@ -2470,7 +2470,10 @@
       return scripts.reduce(function (p, s) {
         return p.then(function () { return loadPackScriptOnce(s); });
       }, Promise.resolve()).then(function () {
-        return loadPackScriptOnce('packets_gram_model_audio.js').catch(function () {});
+        return Promise.all([
+          loadPackScriptOnce('packets_gram_model_audio.js').catch(function () {}),
+          loadPackScriptOnce('packets_morph_context_audio.js').catch(function () {}),
+        ]);
       }).then(function () {
         var zipMod = win.AlloPacketZip;
         var thLoader = win.AlloWordSoundsTakeHome;

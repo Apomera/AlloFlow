@@ -2114,7 +2114,13 @@
       ]);
     }
 
-    if (ctx.deviceVoice) {
+    var hasCtxClip = !!(!isCheck && item.contextAudio && typeof ctx.play === 'function');
+    if (hasCtxClip || ctx.deviceVoice) {
+      var speakCtxFallback = function () {
+        if (typeof ctx.deviceVoice !== 'function') return;
+        var v = ctx.deviceVoice('en-US');
+        if (v && typeof v.speak === 'function') v.speak(sentenceBlank.replace(/_{3,}/g, 'blank'));
+      };
       headRow.appendChild(el('button', {
         type: 'button',
         class: 'mp-hear-btn',
@@ -2123,8 +2129,13 @@
         on: {
           click: function () {
             if (typeof ctx.support === 'function') ctx.support('readAloud');
-            var v = ctx.deviceVoice('en-US');
-            if (v && typeof v.speak === 'function') v.speak(sentenceBlank.replace(/_{3,}/g, 'blank'));
+            if (hasCtxClip) {
+              Promise.resolve(ctx.play(item.contextAudio)).then(function (ok) {
+                if (!ok) speakCtxFallback();
+              }).catch(function () { speakCtxFallback(); });
+              return;
+            }
+            speakCtxFallback();
           },
         },
       }));
@@ -2825,6 +2836,16 @@
         return blanked.indexOf('________') >= 0;
       }).slice(0, Math.min(isCheck ? 4 : 4, words.length));
       if (ctxWords.length) {
+        var rawCtxClips = null;
+        if (!isCheck && opts.readAloud !== false && opts.contextAudio !== null && opts.contextAudio !== false) {
+          if (opts.contextAudio && typeof opts.contextAudio === 'object') {
+            rawCtxClips = opts.contextAudio.clips && typeof opts.contextAudio.clips === 'object' ? opts.contextAudio.clips : opts.contextAudio;
+          } else if (root && root.AlloMorphContextAudio && root.AlloMorphContextAudio.sets && set && set.id && !opts.customText) {
+            var setRec = root.AlloMorphContextAudio.sets[set.id];
+            if (setRec && setRec.clips && typeof setRec.clips === 'object') rawCtxClips = setRec.clips;
+          }
+        }
+        var ctxAudioRe = /^data:audio\/(mpeg|mp3|ogg|wav|webm);base64,[A-Za-z0-9+/=]{40,}$/;
         blocks.push({
           activity: 'morph_context',
           title: 'Context Sentence Transfer',
@@ -2843,6 +2864,12 @@
               distractors.push(cand.word);
             }
             var ctxChoices = seededShuffle([w.word].concat(distractors), 'mp-ctx|' + w.word);
+            var wKey = String(w.word || '').toLowerCase().trim();
+            var ctxClipKey = '';
+            if (rawCtxClips && typeof rawCtxClips[wKey] === 'string' && ctxAudioRe.test(rawCtxClips[wKey])) {
+              ctxClipKey = 'ctx_' + wKey;
+              embeddedAudio[ctxClipKey] = rawCtxClips[wKey];
+            }
             return attachMorphRescue({
               id: 'mp-ctx-' + (i + 1) + '-' + w.word,
               word: w.word,
@@ -2854,6 +2881,7 @@
               cognateBridge: cloneCognate(w),
               choices: ctxChoices.slice(),
               target: w.word,
+              contextAudio: ctxClipKey || undefined,
             });
           }),
         });

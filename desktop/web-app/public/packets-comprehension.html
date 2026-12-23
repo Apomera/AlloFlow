@@ -177,9 +177,12 @@
           <span class="more-now" id="custom-now">Using library passage</span>
         </summary>
         <div class="more-body">
-          <p class="row">
-            <button type="button" class="btn btn-small" id="btn-sample-tier1">Load sample Biology excerpt</button>
-            <span class="hint">Try the offline Tier 3 Word Extractor and 3-Strand Bundle with one click.</span>
+          <p class="row" role="group" aria-label="One-click Tier 1 subject demo excerpts">
+            <button type="button" class="btn btn-small" id="btn-sample-tier1" data-tier1-sample="biology">Sample: Biology</button>
+            <button type="button" class="btn btn-small" data-tier1-sample="us_history">Sample: U.S. History</button>
+            <button type="button" class="btn btn-small" data-tier1-sample="civics">Sample: Civics</button>
+            <button type="button" class="btn btn-small" data-tier1-sample="health">Sample: Career &amp; Health</button>
+            <span class="hint">Try the offline Tier 3 Word Extractor and 3-Strand Bundle (.zip + .docx) with one click.</span>
           </p>
           <div class="field">
             <label for="f-custom-title">Custom passage title</label>
