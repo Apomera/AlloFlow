@@ -4598,12 +4598,37 @@ function planLargeDocumentChunks(pageCount, opts = {}) {
 }
 
 /**
+ * Strips hallucinated empty-body placeholder tables (e.g. `Col 1 | ... | Col 3` with empty `<tbody>`)
+ * without ever touching real data tables that have non-empty body cells.
+ */
+function stripEmptyPlaceholderTables(html) {
+  const src = String(html || '');
+  let removed = 0;
+  const out = src.replace(
+    /(?:<div\b[^>]*class=["'][^"']*table-wrap[^"']*["'][^>]*>\s*)?<table\b[^>]*>[\s\S]*?<\/table>(?:\s*<\/div>)?/gi,
+    (block) => {
+      const hasColPlaceholder = /<th\b[^>]*>\s*Col\s*\d+\s*<\/th>/i.test(block);
+      if (!hasColPlaceholder) return block;
+      const tbM = /<tbody\b[^>]*>([\s\S]*?)<\/tbody>/i.exec(block);
+      const bodyText = tbM ? tbM[1].replace(/<[^>]+>/g, '').trim() : '';
+      if (!tbM || !bodyText) {
+        removed += 1;
+        return '';
+      }
+      return block;
+    },
+  );
+  return { html: out, removed };
+}
+
+/**
  * Smart Cover-Page & Vector-Artwork Preserver:
  * Detects when Page 1 of a multi-page remediated HTML document is an executive cover page
  * (low text density + cover artwork or supplied cropped vector graphic) and:
  *   1. Removes any hallucinated empty-body cover table (e.g. `Col 1 | Title | Col 3`),
- *   2. Preserves the cover artwork at the top of Page 1 with accessible alt text, and
- *   3. Wraps the cover title/subtitles in a WCAG AAA (>=14:1 contrast) branded cover banner
+ *   2. Preserves the cover artwork at the top of Page 1 with accessible alt text,
+ *   3. Preserves any `<a class="skip-link">` from `<header class="doc-header">` (WCAG 2.4.1), and
+ *   4. Wraps the cover title/subtitles in a WCAG AAA (>=14:1 contrast) branded cover banner
  *      so documents retain executive visual polish without sacrificing PDF/UA-2 accessibility.
  */
 function preserveCoverPageArtworkInHtml(html, opts) {
@@ -4615,12 +4640,12 @@ function preserveCoverPageArtworkInHtml(html, opts) {
   const inner = m[1];
   if (/\bexec-cover\b/.test(m[0])) return { html: src, applied: false, reason: 'already_formatted' };
 
-  // Extract paragraphs inside page 1 (excluding table contents)
+  // Extract paragraphs (and non-"Source Page" headings) inside page 1 (excluding table contents)
   const withoutTables = inner.replace(/<div\b[^>]*class=["'][^"']*table-wrap[^"']*["'][^>]*>[\s\S]*?<\/div>/gi, '')
     .replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, '');
-  const pMatches = [...withoutTables.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)]
+  const pMatches = [...withoutTables.matchAll(/<(?:p|h[1-3])\b[^>]*>([\s\S]*?)<\/(?:p|h[1-3])>/gi)]
     .map((x) => decodeEntities(x[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim())
-    .filter(Boolean);
+    .filter((t) => t && !/^source page \d+(?:\s+of\s+\d+)?$/i.test(t));
 
   // Detect fake empty-body cover tables (e.g., Col 1 | Title | Col 3)
   const hasEmptyCoverTable = /<table\b[^>]*>[\s\S]*?<tbody\b[^>]*>\s*<\/tbody>[\s\S]*?<\/table>/i.test(inner);
@@ -4630,8 +4655,8 @@ function preserveCoverPageArtworkInHtml(html, opts) {
     : (figImgM ? figImgM[1] : '');
 
   const isCoverCandidate = (
-    pMatches.length >= 2 && pMatches.length <= 10
-    && pMatches.every((p) => p.length <= 140)
+    pMatches.length >= 2 && pMatches.length <= 12
+    && pMatches.every((p) => p.length <= 160)
     && (Boolean(coverArtSrc) || hasEmptyCoverTable)
   );
   if (!isCoverCandidate) {
@@ -4665,7 +4690,10 @@ function preserveCoverPageArtworkInHtml(html, opts) {
   if (!out.includes('data-allo-exec-cover="1"')) {
     out = out.replace(/<\/head>/i, `${coverCss}\n</head>`);
   }
-  out = out.replace(/<header\b[^>]*class=["'][^"']*doc-header[^"']*["'][^>]*>[\s\S]*?<\/header>\s*/i, '');
+  out = out.replace(/<header\b[^>]*class=["'][^"']*doc-header[^"']*["'][^>]*>([\s\S]*?)<\/header>\s*/i, (_hdr, hdrInner) => {
+    const skipM = /<a\b[^>]*class=["'][^"']*skip-link[^"']*["'][^>]*>[\s\S]*?<\/a>/i.exec(hdrInner || '');
+    return skipM ? `${skipM[0]}\n` : '';
+  });
   out = out.replace(page1Re, coverSection);
   return {
     html: out,
@@ -4713,6 +4741,8 @@ module.exports = {
   detectMathFontsInPdfBytes,
   extractPdfPageLayoutMeta,
   detectSlideDeckLayout,
+  stripEmptyPlaceholderTables,
+  preserveCoverPageArtworkInHtml,
   applySlideDeck16x9Preset,
   prepareHtmlForChromiumPdf,
   enrichFootnotesAndEndnotesInHtml,

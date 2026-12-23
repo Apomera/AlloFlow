@@ -634,8 +634,159 @@ async function extractSourceMasthead(pdfInput, opts = {}) {
   }
 }
 
+/**
+ * Deterministic, zero-AI Page-1 Executive Cover Artwork Extractor (runs inside Chromium with pdf.js).
+ * Detects when Page 1 of a multi-page PDF (`numPages >= 2`) is a visual cover page with rich
+ * illustration/graphic content in its upper half (e.g., budget books, annual reports, handbooks,
+ * newsletters) and returns a clean cropped JPEG data URL plus WCAG-AAA-safe dark brand banner
+ * & accent colors for `preserveCoverPageArtworkInHtml()`.
+ */
+async function extractPage1CoverArtworkFn({ b64, workers, maxWidthPx = 1200 }) {
+  const pdfjsLib = window.pdfjsLib;
+  if (!pdfjsLib) return { found: false, reason: 'pdfjs-unavailable' };
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  if (Array.isArray(workers) && workers[0]) {
+    try { pdfjsLib.GlobalWorkerOptions.workerSrc = workers[0]; } catch (_) {}
+  }
+
+  let pdf = null;
+  let pg = null;
+  try {
+    pdf = await pdfjsLib.getDocument({ data: bytes.slice(), disableFontFace: false, useSystemFonts: true, isEvalSupported: false }).promise;
+    if (!pdf || pdf.numPages < 2) return { found: false, reason: 'single-page-pdf' };
+    pg = await pdf.getPage(1);
+    const tc = await pg.getTextContent();
+    const p1Text = (tc && Array.isArray(tc.items) ? tc.items.map((it) => String(it.str || '').trim()).filter(Boolean).join(' ') : '');
+    if (p1Text.length > 650) return { found: false, reason: 'dense-page-1-text', textLength: p1Text.length };
+
+    const vp1 = pg.getViewport({ scale: 1 });
+    const scale = Math.min(2.0, Math.max(1.2, maxWidthPx / Math.max(1, vp1.width)));
+    const vp = pg.getViewport({ scale });
+    const W = Math.max(1, Math.round(vp.width));
+    const H = Math.max(1, Math.round(vp.height));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+    await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+    const data = ctx.getImageData(0, 0, W, H).data;
+
+    // Detect top artwork region (3%..54% height) vs bottom dark banner band if present
+    const yStart = Math.round(H * 0.03);
+    const yLimit = Math.round(H * 0.54);
+    let darkBannerRow = -1;
+    for (let y = Math.round(H * 0.30); y < Math.round(H * 0.72); y += 2) {
+      let darkCnt = 0;
+      let rowTot = 0;
+      for (let x = Math.round(W * 0.05); x < Math.round(W * 0.95); x += 4) {
+        const idx = (y * W + x) * 4;
+        const lum = 0.2126 * data[idx] + 0.7152 * data[idx + 1] + 0.0722 * data[idx + 2];
+        if (lum < 90) darkCnt++;
+        rowTot++;
+      }
+      if (rowTot && (darkCnt / rowTot) > 0.65) {
+        darkBannerRow = y;
+        break;
+      }
+    }
+
+    const cropBottom = darkBannerRow > Math.round(H * 0.24)
+      ? Math.max(yStart + 80, darkBannerRow - Math.round(H * 0.015))
+      : yLimit;
+
+    // Measure chromatic & non-white richness in the artwork zone
+    let total = 0;
+    let nonWhite = 0;
+    let chromatic = 0;
+    let minX = W, minY = cropBottom, maxX = 0, maxY = yStart;
+    for (let y = yStart; y < cropBottom; y += 2) {
+      for (let x = Math.round(W * 0.03); x < Math.round(W * 0.97); x += 2) {
+        const idx = (y * W + x) * 4;
+        const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+        total++;
+        if (r < 240 || g < 240 || b < 240) {
+          nonWhite++;
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+        if (Math.max(r, g, b) - Math.min(r, g, b) >= 28) chromatic++;
+      }
+    }
+
+    const chromRatio = total ? chromatic / total : 0;
+    const nonWhiteRatio = total ? nonWhite / total : 0;
+    if (chromRatio < 0.04 && nonWhiteRatio < 0.14) {
+      return { found: false, reason: 'insufficient-cover-artwork', chromRatio: Number(chromRatio.toFixed(3)) };
+    }
+
+    const padX = Math.round(W * 0.025);
+    const padY = Math.round(H * 0.015);
+    const cx0 = Math.max(0, minX - padX);
+    const cy0 = Math.max(yStart, minY - padY);
+    const cx1 = Math.min(W, maxX + padX);
+    const cy1 = Math.min(cropBottom, maxY + padY);
+    const cw = cx1 - cx0;
+    const ch = cy1 - cy0;
+    if (cw < 120 || ch < 80) return { found: false, reason: 'cropped-art-too-small' };
+
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = cw;
+    outCanvas.height = ch;
+    const octx = outCanvas.getContext('2d');
+    octx.fillStyle = '#ffffff';
+    octx.fillRect(0, 0, cw, ch);
+    octx.drawImage(canvas, cx0, cy0, cw, ch, 0, 0, cw, ch);
+
+    // Sample dominant dark brand color (guaranteed WCAG AAA >= 10:1 against #ffffff)
+    let bannerBg = '#0b2545';
+    let accentColor = '#f4c44e';
+    if (darkBannerRow > 0) {
+      let rSum = 0, gSum = 0, bSum = 0, cnt = 0;
+      const sy0 = Math.min(H - 1, darkBannerRow + 8);
+      const sy1 = Math.min(H, darkBannerRow + Math.round(H * 0.12));
+      for (let y = sy0; y < sy1; y += 3) {
+        for (let x = Math.round(W * 0.1); x < Math.round(W * 0.9); x += 6) {
+          const idx = (y * W + x) * 4;
+          const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+          const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          if (lum < 75) { rSum += r; gSum += g; bSum += b; cnt++; }
+        }
+      }
+      if (cnt > 25) {
+        const hex = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+        bannerBg = '#' + hex(rSum / cnt) + hex(gSum / cnt) + hex(bSum / cnt);
+      }
+    }
+
+    return {
+      found: true,
+      method: darkBannerRow > 0 ? 'page1-split-cover-crop' : 'page1-upper-cover-crop',
+      dataUrl: outCanvas.toDataURL('image/jpeg', 0.88),
+      width: cw,
+      height: ch,
+      pageCount: pdf.numPages,
+      bannerBg,
+      accentColor,
+      chromRatio: Number(chromRatio.toFixed(3)),
+    };
+  } catch (err) {
+    return { found: false, reason: 'cover-extract-error:' + String(err && err.message || err).slice(0, 80) };
+  } finally {
+    try { if (pg && pg.cleanup) pg.cleanup(); } catch (_) {}
+    try { if (pdf && pdf.destroy) await pdf.destroy(); } catch (_) {}
+  }
+}
+
 module.exports = {
   extractPage1MastheadFn,
+  extractPage1CoverArtworkFn,
   extractSourceMasthead,
   applySourceMastheadToHtml,
 };

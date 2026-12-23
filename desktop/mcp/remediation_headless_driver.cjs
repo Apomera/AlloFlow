@@ -5649,8 +5649,39 @@ function createDriver(options) {
     const noModel = async () => { throw new Error('This step uses no AI model.'); };
     const exportMode = o.exportMode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout';
     const wantSourceMasthead = o.applySourceTheme === true && process.env.ALLOFLOW_DISABLE_SOURCE_MASTHEAD !== '1';
+    const wantCoverPreserve = (exportMode === 'clean_rebuild' || o.applySourceTheme === true) && process.env.ALLOFLOW_DISABLE_COVER_PRESERVE !== '1';
     const out = await withRunPage(Object.assign({}, o, { fileName, modelBridge: hasModelBridge ? o.modelBridge : noModel }), async (page) => {
       let preMastheadRes = null;
+      let preCoverArtRes = null;
+      if (wantCoverPreserve && typeof SourceMasthead.extractPage1CoverArtworkFn === 'function') {
+        try {
+          preCoverArtRes = await page.evaluate(SourceMasthead.extractPage1CoverArtworkFn, {
+            b64,
+            workers: [vendorAssetUrl(PDFJS_WORKER_ASSET)],
+          });
+        } catch (_) {
+          preCoverArtRes = null;
+        }
+        await page.exposeFunction('__mcpPreserveCoverAndCleanTables', async (docHtml, coverArt) => {
+          const cleaned = PdfCore.stripEmptyPlaceholderTables(docHtml);
+          let h = cleaned.html;
+          let coverRes = { html: h, applied: false };
+          if (coverArt && coverArt.found && coverArt.dataUrl) {
+            coverRes = PdfCore.preserveCoverPageArtworkInHtml(h, {
+              coverArtworkDataUri: coverArt.dataUrl,
+              bannerBg: coverArt.bannerBg || '#0b2545',
+              accentColor: coverArt.accentColor || '#f4c44e',
+            });
+            h = coverRes.html;
+          }
+          return {
+            html: h,
+            strippedEmptyTables: cleaned.removed,
+            coverApplied: Boolean(coverRes.applied),
+            preservedCoverArtwork: Boolean(coverRes.preservedCoverArtwork),
+          };
+        });
+      }
       if (wantSourceMasthead) {
         try {
           preMastheadRes = await page.evaluate(SourceMasthead.extractPage1MastheadFn, {
@@ -5664,7 +5695,7 @@ function createDriver(options) {
           SourceMasthead.applySourceMastheadToHtml(docHtml, masthead)
         );
       }
-      return page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, applySourceTheme, applySourceMasthead, preMastheadRes, pdfSubject, wordingCorrections, furniture, reviewer, scanReading, runAiReview, carryFn, pdfLibCdn, pdfjsWorker, extractThemeFn, sourceCoverageFn, verificationEvidenceFn, activeContentFn, lookalikeFindFn, lookalikeApplyFn }) => {
+      return page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, applySourceTheme, applySourceMasthead, applyCoverPreserve, preMastheadRes, preCoverArtRes, pdfSubject, wordingCorrections, furniture, reviewer, scanReading, runAiReview, carryFn, pdfLibCdn, pdfjsWorker, extractThemeFn, sourceCoverageFn, verificationEvidenceFn, activeContentFn, lookalikeFindFn, lookalikeApplyFn }) => {
         const pipeline = window.__mcpPipeline;
         const progress = (stage, msg) => { try { window.__mcpProgress(stage + ' — ' + msg); } catch (_) {} };
         const bin = atob(b64);
@@ -5709,7 +5740,22 @@ function createDriver(options) {
             workingHtml = csvEnriched.html;
           }
         }
-        // 1c. Optional deterministic Source-Derived Visual Theme & Page-1 Masthead (no AI calls; opt-out via ALLOFLOW_DISABLE_SOURCE_MASTHEAD=1)
+        // 1c. Automatic Cover-Page Artwork Preservation & Empty-Table Cleanup (clean_rebuild or source theme; opt-out via ALLOFLOW_DISABLE_COVER_PRESERVE=1)
+        let sourceCoverPreservation = null;
+        if (applyCoverPreserve === true && typeof window.__mcpPreserveCoverAndCleanTables === 'function') {
+          const coverAppliedRes = await attempt(() => window.__mcpPreserveCoverAndCleanTables(workingHtml, preCoverArtRes));
+          if (coverAppliedRes && typeof coverAppliedRes.html === 'string' && coverAppliedRes.html.trim()) {
+            workingHtml = coverAppliedRes.html;
+          }
+          sourceCoverPreservation = {
+            coverArtworkDetected: Boolean(preCoverArtRes && preCoverArtRes.found),
+            applied: Boolean(coverAppliedRes && coverAppliedRes.coverApplied),
+            preservedCoverArtwork: Boolean(coverAppliedRes && coverAppliedRes.preservedCoverArtwork),
+            strippedEmptyTables: Number(coverAppliedRes && coverAppliedRes.strippedEmptyTables) || 0,
+            ...(preCoverArtRes && preCoverArtRes.method ? { method: preCoverArtRes.method } : {}),
+          };
+        }
+        // 1d. Optional deterministic Source-Derived Visual Theme & Page-1 Masthead (no AI calls; opt-out via ALLOFLOW_DISABLE_SOURCE_MASTHEAD=1)
         let sourceVisualTheme = null;
         let sourceMasthead = null;
         if (applySourceTheme === true && typeof pipeline.applySourceThemeToHtml === 'function') {
@@ -5719,7 +5765,7 @@ function createDriver(options) {
             const themed = await attempt(() => pipeline.applySourceThemeToHtml(workingHtml, sourceVisualTheme));
             if (typeof themed === 'string' && themed.trim()) workingHtml = themed;
           }
-          if (applySourceMasthead === true) {
+          if (applySourceMasthead === true && !(sourceCoverPreservation && sourceCoverPreservation.applied)) {
             const mastheadRes = preMastheadRes;
             if (mastheadRes && mastheadRes.found) {
               const applied = typeof window.__mcpApplySourceMasthead === 'function'
@@ -6038,6 +6084,7 @@ function createDriver(options) {
           accessibleHtml: html,
           ...(sourceVisualTheme && !sourceVisualTheme.error ? { sourceVisualTheme } : {}),
           ...(sourceMasthead ? { sourceMasthead } : {}),
+          ...(sourceCoverPreservation ? { sourceCoverPreservation } : {}),
           taggedPdfB64, taggedPdfError, taggedPdfDelivery, taggedPdfExportMode, taggedPdfReadingNotes, taggedPdfHeld, taggedPdfHeldUnavailable, wordingDifferences, wordingDifferenceCount,
           activeContentScanVerified: activeDecision.verified, activeContentDetected: activeDecision.detected,
           stats: null,
@@ -6048,7 +6095,9 @@ function createDriver(options) {
         exportMode,
         applySourceTheme: o.applySourceTheme === true,
         applySourceMasthead: wantSourceMasthead,
+        applyCoverPreserve: wantCoverPreserve,
         preMastheadRes,
+        preCoverArtRes,
         pdfSubject: typeof o.pdfSubject === 'string' ? o.pdfSubject : '',
         wordingCorrections: Array.isArray(o.wordingCorrections) ? o.wordingCorrections.filter((c) => c && typeof c.before === 'string' && typeof c.after === 'string').slice(0, 100).map((c) => ({ before: c.before, after: c.after })) : [],
         furniture: Array.isArray(o.furnitureTexts) ? o.furnitureTexts.filter((t) => typeof t === 'string').slice(0, 2000) : null,

@@ -141,6 +141,7 @@ async function ensureSentenceClip({
   apiKey = '',
   compactCache = true,
   bitrate = DEFAULT_BITRATE,
+  useCarrierForSingleWords = true,
   tmpDir,
 }) {
   const clean = String(text || '').trim();
@@ -149,6 +150,54 @@ async function ensureSentenceClip({
   const cachedHit = readCachedClipAsWav(stem, tmpDir);
   if (cachedHit) {
     return { buf: cachedHit.buf, info: cachedHit.info, stem, cached: true };
+  }
+
+  // Kokoro-style carrier-sentence intonation for isolated single words (e.g. "hour", "minute", "date")
+  if (useCarrierForSingleWords && !structural && provider === 'vertex') {
+    try {
+      const WordQa = require('./tts_single_word_prosody_qa.cjs');
+      if (WordQa.isShortIsolatedWord(clean)) {
+        const carRes = await WordQa.synthesizeIsolatedWordWithCarrier({
+          text: clean,
+          language,
+          voice,
+          model,
+          style,
+          tmpDir,
+        });
+        if (carRes && carRes.ok && carRes.wav) {
+          fs.mkdirSync(path.dirname(stem), { recursive: true });
+          fs.mkdirSync(tmpDir, { recursive: true });
+          const tmpWav = path.join(tmpDir, `enc_car_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.wav`);
+          fs.writeFileSync(tmpWav, carRes.wav);
+          const mp3Tmp = `${tmpWav}.mp3`;
+          execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmpWav, '-ar', '24000', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', bitrate, mp3Tmp], { stdio: 'pipe' });
+          const mp3Buf = fs.readFileSync(mp3Tmp);
+          try { fs.unlinkSync(tmpWav); fs.unlinkSync(mp3Tmp); } catch (_) {}
+          if (!compactCache) writeAtomic(`${stem}.wav`, carRes.wav);
+          writeAtomic(`${stem}.mp3`, mp3Buf);
+          writeAtomic(`${stem}.json`, JSON.stringify({
+            source: 'vertex-gemini-3.8-tts-carrier',
+            provider: 'gemini',
+            model,
+            language,
+            voice,
+            style,
+            structural: false,
+            carrierMethod: carRes.method,
+            carrierPhrase: carRes.carrierPhrase,
+            compactCache: Boolean(compactCache),
+            durationSec: Number(carRes.info.durationSec.toFixed(4)),
+            wav: sha256(carRes.wav),
+            mp3: sha256(mp3Buf),
+            cachedAt: new Date().toISOString(),
+          }, null, 2) + '\n');
+          return { buf: carRes.wav, info: carRes.info, stem, cached: false, carrierMethod: carRes.method };
+        }
+      }
+    } catch (_) {
+      // Fall through cleanly to normal synthesis path
+    }
   }
 
   let lastErr = null;
