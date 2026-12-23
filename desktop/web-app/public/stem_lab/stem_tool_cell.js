@@ -243,7 +243,8 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       '.theme-dark [data-stem-tool-shell="cell"] [data-cell-know] button[aria-pressed="true"],.theme-dark [data-stem-tool-shell="cell"] [data-cell-know] [data-ck-step][aria-current="step"],.theme-dark [data-stem-tool-shell="cell"] [data-cell-proc-step-chip][aria-pressed="true"]{background:#0369a1!important;background-color:#0369a1!important;color:#ffffff!important;border-color:#38bdf8!important}' +
       '.theme-dark [data-stem-tool-shell="cell"] [data-cell-processes-workspace] [role="tab"][aria-selected="false"]{background:#1e293b!important;color:#f1f5f9!important;border-color:#475569!important}' +
       '.theme-dark [data-stem-tool-shell="cell"] [data-cell-processes-workspace] [role="tab"][aria-selected="false"] *{color:#f1f5f9!important}' +
-      '}';
+      '}' +
+      '@media screen and (max-width:480px){[data-stem-tool-shell="cell"],[data-stem-tool-shell="cell"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="cell"] .flex{flex-wrap:wrap}[data-stem-tool-shell="cell"] :is(h1,h2,h3,h4,p,span,button,a,[role="tab"]){max-width:100%;overflow-wrap:anywhere}[data-stem-tool-shell="cell"] button{white-space:normal}}';
     document.head.appendChild(st);
   })();
   // ── Reduced motion CSS (WCAG 2.3.3) - shared across all STEAM Lab tools ──

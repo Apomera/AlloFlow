@@ -11223,6 +11223,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     st.id = 'allo-spacestation-workbench-css';
     st.textContent = [
       '.iss-hero-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}',
+      '@media screen and (max-width:480px){[data-stem-tool-shell="spaceStation"],[data-stem-tool-shell="spaceStation"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="spaceStation"] .flex{flex-wrap:wrap}[data-stem-tool-shell="spaceStation"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell="spaceStation"] :is(h1,h2,h3,h4,p,span,button,a,[role="tab"],.iss-telemetry-pill){max-width:100%;overflow-wrap:anywhere}[data-stem-tool-shell="spaceStation"] :is(button,a,.iss-telemetry-pill){white-space:normal}}',
       '.iss-telemetry-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(15,23,42,.66);border:1px solid rgba(125,211,252,.38);color:#e0f2fe}',
       '.iss-telemetry-pill strong{color:#fde68a;font-weight:900}',
       '.iss-root button:focus-visible,.iss-root input:focus-visible,.iss-root select:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}',

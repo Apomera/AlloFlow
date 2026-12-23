@@ -2,6 +2,7 @@
 // Client-only preparation workspace for primitive recipes, GLB, and STL.
 (function () {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-printlab-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-printlab-mob200-css';_m.textContent='@media screen and (max-width:360px){[data-stem-tool-shell="printLab"],[data-stem-tool-shell="printLab"] div.flex.flex-wrap{overflow-x:clip!important;max-width:100%!important}[data-stem-tool-shell="printLab"] :is(main,section,article,div,form,fieldset,label,nav,header,aside,ul,ol,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="printLab"] :is(.flex,[style*="display:flex"],[style*="display: flex"]){flex-wrap:wrap}[data-stem-tool-shell="printLab"] :is(button,a,input,select,textarea){max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}[data-stem-tool-shell="printLab"] svg{display:block!important;max-width:100%!important;overflow:hidden!important}}';document.head.appendChild(_m);})();
   // Translator reachable from module scope, IIFE-private so it is not a global.
   // Installed because this tool had no fallback-aware helper: labels built in
   // helpers defined above render() could not see a render-scoped one, and a
@@ -1323,12 +1324,13 @@
     return h('section', { ref: fsStageRef, 'data-allo-fs-stage': 'true',
       className: 'rounded-2xl border border-slate-700 bg-slate-950 p-3' + (isFs ? ' flex flex-col' : ''),
       'aria-labelledby': 'print-lab-preview-title' },
+      h('style', null, '@media screen and (max-width:480px){[data-stem-tool-shell="printLab"],[data-stem-tool-shell="printLab"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="printLab"] .flex{flex-wrap:wrap}[data-stem-tool-shell="printLab"] :is(h1,h2,h3,h4,p,span,button,a,[role="tab"]){max-width:100%;overflow-wrap:anywhere}[data-stem-tool-shell="printLab"] :is(button,a){white-space:normal}}'),
       h('div', { className: 'mb-2 flex flex-wrap items-center justify-between gap-2' },
         h('div', null,
           h('h3', { id: 'print-lab-preview-title', className: 'text-sm font-black text-white' }, '3D preview'),
           h('p', { className: 'text-[0.6875rem] text-slate-300' }, status === 'ready' ? 'Drag to orbit. Use the controls below for a keyboard path.' : glLost || status === 'failed' ? '3D preview unavailable; use the complete text preflight below.' : status === 'empty' ? 'Add or import geometry to preview it.' : 'Loading the local 3D preview…')
         ),
-        h('div', { className: 'flex gap-1', 'aria-label': __alloT('stem.printlab.a11y_3d_preview_controls', '3D preview controls') },
+        h('div', { className: 'flex flex-wrap max-w-full min-w-0 gap-1', 'aria-label': __alloT('stem.printlab.a11y_3d_preview_controls', '3D preview controls') },
           h('button', { type: 'button', onClick: useController('rotate', -Math.PI / 8), className: 'min-h-[40px] rounded-lg border border-slate-600 px-3 text-xs font-bold text-white', 'aria-label': __alloT('stem.printlab.a11y_rotate_model_left', 'Rotate model left') }, '↶'),
           h('button', { type: 'button', onClick: useController('rotate', Math.PI / 8), className: 'min-h-[40px] rounded-lg border border-slate-600 px-3 text-xs font-bold text-white', 'aria-label': __alloT('stem.printlab.a11y_rotate_model_right', 'Rotate model right') }, '↷'),
           h('button', { type: 'button', onClick: useController('zoom', 0.82), className: 'min-h-[40px] rounded-lg border border-slate-600 px-3 text-xs font-bold text-white', 'aria-label': __alloT('stem.printlab.a11y_zoom_preview_in', 'Zoom preview in') }, '+'),

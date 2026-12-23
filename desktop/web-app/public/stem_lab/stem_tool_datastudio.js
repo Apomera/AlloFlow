@@ -32,6 +32,7 @@ window.StemLab = window.StemLab || {
 
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-datastudio-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-datastudio-mob200-css';_m.textContent="@media screen and (max-width:360px){[data-stem-tool-shell=\"dataStudio\"] .flex.items-center:has(>input.flex-1){flex-wrap:wrap!important}[data-stem-tool-shell=\"dataStudio\"] input.flex-1{flex:1 1 100%!important;width:100%!important;min-width:0!important;max-width:100%!important}}";document.head.appendChild(_m);})();
   // ── Reduced motion CSS (WCAG 2.3.3) — shared across all STEAM Lab tools ──
   (function() {
     if (document.getElementById('allo-stem-motion-reduce-css')) return;

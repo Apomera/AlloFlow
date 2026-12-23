@@ -17,6 +17,13 @@
   st.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }';
   if (document.head) document.head.appendChild(st);
 })();
+(function() {
+  if (typeof document === 'undefined' || !document.head || document.getElementById('allo-echotrainer-mob200-css')) return;
+  var _em = document.createElement('style');
+  _em.id = 'allo-echotrainer-mob200-css';
+  _em.textContent = '@media screen and (max-width:360px){[data-stem-tool-shell="echoTrainer"]{overflow-x:clip}[data-stem-tool-shell="echoTrainer"] [data-echotrainer-safety]{position:fixed!important;inset:0!important;left:0!important;right:0!important;overflow-y:auto!important;overflow-x:clip!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:8px!important;display:block!important}[data-stem-tool-shell="echoTrainer"] [data-echotrainer-safety]>[role="alert"],[data-stem-tool-shell="echoTrainer"] [data-echotrainer-safety] div{position:static!important;transform:none!important;left:auto!important;right:auto!important;margin:0!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}[data-stem-tool-shell="echoTrainer"] [data-echotrainer-safety]>[role="alert"]{display:flex!important;flex-direction:column!important;gap:8px!important;padding:10px!important}[data-stem-tool-shell="echoTrainer"] [data-echotrainer-safety-ok="true"]{position:static!important;align-self:stretch!important;width:100%!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere}}';
+  document.head.appendChild(_em);
+})();
 
 // ═══════════════════════════════════════════
 // stem_tool_echotrainer.js — Echo Navigator: 3D Spatial Audio Echolocation Trainer

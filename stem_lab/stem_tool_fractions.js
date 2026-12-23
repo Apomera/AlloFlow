@@ -1312,7 +1312,7 @@ window.StemLab = window.StemLab || {
       ".fraction-lab-guidance p{font-size:14px;line-height:1.5;margin:0;color:var(--fraction-nav-muted)}",
       "@media(max-width:560px){.fraction-lab-goals,.fraction-lab-activities{grid-template-columns:repeat(2,minmax(0,1fr))}}",
       '@media (max-width:780px){.fraction-lab-practice-grid{grid-template-columns:1fr}.fraction-lab-model-stage{min-height:236px}.fraction-lab-summary-grid{grid-template-columns:1fr 1fr}}',
-      '@media (max-width:480px){.fraction-lab-toolbar{align-items:flex-start}.fraction-lab-summary-grid{grid-template-columns:1fr}.fraction-lab-control-card{padding:11px}.fraction-lab-model-stage{min-height:210px;padding:10px}.fraction-lab-equivalence-canvas-wrap{aspect-ratio:auto;height:138px;min-height:0}}',
+      '@media (max-width:480px){.fraction-lab-toolbar{align-items:flex-start}.fraction-lab-summary-grid{grid-template-columns:1fr}.fraction-lab-control-card{padding:11px}.fraction-lab-model-stage{min-height:210px;padding:10px}.fraction-lab-equivalence-canvas-wrap{aspect-ratio:auto;height:138px;min-height:0}[data-fractions-root],[data-fractions-root] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-fractions-root] .flex{flex-wrap:wrap}[data-fractions-root] :is(button,a,span,p,h1,h2,h3,h4){max-width:100%;overflow-wrap:anywhere}[data-fractions-root] button{white-space:normal}}',
       '.frac-hero-deck{position:relative;overflow:hidden;border-radius:18px;padding:16px 18px;background:linear-gradient(135deg,#2a0a18 0%,#6d1033 54%,#1e1b4b 100%);border:1px solid rgba(251,113,133,.42);box-shadow:0 16px 34px rgba(42,10,24,.24);color:#fff1f2}',
       '.frac-hero-deck :is(h2,h3){color:#ffffff!important;margin:0}',
       '.frac-hero-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:rgba(251,113,133,.18);border:1px solid rgba(253,164,175,.45);color:#fecdd3}',
@@ -15187,7 +15187,7 @@ window.StemLab = window.StemLab || {
             )
           ),
           // Challenge type counter
-          h('span', { className: 'text-[0.6875rem] text-slate-600' }, Object.keys(challengeTypesUsed).length + '/7 types')
+          h('span', { className: 'text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full bg-white text-slate-800 border border-rose-200' }, Object.keys(challengeTypesUsed).length + '/7 types')
         ),
         !challenge
           ? h('button', { type: 'button', 'aria-label': __alloT('stem.fractions.generate_challenge', 'Generate Challenge'),

@@ -400,6 +400,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     st.id = 'allo-stem-motion-reduce-css';
     st.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }';
     document.head.appendChild(st);
+    if (!document.getElementById('allo-solarsystem-mob200-css')) {
+      var _sm = document.createElement('style');
+      _sm.id = 'allo-solarsystem-mob200-css';
+      _sm.textContent = '@media screen and (max-width:360px){[data-stem-tool-shell="solarSystem"]{overflow-x:clip}[data-stem-tool-shell="solarSystem"] div:has(>[data-investigation-id]){display:flex!important;flex-direction:column!important;gap:8px!important}[data-stem-tool-shell="solarSystem"] [data-investigation-id]{width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;position:static!important;white-space:normal!important;overflow-wrap:anywhere}}';
+      document.head.appendChild(_sm);
+    }
   })();
 
   // WCAG 1.4.3 high contrast: host buttons go black with green ink; drop the gradient painted over that black
@@ -409,6 +415,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     st.id = 'allo-solarsystem-hc-css';
     st.textContent = ".theme-contrast [data-stem-tool-shell=\"solarSystem\"] button[class*=\"bg-gradient\"]{background-image:none!important}";
     document.head.appendChild(st);
+    if (!document.getElementById('allo-solarsystem-mob200-css')) {
+      var _sm = document.createElement('style');
+      _sm.id = 'allo-solarsystem-mob200-css';
+      _sm.textContent = '@media screen and (max-width:360px){[data-stem-tool-shell="solarSystem"]{overflow-x:clip}[data-stem-tool-shell="solarSystem"] div:has(>[data-investigation-id]){display:flex!important;flex-direction:column!important;gap:8px!important}[data-stem-tool-shell="solarSystem"] [data-investigation-id]{width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;position:static!important;white-space:normal!important;overflow-wrap:anywhere}}';
+      document.head.appendChild(_sm);
+    }
   })();
 
   // Contrast theme fixes owned by this tool (allo-solarsystem-hc-extra-css).
@@ -418,6 +430,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     st.id = 'allo-solarsystem-hc-extra-css';
     st.textContent = ".theme-contrast [data-stem-tool-shell=\"solarSystem\"] .solar-orbit-label{background:#000!important;border-color:#fff!important;box-shadow:none!important}.theme-contrast [data-stem-tool-shell=\"solarSystem\"] .solar-orbit-label--selected{border-color:#ff0!important}.theme-contrast [data-stem-tool-shell=\"solarSystem\"] .solar-tutorial-launch{background-image:none!important}.theme-contrast [data-stem-tool-shell=\"solarSystem\"] svg[style*=\"background: rgb(0, 0, 0)\"] text[fill=\"#dc2626\"]{fill:#ff8a72!important}.theme-contrast [data-stem-tool-shell=\"solarSystem\"] svg[style*=\"gradient(rgb(10, 10, 24)\"] :is(text[fill=\"#dc2626\"],text[style*=\"rgb(220, 38, 38)\"]){fill:#ff8a72!important}.theme-contrast [data-stem-tool-shell=\"solarSystem\"] svg[style*=\"linear-gradient(rgb(30, 58, 138)\"] :is(text[fill=\"#a78bfa\"],text[style*=\"rgb(167, 139, 250)\"]){fill:#fff!important}.theme-contrast [data-stem-tool-shell=\"solarSystem\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h){background-color:#00ff00!important;background-image:none!important;color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"solarSystem\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *{color:#000!important;-webkit-text-fill-color:#000!important}.theme-contrast [data-stem-tool-shell=\"solarSystem\"] button:hover:not(#hc-h):not(#hc-h):not(#hc-h):not(#hc-h) *:not(:empty):not(svg,svg *,canvas,img,video){background-color:#00ff00!important;background-image:none!important}";
     document.head.appendChild(st);
+    if (!document.getElementById('allo-solarsystem-mob200-css')) {
+      var _sm = document.createElement('style');
+      _sm.id = 'allo-solarsystem-mob200-css';
+      _sm.textContent = '@media screen and (max-width:360px){[data-stem-tool-shell="solarSystem"]{overflow-x:clip}[data-stem-tool-shell="solarSystem"] div:has(>[data-investigation-id]){display:flex!important;flex-direction:column!important;gap:8px!important}[data-stem-tool-shell="solarSystem"] [data-investigation-id]{width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;position:static!important;white-space:normal!important;overflow-wrap:anywhere}}';
+      document.head.appendChild(_sm);
+    }
   })();
   // end contrast theme fixes
 
@@ -445,9 +463,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       '.theme-contrast [data-stem-tool-shell="solarSystem"] .solar-starter-label { color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="solarSystem"] .solar-starter-chip { background: #000000 !important; border: 1.5px solid #ffff00 !important; color: #ffff00 !important; }',
       '.theme-contrast [data-stem-tool-shell="solarSystem"] .solar-starter-chip[data-active="true"] { background: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }',
+      '@media screen and (max-width:480px){[data-stem-tool-shell="solarSystem"],[data-stem-tool-shell="solarSystem"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="solarSystem"] .flex{flex-wrap:wrap}[data-stem-tool-shell="solarSystem"] .solar-command-primary .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell="solarSystem"] :is(.solar-starter-chip,.solar-world-card,button,a,h1,h2,h3,p,span){max-width:100%;overflow-wrap:anywhere;white-space:normal}}',
       '@media (forced-colors: active) { [data-stem-tool-shell="solarSystem"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="solarSystem"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }'
     ].join('\n');
     document.head.appendChild(st);
+    if (!document.getElementById('allo-solarsystem-mob200-css')) {
+      var _sm = document.createElement('style');
+      _sm.id = 'allo-solarsystem-mob200-css';
+      _sm.textContent = '@media screen and (max-width:360px){[data-stem-tool-shell="solarSystem"]{overflow-x:clip}[data-stem-tool-shell="solarSystem"] div:has(>[data-investigation-id]){display:flex!important;flex-direction:column!important;gap:8px!important}[data-stem-tool-shell="solarSystem"] [data-investigation-id]{width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;position:static!important;white-space:normal!important;overflow-wrap:anywhere}}';
+      document.head.appendChild(_sm);
+    }
   })();
   // WCAG 4.1.3: Status live region for dynamic content announcements
   (function() {

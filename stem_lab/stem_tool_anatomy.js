@@ -41,6 +41,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return { poolIndex: ((Math.floor(index / 4) % count) * stride + type) % count, type: type };
   }
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-anatomy-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-anatomy-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"anatomy\"],[data-stem-tool-shell=\"anatomy\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"anatomy\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"anatomy\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"anatomy\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"anatomy\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"anatomy\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"anatomy\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"anatomy\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
   // Capture the module URL while document.currentScript is available. Canvas may
   // expose a blob: baseURI, so local assets resolve from the script first.
   var __alloAnatomyScriptUrl = (function() {

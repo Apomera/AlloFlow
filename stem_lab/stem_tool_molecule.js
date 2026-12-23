@@ -80,6 +80,7 @@ window.StemLab = window.StemLab || {
       '[data-molecule-tool] .mol-tour-actions .mol-tour-start{background:#0f766e;color:white;font-weight:bold;flex-grow:1.45}',
       '[data-molecule-tool] .mol-tour-actions .mol-tour-start:hover{background:#115e59}',
       '[data-molecule-tool] .mol-tour-replay{font-size:12px;font-weight:800;padding:6px 12px;color:#115e59;background:#f0fdfa;min-height:40px;border:1px solid #0d9488;border-radius:8px}',
+      '@media screen and (max-width:480px){[data-stem-tool-shell="molecule"],[data-stem-tool-shell="molecule"] :is(main,section,article,div,label,form,fieldset,nav){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell="molecule"] .flex{flex-wrap:wrap}[data-stem-tool-shell="molecule"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell="molecule"] :is(h1,h2,h3,h4,p,span,button,a,[role="tab"]){max-width:100%;overflow-wrap:anywhere}[data-stem-tool-shell="molecule"] :is(button,a){white-space:normal}}',
       '@media(max-width:440px){[data-molecule-tool] .mol-tour-picture{gap:12px;padding-right:38px}[data-molecule-tool] .mol-tour-picture>span{flex-direction:column;font-size:16px}}',
       '@media(max-height:440px){[data-molecule-tool] .mol-tour-picture{min-height:48px;margin-bottom:8px;padding-block:3px}[data-molecule-tool] .mol-tour-picture svg{height:32px}}',
       '[data-molecule-tool].dark-mode [data-molecule-primary-tabs]{background:#1e293b}',

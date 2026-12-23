@@ -38,6 +38,12 @@ function __alloAST(k, fb) {
       a11ySt.textContent = "[data-stem-tool-shell=\"archStudio\"] :is(button,input,select,summary){touch-action:manipulation}@media (forced-colors:active){[data-stem-tool-shell=\"archStudio\"] :is(button,input,select,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}[data-stem-tool-shell=\"archStudio\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]){background:Highlight!important;color:HighlightText!important;border-color:Highlight!important;outline:2px solid Highlight!important;outline-offset:1px!important;forced-color-adjust:none!important}[data-stem-tool-shell=\"archStudio\"] :is([role=\"tab\"][aria-selected=\"true\"],button[aria-pressed=\"true\"],[aria-current=\"page\"]) *{color:HighlightText!important;forced-color-adjust:none!important}}";
       document.head.appendChild(a11ySt);
     }
+    if (!document.getElementById('allo-archstudio-mob200-css')) {
+      var mobSt = document.createElement('style');
+      mobSt.id = 'allo-archstudio-mob200-css';
+      mobSt.textContent = '@media screen and (max-width:360px){#arch-studio-region .arch-studio-main,#arch-studio-region .arch-workspace-content{flex-direction:column!important;width:100%!important;max-width:100%!important}#arch-studio-region .arch-studio-stage,#arch-studio-region #arch-studio-tools{width:100%!important;max-width:100%!important;min-width:0!important}#arch-studio-region .arch-studio-stage{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;height:auto!important;align-items:stretch!important;overflow-x:clip!important}#arch-studio-region .arch-studio-stage>*{position:static!important;left:auto!important;right:auto!important;transform:none!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important}#arch-studio-region .arch-studio-stage button{max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere}#arch-studio-region div.arch-studio-stage>div[role="status"],#arch-studio-region div.arch-studio-stage>div[role="status"]>div{display:flex!important;flex-direction:column!important;align-items:stretch!important;padding:8px!important;min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important}}';
+      document.head.appendChild(mobSt);
+    }
   })();
   (function() {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-stem-motion-reduce-css')) return;

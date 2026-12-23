@@ -104,6 +104,7 @@ window.StemLab = window.StemLab || {
 
 (function() {
   'use strict';
+  (function(){if(typeof document==='undefined'||!document.head||document.getElementById('allo-inequality-mob200-css'))return;var _m=document.createElement('style');_m.id='allo-inequality-mob200-css';_m.textContent="@media screen and (max-width:480px){[data-stem-tool-shell=\"inequality\"],[data-stem-tool-shell=\"inequality\"] :is(main,section,article,div,label,form,fieldset,nav,header,aside,ul,li){box-sizing:border-box;min-width:0;max-width:100%}[data-stem-tool-shell=\"inequality\"] .flex{flex-wrap:wrap}[data-stem-tool-shell=\"inequality\"] .grid{grid-template-columns:minmax(0,1fr)}[data-stem-tool-shell=\"inequality\"] table{display:block;max-width:100%;overflow-x:auto}[data-stem-tool-shell=\"inequality\"] .whitespace-nowrap{white-space:normal}[data-stem-tool-shell=\"inequality\"] :is(select,input,textarea){box-sizing:border-box;max-width:100%;min-width:0}[data-stem-tool-shell=\"inequality\"] :is(h1,h2,h3,h4,th,td,p,span,button,a,[role=\"tab\"],summary,details,li){max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}[data-stem-tool-shell=\"inequality\"] :is(button,a){white-space:normal}}";document.head.appendChild(_m);})();
   // ── Reduced motion CSS (WCAG 2.3.3) — shared across all STEAM Lab tools ──
   // Contrast theme: hovered buttons, owned by this tool (allo-inequality-hc-extra-css).
   (function() {
