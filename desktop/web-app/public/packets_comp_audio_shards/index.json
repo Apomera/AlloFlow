@@ -1,0 +1,442 @@
+{
+  "format": "alloflow-comp-audio-shards/1",
+  "provider": "vertex-gemini",
+  "model": "gemini-3.8-flash-tts",
+  "voice": "Kore",
+  "rate": 24000,
+  "kbps": 32,
+  "passages": {
+    "comp_hs_urban_canopy": {
+      "file": "comp_hs_urban_canopy.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 40,
+      "bytes": 1400684
+    },
+    "comp_hilo_first_shift": {
+      "file": "comp_hilo_first_shift.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 56,
+      "bytes": 1284251
+    },
+    "comp_hilo_skate_park": {
+      "file": "comp_hilo_skate_park.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 55,
+      "bytes": 1346426
+    },
+    "comp_hilo_phone_battery": {
+      "file": "comp_hilo_phone_battery.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 53,
+      "bytes": 1261166
+    },
+    "comp_hilo_food_truck": {
+      "file": "comp_hilo_food_truck.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 57,
+      "bytes": 1373069
+    },
+    "comp_hilo_emt_call": {
+      "file": "comp_hilo_emt_call.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 58,
+      "bytes": 1318305
+    },
+    "comp_hilo_game_testing": {
+      "file": "comp_hilo_game_testing.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 58,
+      "bytes": 1358348
+    },
+    "comp_hilo_first_race": {
+      "file": "comp_hilo_first_race.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 59,
+      "bytes": 1333684
+    },
+    "comp_hilo_goalkeeper": {
+      "file": "comp_hilo_goalkeeper.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 52,
+      "bytes": 1247431
+    },
+    "comp_hilo_learning_to_drive": {
+      "file": "comp_hilo_learning_to_drive.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 59,
+      "bytes": 1354413
+    },
+    "comp_hs_kelp_forests": {
+      "file": "comp_hs_kelp_forests.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 36,
+      "bytes": 1352955
+    },
+    "comp_hs_dark_skies": {
+      "file": "comp_hs_dark_skies.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 39,
+      "bytes": 1351996
+    },
+    "comp_hs_feed_algorithms": {
+      "file": "comp_hs_feed_algorithms.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 39,
+      "bytes": 1341109
+    },
+    "comp_hs_coral_bleaching": {
+      "file": "comp_hs_coral_bleaching.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 36,
+      "bytes": 1312860
+    },
+    "comp_hs_supply_demand": {
+      "file": "comp_hs_supply_demand.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 39,
+      "bytes": 1334079
+    },
+    "comp_hs_antibiotic_resistance": {
+      "file": "comp_hs_antibiotic_resistance.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 41,
+      "bytes": 1371770
+    },
+    "comp_hs_wind_turbines": {
+      "file": "comp_hs_wind_turbines.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 37,
+      "bytes": 1309792
+    },
+    "comp_hs_persuasive_ads": {
+      "file": "comp_hs_persuasive_ads.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 38,
+      "bytes": 1347975
+    },
+    "comp_lit_hilo_night_bus": {
+      "file": "comp_lit_hilo_night_bus.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 20,
+      "bytes": 569572
+    },
+    "comp_lit_hilo_garage_amp": {
+      "file": "comp_lit_hilo_garage_amp.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 18,
+      "bytes": 523228
+    },
+    "comp_lit_hilo_greenhouse_frost": {
+      "file": "comp_lit_hilo_greenhouse_frost.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 12,
+      "bytes": 518653
+    },
+    "comp_lit_hs_mill_shift": {
+      "file": "comp_lit_hs_mill_shift.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 15,
+      "bytes": 659265
+    },
+    "comp_lit_hs_observatory_fog": {
+      "file": "comp_lit_hs_observatory_fog.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 19,
+      "bytes": 586364
+    },
+    "comp_lit_hs_bridge_detour": {
+      "file": "comp_lit_hs_bridge_detour.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 12,
+      "bytes": 514796
+    },
+    "comp_arg_hilo_later_start": {
+      "file": "comp_arg_hilo_later_start.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 25,
+      "bytes": 645124
+    },
+    "comp_arg_hilo_phone_pouches": {
+      "file": "comp_arg_hilo_phone_pouches.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 10,
+      "bytes": 508477
+    },
+    "comp_arg_hilo_youth_transit": {
+      "file": "comp_arg_hilo_youth_transit.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 7,
+      "bytes": 472478
+    },
+    "comp_arg_hs_community_solar": {
+      "file": "comp_arg_hs_community_solar.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 7,
+      "bytes": 471922
+    },
+    "comp_arg_hs_ai_royalties": {
+      "file": "comp_arg_hs_ai_royalties.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 7,
+      "bytes": 547439
+    },
+    "comp_arg_hs_urban_trees": {
+      "file": "comp_arg_hs_urban_trees.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 6,
+      "bytes": 527354
+    },
+    "comp_ms_tidal_clocks": {
+      "file": "comp_ms_tidal_clocks.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 33,
+      "bytes": 1127046
+    },
+    "comp_ms_bridge_trusses": {
+      "file": "comp_ms_bridge_trusses.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 34,
+      "bytes": 1134098
+    },
+    "comp_ms_body_defenses": {
+      "file": "comp_ms_body_defenses.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 33,
+      "bytes": 1056870
+    },
+    "comp_ms_solar_panels": {
+      "file": "comp_ms_solar_panels.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 36,
+      "bytes": 1096913
+    },
+    "comp_ms_printing_press": {
+      "file": "comp_ms_printing_press.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 35,
+      "bytes": 1134084
+    },
+    "comp_ms_brain_habits": {
+      "file": "comp_ms_brain_habits.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 35,
+      "bytes": 1089710
+    },
+    "comp_lit_ms_solar_boat": {
+      "file": "comp_lit_ms_solar_boat.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 14,
+      "bytes": 533806
+    },
+    "comp_lit_ms_library_archive": {
+      "file": "comp_lit_ms_library_archive.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 16,
+      "bytes": 598993
+    },
+    "comp_lit_ms_stage_cue": {
+      "file": "comp_lit_ms_stage_cue.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 13,
+      "bytes": 552109
+    },
+    "comp_arg_ms_homework_policy": {
+      "file": "comp_arg_ms_homework_policy.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 8,
+      "bytes": 552770
+    },
+    "comp_arg_ms_school_gardens": {
+      "file": "comp_arg_ms_school_gardens.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 8,
+      "bytes": 514749
+    },
+    "comp_arg_ms_esports_club": {
+      "file": "comp_arg_ms_esports_club.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 7,
+      "bytes": 514757
+    },
+    "comp_pair_ms_vertical_farms": {
+      "file": "comp_pair_ms_vertical_farms.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 10,
+      "bytes": 558778
+    },
+    "comp_pair_ms_urban_wilderness": {
+      "file": "comp_pair_ms_urban_wilderness.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 9,
+      "bytes": 487240
+    },
+    "comp_pair_ms_school_libraries": {
+      "file": "comp_pair_ms_school_libraries.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 9,
+      "bytes": 472143
+    },
+    "comp_pair_hs_desalination_conservation": {
+      "file": "comp_pair_hs_desalination_conservation.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 9,
+      "bytes": 565777
+    },
+    "comp_pair_hs_automated_transit": {
+      "file": "comp_pair_hs_automated_transit.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 8,
+      "bytes": 502323
+    },
+    "comp_pair_hs_open_source_science": {
+      "file": "comp_pair_hs_open_source_science.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 9,
+      "bytes": 530724
+    },
+    "comp_ms_teen_sleep": {
+      "file": "comp_ms_teen_sleep.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 34,
+      "bytes": 1068855
+    },
+    "comp_ms_measuring_quakes": {
+      "file": "comp_ms_measuring_quakes.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 35,
+      "bytes": 1121107
+    },
+    "comp_lit_ms_weather_balloon": {
+      "file": "comp_lit_ms_weather_balloon.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 13,
+      "bytes": 570423
+    },
+    "comp_hs_microplastics": {
+      "file": "comp_hs_microplastics.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 40,
+      "bytes": 1372199
+    },
+    "comp_hs_grid_batteries": {
+      "file": "comp_hs_grid_batteries.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 38,
+      "bytes": 1318277
+    },
+    "comp_lit_hs_darkroom_print": {
+      "file": "comp_lit_hs_darkroom_print.json",
+      "provider": "vertex-gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "Kore",
+      "sentences": 12,
+      "bytes": 617297
+    }
+  }
+}

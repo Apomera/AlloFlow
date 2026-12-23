@@ -35,6 +35,13 @@
         ['Listen and read along', 'packets-read-along.html'],
         ['Choose missing words in a passage', 'packets-maze.html#practice-mode'],
         ['Name letters or sounds quickly', 'packets-symbol-runner.html#mode=letter_sounds']
+      ], shortcut: ['Middle & High School readers, Grades 6–12 (Morphology, Comprehension, Grammar, 6-Week Pathways)', '#reading-hs'] },
+      'reading-hs': { parent: 'reading', title: 'Which Middle or High School reading skill?', choices: [
+        ['Multisyllabic words & morphology', 'packets-morphology.html'],
+        ['Guided reading comprehension', 'packets-comprehension.html'],
+        ['Grammar & academic syntax', 'packets-grammar.html'],
+        ['Middle School Reading Pathway (Grades 6–8 · 3 tracks)', 'packets-packs.html#path=path_68_reading'],
+        ['High School Reading Pathway (Grades 9–12 · 3 tracks)', 'packets-packs.html#path=path_912_reading']
       ] },
       'math-practice': { parent: 'practice', title: 'Which math skill?', choices: [
         ['Practice math facts', 'packets-math-practice.html'],
@@ -70,6 +77,12 @@
         ['Vocabulary', 'packets-vocab.html#check-mode'],
         ['Reading fluently or naming letters quickly', 'packets-literacy-cbm.html'],
         ['Understanding a passage', 'packets-maze.html#check-mode']
+      ], shortcut: ['Middle & High School reading checks, Grades 6–12 (Morphology, Comprehension, Grammar, Placement)', '#reading-checks-hs'] },
+      'reading-checks-hs': { parent: 'reading-checks', title: 'Which Middle or High School reading check?', choices: [
+        ['Multisyllabic words & morphology', 'packets-morphology.html'],
+        ['Guided reading comprehension', 'packets-comprehension.html'],
+        ['Grammar & academic syntax', 'packets-grammar.html'],
+        ['3-Strand Reading Placement Check (Grades 6–12)', 'packets-packs.html#path=path_912_reading']
       ] },
       'reading-together': { parent: 'teach', title: 'What would help your class?', choices: [
         ['Teach sounds step by step', 'packets-make.html#teach=1'],
@@ -177,12 +190,14 @@
     {
       label: 'Reading & sounds',
       links: [
+        ['packets-pathway.html', 'Guided Reading Pathway'],
         ['packets-make.html', 'Phonics & Sounds'],
         ['packets-sound-check.html', 'Sound Skills Check'],
         ['packets-cat.html', 'Word Reading Check'],
         ['packets-literacy-cbm.html', 'Reading Fluency Checks'],
         ['packets-symbol-runner.html', 'Quick Naming'],
         ['packets-maze.html', 'Maze Reading'],
+        ['packets-comprehension.html', 'Guided Comprehension'],
         ['packets-read-along.html', 'Read-Along'],
         ['packets-chain-teach.html', 'Teach Word Chaining'],
         ['packets-fluency-teach.html', 'Teach Fluency & Echo Reading'],
@@ -193,6 +208,8 @@
       label: 'Vocabulary & writing',
       links: [
         ['packets-vocab.html', 'Vocabulary'],
+        ['packets-morphology.html', 'Multisyllabic Words & Morphology'],
+        ['packets-grammar.html', 'Grammar & Academic Syntax'],
         ['packets-vocab-teach.html', 'Teach Vocabulary (On Screen)'],
         ['packets-morphology-teach.html', 'Teach Multisyllabic Words & Morphology'],
         ['packets-spelling-teach.html', 'Teach Spelling & Dictation'],
@@ -244,6 +261,7 @@
       label: 'Results',
       links: [
         ['packets-results.html', 'Add up results'],
+        ['packets-my-progress.html', 'My Reading Progress (Students)'],
         ['packets-rti.html', 'RTI studies and local norms'],
         ['packets-qr.html', 'Collect results by QR code'],
       ],

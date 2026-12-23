@@ -2884,6 +2884,7 @@
     var groupMathDi = typeof reader.groupMathTeachingReport === 'function' ? reader.groupMathTeachingReport(shown) : null;
     var groupMathFam = typeof reader.groupMathFamilyMasteryReport === 'function' ? reader.groupMathFamilyMasteryReport(shown) : null;
     var groupLitSkill = typeof reader.groupLiteracySkillMasteryReport === 'function' ? reader.groupLiteracySkillMasteryReport(shown) : null;
+    var groupSecLit = typeof reader.groupSecondaryLiteracyReport === 'function' ? reader.groupSecondaryLiteracyReport(shown) : null;
     var allGroupSessions = [];
     shown.forEach(function (lrn) {
       if (lrn && Array.isArray(lrn.sessions)) allGroupSessions = allGroupSessions.concat(lrn.sessions);
@@ -2903,8 +2904,162 @@
     var hasGroupMathDi = !!(groupMathDi && groupMathDi.hasData);
     var hasGroupMathFam = !!(groupMathFam && groupMathFam.hasData);
     var hasGroupLitSkill = !!(groupLitSkill && groupLitSkill.hasData);
-    if (!hasGroupHelp && !hasGroupScaf && !hasGroupVocab && !hasGroupQn && !hasGroupComp && !hasGroupCompDi && !hasGroupMathDi && !hasGroupMathFam && !hasGroupLitSkill) { host.hidden = true; return; }
+    var hasGroupSecLit = !!(groupSecLit && groupSecLit.hasData);
+    if (!hasGroupHelp && !hasGroupScaf && !hasGroupVocab && !hasGroupQn && !hasGroupComp && !hasGroupCompDi && !hasGroupMathDi && !hasGroupMathFam && !hasGroupLitSkill && !hasGroupSecLit) { host.hidden = true; return; }
     host.hidden = false;
+    if (hasGroupSecLit) {
+      var gSec = el('section', 'help-needed-section');
+      gSec.setAttribute('data-group-secondary-literacy', '1');
+      add(gSec, el('h4', 'learner-sub', 'Grades 6\u201312 Flexible Intervention Groups & Class Overview'));
+      add(gSec, el('p', 'hint', groupSecLit.disclaimer));
+      if (groupSecLit.summaryLine) add(gSec, el('p', 'hint', groupSecLit.summaryLine));
+      if (groupSecLit.groups.length) {
+        var gSecGrpRows = groupSecLit.groups.map(function (g) {
+          return [g.label, String(g.studentCount), g.students.join(', '), g.focusItems.join(', ') || 'General track pacing', g.actionLabel];
+        });
+        add(gSec, plainTable('Grades 6 to 12 flexible intervention groups', ['Group', 'Students', 'Code names', 'Shared focus', 'Suggested live or practice step'], gSecGrpRows, 'wide'));
+      }
+      if (groupSecLit.studentRows.length) {
+        var gSecStuRows = groupSecLit.studentRows.map(function (r) {
+          return [r.learner, r.wordStudy, r.grammar, r.comprehension, r.growthTrend || '\u2014', String(r.cerCount), r.topSupports, r.nextMove];
+        });
+        add(gSec, plainTable('Grades 6 to 12 student strand matrix', ['Student', 'Word Study', 'Grammar', 'Comprehension', 'Growth trend', 'CER', 'Supports', 'Next move'], gSecStuRows, 'wide'));
+      }
+      var gSecActions = el('div', 'next-practice-links no-print');
+      if (typeof reader.groupSecondaryLiteracyCsv === 'function') {
+        var gSecCsvBtn = button('btn btn-small', 'Download Grades 6\u201312 Class CSV');
+        gSecCsvBtn.setAttribute('data-group-sec-csv', '1');
+        gSecCsvBtn.addEventListener('click', function () {
+          var csv = reader.groupSecondaryLiteracyCsv(shown);
+          saveFile('grades-6-12-literacy-class__' + today() + '.csv', csv, 'text/csv;charset=utf-8');
+          say('Downloaded Grades 6 to 12 literacy class summary CSV.');
+        });
+        gSecActions.appendChild(gSecCsvBtn);
+      }
+      if (typeof reader.groupSecondaryLiteracyPrintHtml === 'function') {
+        var gSecPrintBtn = button('btn btn-small', 'Print Class Grouping Plan (.html)');
+        gSecPrintBtn.setAttribute('data-group-sec-print', '1');
+        gSecPrintBtn.addEventListener('click', function () {
+          var planHtml = reader.groupSecondaryLiteracyPrintHtml(groupSecLit);
+          if (planHtml) {
+            saveFile('grades-6-12-class-grouping-plan__' + today() + '.html', planHtml, 'text/html;charset=utf-8');
+            say('Downloaded printable 1-page Grades 6 to 12 class grouping plan.');
+          }
+        });
+        gSecActions.appendChild(gSecPrintBtn);
+      }
+      if (typeof reader.secondaryLiteracyProfileHtml === 'function') {
+        var gSecZipLang = el('select', 'btn btn-small');
+        gSecZipLang.setAttribute('aria-label', 'Class conference profiles language');
+        gSecZipLang.setAttribute('data-group-sec-profile-lang', '1');
+        [
+          ['en', 'English only'],
+          ['es', 'Bilingual EN/ES'],
+          ['fr', 'Bilingual EN/FR'],
+          ['zh', 'Bilingual EN/ZH'],
+          ['ar', 'Bilingual EN/AR'],
+          ['vi', 'Bilingual EN/VI'],
+          ['pt', 'Bilingual EN/PT'],
+        ].forEach(function (pair) {
+          var opt = doc.createElement('option');
+          opt.value = pair[0];
+          opt.textContent = pair[1];
+          gSecZipLang.appendChild(opt);
+        });
+        gSecActions.appendChild(gSecZipLang);
+
+        var gSecZipBtn = button('btn btn-small', 'Download All Student Profiles (.zip)');
+        gSecZipBtn.setAttribute('data-group-sec-profiles-zip', '1');
+        gSecZipBtn.addEventListener('click', function () {
+          var chosenLang = String(gSecZipLang.value || 'en').toLowerCase();
+          gSecZipBtn.disabled = true;
+          say('Preparing Grades 6 to 12 conference profiles ZIP...');
+          ensureDocxTools().then(function () {
+            if (!window.AlloPacketZip || typeof window.AlloPacketZip.create !== 'function') {
+              say('Could not load ZIP builder. Reload this page and try again.');
+              return;
+            }
+            var zip = window.AlloPacketZip.create();
+            var enc = typeof window.TextEncoder === 'function' ? new window.TextEncoder() : null;
+            var toBytes = function (str) {
+              if (enc) return enc.encode(String(str || ''));
+              var out = new Uint8Array(str.length);
+              for (var i = 0; i < str.length; i++) out[i] = str.charCodeAt(i) & 255;
+              return out;
+            };
+            var planName = '00_Class_Intervention_Rotation_Plan' + '.html';
+            var planHtml = typeof reader.groupSecondaryLiteracyPrintHtml === 'function' ? reader.groupSecondaryLiteracyPrintHtml(groupSecLit) : '';
+            if (planHtml) zip.add(planName, toBytes(planHtml));
+            if (typeof reader.groupSecondaryLiteracyCsv === 'function') {
+              zip.add('grades-6-12-class-summary' + '.csv', toBytes(reader.groupSecondaryLiteracyCsv(shown)));
+            }
+            var added = 0;
+            shown.forEach(function (stu) {
+              var sRep = reader.secondaryLiteracyReport(stu.sessions || [], stu.label);
+              if (!sRep || !sRep.hasData) return;
+              added += 1;
+              var langSuffix = chosenLang !== 'en' ? ('_en_' + chosenLang) : '';
+              var fname = two(added) + '_' + fileSafeName(stu.label, 'student') + '_literacy_profile' + langSuffix + '.html';
+              zip.add(fname, toBytes(reader.secondaryLiteracyProfileHtml(sRep, stu.label, { lang: chosenLang })));
+            });
+            var prod = productName();
+            var readme = [
+              (prod ? (prod + ' \u2014 ') : '') + 'Grades 6-12 Offline Conference & MTSS Pack (' + today() + ')',
+              'Profile language: ' + (chosenLang === 'en' ? 'English only' : ('Bilingual EN/' + chosenLang.toUpperCase())),
+              'Included: ' + planName + ', grades-6-12-class-summary.csv, and ' + added + ' individual 1-page student literacy profile(s).',
+              'Every file opens locally with zero scripts and zero internet connections (connect-src none).',
+              HONEST,
+            ].join('\r\n') + '\r\n';
+            zip.add('README-grades-6-12-conferences.txt', toBytes(readme));
+            var parts = zip.finish();
+            var zname = 'grades-6-12-conference-profiles__' + (chosenLang !== 'en' ? ('en-' + chosenLang + '__') : '') + today() + '.zip';
+            if (saveZipBlob(zname, parts)) {
+              say('Downloaded Grades 6 to 12 conference profiles ZIP (' + added + ' students).');
+            } else {
+              say('Could not save the Grades 6 to 12 conference profiles ZIP in this browser.');
+            }
+          }).catch(function () {
+            say('Could not build the Grades 6 to 12 conference profiles ZIP.');
+          }).then(function () {
+            gSecZipBtn.disabled = false;
+          });
+        });
+        gSecActions.appendChild(gSecZipBtn);
+      }
+      if (typeof reader.groupSecondaryLiteracyBriefText === 'function') {
+        var gSecCopyBtn = button('btn btn-small', 'Copy Class Huddle Brief');
+        gSecCopyBtn.setAttribute('data-group-sec-copy', '1');
+        var gSecBriefStatus = el('span', 'hint', '');
+        gSecBriefStatus.setAttribute('role', 'status');
+        gSecCopyBtn.addEventListener('click', function () {
+          var brief = reader.groupSecondaryLiteracyBriefText(groupSecLit);
+          var doneCopy = function () {
+            gSecCopyBtn.textContent = 'Copied brief';
+            gSecBriefStatus.textContent = 'Copied Grades 6\u201312 class huddle brief.';
+            window.setTimeout(function () { gSecCopyBtn.textContent = 'Copy Class Huddle Brief'; }, 2000);
+          };
+          try {
+            if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+              window.navigator.clipboard.writeText(brief).then(doneCopy, function () { gSecBriefStatus.textContent = brief; });
+            } else {
+              gSecBriefStatus.textContent = brief;
+            }
+          } catch (_) {
+            gSecBriefStatus.textContent = brief;
+          }
+        });
+        gSecActions.appendChild(gSecCopyBtn);
+        gSecActions.appendChild(gSecBriefStatus);
+      }
+      groupSecLit.groups.slice(0, 3).forEach(function (g) {
+        if (!g.href) return;
+        var gActLink = navButton(g.actionLabel, g.href);
+        gActLink.setAttribute('data-group-sec-launch', g.key);
+        gSecActions.appendChild(gActLink);
+      });
+      add(gSec, gSecActions);
+      host.appendChild(gSec);
+    }
     if (hasGroupHelp) {
       var sec = el('section', 'help-needed-section');
       sec.setAttribute('data-group-help-needed', '');
@@ -4172,6 +4327,47 @@
       sample: state.sample,
     });
   }
+  function drawGroupSecondaryBanner() {
+    var viewGroup = $('view-group');
+    var groupTable = $('group-table');
+    if (!viewGroup || !groupTable) return;
+    var existing = $('group-sec-banner');
+    if (existing) existing.remove();
+    if (!model || !model.learners || !model.learners.length || typeof reader.groupSecondaryLiteracyReport !== 'function') return;
+    var shown = filteredLearners();
+    if (!shown.length) return;
+    var secRep = reader.groupSecondaryLiteracyReport(shown);
+    if (!secRep || !secRep.hasData) return;
+    var bar = el('div', 'save-nudge no-print');
+    bar.id = 'group-sec-banner';
+    bar.setAttribute('data-group-sec-banner', '1');
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Grades 6 to 12 literacy quick jump');
+    bar.appendChild(el('span', '', 'Grades 6\u201312 Literacy results ready: ' + secRep.summaryLine));
+    var jumpBtn = button('btn btn-small btn-primary', 'View Grades 6\u201312 Groups & Huddle Brief');
+    jumpBtn.setAttribute('data-group-sec-jump', '1');
+    jumpBtn.addEventListener('click', function () {
+      syncGroupTab('supports');
+      var target = doc.querySelector('[data-group-secondary-literacy="1"]');
+      if (target) {
+        if (typeof target.scrollIntoView === 'function') target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var h4 = target.querySelector('h4');
+        if (h4) { h4.tabIndex = -1; try { h4.focus(); } catch (_) {} }
+      }
+      say('Showing Grades 6 to 12 flexible intervention groups.');
+    });
+    bar.appendChild(jumpBtn);
+    if (typeof reader.groupSecondaryLiteracyCsv === 'function') {
+      var csvBtn = button('btn btn-small', 'Download 6\u201312 Class CSV');
+      csvBtn.setAttribute('data-group-sec-banner-csv', '1');
+      csvBtn.addEventListener('click', function () {
+        saveFile('grades-6-12-literacy-class__' + today() + '.csv', reader.groupSecondaryLiteracyCsv(shown), 'text/csv;charset=utf-8');
+        say('Downloaded Grades 6 to 12 literacy class summary CSV.');
+      });
+      bar.appendChild(csvBtn);
+    }
+    viewGroup.insertBefore(bar, groupTable);
+  }
   function drawGroupTierBar() {
     var viewGroup = $('view-group');
     var groupTable = $('group-table');
@@ -4625,6 +4821,7 @@
           state.groupQuery = nextVal;
           clearSearchBtn.hidden = !String(nextVal || '').trim();
           drawMiddles();
+          drawGroupSecondaryBanner();
           drawGroupTierBar();
           drawGroupTables();
           drawGroupMissed();
@@ -4687,6 +4884,7 @@
       });
     }
     syncGroupTab(state.groupTab || 'overview');
+    drawGroupSecondaryBanner();
     drawGroupTierBar();
     drawGroupTables();
     drawGroupMissed();
@@ -6078,7 +6276,8 @@
     var compGuide = (typeof reader.readAlongComprehensionReport === 'function' && typeof reader.readAlongComprehensionGuide === 'function')
       ? reader.readAlongComprehensionGuide(reader.readAlongComprehensionReport(learner.sessions, state.openMarks))
       : null;
-    var hasLitDi = !!((vocRep && vocRep.hasData) || (scRep && scRep.hasData) || (qnRep && qnRep.hasData) || (compGuide && compGuide.hasData));
+    var secRep = typeof reader.secondaryLiteracyReport === 'function' ? reader.secondaryLiteracyReport(learner.sessions, learner.label) : null;
+    var hasLitDi = !!((vocRep && vocRep.hasData) || (scRep && scRep.hasData) || (qnRep && qnRep.hasData) || (compGuide && compGuide.hasData) || (secRep && secRep.hasData));
     if (!hasDyn && !hasLitDi && !(rep && ratingLines.length)) return out;
     if (rep && (hasDyn || ratingLines.length)) {
       if (rep.modeLine) out.push(rep.modeLine);
@@ -6125,6 +6324,12 @@
     }
     if (compGuide && compGuide.hasData && compGuide.summaryLine) {
       out.push('Read-Along comprehension focus: ' + compGuide.summaryLine);
+    }
+    if (secRep && secRep.hasData) {
+      if (secRep.summaryLine) out.push('Grades 6-12 literacy strands: ' + secRep.summaryLine);
+      if (secRep.supports && secRep.supports.length) {
+        out.push('Supports observed: ' + secRep.supports.slice(0, 6).map(function (s) { return s.label + ' (' + s.count + ')'; }).join(', ') + '.');
+      }
     }
     ratingLines.forEach(function (r) { out.push('Adult observation. ' + r.question + ' ' + r.answer + '.'); });
     var disclaimerText = (rep && (hasDyn || ratingLines.length) && rep.disclaimer)
@@ -6645,6 +6850,225 @@
         add(body, compSec);
       }
     }
+    // Section 4.7: Grades 6–12 Secondary Literacy Progress, CER Samples, Copy-Ready IEP/RTI Note & 1-Click Handoffs.
+    if (typeof reader.secondaryLiteracyReport === 'function') {
+      var secLit = reader.secondaryLiteracyReport(learner.sessions, learner.label);
+      if (secLit && secLit.hasData) {
+        var secBox = el('section', 'help-needed-section');
+        secBox.setAttribute('data-secondary-literacy', '1');
+        add(secBox, el('h4', 'learner-sub', 'Grades 6\u201312 Literacy Progress & Next Steps'));
+        add(secBox, el('p', 'hint', secLit.disclaimer));
+        if (secLit.strands.length) {
+          var secRows = secLit.strands.map(function (st) {
+            var hintStr = st.scaffolds === 1 ? '1 hint' : (st.scaffolds + ' hints');
+            var rescStr = st.rescues === 1 ? '1 rescue' : (st.rescues + ' rescues');
+            var accCell = st.pctFirstTry != null ? (st.pctFirstTry + '% (' + st.firstTryRight + '/' + st.items + ')') : (st.sessions + ' session(s)');
+            if (st.trendLabel) accCell += ' \u00b7 Trend: ' + st.trendLabel;
+            return [
+              st.label,
+              String(st.items),
+              accCell,
+              st.rescues ? (hintStr + ', ' + rescStr) : (st.scaffolds ? hintStr : 'None logged'),
+              st.nextStep + (st.missed.length ? (' \u2014 Focus: ' + st.missed.slice(0, 4).join(', ')) : ''),
+            ];
+          });
+          add(secBox, plainTable('Grades 6 to 12 literacy strands', ['Strand', 'Items', 'First-try accuracy', 'Scaffolds', 'Suggested next step'], secRows, 'wide'));
+        }
+        if (secLit.placement && secLit.placement.hasData && secLit.placement.tracks) {
+          add(secBox, el('p', 'hint',
+            '3-Strand Informal Placement: Word Study (' + secLit.placement.tracks.wordStudy + '), Grammar (' + secLit.placement.tracks.grammar + '), Comprehension (' + secLit.placement.tracks.comprehension + ').' +
+            (secLit.placement.catNudge ? ' Foundational Word Study < 60%: consider the 4-minute Word Reading Check.' : '')
+          ));
+        }
+        if (secLit.supports.length) {
+          add(secBox, el('p', 'hint', 'Supports & accommodations observed: ' + secLit.supports.slice(0, 8).map(function (sp) { return sp.label + ' (' + sp.count + ')'; }).join(', ') + '.'));
+        }
+        if (secLit.writtenSamples.length) {
+          var wsList = el('ul', 'math-misc-list');
+          wsList.setAttribute('data-secondary-cer-samples', '1');
+          secLit.writtenSamples.forEach(function (ws) {
+            var li = el('li', '');
+            li.appendChild(el('strong', '', (ws.date ? (ws.date + ' \u00b7 ') : '') + ws.title + ': '));
+            li.appendChild(doc.createTextNode('"' + ws.text + '"'));
+            wsList.appendChild(li);
+          });
+          add(secBox, el('h5', 'learner-sub', 'Written Synthesis (CER) samples'), wsList);
+        }
+        var secActions = el('div', 'next-practice-links no-print');
+        var noteText = typeof reader.secondaryLiteracyNoteText === 'function' ? reader.secondaryLiteracyNoteText(secLit, learner.label) : '';
+        if (noteText) {
+          var copyIepBtn = button('btn btn-small', 'Copy IEP / progress note');
+          copyIepBtn.setAttribute('data-copy-secondary-note', '1');
+          var iepStatus = el('span', 'hint', '');
+          iepStatus.setAttribute('role', 'status');
+          copyIepBtn.addEventListener('click', function () {
+            var done = function () {
+              copyIepBtn.textContent = 'Copied note';
+              iepStatus.textContent = 'Copied Grades 6\u201312 progress note for ' + learner.label + '.';
+              window.setTimeout(function () { copyIepBtn.textContent = 'Copy IEP / progress note'; }, 2000);
+            };
+            try {
+              if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+                window.navigator.clipboard.writeText(noteText).then(done, function () {
+                  iepStatus.textContent = noteText;
+                });
+              } else {
+                iepStatus.textContent = noteText;
+              }
+            } catch (_) {
+              iepStatus.textContent = noteText;
+            }
+          });
+          secActions.appendChild(copyIepBtn);
+          secActions.appendChild(iepStatus);
+        }
+        if (typeof reader.secondaryLiteracyProfileHtml === 'function') {
+          var profBtn = button('btn btn-small', 'Print 1-Page Literacy Profile (.html)');
+          profBtn.setAttribute('data-print-secondary-profile', '1');
+          profBtn.addEventListener('click', function () {
+            var htmlOut = reader.secondaryLiteracyProfileHtml(secLit, learner.label);
+            if (htmlOut) {
+              saveFile('literacy-profile__' + fileSafeName(learner.label, 'student') + '__' + today() + '.html', htmlOut, 'text/html;charset=utf-8');
+              say('Downloaded printable 1-page Grades 6 to 12 literacy profile.');
+            }
+          });
+          secActions.appendChild(profBtn);
+
+          var profLangSel = el('select', 'btn btn-small');
+          profLangSel.setAttribute('aria-label', 'Bilingual family profile language');
+          profLangSel.setAttribute('data-secondary-profile-lang', '1');
+          [
+            ['es', 'Espa\u00f1ol (EN/ES)'],
+            ['fr', 'Fran\u00e7ais (EN/FR)'],
+            ['zh', '\u4e2d\u6587 (EN/ZH)'],
+            ['ar', '\u0627\u0644\u0639\u0631\u0628\u064a\u0629 (EN/AR)'],
+            ['vi', 'Ti\u1ebfng Vi\u1ec7t (EN/VI)'],
+            ['pt', 'Portugu\u00eas (EN/PT)'],
+          ].forEach(function (pair) {
+            var opt = doc.createElement('option');
+            opt.value = pair[0];
+            opt.textContent = pair[1];
+            profLangSel.appendChild(opt);
+          });
+          secActions.appendChild(profLangSel);
+
+          var profEsBtn = button('btn btn-small', 'Print Bilingual Profile (.html)');
+          profEsBtn.setAttribute('data-print-secondary-profile-es', '1');
+          profEsBtn.addEventListener('click', function () {
+            var pickLang = String(profLangSel.value || 'es').toLowerCase();
+            var htmlBi = reader.secondaryLiteracyProfileHtml(secLit, learner.label, { lang: pickLang });
+            if (htmlBi) {
+              saveFile('literacy-profile-en-' + pickLang + '__' + fileSafeName(learner.label, 'student') + '__' + today() + '.html', htmlBi, 'text/html;charset=utf-8');
+              say('Downloaded printable bilingual Grades 6 to 12 literacy profile (' + pickLang.toUpperCase() + ').');
+            }
+          });
+          secActions.appendChild(profEsBtn);
+        }
+        var byStrand = {};
+        secLit.strands.forEach(function (st) { byStrand[st.strand] = st; });
+        var launchSecondary = function (href, draftObj) {
+          var openFallback = function () {
+            try { window.open(href, '_blank', 'noopener'); } catch (_) {}
+          };
+          if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.redirectDraft === 'function' && draftObj) {
+            var res = window.AlloPacketHandoff.redirectDraft(draftObj, href.split('#')[0], true);
+            if (res && typeof res.catch === 'function') res.catch(openFallback);
+            return;
+          }
+          openFallback();
+        };
+        if (byStrand.word_study_morphology) {
+          var wsSt = byStrand.word_study_morphology;
+          var wsHref = 'packets-morphology.html#zone=' + encodeURIComponent(wsSt.recommendedZone) + (wsSt.missed.length ? ('&words=' + encodeURIComponent(wsSt.missed.slice(0, 12).join(','))) : '');
+          var wsBtn = button('btn btn-small', 'Build Morphology practice');
+          wsBtn.setAttribute('data-sec-launch', 'morphology');
+          wsBtn.addEventListener('click', function () {
+            launchSecondary(wsHref, { kind: 'morphology', source: 'results', zone: wsSt.recommendedZone, recommendationBand: wsSt.band, words: wsSt.missed.slice(0, 12) });
+          });
+          secActions.appendChild(wsBtn);
+          if (wsSt.missed.length) {
+            var wsTeachParams = [];
+            if (learner.label) wsTeachParams.push('learners=' + encodeURIComponent(learner.label));
+            wsTeachParams.push('words=' + encodeURIComponent(wsSt.missed.slice(0, 12).join(',')));
+            secActions.appendChild(navButton('Teach Morphology live', 'packets-morphology-teach.html#' + wsTeachParams.join('&')));
+          }
+        }
+        if (byStrand.grammar_syntax) {
+          var grSt = byStrand.grammar_syntax;
+          var grHref = 'packets-grammar.html#zone=' + encodeURIComponent(grSt.recommendedZone);
+          var grBtn = button('btn btn-small', 'Build Grammar practice');
+          grBtn.setAttribute('data-sec-launch', 'grammar');
+          grBtn.addEventListener('click', function () {
+            launchSecondary(grHref, { kind: 'grammar', source: 'results', zone: grSt.recommendedZone, recommendationBand: grSt.band });
+          });
+          secActions.appendChild(grBtn);
+          var grTeachParams = [];
+          if (learner.label) grTeachParams.push('learners=' + encodeURIComponent(learner.label));
+          if (grSt.missed.length) grTeachParams.push('focus=' + encodeURIComponent(grSt.missed.slice(0, 6).join(',')));
+          secActions.appendChild(navButton('Teach Sentences live', 'packets-sentence-teach.html' + (grTeachParams.length ? ('#' + grTeachParams.join('&')) : '')));
+        }
+        if (byStrand.comprehension_strategy) {
+          var cpSt = byStrand.comprehension_strategy;
+          var cpZone = cpSt.band === 'reteach' ? 'hilo' : (cpSt.band === 'advance' ? 'hs' : 'ms');
+          var cpHref = 'packets-comprehension.html#zone=' + encodeURIComponent(cpZone);
+          var cpBtn = button('btn btn-small', 'Build Comprehension practice');
+          cpBtn.setAttribute('data-sec-launch', 'comprehension');
+          cpBtn.addEventListener('click', function () {
+            launchSecondary(cpHref, { kind: 'comprehension', source: 'results', zone: cpZone, recommendationBand: cpSt.band });
+          });
+          secActions.appendChild(cpBtn);
+        }
+        if (secLit.placement && secLit.placement.catNudge) {
+          secActions.appendChild(navButton('Open 4-min Word Reading Check', 'packets-cat.html'));
+        }
+        add(secBox, secActions);
+        add(body, secBox);
+      }
+    }
+    // 2026-12-22: Guided Reading Pathway closed teacher check-in loop (needs_teacher alerts -> 1-click Live DI + 1-page Skill Builder).
+    (function renderGuidedPathwayAlerts() {
+      var alerts = [];
+      var seenAlert = Object.create(null);
+      (learner.sessions || []).forEach(function (s) {
+        (s.items || []).forEach(function (it) {
+          var act = String(it.activity || '').toLowerCase();
+          var tk = String(it.teachKind || it.teach_kind || '').toLowerCase();
+          if (act !== 'pathway_needs_teacher' && tk !== 'needs_teacher') return;
+          var rawCode = String(it.missedSound || it.missed_sound || it.target || it.itemId || it.sound || '');
+          var m = /step[_\s-]?(\d+)/i.exec(rawCode);
+          var stepNum = m ? Math.max(1, Math.min(10, Number(m[1]) || 1)) : 1;
+          var skillCode = rawCode.replace(/^step[_\s-]?\d+[:_]?/i, '') || String(it.word || 'pattern');
+          var key = 'step' + stepNum + ':' + skillCode;
+          if (!seenAlert[key]) {
+            seenAlert[key] = { step: stepNum, skill: skillCode.replace(/_/g, ' '), words: [] };
+            alerts.push(seenAlert[key]);
+          }
+          var w = String(it.word || '').trim();
+          if (w && seenAlert[key].words.indexOf(w) < 0 && seenAlert[key].words.length < 8) {
+            seenAlert[key].words.push(w);
+          }
+        });
+      });
+      if (!alerts.length) return;
+      var pwBox = el('div', 'sec-lit-summary');
+      pwBox.setAttribute('data-guided-pathway-alerts', '1');
+      add(pwBox, el('h4', 'learner-sub', 'Guided Reading Pathway: Needs a 5-min teacher lesson (' + alerts.length + ')'));
+      alerts.forEach(function (al) {
+        var rowText = 'Step ' + al.step + ' — ' + al.skill + (al.words.length ? (' · Words: ' + al.words.join(', ')) : '') + ' · Paused after 2 mini-lesson cycles.';
+        add(pwBox, el('p', 'hint', rowText));
+        var actions = el('div', 'sec-lit-actions');
+        var studio = al.step <= 2 ? 'packets-make.html#teach=1'
+          : (al.step <= 6 ? 'packets-chain-teach.html'
+            : (al.step <= 8 ? 'packets-spelling-teach.html' : 'packets-morphology-teach.html'));
+        var diHref = studio + (al.words.length && al.step > 2 ? ('#words=' + encodeURIComponent(al.words.join(','))) : '');
+        actions.appendChild(navButton('Launch 5-min Live DI Script (Step ' + al.step + ')', diHref));
+        var learnerParam = learner.label ? ('&student=' + encodeURIComponent(learner.label)) : '';
+        actions.appendChild(navButton('Print 1-Page Skill Builder', 'packets-pathway.html#step=' + al.step + learnerParam + '&builder=1'));
+        actions.appendChild(navButton('Open Guided Pathway at Step ' + al.step, 'packets-pathway.html#step=' + al.step + learnerParam));
+        add(pwBox, actions);
+      });
+      add(body, pwBox);
+    }());
     // The cards are on the page now, so each chart can be drawn at the width it has.
     redraws.forEach(function (redraw) { redraw(); });
     add(body, drawPaperForm(learner, seriesList));

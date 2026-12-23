@@ -161,7 +161,9 @@
         { minutes: 4, title: 'Multisyllabic Fluency Read', studio: 'fluency', note: 'Read target words smoothly inside short sentences.' },
         { minutes: 4, title: 'Word Reading Check', studio: 'cat', note: 'Check transfer on unfamiliar multisyllabic words.' }
       ],
-      weekDays: ['morphology', 'vocab', 'morphology', 'fluency', 'block:morphology_upper_20']
+      weekDays: ['morphology', 'vocab', 'morphology', 'fluency', 'block:morphology_upper_20'],
+      studentPacketLink: { label: 'Make Student Morphology Packet', href: 'packets-morphology.html' },
+      pathwayLink: { label: 'High School Reading Pathway', href: 'packets-packs.html#path=path_912_reading' }
     },
 
     // Area 2: Fluency & comprehension (2)
@@ -205,7 +207,9 @@
         { minutes: 5, title: 'Fluency & 10-Word Gist', studio: 'fluency', note: 'Re-read for expression and state a 10-word summary.' },
         { minutes: 4, title: 'Quick Fluency Snapshot (ORF)', studio: 'orf', note: 'Verify reading rate is not pulling focus off meaning.' }
       ],
-      weekDays: ['read_along', 'maze', 'fluency', 'maze', 'orf']
+      weekDays: ['read_along', 'maze', 'fluency', 'maze', 'orf'],
+      studentPacketLink: { label: 'Make Guided Comprehension Packet', href: 'packets-comprehension.html' },
+      pathwayLink: { label: 'High School Reading Pathway', href: 'packets-packs.html#path=path_912_reading' }
     },
 
     // Area 3: Vocabulary & writing (2)
@@ -249,7 +253,9 @@
         { minutes: 4, title: 'Choice, Sort & Write Prompt', studio: 'choice', note: 'Students pick a prompt and apply one target conjunction.' },
         { minutes: 4, title: 'Read Aloud for Punctuation', studio: 'fluency', note: 'Read finished sentences smoothly to check pauses.' }
       ],
-      weekDays: ['vocab', 'sentence', 'choice', 'sentence', 'fluency']
+      weekDays: ['vocab', 'sentence', 'choice', 'sentence', 'fluency'],
+      studentPacketLink: { label: 'Make Student Grammar & Syntax Packet', href: 'packets-grammar.html' },
+      pathwayLink: { label: 'High School Reading Pathway', href: 'packets-packs.html#path=path_912_reading' }
     },
 
     // Area 4: Math & pre-algebra (8 — covering all 8 math DI studios cleanly)
@@ -710,7 +716,9 @@
       steps: steps,
       weekDays: signal.weekDays.slice(0, 5),
       suggestedWords: signal.suggestedWords.slice(),
-      firstStudio: firstStudio
+      firstStudio: firstStudio,
+      studentPacketLink: signal.studentPacketLink ? { label: signal.studentPacketLink.label, href: signal.studentPacketLink.href } : null,
+      pathwayLink: signal.pathwayLink ? { label: signal.pathwayLink.label, href: signal.pathwayLink.href } : null
     };
   }
 
@@ -1068,6 +1076,27 @@
         openStep1.addEventListener('click', refreshStep1Href);
         openStep1.addEventListener('focus', refreshStep1Href);
         ctaRow.appendChild(openStep1);
+
+        if (rec.studentPacketLink && rec.studentPacketLink.href) {
+          var pktLink = doc.createElement('a');
+          pktLink.className = 'btn';
+          pktLink.setAttribute('data-tr-action', 'open-student-packet');
+          pktLink.target = '_blank';
+          pktLink.rel = 'noopener noreferrer';
+          pktLink.href = rec.studentPacketLink.href;
+          pktLink.textContent = rec.studentPacketLink.label;
+          ctaRow.appendChild(pktLink);
+        }
+        if (rec.pathwayLink && rec.pathwayLink.href) {
+          var pathLink = doc.createElement('a');
+          pathLink.className = 'btn btn-small';
+          pathLink.setAttribute('data-tr-action', 'open-hs-pathway');
+          pathLink.target = '_blank';
+          pathLink.rel = 'noopener noreferrer';
+          pathLink.href = rec.pathwayLink.href;
+          pathLink.textContent = rec.pathwayLink.label;
+          ctaRow.appendChild(pathLink);
+        }
 
         card.appendChild(ctaRow);
         bodyEl.appendChild(card);
