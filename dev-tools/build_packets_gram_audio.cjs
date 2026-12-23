@@ -58,14 +58,50 @@ function loadGrammarModules() {
   return { bank, builder };
 }
 
+const ITEM_AUDIO_ACTIVITIES = ['gram_spot', 'gram_clause_build', 'gram_choice', 'gram_clause_tag'];
+
+function normalizeSpoken(raw) {
+  return String(raw || '')
+    .replace(/_{3,}/g, ', blank, ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([,.;:?!])/g, '$1')
+    .replace(/,\s*,+/g, ',')
+    .replace(/,\s*\./g, '.')
+    .trim();
+}
+
+function extractItemSpokenText(activity, item) {
+  if (!item || typeof item !== 'object') return '';
+  if (activity === 'gram_spot') {
+    const segs = Array.isArray(item.segments) ? item.segments : [];
+    return normalizeSpoken(segs.join(' '));
+  }
+  if (activity === 'gram_clause_build') {
+    const before = String(item.sentenceBefore || '');
+    const after = String(item.sentenceAfter || '');
+    return normalizeSpoken(before + ' blank ' + after);
+  }
+  if (activity === 'gram_choice') {
+    return normalizeSpoken(item.original || '');
+  }
+  if (activity === 'gram_clause_tag') {
+    const chunks = Array.isArray(item.chunks) ? item.chunks : [];
+    return normalizeSpoken(chunks.map((c) => (c && c.text) || '').join(' '));
+  }
+  return '';
+}
+
 function planUnits(filterUnitId) {
   const { bank, builder } = loadGrammarModules();
   const units = [];
   const paragraphs = [];
+  const items = [];
   let totalClips = 0;
   let totalChars = 0;
   let totalParaClips = 0;
   let totalParaChars = 0;
+  let totalItemClips = 0;
+  let totalItemChars = 0;
   for (const u of bank.UNITS) {
     if (filterUnitId && u.id !== filterUnitId) continue;
     const lesson = builder.buildLesson({ bank, unitId: u.id, mode: 'practice', modelAudio: null });
@@ -111,8 +147,40 @@ function planUnits(filterUnitId) {
         paragraphs.push({ id: pe.id, unitId: u.id, clips: pClips });
       }
     }
+
+    const itLesson = builder.buildLesson({ bank, unitId: u.id, mode: 'practice', formats: ITEM_AUDIO_ACTIVITIES, includeModel: false, modelAudio: null, paraAudio: null, itemAudio: null });
+    for (const blk of (itLesson.blocks || [])) {
+      if (!blk || !ITEM_AUDIO_ACTIVITIES.includes(blk.activity) || !Array.isArray(blk.items)) continue;
+      for (const it of blk.items) {
+        if (!it || !it.id) continue;
+        const spoken = extractItemSpokenText(blk.activity, it);
+        if (!spoken) continue;
+        totalItemClips += 1;
+        totalItemChars += spoken.length;
+        items.push({
+          id: it.id,
+          unitId: u.id,
+          activity: blk.activity,
+          text: spoken,
+          hash: sha256Text(spoken),
+        });
+      }
+    }
   }
-  return { unitCount: units.length, totalClips, totalChars, units, paragraphCount: paragraphs.length, totalParaClips, totalParaChars, paragraphs };
+  return {
+    unitCount: units.length,
+    totalClips,
+    totalChars,
+    units,
+    paragraphCount: paragraphs.length,
+    totalParaClips,
+    totalParaChars,
+    paragraphs,
+    itemCount: items.length,
+    totalItemClips,
+    totalItemChars,
+    items,
+  };
 }
 
 function resolveVertexPipelinePath() {
@@ -190,6 +258,7 @@ async function recordVertex(planned, opts) {
   const prev = !forceAll ? loadExistingModule() : null;
   const unitsOut = (prev && prev.units && typeof prev.units === 'object') ? Object.assign({}, prev.units) : {};
   const parasOut = (prev && prev.paragraphs && typeof prev.paragraphs === 'object') ? Object.assign({}, prev.paragraphs) : {};
+  const itemsOut = (prev && prev.items && typeof prev.items === 'object') ? Object.assign({}, prev.items) : {};
   const queue = [];
 
   for (const u of planned.units) {
@@ -220,8 +289,18 @@ async function recordVertex(planned, opts) {
     parasOut[p.id] = entry;
   }
 
-  console.log('Vertex AI Gemini TTS Grammar Model & Paragraph Recording (Public non-FERPA sentences only)');
-  console.log('Model: ' + model + ' | Voice: ' + voice + ' | Concurrency: ' + concurrency + ' | Tasks: ' + queue.length + '/' + (planned.totalClips + (planned.totalParaClips || 0)));
+  for (const it of (planned.items || [])) {
+    const existing = (!forceAll && prev && prev.provider === 'vertex-gemini' && prev.voice === voice && itemsOut[it.id]) ? itemsOut[it.id] : null;
+    const entry = Object.assign({}, existing || {}, { unitId: it.unitId, activity: it.activity });
+    if (!(existing && isAudioUri(existing.audio) && existing.hash === it.hash && existing.text === it.text)) {
+      queue.push({ unitId: 'it_' + it.id, clip: { key: 'audio', text: it.text, hash: it.hash }, entry, isItem: true });
+    }
+    itemsOut[it.id] = entry;
+  }
+
+  const grandTotal = planned.totalClips + (planned.totalParaClips || 0) + (planned.totalItemClips || 0);
+  console.log('Vertex AI Gemini TTS Grammar Model, Paragraph & Item Recording (Public non-FERPA sentences only)');
+  console.log('Model: ' + model + ' | Voice: ' + voice + ' | Concurrency: ' + concurrency + ' | Tasks: ' + queue.length + '/' + grandTotal);
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-gram-vtts-'));
   let done = 0;
@@ -266,9 +345,15 @@ async function recordVertex(planned, opts) {
         const mp3Buf = encodeWavToCompactMp3(res.buf, tmpDir, tag + '_' + Date.now());
         const uri = 'data:audio/mpeg;base64,' + mp3Buf.toString('base64');
         if (!isAudioUri(uri)) throw new Error('Invalid MP3 URI for ' + tag);
-        job.entry[job.clip.key] = uri;
-        job.entry[job.clip.key + 'Text'] = job.clip.text;
-        job.entry[job.clip.key + 'Hash'] = job.clip.hash;
+        if (job.isItem) {
+          job.entry.audio = uri;
+          job.entry.text = job.clip.text;
+          job.entry.hash = job.clip.hash;
+        } else {
+          job.entry[job.clip.key] = uri;
+          job.entry[job.clip.key + 'Text'] = job.clip.text;
+          job.entry[job.clip.key + 'Hash'] = job.clip.hash;
+        }
         done++;
         if (done === 1 || done % 8 === 0 || done === queue.length) {
           console.log('  [' + done + '/' + queue.length + '] ' + tag + ' (cache hits: ' + cacheHits + ')');
@@ -311,6 +396,20 @@ async function recordVertex(planned, opts) {
     for (const k of Object.keys(parasOut)) {
       if (!orderedParas[k]) orderedParas[k] = parasOut[k];
     }
+    const orderedItems = {};
+    for (const it of (planned.items || [])) {
+      const e = itemsOut[it.id];
+      orderedItems[it.id] = {
+        unitId: it.unitId,
+        activity: it.activity,
+        audio: e.audio,
+        text: e.text,
+        hash: e.hash,
+      };
+    }
+    for (const k of Object.keys(itemsOut)) {
+      if (!orderedItems[k]) orderedItems[k] = itemsOut[k];
+    }
 
     const payload = {
       format: FORMAT,
@@ -321,14 +420,16 @@ async function recordVertex(planned, opts) {
       kbps: KBPS,
       unitCount: Object.keys(orderedUnits).length,
       paragraphCount: Object.keys(orderedParas).length,
-      clipCount: (Object.keys(orderedUnits).length + Object.keys(orderedParas).length) * 2,
+      itemCount: Object.keys(orderedItems).length,
+      clipCount: (Object.keys(orderedUnits).length + Object.keys(orderedParas).length) * 2 + Object.keys(orderedItems).length,
       units: orderedUnits,
       paragraphs: orderedParas,
+      items: orderedItems,
     };
     const src = formatModuleSource(payload);
     fs.writeFileSync(path.join(ROOT, OUT_REL), src, 'utf8');
     execFileSync(process.execPath, [path.join(ROOT, 'dev-tools', 'mirror_deliverables.cjs'), OUT_REL], { cwd: ROOT, stdio: 'inherit' });
-    console.log('Wrote ' + OUT_REL + ' (' + payload.unitCount + ' units, ' + payload.paragraphCount + ' paragraphs, ' + payload.clipCount + ' clips, ' + Math.round(Buffer.byteLength(src) / 1024) + ' KB)');
+    console.log('Wrote ' + OUT_REL + ' (' + payload.unitCount + ' units, ' + payload.paragraphCount + ' paragraphs, ' + payload.itemCount + ' items, ' + payload.clipCount + ' clips, ' + Math.round(Buffer.byteLength(src) / 1024) + ' KB)');
   } finally {
     try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
   }
@@ -375,6 +476,21 @@ function checkModule(planned) {
       }
     }
   }
+  for (const it of (planned.items || [])) {
+    const entry = mod.items && mod.items[it.id];
+    if (!entry) {
+      console.error('Missing item in ' + OUT_REL + ': ' + it.id);
+      bad++;
+      continue;
+    }
+    if (!isAudioUri(entry.audio)) {
+      console.error('item ' + it.id + ': invalid audio URI');
+      bad++;
+    } else if (entry.hash !== it.hash || entry.text !== it.text) {
+      console.error('item ' + it.id + ': stale item text');
+      bad++;
+    }
+  }
   const rootBuf = fs.readFileSync(path.join(ROOT, OUT_REL));
   const pubPath = path.join(ROOT, 'desktop', 'web-app', 'public', OUT_REL);
   if (!fs.existsSync(pubPath) || !fs.readFileSync(pubPath).equals(rootBuf)) {
@@ -394,13 +510,13 @@ if (require.main === module) {
     const planned = planUnits(filterUnit);
 
     if (args.includes('--plan')) {
-      console.log('Grammar Audio Plan: ' + planned.unitCount + ' units (' + planned.totalClips + ' model clips, ' + planned.totalChars + ' chars) + ' + planned.paragraphCount + ' paragraphs (' + planned.totalParaClips + ' clips, ' + planned.totalParaChars + ' chars)');
+      console.log('Grammar Audio Plan: ' + planned.unitCount + ' units (' + planned.totalClips + ' model clips, ' + planned.totalChars + ' chars) + ' + planned.paragraphCount + ' paragraphs (' + planned.totalParaClips + ' clips, ' + planned.totalParaChars + ' chars) + ' + planned.itemCount + ' items (' + planned.totalItemClips + ' clips, ' + planned.totalItemChars + ' chars)');
       return;
     }
     if (args.includes('--check')) {
       const res = checkModule(planned);
       if (!res.ok) { process.exitCode = 1; return; }
-      console.log('All Grammar audio clips verified (' + planned.unitCount + ' units, ' + planned.paragraphCount + ' paragraphs, ' + (planned.totalClips + planned.totalParaClips) + ' clips).');
+      console.log('All Grammar audio clips verified (' + planned.unitCount + ' units, ' + planned.paragraphCount + ' paragraphs, ' + planned.itemCount + ' items, ' + (planned.totalClips + planned.totalParaClips + planned.totalItemClips) + ' clips).');
       return;
     }
     if (args.includes('--record-vertex')) {
@@ -418,4 +534,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { planUnits, cleanSpokenModel, checkModule, recordVertex, OUT_REL, FORMAT, VERTEX_MODEL, VERTEX_VOICE };
+module.exports = { planUnits, cleanSpokenModel, extractItemSpokenText, checkModule, recordVertex, OUT_REL, FORMAT, VERTEX_MODEL, VERTEX_VOICE, ITEM_AUDIO_ACTIVITIES };
