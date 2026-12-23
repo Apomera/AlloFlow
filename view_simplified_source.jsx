@@ -6432,18 +6432,19 @@
     var audioDetailsOpen = audioDetailsState?.context === ttsPrepContext && audioDetailsState.open;
     var audioDetailsToggleRef = React.useRef(null);
     var [localVoiceStatus, setLocalVoiceStatus] = React.useState(null);
+    var selectedFastLocalVoice = /^[ab][fm]_[a-z0-9_]+_fast$/i.test(selectedVoice || '') && /^english$/i.test(leveledTextLanguage || 'English');
     var selectedLocalVoice = /^[ab][fm]_/.test(selectedVoice || '') && /^english$/i.test(leveledTextLanguage || 'English');
     React.useEffect(function () {
       if (!canManageNarration || !selectedLocalVoice) { setLocalVoiceStatus(null); return; }
       function refreshVoice() {
-        var loader = window._kokoroTTS, progress = Number(loader?.progress);
+        var loader = selectedFastLocalVoice ? window._kokoroFastTTS : window._kokoroTTS, progress = Number(loader?.progress);
         var next = { ready: loader?.ready === true, progress: Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : null };
         setLocalVoiceStatus(previous => previous?.ready === next.ready && previous?.progress === next.progress ? previous : next);
       }
       refreshVoice();
       var timer = ttsPrepState.busy ? setInterval(refreshVoice, 500) : null;
       return () => { if (timer) clearInterval(timer); };
-    }, [canManageNarration, selectedLocalVoice, ttsPrepContext, ttsPrepState.busy]);
+    }, [canManageNarration, selectedLocalVoice, selectedFastLocalVoice, ttsPrepContext, ttsPrepState.busy]);
     // Device durability is checked independently of the in-memory preparation
     // summary. Never promote a store-presence count into a saved-device claim.
     var [deviceAudioResult, setDeviceAudioResult] = React.useState(null);
@@ -6574,6 +6575,14 @@
         <div id={readerId('simplified-audio-details')} data-compact-audio-details hidden={!audioDetailsOpen} onKeyDown={event => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setAudioDetailsState({ context: ttsPrepContext, open: false }); audioDetailsToggleRef.current?.focus(); } }} className="mt-2 border-t border-current pt-2 text-sm">
           <p>{row.detail}</p>
           <p className="mt-2" data-compact-audio-voice>{selectedLocalVoice ? localVoiceStatus?.ready ? viewText('simplified.compact_audio_voice_ready', 'Local voice model is ready for this session.') : viewText('simplified.compact_audio_voice_needed', 'The local voice model must load before new clips can be made.') : viewText('simplified.compact_audio_voice_selected', 'Selected voice: {voice}. Voice preparation is separate from saved sentence clips.', { voice: selectedVoice || 'Kore' })}</p>
+          {isTeacherMode && !selectedLocalVoice && /^english$/i.test(leveledTextLanguage || 'English') && typeof window !== 'undefined' && typeof window.__loadKokoroFastTTS === 'function' && typeof window.__alloSelectVoice === 'function' && !window.__alloStudentAiDisabled && (
+            <div className="mt-2 flex flex-wrap items-center gap-2" data-compact-audio-fast-tip>
+              <span>{viewText('simplified.compact_audio_fast_tip', 'Want faster English prep without using cloud quota?')}</span>
+              <button type="button" data-compact-audio-use-fast onClick={() => { window.__alloSelectVoice('af_heart_fast'); Promise.resolve().then(() => window.__loadKokoroFastTTS?.()).catch(() => {}); }} className="min-h-11 rounded-md border border-current bg-white px-2.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">
+                {viewText('simplified.compact_audio_use_fast', 'Use Heart Fast (~2.3 MB)')}
+              </button>
+            </div>
+          )}
           <p className="mt-2">{viewText('simplified.compact_audio_explanation', 'Voice model download and setup, sentence audio generation, playback, and confirmed device saving are separate steps. Stopping preparation keeps completed clips; an already started model download may finish.')}</p>
           {activeReadAloudStatus && <p className="mt-2">{activeReadAloudStatus}</p>}
           {renderAudioPreparationIssues()}

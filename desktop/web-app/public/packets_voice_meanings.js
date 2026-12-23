@@ -148,10 +148,20 @@
     if (!state.making && !state.storage) setText('meanings-said', 'This browser cannot keep recordings on this device.');
     else if (!state.making && !state.ready) setText('meanings-said', 'Get the voice first.');
   }
+  function activeVoice() {
+    var sel = ($('f-voice') && $('f-voice').value) || '';
+    if (/_fast$/i.test(sel) && engine && engine.isReady && engine.isReady(sel)) return sel;
+    if (engine && engine.isReady && engine.isReady('af_heart_fast') && !engine.isReady('en')) return 'af_heart_fast';
+    return VOICE;
+  }
+  function anyReady() {
+    var sel = ($('f-voice') && $('f-voice').value) || '';
+    return !!(engine && typeof engine.isReady === 'function' && (engine.isReady(/_fast$/i.test(sel) ? sel : 'en') || engine.isReady('af_heart_fast') || engine.isReady('en')));
+  }
   function makeOne(text, signal) {
     if (signal && signal.aborted) return Promise.reject(abortError());
     if (!myWords || !state.storage) return Promise.reject(new Error('This browser cannot keep recordings on this device.'));
-    return engine.speak(spokenText(text), VOICE, { signal: signal }).then(function (bytes) {
+    return engine.speak(spokenText(text), activeVoice(), { signal: signal }).then(function (bytes) {
       if (signal && signal.aborted) throw abortError();
       return (typeof engine.getMp3 === 'function' ? engine.getMp3().catch(function () { return false; }) : Promise.resolve(false)).then(function (ok) {
         if (signal && signal.aborted) throw abortError();
@@ -211,10 +221,10 @@
       var voiceKicker = $('voice-title') && $('voice-title').previousElementSibling;
       if (voiceKicker && /kicker/.test(voiceKicker.className)) voiceKicker.textContent = 'Step 1';
       setText('meanings-kicker', 'Step 2');
-      if ($('f-voice')) $('f-voice').value = VOICE;
+      if ($('f-voice')) $('f-voice').value = $('f-voice').querySelector('option[value="af_heart_fast"]') ? 'af_heart_fast' : VOICE;
     }
     setText('meanings-count', count(state.list.length, 'meaning') + ' from the vocabulary maker.');
-    state.ready = !!(engine && typeof engine.isReady === 'function' && engine.isReady());
+    state.ready = anyReady();
     doc.addEventListener('packets-voice-ready', function () { state.ready = true; setText('meanings-said', ''); draw(); });
     $('make-meanings').addEventListener('click', function () { make(needing()); });
     $('stop-meanings').addEventListener('click', function () { if (state.stop) state.stop.abort(); });

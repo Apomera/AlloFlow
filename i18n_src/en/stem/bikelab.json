@@ -1,5 +1,8 @@
 {
   "bikelab": {
+    "reaction_scene_hazard_aria": "The road seen over the handlebars. A ball is rolling into the road from the {side}.",
+    "reaction_scene_clear_aria": "The road seen over the handlebars. Nothing is on the road.",
+    "stars_out_of_three_aria": "{n} of 3 stars",
     "a11y_rider_with_a_helmet_seen_from_the_side": "Rider with a helmet, seen from the side",
     "a11y_3d_model_of_a_bicycle_selected_part_use_the": "3D model of a bicycle. Selected part: {name}. Use the Parts by category buttons to select a part, and the buttons under the model to turn it.",
     "a11y_bicycle_parts_diagram_selected_part_use_the_parts_by": "Bicycle parts diagram. Selected part: {name}. Use the Parts by category buttons to select a part.",

@@ -1,5 +1,6 @@
 {
   "renewables": {
+    "dispatch_valuetext": "{time}, {gen} generated, {demand} demand, {unmet} unmet",
     "a11y_trace": "Trace {value1}",
     "a11y_interval_minute": "Interval {value1} minute",
     "a11y_inspect_comparison": "Inspect {value1} comparison",

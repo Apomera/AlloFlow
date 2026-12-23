@@ -389,6 +389,9 @@ const createTTS = deps => {
       if (ai) owners.push(ai);
     } catch (_) {}
     try {
+      if (window._kokoroFastTTS) owners.push(window._kokoroFastTTS);
+    } catch (_) {}
+    try {
       if (window._kokoroTTS) owners.push(window._kokoroTTS);
     } catch (_) {}
     try {
@@ -872,6 +875,14 @@ const createTTS = deps => {
   // had already drifted: the short chains lacked the Dr./Mr./decimal-point
   // pronunciation rules the Canvas chain applies.
   const KOKORO_VOICE_PREFIX = /^(af_|am_|bf_|bm_)/i;
+  const FAST_KOKORO_VOICE_ID = 'af_heart_fast';
+  const _isFastKokoroVoice = voice => /^(?:af_|am_|bf_|bm_)[a-z0-9_]+_fast$/i.test(String(voice || '').trim());
+  const _resolveFastKokoroVoice = voice => _isFastKokoroVoice(voice) ? String(voice).trim().toLowerCase() : FAST_KOKORO_VOICE_ID;
+  // Choice B (default): keep Gemini Cloud first in Canvas when quota is healthy;
+  // route to Heart Fast (~2.3 MB on-device) when explicitly selected, on 429/quota
+  // fallback, offline/keyless/local-TTS, or Student AI-Off (when already saved).
+  // Flip to `true` (Choice A) to route English Auto to Heart Fast first everywhere.
+  const PREFER_FAST_LOCAL_ENGLISH_IN_AUTO = false;
   const cleanTextForLocalTTS = raw => String(raw == null ? '' : raw).replace(/^\s*\d+\.\s+/gm, '').replace(/^\s*[-*\u2022]\s+/gm, '').replace(/\be\.g\.\s/gi, 'for example ').replace(/\bi\.e\.\s/gi, 'that is ').replace(/\betc\.\s/gi, 'etcetera ').replace(/\bvs\.\s/gi, 'versus ').replace(/\bDr\.\s/gi, 'Doctor ').replace(/\bMr\.\s/gi, 'Mister ').replace(/\bMs\.\s/gi, 'Miss ').replace(/\bSt\.\s/gi, 'Saint ').replace(/(\d)\.\s+(\d)/g, '$1 point $2').replace(/\n{2,}/g, '. ').replace(/\n/g, ', ').replace(/\s{2,}/g, ' ').trim();
   const _isUsEnglishSpeechProfile = profile => {
     if (!profile) return false;
@@ -1100,6 +1111,59 @@ const createTTS = deps => {
   // never pull 88MB unasked). hasKokoro() is the exact distinction: it reads
   // the model cache and fetches nothing. Desktop keeps its existing licence
   // to fetch, since that build ships expecting the local voice.
+  let kokoroFastLoadPromise = null;
+  const kokoroFastModelOnDevice = async () => {
+    try {
+      if (window._kokoroFastTTS && window._kokoroFastTTS.ready) return true;
+      const mc = window.AlloModules && window.AlloModules.AlloCommands && window.AlloModules.AlloCommands.modelCache;
+      if (!mc || typeof mc.hasKokoroFast !== 'function') return false;
+      return !!(await mc.hasKokoroFast());
+    } catch (_) {
+      return false;
+    }
+  };
+  const ensureKokoroFastTts = async (timeoutMs, signal, allowDownload, voiceId) => {
+    try {
+      const throwIfCancelled = () => {
+        if (!signal?.aborted) return;
+        const error = new Error('TTS request aborted');
+        error.name = 'AbortError';
+        throw error;
+      };
+      throwIfCancelled();
+      const targetVoice = _resolveFastKokoroVoice(voiceId);
+      if (window._kokoroFastTTS && window._kokoroFastTTS.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(targetVoice))) {
+        return window._kokoroFastTTS;
+      }
+      if (typeof window.__loadKokoroFastTTS !== 'function') {
+        return window._kokoroFastTTS && window._kokoroFastTTS.ready ? window._kokoroFastTTS : null;
+      }
+      const onDevice = await kokoroFastModelOnDevice();
+      throwIfCancelled();
+      const canFetch = allowDownload === true && !_studentCloudTtsOff();
+      if (!onDevice && !canFetch && !window._isDesktopBundledApp) {
+        _ttsTrace('calltts:kokoro-fast-not-on-device', null);
+        return null;
+      }
+      if (!kokoroFastLoadPromise) {
+        window.__kokoroFastTTSDownloading = true;
+        kokoroFastLoadPromise = Promise.resolve(window.__loadKokoroFastTTS(null, targetVoice)).then(() => window._kokoroFastTTS && window._kokoroFastTTS.ready ? window._kokoroFastTTS : null).catch(error => {
+          console.warn('[TTS] Heart Fast loader failed:', _ttsDiagnosticCode(error));
+          return null;
+        }).finally(() => {
+          kokoroFastLoadPromise = null;
+          window.__kokoroFastTTSDownloading = false;
+        });
+      }
+      const budget = Number.isFinite(timeoutMs) ? timeoutMs : 35000;
+      const engine = await awaitTtsHardDeadline(kokoroFastLoadPromise, budget, null, 'Heart Fast voice preparation timed out', signal);
+      return engine || null;
+    } catch (error) {
+      if (error?.name === 'AbortError') throw error;
+      console.warn('[TTS] ensureKokoroFastTts failed:', _ttsDiagnosticCode(error));
+      return null;
+    }
+  };
   let kokoroLoadPromise = null;
   const kokoroModelOnDevice = async () => {
     try {
@@ -1312,6 +1376,27 @@ const createTTS = deps => {
           }
         }
         if (!KOKORO_VOICE_PREFIX.test(voice)) return null;
+        if (_isFastKokoroVoice(voice) || !(window._kokoroTTS && window._kokoroTTS.ready) && (window._kokoroFastTTS?.ready || (await kokoroFastModelOnDevice()))) {
+          const targetFastVoice = _resolveFastKokoroVoice(voice);
+          let fastEngine = window._kokoroFastTTS;
+          if (!(fastEngine && fastEngine.ready) && typeof window.__loadKokoroFastTTS === 'function' && (await kokoroFastModelOnDevice())) {
+            fastEngine = await ensureKokoroFastTts(undefined, signal, false, targetFastVoice);
+          }
+          if (fastEngine && fastEngine.ready) {
+            const speakFn = streaming && typeof fastEngine.speakStreaming === 'function' ? fastEngine.speakStreaming : fastEngine.speak;
+            const url = await speakFn.call(fastEngine, localText, targetFastVoice, speed, word === true ? {
+              signal,
+              word: true
+            } : {
+              signal
+            });
+            if (url) {
+              note('student-on-device-kokoro-fast');
+              return url;
+            }
+          }
+          if (_isFastKokoroVoice(voice)) return null;
+        }
         if (!(window._kokoroTTS && window._kokoroTTS.ready)) {
           if (typeof window.__loadKokoroTTS !== 'function' || !(await kokoroModelOnDevice())) return null;
           await ensureKokoroTts(undefined, signal);
@@ -1505,6 +1590,19 @@ const createTTS = deps => {
             return _emitResolvedProfile(shardUrl, _resolutionProfile('local', 'kokoro-word-shard', null, 'af_heart', 1));
           }
         }
+        if (_isFastKokoroVoice(voiceName)) {
+          const targetFastVoice = _resolveFastKokoroVoice(voiceName);
+          if (!window._kokoroFastTTS?.ready || typeof window._kokoroFastTTS.isVoiceReady === 'function' && !window._kokoroFastTTS.isVoiceReady(targetFastVoice)) {
+            await ensureKokoroFastTts(undefined, _signal, true, targetFastVoice);
+          }
+          if (!window._kokoroFastTTS?.ready) return null;
+          const fastUrl = await window._kokoroFastTTS.speak(cleanTextForLocalTTS(text), targetFastVoice, speed, _kokoroWordOpts({
+            signal: _signal,
+            force: _forceRefresh
+          }));
+          if (!fastUrl) return null;
+          return _emitResolvedProfile(fastUrl, _resolutionProfile('local', 'kokoro-fast-browser', null, targetFastVoice, 1));
+        }
         if (!window._kokoroTTS?.ready) await ensureKokoroTts(undefined, _signal);
         if (!window._kokoroTTS?.ready) return null;
         const localUrl = await window._kokoroTTS.speak(cleanTextForLocalTTS(text), voiceName, speed, _kokoroWordOpts({
@@ -1528,15 +1626,21 @@ const createTTS = deps => {
       // last Gemini failure even though attempts run in a nested block.
       var canvasLastErr = null;
       var _kokoroVoicePrefix = /^(af_|am_|bf_|bm_)/i;
+      var _isFastVoice = _isFastKokoroVoice(voiceName);
       var _isKokoroVoice = typeof voiceName === 'string' && _kokoroVoicePrefix.test(voiceName);
       if (_isKokoroVoice && !_isEnglish) {
         const _geminiVoice = _resolveGeminiVoice(voiceName);
         console.log('[TTS] Kokoro voice "' + voiceName + '" cannot pronounce ' + _language + ' — switching to Gemini "' + _geminiVoice + '" for this call');
         voiceName = _geminiVoice;
         _isKokoroVoice = false;
+        _isFastVoice = false;
+      }
+      if (!_isKokoroVoice && _isEnglish && PREFER_FAST_LOCAL_ENGLISH_IN_AUTO && !_preferOfflineNonEnglishPiper(languageToTTSCode(_language), _requestedVoice)) {
+        _isFastVoice = true;
+        _isKokoroVoice = true;
       }
       if (_isKokoroVoice) {
-        console.log('[Canvas TTS] Kokoro voice selected (' + voiceName + ') — skipping Gemini, using Kokoro directly');
+        console.log('[Canvas TTS] ' + (_isFastVoice ? 'Heart Fast' : 'Kokoro') + ' voice selected (' + voiceName + ') — skipping Gemini, using on-device voice directly');
       }
       const _canvasPreferPiper = _preferOfflineNonEnglishPiper(languageToTTSCode(_language), _requestedVoice);
       if (_canvasPreferPiper) {
@@ -1740,8 +1844,8 @@ const createTTS = deps => {
         });
         window.__ttsGeminiQuotaFailed = true;
       }
-      // Fallback: Kokoro (English) or Piper (multilingual) — works offline
-      if (!window._kokoroTTS?.ready && !window.__kokoroTTSDownloading) {
+      // Fallback: Heart Fast (~2.3 MB) / Kokoro (English) or Piper (multilingual) — works offline
+      if (!window._kokoroFastTTS?.ready && !window._kokoroTTS?.ready && !window.__kokoroTTSDownloading && !window.__kokoroFastTTSDownloading) {
         if (!window.__kokoroOfferShown && !window.__kokoroOfferDeclined && (window.__ttsGeminiQuotaFailed || window.__ttsGeminiAuthFailed)) {
           window.__kokoroOfferShown = true;
           if (setShowKokoroOfferModal) setShowKokoroOfferModal(true);
@@ -1802,8 +1906,41 @@ const createTTS = deps => {
               }));
             }
           }
-          if (!_kokoroLockedOut && (!window._kokoroTTS || !window._kokoroTTS.ready)) await ensureKokoroTts(undefined, _signal);
-          if (!_kokoroLockedOut && window._kokoroTTS && window._kokoroTTS.ready) {
+          if (!_kokoroLockedOut && (_isFastVoice || !_isKokoroVoice && (window._kokoroFastTTS?.ready || (await kokoroFastModelOnDevice())))) {
+            try {
+              const targetFastVoice = _resolveFastKokoroVoice(voiceName);
+              if (!window._kokoroFastTTS?.ready || typeof window._kokoroFastTTS.isVoiceReady === 'function' && !window._kokoroFastTTS.isVoiceReady(targetFastVoice)) {
+                await ensureKokoroFastTts(undefined, _signal, _isFastVoice, targetFastVoice);
+              }
+              if (window._kokoroFastTTS && window._kokoroFastTTS.ready) {
+                const fastOpts = _signal ? {
+                  signal: _signal,
+                  force: _forceRefresh
+                } : _forceRefresh ? {
+                  force: true
+                } : undefined;
+                const fastUrl = await window._kokoroFastTTS.speak(localTtsText, targetFastVoice, speed, _kokoroWordOpts(fastOpts));
+                if (fastUrl) {
+                  _ttsTrace('calltts:kokoro-fast-ok', {
+                    voice: targetFastVoice,
+                    explicit: !!_isFastVoice
+                  });
+                  if (_isKokoroVoice && _kokoroLock && !_kokoroLock.engine) _kokoroLock.engine = 'kokoro';
+                  return _emitResolvedProfile(fastUrl, _resolutionProfile('local', 'kokoro-fast-browser', null, targetFastVoice, 1, {
+                    fallbackFrom: _isFastVoice ? null : 'gemini'
+                  }));
+                }
+              }
+            } catch (fastErr) {
+              if (_isAbortError(fastErr)) throw fastErr;
+              console.warn('[Canvas TTS] Heart Fast failed — checking full Kokoro/fallback:', _ttsDiagnosticCode(fastErr));
+              _ttsTrace('calltts:kokoro-fast-fail', {
+                error: _ttsDiagnosticCode(fastErr)
+              });
+            }
+          }
+          if (!_kokoroLockedOut && !_isFastVoice && (!window._kokoroTTS || !window._kokoroTTS.ready)) await ensureKokoroTts(undefined, _signal);
+          if (!_kokoroLockedOut && !_isFastVoice && window._kokoroTTS && window._kokoroTTS.ready) {
             // callTTS promises one COMPLETE playable URL. The streaming
             // API returns only its first chunk and requires chainPlay,
             // which karaoke and most read-aloud callers do not use.
@@ -2002,10 +2139,12 @@ const createTTS = deps => {
         _routeNote('piper-failed', _ttsDiagnosticCode(error));
       }
     }
+    var _kokoroFastSelected = _isFastKokoroVoice(voiceName);
     var _kokoroPreferred = typeof voiceName === 'string' && KOKORO_VOICE_PREFIX.test(voiceName);
     var _localTtsChosen = (_provTtsEarly === 'local' || _provTtsEarly === 'auto' && _provIsLocalAI) && typeof voiceName === 'string' && voiceName !== 'browser';
     var _kokoroKeyless = !_isCanvasEnv && !_cloudKeyUsable() && !_providerHandlesTts && typeof voiceName === 'string' && voiceName !== 'browser';
-    if ((_kokoroPreferred || _localTtsChosen || _kokoroKeyless) && _isEnglish && !(_kokoroLock && _kokoroLock.engine === 'fallback') && _isWordShardEligible(text, _callOpts) && (speed == null || Number(speed) === 1) && !_forceRefresh) {
+    var _autoFastEnglish = PREFER_FAST_LOCAL_ENGLISH_IN_AUTO && _isEnglish && !_providerHandlesTts && typeof voiceName === 'string' && voiceName !== 'browser';
+    if ((_kokoroPreferred || _localTtsChosen || _kokoroKeyless || _autoFastEnglish) && _isEnglish && !(_kokoroLock && _kokoroLock.engine === 'fallback') && _isWordShardEligible(text, _callOpts) && (speed == null || Number(speed) === 1) && !_forceRefresh) {
       const _targetKokoroVoice = _kokoroPreferred ? voiceName : 'af_heart';
       const _shardUrl = await _tryWordShardAudio(text, _speechProfile, _targetKokoroVoice, _signal);
       if (_shardUrl) {
@@ -2014,7 +2153,7 @@ const createTTS = deps => {
         return _emitResolvedProfile(_shardUrl, _resolutionProfile('local', 'kokoro-word-shard', null, 'af_heart', 1));
       }
     }
-    if (_kokoroPreferred || _localTtsChosen || _kokoroKeyless) {
+    if (_kokoroPreferred || _localTtsChosen || _kokoroKeyless || _autoFastEnglish) {
       if (!_isEnglish) {
         console.log('[TTS] Kokoro voice "' + voiceName + '" cannot pronounce ' + _language + ' — deferring to cloud voices for this call');
         _routeNote('kokoro-skip', 'non-English content: ' + _language);
@@ -2023,6 +2162,31 @@ const createTTS = deps => {
         // The passage began on another voice; switching mid-passage is worse than waiting.
         _routeNote('kokoro-locked', 'passage started on a fallback voice');
         _kokoroDeferredToGemini = true;
+      } else if (_kokoroFastSelected || !_kokoroPreferred && (window._kokoroFastTTS?.ready || (await kokoroFastModelOnDevice()) || _autoFastEnglish && typeof window.__loadKokoroFastTTS === 'function')) {
+        try {
+          const targetFastVoice = _resolveFastKokoroVoice(voiceName);
+          const fastReadyNow = !!(window._kokoroFastTTS && window._kokoroFastTTS.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(targetFastVoice)));
+          const fastEngine = fastReadyNow ? window._kokoroFastTTS : await ensureKokoroFastTts(undefined, _signal, _kokoroFastSelected || _autoFastEnglish, targetFastVoice);
+          if (fastEngine && fastEngine.ready) {
+            const fastUrl = await fastEngine.speak(cleanTextForLocalTTS(text), targetFastVoice, speed, _kokoroWordOpts({
+              signal: _signal,
+              force: _forceRefresh
+            }));
+            if (fastUrl) {
+              _routeNote('kokoro-fast', _kokoroFastSelected ? 'fast on-device voice selected' : 'keyless/local fast reroute');
+              if (_kokoroLock && !_kokoroLock.engine) _kokoroLock.engine = 'kokoro';
+              return _emitResolvedProfile(fastUrl, _resolutionProfile('local', 'kokoro-fast-browser', null, targetFastVoice, 1));
+            }
+          }
+          _routeNote('kokoro-fast-empty', 'heart-fast returned no audio');
+          _kokoroDeferredToGemini = true;
+        } catch (e) {
+          if (_isAbortError(e)) {
+            throw e;
+          }
+          console.warn('[TTS] Heart Fast engine failed — deferring to provider/cloud voices:', _ttsDiagnosticCode(e));
+          _kokoroDeferredToGemini = true;
+        }
       } else if (window._kokoroTTS && window._kokoroTTS.ready) {
         try {
           // Generic callTTS callers consume a single URL, so return a
@@ -2174,6 +2338,22 @@ const createTTS = deps => {
           if (shardUrl) return _emitResolvedProfile(shardUrl, _resolutionProfile('local', 'kokoro-word-shard', null, 'af_heart', 1, {
             fallbackFrom: 'gemini'
           }));
+        }
+        try {
+          if (window._kokoroFastTTS?.ready || (await kokoroFastModelOnDevice())) {
+            if (!window._kokoroFastTTS?.ready) await ensureKokoroFastTts(undefined, _signal, false);
+            if (window._kokoroFastTTS?.ready) {
+              const fastUrl = await window._kokoroFastTTS.speak(cleanTextForLocalTTS(text), FAST_KOKORO_VOICE_ID, speed, _kokoroWordOpts({
+                signal: _signal,
+                force: _forceRefresh
+              }));
+              if (fastUrl) return _emitResolvedProfile(fastUrl, _resolutionProfile('local', 'kokoro-fast-browser', null, FAST_KOKORO_VOICE_ID, 1, {
+                fallbackFrom: 'gemini'
+              }));
+            }
+          }
+        } catch (error) {
+          if (_isAbortError(error)) throw error;
         }
         try {
           if (!window._kokoroTTS?.ready) await ensureKokoroTts(undefined, _signal);
@@ -2474,14 +2654,34 @@ const createTTS = deps => {
           }
         }
         try {
+          const directFastSelected = _isFastKokoroVoice(voiceName);
+          if (directFastSelected || window._kokoroFastTTS?.ready || (await kokoroFastModelOnDevice())) {
+            const targetFastVoice = _resolveFastKokoroVoice(voiceName);
+            if (!window._kokoroFastTTS?.ready || typeof window._kokoroFastTTS.isVoiceReady === 'function' && !window._kokoroFastTTS.isVoiceReady(targetFastVoice)) {
+              await ensureKokoroFastTts(undefined, _directSignal, directFastSelected, targetFastVoice);
+            }
+            if (window._kokoroFastTTS && window._kokoroFastTTS.ready) {
+              const url = await window._kokoroFastTTS.speakStreaming(cleanedText, targetFastVoice, speed, {
+                signal: _directSignal
+              });
+              if (url) return url;
+            }
+          }
+        } catch (e) {
+          if (_isDirectAbortError(e)) throw e;
+          console.warn('[callTTSDirect] Heart Fast failed:', _ttsDiagnosticCode(e));
+        }
+        try {
           // Same lazy wake as callTTS: an on-device model should serve
           // bot lines too instead of losing them to the browser voice.
-          if (!window._kokoroTTS || !window._kokoroTTS.ready) await ensureKokoroTts(undefined, _directSignal);
-          if (window._kokoroTTS && window._kokoroTTS.ready) {
-            const url = await window._kokoroTTS.speakStreaming(cleanedText, voiceName, speed, {
-              signal: _directSignal
-            });
-            if (url) return url;
+          if (!_isFastKokoroVoice(voiceName)) {
+            if (!window._kokoroTTS || !window._kokoroTTS.ready) await ensureKokoroTts(undefined, _directSignal);
+            if (window._kokoroTTS && window._kokoroTTS.ready) {
+              const url = await window._kokoroTTS.speakStreaming(cleanedText, voiceName, speed, {
+                signal: _directSignal
+              });
+              if (url) return url;
+            }
           }
         } catch (e) {
           if (_isDirectAbortError(e)) throw e;
@@ -2536,7 +2736,28 @@ const createTTS = deps => {
     var _botKokoroEligible = typeof voiceName === 'string' && KOKORO_VOICE_PREFIX.test(voiceName) || (_botProvTts === 'local' || _botProvTts === 'auto' && _botProvLocalAI) && typeof voiceName === 'string' && voiceName !== 'browser' || !_isCanvasEnv && !_cloudKeyUsable() && !_botProviderHandles && typeof voiceName === 'string' && voiceName !== 'browser';
     if (_botKokoroEligible) {
       const botKokoroLang = languageToTTSCode(_directLanguage);
-      if (botKokoroLang === 'en' && (window._kokoroTTS && window._kokoroTTS.ready || (await ensureKokoroTts(undefined, _directSignal)))) {
+      const botFastSelected = _isFastKokoroVoice(voiceName);
+      if (botKokoroLang === 'en' && (botFastSelected || !KOKORO_VOICE_PREFIX.test(voiceName) && (window._kokoroFastTTS?.ready || (await kokoroFastModelOnDevice())))) {
+        try {
+          const targetFastVoice = _resolveFastKokoroVoice(voiceName);
+          const fastBotReady = !!(window._kokoroFastTTS && window._kokoroFastTTS.ready && (typeof window._kokoroFastTTS.isVoiceReady !== 'function' || window._kokoroFastTTS.isVoiceReady(targetFastVoice)));
+          const fastBotEngine = fastBotReady ? window._kokoroFastTTS : await ensureKokoroFastTts(undefined, _directSignal, botFastSelected, targetFastVoice);
+          if (fastBotEngine && fastBotEngine.ready) {
+            const fastBotUrl = await fastBotEngine.speakStreaming(cleanTextForLocalTTS(text), targetFastVoice, speed, {
+              signal: _directSignal
+            });
+            if (fastBotUrl) {
+              _routeNoteBot('kokoro-fast');
+              return fastBotUrl;
+            }
+          }
+        } catch (e) {
+          if (_isDirectAbortError(e)) throw e;
+          console.warn('[callTTSDirect] Heart Fast engine failed - deferring to provider/cloud:', _ttsDiagnosticCode(e));
+          _routeNoteBot('kokoro-fast-failed', _ttsDiagnosticCode(e));
+        }
+      }
+      if (botKokoroLang === 'en' && !botFastSelected && (window._kokoroTTS && window._kokoroTTS.ready || (await ensureKokoroTts(undefined, _directSignal)))) {
         try {
           const kokoroBotUrl = await window._kokoroTTS.speakStreaming(cleanTextForLocalTTS(text), voiceName, speed, {
             signal: _directSignal

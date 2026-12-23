@@ -111,8 +111,8 @@
   <div class="wrap wrap-narrow proof-body">
     <ul>
       <li>This is one of the two Packets pages that use AI. The other is Make a read-along. The other pages do not, and nothing on them changes.</li>
-      <li>The voice is Kokoro, a computer voice made with AI. It runs inside this browser tab. The words you type are turned into sound on this device and are not sent anywhere.</li>
-      <li>Nothing is downloaded until you press Get the voice. Then the page downloads the voice, about 88 MB, one time, from Hugging Face (huggingface.co). Hugging Face can see that your browser asked for the voice. It does not receive your words.</li>
+      <li>The voices include 10 fast on-device English voices (Heart Fast ~2.3 MB distilled from Kokoro, plus 9 US and British voices at 5.3 to 6.5 MB each) and the full 27-voice Kokoro pack. Every voice runs inside this browser tab. The words you type are turned into sound on this device and are not sent anywhere.</li>
+      <li>Nothing is downloaded until you press Get the voice. Fast voices load from this site (about 2.3 to 6.5 MB, one time). The optional full 27-voice Kokoro pack downloads about 88 MB, one time, from Hugging Face (huggingface.co). Hugging Face can see that your browser asked for the voice. It does not receive your words.</li>
       <li>The program that runs the voice comes from this site (or AlloFlow's CDN at alloflow-cdn.pages.dev when hosted on a mirror without the engine files), and the page checks it before running it.</li>
       <li>Each recording is kept in this browser's storage for this site, under My words, marked as a computer voice. It is not uploaded. It goes only into the files you make.</li>
       <li>There are no cookies and nothing to sign in to.</li>
@@ -155,7 +155,19 @@
         <label for="f-voice">Which voice</label>
         <div class="ra-voice-row">
           <select id="f-voice" aria-describedby="voice-hint">
-            <optgroup label="Recommended">
+            <optgroup label="Fast voices (2–6 MB, instant, from this site)">
+              <option value="af_heart_fast">Heart Fast — Recommended, warm woman's voice (US English · ~2.3 MB)</option>
+              <option value="af_hadley_fast">Hadley Fast — calm woman's voice (US English · ~5.3 MB)</option>
+              <option value="af_everly_fast">Everly Fast — soft woman's voice (US English · ~5.3 MB)</option>
+              <option value="af_wren_fast">Wren Fast — clear woman's voice (US English · ~5.3 MB)</option>
+              <option value="am_trevor_fast">Trevor Fast — lively man's voice (US English · ~5.3 MB)</option>
+              <option value="am_miles_fast">Miles Fast — resonant man's voice (US English · ~5.3 MB)</option>
+              <option value="bf_bryony_fast">Bryony Fast — warm woman's voice (British English · ~5.3 MB)</option>
+              <option value="bf_maeve_fast">Maeve Fast — bright woman's voice (British English · ~5.3 MB)</option>
+              <option value="bm_hugh_fast">Hugh Fast — gentle man's voice (British English · ~5.3 MB)</option>
+              <option value="bm_edwin_fast">Edwin Fast — crisp man's voice (British English · ~6.5 MB)</option>
+            </optgroup>
+            <optgroup label="Kokoro Full Pack — Recommended (about 88 MB)">
               <option value="af_heart">Heart, a warm woman's voice (US English)</option>
               <option value="af_bella">Bella, a woman's voice (US English)</option>
               <option value="am_adam">Adam, a man's voice (US English)</option>
@@ -193,8 +205,8 @@
         <span class="hint" id="sample-said" role="status"></span>
       </div>
       <p class="row voice-get">
-        <button type="button" class="btn" id="get-voice" aria-describedby="get-voice-hint">Get the voice (about 88 MB)</button>
-        <span class="hint" id="get-voice-hint">Downloaded one time from Hugging Face, then kept by this browser. On a slow connection this takes a few minutes.</span>
+        <button type="button" class="btn" id="get-voice" aria-describedby="get-voice-hint">Get Heart Fast (about 2.3 MB)</button>
+        <span class="hint" id="get-voice-hint">Loaded one time from this site, then kept by this browser. Full Kokoro voices download about 88 MB from Hugging Face.</span>
       </p>
       <div id="voice-making" class="making" hidden>
         <p id="voice-line" class="making-line"></p>

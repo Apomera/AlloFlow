@@ -1,13 +1,5 @@
 {
   "logiclab": {
-    "study_2d": "2D circuit",
-    "study_3d": "3D PCB board",
-    "study_compare": "Compare",
-    "study_views": "Logic circuit views",
-    "study_leg_on": "Signal 1 (TRUE)",
-    "study_leg_off": "Signal 0 (FALSE)",
-    "study_leg_gate": "Logic gate IC",
-    "study_leg_lamp": "Output lamp",
     "detective_weather_explain": "Clouds → Rain → Cancel, and there were no dark clouds. The clues never say that rain needs dark clouds, and the picnic could be cancelled for another reason, so both answers fit the clues.",
     "detective_weather_rule": "No rule applies. Concluding the picnic went ahead would be Denying the Antecedent (a fallacy).",
     "detective_weather_scenario": "Weather:\n1. If there are dark clouds, it will rain.\n2. If it rains, the picnic is cancelled.\n3. There were NO dark clouds.",
@@ -506,6 +498,16 @@
     "prob_bars_aria": "Probability bars comparing P(P), P(Q), P(P and Q), and P(P or Q) against confidence threshold {threshold} percent",
     "prob_area_aria": "Square of all outcomes. P covers {p} percent of the width, Q covers {q} percent of the height. The crosshatched overlap is P and Q: {and} percent of the square.",
     "prob_area_legend": "Vertical lines = P is true. Across lines = Q is true. Where both cross is P∧Q ({and}%). Anywhere with lines is P∨Q ({or}%).",
-    "toast_loaded_truth_tables": "Loaded in Truth Tables!"
+    "toast_loaded_truth_tables": "Loaded in Truth Tables!",
+    "study_2d": "2D circuit",
+    "study_3d": "3D PCB board",
+    "study_compare": "Compare",
+    "study_views": "Logic circuit views",
+    "study_leg_on": "Signal 1 (TRUE)",
+    "study_leg_off": "Signal 0 (FALSE)",
+    "study_leg_gate": "Logic gate IC",
+    "study_leg_lamp": "Output lamp",
+    "presets_summary": "Preset Formulas",
+    "presets_expand": "Browse presets ▾"
   }
 }

@@ -1,15 +1,5 @@
 {
   "cyberdefense": {
-    "study_2d": "2D view",
-    "study_3d_wheel": "3D cipher rings",
-    "study_3d_net": "3D packet map",
-    "study_compare": "Compare",
-    "study_views": "Cyber defense views",
-    "study_leg_plain": "Plain ring / inside",
-    "study_leg_key": "Coded ring / outside",
-    "study_leg_link": "Active pair / packet",
-    "study_leg_flag": "Flagged / suspicious",
-    "study_leg_ok": "Expected packet",
     "pattern_found": "Pattern found:",
     "triage_timer_off_note": "Timer off: take the time you need",
     "triage_timer_off": "Off (no time limit)",
@@ -659,6 +649,16 @@
     "inbox_triage_time_remaining": "Inbox triage time remaining",
     "technical_email_header_details": "Technical email header details",
     "choose_your_email_verdict": "Choose your email verdict",
-    "logged_defense_observations": "Logged defense observations"
+    "logged_defense_observations": "Logged defense observations",
+    "study_2d": "2D view",
+    "study_3d_wheel": "3D cipher rings",
+    "study_3d_net": "3D packet map",
+    "study_compare": "Compare",
+    "study_views": "Cyber defense views",
+    "study_leg_plain": "Plain ring / inside",
+    "study_leg_key": "Coded ring / outside",
+    "study_leg_link": "Active pair / packet",
+    "study_leg_flag": "Flagged / suspicious",
+    "study_leg_ok": "Expected packet"
   }
 }

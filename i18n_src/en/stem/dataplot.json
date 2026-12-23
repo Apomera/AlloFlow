@@ -1,11 +1,5 @@
 {
   "dataplot": {
-    "study_2d": "2D chart",
-    "study_3d": "3D data stage",
-    "study_compare": "Compare",
-    "study_views": "Data plot views",
-    "study_leg_series": "Data values",
-    "study_leg_out": "Outlier",
     "tab_data_tools": "Data tools",
     "tab_sampling_effects": "Sampling effects",
     "regression_model_choice": "Regression model",
@@ -1437,6 +1431,12 @@
     "key_outliers": "Outliers",
     "quick_starters_group": "Quick starter datasets",
     "quick_starters_label": "Quick starters:",
-    "subject_badge": "Statistics · Data Lab"
+    "subject_badge": "Statistics · Data Lab",
+    "study_2d": "2D chart",
+    "study_3d": "3D data stage",
+    "study_compare": "Compare",
+    "study_views": "Data plot views",
+    "study_leg_series": "Data values",
+    "study_leg_out": "Outlier"
   }
 }

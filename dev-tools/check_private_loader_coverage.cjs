@@ -34,6 +34,7 @@ const STEM = Object.freeze([
 const RUNTIME = Object.freeze([
   { source: 'piper_tts_loader.js', markers: ['__alloLoadVerifiedRuntime'], graphs: ['piper'] },
   { source: 'kokoro_tts_loader.js', markers: ['__alloCreateVerifiedWorker'], graphs: ['kokoro'] },
+  { source: 'kokoro_fast_tts_loader.js', markers: ['__alloCreateVerifiedWorker'], graphs: ['ort121'] },
   { source: 'sd_turbo_loader.js', markers: ['__alloLoadVerifiedRuntime'], graphs: ['ort121', 'transformers331'] },
   { source: 'data_kernel_loader.js', markers: ['__alloLoadVerifiedRuntime', '__alloGetVerifiedRuntimeAsset'], graphs: ['duckdb'] },
 ]);

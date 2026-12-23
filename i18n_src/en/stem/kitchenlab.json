@@ -1,11 +1,5 @@
 {
   "kitchenlab": {
-    "study_2d": "2D top view",
-    "study_3d": "3D cutting board",
-    "study_compare": "Compare",
-    "study_views": "Knife cut geometry views",
-    "study_leg_cut": "Cut pieces",
-    "study_leg_board": "End-grain board",
     "ai_coach_error": "The AI coach could not answer just now. Please try again in a moment.",
     "room_over_90": "The room is over 90°F (a hot day, a picnic, a car)",
     "usda_limit_for_this_room": "USDA limit for this room",
@@ -401,6 +395,12 @@
     "listen_report": "🔊 Listen",
     "sr_report_downloaded": "Cook report downloaded as text.",
     "download_cook_report": "⬇ Download .txt",
-    "jump_to_lab": "Or jump directly to a hands-on lab"
+    "jump_to_lab": "Or jump directly to a hands-on lab",
+    "study_2d": "2D top view",
+    "study_3d": "3D cutting board",
+    "study_compare": "Compare",
+    "study_views": "Knife cut geometry views",
+    "study_leg_cut": "Cut pieces",
+    "study_leg_board": "End-grain board"
   }
 }

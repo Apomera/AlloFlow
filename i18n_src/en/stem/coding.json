@@ -1,13 +1,5 @@
 {
   "coding": {
-    "study_2d": "2D chart",
-    "study_3d": "3D Big-O curves",
-    "study_compare": "Compare",
-    "study_views": "Big-O growth views",
-    "study_leg_fast": "O(1) / O(log n)",
-    "study_leg_mid": "O(n) / O(n²)",
-    "study_leg_exp": "O(2ⁿ) exponential",
-    "study_leg_cur": "Your estimate",
     "turtle": "Turtle",
     "rocket": "Rocket",
     "butterfly": "Butterfly",
@@ -538,6 +530,14 @@
     "challenge_read_aloud_aria": "Read active challenge aloud",
     "open_trace_lab_aria": "Open Code Trace Lab",
     "trace_lab_btn": "🧠 Trace Lab",
-    "toast_snapshot_saved": "📸 Code snapshot saved!"
+    "toast_snapshot_saved": "📸 Code snapshot saved!",
+    "study_2d": "2D chart",
+    "study_3d": "3D Big-O curves",
+    "study_compare": "Compare",
+    "study_views": "Big-O growth views",
+    "study_leg_fast": "O(1) / O(log n)",
+    "study_leg_mid": "O(n) / O(n²)",
+    "study_leg_exp": "O(2ⁿ) exponential",
+    "study_leg_cur": "Your estimate"
   }
 }

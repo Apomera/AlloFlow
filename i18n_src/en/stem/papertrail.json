@@ -1,12 +1,5 @@
 {
   "paperTrail": {
-    "study_2d": "2D meters",
-    "study_3d": "3D readiness deck",
-    "study_compare": "Compare",
-    "study_views": "Readiness views",
-    "study_leg_docs": "Documents & fields",
-    "study_leg_shield": "Pressure shields",
-    "study_leg_work": "Work rights",
     "asking": "What they are actually asking",
     "back_home": "PaperTrail",
     "choose": "Choose a response",
@@ -126,7 +119,14 @@
     "practiced_btn": "Practiced",
     "mark_practiced": "Mark rehearsed",
     "copied": "Copied",
-    "copy": "Copy phrase"
+    "copy": "Copy phrase",
+    "study_2d": "2D meters",
+    "study_3d": "3D readiness deck",
+    "study_compare": "Compare",
+    "study_views": "Readiness views",
+    "study_leg_docs": "Documents & fields",
+    "study_leg_shield": "Pressure shields",
+    "study_leg_work": "Work rights"
   },
   "papertrail": {
     "crisis_sr": "Support resources shown: call or text 988, text HOME to 741741, or call 911 in immediate danger.",

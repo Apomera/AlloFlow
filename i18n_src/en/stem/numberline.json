@@ -1,12 +1,5 @@
 {
   "numberline": {
-    "study_2d": "2D line",
-    "study_3d": "3D bridge & arches",
-    "study_compare": "Compare",
-    "study_views": "Number line views",
-    "study_leg_zero": "Zero origin",
-    "study_leg_marker": "Point markers",
-    "study_leg_arch": "Distance jump arch",
     "first_mark": "First Mark",
     "answer_your_first_challenge_correctly": "Answer your first challenge correctly",
     "hot_streak": "Hot Streak",
@@ -1415,6 +1408,13 @@
     "vf_row_walk": "Walk",
     "vf_row_land": "Landing",
     "hero_badge": "Number Sense · Magnitude & Jumps",
-    "pill_score": "Score"
+    "pill_score": "Score",
+    "study_2d": "2D line",
+    "study_3d": "3D bridge & arches",
+    "study_compare": "Compare",
+    "study_views": "Number line views",
+    "study_leg_zero": "Zero origin",
+    "study_leg_marker": "Point markers",
+    "study_leg_arch": "Distance jump arch"
   }
 }

@@ -107,6 +107,15 @@ async function openPage(hash) {
       if (src === 'lame.min.js') w.eval(read('lame.min.js'));
       if (src === 'runtime_graph_host.js') w._alloInstallRuntimeGraphHost = (catalog, target) => { target.__alloCreateVerifiedWorker = () => {}; };
       if (src === 'kokoro_tts_loader.js') w._kokoroTTS = { init: async () => true, speak: async (text, voice) => { page.spoken.push({ text, voice }); return 'blob:voice/' + page.spoken.length; } };
+      if (src === 'kokoro_fast_tts_loader.js') {
+        const fastLoaded = new Set();
+        w._kokoroFastTTS = {
+          ready: true,
+          isVoiceReady: (vid) => fastLoaded.has(vid || 'af_heart_fast'),
+          init: async (_p, vid) => { fastLoaded.add(vid || 'af_heart_fast'); return true; },
+          speak: async (text, voice) => { page.spoken.push({ text, voice }); return 'blob:voice/' + page.spoken.length; },
+        };
+      }
       setTimeout(() => node.onload && node.onload(), 0);
       return node;
     }
@@ -142,8 +151,8 @@ describe('the computer-voice page with meanings handed over, run with a stand-in
     page.$('make-meanings').click();
     await page.until(() => /made and kept in My words/.test(page.$('meanings-said').textContent), 'the recordings');
     expect(page.spoken).toEqual([
-      { text: 'A plant that grows in the shade of tall trees.', voice: 'af_heart' },
-      { text: 'If something is... blank... it is on fire.', voice: 'af_heart' },
+      { text: 'A plant that grows in the shade of tall trees.', voice: 'af_heart_fast' },
+      { text: 'If something is... blank... it is on fire.', voice: 'af_heart_fast' },
     ]);
     expect(page.$('meanings-said').textContent).toBe('2 recordings made and kept in My words on this device. The vocabulary maker uses them the next time it makes the file, by itself.');
     const kept = await page.w.AlloPacketMyWords.getMeaningClips(meanings);

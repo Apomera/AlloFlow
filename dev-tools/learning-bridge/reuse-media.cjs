@@ -14,7 +14,7 @@ function fromRelease(folder,out){
     throw Error('Only a previous Learning Lab release can supply media.');
   const records=new Map(manifest.entries.map(row=>[row.path,row]));
   return (name,from,to)=>{
-    if(!/^(?:word_audio_shards\/(?!index\.json$)[a-z0-9_-]+\.json|runtime_assets\/[a-z0-9_/-]+[\w.-]*\.(?:data|wasm)|audio_bank\/[a-z0-9_-]+\.json|word_audio_kokoro_bank\.json)$/i.test(name))
+    if(!/^(?:word_audio_shards\/(?!index\.json$)[a-z0-9_-]+\.json|runtime_assets\/[a-z0-9_/-]+[\w.-]*\.(?:data|wasm|onnx|plx2|json)|audio_bank\/[a-z0-9_-]+\.json|word_audio_kokoro_bank\.json)$/i.test(name))
       return false;
     const row=records.get(name);
     if(!row||row.bytes!==fs.statSync(from).size)return false;

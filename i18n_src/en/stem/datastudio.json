@@ -1,12 +1,5 @@
 {
   "datastudio": {
-    "study_2d": "2D chart",
-    "study_3d": "3D stage",
-    "study_compare": "Compare",
-    "study_views": "Chart views",
-    "study_leg_data": "Data values",
-    "study_leg_mean": "Mean / trend",
-    "study_leg_med": "Median",
     "mode_regression_fitting": "Regression & curve fitting",
     "new_x_value": "X value",
     "new_y_value": "Y value",
@@ -338,6 +331,13 @@
     "sublab_anscombe": "🔬 Anscombe & Causation",
     "sublab_matchmaker": "🎯 Chart-Choice Matchmaker",
     "sublab_outlier": "⚖️ Outlier & Center Lab",
-    "solved_word": "solved"
+    "solved_word": "solved",
+    "study_2d": "2D chart",
+    "study_3d": "3D stage",
+    "study_compare": "Compare",
+    "study_views": "Chart views",
+    "study_leg_data": "Data values",
+    "study_leg_mean": "Mean / trend",
+    "study_leg_med": "Median"
   }
 }

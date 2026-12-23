@@ -1,13 +1,5 @@
 {
   "printingpress": {
-    "study_leg_frame": "Oak frame",
-    "study_leg_brass": "Threaded screw & bar",
-    "study_leg_bed": "Type chase & paper",
-    "study_leg_force": "Platen force zone",
-    "study_2d": "2D schematic",
-    "study_views": "Screw press views",
-    "study_3d": "3D screw press",
-    "study_compare": "Compare",
     "a11y_open": "Open {value1}",
     "a11y_modules_visited_of": "Modules visited: {value1} of {value2}",
     "a11y_side_view_of_a_gutenberg_style_screw_press_in_s": "Side view of a Gutenberg-style screw press in state: {value1}",
@@ -12014,6 +12006,14 @@
     "vt_points": "{value1} points",
     "vt_chars_per_line": "{value1} characters per line",
     "vt_leading": "{value1} line spacing multiplier",
-    "vt_paper_contrast": "{value1} percent paper contrast"
+    "vt_paper_contrast": "{value1} percent paper contrast",
+    "study_leg_frame": "Oak frame",
+    "study_leg_brass": "Threaded screw & bar",
+    "study_leg_bed": "Type chase & paper",
+    "study_leg_force": "Platen force zone",
+    "study_2d": "2D schematic",
+    "study_views": "Screw press views",
+    "study_3d": "3D screw press",
+    "study_compare": "Compare"
   }
 }
