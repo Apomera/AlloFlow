@@ -7773,7 +7773,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
               h('span', { 'data-ck-event-meta': true },
                 ths.map(function (tid) { var t = knowThemeOf(tid); return h('span', { key: tid, 'data-ck-tag': true, style: { color: t.color } }, knowMark(h, tid, { width: 8, height: 8 }), t.label); }),
                 e.country ? h('span', null, e.country) : null)),
-            open ? knowEventDetail(h, e, T, api) : null);
+            open ? knowEventDetail(h, e, T, api, __alloT) : null);
         }))));
     });
 
@@ -7795,7 +7795,8 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       ], { glyph: 'microscope' })
     ]);
   }
-  function knowEventDetail(h, e, T, api) {
+  function knowEventDetail(h, e, T, api, translateStudy) {
+    var __alloT = typeof translateStudy === 'function' ? translateStudy : function (k, fb) { return fb != null ? fb : k; };
     var people = knowArr(e.people).map(function (key) { return knowByKey(T.biologists, key); }).filter(Boolean);
     var techs = knowArr(e.techniques).map(function (key) { return knowByKey(T.techniques, key); }).filter(Boolean);
     var t = knowEventThemes(e)[0];
@@ -8326,7 +8327,8 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
   var KNOW_PATHOGEN_GLYPH = { bacterium: 'microbe', virus: 'virus', protist: 'protist', fungus: 'fungus', prion: 'prion' };
 
   // ── ECOLOGY ──
-  function knowLimitsChart(h, which, selId, api, T) {
+  function knowLimitsChart(h, which, selId, api, T, translateStudy) {
+    var __alloT = typeof translateStudy === 'function' ? translateStudy : function (k, fb) { return fb != null ? fb : k; };
     var L = KNOW_LIMITS[which] || KNOW_LIMITS.temp;
     function F(v) { return knowLinFrac(v, L.lo, L.hi); }
     var unit = L.unit;
@@ -10008,7 +10010,8 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       }
     }
   };
-  function renderCellRefDiagram(h, key) {
+  function renderCellRefDiagram(h, key, translateStudy) {
+    var __alloT = typeof translateStudy === 'function' ? translateStudy : function (k, fb) { return fb != null ? fb : k; };
     var dg = Object.prototype.hasOwnProperty.call(CELL_REF_DIAGRAMS, key) ? CELL_REF_DIAGRAMS[key] : null;
     if (!dg) return null;
     return h('figure', { 'data-cell-ref-diagram': key },

@@ -7561,7 +7561,7 @@ function EcoPairMeasurement(props) {
         function path(rows){return rows.map(function(row,i){return (i?'L':'M')+(12+i*236/240).toFixed(2)+' '+(89-row.soil[key]/max*64).toFixed(2);}).join(' ');}
         return h('article',{key:key,className:'efw-soil-pool','data-efw-soil-pool':key,'data-baseline':baseline[key],'data-experiment':experiment[key]},
           h('h5',null,pool[1]),h('p',null,pool[2]),
-          result&&h('svg',{viewBox:'0 0 260 108',role:'img','aria-label':__alloT('stem.ecosystem.a11y_pool_history_plot','{pool} history from time 0 to 24; baseline dashed, experiment solid').replace('{pool}',pool[1]),className:'efw-overview-plot'},
+          result&&h('svg',{viewBox:'0 0 260 108',role:'img','aria-label':t('stem.ecosystem.a11y_pool_history_plot','{pool} history from time 0 to 24; baseline dashed, experiment solid').replace('{pool}',pool[1]),className:'efw-overview-plot'},
             h('text',{x:12,y:15,fill:'#e2e8f0',fontSize:10},'0–'+max.toFixed(1)+' index'),
             h('path',{d:path(result.baseline),fill:'none',stroke:'#e2e8f0',strokeWidth:2,strokeDasharray:'5 4'}),
             h('path',{d:path(result.experiment),fill:'none',stroke:pool[3],strokeWidth:2.5}),
